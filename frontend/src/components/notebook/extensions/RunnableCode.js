@@ -23,6 +23,8 @@ export const RunnableCode = Node.create({
       framework: { default: 'qiskit', rendered: false },
       code: { default: '', rendered: false },
       lastResult: { default: null, rendered: false },
+      // Run the code of every cell above first (lib/notebook/runResult.js).
+      withAbove: { default: false, rendered: false },
     }
   },
 

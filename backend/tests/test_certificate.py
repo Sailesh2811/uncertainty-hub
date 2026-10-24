@@ -16,8 +16,8 @@ def _done(ids, day=1):
     return [{"lesson_id": i, "completed_at": T.format(day)} for i in ids]
 
 
-def _review(streaks, day=2):
-    return [{"streak": s, "updated_at": T.format(day)} for s in streaks]
+def _review(streaks, day=2, lesson="a"):
+    return [{"lesson_id": lesson, "streak": s, "updated_at": T.format(day)} for s in streaks]
 
 
 def _passed(ids, day=3):
@@ -29,6 +29,23 @@ def test_required_lessons_excludes_research_and_includes_hardware():
     assert "qubits_states" in req and "superconducting_chip" in req
     assert "quantum_machine_learning" not in req
     assert len(req) == 25
+
+
+def test_a_new_lesson_does_not_widen_the_programme(monkeypatch):
+    # A course added later must not take the certificate from anyone holding it.
+    from app.services import mastery
+    paths = dict(mastery._lesson_paths())
+    paths["density_matrices"] = ("intermediate", "unused")
+    monkeypatch.setattr(mastery, "_lesson_paths", lambda: paths)
+    assert "density_matrices" not in mastery.required_lessons()
+    assert len(mastery.required_lessons()) == 25
+
+
+def test_review_items_outside_the_programme_do_not_count():
+    full = _review([MASTERED_STREAK] * 4 + [0])
+    fresh = _review([0] * 20, lesson="density_matrices")
+    r = build_report(UID, _done(LESSONS), full + fresh, _passed(REQUIRED_CHALLENGES), LESSONS)
+    assert r["eligible"] and r["mastery"]["total"] == 5
 
 
 def test_all_three_requirements_must_hold():

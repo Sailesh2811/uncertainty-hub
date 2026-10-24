@@ -101,7 +101,7 @@ export function Toolbar({
             />
             <MenuItem
               title="Compare"
-              hint="Trapped ions against superconducting qubits"
+              hint="Trapped ions against superconducting qubits and neutral atoms"
               pressed={compareOpen}
               onClick={() => {
                 close();

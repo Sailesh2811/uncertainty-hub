@@ -15,6 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -157,26 +158,28 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="growth"
-          label="The state vector, held at every time step"
-          caption="Drag the qubit count and the step count. The dimension doubles with every qubit, exactly as in the VQE chapter, and here it has to be paid at every one of the steps a time evolution takes rather than once."
-        >
-          <HamGrowth />
-        </Figure>
-        </Split>
+        <Rail>
+          <Figure
+            id="growth"
+            label="The state vector, held at every time step"
+            caption="Drag the qubit count and the step count. The dimension doubles with every qubit, exactly as in the VQE chapter, and here it has to be paid at every one of the steps a time evolution takes rather than once."
+          >
+            <HamGrowth />
+          </Figure>
 
-        <RealWorld title="Feynman's own example">
-          <p>
-            The 1982 talk that started this field used exactly this argument:
-            a classical computer simulating a modest quantum system needs
-            resources that grow exponentially with its size, while a machine
-            built from quantum parts might track it directly. It was a
-            conjecture then. This chapter builds the first piece of the
-            evidence for it, a circuit that actually does the tracking for a
-            small case.
-          </p>
-        </RealWorld>
+          <RealWorld title="Feynman's own example">
+            <p>
+              The 1982 talk that started this field used exactly this argument:
+              a classical computer simulating a modest quantum system needs
+              resources that grow exponentially with its size, while a machine
+              built from quantum parts might track it directly. It was a
+              conjecture then. This chapter builds the first piece of the
+              evidence for it, a circuit that actually does the tracking for a
+              small case.
+            </p>
+          </RealWorld>
+        </Rail>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -208,6 +211,7 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
         title="The one operator a circuit has to become"
         lede="Physics hands over an exact answer before any approximation is needed. The job is building a circuit that equals it, not one that merely resembles it."
       >
+        <Split lean>
         <Prose>
           <p>
             A quantum state's evolution is governed by the Schrodinger
@@ -243,6 +247,21 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            U(t) = e^(-iHt) is the exact operator physics hands over, and H
+            being Hermitian is exactly what makes it unitary. Everything after
+            this part is about building a circuit that equals U(t), not about
+            finding a different target.
+          </Takeaway>
+
+          <Trap
+            claim="Simulating H means applying H as a gate."
+            truth="H is Hermitian, not unitary in general, so it is not a legal gate. The circuit implements U(t) = e^(-iHt), the exponential of H, never H directly."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="evolution"
           label="P(1) under the exact evolution"
@@ -263,20 +282,6 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
           ]}
           answer={<p>Yes. And because H is Hermitian, U(t) = e^(-iHt) is unitary, which is exactly the property a circuit needs. This is not special to X and Z: it holds for any Hamiltonian built from Pauli matrices, which is why part 04 can decompose an arbitrary H into Pauli terms without losing the guarantee.</p>}
         />
-
-        <Row>
-        <Takeaway>
-          U(t) = e^(-iHt) is the exact operator physics hands over, and H
-          being Hermitian is exactly what makes it unitary. Everything after
-          this part is about building a circuit that equals U(t), not about
-          finding a different target.
-        </Takeaway>
-
-        <Trap
-          claim="Simulating H means applying H as a gate."
-          truth="H is Hermitian, not unitary in general, so it is not a legal gate. The circuit implements U(t) = e^(-iHt), the exponential of H, never H directly."
-        />
-        </Row>
 
         <SelfCheck
           question="Would U(t) still be unitary if H had a small imaginary entry that broke the Hermitian property?"
@@ -325,26 +330,28 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="terms"
-          label="A Hamiltonian, split into terms"
-          caption="H = X0 + Z0 + 0.5 Z0Z1. Select a term to see what exponentiating it costs. Two-qubit terms need more circuitry than one-qubit ones, which part 05 builds."
-        >
-          <HamTerms />
-        </Figure>
-        </Split>
+        <Rail>
+          <Figure
+            id="terms"
+            label="A Hamiltonian, split into terms"
+            caption="H = X0 + Z0 + 0.5 Z0Z1. Select a term to see what exponentiating it costs. Two-qubit terms need more circuitry than one-qubit ones, which part 05 builds."
+          >
+            <HamTerms />
+          </Figure>
 
-        <RealWorld title="Where the terms come from">
-          <p>
-            For a lattice model such as the transverse-field Ising chain, the
-            terms are written down directly from the physics: a field term on
-            every site and a coupling term between neighbours. For a molecule,
-            getting from electrons to Pauli terms needs an extra step, the
-            Jordan-Wigner or Bravyi-Kitaev transform, the same mapping the VQE
-            chapter gestures at. Either way, the term count is what parts 06
-            to 08 will show growing the circuit.
-          </p>
-        </RealWorld>
+          <RealWorld title="Where the terms come from">
+            <p>
+              For a lattice model such as the transverse-field Ising chain, the
+              terms are written down directly from the physics: a field term on
+              every site and a coupling term between neighbours. For a molecule,
+              getting from electrons to Pauli terms needs an extra step, the
+              Jordan-Wigner or Bravyi-Kitaev transform, the same mapping the VQE
+              chapter gestures at. Either way, the term count is what parts 06
+              to 08 will show growing the circuit.
+            </p>
+          </RealWorld>
+        </Rail>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -376,6 +383,7 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
         title="The circuit for one term, exactly"
         lede="One Pauli string, exponentiated with no approximation at all. This is the piece every later part of the chapter assembles many copies of."
       >
+        <Split lean>
         <Prose>
           <p>
             A single-qubit Pauli term is the easy case. e^(-i theta Z) is, by
@@ -406,6 +414,21 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            A single-qubit Pauli term is one rotation. A multi-qubit one needs a
+            CNOT staircase around a rotation, exact for any angle. Both are
+            built from gates already in the toolkit, with no new physics
+            required.
+          </Takeaway>
+
+          <Trap
+            claim="Multi-qubit terms need an approximation to build a circuit for."
+            truth="The CNOT staircase is exact, not an approximation, for any Pauli string. The approximation in this chapter comes from a different place entirely: combining several terms together, which the next part turns to."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="circuit"
           label="e^(-i theta Z0Z1), staged"
@@ -426,20 +449,6 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
           ]}
           answer={<p>Five gates for one Trotter step of this Hamiltonian. Part 07 multiplies this by the number of steps a target accuracy needs, which is where the real cost of a simulation shows up.</p>}
         />
-
-        <Row>
-        <Takeaway>
-          A single-qubit Pauli term is one rotation. A multi-qubit one needs a
-          CNOT staircase around a rotation, exact for any angle. Both are
-          built from gates already in the toolkit, with no new physics
-          required.
-        </Takeaway>
-
-        <Trap
-          claim="Multi-qubit terms need an approximation to build a circuit for."
-          truth="The CNOT staircase is exact, not an approximation, for any Pauli string. The approximation in this chapter comes from a different place entirely: combining several terms together, which the next part turns to."
-        />
-        </Row>
 
         <SelfCheck
           question="How would the staircase change for a three-qubit term, Z0Z1Z2?"
@@ -523,6 +532,7 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
         title="Splitting the gap into smaller steps closes it"
         lede="The naive product is one big step. Cutting the same evolution into many smaller ones, each one still a naive product, brings the result back toward the truth."
       >
+        <Split lean>
         <Prose>
           <p>
             The Trotter-Suzuki formula, first order, replaces one big naive
@@ -547,6 +557,21 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            Splitting a fixed evolution time into more, smaller Trotter steps
+            brings the approximate evolution back toward the exact one. The
+            naive product of part 05 is this formula at m = 1, its worst
+            setting.
+          </Takeaway>
+
+          <Trap
+            claim="Trotterization is a different algorithm from the naive product."
+            truth="It is the same construction, run with more and smaller steps. The naive product is not a separate mistake to avoid, it is literally this formula at m = 1, which is why increasing m is the entire fix."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="trotter"
           label="More steps, the same evolution time"
@@ -555,20 +580,6 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
         >
           <HamTrotter />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          Splitting a fixed evolution time into more, smaller Trotter steps
-          brings the approximate evolution back toward the exact one. The
-          naive product of part 05 is this formula at m = 1, its worst
-          setting.
-        </Takeaway>
-
-        <Trap
-          claim="Trotterization is a different algorithm from the naive product."
-          truth="It is the same construction, run with more and smaller steps. The naive product is not a separate mistake to avoid, it is literally this formula at m = 1, which is why increasing m is the entire fix."
-        />
-        </Row>
 
         <SelfCheck
           question="Does raising m change what U(t) the circuit is trying to approximate?"
@@ -632,6 +643,7 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
           answer={<p>About tenfold more steps, and tenfold more gates, for tenfold better accuracy. That is the whole tradeoff this part is about, stated as a number rather than a slope.</p>}
         />
 
+        <Split lean>
         <Prose>
           <p>
             The worked example counted gates for a two-term Hamiltonian. The
@@ -644,6 +656,21 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            First-order Trotter error falls at roughly one over the step count,
+            so a target accuracy converts directly into a circuit depth: about
+            ten times the depth for ten times the accuracy, a much gentler
+            slope than a shot-noise wall.
+          </Takeaway>
+
+          <Trap
+            claim="More Trotter steps are free, since the circuit is still simple."
+            truth="Every step adds real gates to a single coherent circuit. On hardware where coherence itself is the scarce resource, that depth is exactly what limits how far a simulation can be pushed, independent of how simple any one gate is."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="depth"
           label="What a Trotter run costs in gates"
@@ -652,20 +679,6 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
         >
           <HamDepth />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          First-order Trotter error falls at roughly one over the step count,
-          so a target accuracy converts directly into a circuit depth: about
-          ten times the depth for ten times the accuracy, a much gentler
-          slope than a shot-noise wall.
-        </Takeaway>
-
-        <Trap
-          claim="More Trotter steps are free, since the circuit is still simple."
-          truth="Every step adds real gates to a single coherent circuit. On hardware where coherence itself is the scarce resource, that depth is exactly what limits how far a simulation can be pushed, independent of how simple any one gate is."
-        />
-        </Row>
 
         <SelfCheck
           question="Why does this chapter's error fall roughly as one over m rather than one over the square root of a shot count, the way VQE's did?"
@@ -683,6 +696,7 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
         title="A better formula, honestly priced"
         lede="First order is not the only option. A symmetric formula does better per step, and the honest comparison has to include what each step now costs."
       >
+        <Split lean>
         <Prose>
           <p>
             The second-order, symmetric Trotter formula splits the first term
@@ -705,6 +719,21 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            Second-order Trotterization converges faster per step and costs
+            more gates per step. Compared at equal circuit depth rather than
+            equal step count, it is still an improvement, though a smaller one
+            than a same-step-count comparison implies.
+          </Takeaway>
+
+          <Trap
+            claim="A higher-order formula is always the better choice."
+            truth="It buys faster convergence at a real gate cost. For a loose accuracy target, the extra gates per step of a higher-order formula can cost more circuit depth than a first-order formula run with a few more steps needs. Which one wins depends on the target, not on the order alone."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="higherorder"
           label="First order against second order, two ways"
@@ -713,20 +742,6 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
         >
           <HamHigherOrder />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          Second-order Trotterization converges faster per step and costs
-          more gates per step. Compared at equal circuit depth rather than
-          equal step count, it is still an improvement, though a smaller one
-          than a same-step-count comparison implies.
-        </Takeaway>
-
-        <Trap
-          claim="A higher-order formula is always the better choice."
-          truth="It buys faster convergence at a real gate cost. For a loose accuracy target, the extra gates per step of a higher-order formula can cost more circuit depth than a first-order formula run with a few more steps needs. Which one wins depends on the target, not on the order alone."
-        />
-        </Row>
 
         <SelfCheck
           question="Why does splitting the A term across the front and back of the step, rather than just reordering A and B, change the error at all?"
@@ -744,6 +759,7 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
         title="Where this actually runs, and where it does not yet"
         lede="A different question from the one VQE answers, run on the same kind of hardware and limited by the same thing, circuit depth."
       >
+        <Split lean>
         <Prose>
           <p>
             The natural targets are systems whose dynamics are hard to predict
@@ -779,31 +795,32 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <RealWorld title="What a demonstration actually looks like today">
-          <p>
-            Published experiments simulate a handful of spins for a short
-            simulated time, often on a ring or chain where every Hamiltonian
-            term touches only neighbouring qubits, which keeps the CNOT
-            staircases of part 04 short. The result is compared against an
-            exact classical calculation, since the system is still small
-            enough for one. The interesting claims start once a system is
-            reached that a classical computer can no longer check.
-          </p>
-        </RealWorld>
+        <Rail>
+          <RealWorld title="What a demonstration actually looks like today">
+            <p>
+              Published experiments simulate a handful of spins for a short
+              simulated time, often on a ring or chain where every Hamiltonian
+              term touches only neighbouring qubits, which keeps the CNOT
+              staircases of part 04 short. The result is compared against an
+              exact classical calculation, since the system is still small
+              enough for one. The interesting claims start once a system is
+              reached that a classical computer can no longer check.
+            </p>
+          </RealWorld>
 
-        <Row>
-        <Takeaway>
-          Hamiltonian simulation and VQE share a Hamiltonian and a Pauli
-          decomposition and answer different questions: a moving state
-          against a single ground energy. Both are limited by hardware today,
-          one by circuit depth, the other by shot count.
-        </Takeaway>
+          <Trap
+            claim="Hamiltonian simulation has already demonstrated a practical quantum advantage."
+            truth="Demonstrations so far are on systems small enough to check against an exact classical calculation, which is also what makes them convincing as demonstrations. The systems large enough to be out of classical reach are exactly the ones current circuit depth cannot yet run."
+          />
 
-        <Trap
-          claim="Hamiltonian simulation has already demonstrated a practical quantum advantage."
-          truth="Demonstrations so far are on systems small enough to check against an exact classical calculation, which is also what makes them convincing as demonstrations. The systems large enough to be out of classical reach are exactly the ones current circuit depth cannot yet run."
-        />
-        </Row>
+          <Takeaway>
+            Hamiltonian simulation and VQE share a Hamiltonian and a Pauli
+            decomposition and answer different questions: a moving state
+            against a single ground energy. Both are limited by hardware today,
+            one by circuit depth, the other by shot count.
+          </Takeaway>
+        </Rail>
+        </Split>
 
         <SelfCheck
           question="Name one way VQE and Hamiltonian simulation are alike and one way they are fundamentally different."
@@ -821,6 +838,7 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
         title="Every claim, and what it rests on"
         lede="A recap of the chapter in one table. Each row is something the chapter said about simulating a Hamiltonian, next to the identity, construction or measured number that supports it."
       >
+        <Split>
         <Figure
           id="catalogue"
           label="The chapter's claims, and their support"
@@ -830,19 +848,22 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
           <VariationalRecap rows={RECAP} />
         </Figure>
 
-        <Takeaway>
-          A circuit for U(t) = e^(-iHt) is built by splitting H into Pauli
-          terms, exponentiating each one exactly, and repeating the whole
-          product enough times to control the error that the split
-          introduces. The error falls roughly as one over the step count for
-          the first-order formula and faster for second order. Every step is
-          more gates a real circuit has to survive.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            A circuit for U(t) = e^(-iHt) is built by splitting H into Pauli
+            terms, exponentiating each one exactly, and repeating the whole
+            product enough times to control the error that the split
+            introduces. The error falls roughly as one over the step count for
+            the first-order formula and faster for second order. Every step is
+            more gates a real circuit has to survive.
+          </Takeaway>
 
-        <SelfCheck
-          question="One sentence: what does a Trotterized circuit actually compute?"
-          answer="An approximation to e^(-iHt)|0⟩, built from a fixed sequence of exact single-term rotations and CNOT staircases, whose accuracy is set by the step count and whose cost, in gates a real device has to run through coherently, grows directly with it."
-        />
+          <SelfCheck
+            question="One sentence: what does a Trotterized circuit actually compute?"
+            answer="An approximation to e^(-iHt)|0⟩, built from a fixed sequence of exact single-term rotations and CNOT staircases, whose accuracy is set by the step count and whose cost, in gates a real device has to run through coherently, grows directly with it."
+          />
+        </Rail>
+        </Split>
       </Part>
       )}
 

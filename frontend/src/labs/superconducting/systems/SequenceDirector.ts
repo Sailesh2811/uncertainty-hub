@@ -157,6 +157,7 @@ export class SequenceDirector {
     this.index = 0;
     exploration.set({ sequenceId: null, sequenceStep: 0 });
     this.controller.showSignal(null);
+    exploration.set({ simTab: null });
     this.controller.clearSelection();
   }
 
@@ -195,6 +196,9 @@ export class SequenceDirector {
       if (!reached || token !== this.token) return false;
     }
 
+    // The text and the computation share the screen: a step may open a
+    // simulation tab beside it.
+    exploration.set({ simTab: step.sim ?? null });
     if (step.explode !== undefined) this.controller.setExplode(step.explode);
 
     // The route is resolved against the parts currently mounted, so it has to

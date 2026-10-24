@@ -97,6 +97,11 @@ export const LESSON_SEO = {
     title: 'Variational Quantum Eigensolver (VQE) Tutorial',
     description: 'Learn how the variational quantum eigensolver finds ground-state energies: ansatz circuits, expectation values and a classical optimizer in the loop.',
   },
+  density_matrices: {
+    name: 'Density Matrices',
+    title: 'Density Matrices: Mixed States and the Partial Trace',
+    description: 'Learn the density matrix: pure and mixed states, populations and coherences, the Bloch ball, eigenvalues as probabilities, and the partial trace of an entangled pair.',
+  },
   noise_model: {
     name: 'Noise Models',
     title: 'Quantum Noise Models: Why Real Qubits Make Errors',
@@ -240,6 +245,10 @@ export const PROJECT_SEO = {
   'portfolio-optimization-quantum-finance': {
     title: 'Quantum Portfolio Optimization with QAOA and VQE',
     description: 'Formulate portfolio optimization as a quantum problem and solve it with QAOA and VQE. Hands-on quantum finance project.',
+  },
+  'quantum-state-tomography': {
+    title: 'Quantum State Tomography Project: Rebuild a Density Matrix',
+    description: 'Rebuild one- and two-qubit density matrices from measurement counts, repair unphysical estimates, and predict the fidelity a noisy device reports.',
   },
   'surface-code-logical-qubit': {
     title: 'Surface Code Project: Build a Logical Qubit',

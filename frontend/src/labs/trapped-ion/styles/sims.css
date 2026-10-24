@@ -493,6 +493,14 @@
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
+.compare-cols.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+@media (max-width: 560px) {
+  .compare-cols.three {
+    grid-template-columns: 1fr;
+  }
+}
 .compare-cols p {
   margin: 2px 0 4px;
   font-size: 12.5px;

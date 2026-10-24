@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Atom, ArrowRight, Lock, Orbit, Snowflake } from 'lucide-react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { HARDWARE_LABS, labForKey } from '../lib/hardwareLabs.js'
+import { COMPARE_ROWS, PLATFORMS } from '../lib/platformCompare.js'
 import { opensLab, useEntitlements } from '../lib/entitlements.js'
 import { useSessionUser } from '../lib/useSessionUser.js'
-import { enterLab, forgetHop, justHopped, labUrl } from '../lib/labSession.js'
+import { enterLab, forgetHop, justHopped, labUrl, labRoute } from '../lib/labSession.js'
 import Paywall from '../components/Paywall.jsx'
 import NotFound from './NotFound'
 import './Tools.css'
@@ -86,10 +87,15 @@ function LabCard({ lab, index, locked, price }) {
  * The API sends a browser with no pass back here with ?pass=missing. Arriving
  * that way straight after a hop means the cookie was not kept, and asking
  * again would loop, so stop and say so.
+ *
+ * A link may name a place inside the lab with a fragment (a lesson's "see it
+ * in 3D", /labs/<key>#/chip/transmon-qubit). The fragment is carried onto the
+ * lab's URL here; browsers keep it through the API's redirects on their own.
  */
 export function LabHandoff() {
   const { lab: key } = useParams()
   const [params] = useSearchParams()
+  const { hash } = useLocation()
   const lab = labForKey(key)
   const user = useSessionUser()
   const { ent, error } = useEntitlements(user)
@@ -102,7 +108,7 @@ export function LabHandoff() {
     if (!go) return undefined
     let alive = true
     labUrl(lab).then(
-      (url) => { if (alive) enterLab(lab.key, url) },
+      (url) => { if (alive) enterLab(lab.key, url + labRoute(hash)) },
       (err) => {
         if (!alive) return
         const detail = err?.response?.data?.detail
@@ -114,7 +120,7 @@ export function LabHandoff() {
       },
     )
     return () => { alive = false }
-  }, [go, lab])
+  }, [go, lab, hash])
 
   if (!lab) return <NotFound />
   if (opens === false || refused === 'locked') {
@@ -155,6 +161,68 @@ export function LabHandoff() {
   )
 }
 
+/** How a value was arrived at, in words a reader can use. */
+const CLASS_LABEL = {
+  typical: 'typical',
+  approximate: 'approximate',
+  'architecture-dependent': 'depends on design',
+  illustrative: 'illustrative',
+  computed: 'computed',
+}
+
+/**
+ * The three platforms side by side, from the same table the labs' own
+ * Compare panels read (lib/platformCompare.js). A real table on a wide
+ * screen; under 720px each row becomes a card with the three values stacked,
+ * which is the same markup restyled, so a screen reader always gets a table.
+ */
+function SideBySide() {
+  return (
+    <section className="labs-compare" aria-labelledby="labs-compare-title">
+      <div className="labs-compare-head">
+        <h2 id="labs-compare-title">Side by side</h2>
+        <p>
+          The same questions asked of all three machines. Numbers are typical of
+          published devices in 2024 to 2026, not of any one product, and each says
+          how it was arrived at. Four more platforms (photons, spins in silicon,
+          diamond and topological qubits) are compared in{' '}
+          <Link to="/lesson/qubit_modalities">Kinds of Qubits</Link>.
+        </p>
+      </div>
+      <div className="labs-compare-scroll">
+        <table className="labs-compare-table">
+          <thead>
+            <tr>
+              <th scope="col"><span className="sr-only">Question</span></th>
+              {PLATFORMS.map((p) => (
+                <th scope="col" key={p.id}>
+                  <Link to={`/labs/${p.lab}#/compare`}>{p.name}</Link>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {COMPARE_ROWS.map((row) => (
+              <tr key={row.id}>
+                <th scope="row">
+                  {row.label}
+                  <span className="labs-compare-trade">{row.tradeoff}</span>
+                </th>
+                {PLATFORMS.map((p) => (
+                  <td key={p.id} data-platform={p.name}>
+                    <span className="labs-compare-value">{row[p.id].value}</span>
+                    <span className="labs-compare-class">{CLASS_LABEL[row[p.id].class] ?? row[p.id].class}</span>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
+
 export default function Labs() {
   const user = useSessionUser()
   const { ent } = useEntitlements(user)
@@ -190,6 +258,8 @@ export default function Labs() {
           <LabCard key={lab.key} lab={lab} index={i} locked={opensLab(ent, lab.key) === false} price={ent?.prices?.lab} />
         ))}
       </ol>
+
+      <SideBySide />
 
       <section className="bench-colophon">
         <div className="bench-colophon-main">

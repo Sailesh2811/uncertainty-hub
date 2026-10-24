@@ -188,6 +188,24 @@ export const COURSES = [
     capstoneTitle:
       'Mitigate the noise of a real device and recover the answer underneath it.',
   },
+  {
+    key: 'information',
+    short: 'Information',
+    number: 8,
+    title: 'Quantum Information Theory',
+    subtitle: 'States you are unsure of, and what they can carry',
+    intro:
+      'The other courses describe a qubit you prepared on purpose. This one describes the rest: a qubit from a machine that sometimes misfires, half of an entangled pair, a state after noise. Learn the density matrix, write every noise process as a map on it, measure how far apart two states are, count the information a qubit can hold, and test correlations no classical plan can match.',
+    needs: 'Course 1 and the noise lesson of Course 6. Matrix multiplication helps; the course explains the rest.',
+    after: 'You can describe any state of a few qubits by its density matrix and say how well an experiment could tell two of them apart.',
+    figure: 'A point inside the Bloch ball: a mixed state, its density matrix beside it.',
+    lessons: [
+      'density_matrices',
+    ],
+    capstone: 'quantum-state-tomography',
+    capstoneTitle:
+      'Rebuild a state from its measurements, and predict what a noisy device reports.',
+  },
 ]
 
 /** Lesson id to the course that holds it. Every lesson is in exactly one. */

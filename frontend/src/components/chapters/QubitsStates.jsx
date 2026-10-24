@@ -17,6 +17,7 @@ import {
   ChapterExit,
   ScrollStage,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useScrollStep } from './useChapterMotion.js'
@@ -150,7 +151,7 @@ export default function QubitsStates({ page = 0 }) {
         </Figure>
         </Split>
 
-        <Row>
+        <Split lean>
         <Prose>
           <p>
             Three useful properties follow from this. A classical bit is
@@ -160,22 +161,24 @@ export default function QubitsStates({ page = 0 }) {
           </p>
         </Prose>
 
-        <RealWorld title="The gap is why your music does not wear out">
-          <p>
-            A cassette tape copied from a cassette copied from a cassette gets
-            audibly worse each time. It stores a smooth quantity, and every
-            copy adds a little noise. A digital file does not degrade in the
-            same way, because each copy rounds every value back to the nearest
-            allowed level. The noise is still present in the physical signal,
-            but the gap prevents small noise from changing the stored bit.
-          </p>
-        </RealWorld>
-        </Row>
+        <Rail>
+          <RealWorld title="The gap is why your music does not wear out">
+            <p>
+              A cassette tape copied from a cassette copied from a cassette gets
+              audibly worse each time. It stores a smooth quantity, and every
+              copy adds a little noise. A digital file does not degrade in the
+              same way, because each copy rounds every value back to the nearest
+              allowed level. The noise is still present in the physical signal,
+              but the gap prevents small noise from changing the stored bit.
+            </p>
+          </RealWorld>
 
-        <Takeaway>
-          A bit is a physical quantity plus an agreement about how to read it.
-          Its reliability comes from the gap between the two allowed readings.
-        </Takeaway>
+          <Takeaway>
+            A bit is a physical quantity plus an agreement about how to read it.
+            Its reliability comes from the gap between the two allowed readings.
+          </Takeaway>
+        </Rail>
+        </Split>
 
         <SelfCheck
           question="A wire is sitting at 1.4 volts. Is that a 0, a 1, or something in between?"
@@ -208,6 +211,7 @@ export default function QubitsStates({ page = 0 }) {
         title="Three things that really are qubits"
         lede="A qubit is any physical system with two clean, well separated states that you can prepare, control and measure. The hardware can look very different, but the mathematics is the same."
       >
+        <Split lean>
         <Prose>
           <p>
             The systems below look nothing alike. One is a superconducting
@@ -229,6 +233,31 @@ export default function QubitsStates({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <RealWorld title="You have already used two of these">
+            <p>
+              An MRI scanner tips the spins of hydrogen nuclei in your body with
+              a radio pulse and listens to them turn back. That is the same
+              physics as panel (b), with nuclear spins instead of an electron
+              spin, and roughly 10<sup>27</sup> of them at once instead of one.
+            </p>
+            <p>
+              Polarized sunglasses are a measurement device for panel (c). They
+              pass light polarized one way and block light polarized across it.
+              Hold two pairs at right angles and almost nothing gets through.{' '}
+              <LessonLink id="measurement" /> uses a chain of filters like these
+              to show that a measurement can prepare a new state, not only
+              reveal an old one.
+            </p>
+          </RealWorld>
+
+          <Takeaway>
+            A qubit is not one specific material. It is any system with two clean
+            states that you can prepare, control and measure.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           wide
           id="hardware"
@@ -237,28 +266,6 @@ export default function QubitsStates({ page = 0 }) {
         >
           <PhysicalQubits />
         </Figure>
-
-        <RealWorld title="You have already used two of these">
-          <p>
-            An MRI scanner tips the spins of hydrogen nuclei in your body with
-            a radio pulse and listens to them turn back. That is the same
-            physics as panel (b), with nuclear spins instead of an electron
-            spin, and roughly 10<sup>27</sup> of them at once instead of one.
-          </p>
-          <p>
-            Polarized sunglasses are a measurement device for panel (c). They
-            pass light polarized one way and block light polarized across it.
-            Hold two pairs at right angles and almost nothing gets through.{' '}
-            <LessonLink id="measurement" /> uses a chain of filters like these
-            to show that a measurement can prepare a new state, not only
-            reveal an old one.
-          </p>
-        </RealWorld>
-
-        <Takeaway>
-          A qubit is not one specific material. It is any system with two clean
-          states that you can prepare, control and measure.
-        </Takeaway>
 
         <SelfCheck
           question="A harmonic oscillator has many evenly spaced energy levels. Why can you not just use its bottom two as a qubit and ignore the rest?"
@@ -343,6 +350,7 @@ export default function QubitsStates({ page = 0 }) {
         </Figure>
         </Split>
 
+        <Row>
         <Trap
           claim="A qubit is 0 and 1 at the same time."
           truth="A qubit is described by two amplitudes at the same time. That is not the same as storing two ordinary values."
@@ -352,6 +360,7 @@ export default function QubitsStates({ page = 0 }) {
           |ψ⟩ = α|0⟩ + β|1⟩ is a list of two numbers, one per outcome. The
           numbers are amplitudes, not probabilities.
         </Takeaway>
+        </Row>
 
         <SelfCheck
           question="Someone writes a state as 0.6|0⟩ + 0.8|1⟩ and tells you the qubit is 60% likely to give 0. What is wrong with that sentence?"
@@ -405,17 +414,24 @@ export default function QubitsStates({ page = 0 }) {
           </p>
         </Prose>
 
-        <RealWorld title="Noise cancelling headphones do exactly this">
-          <p>
-            A noise cancelling headphone listens to the sound arriving at your
-            ear and plays the same wave back upside down. Two sounds arrive and
-            you hear silence. Nobody finds this mysterious, and nobody says the
-            headphone "removed" the noise. The two waves simply added, and the
-            sum was zero. The coating on a camera lens is the same trick with
-            light. Quantum mechanics says the numbers attached to{' '}
-            <em>outcomes</em> behave this way too.
-          </p>
-        </RealWorld>
+        <Rail>
+          <RealWorld title="Noise cancelling headphones do exactly this">
+            <p>
+              A noise cancelling headphone listens to the sound arriving at your
+              ear and plays the same wave back upside down. Two sounds arrive and
+              you hear silence. Nobody finds this mysterious, and nobody says the
+              headphone "removed" the noise. The two waves simply added, and the
+              sum was zero. The coating on a camera lens is the same trick with
+              light. Quantum mechanics says the numbers attached to{' '}
+              <em>outcomes</em> behave this way too.
+            </p>
+          </RealWorld>
+
+          <Takeaway>
+            Amplitudes add and can cancel. Probabilities only pile up. Squaring
+            happens last. That order is what makes interference possible.
+          </Takeaway>
+        </Rail>
         </Split>
 
         <Figure
@@ -426,11 +442,6 @@ export default function QubitsStates({ page = 0 }) {
         >
           <Interference />
         </Figure>
-
-        <Takeaway>
-          Amplitudes add and can cancel. Probabilities only pile up. Squaring
-          happens last. That order is what makes interference possible.
-        </Takeaway>
 
         <SelfCheck
           question="An outcome can be reached by two routes, each of which on its own would give it a 25% chance. Classically the answer is exactly 50%. Quantum mechanically, what is the full range of answers?"
@@ -513,10 +524,17 @@ export default function QubitsStates({ page = 0 }) {
         </Figure>
         </Split>
 
+        <Row>
         <Trap
           claim="A pair of amplitudes whose squares do not total 1 is still a qubit state, just a badly scaled one."
           truth="It describes no qubit at all. Rescaling it, as in the worked example below, finds the state it was meant to be. The rule was never optional."
         />
+
+        <Takeaway>
+          Square the size of the amplitude to get the probability. The squares
+          add to one because the measurement always returns something.
+        </Takeaway>
+        </Row>
 
         <Worked
           title="Normalising a state, and reading its odds"
@@ -555,11 +573,6 @@ export default function QubitsStates({ page = 0 }) {
             </>
           }
         />
-
-        <Takeaway>
-          Square the size of the amplitude to get the probability. The squares
-          add to one because the measurement always returns something.
-        </Takeaway>
 
         <SelfCheck
           question="A qubit gives 0 nine times in a hundred. Roughly what is |β|?"
@@ -620,15 +633,23 @@ export default function QubitsStates({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="complex"
-          label="Adding two arrows"
-          caption="Both amplitudes have length 1. Turn the second one and watch the sum run from 2, through √2 at right angles, to exactly 0 when they oppose. The squared length underneath is how much arrives compared with one path alone. Fig. 4 charted the same quantity with 4.00 shown as 100%, and here the arithmetic shows instead of the waves."
-        >
-          <ComplexAdd />
-        </Figure>
+        <Rail>
+          <Figure
+            id="complex"
+            label="Adding two arrows"
+            caption="Both amplitudes have length 1. Turn the second one and watch the sum run from 2, through √2 at right angles, to exactly 0 when they oppose. The squared length underneath is how much arrives compared with one path alone. Fig. 4 charted the same quantity with 4.00 shown as 100%, and here the arithmetic shows instead of the waves."
+          >
+            <ComplexAdd />
+          </Figure>
+
+          <Takeaway>
+            An amplitude is an arrow, with a length and an angle. Arrows add tip
+            to tail, and the probability is the squared length of the result.
+          </Takeaway>
+        </Rail>
         </Split>
 
+        <Row>
         <RealWorld title="Engineers have done this since the 1890s">
           <p>
             Alternating current is described in exactly this way. A voltage is
@@ -645,6 +666,7 @@ export default function QubitsStates({ page = 0 }) {
           claim="Complex numbers are an optional convenience."
           truth="They are the simplest system that fits the experiments. Two routes of fixed size on a line can only fully reinforce or fully cancel. A plane of directions lets interference vary smoothly between those extremes, which is what real experiments show."
         />
+        </Row>
 
         <Worked
           title="Two routes, 60° apart"
@@ -685,11 +707,6 @@ export default function QubitsStates({ page = 0 }) {
             </>
           }
         />
-
-        <Takeaway>
-          An amplitude is an arrow, with a length and an angle. Arrows add tip
-          to tail, and the probability is the squared length of the result.
-        </Takeaway>
 
         <SelfCheck
           question="You multiply one of a qubit's two amplitudes by i, which means a quarter turn. Which probability changes?"
@@ -743,17 +760,24 @@ export default function QubitsStates({ page = 0 }) {
           </p>
         </Prose>
 
-        <RealWorld title="Wire one speaker backwards">
-          <p>
-            Swap the two wires on one speaker of a stereo pair and the bass
-            largely disappears from the middle of the room. Each speaker plays
-            just as loudly as before. The two cones now move in opposite directions, and where
-            the waves overlap they cancel. Swap <em>both</em> speakers and
-            nothing at all happens, because only the difference between them
-            was ever audible. That is the difference between relative and
-            global phase.
-          </p>
-        </RealWorld>
+        <Rail>
+          <RealWorld title="Wire one speaker backwards">
+            <p>
+              Swap the two wires on one speaker of a stereo pair and the bass
+              largely disappears from the middle of the room. Each speaker plays
+              just as loudly as before. The two cones now move in opposite directions, and where
+              the waves overlap they cancel. Swap <em>both</em> speakers and
+              nothing at all happens, because only the difference between them
+              was ever audible. That is the difference between relative and
+              global phase.
+            </p>
+          </RealWorld>
+
+          <Takeaway>
+            Global phase does not change the physical state. Relative phase does.
+            Probabilities in the 0/1 basis cannot show it, but interference can.
+          </Takeaway>
+        </Rail>
         </Split>
 
         <Figure
@@ -764,11 +788,6 @@ export default function QubitsStates({ page = 0 }) {
         >
           <Phase />
         </Figure>
-
-        <Takeaway>
-          Global phase does not change the physical state. Relative phase does.
-          Probabilities in the 0/1 basis cannot show it, but interference can.
-        </Takeaway>
 
         <SelfCheck
           question="Two labs each hand you a qubit. One is (|0⟩ + |1⟩)/√2, the other is (|0⟩ − |1⟩)/√2. Can you tell which is which by measuring in the 0/1 basis, however many copies you are given?"
@@ -835,16 +854,28 @@ export default function QubitsStates({ page = 0 }) {
         </Prose>
         </div>
 
-        <RealWorld title="It is latitude and longitude">
-          <p>
-            θ is measured down from the pole rather than up from the equator,
-            and φ is longitude. The comparison is worth taking literally. Two
-            numbers pin a point on the Earth's surface, and there is no third
-            number hiding underneath. A state on the Bloch sphere is complete
-            in the same way a latitude and longitude is complete. There is
-            nothing else about the qubit left to specify.
-          </p>
-        </RealWorld>
+        <Rail>
+          <RealWorld title="It is latitude and longitude">
+            <p>
+              θ is measured down from the pole rather than up from the equator,
+              and φ is longitude. The comparison is worth taking literally. Two
+              numbers pin a point on the Earth's surface, and there is no third
+              number hiding underneath. A state on the Bloch sphere is complete
+              in the same way a latitude and longitude is complete. There is
+              nothing else about the qubit left to specify.
+            </p>
+          </RealWorld>
+
+          <Trap
+            claim="The Bloch sphere shows where the qubit really is, and measurement reveals which pole it was secretly nearest."
+            truth="The arrow is the complete state, not a pointer to a hidden value. A state on the equator is not secretly at one pole. When you measure it in the 0/1 basis, the measurement produces one of the two outcomes with equal probability."
+          />
+
+          <Takeaway>
+            Two angles describe any single qubit. θ sets the odds, φ sets the
+            phase, and the surface is the entire space of states.
+          </Takeaway>
+        </Rail>
         </Split>
 
         <Figure
@@ -867,11 +898,6 @@ export default function QubitsStates({ page = 0 }) {
             />
           </div>
         </Figure>
-
-        <Trap
-          claim="The Bloch sphere shows where the qubit really is, and measurement reveals which pole it was secretly nearest."
-          truth="The arrow is the complete state, not a pointer to a hidden value. A state on the equator is not secretly at one pole. When you measure it in the 0/1 basis, the measurement produces one of the two outcomes with equal probability."
-        />
 
         <Worked
           title="From a point on the sphere back to two amplitudes"
@@ -909,11 +935,6 @@ export default function QubitsStates({ page = 0 }) {
             </>
           }
         />
-
-        <Takeaway>
-          Two angles describe any single qubit. θ sets the odds, φ sets the
-          phase, and the surface is the entire space of states.
-        </Takeaway>
 
         <SelfCheck
           question="Where do all the states that give a perfect 50/50 split live on the sphere, and how many of them are there?"
@@ -978,19 +999,21 @@ export default function QubitsStates({ page = 0 }) {
           </p>
         </Prose>
 
-        <RealWorld title="Some tests destroy what they test">
-          <p>
-            You can find out whether a match lights by striking it, and then
-            you no longer have an unstruck match. Crash testing a car tells you
-            what you wanted to know about that car and leaves you without the
-            car. Quantum measurement is in that family.
-          </p>
-          <p>
-            You might hope to copy the qubit first and measure the copies. The
-            no cloning theorem says an unknown state cannot be copied, and{' '}
-            <LessonLink id="measurement" /> proves it.
-          </p>
-        </RealWorld>
+        <Rail>
+          <RealWorld title="Some tests destroy what they test">
+            <p>
+              You can find out whether a match lights by striking it, and then
+              you no longer have an unstruck match. Crash testing a car tells you
+              what you wanted to know about that car and leaves you without the
+              car. Quantum measurement is in that family.
+            </p>
+            <p>
+              You might hope to copy the qubit first and measure the copies. The
+              no cloning theorem says an unknown state cannot be copied, and{' '}
+              <LessonLink id="measurement" /> proves it.
+            </p>
+          </RealWorld>
+        </Rail>
         </Split>
 
         <Figure
@@ -1002,6 +1025,7 @@ export default function QubitsStates({ page = 0 }) {
           <Measurement />
         </Figure>
 
+        <Split lean>
         <Prose>
           <p>
             That is all this lesson needs from measurement. The rest has its
@@ -1012,10 +1036,13 @@ export default function QubitsStates({ page = 0 }) {
           </p>
         </Prose>
 
-        <Takeaway>
-          One measurement gives one bit. The original state is not recoverable.
-          What is left afterwards is the state matching the answer you got.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            One measurement gives one bit. The original state is not recoverable.
+            What is left afterwards is the state matching the answer you got.
+          </Takeaway>
+        </Rail>
+        </Split>
 
         <SelfCheck
           question="You measure a qubit in some unknown state and get 0. You measure it again straight away. What comes out, and what have you learned?"
@@ -1047,6 +1074,7 @@ export default function QubitsStates({ page = 0 }) {
         title="Every claim, and what it rests on"
         lede="The chapter made nine claims about one qubit. Each one is listed with the part, figure or rule it came from, so you can go back to the evidence."
       >
+        <Split>
         <FoundationsRecap
           caption="Qubits and Quantum States, claim by claim."
           rows={[
@@ -1062,30 +1090,34 @@ export default function QubitsStates({ page = 0 }) {
           ]}
         />
 
-        <Takeaway>
-          A single-qubit state has two complex, normalised amplitudes. A
-          measurement uses their squared magnitudes to return one bit, then
-          leaves the qubit in the state matching that result.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            A single-qubit state has two complex, normalised amplitudes. A
+            measurement uses their squared magnitudes to return one bit, then
+            leaves the qubit in the state matching that result.
+          </Takeaway>
 
-        <SelfCheck
-          question="A friend insists the qubit really does have a definite value before you look, and that we simply cannot know it. Which part of this chapter would you ask them to explain?"
-          answer={
-            <>
-              <p>
-                <b>Part 04.</b> Give a hidden value two routes to the same
-                outcome and that outcome can only become more likely. Amplitudes
-                on two routes can cancel, which needs something a hidden value
-                does not have: a sign, or more generally a phase.
-              </p>
-              <p>
-                <LessonLink id="superposition" /> turns this into an
-                experiment with a coin and a qubit side by side, and the coin
-                never leaves fifty fifty.
-              </p>
-            </>
-          }
-        />
+          <SelfCheck
+            question="A friend insists the qubit really does have a definite value before you look, and that we simply cannot know it. Which part of this chapter would you ask them to explain?"
+            answer={
+              <>
+                <p>
+                  <b>Part 04.</b> Give a hidden value two routes to the same
+                  outcome and that outcome can only become more likely. Amplitudes
+                  on two routes can cancel, which needs something a hidden value
+                  does not have: a sign, or more generally a phase.
+                </p>
+                <p>
+                  <LessonLink id="superposition" /> turns this into an
+                  experiment with a coin and a qubit side by side, and the coin
+                  never leaves fifty fifty.
+                </p>
+              </>
+            }
+          />
+        </Rail>
+        </Split>
+
       </Part>
       )}
 

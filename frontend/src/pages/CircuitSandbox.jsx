@@ -6,13 +6,14 @@ import {
 } from 'lucide-react'
 import {
   emptyCircuit, placeNewGate, moveGate as moveGateModel, removeGate, updateGate,
-  setInit, setNumQubits, setCondition, rewireControl, duplicateGate, pasteGate,
-  autoArrange, optimizeCircuit, maxColumn, gateSpan, findFreeColumn,
+  setInit, setNumQubits, setCondition, rewireControl,
+  autoArrange, optimizeCircuit, maxColumn, gateSpan, findFreeColumn, gateWires,
+  moveGates, removeGates, copyGates, pasteGates, duplicateGates,
   MIN_QUBITS, MAX_QUBITS,
 } from '../lib/quantum/circuitModel.js'
 import { readSharedCircuit, clearSharedParam, readDraft, saveDraft } from '../lib/quantum/persistence.js'
 import { INIT_ORDER, GATE_DEFS } from '../lib/quantum/gates.js'
-import { simulate } from '../lib/quantum/simulator.js'
+import { simulateStepped, normalizeStep, shiftStep, stepPosition } from '../lib/quantum/stepThrough.js'
 import GatePalette, { GateShortcuts } from '../components/circuit/GatePalette.jsx'
 import CircuitCanvas from '../components/circuit/CircuitCanvas.jsx'
 import GateInspector from '../components/circuit/GateInspector.jsx'
@@ -25,6 +26,9 @@ import ProjectMenu from '../components/circuit/ProjectMenu.jsx'
 import ChallengePanel from '../components/circuit/ChallengePanel.jsx'
 import HardwareRunLauncher from '../components/circuit/HardwareRunLauncher.jsx'
 import TemplatesGallery from '../components/circuit/TemplatesGallery.jsx'
+import StepControls from '../components/circuit/StepControls.jsx'
+import AddToNotebookButton from '../components/notebook/AddToNotebookButton.jsx'
+import { circuitOutcomes } from '../lib/quantum/outcomes.js'
 import '../components/circuit/circuit.css'
 
 function initialCircuit() {
@@ -53,8 +57,32 @@ export default function CircuitSandbox() {
   const [circuit, setCircuitRaw] = useState(restored.circuit)
   const [past, setPast] = useState(restored.past)
   const [future, setFuture] = useState(restored.future)
-  const [selectedId, setSelectedId] = useState(null)
+  // The selection is a set, so a group can be moved, copied or removed as one.
+  // `selectedId` is the single gate the inspector edits, when there is one.
+  const [selectedIds, setSelectedIds] = useState(() => new Set())
+  const selectedId = selectedIds.size === 1 ? [...selectedIds][0] : null
+  // A click selects one gate; with Shift, Ctrl or Cmd it toggles that gate
+  // in the group instead.
+  const handleSelect = useCallback((id, { additive = false } = {}) => {
+    if (!id) { setSelectedIds(new Set()); return }
+    setSelectedIds(prev => {
+      if (!additive) return new Set([id])
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }, [])
+  const handleSelectRect = useCallback((ids, additive) => {
+    setSelectedIds(prev => new Set(additive ? [...prev, ...ids] : ids))
+  }, [])
   const [shotTick, setShotTick] = useState(0)
+  // Step-through cursor: null is the whole circuit (see lib/quantum/stepThrough.js).
+  const [stepRaw, setStep] = useState(null)
+  // Measurement draws are seeded so the stepped prefix and the whole circuit
+  // share one history; Re-roll moves the seed. The base is random so two
+  // visits do not always collapse the same way.
+  const [seedBase] = useState(() => Math.floor(Math.random() * 2 ** 31))
   // One-shot message for actions that change the circuit out from under the
   // user (Optimize, Arrange, template load). Cleared by the next edit.
   const [notice, setNotice] = useState(() => (restored.shared
@@ -95,6 +123,7 @@ export default function CircuitSandbox() {
     setFuture([])
     setCircuitRaw(next)
     setNotice(null)
+    setStep(null)
   }, [circuit])
 
   const undo = useCallback(() => {
@@ -103,6 +132,7 @@ export default function CircuitSandbox() {
     setCircuitRaw(past[past.length - 1])
     setPast(p => p.slice(0, -1))
     setNotice(null)
+    setStep(null)
   }, [past, circuit])
 
   const redo = useCallback(() => {
@@ -111,12 +141,21 @@ export default function CircuitSandbox() {
     setCircuitRaw(future[0])
     setFuture(f => f.slice(1))
     setNotice(null)
+    setStep(null)
   }, [future, circuit])
 
-  // shotTick has no bearing on the circuit itself — it exists purely to force a
-  // fresh Math.random() draw for Measure gates when the user asks to re-roll.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const sim = useMemo(() => simulate(circuit), [circuit, shotTick])
+  // shotTick has no bearing on the circuit itself — it moves the seed so
+  // Measure gates draw a fresh outcome when the user asks to re-roll.
+  // `sim` is the whole circuit (stats, validation); `viewSim` is the state at
+  // the step cursor, which the canvas and State Analysis read.
+  const step = normalizeStep(circuit, stepRaw)
+  const { full: sim, view: viewSim, viewCircuit } = useMemo(
+    () => simulateStepped(circuit, step, seedBase + shotTick),
+    [circuit, step, seedBase, shotTick],
+  )
+  const shiftCursor = useCallback((delta) => {
+    setStep(s => shiftStep(circuit, normalizeStep(circuit, s), delta))
+  }, [circuit])
   const selectedGate = circuit.gates.find(g => g.id === selectedId) || null
   const hasMeasurements = circuit.gates.some(g => g.type === 'MEASURE')
 
@@ -124,7 +163,7 @@ export default function CircuitSandbox() {
     const next = placeNewGate(circuit, type, row, col)
     if (next === circuit) return
     commit(next)
-    setSelectedId(next.gates[next.gates.length - 1].id)
+    setSelectedIds(new Set([next.gates[next.gates.length - 1].id]))
   }, [circuit, commit])
 
   // A click (or Enter) on a palette tile lands on the selected gate's wire,
@@ -135,8 +174,17 @@ export default function CircuitSandbox() {
   }, [circuit, dropNewGate, selectedGate])
 
   const handleMove = useCallback((id, row, col, grabRow) => {
+    if (selectedIds.size > 1 && selectedIds.has(id)) {
+      const gate = circuit.gates.find(g => g.id === id)
+      if (!gate) return
+      const anchor = grabRow != null ? grabRow : Math.min(...gateWires(gate))
+      const next = moveGates(circuit, [...selectedIds], gate.type === 'BARRIER' ? 0 : row - anchor, col - gate.column)
+      // Off the register or onto another gate: nothing moved, no undo step.
+      if (next !== circuit) commit(next)
+      return
+    }
     commit(moveGateModel(circuit, id, row, col, grabRow))
-  }, [circuit, commit])
+  }, [circuit, commit, selectedIds])
 
   // Dropping a control on an illegal wire returns the circuit unchanged; don't
   // push an undo step for a gesture that did nothing.
@@ -144,35 +192,50 @@ export default function CircuitSandbox() {
     const next = rewireControl(circuit, id, index, row, col)
     if (next === circuit) return
     commit(next)
-    setSelectedId(id)
+    setSelectedIds(new Set([id]))
   }, [circuit, commit])
 
-  // A detached copy, so editing or deleting the original leaves it intact.
+  // Detached copies of one or more gates, so editing or deleting the
+  // originals leaves them intact. Always an array; a single gate is a group
+  // of one.
   const [clipboard, setClipboard] = useState(null)
 
+  // Duplicate acts on the whole selection when the gate is part of it.
   const handleDuplicate = useCallback((id) => {
-    const { circuit: next, id: copyId } = duplicateGate(circuit, id)
-    if (!copyId) return
+    const ids = selectedIds.size > 1 && selectedIds.has(id) ? [...selectedIds] : [id]
+    const { circuit: next, ids: copies } = duplicateGates(circuit, ids)
+    if (!copies.length) return
     commit(next)
-    setSelectedId(copyId)
-  }, [circuit, commit])
+    setSelectedIds(new Set(copies))
+    if (copies.length > 1) setNotice(`Duplicated ${copies.length} gates. Ctrl+Z removes them.`)
+  }, [circuit, commit, selectedIds])
 
-  const handleCopy = useCallback((id) => {
-    const gate = circuit.gates.find(g => g.id === id)
-    if (gate) setClipboard(gate)
-  }, [circuit])
+  const handleCopy = useCallback(() => {
+    if (!selectedIds.size) return
+    setClipboard(copyGates(circuit, [...selectedIds]))
+    if (selectedIds.size > 1) setNotice(`Copied ${selectedIds.size} gates. Ctrl+V pastes them.`)
+  }, [circuit, selectedIds])
 
   const handlePaste = useCallback(() => {
-    if (!clipboard) return
-    // Land next to the selection when there is one, otherwise at the end.
-    const anchor = circuit.gates.find(g => g.id === selectedId)
-    const row = anchor ? anchor.targets[anchor.targets.length - 1] : 0
-    const col = anchor ? anchor.column + 1 : maxColumn(circuit) + 1
-    const { circuit: next, id } = pasteGate(circuit, clipboard, row, col)
-    if (!id) return
+    if (!clipboard?.length) return
+    // Land just after the selection when there is one, otherwise at the end.
+    const sel = circuit.gates.filter(g => selectedIds.has(g.id))
+    const wires = sel.filter(g => g.type !== 'BARRIER').flatMap(gateWires)
+    const row = wires.length ? Math.min(...wires) : 0
+    const col = sel.length ? Math.max(...sel.map(g => g.column)) + 1 : maxColumn(circuit) + 1
+    const { circuit: next, ids } = pasteGates(circuit, clipboard, row, col)
+    if (!ids.length) return
     commit(next)
-    setSelectedId(id)
-  }, [circuit, clipboard, selectedId, commit])
+    setSelectedIds(new Set(ids))
+  }, [circuit, clipboard, selectedIds, commit])
+
+  const handleDeleteSelection = useCallback(() => {
+    const ids = [...selectedIds]
+    if (!ids.length) return
+    commit(removeGates(circuit, ids))
+    setSelectedIds(new Set())
+    setNotice(`Removed ${ids.length} gates. Ctrl+Z restores them.`)
+  }, [circuit, commit, selectedIds])
 
   // Every way of removing a gate (Del, the remove button, a double-click or
   // double-tap) says so: a double-click meant as "select" that removed the
@@ -180,7 +243,12 @@ export default function CircuitSandbox() {
   const handleDelete = useCallback((id) => {
     const gate = circuit.gates.find(g => g.id === id)
     commit(removeGate(circuit, id))
-    setSelectedId(s => (s === id ? null : s))
+    setSelectedIds(prev => {
+      if (!prev.has(id)) return prev
+      const next = new Set(prev)
+      next.delete(id)
+      return next
+    })
     if (gate) {
       const name = GATE_DEFS[gate.type]?.label || gate.type
       setNotice(`Removed ${name}. Ctrl+Z restores it.`)
@@ -245,7 +313,7 @@ export default function CircuitSandbox() {
 
   const handleLoadTemplate = useCallback((tpl, label) => {
     commit(tpl)
-    setSelectedId(null)
+    setSelectedIds(new Set())
     if (label) setNotice(`Loaded ${label}. Ctrl+Z returns to your circuit.`)
   }, [commit])
 
@@ -267,7 +335,7 @@ export default function CircuitSandbox() {
   const handleOptimize = useCallback(() => {
     const { circuit: next, removed } = optimizeCircuit(circuit)
     commit(next)
-    setSelectedId(null)
+    setSelectedIds(new Set())
     setNotice(
       removed === 0
         ? 'Nothing to cancel, no inverse pairs or mergeable rotations here.'
@@ -278,7 +346,7 @@ export default function CircuitSandbox() {
   const handleClear = useCallback(() => {
     const n = circuit.gates.length
     commit({ ...circuit, gates: [] })
-    setSelectedId(null)
+    setSelectedIds(new Set())
     setNotice(`Cleared ${n} gate${n === 1 ? '' : 's'}. Ctrl+Z brings them back.`)
   }, [circuit, commit])
 
@@ -286,7 +354,7 @@ export default function CircuitSandbox() {
   // through commit and Ctrl+Z brings the old circuit back.
   const prepareForChallenge = useCallback((numQubits) => {
     commit({ ...setNumQubits(circuit, numQubits), gates: [] })
-    setSelectedId(null)
+    setSelectedIds(new Set())
     setNotice(`Canvas cleared to ${numQubits} qubit${numQubits === 1 ? '' : 's'}. Ctrl+Z returns your circuit.`)
   }, [circuit, commit])
 
@@ -309,7 +377,7 @@ export default function CircuitSandbox() {
 
   const changeQubits = useCallback((delta) => {
     commit(setNumQubits(circuit, circuit.numQubits + delta))
-    setSelectedId(null)
+    setSelectedIds(new Set())
   }, [circuit, commit])
 
   useEffect(() => {
@@ -321,9 +389,17 @@ export default function CircuitSandbox() {
       // Escape first (useDialog stops it there), and anything that already
       // claimed the key is left alone.
       if (e.key === 'Escape') {
-        if (selectedId && !e.defaultPrevented && !e.target.closest?.('[role="dialog"], [role="menu"], [role="listbox"]')) {
-          setSelectedId(null)
-        }
+        if (e.defaultPrevented || e.target.closest?.('[role="dialog"], [role="menu"], [role="listbox"]')) return
+        // Let go of the selection first, then of the step cursor.
+        if (selectedIds.size) setSelectedIds(new Set())
+        else if (step != null) setStep(null)
+        return
+      }
+
+      if ((e.key === '[' || e.key === ']') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (e.target.isContentEditable) return
+        e.preventDefault()
+        shiftCursor(e.key === '[' ? -1 : 1)
         return
       }
 
@@ -334,24 +410,33 @@ export default function CircuitSandbox() {
         return
       }
 
-      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId) {
+      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedIds.size > 1) {
+        e.preventDefault()
+        handleDeleteSelection()
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId) {
         e.preventDefault()
         handleDelete(selectedId)
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && circuit.gates.length) {
+        // Select every gate. Only claimed on the canvas page itself; text
+        // fields returned early above, so their own select-all still works.
+        e.preventDefault()
+        setSelectedIds(new Set(circuit.gates.map(g => g.id)))
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
         e.preventDefault()
         undo()
       } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) {
         e.preventDefault()
         redo()
-      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && selectedId) {
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && selectedIds.size) {
         e.preventDefault()
-        handleDuplicate(selectedId)
-      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' && selectedId) {
+        handleDuplicate([...selectedIds][0])
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' && selectedIds.size) {
         // Only claim the shortcut when a gate is selected; otherwise leave the
         // browser's own copy alone so page text stays copyable.
+        if (window.getSelection?.()?.toString()) return
         e.preventDefault()
-        handleCopy(selectedId)
-      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v' && clipboard) {
+        handleCopy()
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v' && clipboard?.length) {
         e.preventDefault()
         handlePaste()
       }
@@ -359,7 +444,7 @@ export default function CircuitSandbox() {
 
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [selectedId, handleDelete, undo, redo, clipboard, handleDuplicate, handleCopy, handlePaste, keysOpen, showKeys])
+  }, [selectedId, selectedIds, handleDelete, handleDeleteSelection, undo, redo, clipboard, handleDuplicate, handleCopy, handlePaste, keysOpen, showKeys, step, shiftCursor, circuit])
 
   const handleExport = (code, sdk) => navigate('/compiler', { state: { code, sdk } })
 
@@ -390,6 +475,13 @@ export default function CircuitSandbox() {
               <div className="cs-panel-actions">
                 <TemplatesMenu onLoad={handleLoadTemplate} />
                 <ProjectMenu circuit={circuit} onLoad={handleLoadTemplate} />
+                <AddToNotebookButton
+                  what="this circuit and its outcomes"
+                  defaultTitle="Circuit Sandbox experiment"
+                  disabled={!circuit.gates.length}
+                  label="Notebook"
+                  getBlocks={async () => (await import('../lib/notebook/appendToNote.js')).sandboxBlocks(circuit, { outcomes: circuitOutcomes(circuit) })}
+                />
                 <button
                   type="button"
                   className="cs-btn is-icon"
@@ -519,11 +611,19 @@ export default function CircuitSandbox() {
               </button>
             </div>
 
+            {circuit.gates.length > 0 && (
+              <StepControls circuit={circuit} step={step} onStep={setStep} onShift={shiftCursor} />
+            )}
+
             <CircuitCanvas
               circuit={circuit}
-              sim={sim}
+              sim={viewSim}
+              step={step}
+              onStepTo={setStep}
               selectedId={selectedId}
-              onSelect={setSelectedId}
+              selectedIds={selectedIds}
+              onSelect={handleSelect}
+              onSelectRect={handleSelectRect}
               onDropNewGate={dropNewGate}
               onMoveGate={handleMove}
               onRewireControl={handleRewireControl}
@@ -533,6 +633,17 @@ export default function CircuitSandbox() {
 
             {circuit.gates.length === 0 && (
               <TemplatesGallery onLoad={handleLoadTemplate} />
+            )}
+
+            {selectedIds.size > 1 && (
+              <div className="cs-group-bar" role="group" aria-label="Selected gates">
+                <span className="cs-group-count">{selectedIds.size} gates selected</span>
+                <span className="cs-group-hint">Drag one to move them all, or nudge with the arrow keys.</span>
+                <button type="button" className="cs-btn" onClick={() => handleDuplicate([...selectedIds][0])}>Duplicate</button>
+                <button type="button" className="cs-btn" onClick={handleCopy}>Copy</button>
+                <button type="button" className="cs-btn is-danger" onClick={handleDeleteSelection}>Remove</button>
+                <button type="button" className="cs-btn" onClick={() => setSelectedIds(new Set())}>Clear selection</button>
+              </div>
             )}
 
             {selectedGate && (
@@ -575,7 +686,15 @@ export default function CircuitSandbox() {
             <GateShortcuts open={keysOpen} onToggle={setKeysOpen} detailsRef={keysRef} />
         </section>
 
-        <VizDock circuit={circuit} sim={sim} showHardwareRun={false} />
+        <VizDock
+          circuit={viewCircuit}
+          sim={viewSim}
+          showHardwareRun={false}
+          stepNote={step == null ? null : (() => {
+            const { index, total } = stepPosition(circuit, step)
+            return index === 0 ? `Initial state, step 0 of ${total}` : `After step ${index} of ${total}`
+          })()}
+        />
         <ChallengePanel circuit={circuit} onPrepare={prepareForChallenge} />
         <ExportPanel circuit={circuit} onExport={handleExport} />
       </div>

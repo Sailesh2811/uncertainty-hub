@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { NOMINAL, solve, type CryoInput, type CryoState } from "./cryoModel";
+import { NOMINAL, solve, type CryoInput, type CryoState } from "@lab-sc/physics/cryoModel";
 
 /**
  * The state of the running refrigerator.

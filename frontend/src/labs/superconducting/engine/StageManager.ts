@@ -143,6 +143,11 @@ export class StageManager {
   }
 
   /** Mounts the first stage with no transition. */
+  /** The mounted stage's root object, for measuring it (the room shell). */
+  get mountedRoot(): THREE.Object3D | null {
+    return this.mounted?.root ?? null;
+  }
+
   async mountRoot(id: StageId) {
     const definition = this.definitions.get(id);
     if (!definition) throw new Error(`[stage] "${id}" is not registered`);

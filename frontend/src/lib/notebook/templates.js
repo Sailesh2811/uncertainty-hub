@@ -2,7 +2,16 @@
 // so blocks get unique ids on every creation. Templates are seed content only —
 // after creation, every note behaves the same in the editor.
 
-import { textBlock, codeBlock, circuitBlock, DEFAULT_FOLDER } from './notebookStore.js'
+import { textBlock, codeBlock, circuitBlock, plotBlock, DEFAULT_FOLDER } from './notebookStore.js'
+
+// Expected against observed for a Bell pair, ready for the reader's counts.
+const BELL_PLOT = () => plotBlock({
+  kind: 'bar',
+  title: 'Bell pair, expected and observed',
+  xLabel: 'outcome',
+  yLabel: 'count',
+  data: 'outcome, expected, observed\n00, 512, \n01, 0, \n10, 0, \n11, 512, ',
+})
 
 const BELL_CIRCUIT = {
   n: 2,
@@ -123,8 +132,9 @@ What are you testing, and what do you expect to happen?`),
 
 The circuit under test:`),
         circuitBlock({ data: BELL_CIRCUIT, source: 'manual', name: 'Bell state' }),
-        textBlock(`> [!question] Before running
-> What measurement outcomes should this circuit produce, and why?`),
+        textBlock(`## Prediction
+
+Before running: which outcomes should this circuit produce, with what probability, and why?`),
         textBlock(`## Code
 
 Run the experiment and capture the measurement counts:`),
@@ -133,7 +143,10 @@ Run the experiment and capture the measurement counts:`),
 
 - Expected: roughly 50% \`00\` and 50% \`11\`.
 - Observed:
-- Notes:`),
+- Notes:
+
+Fill the observed column of the plot with your counts:`),
+        BELL_PLOT(),
       ],
     }),
   },
@@ -195,6 +208,10 @@ $$ \\ket{\\psi} = \\frac{\\ket{0} + \\ket{1}}{\\sqrt{2}} $$
 
 A short summary of what was done and found.
 
+## Prediction
+
+What did you expect to measure before running anything?
+
 ## Method
 
 Describe the circuit and procedure.`
@@ -204,9 +221,9 @@ Describe the circuit and procedure.`
         codeBlock({ framework: 'qiskit', code: BELL_QISKIT }),
         textBlock(`## Results
 
-Report measurements and plots here.
-
-## Conclusion
+Report measurements and plots here.`),
+        BELL_PLOT(),
+        textBlock(`## Conclusion
 
 Did the results match the prediction? Why or why not?`),
       ],
@@ -224,9 +241,9 @@ export function getTemplate(id) {
 }
 
 // Distinct block types a template seeds (for the picker's "Includes …" chips).
-// Order: text → code → circuit so cards read consistently.
+// Order: text → code → circuit → plot so cards read consistently.
 export function templateBlockTypes(template) {
   const seen = new Set()
   for (const block of template.build().content || []) seen.add(block.type)
-  return ['text', 'code', 'circuit'].filter((t) => seen.has(t))
+  return ['text', 'code', 'circuit', 'plot'].filter((t) => seen.has(t))
 }

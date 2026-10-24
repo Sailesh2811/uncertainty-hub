@@ -54,6 +54,14 @@ export type ExplorationState = {
   dwellMs: number;
   /** True while the dwell clock is running (not travelling, not paused). */
   dwelling: boolean;
+  /** The open simulation tab (data/simulations.ts), or null when the dock is shut. */
+  simTab: string | null;
+  /** The platform comparison is open in the right column. */
+  compareOpen: boolean;
+  /** The glossary: null shut, "" the index, otherwise an entry id. */
+  glossary: string | null;
+  /** The part and term search palette is open. */
+  searchOpen: boolean;
 };
 
 const initial: ExplorationState = {
@@ -74,6 +82,10 @@ const initial: ExplorationState = {
   dwellEpoch: 0,
   dwellMs: 0,
   dwelling: false,
+  simTab: null,
+  compareOpen: false,
+  glossary: null,
+  searchOpen: false,
 };
 
 let state: ExplorationState = initial;

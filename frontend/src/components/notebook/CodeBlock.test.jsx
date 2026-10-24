@@ -99,7 +99,10 @@ describe('signed in', () => {
     )
   })
 
-  it('records a failed run as an error result rather than dropping it', async () => {
+  it('keeps the last output when a run never starts, and says why', async () => {
+    // A request that failed (expired session, out of runs, offline) is not a
+    // result. Writing our sentence into lastResult replaced the last good
+    // output, the one the learner was writing up, and saved that with the note.
     executeCodeMock.mockResolvedValue({
       ok: false, failed: true, stdout: '', stderr: 'Your session has expired. Sign in again to run code.',
       images: [], durationMs: null, status: 401,
@@ -108,12 +111,18 @@ describe('signed in', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /^run$/i }))
 
+    // The message has to name the session, not the status code: "Server
+    // error (401)" sends them hunting for a backend fault.
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith(expect.stringMatching(/session has expired/i)))
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('stores which code produced the result', async () => {
+    const onChange = renderBlock()
+    fireEvent.click(screen.getByRole('button', { name: /^run$/i }))
     await waitFor(() => expect(onChange).toHaveBeenCalled())
     const { lastResult } = onChange.mock.calls.at(-1)[0]
-    expect(lastResult.status).toBe('error')
-    // The message the user reads has to name the session, not the status code —
-    // "Server error (401)" sends them hunting for a backend fault.
-    expect(lastResult.error).toMatch(/session has expired/i)
+    expect(lastResult.codeHash).toMatch(/^[0-9a-f]{8}$/)
   })
 })
 

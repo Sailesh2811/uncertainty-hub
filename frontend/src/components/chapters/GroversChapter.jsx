@@ -15,6 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -172,6 +173,19 @@ export default function GroversChapter({ page = 0 }) {
             In the worst case it tries all N. On average, with the answer
             equally likely anywhere, it tries about half of them.
           </p>
+        </Prose>
+
+        <Figure
+          id="search"
+          label="Unstructured search, played by hand"
+          caption="Click candidates to query the checker. Nothing you learn changes where to look next, so no order of clicking beats any other. The readout puts the classical average next to the count Grover would need for the same N."
+        >
+          <SearchCost />
+        </Figure>
+        </Split>
+
+        <Split lean>
+        <Prose>
           <p>
             Now say what the checker is. It is a function you can compute, such
             as "does this key decrypt the message into readable text" or "does
@@ -187,24 +201,18 @@ export default function GroversChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="search"
-          label="Unstructured search, played by hand"
-          caption="Click candidates to query the checker. Nothing you learn changes where to look next, so no order of clicking beats any other. The readout puts the classical average next to the count Grover would need for the same N."
-        >
-          <SearchCost />
-        </Figure>
+        <Rail>
+          <RealWorld title="Where this shape turns up">
+            <p>
+              Key search is the standard example: the checker decrypts with a
+              candidate key and looks at the result. Constraint problems are the
+              common one: the checker evaluates a formula on a candidate
+              assignment. Both have an enormous space of candidates, a cheap
+              checker, and no structure the checker exposes.
+            </p>
+          </RealWorld>
+        </Rail>
         </Split>
-
-        <RealWorld title="Where this shape turns up">
-          <p>
-            Key search is the standard example: the checker decrypts with a
-            candidate key and looks at the result. Constraint problems are the
-            common one: the checker evaluates a formula on a candidate
-            assignment. Both have an enormous space of candidates, a cheap
-            checker, and no structure the checker exposes.
-          </p>
-        </RealWorld>
 
         <Row>
         <Takeaway>
@@ -236,6 +244,7 @@ export default function GroversChapter({ page = 0 }) {
         title="The oracle changes nothing you can measure"
         lede="The first quantum step, and the surprise is how little it appears to achieve. This part is the reason the rest of the algorithm exists."
       >
+        <Split lean>
         <Prose>
           <p>
             Write each candidate as a basis state |x⟩ of an n qubit register,
@@ -278,6 +287,21 @@ export default function GroversChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            The oracle writes a sign, not a height. After one call every
+            probability is unchanged, so measuring at this point is exactly as
+            good as guessing. The information is in the register and no
+            measurement can reach it.
+          </Takeaway>
+
+          <Trap
+            claim="The oracle finds the answer, and the rest is bookkeeping."
+            truth="The oracle marks the answer where no measurement can see it. Turning that mark into something measurable is the whole algorithm, it takes about root N further steps, and those steps are the reason the speedup is quadratic rather than total."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="oracle"
           label="The mark, in amplitude and in probability"
@@ -286,20 +310,6 @@ export default function GroversChapter({ page = 0 }) {
         >
           <PhaseMark />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          The oracle writes a sign, not a height. After one call every
-          probability is unchanged, so measuring at this point is exactly as
-          good as guessing. The information is in the register and no
-          measurement can reach it.
-        </Takeaway>
-
-        <Trap
-          claim="The oracle finds the answer, and the rest is bookkeeping."
-          truth="The oracle marks the answer where no measurement can see it. Turning that mark into something measurable is the whole algorithm, it takes about root N further steps, and those steps are the reason the speedup is quadratic rather than total."
-        />
-        </Row>
 
         <SelfCheck
           question="One oracle call acts on all N candidates. Why is that not already an N times speedup?"
@@ -404,6 +414,7 @@ export default function GroversChapter({ page = 0 }) {
         title="Two mirrors make a rotation"
         lede="The picture that explains the square root, the best iteration count, and why running longer makes it worse. All three come from one drawing."
       >
+        <Split lean>
         <Prose>
           <p>
             However large N is, only two directions ever matter. One is the
@@ -449,6 +460,20 @@ export default function GroversChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            Grover is a rotation in the plane spanned by |w⟩ and |s′⟩, by 2
+            theta per iteration, where sin theta is 1 over root N. The success probability
+            after k iterations is sin squared of (2k + 1) theta.
+          </Takeaway>
+
+          <Trap
+            claim="A big register means a huge space to move through."
+            truth="The state never leaves a plane, whatever n is. That is why the algorithm can be analysed exactly with school trigonometry, and why the only quantity that depends on N is one angle."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="rotation"
           label="The state as a vector between two mirrors"
@@ -458,19 +483,6 @@ export default function GroversChapter({ page = 0 }) {
         >
           <TwoReflections />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          Grover is a rotation in the plane spanned by |w⟩ and |s′⟩, by 2
-          theta per iteration, where sin theta is 1 over root N. The success probability
-          after k iterations is sin squared of (2k + 1) theta.
-        </Takeaway>
-
-        <Trap
-          claim="A big register means a huge space to move through."
-          truth="The state never leaves a plane, whatever n is. That is why the algorithm can be analysed exactly with school trigonometry, and why the only quantity that depends on N is one angle."
-        />
-        </Row>
 
         <SelfCheck
           question="At N = 4, what is theta, and what does the formula give after one iteration?"
@@ -566,6 +578,7 @@ export default function GroversChapter({ page = 0 }) {
         title="Run it too long and it gets worse"
         lede="The most surprising fact about Grover, and the one no reader believes until they watch the bars come back down."
       >
+        <Split lean>
         <Prose>
           <p>
             The iteration is a rotation by a fixed angle. It has no idea where
@@ -599,6 +612,21 @@ export default function GroversChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            Grover has a best number of iterations and going past it lowers the
+            success probability. Success at the best count is high but usually not
+            certain, and a failed run is detected by checking the answer and fixed
+            by running again.
+          </Takeaway>
+
+          <Trap
+            claim="N = 4 with one iteration shows how the algorithm behaves."
+            truth="It shows the one case that is exactly certain. Everywhere else the peak is short of 1 and the count is more than one, so a demonstration at N = 4 teaches two wrong things at once."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="run"
           label="A whole run, allowed to go too far"
@@ -607,20 +635,6 @@ export default function GroversChapter({ page = 0 }) {
         >
           <GroverRun />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          Grover has a best number of iterations and going past it lowers the
-          success probability. Success at the best count is high but usually not
-          certain, and a failed run is detected by checking the answer and fixed
-          by running again.
-        </Takeaway>
-
-        <Trap
-          claim="N = 4 with one iteration shows how the algorithm behaves."
-          truth="It shows the one case that is exactly certain. Everywhere else the peak is short of 1 and the count is more than one, so a demonstration at N = 4 teaches two wrong things at once."
-        />
-        </Row>
 
         <SelfCheck
           question="You run twice the optimal number of iterations. Roughly what happens?"
@@ -638,6 +652,7 @@ export default function GroversChapter({ page = 0 }) {
         title="What the machine actually runs"
         lede="Reflecting about a mean does not look like something built from H, X and controlled Z. Here it is, running on the same engine as the sandbox."
       >
+        <Split lean>
         <Prose>
           <p>
             The oracle is built from the marked string, not looked up. Put an X
@@ -678,6 +693,21 @@ export default function GroversChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            The oracle is X gates around a multi controlled Z, built from the
+            marked string. The diffusion is the same controlled Z between
+            Hadamards and X gates, which is a reflection about all zeros conjugated
+            into a reflection about the mean.
+          </Takeaway>
+
+          <Trap
+            claim="You could measure halfway to check on progress."
+            truth="A measurement collapses the register to one candidate and destroys the amplitudes the rotation was building. The whole run is one uninterrupted sequence of gates, and there is exactly one measurement, at the end."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="circuit"
           label="The circuit, stepped, on the project's own simulator"
@@ -686,20 +716,6 @@ export default function GroversChapter({ page = 0 }) {
         >
           <GroverCircuit />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          The oracle is X gates around a multi controlled Z, built from the
-          marked string. The diffusion is the same controlled Z between
-          Hadamards and X gates, which is a reflection about all zeros conjugated
-          into a reflection about the mean.
-        </Takeaway>
-
-        <Trap
-          claim="You could measure halfway to check on progress."
-          truth="A measurement collapses the register to one candidate and destroys the amplitudes the rotation was building. The whole run is one uninterrupted sequence of gates, and there is exactly one measurement, at the end."
-        />
-        </Row>
 
         <SelfCheck
           question="The oracle circuit contains the marked string. Is that cheating?"
@@ -800,6 +816,7 @@ export default function GroversChapter({ page = 0 }) {
         title="Quadratic, optimal, and often not enough"
         lede="What a square root buys at real sizes, why nothing better exists, and the two places the saving is spent before you get it."
       >
+        <Split lean>
         <Prose>
           <p>
             A quadratic speedup halves the exponent. A problem needing 2^40
@@ -837,6 +854,31 @@ export default function GroversChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <RealWorld title="Where the quadratic factor is enough">
+            <p>
+              It is enough when the exponent is small to begin with. Sub-routines
+              inside larger quantum algorithms are the main case: finding a minimum,
+              counting solutions, speeding up collision search, and the inner loops
+              of some optimisation and machine learning proposals. It is rarely
+              enough when the exponent is a cryptographic key length.
+            </p>
+          </RealWorld>
+
+          <Takeaway>
+            Grover halves the exponent, which changes what is feasible only when
+            the exponent was small enough to start with. It is provably the best
+            possible for unstructured search, and it is not an exponential
+            speedup.
+          </Takeaway>
+
+          <Trap
+            claim="Grover breaks modern cryptography."
+            truth="It halves the effective key length of a symmetric cipher, which is answered by doubling the key. The cryptography actually broken by quantum computers is the public key kind, and the algorithm that does it is Shor's, which is a different mechanism entirely."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="scaling"
           label="Queries at sizes worth caring about"
@@ -845,30 +887,6 @@ export default function GroversChapter({ page = 0 }) {
         >
           <SearchScaling />
         </Figure>
-
-        <RealWorld title="Where the quadratic factor is enough">
-          <p>
-            It is enough when the exponent is small to begin with. Sub-routines
-            inside larger quantum algorithms are the main case: finding a minimum,
-            counting solutions, speeding up collision search, and the inner loops
-            of some optimisation and machine learning proposals. It is rarely
-            enough when the exponent is a cryptographic key length.
-          </p>
-        </RealWorld>
-
-        <Row>
-        <Takeaway>
-          Grover halves the exponent, which changes what is feasible only when
-          the exponent was small enough to start with. It is provably the best
-          possible for unstructured search, and it is not an exponential
-          speedup.
-        </Takeaway>
-
-        <Trap
-          claim="Grover breaks modern cryptography."
-          truth="It halves the effective key length of a symmetric cipher, which is answered by doubling the key. The cryptography actually broken by quantum computers is the public key kind, and the algorithm that does it is Shor's, which is a different mechanism entirely."
-        />
-        </Row>
 
         <SelfCheck
           question="Why does a quadratic speedup not change whether a problem is tractable?"
@@ -886,27 +904,30 @@ export default function GroversChapter({ page = 0 }) {
         title="The chapter on one page"
         lede="Each claim the chapter made, with what it rests on and the part that shows it."
       >
+        <Split>
         <Figure
           id="catalogue"
           label="Nine claims, and what each rests on"
-          wide
           caption="One row per part. The first line is the claim. The second line is the reason it holds: a formula, a count or a reflection you can check in that part's figure."
         >
           <SearchRecap rows={RECAP} />
         </Figure>
 
-        <Takeaway>
-          Grover finds an input a checker accepts in about (pi/4) root (N over M)
-          calls, by alternating a phase mark with a reflection about the mean.
-          The pair is a rotation by a fixed angle in a plane, which is why there
-          is a best number of iterations, why going past it is harmful, and why
-          the count is a square root.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            Grover finds an input a checker accepts in about (pi/4) root (N over M)
+            calls, by alternating a phase mark with a reflection about the mean.
+            The pair is a rotation by a fixed angle in a plane, which is why there
+            is a best number of iterations, why going past it is harmful, and why
+            the count is a square root.
+          </Takeaway>
 
-        <SelfCheck
-          question="One sentence: what does Grover actually do?"
-          answer="It converts a mark that no measurement can see into a height that one can, a fixed amount at a time, and the amount per step is small enough that about root N steps are needed. Everything else in the chapter is a consequence of that rate."
-        />
+          <SelfCheck
+            question="One sentence: what does Grover actually do?"
+            answer="It converts a mark that no measurement can see into a height that one can, a fixed amount at a time, and the amount per step is small enough that about root N steps are needed. Everything else in the chapter is a consequence of that rate."
+          />
+        </Rail>
+        </Split>
       </Part>
       )}
 

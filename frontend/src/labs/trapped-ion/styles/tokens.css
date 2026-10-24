@@ -109,6 +109,12 @@
      SceneEnvironment, with the floor tint (multiplied into the tile map). */
   --scene-ground: #f6f7fb;
   --scene-floor: #e6e9f0;
+  /* The room shell (shared/roomShell.ts): pale walls a step below the
+     page, so the room reads as a room without competing with the machine. */
+  --scene-wall: #e4e7ef;
+  --scene-ceiling: #eef0f5;
+  --scene-trim: #8b93a7;
+  --scene-light: #fff6e6;
 }
 
 /* ============================================================ dark mode ===
@@ -177,6 +183,11 @@
   /* A floor a step above the ground, so dark racks keep a silhouette. */
   --scene-ground: #121838;
   --scene-floor: #59628e;
+  /* A dim lab after hours, not a white box: walls just above the ground. */
+  --scene-wall: #1f2654;
+  --scene-ceiling: #181e47;
+  --scene-trim: #3b4475;
+  --scene-light: #c7d2ff;
 }
 
 /* Reduced motion is handled in the 3D layer too — see src/systems/motion.ts.

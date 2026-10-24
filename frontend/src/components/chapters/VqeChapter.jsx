@@ -15,6 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -189,26 +190,28 @@ export default function VqeChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="cost"
-          label="The matrix, and how fast it grows"
-          caption="Drag the orbital count. The dimension doubles with every orbital, and the storage for a single vector of that length passes every machine on Earth at about fifty. Select a row to jump the slider to a real system."
-        >
-          <GroundStateCost />
-        </Figure>
-        </Split>
+        <Rail>
+          <Figure
+            id="cost"
+            label="The matrix, and how fast it grows"
+            caption="Drag the orbital count. The dimension doubles with every orbital, and the storage for a single vector of that length passes every machine on Earth at about fifty. Select a row to jump the slider to a real system."
+          >
+            <GroundStateCost />
+          </Figure>
 
-        <RealWorld title="Nitrogen fixation, the standard example">
-          <p>
-            Industry turns nitrogen into ammonia at high temperature and
-            pressure, using a large fraction of the world's natural gas.
-            Bacteria do the same reaction at room temperature with an enzyme.
-            Nobody can say exactly how. The active site of that enzyme is one
-            of the cases where the approximate methods are unreliable and the
-            exact method is far out of reach. It is the example in almost every
-            talk on quantum chemistry, and it is a fair one.
-          </p>
-        </RealWorld>
+          <RealWorld title="Nitrogen fixation, the standard example">
+            <p>
+              Industry turns nitrogen into ammonia at high temperature and
+              pressure, using a large fraction of the world's natural gas.
+              Bacteria do the same reaction at room temperature with an enzyme.
+              Nobody can say exactly how. The active site of that enzyme is one
+              of the cases where the approximate methods are unreliable and the
+              exact method is far out of reach. It is the example in almost every
+              talk on quantum chemistry, and it is a fair one.
+            </p>
+          </RealWorld>
+        </Rail>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -239,6 +242,7 @@ export default function VqeChapter({ page = 0 }) {
         title="You cannot guess too low"
         lede="The one thing in this chapter that is proved rather than hoped. It takes a line, and it is the reason the whole approach makes sense."
       >
+        <Split lean>
         <Prose>
           <p>
             Take any state at all, and call it |ψ⟩. Its energy is the
@@ -281,6 +285,20 @@ export default function VqeChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            Any state's energy is a weighted average of the eigenvalues, so it can
+            never be below the lowest one. Every number VQE reports is an upper
+            bound on the ground state energy, and lower is always better.
+          </Takeaway>
+
+          <Trap
+            claim="If the energy stops falling, the ground state has been found."
+            truth="It means no better state was found among the ones that were tried. The energy is a bound, and a bound can be loose. Nothing in the run measures how loose, because that would need the answer."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="spectrum"
           label="The energy as a weighted average"
@@ -301,19 +319,6 @@ export default function VqeChapter({ page = 0 }) {
           ]}
           answer={<p>It reports -0.9330, which is 0.2332 too high. Ten percent of the wrong state costs ten percent of the whole distance between the two levels, and chemical accuracy is 0.0016. A state that is mostly right is nowhere near good enough.</p>}
         />
-
-        <Row>
-        <Takeaway>
-          Any state's energy is a weighted average of the eigenvalues, so it can
-          never be below the lowest one. Every number VQE reports is an upper
-          bound on the ground state energy, and lower is always better.
-        </Takeaway>
-
-        <Trap
-          claim="If the energy stops falling, the ground state has been found."
-          truth="It means no better state was found among the ones that were tried. The energy is a bound, and a bound can be loose. Nothing in the run measures how loose, because that would need the answer."
-        />
-        </Row>
 
         <SelfCheck
           question="Two runs report -1.02 and -1.09. Which is the better answer, and how sure can you be?"
@@ -369,27 +374,29 @@ export default function VqeChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="ansatz"
-          label="Two ansatze, one of which cannot reach"
-          caption="The energy of every state each family can prepare, against its angle. Ry touches the ground line. Rx never does, and the gap of 0.166 is not something more optimisation can close."
-        >
-          <AnsatzReach />
-        </Figure>
-        </Split>
+        <Rail>
+          <Figure
+            id="ansatz"
+            label="Two ansatze, one of which cannot reach"
+            caption="The energy of every state each family can prepare, against its angle. Ry touches the ground line. Rx never does, and the gap of 0.166 is not something more optimisation can close."
+          >
+            <AnsatzReach />
+          </Figure>
 
-        <RealWorld title="Where a real ansatz comes from">
-          <p>
-            Two families are in use. A hardware-efficient ansatz is built from
-            whatever gates the device runs well, in repeated layers, and it
-            makes no reference to the problem. A chemistry-inspired ansatz such
-            as UCCSD is built from the physics: its parameters are excitations
-            of electrons between orbitals, and it is known to be able to express
-            the states that matter. The second reaches the answer more reliably
-            and costs far deeper circuits, which is a trade the hardware usually
-            decides.
-          </p>
-        </RealWorld>
+          <RealWorld title="Where a real ansatz comes from">
+            <p>
+              Two families are in use. A hardware-efficient ansatz is built from
+              whatever gates the device runs well, in repeated layers, and it
+              makes no reference to the problem. A chemistry-inspired ansatz such
+              as UCCSD is built from the physics: its parameters are excitations
+              of electrons between orbitals, and it is known to be able to express
+              the states that matter. The second reaches the answer more reliably
+              and costs far deeper circuits, which is a trade the hardware usually
+              decides.
+            </p>
+          </RealWorld>
+        </Rail>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -420,6 +427,7 @@ export default function VqeChapter({ page = 0 }) {
         title="A surface, and one point on it at a time"
         lede="The energy as a function of the parameters is a landscape. The optimiser stands on it, feels the slope under its feet, and steps downhill. It never sees the view."
       >
+        <Split lean>
         <Prose>
           <p>
             Plot the energy against the parameter and you get a curve. With two
@@ -454,6 +462,20 @@ export default function VqeChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            The optimiser knows the energy where it stands and the slope there. It
+            steps downhill until the slope is zero. Everything else about the
+            landscape, including a better valley elsewhere, is invisible to it.
+          </Takeaway>
+
+          <Trap
+            claim="The quantum computer performs the optimisation."
+            truth="The quantum computer prepares a state and measures it. Choosing the next set of angles is ordinary numerical optimisation, running on a laptop, using algorithms that predate quantum computing by decades."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="landscape"
           label="The landscape, and the walk down it"
@@ -462,19 +484,6 @@ export default function VqeChapter({ page = 0 }) {
         >
           <EnergyLandscape />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          The optimiser knows the energy where it stands and the slope there. It
-          steps downhill until the slope is zero. Everything else about the
-          landscape, including a better valley elsewhere, is invisible to it.
-        </Takeaway>
-
-        <Trap
-          claim="The quantum computer performs the optimisation."
-          truth="The quantum computer prepares a state and measures it. Choosing the next set of angles is ordinary numerical optimisation, running on a laptop, using algorithms that predate quantum computing by decades."
-        />
-        </Row>
 
         <SelfCheck
           question="Why does the descent slow down near the bottom rather than overshooting?"
@@ -492,6 +501,7 @@ export default function VqeChapter({ page = 0 }) {
         title="The device cannot measure the energy"
         lede="The formula for the energy reads like one measurement. It is not one, and the difference is where most of the running time of a real VQE goes."
       >
+        <Split lean>
         <Prose>
           <p>
             A quantum computer reads qubits along one axis. Call it Z. That is
@@ -523,6 +533,20 @@ export default function VqeChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            The device measures one Pauli term per circuit, in the basis that term
+            needs. The energy is a classical sum of those numbers, and it costs
+            one circuit per term, every time the optimiser asks.
+          </Takeaway>
+
+          <Trap
+            claim="The energy comes out of the quantum computer."
+            truth="Counts of zeros and ones come out of the quantum computer. The energy is assembled from them by an ordinary program, and no quantum state ever held that number."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="terms"
           label="Two terms, two circuits, one sum"
@@ -543,19 +567,6 @@ export default function VqeChapter({ page = 0 }) {
           ]}
           answer={<p>About 4.9e10 circuit executions. At a generous ten thousand circuits per second that is roughly two months of continuous device time, for one molecule at one geometry. This is why measurement cost, not qubit count, is the usual thing standing between VQE and a useful result.</p>}
         />
-
-        <Row>
-        <Takeaway>
-          The device measures one Pauli term per circuit, in the basis that term
-          needs. The energy is a classical sum of those numbers, and it costs
-          one circuit per term, every time the optimiser asks.
-        </Takeaway>
-
-        <Trap
-          claim="The energy comes out of the quantum computer."
-          truth="Counts of zeros and ones come out of the quantum computer. The energy is assembled from them by an ordinary program, and no quantum state ever held that number."
-        />
-        </Row>
 
         <SelfCheck
           question="Terms that commute and share a measurement basis can be read from one circuit. Does grouping change how the cost grows with molecule size?"
@@ -656,6 +667,7 @@ export default function VqeChapter({ page = 0 }) {
         title="Which half is quantum"
         lede="VQE is called a hybrid algorithm, and that word hides how lopsided the split is. It is worth walking the loop once with a line drawn through it."
       >
+        <Split lean>
         <Prose>
           <p>
             The loop has six stages and two of them run on the device. The
@@ -691,6 +703,31 @@ export default function VqeChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <RealWorld title="Where the wall clock actually goes">
+            <p>
+              On cloud hardware a VQE run spends most of its time waiting. Each
+              circuit is microseconds of device time, and each round trip is
+              submission, queueing, execution and return. Runs are therefore
+              batched aggressively, and one of the practical arguments for
+              gradient-free optimisers is that they ask for fewer energies, even
+              though each energy they ask for is less informative.
+            </p>
+          </RealWorld>
+
+          <Takeaway>
+            The device prepares and measures. Everything else is classical. No
+            quantum state survives between iterations, which is why short circuits
+            are enough and why the run costs time rather than coherence.
+          </Takeaway>
+
+          <Trap
+            claim="VQE is what you use because it is better than phase estimation."
+            truth="Phase estimation gives the same answer with a guarantee and far fewer measurements. It needs deep coherent circuits and error correction. VQE is what fits on the hardware that exists now, and that is the entire argument for it."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="loop"
           label="The loop, stage by stage"
@@ -699,30 +736,6 @@ export default function VqeChapter({ page = 0 }) {
         >
           <HybridLoop />
         </Figure>
-
-        <RealWorld title="Where the wall clock actually goes">
-          <p>
-            On cloud hardware a VQE run spends most of its time waiting. Each
-            circuit is microseconds of device time, and each round trip is
-            submission, queueing, execution and return. Runs are therefore
-            batched aggressively, and one of the practical arguments for
-            gradient-free optimisers is that they ask for fewer energies, even
-            though each energy they ask for is less informative.
-          </p>
-        </RealWorld>
-
-        <Row>
-        <Takeaway>
-          The device prepares and measures. Everything else is classical. No
-          quantum state survives between iterations, which is why short circuits
-          are enough and why the run costs time rather than coherence.
-        </Takeaway>
-
-        <Trap
-          claim="VQE is what you use because it is better than phase estimation."
-          truth="Phase estimation gives the same answer with a guarantee and far fewer measurements. It needs deep coherent circuits and error correction. VQE is what fits on the hardware that exists now, and that is the entire argument for it."
-        />
-        </Row>
 
         <SelfCheck
           question="Why does VQE not need error correction, when phase estimation does?"
@@ -822,6 +835,7 @@ export default function VqeChapter({ page = 0 }) {
         title="Flat landscapes, and landscapes in the wrong place"
         lede="Two failures that do not look like failures. The first makes the slope too small to measure. The second gives a clean answer to a slightly different question."
       >
+        <Split lean>
         <Prose>
           <p>
             Start with the flatness. For a deep circuit with random parameters
@@ -860,6 +874,37 @@ export default function VqeChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="A plateau just means the optimisation needs more iterations."
+            truth="More iterations do not help if each step is chosen from noise. The fix is a different starting point, a shallower or problem-informed ansatz, or a local observable, all of which change the landscape rather than searching the same one harder."
+          />
+
+          <Trap
+            claim="Noise makes the answer less precise."
+            truth="Noise moves the answer. It shifts the landscape, so the minimum found is the minimum of a different function, and the result can be confidently wrong in either direction rather than merely scattered."
+          />
+
+          <Takeaway>
+            Deep unstructured ansatze flatten the landscape until the gradient
+            cannot be measured, and hardware noise moves the landscape rather than
+            blurring it. Both produce runs that converge and report a number.
+          </Takeaway>
+
+          <RealWorld title="What people do about it">
+            <p>
+              Three things, none of them complete. Ansatze are built from the
+              problem rather than from generic layers, which keeps the landscape
+              structured. Parameters are initialised near a known good state
+              rather than at random, so the run starts off the plateau. And error
+              mitigation, which the research track covers, estimates what the
+              energy would have been on a noiseless device by running deliberately
+              noisier ones and extrapolating.
+            </p>
+          </RealWorld>
+        </Rail>
+        </Split>
+
         <Figure
           id="plateau"
           label="Gradient variance against register size"
@@ -868,38 +913,6 @@ export default function VqeChapter({ page = 0 }) {
         >
           <BarrenPlateau />
         </Figure>
-
-        <Row cols={2}>
-        <Trap
-          claim="A plateau just means the optimisation needs more iterations."
-          truth="More iterations do not help if each step is chosen from noise. The fix is a different starting point, a shallower or problem-informed ansatz, or a local observable, all of which change the landscape rather than searching the same one harder."
-        />
-
-        <Trap
-          claim="Noise makes the answer less precise."
-          truth="Noise moves the answer. It shifts the landscape, so the minimum found is the minimum of a different function, and the result can be confidently wrong in either direction rather than merely scattered."
-        />
-        </Row>
-
-        <Row>
-        <Takeaway>
-          Deep unstructured ansatze flatten the landscape until the gradient
-          cannot be measured, and hardware noise moves the landscape rather than
-          blurring it. Both produce runs that converge and report a number.
-        </Takeaway>
-
-        <RealWorld title="What people do about it">
-          <p>
-            Three things, none of them complete. Ansatze are built from the
-            problem rather than from generic layers, which keeps the landscape
-            structured. Parameters are initialised near a known good state
-            rather than at random, so the run starts off the plateau. And error
-            mitigation, which the research track covers, estimates what the
-            energy would have been on a noiseless device by running deliberately
-            noisier ones and extrapolating.
-          </p>
-        </RealWorld>
-        </Row>
 
         <SelfCheck
           question="A noisy run reports an energy below the true ground state energy. Does that break the variational principle?"
@@ -917,27 +930,30 @@ export default function VqeChapter({ page = 0 }) {
         title="Every claim, and what it rests on"
         lede="A recap of the chapter in one table. Each row is something the chapter said, next to the proof, figure or number that supports it."
       >
+        <Split>
         <Figure
           id="catalogue"
           label="The chapter's claims, and their support"
-          wide
           caption="One row per claim, in the order the chapter made them. The right-hand column names what each claim rests on: a one-line proof, a figure, or a computed number. Only the second row is a guarantee; every other row describes a cost or a way the run can fail."
         >
           <VariationalRecap rows={RECAP} />
         </Figure>
 
-        <Takeaway>
-          VQE prepares a parameterised state, measures the Hamiltonian one Pauli
-          term at a time, and lets a classical optimiser lower the energy. The
-          variational principle guarantees the result is an upper bound.
-          Whether the bound is tight, whether the shots are enough, and whether
-          the landscape is the right one are not guaranteed by anything.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            VQE prepares a parameterised state, measures the Hamiltonian one Pauli
+            term at a time, and lets a classical optimiser lower the energy. The
+            variational principle guarantees the result is an upper bound.
+            Whether the bound is tight, whether the shots are enough, and whether
+            the landscape is the right one are not guaranteed by anything.
+          </Takeaway>
 
-        <SelfCheck
-          question="One sentence: what does VQE actually return?"
-          answer="An estimate, from finite shots on noisy hardware, of the lowest energy that one particular family of circuits can reach. That number is an upper bound on the true ground state energy, and how far above it sits is exactly what the run cannot tell you."
-        />
+          <SelfCheck
+            question="One sentence: what does VQE actually return?"
+            answer="An estimate, from finite shots on noisy hardware, of the lowest energy that one particular family of circuits can reach. That number is an upper bound on the true ground state energy, and how far above it sits is exactly what the run cannot tell you."
+          />
+        </Rail>
+        </Split>
       </Part>
       )}
 

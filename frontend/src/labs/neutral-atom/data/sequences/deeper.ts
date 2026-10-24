@@ -19,7 +19,7 @@ export const DEEPER: Sequence = {
       stage: "vacuum",
       component: "mot-region",
       title: "Inside the cell, about 5 centimeters",
-      body: "The cell is cut open. Pumps, a dispenser and a gauge sit on the stem, and the atoms are at the center, in a region of a few millimeters.",
+      body: "The cell is cut open. Pumps, a dispenser and a gauge sit on the pumping cross beyond the glass seal, and the atoms are at the center, in a region of a few millimeters.",
     },
     {
       id: "03",

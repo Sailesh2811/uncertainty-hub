@@ -71,6 +71,8 @@ simulator sandbox compiler notebook lesson lessons chapter quiz check review dai
 credits credit certificate badge badges project projects dashboard track level hardware sindhu tutor
 theta phi alpha beta psi born rule collapse density matrix tensor kron kronecker walk walks deutsch jozsa
 algorithm algorithms complexity speedup classical computer computing bit bits cbit
+mixed mixture purity coherence coherences trace partial channel channels kraus entropy schmidt
+holevo chsh tsirelson helstrom tomography
 """.split()
 _TOPIC_SET = set(_TOPIC_TERMS)
 _WORD = re.compile(r"[a-z0-9]+")

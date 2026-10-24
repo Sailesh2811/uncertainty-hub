@@ -15,6 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -117,6 +118,7 @@ export default function QuantumChemistryChapter({ page = 0 }) {
         title="The energy is easy to write down and hard to get right"
         lede="A molecule's Hamiltonian fits on one line, and the answer it defines is out of reach for anything but the smallest cases. This part runs the smallest case, completely, and shows exactly where the difficulty enters."
       >
+        <Split lean>
         <Prose>
           <p>
             Start with what a molecule is, as far as this calculation is
@@ -147,6 +149,18 @@ export default function QuantumChemistryChapter({ page = 0 }) {
             chapter computes them. Writing the Hamiltonian down is not the hard
             part.
           </p>
+        </Prose>
+
+        <Rail>
+          <Trap
+            claim="A quantum computer would solve chemistry exactly."
+            truth="It would solve the problem exactly within a chosen basis set, which is a different thing. The exact answer in this chapter's minimal basis is about -1.137 Hartree; the real answer for H2 is about -1.174. That gap of 37 millihartree is basis set error, more than twenty times chemical accuracy, and no algorithm removes it. Only a bigger basis does, and a bigger basis is more orbitals, which is more qubits."
+          />
+        </Rail>
+        </Split>
+
+        <Split>
+        <Prose>
           <p>
             The hard part is its lowest eigenvalue. The obvious approach is
             mean-field: give each electron its own orbital, chosen so that each
@@ -165,14 +179,24 @@ export default function QuantumChemistryChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="dissoc"
-          label="The mean-field answer, the exact answer, and the gap"
-          wide
-          caption="A complete minimal-basis calculation on H2, run in the page. The upper curve is Hartree-Fock, the lower one is exact in the same basis, and the shaded gap is the correlation energy that every method in this chapter exists to recover."
-        >
-          <ChemDissociation />
-        </Figure>
+        <Rail>
+          <Figure
+            id="dissoc"
+            label="The mean-field answer, the exact answer, and the gap"
+            caption="A complete minimal-basis calculation on H2, run in the page. The upper curve is Hartree-Fock, the lower one is exact in the same basis, and the shaded gap is the correlation energy that every method in this chapter exists to recover."
+          >
+            <ChemDissociation />
+          </Figure>
+
+          <Takeaway>
+            The target is not the total energy. It is the last one percent of it,
+            to a precision of 1.6 millihartree, in cases where the mean-field
+            starting point may be qualitatively wrong. That is the problem, and
+            it is worth holding on to while the rest of the chapter prices the
+            proposed solution.
+          </Takeaway>
+        </Rail>
+        </Split>
 
         <Worked
           title="Why stretching a bond breaks mean-field theory completely"
@@ -184,21 +208,6 @@ export default function QuantumChemistryChapter({ page = 0 }) {
           ]}
           answer={<p>Nothing changed about the method; what changed is whether one arrangement of electrons is a good description at all. Near equilibrium it is, and the error is a small correction. At dissociation it is not, and no amount of optimizing a single determinant fixes it. This is the difference between weak and strong correlation, and strong correlation is exactly where classical methods are least reliable and where a quantum computer is most often proposed.</p>}
         />
-
-        <Row>
-        <Takeaway>
-          The target is not the total energy. It is the last one percent of it,
-          to a precision of 1.6 millihartree, in cases where the mean-field
-          starting point may be qualitatively wrong. That is the problem, and
-          it is worth holding on to while the rest of the chapter prices the
-          proposed solution.
-        </Takeaway>
-
-        <Trap
-          claim="A quantum computer would solve chemistry exactly."
-          truth="It would solve the problem exactly within a chosen basis set, which is a different thing. The exact answer in this chapter's minimal basis is about -1.137 Hartree; the real answer for H2 is about -1.174. That gap of 37 millihartree is basis set error, more than twenty times chemical accuracy, and no algorithm removes it. Only a bigger basis does, and a bigger basis is more orbitals, which is more qubits."
-        />
-        </Row>
 
         <SelfCheck
           question="Someone reports that their method gets 99.5 percent of the total energy of a molecule. Is that good?"
@@ -248,26 +257,28 @@ export default function QuantumChemistryChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="mapping"
-          label="What one fermionic operator costs, in qubits touched"
-          caption="How many qubits one creation or annihilation operator has to act on, orbital by orbital, under each encoding. Jordan-Wigner's worst case is the register size; Bravyi-Kitaev's is exactly log2 of it, plus one."
-        >
-          <ChemMapping />
-        </Figure>
-        </Split>
+        <Rail>
+          <Figure
+            id="mapping"
+            label="What one fermionic operator costs, in qubits touched"
+            caption="How many qubits one creation or annihilation operator has to act on, orbital by orbital, under each encoding. Jordan-Wigner's worst case is the register size; Bravyi-Kitaev's is exactly log2 of it, plus one."
+          >
+            <ChemMapping />
+          </Figure>
 
-        <RealWorld title="Why this is a hardware question, not just a theory one">
-          <p>
-            A long Z string is nearly free on a trapped-ion machine, where any
-            two qubits can interact directly. On a superconducting chip, where
-            a qubit talks only to its neighbours, every operator that reaches
-            across the register has to be routed there and back with swap
-            gates, and the depth that costs is depth spent decohering. The
-            choice between the two encodings is made per device, and neither is
-            simply better.
-          </p>
-        </RealWorld>
+          <RealWorld title="Why this is a hardware question, not just a theory one">
+            <p>
+              A long Z string is nearly free on a trapped-ion machine, where any
+              two qubits can interact directly. On a superconducting chip, where
+              a qubit talks only to its neighbours, every operator that reaches
+              across the register has to be routed there and back with swap
+              gates, and the depth that costs is depth spent decohering. The
+              choice between the two encodings is made per device, and neither is
+              simply better.
+            </p>
+          </RealWorld>
+        </Rail>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -300,6 +311,7 @@ export default function QuantumChemistryChapter({ page = 0 }) {
         title="Three numbers per molecule, and the alarming one is not the qubit count"
         lede="The number quoted in headlines is how many qubits a molecule needs. That is the least of the three costs, and putting all three in one table is the fastest way to see why."
       >
+        <Split lean>
         <Prose>
           <p>
             A molecule's cost can be read in three currencies. The first is
@@ -319,6 +331,21 @@ export default function QuantumChemistryChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="Exact classical chemistry is exponential, so a quantum computer offers an exponential speedup."
+            truth="The comparison is against the wrong method. Nobody runs exact diagonalization on a real molecule; they run coupled cluster and its relatives, which are polynomial and often accurate to chemical accuracy. A speedup claim has to beat those, not the method everyone already abandoned. On top of that, a quantum algorithm needs a starting state with decent overlap on the true ground state, and preparing one is hard for exactly the strongly correlated molecules where the classical methods are shakiest."
+          />
+
+          <Takeaway>
+            Across the whole table the qubit count grows by a factor of 27 and
+            the determinant count by a factor of 10^29. The classical wall is
+            real and it is the reason for the field. The qubit count is not the
+            thing standing in the way.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="scaling"
           label="Qubits, terms and determinants, for five molecules"
@@ -327,20 +354,6 @@ export default function QuantumChemistryChapter({ page = 0 }) {
         >
           <ChemScaling />
         </Figure>
-
-        <Row cols={2}>
-        <Takeaway>
-          Across the whole table the qubit count grows by a factor of 27 and
-          the determinant count by a factor of 10^29. The classical wall is
-          real and it is the reason for the field. The qubit count is not the
-          thing standing in the way.
-        </Takeaway>
-
-        <Trap
-          claim="Exact classical chemistry is exponential, so a quantum computer offers an exponential speedup."
-          truth="The comparison is against the wrong method. Nobody runs exact diagonalization on a real molecule; they run coupled cluster and its relatives, which are polynomial and often accurate to chemical accuracy. A speedup claim has to beat those, not the method everyone already abandoned. On top of that, a quantum algorithm needs a starting state with decent overlap on the true ground state, and preparing one is hard for exactly the strongly correlated molecules where the classical methods are shakiest."
-        />
-        </Row>
 
         <SelfCheck
           question="A molecule needs 108 qubits for its Hamiltonian. Roughly how many logical qubits does a fault-tolerant machine need to run the calculation, and why is the answer not 108?"
@@ -358,6 +371,7 @@ export default function QuantumChemistryChapter({ page = 0 }) {
         title="The shot count is the obstacle, and it is worse than it looks"
         lede="Here is the same molecule as an actual four-qubit Hamiltonian, and here is what it would cost to measure its energy to the accuracy chemistry needs. The number is larger than most accounts of the field mention."
       >
+        <Split lean>
         <Prose>
           <p>
             Everything so far has been about writing the problem down. This
@@ -384,6 +398,22 @@ export default function QuantumChemistryChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="The measurement problem will go away as hardware gets faster."
+            truth="Faster hardware helps linearly and the problem grows polynomially in molecule size on top of the square in accuracy, so speed alone does not close the gap. The real progress is algorithmic: better grouping of commuting terms, importance sampling across terms, and moving away from term-by-term estimation altogether. Phase estimation on a fault-tolerant machine avoids the sampling cost entirely, and pays for it with circuits far deeper than current hardware can run."
+          />
+
+          <Takeaway>
+            Two electrons in two orbitals, on four qubits, needs millions of
+            circuit runs for one energy at chemical accuracy, and an optimizer
+            needs thousands of energies. The qubit count for this molecule is
+            four. Time, not width, is what stands in the way of variational
+            quantum chemistry.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="shots"
           label="Fifteen terms, and what they cost to measure"
@@ -392,21 +422,6 @@ export default function QuantumChemistryChapter({ page = 0 }) {
         >
           <ChemMeasurement />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          Two electrons in two orbitals, on four qubits, needs millions of
-          circuit runs for one energy at chemical accuracy, and an optimizer
-          needs thousands of energies. The qubit count for this molecule is
-          four. Time, not width, is what stands in the way of variational
-          quantum chemistry.
-        </Takeaway>
-
-        <Trap
-          claim="The measurement problem will go away as hardware gets faster."
-          truth="Faster hardware helps linearly and the problem grows polynomially in molecule size on top of the square in accuracy, so speed alone does not close the gap. The real progress is algorithmic: better grouping of commuting terms, importance sampling across terms, and moving away from term-by-term estimation altogether. Phase estimation on a fault-tolerant machine avoids the sampling cost entirely, and pays for it with circuits far deeper than current hardware can run."
-        />
-        </Row>
 
         <SelfCheck
           question="A team reports a VQE energy for a small molecule accurate to 1 millihartree, using ten thousand shots per term. What should you check?"
@@ -424,6 +439,7 @@ export default function QuantumChemistryChapter({ page = 0 }) {
         title="Every claim, and what it rests on"
         lede="A recap of the chapter in one table. Each row is something the chapter said about quantum chemistry, next to the calculation or count that supports it."
       >
+        <Split lean>
         <Figure
           id="claims"
           label="The chapter's claims, and their support"
@@ -433,21 +449,24 @@ export default function QuantumChemistryChapter({ page = 0 }) {
           <VariationalRecap rows={RECAP} />
         </Figure>
 
-        <Takeaway>
-          A molecular Hamiltonian is easy to write down and its integrals are
-          cheap to compute. The difficulty is the last one percent of the
-          energy, needed to 1.6 millihartree, in exactly the cases where the
-          mean-field starting point is worst. The qubit count for an
-          interesting molecule is about a hundred, which is not the obstacle.
-          The measurement budget is millions of shots per energy for the
-          smallest molecule there is, and that is what stands in the way
-          today.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            A molecular Hamiltonian is easy to write down and its integrals are
+            cheap to compute. The difficulty is the last one percent of the
+            energy, needed to 1.6 millihartree, in exactly the cases where the
+            mean-field starting point is worst. The qubit count for an
+            interesting molecule is about a hundred, which is not the obstacle.
+            The measurement budget is millions of shots per energy for the
+            smallest molecule there is, and that is what stands in the way
+            today.
+          </Takeaway>
 
-        <SelfCheck
-          question="One sentence: what would have to change for quantum chemistry to become useful?"
-          answer="Either the measurement cost of the variational route has to fall by several orders of magnitude, through better term grouping and estimation rather than faster hardware, or error corrected machines have to arrive and make phase estimation possible, which removes the sampling problem and replaces it with a circuit depth problem. Both are being worked on, and neither is close to done."
-        />
+          <SelfCheck
+            question="One sentence: what would have to change for quantum chemistry to become useful?"
+            answer="Either the measurement cost of the variational route has to fall by several orders of magnitude, through better term grouping and estimation rather than faster hardware, or error corrected machines have to arrive and make phase estimation possible, which removes the sampling problem and replaces it with a circuit depth problem. Both are being worked on, and neither is close to done."
+          />
+        </Rail>
+        </Split>
       </Part>
       )}
 

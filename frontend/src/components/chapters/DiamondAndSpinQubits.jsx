@@ -2,7 +2,7 @@ import SectionRail from '../SectionRail.jsx'
 import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
-  ChapterPageOpen, ChapterCover, Part, Prose, Figure, RealWorld, Trap, Takeaway, Worked, SelfCheck, ChapterExit, Split, Row,
+  ChapterPageOpen, ChapterCover, Part, Prose, Figure, RealWorld, Trap, Takeaway, Worked, SelfCheck, ChapterExit, Split, Rail,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
 import NvLevels from './figures/NvLevels.jsx'
@@ -121,15 +121,15 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
             MHz per millitesla is the reason the same qubit is a magnetometer.
           </p>
         </Prose>
-        <Figure id="levels" label="Three levels and a field"
-          caption="The ground state triplet: ms = 0 alone at the bottom, ms = ±1 a fixed 2.87 GHz above it at zero field. Drag the field and the ±1 pair splits by 28 MHz per millitesla. The two dashed arrows are the microwave transitions the next figure measures.">
-          <NvLevels />
-        </Figure>
+        <Rail>
+          <Figure id="levels" label="Three levels and a field"
+            caption="The ground state triplet: ms = 0 alone at the bottom, ms = ±1 a fixed 2.87 GHz above it at zero field. Drag the field and the ±1 pair splits by 28 MHz per millitesla. The two dashed arrows are the microwave transitions the next figure measures.">
+            <NvLevels />
+          </Figure>
+          <Trap claim="A defect is a flaw, so it must be noisy." truth="In diamond it is the opposite. The lattice around the defect is so stiff and so pure that the trapped spin sees less disturbance than an atom in most traps. The flaw is the qubit; the perfection is everything around it." />
+          <Takeaway>Nitrogen plus a vacancy, six electrons, spin 1. D = 2.87 GHz sets the zero field gap. γ = 28 MHz per mT sets how far a field moves the ±1 levels.</Takeaway>
+        </Rail>
         </Split>
-        <Row>
-        <Trap claim="A defect is a flaw, so it must be noisy." truth="In diamond it is the opposite. The lattice around the defect is so stiff and so pure that the trapped spin sees less disturbance than an atom in most traps. The flaw is the qubit; the perfection is everything around it." />
-        <Takeaway>Nitrogen plus a vacancy, six electrons, spin 1. D = 2.87 GHz sets the zero field gap. γ = 28 MHz per mT sets how far a field moves the ±1 levels.</Takeaway>
-        </Row>
         <SelfCheck question="An NV sits in a 2 mT field along its axis. At what two microwave frequencies does it absorb?" answer="Each ±1 level moves by γB = 28.02 × 2 = 56 MHz. So the transitions sit at 2.870 − 0.056 = 2.814 GHz and 2.870 + 0.056 = 2.926 GHz, 112 MHz apart." />
       </Part>
       )}
@@ -138,6 +138,7 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
       {show('part-making') && (
       <Part id="part-making" index={2} eyebrow="Placed by chance" title="Making one takes two steps and a good deal of luck"
         lede="Nitrogen goes in, vacancies wander to it, and where each defect forms is a statistic.">
+        <Split lean>
         <Prose>
           <p>
             The first step puts nitrogen into the diamond. It goes in either during growth or by firing
@@ -157,12 +158,13 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
             which needs one good defect, and trails computing, which needs many on a grid.
           </p>
         </Prose>
-        <Row>
-        <RealWorld title="How a lab finds its defect">
-          <p>A confocal microscope scans a green spot across the diamond and records the red light that comes back. Each bright point is a candidate. A second measurement checks it is a single defect rather than two close together, and an ODMR sweep checks it is an NV with the right axis. A good sample yields a handful of useful defects in a scan of tens of micrometres.</p>
-        </RealWorld>
-        <Takeaway>Implant nitrogen, irradiate to make vacancies, anneal so a vacancy joins a nitrogen. A few percent succeed, at positions set by chance.</Takeaway>
-        </Row>
+        <Rail>
+          <RealWorld title="How a lab finds its defect">
+            <p>A confocal microscope scans a green spot across the diamond and records the red light that comes back. Each bright point is a candidate. A second measurement checks it is a single defect rather than two close together, and an ODMR sweep checks it is an NV with the right axis. A good sample yields a handful of useful defects in a scan of tens of micrometres.</p>
+          </RealWorld>
+          <Takeaway>Implant nitrogen, irradiate to make vacancies, anneal so a vacancy joins a nitrogen. A few percent succeed, at positions set by chance.</Takeaway>
+        </Rail>
+        </Split>
         <SelfCheck question="Why can you not draw an NV centre where you want it, the way you draw a transmon pad?" answer="A transmon is patterned in metal on a surface. An NV is a substitution inside a crystal, made by implanting a nitrogen and hoping a vacancy anneals to it. The nitrogen's landing spot scatters by tens of nanometres and the yield is a few percent, so you find the good defects afterwards rather than placing them." />
       </Part>
       )}
@@ -171,6 +173,7 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
       {show('part-odmr') && (
       <Part id="part-odmr" index={3} eyebrow="Green in, red out" title="Reading the spin with a green light"
         lede="One laser both prepares the qubit and reads it, at room temperature, because one spin state glows less than the others.">
+        <Split lean>
         <Prose>
           <p>
             Shine green light on the defect and it absorbs it. It climbs to an excited state and falls
@@ -190,10 +193,11 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
             photodiode.
           </p>
         </Prose>
-        <Row>
-        <Trap claim="One flash of green tells you the spin state." truth="One readout collects well under one photon on average, and the two states differ by 30 percent in brightness. A single shot cannot tell them apart. The answer comes from repeating the measurement thousands of times and averaging." />
-        <Takeaway>Green light pumps the spin to ms = 0 and reads it: ms = ±1 is about 30 percent dimmer. That 30 percent is the contrast C.</Takeaway>
-        </Row>
+        <Rail>
+          <Trap claim="One flash of green tells you the spin state." truth="One readout collects well under one photon on average, and the two states differ by 30 percent in brightness. A single shot cannot tell them apart. The answer comes from repeating the measurement thousands of times and averaging." />
+          <Takeaway>Green light pumps the spin to ms = 0 and reads it: ms = ±1 is about 30 percent dimmer. That 30 percent is the contrast C.</Takeaway>
+        </Rail>
+        </Split>
         <SelfCheck question="Why does green light leave the spin in ms = 0, instead of leaving it where it started?" answer="From ms = ±1 the excited defect sometimes takes the dark path down, and that path ends in ms = 0. From ms = 0 it almost always returns to ms = 0. Each cycle moves some population into ms = 0 and none out, so after a few cycles the spin is in ms = 0." />
       </Part>
       )}
@@ -202,6 +206,7 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
       {show('part-field') && (
       <Part id="part-field" index={4} eyebrow="The same curve" title="Reading a field with the same curve"
         lede="Sweep a microwave while the green is on, and two dips appear. Where they are is the field.">
+        <Split>
         <Prose>
           <p>
             Now sweep a microwave across 2.87 GHz while the green is on. Where the microwave matches a
@@ -226,10 +231,14 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
             a millimetre of diamond reaches picotesla, enough to read a heartbeat through a shirt.
           </p>
         </Prose>
-        <Figure id="odmr" label="Two dips, one instrument"
-          caption="Red fluorescence against microwave frequency, with the two dips at D ± γB. Move the field and they separate; the labels under the dips are the field read back. The four sliders are the terms of the shot noise sensitivity; narrow, deep and bright is a good magnetometer.">
-          <OdmrSpectrum />
-        </Figure>
+        <Rail>
+          <Figure id="odmr" label="Two dips, one instrument"
+            caption="Red fluorescence against microwave frequency, with the two dips at D ± γB. Move the field and they separate; the labels under the dips are the field read back. The four sliders are the terms of the shot noise sensitivity; narrow, deep and bright is a good magnetometer.">
+            <OdmrSpectrum />
+          </Figure>
+          <Takeaway>Two dips at D ± γB. Their separation divided by 2γ is the field along the axis. Sensitivity is Δν / (γ C √R): narrow, deep and bright.</Takeaway>
+        </Rail>
+        </Split>
         <Worked title="Read a field off a spectrum" question="An ODMR spectrum shows dips at 2.758 GHz and 2.982 GHz. What field is the defect in?"
           steps={[
             { do: 'The dips sit at D − γB and D + γB, so their separation is 2γB = 2.982 − 2.758 = 0.224 GHz = 224 MHz.', why: 'D drops out of the difference. You do not need to know it precisely.' },
@@ -243,9 +252,6 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
             { do: 'Divide by γ = 28.02 × 10⁹ Hz per tesla: 10,500 / 28.02 × 10⁹ ≈ 3.76 × 10⁻⁷ T.', why: 'γ turns a frequency shift into a field.' },
           ]}
           answer="About 376 nT per root hertz. Ten times more photons improves it by √10, to about 119 nT per root hertz; a ten times narrower line improves it tenfold." />
-        <Row>
-        <Takeaway>Two dips at D ± γB. Their separation divided by 2γ is the field along the axis. Sensitivity is Δν / (γ C √R): narrow, deep and bright.</Takeaway>
-        </Row>
         <SelfCheck question="The dips sit at 2.842 GHz and 2.898 GHz. What is the field along the axis, and what happens to the dips if the field doubles?" answer="Separation 56 MHz, so B = 56 / (2 × 28.02) = 1.0 mT. Doubling the field doubles the separation to 112 MHz, with the centre still at 2.870 GHz." />
       </Part>
       )}
@@ -254,6 +260,7 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
       {show('part-coherence') && (
       <Part id="part-coherence" index={5} eyebrow="The spin bath" title="Where diamond coherence comes from and where it goes"
         lede="Nuclear spins around the defect blur its phase in microseconds. Purer carbon and pulse trains win it back.">
+        <Split>
         <Prose>
           <p>
             T2* is the time a superposition keeps its phase while left alone. In diamond it is set by
@@ -279,14 +286,15 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
             of about 30; more pulses buy more, roughly as the two thirds power of the count.
           </p>
         </Prose>
-        <Figure id="bath" label="Three times, three knobs"
-          caption="T2* against the ¹³C fraction, T2 against decoupling pulses, T1 against temperature, all on one log axis from a microsecond to an hour. Purify the carbon and T2* jumps; add pulses and T2 climbs until it hits T1; cool the crystal and T1 leaves the chart. Models fit to published devices, good to a factor of two.">
-          <SpinBath />
-        </Figure>
-        <Row>
-        <Trap claim="Decoupling pulses make a better DC magnetometer." truth="Pulses average away any field that is slow compared with the pulse spacing, and a DC field is the slowest of all. They lengthen T2 for oscillating signals and for memory. The DC linewidth is still set by T2*." />
-        <Takeaway>T2* is the ¹³C bath, fixed by isotope purity. T2 is what pulse trains recover. A purer crystal sharpens the ODMR line as well.</Takeaway>
-        </Row>
+        <Rail>
+          <Figure id="bath" label="Three times, three knobs"
+            caption="T2* against the ¹³C fraction, T2 against decoupling pulses, T1 against temperature, all on one log axis from a microsecond to an hour. Purify the carbon and T2* jumps; add pulses and T2 climbs until it hits T1; cool the crystal and T1 leaves the chart. Models fit to published devices, good to a factor of two.">
+            <SpinBath />
+          </Figure>
+          <Trap claim="Decoupling pulses make a better DC magnetometer." truth="Pulses average away any field that is slow compared with the pulse spacing, and a DC field is the slowest of all. They lengthen T2 for oscillating signals and for memory. The DC linewidth is still set by T2*." />
+          <Takeaway>T2* is the ¹³C bath, fixed by isotope purity. T2 is what pulse trains recover. A purer crystal sharpens the ODMR line as well.</Takeaway>
+        </Rail>
+        </Split>
         <SelfCheck question="A diamond goes from 1.1 percent ¹³C to 0.011 percent. By what factor does T2* change, and what does that do to the DC linewidth?" answer="The bath field scales with the fraction, so T2* grows a hundredfold, from 2 µs to 200 µs. The linewidth is about 1 / (π T2*), so it narrows a hundredfold too, and the sensitivity improves by the same factor." />
       </Part>
       )}
@@ -295,6 +303,7 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
       {show('part-t1') && (
       <Part id="part-t1" index={6} eyebrow="Microseconds to hours" title="T1 is phonons, so T1 is temperature"
         lede="Lattice vibrations flip the spin itself. They freeze out steeply, and that is the one place cooling enters this chapter.">
+        <Split lean>
         <Prose>
           <p>
             T1 is the time for the spin itself to relax from ms = ±1 to its thermal mix. No pulse train
@@ -312,6 +321,13 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
             node, which must hold a state while photons travel, does.
           </p>
         </Prose>
+        <Rail>
+          <RealWorld title="The nuclear spins are a register, not only a nuisance">
+            <p>The same ¹³C nuclei that dephase the electron can be addressed one by one through it, because each sits at a different distance and so has a different coupling. Delft's 2019 experiment controlled ten of them around one NV as a ten qubit register with coherence over a minute, using the electron as the bus and the nuclei as the memory. The bath is the problem in a natural diamond and the resource in a designed one.</p>
+          </RealWorld>
+          <Takeaway>T1 is phonons: 6 ms at 300 K, about 5 s at 77 K, hours at 4 K. Only T1 depends on temperature, and memory needs it; DC sensing does not.</Takeaway>
+        </Rail>
+        </Split>
         <Worked title="Cool the crystal to 77 K" question="T1 is 6 ms at 300 K, with the rate growing as the fifth power of temperature. What is T1 in liquid nitrogen, 77 K?"
           steps={[
             { do: 'Rate at 300 K: 1 / 6 ms ≈ 167 per second.', why: 'Work in rates, because the temperature law is a law for rates.' },
@@ -319,12 +335,6 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
             { do: 'Add the low temperature floor, 1 / 3.6 hours ≈ 0.00008 per second. It is negligible here. T1 ≈ 1 / 0.186 ≈ 5.4 s.', why: 'The floor matters only below about 20 K.' },
           ]}
           answer="About 5.4 seconds, nearly a thousand times longer than at room temperature, from a cooling that costs only liquid nitrogen." />
-        <Row>
-        <RealWorld title="The nuclear spins are a register, not only a nuisance">
-          <p>The same ¹³C nuclei that dephase the electron can be addressed one by one through it, because each sits at a different distance and so has a different coupling. Delft's 2019 experiment controlled ten of them around one NV as a ten qubit register with coherence over a minute, using the electron as the bus and the nuclei as the memory. The bath is the problem in a natural diamond and the resource in a designed one.</p>
-        </RealWorld>
-        <Takeaway>T1 is phonons: 6 ms at 300 K, about 5 s at 77 K, hours at 4 K. Only T1 depends on temperature, and memory needs it; DC sensing does not.</Takeaway>
-        </Row>
         <SelfCheck question="A group cools its NV from 300 K to 4 K and sees no improvement in its DC magnetometer. Why not, and what did improve?" answer="The DC sensitivity is set by the ODMR linewidth, which the ¹³C bath sets through T2*, and the bath does not care about temperature. What improved is T1, from milliseconds to hours, which a memory or a network node needs and a DC sensor does not." />
       </Part>
       )}
@@ -356,10 +366,13 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
             commercial instruments while NV computers are not.
           </p>
         </Prose>
-        <Figure id="proton" label="One defect, one proton, how long"
-          caption="An NV at a chosen depth under the surface, a proton on top. The field falls as the cube of the depth and the averaging time to see it as the sixth power. Slide the depth from 5 nm to 20 nm and watch seconds become hours: this is why shallow implantation is the whole craft of NV sensing.">
-          <ProtonSensing />
-        </Figure>
+        <Rail>
+          <Figure id="proton" label="One defect, one proton, how long"
+            caption="An NV at a chosen depth under the surface, a proton on top. The field falls as the cube of the depth and the averaging time to see it as the sixth power. Slide the depth from 5 nm to 20 nm and watch seconds become hours: this is why shallow implantation is the whole craft of NV sensing.">
+            <ProtonSensing />
+          </Figure>
+          <Takeaway>Nanometre proximity beats raw sensitivity: 1/d³ in the field, d⁶ in the averaging time. Diamond leads nanoscale sensing for that reason.</Takeaway>
+        </Rail>
         </Split>
         <Worked title="Time to see a proton" question="A single proton sits on the surface 5 nm above an NV. The sensor reaches 300 nT per root hertz. How long to detect it at three sigma?"
           steps={[
@@ -368,9 +381,6 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
             { do: 'Nearly two hours. At 20 nm the field is 64 times smaller and the time 4096 times longer: months.', why: 'Sixth power in depth. Two hours at 5 nm is a real experiment; the same at 20 nm is not.' },
           ]}
           answer="About two hours at 300 nT/√Hz. Ten times more photons cuts it to about eleven minutes; a purified diamond cuts it again. Or move the defect closer." />
-        <Row>
-        <Takeaway>Nanometre proximity beats raw sensitivity: 1/d³ in the field, d⁶ in the averaging time. Diamond leads nanoscale sensing for that reason.</Takeaway>
-        </Row>
         <SelfCheck question="The same proton now sits 10 nm above the defect instead of 5 nm. How do the field and the averaging time change?" answer="Doubling the distance divides the field by 2³ = 8, to about 1.4 nT. The time goes as the square of 1/B, so it grows by 8² = 64, from about two hours to nearly five days." />
       </Part>
       )}
@@ -379,6 +389,7 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
       {show('part-networks') && (
       <Part id="part-networks" index={8} eyebrow="Across a city" title="Networking: photons that carry the spin"
         lede="Two defects in different buildings can share an entangled state, and diamond was first to show it.">
+        <Split lean>
         <Prose>
           <p>
             The NV emits red photons whose properties depend on its spin state. Two defects in different
@@ -397,10 +408,11 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
             no other platform can yet say about a quantum network.
           </p>
         </Prose>
-        <Row>
-        <Trap claim="A quantum network sends qubits down a fibre like bits." truth="It mostly sends photons to a midpoint and keeps the result only when a detector clicks. Most attempts fail, so each node must hold its state in a memory until one succeeds." />
-        <Takeaway>Diamond networks because its photons carry its spin and its nuclei remember. The rate is tens of pairs a second; the distance record is 25 km of city fibre.</Takeaway>
-        </Row>
+        <Rail>
+          <Trap claim="A quantum network sends qubits down a fibre like bits." truth="It mostly sends photons to a midpoint and keeps the result only when a detector clicks. Most attempts fail, so each node must hold its state in a memory until one succeeds." />
+          <Takeaway>Diamond networks because its photons carry its spin and its nuclei remember. The rate is tens of pairs a second; the distance record is 25 km of city fibre.</Takeaway>
+        </Rail>
+        </Split>
         <SelfCheck question="Why does a network node need a long T1 and T2 when a DC sensor does not?" answer="Entanglement attempts mostly fail, so a node has to hold its share of a state for many attempts, and for the photon's travel time, before the link succeeds. That is a memory job, which needs long coherence. A DC sensor only needs a narrow line during one readout, which T2* sets." />
       </Part>
       )}
@@ -409,6 +421,7 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
       {show('part-silicon') && (
       <Part id="part-silicon" index={9} eyebrow="The opposite bet" title="Spins in silicon, and the other solid state spins"
         lede="Same physics, a spin in a crystal. A different wager: give up the room temperature and the perfect isolation, and build it in the fab that makes everything else.">
+        <Split lean>
         <Prose>
           <p>
             A spin qubit in silicon is the spin of one electron, or one nucleus, held by the same tools as
@@ -434,12 +447,13 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
             behave like NV centres, and erbium ions emit at the wavelength fibres carry.
           </p>
         </Prose>
-        <Row>
-        <RealWorld title="Numbers from the record devices, as ranges">
-          <p>NV centres: T2 of a second at 3.7 K with decoupling (2018), a ten qubit nuclear register with coherence over a minute (2019), entanglement over 25 km of deployed fibre (2024), single NV DC sensitivity of hundreds of nT/√Hz, ensembles at pT/√Hz. Silicon spins: two qubit fidelity 99.5 percent (2022), electron T2 tens of milliseconds in ²⁸Si, donor nuclear T2 about 30 seconds, 12 qubits on a 300 mm line (2023), operation at 1 K demonstrated. All figures are best reported values, not products.</p>
-        </RealWorld>
-        <Takeaway>A spin in a crystal is the shared idea. Diamond places it by chance and gets isolation, so it senses and networks. Silicon places it by design and gets scatter, so it scales slowly. Both purify their isotopes for the same reason.</Takeaway>
-        </Row>
+        <Rail>
+          <RealWorld title="Numbers from the record devices, as ranges">
+            <p>NV centres: T2 of a second at 3.7 K with decoupling (2018), a ten qubit nuclear register with coherence over a minute (2019), entanglement over 25 km of deployed fibre (2024), single NV DC sensitivity of hundreds of nT/√Hz, ensembles at pT/√Hz. Silicon spins: two qubit fidelity 99.5 percent (2022), electron T2 tens of milliseconds in ²⁸Si, donor nuclear T2 about 30 seconds, 12 qubits on a 300 mm line (2023), operation at 1 K demonstrated. All figures are best reported values, not products.</p>
+          </RealWorld>
+          <Takeaway>A spin in a crystal is the shared idea. Diamond places it by chance and gets isolation, so it senses and networks. Silicon places it by design and gets scatter, so it scales slowly. Both purify their isotopes for the same reason.</Takeaway>
+        </Rail>
+        </Split>
         <SelfCheck question="Diamond and silicon both purify their isotopes. What problem does that solve, and what problem does it leave in silicon?" answer="It removes the nuclear spins (carbon 13, silicon 29) whose wandering field dephases the electron, so coherence grows. It does nothing about dot to dot variation: each dot's local environment still gives it its own frequency, and that scatter is what slows silicon's scaling." />
       </Part>
       )}

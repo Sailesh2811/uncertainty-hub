@@ -45,14 +45,27 @@ from app.services.project_index import PROJECT_SLUGS
 # the Foundations course.
 FREE_LESSONS = ("qubits_states", "single_gates")
 
-# The project roster in its four stages of six, as the Projects page lays it
-# out, and how many of each stage are free.
-PROJECT_STAGES = (
-    ("beginner", PROJECT_SLUGS[0:6], 2),
-    ("intermediate", PROJECT_SLUGS[6:12], 2),
-    ("advanced", PROJECT_SLUGS[12:18], 2),
-    ("research", PROJECT_SLUGS[18:24], 1),
+# The project roster in its four stages, as the Projects page lays it out:
+# (stage, size, how many free). Stages were six each until course capstones
+# began to land in them, so the sizes are written down rather than assumed,
+# and a new project goes at the end of its stage so the free ones stay put.
+_STAGE_SIZES = (
+    ("beginner", 6, 2),
+    ("intermediate", 7, 2),
+    ("advanced", 6, 2),
+    ("research", 6, 1),
 )
+
+
+def _stages():
+    out, start = [], 0
+    for name, size, free in _STAGE_SIZES:
+        out.append((name, PROJECT_SLUGS[start:start + size], free))
+        start += size
+    return tuple(out)
+
+
+PROJECT_STAGES = _stages()
 FREE_PROJECTS = tuple(slug for _, slugs, n in PROJECT_STAGES for slug in slugs[:n])
 
 # The 3D hardware labs (lib/hardwareLabs.js), keyed as their URLs are.

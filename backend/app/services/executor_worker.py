@@ -1,6 +1,8 @@
 import sys
 import io
 import os
+import ast
+import random
 import traceback
 import base64
 import json
@@ -78,40 +80,33 @@ qml = _LazyModule("pennylane")
 cirq = _LazyModule("cirq")
 
 
-# The actual sandbox boundary. execute.py's regex pre-filter is cosmetic —
-# this is what stands between submitted code and the host. Two parts:
-#   1. Only these package roots may be imported by user code. Filesystem,
-#      process, and network access all live outside this list (os, sys,
-#      subprocess, socket, shutil, ctypes, io, pathlib are deliberately
-#      excluded — io/pathlib both reach real file descriptors and would
-#      undo the missing `open`).
-#   2. `__builtins__` handed to exec() is a filtered copy, not the live
-#      module, so eval/exec/compile/open/__import__ are simply absent —
-#      not blocked by name-matching, so `getattr(__builtins__, 'ex'+'ec')`
-#      finds nothing regardless of how the name is spelled or obfuscated.
-ALLOWED_IMPORT_ROOTS = frozenset({
-    "qiskit", "qiskit_aer", "qiskit_ibm_runtime",
-    "cirq", "pennylane", "pennylane_lightning",
-    "stim", "numpy", "scipy", "sympy", "networkx", "matplotlib",
-    "math", "cmath", "random", "statistics", "fractions", "decimal", "numbers",
-    "itertools", "functools", "collections", "typing", "dataclasses", "enum",
-    "abc", "operator", "array", "bisect", "heapq",
-    "json", "re", "string", "textwrap", "pprint", "copy", "warnings", "datetime",
-})
-
-_BLOCKED_BUILTIN_NAMES = frozenset({
-    "eval", "exec", "compile", "open", "input", "__import__",
-    "breakpoint", "exit", "quit", "help", "copyright", "credits", "license",
-})
+# The import allowlist and blocked builtins are the sandbox boundary; they
+# live in sandbox_policy.py so the API can report them without importing
+# this module's warm-up libraries.
+from app.services.sandbox_policy import (  # noqa: E402
+    ALLOWED_IMPORT_ROOTS,
+    BLOCKED_BUILTIN_NAMES as _BLOCKED_BUILTIN_NAMES,
+    PARTIAL_STDOUT_NAME,
+    PARTIAL_STDOUT_CAP,
+)
 
 
 def _guarded_import(name, globals=None, locals=None, fromlist=(), level=0):
     root = name.split(".", 1)[0]
     if root not in ALLOWED_IMPORT_ROOTS:
         raise ImportError(
-            f"Import of '{name}' is not permitted in the compiler sandbox."
+            f"Import of '{name}' is not permitted in the compiler sandbox, because "
+            "it reaches files, processes or the network. The Runtime panel lists "
+            "the packages you can import."
         )
     return __import__(name, globals, locals, fromlist, level)
+
+
+def _no_input(*_args, **_kwargs):
+    # A bare NameError for input() reads as a typo in the learner's program.
+    raise RuntimeError(
+        "input() is not available: the sandbox has no keyboard. Set the value in code."
+    )
 
 
 def _build_safe_builtins():
@@ -121,15 +116,148 @@ def _build_safe_builtins():
         if name not in _BLOCKED_BUILTIN_NAMES
     }
     safe["__import__"] = _guarded_import
+    safe["input"] = _no_input
     return safe
 
-def save_plots(plot_dir):
+
+# Output is mirrored to a file in the run's plot directory as it is written,
+# so a run the pool kills at the timeout still has something to show: the
+# route reads the file back when the worker never answered. Capped like the
+# response itself, so a print loop cannot fill the disk.
+
+
+class _TeeIO(io.StringIO):
+    def __init__(self, path):
+        super().__init__()
+        self._written = 0
+        try:
+            self._file = _builtins_module.open(path, "w", encoding="utf-8")
+        except Exception:
+            self._file = None
+
+    def write(self, text):
+        n = super().write(text)
+        if self._file is not None and self._written < PARTIAL_STDOUT_CAP:
+            chunk = text[: PARTIAL_STDOUT_CAP - self._written]
+            try:
+                self._file.write(chunk)
+                self._file.flush()
+                self._written += len(chunk)
+            except Exception:
+                pass
+        return n
+
+    def close_mirror(self):
+        if self._file is not None:
+            try:
+                self._file.close()
+            except Exception:
+                pass
+            self._file = None
+
+
+# show_counts(): the structured channel for a measurement histogram. Text
+# output cannot be drawn as a chart, and counts are the most common result a
+# Qiskit program produces.
+MAX_COUNT_SETS = 8
+MAX_COUNT_KEYS = 4096
+
+
+def _make_show_counts(sink):
+    def show_counts(counts, title=None):
+        if len(sink) >= MAX_COUNT_SETS:
+            return None
+        try:
+            items = list(dict(counts).items())
+        except Exception:
+            raise TypeError(
+                "show_counts() takes a dict of outcome to count, such as result.get_counts()."
+            )
+        clean = {}
+        for key, value in items[:MAX_COUNT_KEYS]:
+            try:
+                number = float(value)
+            except Exception:
+                continue
+            clean[str(key)] = int(number) if number.is_integer() else number
+        sink.append({"title": None if title is None else str(title)[:120], "counts": clean})
+        return None
+    return show_counts
+
+
+def _compile_user_code(code):
+    """Compile the program, splitting off a trailing bare expression.
+
+    A program that ends in `qc.draw()` or `counts` shows nothing as a script,
+    which surprises anyone coming from a notebook. When the last statement is
+    an expression it is compiled separately so its value can be shown.
+    Everything compiles under "<string>", the filename the editor keys on.
+    """
+    tree = ast.parse(code, filename="<string>", mode="exec")
+    tail = None
+    if tree.body and isinstance(tree.body[-1], ast.Expr):
+        last = tree.body.pop()
+        tail = compile(ast.Expression(last.value), "<string>", "eval")
+    body = compile(tree, "<string>", "exec")
+    return body, tail
+
+
+def _format_user_traceback(exc):
+    """The traceback without this worker's own frames.
+
+    The first frame is always the exec() call in this file, and the import
+    guard adds one in the middle of any failed import. Neither is the
+    learner's code, and a line number from either is one the editor would
+    happily jump to in their program. Chained exceptions are filtered too.
+    """
+    te = traceback.TracebackException.from_exception(exc)
+    seen = set()
+    node = te
+    stack = [te]
+    while stack:
+        node = stack.pop()
+        if id(node) in seen:
+            continue
+        seen.add(id(node))
+        node.stack = traceback.StackSummary.from_list(
+            [f for f in node.stack if f.filename != __file__]
+        )
+        for nxt in (node.__cause__, node.__context__):
+            if nxt is not None:
+                stack.append(nxt)
+    return "".join(te.format())
+
+
+def _last_circuit_qasm(namespace):
+    """OpenQASM 2 of the last QuantumCircuit the program bound, if small.
+
+    This is what lets the Compiler offer "Open in Sandbox". Best effort: a
+    circuit the exporter cannot express simply has no hand-off.
+    """
+    if QuantumCircuit is None:
+        return None
+    found = None
+    for value in list(namespace.values()):
+        if isinstance(value, QuantumCircuit):
+            found = value
+    if found is None or not 1 <= found.num_qubits <= 12:
+        return None
+    try:
+        from qiskit import qasm2
+        return qasm2.dumps(found)
+    except Exception:
+        return None
+
+def save_plots(plot_dir, extra_figs=()):
     images = []
     if plt is None:
         return images
     
     try:
         figs = [plt.figure(n) for n in plt.get_fignums()]
+        # A Figure built without pyplot (returned as the last expression) is
+        # not in get_fignums, so it is added here or it would be lost.
+        figs += [f for f in extra_figs if f not in figs]
         for i, fig in enumerate(figs):
             pf = os.path.join(plot_dir, f"_plot_{i}.png")
             fig.savefig(pf, dpi=120, bbox_inches="tight", facecolor="white", edgecolor="none")
@@ -154,8 +282,10 @@ def save_plots(plot_dir):
     return images
 
 def execute_code(code, plot_dir):
-    stdout_capture = io.StringIO()
+    stdout_capture = _TeeIO(os.path.join(plot_dir, PARTIAL_STDOUT_NAME))
     stderr_capture = io.StringIO()
+    counts_sink = []
+    extra_figs = []
     orig_stdout = sys.stdout
     orig_stderr = sys.stderr
     
@@ -177,7 +307,17 @@ def execute_code(code, plot_dir):
         "QuantumCircuit": QuantumCircuit,
         "qml": qml,
         "cirq": cirq,
+        "show_counts": _make_show_counts(counts_sink),
     }
+
+    # A worker serves many runs, so seed from fresh entropy each time: two runs
+    # of the same program should differ only as much as randomness says.
+    random.seed()
+    if np is not None:
+        try:
+            np.random.seed()
+        except Exception:
+            pass
 
     success = True
     # Set when the process is no longer trustworthy for a further run and the
@@ -188,7 +328,20 @@ def execute_code(code, plot_dir):
         if plt is not None:
             plt.show = lambda *args, **kwargs: None
 
-        exec(code, safe_globals)
+        body, tail = _compile_user_code(code)
+        exec(body, safe_globals)
+        if tail is not None:
+            # The learner's own final expression, evaluated in the same
+            # restricted namespace as the exec() above: no more trust than the
+            # program already had, and the sandbox boundary is unchanged.
+            value = eval(tail, safe_globals)
+            # A Figure is already captured as a plot; printing its repr as well
+            # would add a line of noise under every chart.
+            is_figure = plt is not None and isinstance(value, matplotlib.figure.Figure)
+            if is_figure:
+                extra_figs.append(value)
+            if value is not None and not is_figure:
+                print(repr(value))
     except MemoryError:
         # The RLIMIT_AS cap was hit. Two things are different from an ordinary
         # exception. First, formatting a traceback allocates, and we are at the
@@ -210,18 +363,23 @@ def execute_code(code, plot_dir):
             sys.stderr.write(traceback.format_exc())
         except MemoryError:
             pass
-    except Exception:
-        sys.stderr.write(traceback.format_exc())
+    except SyntaxError as e:
+        # Raised by ast.parse, before any of the learner's frames exist.
+        sys.stderr.write("".join(traceback.format_exception_only(type(e), e)))
+        success = False
+    except Exception as e:
+        sys.stderr.write(_format_user_traceback(e))
         success = False
     finally:
         sys.stdout = orig_stdout
         sys.stderr = orig_stderr
+        stdout_capture.close_mirror()
 
     captured_stdout = stdout_capture.getvalue()
     captured_stderr = stderr_capture.getvalue()
 
     # Capture any plots generated
-    images = save_plots(plot_dir)
+    images = save_plots(plot_dir, extra_figs)
 
     return {
         "stdout": captured_stdout,
@@ -229,6 +387,8 @@ def execute_code(code, plot_dir):
         "success": success,
         "images": images,
         "recycle": recycle,
+        "counts": counts_sink,
+        "circuit_qasm": _last_circuit_qasm(safe_globals),
     }
 
 def main():

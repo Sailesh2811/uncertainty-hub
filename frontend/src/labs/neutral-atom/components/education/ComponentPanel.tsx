@@ -1,3 +1,4 @@
+import { PartStepper } from "../../../shared/PartStepper";
 import { exploration, useExploration, type DetailLevel } from "@lab-na/systems/ExplorationStore";
 import { component, graph } from "@lab-na/systems/graph";
 import { Quantities } from "@lab-na/components/ui/Quantities";
@@ -83,6 +84,7 @@ export function ComponentPanel({
             ×
           </button>
         </div>
+        <PartStepper selected={node.id} onSelect={onSelect} />
       </header>
 
       <div className="levels" role="group" aria-label="Explanation depth">

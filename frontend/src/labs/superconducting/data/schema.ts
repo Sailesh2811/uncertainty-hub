@@ -51,8 +51,9 @@ export type Category =
  *  - `approximate`           right to an order of magnitude / rounded
  *  - `architecture-dependent` varies materially between designs and vendors
  *  - `illustrative`          chosen to make a point; not a measurement
+ *  - `computed`              worked out live by a simulation from its sliders
  */
-export type ValueClass = "typical" | "approximate" | "architecture-dependent" | "illustrative";
+export type ValueClass = "computed" | "typical" | "approximate" | "architecture-dependent" | "illustrative";
 
 export type Quantity = {
   label: string;

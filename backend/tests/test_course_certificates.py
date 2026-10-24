@@ -15,7 +15,9 @@ def by_key(report):
 
 def test_every_lesson_sits_in_exactly_one_course():
     ids = [lid for _k, _t, lessons in COURSES for lid in lessons]
-    assert len(ids) == len(set(ids)) == 31
+    # 31 in the original seven courses, plus the Quantum Information Theory
+    # lessons as they land.
+    assert len(ids) == len(set(ids)) == 32
 
 
 def test_a_course_is_earned_only_when_all_its_lessons_are_done():

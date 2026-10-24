@@ -1,0 +1,177 @@
+{
+  "id": "density_matrices",
+  "title": "Density Matrices",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/DensityMatricesChapter.jsx rather than from this file. The chapter's figures and the lab run the same module, src/lib/quantum/densityMatrix.js, that the tomography capstone uses. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "density_matrix_lab",
+    "section_title": "Density matrix bench",
+    "section_subtitle": "Build a recipe of states and read its density matrix, then split an entangled pair into its two halves.",
+    "try_this": [
+      "Build half |0⟩ and half |1⟩, then half |+⟩ and half |−⟩, and compare the two matrices.",
+      "Mix |+⟩ with a growing weight of |−⟩ and watch the corners of ρ shrink.",
+      "Slide θ from 0° to 90° in two-qubit mode and watch qubit A's purity fall to one half."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "dm_exp_1",
+      "title": "Two recipes, one matrix",
+      "goal": "See that two different recipes can give the same density matrix, and that a measurement cannot tell them apart.",
+      "predict": {
+        "question": "A machine prepares |+⟩ or |−⟩, half each. You measure in X. What do you expect?",
+        "options": [
+          "Always the outcome |+⟩",
+          "About half |+⟩ and half |−⟩",
+          "Always the outcome |−⟩"
+        ],
+        "answer": "About half |+⟩ and half |−⟩",
+        "explanation": "Each qubit is |+⟩ or |−⟩, but you do not know which, so the X outcomes split evenly. The recipe's density matrix is I/2, the same as half |0⟩ and half |1⟩, and I/2 gives one half in every basis."
+      },
+      "steps": [
+        "In One qubit mode, set State 1 to |0⟩ and State 2 to |1⟩, both with weight 0.50, and switch State 3 off.",
+        "Read ρ: one half on the diagonal and zero in the corners.",
+        "Change State 1 to |+⟩ and State 2 to |−⟩. Read ρ again and compare.",
+        "Choose X and press Measure 1,000 shots. Compare the count with the prediction.",
+        "Choose Z and Y and measure again. Notice that every basis gives one half."
+      ]
+    },
+    {
+      "id": "dm_exp_2",
+      "title": "Coherence lives off the diagonal",
+      "goal": "Watch mixing cancel the off-diagonal entries of ρ while the diagonal stays fixed.",
+      "predict": {
+        "question": "Start from |+⟩ alone, then raise the weight of |−⟩ until the two weights are equal. What happens to the diagonal of ρ?",
+        "options": [
+          "It stays at 0.50 and 0.50",
+          "It moves toward 1 and 0",
+          "It drops to zero"
+        ],
+        "answer": "It stays at 0.50 and 0.50",
+        "explanation": "|+⟩ and |−⟩ both read 0 or 1 with probability one half, so every mixture of them has 0.50 on the diagonal. Only the corners change: |+⟩ gives +1/2 there and |−⟩ gives minus 1/2, so they cancel at equal weights."
+      },
+      "steps": [
+        "In One qubit mode, set State 1 to |+⟩ with weight 1.00 and State 2 to |−⟩ with weight 0.00. Switch State 3 off.",
+        "Read the corners of ρ: 0.50 each. Read the purity: 1.000.",
+        "Raise the weight of State 2 in steps up to 1.00, reading ρ at each stop.",
+        "Notice that the corners shrink to 0 while the diagonal stays at 0.50.",
+        "Read the purity at equal weights: 0.500, the lowest a qubit can have."
+      ]
+    },
+    {
+      "id": "dm_exp_3",
+      "title": "Half of a Bell pair",
+      "goal": "See a pure pair whose two halves are mixed.",
+      "predict": {
+        "question": "At θ = 90° the pair is Φ+. What is the purity of qubit A alone?",
+        "options": [
+          "1.000",
+          "0.750",
+          "0.500"
+        ],
+        "answer": "0.500",
+        "explanation": "The partial trace of Φ+ is I/2, the centre of the Bloch ball, and the purity of I/2 is (1 + 0)/2 = 0.500. The pair itself stays pure, with purity 1.000."
+      },
+      "steps": [
+        "Choose Two qubits mode and the cos(θ/2)|00⟩ + sin(θ/2)|11⟩ pair.",
+        "Set θ to 0°. Read the purity of the pair and of qubit A: both 1.000.",
+        "Slide θ slowly to 90°. Watch qubit A's diagonal even out to 0.50 and 0.50.",
+        "Read the purities at 90°: the pair stays at 1.000 and qubit A falls to 0.500.",
+        "Press |1⟩|+⟩. Notice that both halves of this product state are pure."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A machine prepares |0⟩ or |1⟩ with probability 1/2 each. What is its density matrix?",
+      "options": [
+        "I/2: one half on the diagonal, zero in the corners",
+        "|+⟩⟨+|: one half in every entry",
+        "The identity matrix I",
+        "It has none, because it is not a superposition"
+      ],
+      "answer": "I/2: one half on the diagonal, zero in the corners",
+      "explanation": "ρ is the weighted sum of |0⟩⟨0| and |1⟩⟨1|, which puts one half on each diagonal entry and nothing in the corners. |+⟩⟨+| has the same diagonal but one half in the corners too: that is a superposition, not a mixture. Every recipe has a density matrix; that is the point of using one."
+    },
+    {
+      "question": "Which measurement can tell the recipe 'half |0⟩, half |1⟩' apart from 'half |+⟩, half |−⟩'?",
+      "options": [
+        "None: both recipes have the density matrix I/2",
+        "An X measurement",
+        "A Z measurement",
+        "A Y measurement"
+      ],
+      "answer": "None: both recipes have the density matrix I/2",
+      "explanation": "Every probability is ⟨φ|ρ|φ⟩, which depends only on ρ, and both recipes give I/2. It is tempting to pick X because |+⟩ and |−⟩ are X states, but without knowing which one was sent each X outcome is a fair coin, exactly as for |0⟩ or |1⟩."
+    },
+    {
+      "question": "A qubit has Bloch vector r = (0.36, 0, 0.48). What is its purity Tr ρ²?",
+      "options": [
+        "0.68",
+        "0.60",
+        "0.84",
+        "1.00"
+      ],
+      "answer": "0.68",
+      "explanation": "|r|² = 0.36² + 0.48² = 0.36, and the purity is (1 + |r|²)/2 = 0.68. A common slip is to give the length |r| = 0.6 itself, or to forget that a mixed state's purity is below 1.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A qubit has Bloch vector r = (0.36, 0, 0.48). Compute its purity Tr ρ².",
+        "answer": 0.68,
+        "tolerance": 0.005,
+        "explanation": "|r|² = 0.1296 + 0.2304 = 0.36, so Tr ρ² = (1 + 0.36)/2 = 0.68."
+      }
+    },
+    {
+      "question": "What are the eigenvalues of a one-qubit state whose Bloch length is |r| = 0.6?",
+      "options": [
+        "0.8 and 0.2",
+        "0.6 and 0.4",
+        "0.68 and 0.32",
+        "1 and 0"
+      ],
+      "answer": "0.8 and 0.2",
+      "explanation": "For one qubit the eigenvalues are (1 + |r|)/2 and (1 − |r|)/2, here 0.8 and 0.2. They are the probabilities of the two orthogonal states at the ends of the line through r. 0.68 is the purity, which is the sum of their squares, not an eigenvalue.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A one-qubit state has Bloch length |r| = 0.6. Compute its larger eigenvalue.",
+        "answer": 0.8,
+        "tolerance": 0.005,
+        "explanation": "The eigenvalues are (1 ± |r|)/2, so the larger one is (1 + 0.6)/2 = 0.8."
+      }
+    },
+    {
+      "question": "Each matrix below has trace 1 and is Hermitian. Which one is not a density matrix?",
+      "options": [
+        "Diagonal 0.9 and 0.1, both corners 0.6",
+        "Diagonal 0.5 and 0.5, both corners 0.5",
+        "Diagonal 0.7 and 0.3, both corners 0.2",
+        "Diagonal 1 and 0, both corners 0"
+      ],
+      "answer": "Diagonal 0.9 and 0.1, both corners 0.6",
+      "explanation": "Its determinant is 0.9 × 0.1 − 0.6² = 0.09 − 0.36, negative, so one eigenvalue is negative and some outcome would get a negative probability. Its Bloch vector (1.2, 0, 0.8) lies outside the ball. Every entry being between 0 and 1 does not make a matrix a state; the eigenvalues decide."
+    },
+    {
+      "question": "What is the state of qubit A alone when the pair is in Φ+ = (|00⟩ + |11⟩)/√2?",
+      "options": [
+        "I/2, the maximally mixed state",
+        "|0⟩⟨0|",
+        "|+⟩⟨+|",
+        "A has no state; only the pair does"
+      ],
+      "answer": "I/2, the maximally mixed state",
+      "explanation": "The partial trace over B adds the entries of ρ whose B digits match, which leaves one half on each diagonal entry of ρA and zero in its corners. A does have a state, the density matrix that predicts every measurement on A alone; it is just mixed, although the pair is pure."
+    },
+    {
+      "question": "What does a nonzero corner entry ρ₀₁ tell you that the diagonal cannot?",
+      "options": [
+        "That |0⟩ and |1⟩ have a definite relative phase, which X and Y measurements can see",
+        "That the qubit is more likely to read 1",
+        "That the state is mixed",
+        "That the matrix is not Hermitian"
+      ],
+      "answer": "That |0⟩ and |1⟩ have a definite relative phase, which X and Y measurements can see",
+      "explanation": "The diagonal gives only the Z-basis probabilities. The corner is the coherence: it records the relative phase between |0⟩ and |1⟩ and decides the X and Y outcomes. A mixture can have any diagonal, so a coherence says nothing about P(1), and a pure state can have large corners."
+    }
+  ]
+}

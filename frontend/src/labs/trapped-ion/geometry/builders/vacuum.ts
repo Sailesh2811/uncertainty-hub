@@ -592,8 +592,11 @@ function buildBeams(): THREE.Object3D {
   add("repump", "repump-935", portFace(PORTS.cooling, 0.4).add(v(0, 0.2, 0)), { radius: 0.05 });
   // Loading light through the back-left window.
   add("pi", "pi-399", portFace(PORTS.photoionization, 0.4));
-  // The addressing beams through the window on the laser-table side.
+  // The Raman pair: the focused arm from the addressing objective's window and
+  // the wide arm through the cooling window, crossing at 90 degrees so their
+  // difference lies along the trap axis (x). Nothing comes along the axis.
   add("raman", "raman-355", portFace(PORTS.addressing, 0.4), { radius: 0.05 });
+  add("raman-global", "raman-355", portFace(PORTS.cooling, 0.4).add(v(0, -0.2, 0)), { radius: 0.08, level: 0.6 });
   // Fluorescence up to the objective.
   add("fluorescence", "cool-369", ion, { to: v(0, TOP_Y - WELL_DEPTH + 0.3, 0), radius: 0.12, level: 0.5 });
   return g;

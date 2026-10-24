@@ -75,6 +75,10 @@
   <url><loc>https://uncertainty.qauliumai.com/lesson/vqe/reading-the-energy</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/vqe/the-loop</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/vqe/what-goes-wrong</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/density_matrices</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/density_matrices/same-predictions</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/density_matrices/bloch-ball</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/density_matrices/half-a-pair</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/noise_model</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/noise_model/pauli-channels</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/noise_model/where-errors-hide</loc></url>
@@ -175,6 +179,7 @@
   <url><loc>https://uncertainty.qauliumai.com/projects/shor-factoring-rsa</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/projects/quantum-phase-estimation-chemistry</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/projects/portfolio-optimization-quantum-finance</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/projects/quantum-state-tomography</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/projects/surface-code-logical-qubit</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/projects/error-mitigation-zne-pec</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/projects/quantum-gan-financial-distributions</loc></url>

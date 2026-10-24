@@ -78,6 +78,7 @@ export const LESSON_BLURBS = {
   grovers_algorithm: 'Search an unsorted list with quadratically fewer queries than any classical method.',
   vqe: 'Find a molecule\'s lowest energy with a short circuit and a classical optimiser.',
   noise_model: 'How real hardware makes mistakes: decoherence, gate errors and readout errors.',
+  density_matrices: 'The matrix that describes any state, mixtures and halves of pairs included.',
   quantum_error_correction: 'Spread one qubit over several so errors can be found and fixed.',
 
   // Level 4 (advance)

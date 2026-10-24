@@ -18,11 +18,11 @@ The API is at `http://localhost:8000`; OpenAPI/Swagger UI is at `/docs`.
 
 Required environment:
 
-| Variable | Purpose |
-|---|---|
-| `SUPABASE_URL` | Supabase project URL |
-| `SUPABASE_ANON_KEY` | Project public key used with the caller's bearer token |
-| `SUPABASE_SERVICE_KEY` | Service-role key for the few server-only writes; legacy `SUPABASE_KEY` is also accepted |
+| Variable                          | Purpose                                                                                 |
+|-----------------------------------|-----------------------------------------------------------------------------------------|
+| `SUPABASE_URL`                    | Supabase project URL                                                                    |
+| `SUPABASE_ANON_KEY`               | Project public key used with the caller's bearer token                                  |
+| `SUPABASE_SERVICE_KEY`            | Service-role key for the few server-only writes; legacy `SUPABASE_KEY` is also accepted |
 
 The frontend also needs its Supabase URL and public/anon key at build time for auth. Never put a service-role key in frontend configuration.
 

@@ -115,6 +115,32 @@ function dataUrlToBlob(dataUrl) {
   return new Blob([bytes], { type })
 }
 
+/**
+ * Upload a bare base64 PNG (what /api/execute returns for a plot) and return
+ * its URL. Throws like uploadImage, so the caller can keep the base64 instead.
+ */
+export async function uploadBase64Png(b64, noteId) {
+  const blob = dataUrlToBlob(`data:image/png;base64,${b64}`)
+  const { url } = await uploadImage(blob, noteId)
+  return url
+}
+
+// A code result's plots and a sketch, as stored before images left the note:
+// a bare base64 string per plot, a data: URI per sketch.
+function needsLift(img) {
+  return typeof img === 'string' && img.length > 0 && !/^https?:/.test(img)
+}
+
+/** How many plot or sketch images a note still carries inline. */
+export function countInlineBlockImages(note) {
+  let total = 0
+  for (const block of note?.content || []) {
+    if (block.type === 'code') total += (block.lastResult?.images || []).filter(needsLift).length
+    if (block.type === 'sketch' && isDataUrl(block.src)) total += 1
+  }
+  return total
+}
+
 // Markdown image with a data: URI. Base64 payloads never contain ')', so the
 // lazy-free character class is safe and much faster than backtracking.
 const DATA_IMAGE_RE = /!\[([^\]]*)\]\((data:[^)]+)\)/g
@@ -148,6 +174,37 @@ export async function migrateNoteImages(note) {
 
   const nextContent = await Promise.all(
     content.map(async (block) => {
+      // A run's plots: bare base64 strings become { url }. One that cannot be
+      // uploaded stays as it was, exactly like a text image below.
+      if (block.type === 'code' && block.lastResult?.images?.some(needsLift)) {
+        const images = []
+        for (const img of block.lastResult.images) {
+          if (!needsLift(img)) { images.push(img); continue }
+          try {
+            const b64 = img.startsWith('data:') ? img.slice(img.indexOf(',') + 1) : img
+            images.push({ url: await uploadBase64Png(b64, note.id) })
+            uploaded += 1
+          } catch {
+            images.push(img)
+            failed += 1
+          }
+        }
+        return { ...block, lastResult: { ...block.lastResult, images } }
+      }
+
+      // A sketch is one PNG data: URI.
+      if (block.type === 'sketch' && isDataUrl(block.src)) {
+        try {
+          const blob = dataUrlToBlob(block.src)
+          const { url } = await uploadImage(blob, note.id)
+          uploaded += 1
+          return { ...block, src: url }
+        } catch {
+          failed += 1
+          return block
+        }
+      }
+
       if (block.type !== 'text' || !block.markdown) return block
 
       const matches = [...block.markdown.matchAll(DATA_IMAGE_RE)]

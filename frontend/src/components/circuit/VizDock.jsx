@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Globe, Sparkles, Grid3x3, BarChart3, ListTree, RotateCw } from 'lucide-react'
+import { Globe, Sparkles, Grid3x3, BarChart3, ListTree, RotateCw, Table2 } from 'lucide-react'
 import {
   SHOT_PRESETS, NOISE_PRESETS, NOISE_CHANNELS, isNoisy,
 } from '../../lib/quantum/simulator.js'
@@ -10,6 +10,8 @@ import QSphere from './QSphere.jsx'
 import StatevectorPanel from './StatevectorPanel.jsx'
 import HardwareWeather from '../HardwareWeather.jsx'
 import HardwareRun from '../HardwareRun.jsx'
+import UnitaryPanel from './UnitaryPanel.jsx'
+import { MAX_UNITARY_QUBITS } from '../../lib/quantum/unitary.js'
 
 function blochInfo(v) {
   const length = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z)
@@ -104,7 +106,10 @@ function BlochNavigator({ circuit, reducedStates }) {
 // showHardwareRun: the sandbox passes false because its toolbar already has
 // the Real hardware launcher, and two ways to submit the same job confused
 // which one was showing the queued run. Contests and assessment keep it.
-export default function VizDock({ circuit, sim, showHardwareRun = true }) {
+// stepNote: the sandbox's step-through cursor. When set, `circuit` and `sim`
+// are the prefix up to the cursor, and the head says so, because a chart that
+// silently describes half the circuit reads as a wrong answer.
+export default function VizDock({ circuit, sim, showHardwareRun = true, stepNote = null }) {
   const isMulti = circuit.numQubits > 1
   const hasData = sim && Object.keys(sim.probs || {}).length > 0
 
@@ -114,7 +119,9 @@ export default function VizDock({ circuit, sim, showHardwareRun = true }) {
   // than the two 50% bars that actually answer "what did I just build".
   const [pref, setPref] = useState(null)
   const uid = useId()
-  const tab = pref || 'probs'
+  // A preference for a tab this register no longer offers (Matrix past four
+  // qubits) falls back to the landing view rather than a blank panel.
+  const tab = pref === 'matrix' && circuit.numQubits > MAX_UNITARY_QUBITS ? 'probs' : (pref || 'probs')
 
   // 0 = show the exact distribution; anything else = run that many shots.
   const [shots, setShots] = useState(0)
@@ -209,6 +216,9 @@ export default function VizDock({ circuit, sim, showHardwareRun = true }) {
     { key: 'statevector', label: 'Statevector', icon: ListTree },
     { key: 'bloch', label: isMulti ? `Bloch ×${circuit.numQubits}` : 'Bloch', icon: isMulti ? Grid3x3 : Globe },
     { key: 'qsphere', label: 'Q-Sphere', icon: Sparkles },
+    // The matrix is a table of 4^n cells, so it is offered only where that is
+    // still readable; past it the tab would only ever say "too many qubits".
+    ...(circuit.numQubits <= MAX_UNITARY_QUBITS ? [{ key: 'matrix', label: 'Matrix', icon: Table2 }] : []),
   ]
 
   const subtitle = {
@@ -224,13 +234,17 @@ export default function VizDock({ circuit, sim, showHardwareRun = true }) {
     qsphere: mixed
       ? 'A mixed register has no statevector.'
       : 'Amplitude magnitude and phase across basis states.',
+    matrix: 'The unitary the gates apply, input states across, output states down.',
   }[tab]
 
   return (
     <section className="cs-panel cs-viz-rail cs-numbered-panel">
       <div className="cs-panel-head">
         <div className="cs-panel-heading">
-          <h2 className="cs-panel-title">State Analysis</h2>
+          <h2 className="cs-panel-title">
+            State Analysis
+            {stepNote && <span className="cs-flag cs-step-flag">{stepNote}</span>}
+          </h2>
           <p className="cs-panel-sub">{subtitle}</p>
         </div>
       </div>
@@ -410,6 +424,8 @@ export default function VizDock({ circuit, sim, showHardwareRun = true }) {
               </div>
             )
           )}
+
+          {tab === 'matrix' && <UnitaryPanel circuit={circuit} />}
 
           {tab === 'qsphere' && (
             mixed ? mixedNotice : hasData ? (

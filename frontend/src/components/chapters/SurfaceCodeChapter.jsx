@@ -15,6 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -164,25 +165,27 @@ export default function SurfaceCodeChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="lattice"
-          label="The smallest surface code patch"
-          caption="Nine data qubits on a grid, eight ancillas reading local checks between them. Click a data qubit to see which checks touch it. None of them is ever more than one step away."
-        >
-          <SurfaceLattice />
-        </Figure>
-        </Split>
+        <Rail>
+          <Figure
+            id="lattice"
+            label="The smallest surface code patch"
+            caption="Nine data qubits on a grid, eight ancillas reading local checks between them. Click a data qubit to see which checks touch it. None of them is ever more than one step away."
+          >
+            <SurfaceLattice />
+          </Figure>
 
-        <RealWorld title="Why this is the code being built">
-          <p>
-            Superconducting chips wire each qubit to a handful of physical
-            neighbours and no one else. A code whose checks respect that
-            layout can be built at the size the hardware actually is. A code
-            whose checks do not, however elegant on paper, cannot, which is
-            why the surface code, not Shor's, is the one Google and IBM's
-            error correction experiments are built around.
-          </p>
-        </RealWorld>
+          <RealWorld title="Why this is the code being built">
+            <p>
+              Superconducting chips wire each qubit to a handful of physical
+              neighbours and no one else. A code whose checks respect that
+              layout can be built at the size the hardware actually is. A code
+              whose checks do not, however elegant on paper, cannot, which is
+              why the surface code, not Shor's, is the one Google and IBM's
+              error correction experiments are built around.
+            </p>
+          </RealWorld>
+        </Rail>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -214,6 +217,7 @@ export default function SurfaceCodeChapter({ page = 0 }) {
         title="A plaquette is a Pauli string, and a small circuit"
         lede="Every check on the lattice is written two ways at once: as a stabiliser, in the notation the Quantum Error Correction lesson introduced, and as CNOTs into an ancilla. They are the same object."
       >
+        <Split>
         <Prose>
           <p>
             A bulk check reads four data qubits, the corners of one small
@@ -241,13 +245,28 @@ export default function SurfaceCodeChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="plaquette"
-          label="Any one of the eight checks, as a circuit"
-          caption="Select a check. The circuit is exact: an ancilla, one CNOT per data qubit the check reads, then a measurement. A bulk check is four gates; a boundary check is two."
-        >
-          <SurfacePlaquette />
-        </Figure>
+        <Rail>
+          <Figure
+            id="plaquette"
+            label="Any one of the eight checks, as a circuit"
+            caption="Select a check. The circuit is exact: an ancilla, one CNOT per data qubit the check reads, then a measurement. A bulk check is four gates; a boundary check is two."
+          >
+            <SurfacePlaquette />
+          </Figure>
+
+          <Takeaway>
+            A plaquette is a stabiliser and a circuit for the same fact. Bulk
+            checks read four data qubits with four CNOTs; boundary checks read
+            two with two. Neither ever grows past the size of its own
+            neighbourhood.
+          </Takeaway>
+
+          <Trap
+            claim="An X-type check and a Z-type check need different kinds of hardware."
+            truth="They need the same two-qubit gate, a CNOT, arranged differently: ancilla as target for a Z-type check, ancilla as control for an X-type one. A device that can run CNOTs and single qubit rotations can run both families without any new hardware."
+          />
+        </Rail>
+        </Split>
 
         <Worked
           title="Reading a stabiliser off the grid"
@@ -259,20 +278,6 @@ export default function SurfaceCodeChapter({ page = 0 }) {
           ]}
           answer={<p>IIIIZZIZZ, and four CNOTs into one ancilla. This is exactly the four-line entry the figure shows when that check is selected, computed the same way, not typed in separately.</p>}
         />
-
-        <Row>
-        <Takeaway>
-          A plaquette is a stabiliser and a circuit for the same fact. Bulk
-          checks read four data qubits with four CNOTs; boundary checks read
-          two with two. Neither ever grows past the size of its own
-          neighbourhood.
-        </Takeaway>
-
-        <Trap
-          claim="An X-type check and a Z-type check need different kinds of hardware."
-          truth="They need the same two-qubit gate, a CNOT, arranged differently: ancilla as target for a Z-type check, ancilla as control for an X-type one. A device that can run CNOTs and single qubit rotations can run both families without any new hardware."
-        />
-        </Row>
 
         <SelfCheck
           question="Why does a boundary check only need two data qubits instead of four?"
@@ -361,6 +366,7 @@ export default function SurfaceCodeChapter({ page = 0 }) {
         title="Planting an error, and watching the syndrome light up"
         lede="A syndrome is a pattern of fired checks, not a name written on the error. Naming the error from the pattern is a separate step, and it gets harder as more than one error lands."
       >
+        <Split lean>
         <Prose>
           <p>
             An X error on one data qubit anticommutes with every Z-type check
@@ -400,6 +406,21 @@ export default function SurfaceCodeChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            A syndrome is which checks fired, computed from commutation. A
+            single error's syndrome names its qubit directly on this patch.
+            Two errors can produce a syndrome that more than one error pair
+            could explain, which is the problem a decoder exists to solve.
+          </Takeaway>
+
+          <Trap
+            claim="A silent syndrome means no error happened."
+            truth="It means no error that this code's checks can see happened. A logical operator, part 5's subject, commutes with every check by construction and leaves the syndrome completely silent while changing the encoded state. Silence is consistent with no damage and with exactly the kind of damage the code cannot detect at all."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="syndrome"
           label="Errors planted, and the checks they move"
@@ -419,20 +440,6 @@ export default function SurfaceCodeChapter({ page = 0 }) {
           ]}
           answer={<p>Both Z-type bulk checks fire, both X-type bulk checks stay silent. Try it in the figure: selecting X on q4 lights exactly those two checks and no others.</p>}
         />
-
-        <Row>
-        <Takeaway>
-          A syndrome is which checks fired, computed from commutation. A
-          single error's syndrome names its qubit directly on this patch.
-          Two errors can produce a syndrome that more than one error pair
-          could explain, which is the problem a decoder exists to solve.
-        </Takeaway>
-
-        <Trap
-          claim="A silent syndrome means no error happened."
-          truth="It means no error that this code's checks can see happened. A logical operator, part 5's subject, commutes with every check by construction and leaves the syndrome completely silent while changing the encoded state. Silence is consistent with no damage and with exactly the kind of damage the code cannot detect at all."
-        />
-        </Row>
 
         <SelfCheck
           question="A Y error lands on corner qubit 0. How many checks fire, and of what types?"
@@ -475,26 +482,28 @@ export default function SurfaceCodeChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="logical"
-          label="Any row, any column"
-          caption="Pick logical X or logical Z, then any of the three equally valid rows or columns. Every one commutes with all eight checks and has weight 3, which is the code's distance."
-        >
-          <SurfaceLogicalOps />
-        </Figure>
-        </Split>
+        <Rail>
+          <Figure
+            id="logical"
+            label="Any row, any column"
+            caption="Pick logical X or logical Z, then any of the three equally valid rows or columns. Every one commutes with all eight checks and has weight 3, which is the code's distance."
+          >
+            <SurfaceLogicalOps />
+          </Figure>
 
-        <RealWorld title="Why this is called topological">
-          <p>
-            The three equally good rows for logical X are not a coincidence
-            of this small patch; on a larger surface code, a logical operator
-            can be any path connecting one edge of the patch to the opposite
-            edge, and any two such paths differ by a product of stabilisers.
-            What matters is which edges a string connects, a property of the
-            patch's shape rather than of any particular qubit, which is the
-            sense in which the code is topological.
-          </p>
-        </RealWorld>
+          <RealWorld title="Why this is called topological">
+            <p>
+              The three equally good rows for logical X are not a coincidence
+              of this small patch; on a larger surface code, a logical operator
+              can be any path connecting one edge of the patch to the opposite
+              edge, and any two such paths differ by a product of stabilisers.
+              What matters is which edges a string connects, a property of the
+              patch's shape rather than of any particular qubit, which is the
+              sense in which the code is topological.
+            </p>
+          </RealWorld>
+        </Rail>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -526,6 +535,7 @@ export default function SurfaceCodeChapter({ page = 0 }) {
         title="What a bigger distance actually buys, in qubits and in tolerance"
         lede="Distance 3 corrects one error anywhere on the patch. Distance 5 corrects two. The relationship between how big the patch gets and how much protection that buys is exact arithmetic, not a trend."
       >
+        <Split>
         <Prose>
           <p>
             A rotated surface code of distance d uses d^2 data qubits and
@@ -562,6 +572,7 @@ export default function SurfaceCodeChapter({ page = 0 }) {
         >
           <SurfaceDistance />
         </Figure>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -593,6 +604,7 @@ export default function SurfaceCodeChapter({ page = 0 }) {
         title="The threshold, and what is on each side of it"
         lede="A bigger patch is not automatically a better one. Below some physical error rate, more redundancy helps. Above it, more redundancy has more ways to fail."
       >
+        <Split lean>
         <Prose>
           <p>
             The QEC chapter's own threshold part showed the shape of this
@@ -620,6 +632,34 @@ export default function SurfaceCodeChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <RealWorld title="What Google and IBM's experiments actually showed">
+            <p>
+              The headline result in recent superconducting surface code
+              experiments is not a working logical qubit running a long
+              algorithm. It is that increasing distance measurably lowered the
+              logical error rate, the qualitative signature of running below
+              threshold, which had not been convincingly demonstrated before.
+              That is a necessary milestone on the way to a useful logical
+              qubit, not the thing itself.
+            </p>
+          </RealWorld>
+
+          <Trap
+            claim="A quoted threshold, like one percent, is a fixed property of the surface code."
+            truth="It depends on the noise model and the decoder assumed, exactly the caveat the QEC chapter raised for its own three qubit code threshold. Change either and the number moves, sometimes by a large factor, which is why a serious claim always names both."
+          />
+
+          <Takeaway>
+            Below the threshold error rate, growing the patch lowers the
+            logical error rate, faster at higher distance. Above it, the same
+            growth raises the logical error rate instead. Everything this
+            chapter's distance part showed about bigger patches assumes the
+            device is on the correct side of that line.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="threshold"
           label="Logical error against physical error, at three distances"
@@ -628,33 +668,6 @@ export default function SurfaceCodeChapter({ page = 0 }) {
         >
           <SurfaceThreshold />
         </Figure>
-
-        <RealWorld title="What Google and IBM's experiments actually showed">
-          <p>
-            The headline result in recent superconducting surface code
-            experiments is not a working logical qubit running a long
-            algorithm. It is that increasing distance measurably lowered the
-            logical error rate, the qualitative signature of running below
-            threshold, which had not been convincingly demonstrated before.
-            That is a necessary milestone on the way to a useful logical
-            qubit, not the thing itself.
-          </p>
-        </RealWorld>
-
-        <Row>
-        <Takeaway>
-          Below the threshold error rate, growing the patch lowers the
-          logical error rate, faster at higher distance. Above it, the same
-          growth raises the logical error rate instead. Everything this
-          chapter's distance part showed about bigger patches assumes the
-          device is on the correct side of that line.
-        </Takeaway>
-
-        <Trap
-          claim="A quoted threshold, like one percent, is a fixed property of the surface code."
-          truth="It depends on the noise model and the decoder assumed, exactly the caveat the QEC chapter raised for its own three qubit code threshold. Change either and the number moves, sometimes by a large factor, which is why a serious claim always names both."
-        />
-        </Row>
 
         <SelfCheck
           question="A device runs at a physical error rate just above threshold. A team proposes fixing this by moving from a distance 5 to a distance 9 code. What does the threshold curve say will happen?"
@@ -672,6 +685,7 @@ export default function SurfaceCodeChapter({ page = 0 }) {
         title="Surface codes in eight claims"
         lede="Each claim this chapter made, in the order it made them, next to the part and the fact it rests on."
       >
+        <Split>
         <div className="hw-recap">
           <table>
             <caption>The chapter's claims, and what each one rests on</caption>
@@ -689,18 +703,21 @@ export default function SurfaceCodeChapter({ page = 0 }) {
           </table>
         </div>
 
-        <Takeaway>
-          A surface code catches both kinds of error with checks that never
-          reach past their own neighbours, which is what lets it be built at
-          the size real hardware is. Its distance is the shortest logical
-          string, and the protection it buys holds only below a threshold
-          error rate that depends on the noise and the decoder.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            A surface code catches both kinds of error with checks that never
+            reach past their own neighbours, which is what lets it be built at
+            the size real hardware is. Its distance is the shortest logical
+            string, and the protection it buys holds only below a threshold
+            error rate that depends on the noise and the decoder.
+          </Takeaway>
 
-        <SelfCheck
-          question="One sentence: what does a surface code trade for keeping every check local?"
-          answer="Qubit count. It uses far more physical qubits per logical qubit than a code like Shor's or Steane's for the same distance, because spreading checks over a two-dimensional grid with only near-neighbour interactions costs more redundancy than a code allowed to wire any two qubits together directly."
-        />
+          <SelfCheck
+            question="One sentence: what does a surface code trade for keeping every check local?"
+            answer="Qubit count. It uses far more physical qubits per logical qubit than a code like Shor's or Steane's for the same distance, because spreading checks over a two-dimensional grid with only near-neighbour interactions costs more redundancy than a code allowed to wire any two qubits together directly."
+          />
+        </Rail>
+        </Split>
       </Part>
       )}
 

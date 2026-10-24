@@ -6,6 +6,7 @@ import {
   Notebook as NotebookIcon, Plus, Search, Type, Code2, Cpu, X,
   Star, Folder, Copy, Clock3, FileText, Filter, Command, Download, Upload, AlertTriangle,
   MoreHorizontal, Lightbulb, Trash2, CloudOff, SlidersHorizontal, LayoutGrid, Rows3,
+  BarChart3, PenTool,
 } from 'lucide-react'
 import {
   listNotes, createNote, allTags, allFolders, updateNote, duplicateNote,
@@ -21,6 +22,7 @@ import { useSessionUser } from '../lib/useSessionUser.js'
 import { useEntitlements } from '../lib/entitlements.js'
 import { TEMPLATES, templateBlockTypes } from '../lib/notebook/templates.js'
 import { tagColor } from '../lib/notebook/noteUtils.js'
+import { atNoteLimit } from '../lib/notebook/noteAllowance.js'
 import CommandPalette from '../components/notebook/CommandPalette.jsx'
 import FilterPanel from '../components/notebook/FilterPanel.jsx'
 import NotebookEmpty from '../components/notebook/NotebookEmpty.jsx'
@@ -41,6 +43,8 @@ const BLOCK_CHIP = {
   text: { Icon: Type, label: 'Notes' },
   code: { Icon: Code2, label: 'Code' },
   circuit: { Icon: Cpu, label: 'Circuit' },
+  plot: { Icon: BarChart3, label: 'Plot' },
+  sketch: { Icon: PenTool, label: 'Sketch' },
 }
 
 // Highlight query matches inside a plain-text snippet.
@@ -87,7 +91,7 @@ function snippet(note) {
 }
 
 function blockCounts(note) {
-  const counts = { text: 0, code: 0, circuit: 0 }
+  const counts = { text: 0, code: 0, circuit: 0, plot: 0, sketch: 0 }
   for (const b of note.content || []) counts[b.type] = (counts[b.type] || 0) + 1
   return counts
 }
@@ -126,6 +130,8 @@ function TemplatePicker({ onPick, onClose }) {
                 <span className="nb-template-chips">
                   {types.map((type) => {
                     const chip = BLOCK_CHIP[type]
+                    // A block type with no chip yet renders nothing, never a crash.
+                    if (!chip) return null
                     return (
                       <span key={type} className="nb-template-chip">
                         <chip.Icon size={11} aria-hidden="true" /> {chip.label}
@@ -334,13 +340,19 @@ export default function Notebook() {
     reader.onload = () => {
       try {
         const payload = JSON.parse(String(reader.result))
-        const { imported, ok } = importNotes(payload, { mode: 'merge' })
+        const { imported, skipped, ok } = importNotes(payload, { mode: 'merge' })
         if (!ok) {
           toastError('Import failed, the file was unreadable or storage is full.')
           return
         }
         refreshNotes()
-        toastSuccess(`Imported ${imported} note${imported === 1 ? '' : 's'}`)
+        if (skipped > 0) {
+          toastError(
+            `Imported ${imported} note${imported === 1 ? '' : 's'}. ${skipped} more did not fit in your note allowance and were left out.`,
+          )
+        } else {
+          toastSuccess(`Imported ${imported} note${imported === 1 ? '' : 's'}`)
+        }
       } catch {
         toastError("That file isn't a valid notebook export.")
       }
@@ -394,8 +406,9 @@ export default function Notebook() {
       action: {
         label: 'Undo',
         run: () => {
+          // At the note limit restoreNote opens NoteLimitDialog itself.
           if (restoreNote(note)) refreshNotes()
-          else toastError("Couldn't restore that note.")
+          else if (!atNoteLimit(listNotes().length)) toastError("Couldn't restore that note.")
         },
       },
     })
@@ -457,7 +470,7 @@ export default function Notebook() {
             </button>
             {moreOpen && (
               <div id="nb-dash-more" className="nb-more-pop">
-                <button type="button" onClick={() => { handleBlankNote() }}>
+                <button type="button" onClick={() => { setMoreOpen(false); handleBlankNote() }}>
                   <Plus size={15} aria-hidden="true" /> Blank note
                 </button>
                 <div className="nb-more-sep" />
@@ -478,16 +491,18 @@ export default function Notebook() {
         </div>
       </div>
 
-      {/* Signed-out notes live only in this browser's localStorage — clearing
-          site data loses them. That was only ever surfaced once storage was
-          already 75% full, i.e. far too late to be a warning. */}
+      {/* /notebook is behind sign-in, so a reader here without a session is
+          one whose session ended in an open tab. Until they sign in again,
+          edits live only in this browser's localStorage, and clearing site
+          data loses them, so say so now rather than at 75% storage. */}
       {!signedIn && notes.length > 0 && (
         <div className="nb-storage-warn nb-local-only" role="note">
           <CloudOff size={15} />
           <span>
-            These notes are saved on this device only. Sign in to sync them across devices, or
+            Your session has ended, so changes are saved on this device only until you sign in
+            again. To be safe,
             <button className="nb-storage-warn-action" onClick={exportBackup}>export a backup</button>
-            to keep a copy.
+            now.
           </span>
         </div>
       )}
@@ -746,6 +761,8 @@ export default function Notebook() {
                   {counts.text > 0 && <span className="nb-badge"><Type size={11} aria-hidden="true" /> {counts.text}<span className="sr-only"> text blocks</span></span>}
                   {counts.code > 0 && <span className="nb-badge"><Code2 size={11} aria-hidden="true" /> {counts.code}<span className="sr-only"> code blocks</span></span>}
                   {counts.circuit > 0 && <span className="nb-badge"><Cpu size={11} aria-hidden="true" /> {counts.circuit}<span className="sr-only"> circuits</span></span>}
+                  {counts.plot > 0 && <span className="nb-badge"><BarChart3 size={11} aria-hidden="true" /> {counts.plot}<span className="sr-only"> plots</span></span>}
+                  {counts.sketch > 0 && <span className="nb-badge"><PenTool size={11} aria-hidden="true" /> {counts.sketch}<span className="sr-only"> sketches</span></span>}
                 </div>
                 {note.tags?.length > 0 && (
                   <div className="nb-card-tags">

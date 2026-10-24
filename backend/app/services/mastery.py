@@ -39,9 +39,28 @@ REQUIRED_CHALLENGES = (
 )
 
 
+# The programme certificate is for the 25 quiz-track lessons of the original
+# seven courses, and the list is frozen on purpose. It used to be derived from
+# the content tree, so the day a new course's first lesson landed every holder
+# silently stopped being eligible (nothing is stored; eligibility is recomputed
+# on each visit). New courses earn their own course certificates instead
+# (services/course_certificates.py). Widening this tuple is a decision about
+# what the certificate means, not a side effect of adding content.
+PROGRAMME_LESSONS = (
+    "qubits_states", "single_gates", "superposition", "measurement", "entanglement",
+    "multi_qubit_system", "superdense_coding", "quantum_teleportation", "deutsch_jozsa",
+    "qft", "phase_estimation", "grovers_algorithm", "vqe", "noise_model",
+    "quantum_error_correction",
+    "qubit_modalities", "superconducting_chip", "trapped_ions_and_atoms",
+    "diamond_and_spin_qubits", "cryogenics_and_control",
+    "shors_algorithm", "hamiltonian_simulation", "qaoa", "quantum_walks", "surface_code",
+)
+
+
 def required_lessons():
-    """Every lesson that completes by knowledge check, in course order."""
-    return [lid for lid, (level, _p) in _lesson_paths().items() if level != EXPLORE_LEVEL]
+    """The programme's lessons that exist and complete by knowledge check."""
+    paths = _lesson_paths()
+    return [lid for lid in PROGRAMME_LESSONS if lid in paths and paths[lid][0] != EXPLORE_LEVEL]
 
 
 def _day(iso):
@@ -50,11 +69,15 @@ def _day(iso):
 
 def build_report(user_id, completed, review, attempts, lessons=None):
     """`completed`: lesson_progress rows (lesson_id, completed_at).
-    `review`: review_items rows (streak, updated_at).
+    `review`: review_items rows (lesson_id, streak, updated_at).
     `attempts`: challenge_attempts rows (challenge_id, passed, submitted_at)."""
     lessons = lessons if lessons is not None else required_lessons()
 
     done = {r["lesson_id"]: r["completed_at"] for r in completed if r["lesson_id"] in lessons}
+    # Only the programme's own questions count toward mastery: a holder who
+    # starts a new course gains review items at streak 0, which would
+    # otherwise pull the fraction under the bar and take the certificate away.
+    review = [r for r in review if r["lesson_id"] in lessons]
     mastered = [r for r in review if r["streak"] >= MASTERED_STREAK]
     fraction = len(mastered) / len(review) if review else 0.0
     passed = {}

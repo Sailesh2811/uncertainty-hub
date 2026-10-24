@@ -171,6 +171,17 @@ export class MachineController {
 
     await this.stages.mountRoot("lab");
     this.viewer.environment.addFloor(FLOOR_Y, 120);
+    // The room is measured from the equipment, so it fits whatever the stage
+    // builds; see shared/roomShell.ts.
+    const equipment = this.stages.mountedRoot;
+    if (equipment) {
+      this.viewer.environment.addRoom({
+        bounds: new THREE.Box3().setFromObject(equipment),
+        floorY: FLOOR_Y,
+        metresPerUnit: stageNode("lab")?.metresPerUnit ?? 0.4,
+        dressing: "laser",
+      });
+    }
   }
 
   /**
@@ -347,10 +358,14 @@ export class MachineController {
     else this.beams.light([t.laser], 1.6, 0.2);
   }
 
+  /** Chain length the chain stage's home pose was last fitted to. */
+  private framedChain = -1;
+
   /** Tells the mounted stage's live view about the current settings. */
   applyLive() {
     const live = liveOf(this.stages?.rootObject);
     if (!live) return;
+    this.refitChain();
     live.apply({
       state: sim.get(),
       derived: sim.derived(),
@@ -358,6 +373,31 @@ export class MachineController {
       hoveredTransition: exploration.get().hoveredTransition,
     });
     this.viewer.scheduler.invalidate();
+  }
+
+  /**
+   * The chain stage's home pose depends on how long the chain is, so it is
+   * fitted again whenever the ion count changes there (a slider, or a deep
+   * link whose ?n= lands after the stage mounted). The camera follows only
+   * when nothing else owns it: no selection, no sequence, no move in flight.
+   */
+  private refitChain() {
+    if (this.stage !== "chain") {
+      this.framedChain = -1;
+      return;
+    }
+    const n = sim.derived().chain.n;
+    if (n === this.framedChain) return;
+    const first = this.framedChain === -1;
+    this.framedChain = n;
+    if (first) return; // the stage mounted with this chain and its home already fits it
+    void import("@lab-ti/geometry/builders/chain").then(({ CHAIN_HOME }) => {
+      if (this.stage !== "chain") return;
+      const home = CHAIN_HOME();
+      this.camera.setHome(home);
+      const e = exploration.get();
+      if (!e.selected && !e.sequenceId && !e.transitioning) this.camera.reset({ duration: 0.8 });
+    });
   }
 
   /** Switches the trap between a four-rod trap and a surface chip. */
@@ -471,6 +511,7 @@ export class MachineController {
   private setEnvironmentForStage(stage: StageId) {
     const roomScale = stageNode(stage)?.scaleKind !== "micro";
     this.viewer.environment.setPreset(roomScale ? "room" : "micro");
+    this.viewer.environment.setRoomVisible(!stageNode(stage)?.parent);
     // The chamber section is an object you walk round, like the lab: markers
     // stand on their parts there too.
     this.viewer.hotspots.setRoomScale(roomScale || stage === "vacuum");

@@ -18,7 +18,7 @@ const KEYS: [string, string][] = [
   ["R", "Reset the view"],
   ["← ↑ → ↓", "Orbit, with the model focused"],
   ["+ / −", "Zoom, with the model focused"],
-  ["Esc", "Deselect, or close this sheet"],
+  ["Esc", "One step back: close this sheet, deselect, then climb a level"],
 ];
 
 /**

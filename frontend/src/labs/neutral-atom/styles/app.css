@@ -21,6 +21,7 @@
 .overlay {
   position: absolute;
   inset: 0;
+  z-index: 2;
   pointer-events: none;
   display: grid;
   grid-template-columns: var(--rail-w) 1fr var(--panel-w);
@@ -565,11 +566,20 @@
   position: absolute;
   left: 0;
   top: 0;
-  z-index: 5;
+  /* Under the chrome: .overlay is z-index 2, so a label passes beneath a
+     panel instead of over the title. The viewer also steers it clear. */
+  z-index: 1;
   width: 0;
   height: 0;
   pointer-events: none;
   will-change: transform;
+  /* The viewer rewrites the transform every frame. The reduced-motion block
+     gives every element a 1ms transition on all properties, which restarted
+     on each write and could hold the label at 0,0, over the masthead. */
+  transition-property: none !important;
+}
+.app .callout[data-blocked="true"] .callout-body {
+  opacity: 0;
 }
 .callout[data-offscreen="true"] .callout-body,
 .callout[data-behind="true"] .callout-body {
@@ -2000,5 +2010,62 @@ kbd {
   }
   .explode-control .eyebrow {
     display: none;
+  }
+}
+
+/* --- 2026-10-23: nothing draws over anything ------------------------------ *
+ * Each rule here fixes an overlap found by measuring every panel's rect at
+ * 1440, 1366, 1280, 1024, 820 and 390 px wide. It sits last in the file so it
+ * wins over the breakpoint blocks above at equal specificity.              */
+
+/* Tablet: the left column is narrower than the toolbar's one line, which
+   centred it past the left edge and cut off Views. It wraps instead, and
+   starts at the column's edge. */
+@media (max-width: 1040px) and (min-width: 761px) {
+  .toolbar {
+    justify-self: start;
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .actions {
+    justify-self: end;
+    align-self: start;
+  }
+}
+
+/* Phone: the mode bar and toolbar were wider than the screen, because an
+   absolutely positioned grid child shrinks to fit unless told to stretch,
+   so they were clipped rather than scrolled. They now fill the width and
+   scroll, and a fade at the right edge says there is more. */
+@media (max-width: 760px) {
+  .modebar,
+  .toolbar {
+    justify-self: stretch;
+    max-width: 100%;
+    mask-image: linear-gradient(90deg, black calc(100% - 28px), transparent);
+  }
+  /* It used to start at a fixed 46px, 4px inside the masthead. */
+  .modebar {
+    top: calc(var(--masthead-bottom, 54px) + 4px);
+  }
+}
+
+/* The help sheet opens below the masthead's measured bottom edge
+   (--masthead-bottom, written by LabMasthead), never over the way back,
+   and scrolls inside itself on a short screen. */
+.help {
+  max-height: calc(100% - 80px);
+  overflow-y: auto;
+}
+@media (max-width: 1040px) {
+  .help {
+    top: calc(var(--masthead-bottom, 96px) + 10px);
+    max-height: calc(100% - var(--masthead-bottom, 96px) - 20px);
+  }
+}
+@media (max-width: 760px) {
+  .help {
+    top: calc(var(--masthead-bottom, 54px) + 8px);
+    max-height: calc(100% - var(--masthead-bottom, 54px) - 16px);
   }
 }

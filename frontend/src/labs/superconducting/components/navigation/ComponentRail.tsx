@@ -1,16 +1,8 @@
 import { useState } from "react";
 import { graph } from "@lab-sc/systems/graph";
 import { useExploration } from "@lab-sc/systems/ExplorationStore";
-import type { Category, Component } from "@lab-sc/data/schema";
-
-const CATEGORY_VAR: Record<Category, string> = {
-  cryogenic: "var(--cat-cryogenic)",
-  quantum: "var(--cat-quantum)",
-  control: "var(--cat-control)",
-  readout: "var(--cat-readout)",
-  classical: "var(--cat-classical)",
-  interconnect: "var(--cat-interconnect)",
-};
+import type { Component } from "@lab-sc/data/schema";
+import { categoryVar } from "@lab-sc/data/categories";
 
 type Group = { title: string; roots: string[]; exclude?: string[] };
 
@@ -163,7 +155,8 @@ function Row({
     <button
       type="button"
       className={`part${nested ? " child" : ""}`}
-      style={{ ["--cat" as string]: CATEGORY_VAR[node.category] }}
+      data-part-id={node.id}
+      style={{ ["--cat" as string]: categoryVar(node.category) }}
       aria-current={selected === node.id}
       onClick={() => onSelect(node.id)}
     >

@@ -1,5 +1,5 @@
 import { fridge, useFridge } from "@lab-sc/systems/FridgeStore";
-import { NOMINAL, TRICRITICAL } from "@lab-sc/systems/cryoModel";
+import { NOMINAL, TRICRITICAL } from "@lab-sc/physics/cryoModel";
 import { Quantities } from "@lab-sc/components/ui/Quantities";
 import { PhaseDiagram } from "./PhaseDiagram";
 import type { Quantity } from "@lab-sc/data/schema";
@@ -49,7 +49,11 @@ function fromTick(tick: number, range: { min: number; max: number }): number {
   return range.min * (range.max / range.min) ** (tick / TICKS);
 }
 
-export function FridgeConsole() {
+/**
+ * `embedded` drops the floating card: the simulation dock draws the same
+ * console as its Refrigerator tab, inside its own surface.
+ */
+export function FridgeConsole({ embedded = false }: { embedded?: boolean }) {
   const stillHeaterW = useFridge((s) => s.stillHeaterW);
   const heatLoadW = useFridge((s) => s.heatLoadW);
   const state = useFridge((s) => s.derived);
@@ -86,7 +90,7 @@ export function FridgeConsole() {
   ];
 
   return (
-    <section className="console surface" aria-label="Refrigerator controls">
+    <section className={embedded ? "console console-embedded" : "console surface"} aria-label="Refrigerator controls">
       <header className="console-head">
         <span className="eyebrow">Run the refrigerator</span>
         {/* The state of the mixture reads as a status light on the header rather

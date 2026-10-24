@@ -1,3 +1,4 @@
+import { categoryColor } from "@lab-sc/data/categories";
 import * as THREE from "three";
 import { Viewer } from "@lab-sc/engine/Viewer";
 import { CameraDirector } from "@lab-sc/engine/CameraDirector";
@@ -65,15 +66,6 @@ async function loadStage(id: StageId): Promise<StageModule> {
     }
   }
 }
-
-const CATEGORY_COLOUR: Record<string, string> = {
-  cryogenic: "#5aa8f0",
-  quantum: "#9d8cf5",
-  control: "#f06ab4",
-  readout: "#7fe3c0",
-  classical: "#e2c15f",
-  interconnect: "#8f9db0",
-};
 
 /**
  * Binds the engine to the content graph.
@@ -181,6 +173,17 @@ export class MachineController {
 
     await this.stages.mountRoot("machine");
     this.viewer.environment.addFloor(-3.15, 120);
+    // The room is measured from the equipment, so it fits whatever the stage
+    // builds; see shared/roomShell.ts.
+    const equipment = this.stages.mountedRoot;
+    if (equipment) {
+      this.viewer.environment.addRoom({
+        bounds: new THREE.Box3().setFromObject(equipment),
+        floorY: -3.15,
+        metresPerUnit: stageNode("machine")?.metresPerUnit ?? 0.4,
+        dressing: "cryogenic",
+      });
+    }
   }
 
   /**
@@ -353,6 +356,7 @@ export class MachineController {
   private setEnvironmentForStage(stage: StageId) {
     const roomScale = stageNode(stage)?.scaleKind !== "micro";
     this.viewer.environment.setPreset(roomScale ? "room" : "micro");
+    this.viewer.environment.setRoomVisible(!stageNode(stage)?.parent);
     // Inside the helium circuit the ambient fill shifts off the cryogenic blue
     // toward the fluid's own colour, so the liquids are not competing with the
     // lighting for the same hue.
@@ -410,7 +414,7 @@ export class MachineController {
       specs.push({
         id: record.id,
         label: record.name,
-        color: CATEGORY_COLOUR[record.category] ?? "#8f9db0",
+        color: categoryColor(record.category),
         anchor:
           record.anchor.kind === "object"
             ? {
@@ -457,7 +461,7 @@ export class MachineController {
     if (!record) return;
 
     exploration.set({ selected: id, hovered: null });
-    this.highlight.setAccent(CATEGORY_COLOUR[record.category] ?? "#5ec5d6");
+    this.highlight.setAccent(categoryColor(record.category));
     this.highlight.isolate([id], graph.byStage.get(this.stage) ?? []);
     this.viewer.select(id, "part");
     this.refreshHotspots();

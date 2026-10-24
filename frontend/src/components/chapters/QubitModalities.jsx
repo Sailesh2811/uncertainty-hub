@@ -1,8 +1,9 @@
 import SectionRail from '../SectionRail.jsx'
 import LessonLink from '../LessonLink.jsx'
+import SeeIn3D from './SeeIn3D.jsx'
 import {
   ChapterRoot,
-  ChapterPageOpen, ChapterCover, Part, Prose, Figure, RealWorld, Trap, Takeaway, Worked, SelfCheck, ChapterExit, Split, Row,
+  ChapterPageOpen, ChapterCover, Part, Prose, Figure, RealWorld, Trap, Takeaway, Worked, SelfCheck, ChapterExit, Split, Rail,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
 import TwoLevelLadder from './figures/TwoLevelLadder.jsx'
@@ -115,15 +116,15 @@ export default function QubitModalities({ page = 0 }) {
             can never address the bottom two alone. The oscillator is not a qubit.
           </p>
         </Prose>
+        <Rail>
         <Figure id="ladder" label="Even rungs cannot be a qubit"
           caption="Left, an LC circuit: every rung the same distance apart, so the 0→1 arrow and the 1→2 arrow are the same length. Right, with a Josephson junction: the rungs squeeze upward by EC each step. Drag EC and watch the two arrows separate. When they differ by more than a pulse's bandwidth, a pulse can pick one.">
           <TwoLevelLadder />
         </Figure>
-        </Split>
-        <Row>
         <Trap claim="A qubit is any system with two states." truth="Every system has more than two. A qubit is a system whose bottom two you can drive without exciting the third. That is a property of the spacing, not of the count." />
         <Takeaway>A drive is a tone at one gap. If every gap is equal, one tone climbs the whole ladder, and there is no qubit.</Takeaway>
-        </Row>
+        </Rail>
+        </Split>
         <SelfCheck question="An LC resonator has its 0 to 1 gap at 5 GHz. You drive it with a 5 GHz tone. Which transitions does the tone drive?"
           answer="All of them. Every gap in an LC circuit is 5 GHz, so the tone that moves |0⟩ to |1⟩ also moves |1⟩ to |2⟩, |2⟩ to |3⟩, and so on up the ladder. The system never stays in the bottom two levels." />
       </Part>
@@ -133,6 +134,7 @@ export default function QubitModalities({ page = 0 }) {
       {show('part-anharmonicity') && (
       <Part id="part-anharmonicity" index={2} eyebrow="The fix" title="Make the rungs uneven, and the gap between the gaps sets the gate speed"
         lede="A Josephson junction squeezes the ladder. How much it squeezes decides how short a gate can be.">
+        <Split lean>
         <Prose>
           <p>
             The fix is to make the ladder uneven. Replace the inductor with a Josephson junction: a
@@ -153,10 +155,11 @@ export default function QubitModalities({ page = 0 }) {
             So a qubit with a small anharmonicity needs long pulses, and long pulses mean slow gates.
           </p>
         </Prose>
-        <Row>
+        <Rail>
         <Trap claim="A bigger anharmonicity is always better." truth="It allows shorter gates, but on a transmon it comes from a smaller capacitor, and the next two parts show what a small capacitor costs: sensitivity to stray charge." />
         <Takeaway>Anharmonicity is the gap between the gaps. Without it there is no qubit. Its size sets the shortest pulse that still picks one rung.</Takeaway>
-        </Row>
+        </Rail>
+        </Split>
         <SelfCheck question="A pulse lasting 10 ns has a frequency spread of roughly 100 MHz. What is the smallest anharmonicity that still lets it drive 0→1 without touching 1→2?"
           answer="About 100 MHz or more. If the two transitions are closer than the pulse's spread, the pulse cannot tell them apart. This is why transmons run at 200 to 300 MHz of anharmonicity and why their gates are tens of nanoseconds, not shorter." />
       </Part>
@@ -166,6 +169,7 @@ export default function QubitModalities({ page = 0 }) {
       {show('part-transmon') && (
       <Part id="part-transmon" index={3} eyebrow="Two energies" title="The transmon is a qubit you can design from two energies"
         lede="The platform behind IBM and Google, set by one junction and one capacitor.">
+        <Split lean>
         <Prose>
           <p>
             A transmon is a Josephson junction in parallel with a capacitor, cooled to about 15
@@ -186,6 +190,14 @@ export default function QubitModalities({ page = 0 }) {
             moves the frequency without changing α.
           </p>
         </Prose>
+        <Rail>
+          <RealWorld title="What the fab actually sets">
+            <p>The junction is two aluminium films with about a nanometre of aluminium oxide between them, made by evaporating metal through a shadow mask at two angles. Its area, a few hundred nanometres on a side, sets I<sub>c</sub> and so E<sub>J</sub>.</p>
+            <p>The capacitor is two pads of aluminium on sapphire or silicon, hundreds of micrometres across; their shape sets C. Neither can be trimmed after the chip is cold, which is why designers simulate first.</p>
+          </RealWorld>
+          <Takeaway>Junction sets EJ. Capacitor sets EC. The frequency needs both. The anharmonicity is minus EC alone.</Takeaway>
+        </Rail>
+        </Split>
         <Worked title="Design a transmon by hand" question="A junction with critical current 25 nA and a capacitor of 80 fF. What qubit comes out?"
           steps={[
             { do: 'EJ = Φ₀ Ic / 2π. With Φ₀ / 2πh = 0.497 GHz per nA, EJ = 25 × 0.497 = 12.4 GHz.', why: 'The junction sets EJ alone. Nothing about the capacitor enters.' },
@@ -194,13 +206,6 @@ export default function QubitModalities({ page = 0 }) {
             { do: 'f01 = √(8 × 12.4 × 0.242) − 0.242 = 4.90 − 0.24 = 4.66 GHz. Anharmonicity −242 MHz.', why: 'Inside the 4 to 6 GHz band the control electronics are built for, with enough anharmonicity for 20 ns gates.' },
           ]}
           answer="A 4.66 GHz transmon with −242 MHz anharmonicity. Those are the numbers on a real IBM qubit, and the lab at the end of the chapter lets you move the two knobs and watch them change." />
-        <Row>
-        <RealWorld title="What the fab actually sets">
-          <p>The junction is two aluminium films with about a nanometre of aluminium oxide between them, made by evaporating metal through a shadow mask at two angles. Its area, a few hundred nanometres on a side, sets I<sub>c</sub> and so E<sub>J</sub>.</p>
-          <p>The capacitor is two pads of aluminium on sapphire or silicon, hundreds of micrometres across; their shape sets C. Neither can be trimmed after the chip is cold, which is why designers simulate first.</p>
-        </RealWorld>
-        <Takeaway>Junction sets EJ. Capacitor sets EC. The frequency needs both. The anharmonicity is minus EC alone.</Takeaway>
-        </Row>
         <SelfCheck question="Keep the 25 nA junction and double the capacitor from 80 fF to 160 fF. What happens to EC, the anharmonicity and f01?"
           answer="EC halves, from 242 MHz to 121 MHz, so the anharmonicity becomes −121 MHz. The frequency falls to about 3.35 GHz, below the 4 to 6 GHz band. To bring it back you would need a larger junction, and the gates would still be slower, because α is now smaller." />
       </Part>
@@ -210,6 +215,7 @@ export default function QubitModalities({ page = 0 }) {
       {show('part-ratio') && (
       <Part id="part-ratio" index={4} eyebrow="One ratio" title="The ratio EJ/EC is what made the transmon work"
         lede="The transmon's ancestor drifted with every stray electron. One large capacitor fixed it, and the fix has a price.">
+        <Split>
         <Prose>
           <p>
             The transmon's ancestor was the Cooper pair box, a junction with a tiny capacitor, so
@@ -230,10 +236,14 @@ export default function QubitModalities({ page = 0 }) {
             price.
           </p>
         </Prose>
-        <Figure id="dial" label="One ratio, two consequences"
-          caption="EC is held at 250 MHz while you turn EJ / EC. The anharmonicity stays at −250 MHz and the frequency grows only as the square root of EJ. The charge dispersion, on a log scale underneath, falls from about 100 MHz at a ratio of 10 to about 12 kHz at 50. The coloured label names the regime; above 50 is where every shipping superconducting qubit sits.">
-          <TransmonDial />
-        </Figure>
+        <Rail>
+          <Figure id="dial" label="One ratio, two consequences"
+            caption="EC is held at 250 MHz while you turn EJ / EC. The anharmonicity stays at −250 MHz and the frequency grows only as the square root of EJ. The charge dispersion, on a log scale underneath, falls from about 100 MHz at a ratio of 10 to about 12 kHz at 50. The coloured label names the regime; above 50 is where every shipping superconducting qubit sits.">
+            <TransmonDial />
+          </Figure>
+          <Takeaway>The ratio EJ/EC buys immunity to stray charge, exponentially. The price is a small EC, which is a small anharmonicity, which is slower gates.</Takeaway>
+        </Rail>
+        </Split>
         <Worked title="What a ratio of 50 buys" question="Hold EC at 0.25 GHz. Compare EJ / EC = 10 with EJ / EC = 50."
           steps={[
             { do: 'At a ratio of 10, EJ = 2.5 GHz. f01 = √(8 × 2.5 × 0.25) − 0.25 = 1.99 GHz. The charge dispersion is about 100 MHz.', why: 'The closed form of Koch et al. 2007 for the charge dispersion, with m = 1.' },
@@ -242,7 +252,6 @@ export default function QubitModalities({ page = 0 }) {
             { do: 'The anharmonicity is −250 MHz in both designs.', why: 'α is about −EC, and EC was held fixed.' },
           ]}
           answer="Raising the ratio from 10 to 50 cuts the charge dispersion from about 100 MHz to about 12 kHz while the anharmonicity stays at −250 MHz. That is why every shipping transmon sits above a ratio of 50." />
-        <Takeaway>The ratio EJ/EC buys immunity to stray charge, exponentially. The price is a small EC, which is a small anharmonicity, which is slower gates.</Takeaway>
         <SelfCheck question="If a ratio of 50 is good, why not build a transmon at 500?"
           answer="At 50 the charge dispersion is already below the qubit's linewidth, so more ratio buys almost nothing. Keeping f01 in the 4 to 6 GHz band at a ratio of 500 would need a much smaller EC, and α is about −EC, so the gates would be several times slower for no gain." />
       </Part>
@@ -252,6 +261,7 @@ export default function QubitModalities({ page = 0 }) {
       {show('part-atoms') && (
       <Part id="part-atoms" index={5} eyebrow="Nature's qubits" title="Trapped ions: identical qubits held by electric fields"
         lede="A single atom is a two level system identical to every other atom of its kind. The engineering is in how you hold it.">
+        <Split>
         <Prose>
           <p>
             An atom's energy levels are set by physics, not by a fab. Two ytterbium ions are as alike
@@ -272,10 +282,15 @@ export default function QubitModalities({ page = 0 }) {
             the trap and the gate in detail.
           </p>
         </Prose>
-        <Figure id="cards" label="Three questions every platform answers"
-          caption="Pick a platform. The three questions stay in the same place on every card: what holds the two levels, how you push it, how you read it. Compare answers across cards rather than reading each card as a description.">
-          <ModalityCards />
-        </Figure>
+        <Rail>
+          <Figure id="cards" label="Three questions every platform answers"
+            caption="Pick a platform. The three questions stay in the same place on every card: what holds the two levels, how you push it, how you read it. Compare answers across cards rather than reading each card as a description.">
+            <ModalityCards />
+          </Figure>
+          <Trap claim="Longer coherence means a better qubit." truth="Only if gates are not slower by the same factor. An ion's T2 is about 6,700 times a transmon's, and its two qubit gate is about 170 times slower. Divide one by the other before deciding." />
+          <Takeaway>Ions are identical and long lived, so they win on fidelity. They are slow to push, so they lose on speed. The fair number is gates per lifetime.</Takeaway>
+        </Rail>
+        </Split>
         <Worked title="Gates per lifetime, ion against transmon" question="Using the typical figures in this chapter's table, how many two qubit gates fit in one coherence time on each platform?"
           steps={[
             { do: 'Transmon: T2 is about 150 µs and a two qubit gate about 300 ns. 150 µs / 300 ns = 500.', why: 'T2 is the time a superposition keeps its phase. Dividing by the gate time counts the gates that fit inside it.' },
@@ -283,10 +298,6 @@ export default function QubitModalities({ page = 0 }) {
             { do: 'Divide: 20,000 / 500 = 40.', why: 'The long life wins, but by a factor of 40, not by a factor of thousands.' },
           ]}
           answer="About 500 gates per lifetime for the transmon and about 20,000 for the ion. The ion is ahead by a factor of 40, far less than its coherence time alone suggests." />
-        <Row>
-        <Trap claim="Longer coherence means a better qubit." truth="Only if gates are not slower by the same factor. An ion's T2 is about 6,700 times a transmon's, and its two qubit gate is about 170 times slower. Divide one by the other before deciding." />
-        <Takeaway>Ions are identical and long lived, so they win on fidelity. They are slow to push, so they lose on speed. The fair number is gates per lifetime.</Takeaway>
-        </Row>
         <SelfCheck question="Why can any ion in a chain perform a two qubit gate with any other, when a transmon can only gate with its neighbours on the chip?"
           answer="The ions are coupled through the motion of the whole chain, which every ion shares. A laser can link any two ions through that motion. Transmons are coupled by wires drawn on the chip, so each one reaches only the qubits it is wired to." />
       </Part>
@@ -296,6 +307,7 @@ export default function QubitModalities({ page = 0 }) {
       {show('part-neutral-atoms') && (
       <Part id="part-neutral-atoms" index={6} eyebrow="Held by light" title="Neutral atoms: the same qubit, held by laser beams"
         lede="No charge to hold, so light holds them instead, a thousand at a time.">
+        <Split lean>
         <Prose>
           <p>
             A neutral atom has no charge, so electric fields cannot hold it. It is held instead by a
@@ -315,10 +327,11 @@ export default function QubitModalities({ page = 0 }) {
             their tweezers, and reading them out is slow and usually knocks them out.
           </p>
         </Prose>
-        <Row>
-        <Trap claim="Neutral atoms are slow because they are atoms." truth="Their two qubit gates, under a microsecond, are faster than an ion's by about a factor of a hundred. What is slow is the readout and the reloading of lost atoms." />
-        <Takeaway>Neutral atoms are held by light and coupled through Rydberg states. They scale to thousands and can be rearranged. They lose atoms and read out slowly.</Takeaway>
-        </Row>
+        <Rail>
+          <Trap claim="Neutral atoms are slow because they are atoms." truth="Their two qubit gates, under a microsecond, are faster than an ion's by about a factor of a hundred. What is slow is the readout and the reloading of lost atoms." />
+          <Takeaway>Neutral atoms are held by light and coupled through Rydberg states. They scale to thousands and can be rearranged. They lose atoms and read out slowly.</Takeaway>
+        </Rail>
+        </Split>
         <SelfCheck question="Why do neutral atom arrays scale to thousands of qubits when ion chains stop at a few dozen?"
           answer="Tweezers are made by splitting one laser with a hologram, and a thousand tweezers cost little more than one. Ions repel each other and share one trap, so every extra ion makes the chain's motion harder to control. The trap is the bottleneck, not the atom." />
       </Part>
@@ -328,6 +341,7 @@ export default function QubitModalities({ page = 0 }) {
       {show('part-light-and-silicon') && (
       <Part id="part-light-and-silicon" index={7} eyebrow="Defined by what they lack" title="Photons and silicon spins"
         lede="Light that never decoheres but will not interact, and a transistor sized qubit that is hard to copy.">
+        <Split lean>
         <Prose>
           <p>
             A photonic qubit is one particle of light in one of two paths, or in one of two time
@@ -354,10 +368,11 @@ export default function QubitModalities({ page = 0 }) {
             decade.
           </p>
         </Prose>
-        <Row>
-        <Trap claim="Photons are the obvious qubit because they do not decohere." truth="Not decohering and not interacting are the same fact. A photon that ignores its environment also ignores the other photon a gate needs it to feel." />
-        <Takeaway>Photons: no decoherence at rest, no deterministic two qubit gates. Silicon spins: transistor sized, and the challenge is making two of them the same.</Takeaway>
-        </Row>
+        <Rail>
+          <Trap claim="Photons are the obvious qubit because they do not decohere." truth="Not decohering and not interacting are the same fact. A photon that ignores its environment also ignores the other photon a gate needs it to feel." />
+          <Takeaway>Photons: no decoherence at rest, no deterministic two qubit gates. Silicon spins: transistor sized, and the challenge is making two of them the same.</Takeaway>
+        </Rail>
+        </Split>
         <SelfCheck question="Why can a better beam splitter not turn a photonic two qubit gate into one that always works?"
           answer="A beam splitter acts on each photon separately, and photons do not interact, so no arrangement of beam splitters alone makes one photon's path depend on the other's. The entangling step comes from measuring some photons and keeping the runs where the detectors clicked the right way. Better optics raise the success rate but do not remove the measurement." />
       </Part>
@@ -395,12 +410,14 @@ export default function QubitModalities({ page = 0 }) {
             test, funded because the payoff would be large.
           </p>
         </Prose>
-        <Figure id="map" label="Where each platform sits"
-          caption="Two qubit gate time across, coherence time up, both on logarithmic axes. The dashed diagonals join points with the same number of gates per lifetime. Hover a platform to read that number. Photons and topological qubits are absent: photons have no idle lifetime to plot, and no topological qubit has been measured. Both absences are the story.">
-          <ModalityMap />
-        </Figure>
+        <Rail>
+          <Figure id="map" label="Where each platform sits"
+            caption="Two qubit gate time across, coherence time up, both on logarithmic axes. The dashed diagonals join points with the same number of gates per lifetime. Hover a platform to read that number. Photons and topological qubits are absent: photons have no idle lifetime to plot, and no topological qubit has been measured. Both absences are the story.">
+            <ModalityMap />
+          </Figure>
+          <Takeaway>Diamond: room temperature, built for sensing and networking rather than counting. Topological: a promise, not yet a qubit.</Takeaway>
+        </Rail>
         </Split>
-        <Takeaway>Diamond: room temperature, built for sensing and networking rather than counting. Topological: a promise, not yet a qubit.</Takeaway>
         <SelfCheck question="An NV centre in this chapter's table has T2 of about 1 ms and a two qubit gate of about 5 µs. How many gates per lifetime is that, and why is diamond still worth building?"
           answer="1 ms / 5 µs = 200, fewer than the transmon's 500. Diamond is not built to run long circuits. It is built to sense fields at room temperature and to link to photons for networks, two jobs where a few excellent qubits matter more than gate count." />
       </Part>
@@ -410,6 +427,7 @@ export default function QubitModalities({ page = 0 }) {
       {show('part-scorecard') && (
       <Part id="part-scorecard" index={9} eyebrow="No winner" title="Reading a scorecard with no first place"
         lede="Five criteria, seven platforms, and a shape rather than a ranking. This is why several companies can each be right.">
+        <Split lean>
         <Prose>
           <p>
             Put the platforms in five rows: gate speed, coherence, gates per lifetime, two qubit
@@ -430,6 +448,14 @@ export default function QubitModalities({ page = 0 }) {
             table. That is a reminder that any table leaves something out.
           </p>
         </Prose>
+        <Rail>
+          <RealWorld title="What a hardware announcement is telling you">
+            <p>A claim of a thousand qubits is a claim about the count row alone. A claim of 99.9% two qubit fidelity is a claim about one row, usually made by the slowest platform. A claim of a million operations per second is a speed claim from a platform with short coherence.</p>
+            <p>None are false. Each is one row of a five row table, and the chapter has given you the other four.</p>
+          </RealWorld>
+          <Takeaway>Fast to push usually means fast to lose. Every platform picks a point on that line. Read announcements as a row, not a verdict.</Takeaway>
+        </Rail>
+        </Split>
         <Figure id="scorecard" label="Rank, not value" wide
           caption="Each cell is a rank, 1 is best, with the order of magnitude figure beneath it. Read down a column to see a platform's shape. Read across a row to see how far apart the platforms are. Photons have no coherence or fidelity rank because those numbers do not apply to them; the topological column is empty because nothing has been measured.">
           <Scorecard />
@@ -442,13 +468,6 @@ export default function QubitModalities({ page = 0 }) {
             { do: 'Order them: atom, ion, spin, transmon, diamond.', why: 'Photons and topological qubits have no entry, because one of the two numbers does not exist.' },
           ]}
           answer="Atom first, then ion, spin, transmon, diamond. The transmon, which leads the count of processors in the cloud today, is fourth on this row. One row is not a verdict." />
-        <Row>
-        <RealWorld title="What a hardware announcement is telling you">
-          <p>A claim of a thousand qubits is a claim about the count row alone. A claim of 99.9% two qubit fidelity is a claim about one row, usually made by the slowest platform. A claim of a million operations per second is a speed claim from a platform with short coherence.</p>
-          <p>None are false. Each is one row of a five row table, and the chapter has given you the other four.</p>
-        </RealWorld>
-        <Takeaway>Fast to push usually means fast to lose. Every platform picks a point on that line. Read announcements as a row, not a verdict.</Takeaway>
-        </Row>
         <SelfCheck question="A company announces a 1,000 qubit processor. Which rows of the scorecard does that claim tell you about, and what would you ask next?"
           answer="Only the qubit count row. You would ask for the two qubit fidelity and for gates per lifetime, because a thousand qubits that each survive a few hundred noisy gates cannot run the same circuits as fewer qubits that survive tens of thousands." />
       </Part>
@@ -476,7 +495,9 @@ export default function QubitModalities({ page = 0 }) {
           <>How a chip is laid out: couplers, resonators, and why the lattice is heavy hex. Next, in <LessonLink id="superconducting_chip" />.</>,
           <>Ions and atoms as machines, then diamond and the solid state spins: <LessonLink id="trapped_ions_and_atoms" /> and <LessonLink id="diamond_and_spin_qubits" />.</>,
           <>Why 15 millikelvin, how a pulse becomes a gate, and how a few photons are read back: <LessonLink id="cryogenics_and_control" />.</>,
-        ]} />
+        ]}>
+        <SeeIn3D lesson="qubit_modalities" />
+      </ChapterExit>
       )}
     </ChapterRoot>
   )

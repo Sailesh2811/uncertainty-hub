@@ -33,7 +33,7 @@ describe('template roster', () => {
       expect(seed.content.length).toBeGreaterThan(0)
       for (const block of seed.content) {
         expect(block.id).toBeTruthy()
-        expect(['text', 'code', 'circuit']).toContain(block.type)
+        expect(['text', 'code', 'circuit', 'plot']).toContain(block.type)
       }
     }
   })
@@ -70,6 +70,6 @@ describe('starter templates', () => {
 
 describe('templateBlockTypes', () => {
   it('reports each type once, in a fixed reading order', () => {
-    expect(templateBlockTypes(getTemplate('lab-report'))).toEqual(['text', 'code', 'circuit'])
+    expect(templateBlockTypes(getTemplate('lab-report'))).toEqual(['text', 'code', 'circuit', 'plot'])
   })
 })

@@ -15,6 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -105,6 +106,7 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
         title="A code does not survive its own correction circuit"
         lede="The error correction chapters gave you a code that fixes any one error. They also assumed that the circuits running the code never fail. Drop that assumption and the code stops working."
       >
+        <Split lean>
         <Prose>
           <p>
             Here is the claim you are carrying in from the surface code
@@ -136,6 +138,15 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            One X fault on a shared ancilla reaches every data qubit that the
+            ancilla still controls. In a weight 4 check that is four errors, and
+            a distance 3 code corrects one.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="spread"
           label="One fault, and how many data qubits it lands on"
@@ -145,18 +156,10 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
           <FtFaultSpread />
         </Figure>
 
-        <Row>
-        <Takeaway>
-          One X fault on a shared ancilla reaches every data qubit that the
-          ancilla still controls. In a weight 4 check that is four errors, and
-          a distance 3 code corrects one.
-        </Takeaway>
-
         <SelfCheck
           question="In the shared ancilla circuit, an X fault on the ancilla is a disaster and a Z fault on the same wire is harmless. Why?"
           answer="The two Paulis travel in opposite directions through a CNOT. X spreads from control to target, and the ancilla is the control of every gate, so an X on it reaches every data qubit ahead of it. Z spreads from target to control, and nothing targets the ancilla here, so a Z has nowhere to go. The Z type check circuit, where the ancilla is the target, fails in the mirror image of this one."
         />
-        </Row>
       </Part>
       )}
 
@@ -283,6 +286,7 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
         title="Why the field switched to the surface code"
         lede="The threshold theorem was proved for concatenated codes. The machines being built use the surface code, and the reason is one number."
       >
+        <Split lean>
         <Prose>
           <p>
             Concatenation thresholds sit near 10^-4. The reason is that every
@@ -298,26 +302,27 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <RealWorld title="Where hardware sits">
-          <p>
-            Good superconducting and trapped ion hardware reaches physical
-            error rates near 10^-3. That is below the surface code threshold
-            and above the concatenation threshold. This single comparison is
-            why the surface code became the default design.
-          </p>
-        </RealWorld>
+        <Rail>
+          <RealWorld title="Where hardware sits">
+            <p>
+              Good superconducting and trapped ion hardware reaches physical
+              error rates near 10^-3. That is below the surface code threshold
+              and above the concatenation threshold. This single comparison is
+              why the surface code became the default design.
+            </p>
+          </RealWorld>
 
-        <Row>
-        <Trap
-          claim="The threshold is a property of the hardware."
-          truth="It is a property of the code, the decoder, the noise model and the gadget constructions together. Change the decoder and the number moves. Change the noise from independent depolarizing to correlated or biased and it moves again. A single quoted threshold is shorthand for one particular scheme, not a measurement of a device."
-        />
+          <Trap
+            claim="The threshold is a property of the hardware."
+            truth="It is a property of the code, the decoder, the noise model and the gadget constructions together. Change the decoder and the number moves. Change the noise from independent depolarizing to correlated or biased and it moves again. A single quoted threshold is shorthand for one particular scheme, not a measurement of a device."
+          />
 
-        <Trap
-          claim="Error mitigation on today's machines is a stepping stone that gradually becomes error correction."
-          truth="They are different techniques. Mitigation removes bias from an estimate by running many circuits and extrapolating, and its sampling cost grows exponentially with depth; it never makes one circuit more reliable. Correction makes the circuit itself reliable and pays in qubits. Progress on one does not carry across to the other."
-        />
-        </Row>
+          <Trap
+            claim="Error mitigation on today's machines is a stepping stone that gradually becomes error correction."
+            truth="They are different techniques. Mitigation removes bias from an estimate by running many circuits and extrapolating, and its sampling cost grows exponentially with depth; it never makes one circuit more reliable. Correction makes the circuit itself reliable and pays in qubits. Progress on one does not carry across to the other."
+          />
+        </Rail>
+        </Split>
 
         <SelfCheck
           question="At p = 10^-3, concatenating the Steane code makes things worse at every level. The surface code at the same p works. Both have distance 3 at their smallest. What is different?"
@@ -335,6 +340,7 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
         title="A gate applied bitwise cannot spread a fault"
         lede="The safest way to perform a logical gate is to apply a physical gate to each qubit of the block separately. Some codes allow that for many gates."
       >
+        <Split lean>
         <Prose>
           <p>
             A gate is transversal when the logical gate is the physical gate
@@ -364,18 +370,19 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
           <MathText value="T = \begin{pmatrix} 1 & 0 \\ 0 & e^{i\pi/4} \end{pmatrix}" display />
         </Prose>
 
-        <Row>
-        <Takeaway>
-          A transversal gate is fault tolerant for free. The Steane code has
-          every Clifford gate transversally, and Clifford gates alone are
-          classically simulable. The gate still needed is T.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            A transversal gate is fault tolerant for free. The Steane code has
+            every Clifford gate transversally, and Clifford gates alone are
+            classically simulable. The gate still needed is T.
+          </Takeaway>
 
-        <SelfCheck
-          question="Why is a transversal CNOT between two Steane blocks still fault tolerant, even though it is a two-qubit gate?"
-          answer="Each physical CNOT joins qubit i of one block to qubit i of the other, never two qubits of the same block. A fault on one CNOT can leave one error in each block, and one error per block is exactly what the rule allows. Each block's code then corrects its own single error."
-        />
-        </Row>
+          <SelfCheck
+            question="Why is a transversal CNOT between two Steane blocks still fault tolerant, even though it is a two-qubit gate?"
+            answer="Each physical CNOT joins qubit i of one block to qubit i of the other, never two qubits of the same block. A fault on one CNOT can leave one error in each block, and one error per block is exactly what the rule allows. Each block's code then corrects its own single error."
+          />
+        </Rail>
+        </Split>
       </Part>
       )}
 
@@ -388,6 +395,7 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
         title="No code gives you every gate for free"
         lede="The obvious hope is that a cleverer code has T transversally too. One does, and it loses a different gate."
       >
+        <Split lean>
         <Prose>
           <p>
             The table compares three codes. The new one is the quantum
@@ -399,6 +407,21 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="The surface code has transversal CNOT, so two-qubit logical gates are cheap there."
+            truth="A CNOT between two surface code patches is done in practice by lattice surgery, which merges and splits patches by switching checks on and off along a shared boundary. It takes on the order of d code cycles, not one layer of gates. The yes for CNOT in the table records that the operation is fault tolerant, not that it is instantaneous."
+          />
+
+          <Takeaway>
+            Eastin and Knill proved in 2009 that no quantum error correcting code
+            which detects even one error can have a transversal universal gate
+            set. The missing gate moves between codes and is always there. Some
+            gate has to be built by another method.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="gateset"
           label="Which gates are transversal, in three codes"
@@ -407,20 +430,6 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
         >
           <FtGateSet />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          Eastin and Knill proved in 2009 that no quantum error correcting code
-          which detects even one error can have a transversal universal gate
-          set. The missing gate moves between codes and is always there. Some
-          gate has to be built by another method.
-        </Takeaway>
-
-        <Trap
-          claim="The surface code has transversal CNOT, so two-qubit logical gates are cheap there."
-          truth="A CNOT between two surface code patches is done in practice by lattice surgery, which merges and splits patches by switching checks on and off along a shared boundary. It takes on the order of d code cycles, not one layer of gates. The yes for CNOT in the table records that the operation is fault tolerant, not that it is instantaneous."
-        />
-        </Row>
 
         <SelfCheck
           question="If Steane and Reed-Muller between them hold a universal set, why is code switching not the standard answer?"
@@ -438,6 +447,7 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
         title="Move the hard part of T into a state"
         lede="You cannot perform the T gate directly, but you can consume a special state to get its effect using only Clifford gates and a measurement."
       >
+        <Split lean>
         <Prose>
           <p>
             The method is to move the difficulty into a state. A magic state
@@ -460,18 +470,19 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Row>
-        <Takeaway>
-          A magic state plus Clifford gates and a measurement performs T. The
-          problem of a fault tolerant T gate becomes the problem of making
-          clean magic states.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            A magic state plus Clifford gates and a measurement performs T. The
+            problem of a fault tolerant T gate becomes the problem of making
+            clean magic states.
+          </Takeaway>
 
-        <SelfCheck
-          question="Each T gate consumes one magic state. Can a magic state be reused for a second T gate?"
-          answer="No. The measurement in the consuming circuit uses the state up, so every T gate needs a fresh copy. That is why magic states are a supply problem: a computation needs them at a steady rate, not just once."
-        />
-        </Row>
+          <SelfCheck
+            question="Each T gate consumes one magic state. Can a magic state be reused for a second T gate?"
+            answer="No. The measurement in the consuming circuit uses the state up, so every T gate needs a fresh copy. That is why magic states are a supply problem: a computation needs them at a steady rate, not just once."
+          />
+        </Rail>
+        </Split>
       </Part>
       )}
 
@@ -484,6 +495,7 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
         title="Magic state distillation, and why it dominates the machine"
         lede="Fifteen noisy copies go in and one much cleaner copy comes out. Producing enough of them is the largest single item in a fault tolerant computer."
       >
+        <Split>
         <Prose>
           <p>
             Bravyi and Kitaev{"'"}s protocol takes fifteen noisy copies. It
@@ -511,6 +523,7 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
         >
           <FtDistillation />
         </Figure>
+        </Split>
 
         <Worked
           title="Where the machine's qubits actually go"
@@ -553,6 +566,7 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
         title="Two budgets, and the headline only ever quotes one"
         lede="This part prices five real computations in the surface code. The algorithms that are out of reach are not the ones with the largest qubit counts."
       >
+        <Split lean>
         <Prose>
           <p>
             The model is the surface code chapter{"'"}s own. A patch of
@@ -580,6 +594,26 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="Quantum computers will break all encryption once they are large enough."
+            truth="They break encryption based on problems Shor's algorithm solves, which is RSA and elliptic curve cryptography. Symmetric ciphers like AES face only Grover's square root speedup. The table shows AES-128 stays out of reach by twelve orders of magnitude in time, and doubling a symmetric key length restores the full margin. The response, post-quantum cryptography, is already standardised."
+          />
+
+          <Trap
+            claim="Nine million physical qubits is the target, so a machine with nine million qubits can factor RSA-2048."
+            truth="Only if those qubits have an error rate of 10^-3 or better, sit in a two dimensional grid, can be measured and reset in a microsecond, and keep working together for a day. Raise the error rate to 5 x 10^-3 and the required distance climbs, and the qubit count with it. Qubit quality is worth more than qubit number."
+          />
+
+          <Takeaway>
+            Factoring RSA-2048 needs about nine million physical qubits and about
+            a day. Searching an AES-128 key by Grover's algorithm needs a
+            comparable number of qubits and about 10^12 years. Space and time are
+            separate budgets, and which one binds depends on the algorithm.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="resources"
           label="Five computations, priced in qubits and in time"
@@ -588,25 +622,6 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
         >
           <FtResources />
         </Figure>
-
-        <Row cols={2}>
-        <Takeaway>
-          Factoring RSA-2048 needs about nine million physical qubits and about
-          a day. Searching an AES-128 key by Grover's algorithm needs a
-          comparable number of qubits and about 10^12 years. Space and time are
-          separate budgets, and which one binds depends on the algorithm.
-        </Takeaway>
-
-        <Trap
-          claim="Quantum computers will break all encryption once they are large enough."
-          truth="They break encryption based on problems Shor's algorithm solves, which is RSA and elliptic curve cryptography. Symmetric ciphers like AES face only Grover's square root speedup. The table shows AES-128 stays out of reach by twelve orders of magnitude in time, and doubling a symmetric key length restores the full margin. The response, post-quantum cryptography, is already standardised."
-        />
-
-        <Trap
-          claim="Nine million physical qubits is the target, so a machine with nine million qubits can factor RSA-2048."
-          truth="Only if those qubits have an error rate of 10^-3 or better, sit in a two dimensional grid, can be measured and reset in a microsecond, and keep working together for a day. Raise the error rate to 5 x 10^-3 and the required distance climbs, and the qubit count with it. Qubit quality is worth more than qubit number."
-        />
-        </Row>
 
         <SelfCheck
           question="The model gives about nine million physical qubits for RSA-2048 and the paper it borrows its inputs from says twenty million. Is the model wrong?"
@@ -624,6 +639,7 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
         title="Every claim this chapter made, and what it rests on"
         lede="Seven sentences, each next to the figure or derivation that supports it."
       >
+        <Split lean>
         <Figure
           id="claims"
           label="The chapter's claims, and their support"
@@ -633,12 +649,15 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
           <FtClaimsTable />
         </Figure>
 
-        <Takeaway>
-          A code corrects errors; the circuits running it must also be fault
-          tolerant. Below threshold the logical error rate can be driven as low
-          as needed. The gate no code supplies is bought from magic state
-          factories, and the bill comes in qubits and in time.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            A code corrects errors; the circuits running it must also be fault
+            tolerant. Below threshold the logical error rate can be driven as low
+            as needed. The gate no code supplies is bought from magic state
+            factories, and the bill comes in qubits and in time.
+          </Takeaway>
+        </Rail>
+        </Split>
       </Part>
       )}
 

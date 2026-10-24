@@ -11,6 +11,9 @@ import MarkdownView from './MarkdownView.jsx'
 import NotebookCircuitView from './NotebookCircuitView.jsx'
 import { portableToCircuit } from '../../lib/quantum/persistence.js'
 import { reportHints } from '../../lib/notebook/report.js'
+import { parsePlotData } from '../../lib/notebook/plotData.js'
+import RunOutput from './RunOutput.jsx'
+import PlotSvg from './PlotSvg.jsx'
 
 function safeCircuit(data) {
   try {
@@ -29,26 +32,37 @@ function ReportBlock({ block }) {
     return (
       <div className="nb-report-code-wrap">
         <pre className="nb-report-code">{block.code || '# Empty code block'}</pre>
-        {block.lastResult?.output && (
-          <>
-            <p className="nb-report-sublabel">Output</p>
-            <pre className="nb-report-output">{block.lastResult.output}</pre>
-          </>
-        )}
-        {/* The plots ARE the result in most lab reports, so they travel with it. */}
-        {block.lastResult?.images?.length > 0 && (
-          <div className="nb-report-figures">
-            {block.lastResult.images.map((b64, i) => (
-              <img
-                key={i}
-                src={`data:image/png;base64,${b64}`}
-                alt={`Figure ${i + 1}`}
-                className="nb-report-figure"
-              />
-            ))}
-          </div>
-        )}
+        <RunOutput
+          result={block.lastResult}
+          labelClass="nb-report-sublabel"
+          outputClass="nb-report-output"
+          figuresClass="nb-report-figures"
+          figureClass="nb-report-figure"
+        />
       </div>
+    )
+  }
+
+  if (block.type === 'plot') {
+    return (
+      <figure className="nb-report-plot">
+        <PlotSvg
+          parsed={parsePlotData(block.data)}
+          kind={block.kind || 'line'}
+          title={block.title}
+          xLabel={block.xLabel}
+          yLabel={block.yLabel}
+          yFrom={block.yFrom}
+        />
+      </figure>
+    )
+  }
+
+  if (block.type === 'sketch' && block.src) {
+    return (
+      <figure className="nb-report-sketch">
+        <img src={block.src} alt="Sketch" className="nb-report-figure" />
+      </figure>
     )
   }
 

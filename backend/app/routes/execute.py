@@ -3,6 +3,7 @@ Code execution endpoint — dispatches user Python/Qiskit code to the persistent
 worker pool. Plot capture and base64 encoding happen inside the worker.
 """
 
+import asyncio
 import tempfile
 import os
 import re
@@ -10,9 +11,10 @@ import glob
 import time
 from typing import Optional
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from app.auth import get_authenticated_user
-from app.services.worker_pool import get_pool
+from app.services.worker_pool import get_pool, RunCancelled
+from app.services import sandbox_policy
 from app.services.rate_limit import RateLimiter, ConcurrencyLimiter
 from app.services import billing
 from starlette.concurrency import run_in_threadpool
@@ -52,7 +54,13 @@ BLOCKED_PATTERNS = [
 
 MAX_OUTPUT_SIZE = 50_000
 TIMEOUT_SECONDS = 30
-TRUNCATION_MARKER = "\n\n... [OUTPUT TRUNCATED: exceeded 50KB limit]"
+TRUNCATION_MARKER = "\n\n... [OUTPUT TRUNCATED: exceeded 50KB limit, showing the start and the end]\n\n"
+
+# Runs that can still be stopped, by the id the browser chose for them. One
+# API process serves every request (see the Dockerfile on --workers 1), so an
+# in-memory map is the whole registry. Each entry is owned by a uid: a cancel
+# names a run, and only its owner may stop it.
+_runs: dict[str, tuple[str, asyncio.Event]] = {}
 
 
 # Every run is metered. The surface is the browser's word, so it only picks
@@ -71,6 +79,12 @@ def meter_for(surface: str) -> str:
 class CodeRequest(BaseModel):
     code: str
     surface: str = "compiler"
+    # Optional: a run with an id can be stopped through /execute/cancel.
+    run_id: Optional[str] = Field(default=None, max_length=64)
+
+
+class CancelRequest(BaseModel):
+    run_id: str = Field(max_length=64)
 
 
 class CodeResponse(BaseModel):
@@ -79,6 +93,14 @@ class CodeResponse(BaseModel):
     success: bool
     images: list[str]
     duration_ms: int = 0
+    queued_ms: int = 0
+    # show_counts() calls, in order: [{title, counts}].
+    counts: list[dict] = []
+    # OpenQASM 2 of the last small QuantumCircuit, for "Open in Sandbox".
+    circuit_qasm: Optional[str] = None
+    # True when stdout is what the run printed before it was stopped.
+    partial: bool = False
+    stopped: Optional[str] = None  # "timeout" | "cancelled"
 
 
 def check_safety(code: str) -> Optional[str]:
@@ -89,9 +111,22 @@ def check_safety(code: str) -> Optional[str]:
 
 
 def truncate(text: str, limit: int = MAX_OUTPUT_SIZE) -> str:
+    # Keep the head and the tail: the end of a long run is usually the answer,
+    # and the start is where it says what it was doing.
     if len(text) > limit:
-        return text[:limit] + TRUNCATION_MARKER
+        half = limit // 2
+        return text[:half] + TRUNCATION_MARKER + text[-half:]
     return text
+
+
+def read_partial_stdout(plot_dir: str) -> str:
+    """What a run printed before it was stopped, mirrored by the worker."""
+    path = os.path.join(plot_dir, sandbox_policy.PARTIAL_STDOUT_NAME)
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read(MAX_OUTPUT_SIZE)
+    except OSError:
+        return ""
 
 
 def add_runtime_hint(stderr: str) -> str:
@@ -130,9 +165,11 @@ async def execute_code(request: Request, req: CodeRequest):
             headers={"Retry-After": str(max(1, int(retry_after) + 1))},
         )
 
-    code = req.code.strip()
+    # Only trailing whitespace is trimmed: blank lines at the top are part of
+    # the program, and removing them moved every traceback line number up.
+    code = req.code.rstrip()
 
-    if not code:
+    if not code.strip():
         raise HTTPException(status_code=400, detail="No code provided")
 
     if len(code) > 100_000:
@@ -158,10 +195,22 @@ async def execute_code(request: Request, req: CodeRequest):
     plot_dir = tempfile.mkdtemp(prefix="qc_plot_")
     started_at = time.perf_counter()
 
+    run_id = req.run_id
+    cancel_event = None
+    if run_id:
+        cancel_event = asyncio.Event()
+        _runs[run_id] = (limit_key, cancel_event)
+
     try:
         pool = get_pool()
-        result = await pool.execute(code, plot_dir, timeout=TIMEOUT_SECONDS)
-        duration_ms = int((time.perf_counter() - started_at) * 1000)
+        if cancel_event is not None:
+            result = await pool.execute(code, plot_dir, timeout=TIMEOUT_SECONDS, cancel_event=cancel_event)
+        else:
+            result = await pool.execute(code, plot_dir, timeout=TIMEOUT_SECONDS)
+        queued_ms = int(result.get("queued_ms", 0) or 0)
+        # Run time excludes the wait for a free worker, which is reported on
+        # its own: "2.4 s" that was 2 s of queueing blamed the program.
+        duration_ms = max(0, int((time.perf_counter() - started_at) * 1000) - queued_ms)
 
         stdout = truncate(result.get("stdout", ""))
         stderr = truncate(add_runtime_hint(result.get("stderr", "")))
@@ -174,16 +223,35 @@ async def execute_code(request: Request, req: CodeRequest):
             success=success,
             images=images,
             duration_ms=duration_ms,
+            queued_ms=queued_ms,
+            counts=result.get("counts") or [],
+            circuit_qasm=result.get("circuit_qasm"),
         )
 
-    except TimeoutError as e:
+    except TimeoutError:
         duration_ms = int((time.perf_counter() - started_at) * 1000)
         return CodeResponse(
-            stdout="",
-            stderr=str(e),
+            stdout=truncate(read_partial_stdout(plot_dir)),
+            stderr=(
+                f"The run was stopped after {TIMEOUT_SECONDS} seconds. "
+                "Anything it printed before then is shown above."
+            ),
             success=False,
             images=[],
             duration_ms=duration_ms,
+            partial=True,
+            stopped="timeout",
+        )
+    except RunCancelled:
+        duration_ms = int((time.perf_counter() - started_at) * 1000)
+        return CodeResponse(
+            stdout=truncate(read_partial_stdout(plot_dir)),
+            stderr="You stopped this run. Anything it printed before then is shown above.",
+            success=False,
+            images=[],
+            duration_ms=duration_ms,
+            partial=True,
+            stopped="cancelled",
         )
     except Exception as e:
         return CodeResponse(
@@ -194,6 +262,8 @@ async def execute_code(request: Request, req: CodeRequest):
             duration_ms=0,
         )
     finally:
+        if run_id and _runs.get(run_id, (None,))[0] == limit_key:
+            _runs.pop(run_id, None)
         await _concurrency_limiter.release(limit_key)
         # Clean up — safe deletion, skip symlinks
         try:
@@ -203,3 +273,33 @@ async def execute_code(request: Request, req: CodeRequest):
             os.rmdir(plot_dir)
         except Exception:
             pass
+
+
+@router.post("/execute/cancel")
+async def cancel_execution(request: Request, req: CancelRequest):
+    """Stop one of the caller's own runs. Stopping a run that already ended,
+    or someone else's, is the same quiet no-op: the id reveals nothing."""
+    user = get_authenticated_user(request)
+    limit_key = str(getattr(user, "id", None) or getattr(user, "email", "anonymous"))
+    entry = _runs.get(req.run_id)
+    if entry and entry[0] == limit_key:
+        entry[1].set()
+        return {"stopped": True}
+    return {"stopped": False}
+
+
+@router.get("/execute/limits")
+async def execution_limits():
+    """What the sandbox allows, built from the constants that enforce it, so
+    the Runtime panel cannot drift from the server the way hand copy did."""
+    return {
+        "timeout_seconds": TIMEOUT_SECONDS,
+        "max_concurrent": EXECUTE_MAX_CONCURRENT,
+        "rate_limit": EXECUTE_RATE_LIMIT,
+        "rate_window_seconds": EXECUTE_RATE_WINDOW,
+        "max_output_bytes": MAX_OUTPUT_SIZE,
+        "max_code_bytes": 100_000,
+        "allowed_imports": sorted(sandbox_policy.ALLOWED_IMPORT_ROOTS),
+        "blocked_builtins": sorted(sandbox_policy.BLOCKED_BUILTIN_NAMES),
+        "helpers": ["show_counts"],
+    }

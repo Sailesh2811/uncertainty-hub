@@ -15,6 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -234,6 +235,7 @@ export default function NoiseModelChapter({ page = 0 }) {
         </Figure>
         </Split>
 
+        <Split lean>
         <Prose>
           <p>
             A single number tracks how mixed a state is. The purity is (1 +
@@ -241,6 +243,20 @@ export default function NoiseModelChapter({ page = 0 }) {
             which is the least pure a qubit can be.
           </p>
         </Prose>
+
+        <Rail>
+          <Takeaway>
+            Not knowing which of two states was prepared is described by the
+            weighted average of their Bloch vectors. That average is inside the
+            sphere. Every channel in this chapter is an average of this kind.
+          </Takeaway>
+
+          <Trap
+            claim="A mixture of |0⟩ and |1⟩ is the same as the superposition |+⟩."
+            truth="An equal mixture of |0⟩ and |1⟩ averages (0, 0, 1) and (0, 0, -1) to the centre, length zero. |+⟩ is the pure state (1, 0, 0). Both read 50 and 50 in the Z basis, but |+⟩ reads + with certainty in the X basis and the mixture reads 50 and 50 there too."
+          />
+        </Rail>
+        </Split>
 
         <Worked
           title="Mixing |0⟩ and |+⟩"
@@ -253,19 +269,6 @@ export default function NoiseModelChapter({ page = 0 }) {
           ]}
           answer={<p>The mixture is (0.5, 0, 0.5), at length about 0.71 and purity 0.75. It reads 0 in the Z basis with probability (1 + 0.5)/2 = 0.75, which matches averaging 1 (from |0⟩) and 0.5 (from |+⟩).</p>}
         />
-
-        <Row>
-        <Takeaway>
-          Not knowing which of two states was prepared is described by the
-          weighted average of their Bloch vectors. That average is inside the
-          sphere. Every channel in this chapter is an average of this kind.
-        </Takeaway>
-
-        <Trap
-          claim="A mixture of |0⟩ and |1⟩ is the same as the superposition |+⟩."
-          truth="An equal mixture of |0⟩ and |1⟩ averages (0, 0, 1) and (0, 0, -1) to the centre, length zero. |+⟩ is the pure state (1, 0, 0). Both read 50 and 50 in the Z basis, but |+⟩ reads + with certainty in the X basis and the mixture reads 50 and 50 there too."
-        />
-        </Row>
 
         <SelfCheck
           question="Mix |+⟩ and |−⟩ with probability one half each. What is the Bloch vector, and could any measurement tell it apart from an equal mixture of |0⟩ and |1⟩?"
@@ -283,6 +286,7 @@ export default function NoiseModelChapter({ page = 0 }) {
         title="An X error, applied some of the time"
         lede="The bit flip channel applies X with probability p and does nothing otherwise. Averaging the two cases gives its rule."
       >
+        <Split lean>
         <Prose>
           <p>
             The X gate swaps the amplitudes of |0⟩ and |1⟩. On the Bloch
@@ -309,6 +313,20 @@ export default function NoiseModelChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            The bit flip channel keeps rx and shrinks ry and rz by 1 minus 2p.
+            It cannot affect |+⟩ or |−⟩, the eigenstates of X, which sit on the
+            axis it keeps.
+          </Takeaway>
+
+          <Trap
+            claim="A bit flip channel at p = 1/2 turns every state into a coin toss."
+            truth="Only for the y and z components. At p = 1/2 the rule gives (rx, 0, 0), so |+⟩ is still |+⟩ and still reads + with certainty in the X basis. A channel shrinks the axes it acts on, not the whole vector."
+          />
+        </Rail>
+        </Split>
+
         <Worked
           title="A bit flip on |0⟩ and on |+⟩"
           question="Apply the bit flip channel with p = 0.25 to |0⟩ and to |+⟩. Where does each go?"
@@ -320,19 +338,6 @@ export default function NoiseModelChapter({ page = 0 }) {
           ]}
           answer={<p>|0⟩ moves to (0, 0, 0.5) and reads 1 a quarter of the time. |+⟩ does not move at all, because it is an eigenstate of X. The same channel damages one state and leaves the other alone.</p>}
         />
-
-        <Row>
-        <Takeaway>
-          The bit flip channel keeps rx and shrinks ry and rz by 1 minus 2p.
-          It cannot affect |+⟩ or |−⟩, the eigenstates of X, which sit on the
-          axis it keeps.
-        </Takeaway>
-
-        <Trap
-          claim="A bit flip channel at p = 1/2 turns every state into a coin toss."
-          truth="Only for the y and z components. At p = 1/2 the rule gives (rx, 0, 0), so |+⟩ is still |+⟩ and still reads + with certainty in the X basis. A channel shrinks the axes it acts on, not the whole vector."
-        />
-        </Row>
 
         <SelfCheck
           question="Apply the bit flip channel with p = 0.1 to |1⟩. What is the probability of reading 1 in the Z basis afterwards?"
@@ -371,13 +376,25 @@ export default function NoiseModelChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="slice"
-          label="What each channel does to every state at once"
-          caption="The grey circle is every pure state in the x and z plane of the sphere. The coloured curve is where the chosen channel sends all of them at error probability p. A bit flip keeps the width along x and squashes z. A phase flip keeps the height along z and squashes x. Depolarizing shrinks the circle evenly, and damping shrinks it and moves its centre toward |0⟩."
-        >
-          <NoiseSlice />
-        </Figure>
+        <Rail>
+          <Figure
+            id="slice"
+            label="What each channel does to every state at once"
+            caption="The grey circle is every pure state in the x and z plane of the sphere. The coloured curve is where the chosen channel sends all of them at error probability p. A bit flip keeps the width along x and squashes z. A phase flip keeps the height along z and squashes x. Depolarizing shrinks the circle evenly, and damping shrinks it and moves its centre toward |0⟩."
+          >
+            <NoiseSlice />
+          </Figure>
+
+          <RealWorld title="Two clocks a hardware team quotes">
+            <p>
+              T2 is the time over which rx and ry decay on an idle qubit. T1,
+              which part 08 uses, is the time over which |1⟩ relaxes to |0⟩. T2
+              can never be longer than twice T1, and on many devices it is
+              shorter than T1. That makes the phase the more fragile part of the
+              state.
+            </p>
+          </RealWorld>
+        </Rail>
         </Split>
 
         <Worked
@@ -391,16 +408,6 @@ export default function NoiseModelChapter({ page = 0 }) {
           ]}
           answer={<p>The state is (0.8, 0, 0). The Z readout is 50 and 50, exactly as before. The X readout drops from certain + to + nine times in ten. The damage is real, and only one of the two readouts reports it.</p>}
         />
-
-        <RealWorld title="Two clocks a hardware team quotes">
-          <p>
-            T2 is the time over which rx and ry decay on an idle qubit. T1,
-            which part 08 uses, is the time over which |1⟩ relaxes to |0⟩. T2
-            can never be longer than twice T1, and on many devices it is
-            shorter than T1. That makes the phase the more fragile part of the
-            state.
-          </p>
-        </RealWorld>
 
         <Row>
         <Takeaway>
@@ -451,24 +458,26 @@ export default function NoiseModelChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="hidden"
-          label="Phase flip on |+⟩, in two bases"
-          caption="Drag the phase-flip probability. The Z bars stay at 0.50 and 0.50 at every p, because rz was zero and stays zero. The X bars move from 1 and 0 toward 0.50 and 0.50, and would reach |−⟩ at p = 1. Same channel, two different readouts."
-        >
-          <HiddenPhase />
-        </Figure>
-        </Split>
+        <Rail>
+          <Figure
+            id="hidden"
+            label="Phase flip on |+⟩, in two bases"
+            caption="Drag the phase-flip probability. The Z bars stay at 0.50 and 0.50 at every p, because rz was zero and stays zero. The X bars move from 1 and 0 toward 0.50 and 0.50, and would reach |−⟩ at p = 1. Same channel, two different readouts."
+          >
+            <HiddenPhase />
+          </Figure>
 
-        <RealWorld title="Why a benchmark reads more than one basis">
-          <p>
-            Randomized benchmarking and process tomography both test a gate by
-            preparing many states and reading many bases. A test that only read
-            the Z basis would report no error for a phase flip channel at any
-            rate. The device would then fail on every algorithm that depends
-            on interference.
-          </p>
-        </RealWorld>
+          <RealWorld title="Why a benchmark reads more than one basis">
+            <p>
+              Randomized benchmarking and process tomography both test a gate by
+              preparing many states and reading many bases. A test that only read
+              the Z basis would report no error for a phase flip channel at any
+              rate. The device would then fail on every algorithm that depends
+              on interference.
+            </p>
+          </RealWorld>
+        </Rail>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -499,6 +508,7 @@ export default function NoiseModelChapter({ page = 0 }) {
         title="Choosing a measurement that sees the error"
         lede="A bit flip hides from the X basis the way a phase flip hides from Z. Hardware usually measures only Z, so seeing a phase flip means rotating the state before reading it."
       >
+        <Split>
         <Prose>
           <p>
             Swap the roles. Prepare |0⟩, at (0, 0, 1), and apply the bit flip
@@ -520,7 +530,9 @@ export default function NoiseModelChapter({ page = 0 }) {
         >
           <BitFlipMirror />
         </Figure>
+        </Split>
 
+        <Split lean>
         <Prose>
           <p>
             Most hardware has one measurement, in the Z basis. To read rx
@@ -529,6 +541,20 @@ export default function NoiseModelChapter({ page = 0 }) {
             probability of reading 0 is (1 + the old rx)/2.
           </p>
         </Prose>
+
+        <Rail>
+          <Takeaway>
+            A bit flip is invisible in X and a phase flip is invisible in Z. To
+            see a phase flip on hardware that measures Z, apply a Hadamard before
+            the readout.
+          </Takeaway>
+
+          <Trap
+            claim="A basis change before readout adds an error of its own, so it cannot be used to measure noise."
+            truth="The Hadamard is a gate like any other and has its own small error. Benchmarking separates the two by repeating the noisy gate many times before one readout, so the gate's error grows with the count and the readout's stays fixed."
+          />
+        </Rail>
+        </Split>
 
         <Worked
           title="Making a phase flip visible"
@@ -541,19 +567,6 @@ export default function NoiseModelChapter({ page = 0 }) {
           ]}
           answer={<p>Apply H, then measure Z. You read 1 a tenth of the time, which is exactly p. The same hardware that showed nothing with a plain readout now reports the phase flip.</p>}
         />
-
-        <Row>
-        <Takeaway>
-          A bit flip is invisible in X and a phase flip is invisible in Z. To
-          see a phase flip on hardware that measures Z, apply a Hadamard before
-          the readout.
-        </Takeaway>
-
-        <Trap
-          claim="A basis change before readout adds an error of its own, so it cannot be used to measure noise."
-          truth="The Hadamard is a gate like any other and has its own small error. Benchmarking separates the two by repeating the noisy gate many times before one readout, so the gate's error grows with the count and the readout's stays fixed."
-        />
-        </Row>
 
         <SelfCheck
           question="A bit flip channel acts on |+⟩. Which readout, Z or X, would show the error, and how large would it be?"
@@ -571,6 +584,7 @@ export default function NoiseModelChapter({ page = 0 }) {
         title="A channel with no favourite direction"
         lede="The Pauli channels each leave one axis alone. Depolarizing shrinks all three axes by the same amount."
       >
+        <Split lean>
         <Prose>
           <p>
             The depolarizing channel is a simple model of many small
@@ -592,6 +606,20 @@ export default function NoiseModelChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            Depolarizing multiplies the Bloch vector by 1 minus p, so every state
+            shrinks toward the centre by the same factor. It is the channel with
+            no preferred axis.
+          </Takeaway>
+
+          <Trap
+            claim="Depolarizing at p means each qubit is replaced by a random bit with probability p, so the error rate in the Z basis is p."
+            truth="Replacing the state with the centre gives a wrong outcome only half the time, because the centre still reads the right answer with probability one half. So the Z-basis error for |0⟩ is p/2, not p. At p = 0.2 it reads 1 with probability 0.1."
+          />
+        </Rail>
+        </Split>
+
         <Worked
           title="The same shrink for every state"
           question="Apply depolarizing with p = 0.2 to |0⟩ and to |+⟩. What are the lengths, and what does each read in its own basis?"
@@ -603,19 +631,6 @@ export default function NoiseModelChapter({ page = 0 }) {
           ]}
           answer={<p>Both states end at length 0.8, and each reads its own outcome nine times in ten. Depolarizing treats every state the same, which a bit flip or a phase flip does not.</p>}
         />
-
-        <Row>
-        <Takeaway>
-          Depolarizing multiplies the Bloch vector by 1 minus p, so every state
-          shrinks toward the centre by the same factor. It is the channel with
-          no preferred axis.
-        </Takeaway>
-
-        <Trap
-          claim="Depolarizing at p means each qubit is replaced by a random bit with probability p, so the error rate in the Z basis is p."
-          truth="Replacing the state with the centre gives a wrong outcome only half the time, because the centre still reads the right answer with probability one half. So the Z-basis error for |0⟩ is p/2, not p. At p = 0.2 it reads 1 with probability 0.1."
-        />
-        </Row>
 
         <SelfCheck
           question="Under depolarizing at p = 0.5, what is the length of the Bloch vector for a pure input, and what is the purity?"
@@ -633,6 +648,7 @@ export default function NoiseModelChapter({ page = 0 }) {
         title="A channel with a destination"
         lede="Energy loss does not pull a state toward the centre. It pulls it toward |0⟩, the lowest energy state, and the rate is set by the qubit's T1."
       >
+        <Split>
         <Prose>
           <p>
             On most hardware |1⟩ is a state with more energy than |0⟩. The
@@ -662,6 +678,7 @@ export default function NoiseModelChapter({ page = 0 }) {
         >
           <DepolShrink />
         </Figure>
+        </Split>
 
         <Worked
           title="Where |1⟩ goes under damping"
@@ -674,6 +691,7 @@ export default function NoiseModelChapter({ page = 0 }) {
           answer={<p>|1⟩ at p = 0.5 is at the centre. For larger p the vector keeps moving up toward (0, 0, 1). The centre is a point damping passes through on the way to |0⟩, not where it stops.</p>}
         />
 
+        <Split>
         <Prose>
           <p>
             A hardware sheet gives T1, a time, rather than p. T1 is the time
@@ -683,25 +701,26 @@ export default function NoiseModelChapter({ page = 0 }) {
           <MathText value="p \;=\; 1 - e^{-t/T_1}" display />
         </Prose>
 
-        <Figure
-          id="clock"
-          label="Turning T1 into a damping probability"
-          caption="Set T1 and a waiting time t. The curve is p = 1 minus exp(minus t/T1) and the dot is the chosen wait. At t = T1 the probability is about 0.63. A gate a thousand times shorter than T1 has p near 0.001."
-        >
-          <NoiseClock />
-        </Figure>
+        <Rail>
+          <Figure
+            id="clock"
+            label="Turning T1 into a damping probability"
+            caption="Set T1 and a waiting time t. The curve is p = 1 minus exp(minus t/T1) and the dot is the chosen wait. At t = T1 the probability is about 0.63. A gate a thousand times shorter than T1 has p near 0.001."
+          >
+            <NoiseClock />
+          </Figure>
 
-        <Row>
-        <Takeaway>
-          Amplitude damping slides every state toward |0⟩. Its probability for
-          a wait t is 1 minus exp(minus t/T1). It is the model of energy loss.
-        </Takeaway>
+          <Takeaway>
+            Amplitude damping slides every state toward |0⟩. Its probability for
+            a wait t is 1 minus exp(minus t/T1). It is the model of energy loss.
+          </Takeaway>
 
-        <Trap
-          claim="At p = 1 the state is fully random for any channel."
-          truth="For depolarizing, yes: the vector reaches the centre. For amplitude damping the vector reaches |0⟩, a pure state. Full damping resets a qubit and full depolarizing erases it."
-        />
-        </Row>
+          <Trap
+            claim="At p = 1 the state is fully random for any channel."
+            truth="For depolarizing, yes: the vector reaches the centre. For amplitude damping the vector reaches |0⟩, a pure state. Full damping resets a qubit and full depolarizing erases it."
+          />
+        </Rail>
+        </Split>
 
         <SelfCheck
           question="A qubit has T1 = 100 µs. A gate takes 50 ns. What is the damping probability during one gate, roughly?"
@@ -719,6 +738,7 @@ export default function NoiseModelChapter({ page = 0 }) {
         title="A noise model is a description, not the device"
         lede="Every channel in this chapter acts on one qubit, independently of its neighbours. Real devices also have errors that hit several qubits together, and those matter most to a code."
       >
+        <Split>
         <Prose>
           <p>
             The error correction lesson spreads one qubit over several and
@@ -745,6 +765,7 @@ export default function NoiseModelChapter({ page = 0 }) {
         >
           <NoiseCorrelated />
         </Figure>
+        </Split>
 
         <Worked
           title="A rare event that dominates"
@@ -757,6 +778,7 @@ export default function NoiseModelChapter({ page = 0 }) {
           answer={<p>About 0.0013 per round, of which three quarters comes from the correlated event. A code designed for independent errors would underestimate its own failure rate by a factor of four.</p>}
         />
 
+        <Split lean>
         <Prose>
           <p>
             <b>Leakage</b> is a second gap. A qubit is usually two levels of a
@@ -782,19 +804,20 @@ export default function NoiseModelChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Row>
-        <Takeaway>
-          A single-qubit noise model does not include correlated errors,
-          leakage or drift. A rare event that hits two qubits together can
-          decide how often a code fails. The channels are still the right
-          vocabulary, because the dominant channel decides which code helps.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            A single-qubit noise model does not include correlated errors,
+            leakage or drift. A rare event that hits two qubits together can
+            decide how often a code fails. The channels are still the right
+            vocabulary, because the dominant channel decides which code helps.
+          </Takeaway>
 
-        <Trap
-          claim="Once a device is characterised, its noise model is fixed."
-          truth="Every number in a noise model drifts. Coherence times vary from day to day and from qubit to qubit, gate errors change after a recalibration, and a defect near a qubit can change its T1 by a factor of two. The model has to be measured again."
-        />
-        </Row>
+          <Trap
+            claim="Once a device is characterised, its noise model is fixed."
+            truth="Every number in a noise model drifts. Coherence times vary from day to day and from qubit to qubit, gate errors change after a recalibration, and a defect near a qubit can change its T1 by a factor of two. The model has to be measured again."
+          />
+        </Rail>
+        </Split>
 
         <SelfCheck
           question="A team reports T2 much shorter than T1. Which channel dominates, and what does that mean for a code that only catches bit flips?"
@@ -812,6 +835,7 @@ export default function NoiseModelChapter({ page = 0 }) {
         title="What the chapter showed, and what each claim rests on"
         lede="Nine claims, each next to the rule or the figure that supports it."
       >
+        <Split>
         <div className="fig-nm-recap">
           <table>
             <thead>
@@ -831,17 +855,20 @@ export default function NoiseModelChapter({ page = 0 }) {
           </table>
         </div>
 
-        <Takeaway>
-          Four channels, one Bloch picture. Each channel is an average of the
-          state with a damaged copy of it, and each one is invisible in the
-          basis whose axis it leaves alone. Naming the channel comes before
-          choosing the code.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            Four channels, one Bloch picture. Each channel is an average of the
+            state with a damaged copy of it, and each one is invisible in the
+            basis whose axis it leaves alone. Naming the channel comes before
+            choosing the code.
+          </Takeaway>
 
-        <SelfCheck
-          question="In one sentence: why name the noise channel rather than only quote an error rate?"
-          answer="Because the channel decides which measurement can see the error and which code can correct it, and an error rate on its own decides neither."
-        />
+          <SelfCheck
+            question="In one sentence: why name the noise channel rather than only quote an error rate?"
+            answer="Because the channel decides which measurement can see the error and which code can correct it, and an error rate on its own decides neither."
+          />
+        </Rail>
+        </Split>
       </Part>
       )}
 

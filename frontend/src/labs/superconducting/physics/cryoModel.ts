@@ -2,7 +2,7 @@
  * A working model of the dilution process.
  *
  * Pure functions, no imports: the console drives it, the 3D layer reads it, and
- * `scripts/check-physics.ts` checks it, none of which need a renderer.
+ * physics/__tests__/cryoModel.test.ts pins it, none of which need a renderer.
  *
  * WHAT IS REAL HERE AND WHAT IS NOT. The phase diagram anchors — separation
  * below about 867 mK, a tricritical composition near 67 % ³He, and the ~6.6 %

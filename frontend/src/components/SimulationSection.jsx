@@ -41,6 +41,7 @@ const ChipWeatherMap = lazy(() => import('./simulators/ChipWeatherMap'))
 const IonTrapLab = lazy(() => import('./simulators/IonTrapLab'))
 const NvSensorLab = lazy(() => import('./simulators/NvSensorLab'))
 const CryoSystemLab = lazy(() => import('./simulators/CryoSystemLab'))
+const DensityMatrixLab = lazy(() => import('./simulators/DensityMatrixLab'))
 
 const RESEARCH_SIMULATORS = {
   quantum_machine_learning: QMLSimulator,
@@ -52,6 +53,10 @@ const RESEARCH_SIMULATORS = {
 }
 
 const TOPIC_LABS = {
+  density_matrices: {
+    Component: DensityMatrixLab,
+    includeStandard: false,
+  },
   grovers_algorithm: {
     Component: GroverExplorer,
     // The explorer now draws the iteration circuit itself, so the extra

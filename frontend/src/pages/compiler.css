@@ -1106,3 +1106,76 @@
 .compiler-trace-link:hover {
   text-decoration-style: solid;
 }
+
+/* ── Run control, notices, history (2026-10 workbench pass) ───────────── */
+.compiler-stop-btn { border-color: var(--danger-border); color: var(--danger); }
+
+.compiler-notice.is-warn { border-left: 3px solid var(--warning); }
+.compiler-notice.is-info { border-left: 3px solid var(--accent); }
+
+.compiler-stopped {
+  margin-bottom: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--warning);
+  border-radius: 4px;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+.compiler-stopped p { margin: 0; }
+
+.compiler-stdout.is-nowrap {
+  white-space: pre;
+  word-break: normal;
+  overflow-x: auto;
+}
+
+.compiler-snippet-current {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+.compiler-snippet-current strong { color: var(--text-primary); }
+.compiler-snippet-row.is-current .compiler-snippet-load { font-weight: 600; color: var(--accent); }
+.compiler-snippet-rename {
+  display: flex;
+  flex: 1;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+}
+
+.compiler-history-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.compiler-history-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.compiler-history-meta {
+  flex: none;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+.compiler-history-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+.compiler-history-dot.is-ok { background: var(--success); }
+.compiler-history-dot.is-error { background: var(--danger); }
+.compiler-history-dot.is-stopped { background: var(--warning); }
+.compiler-history-clear { margin: var(--space-xs) var(--space-md) var(--space-sm); }

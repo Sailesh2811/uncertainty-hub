@@ -1,8 +1,9 @@
 import SectionRail from '../SectionRail.jsx'
 import LessonLink from '../LessonLink.jsx'
+import SeeIn3D from './SeeIn3D.jsx'
 import {
   ChapterRoot,
-  ChapterPageOpen, ChapterCover, Part, Prose, Figure, RealWorld, Trap, Takeaway, Worked, SelfCheck, ChapterExit, Split, Row,
+  ChapterPageOpen, ChapterCover, Part, Prose, Figure, RealWorld, Trap, Takeaway, Worked, SelfCheck, ChapterExit, Split, Rail,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
 import JunctionFab from './figures/JunctionFab.jsx'
@@ -138,15 +139,15 @@ export default function SuperconductingChip({ page = 0 }) {
             the junction: metal, one nanometre of oxide, metal.
           </p>
         </Prose>
-        <Figure id="junction" label="Two evaporations, one overlap"
-          caption="Step through the four stages. The first film (light) is shadowed by the bridge; oxide (thin line) grows on it; the second film (dark) lands offset and overlaps only under the bridge, where the red box marks the junction. Then drag the junction side and watch Ic, the room temperature resistance and EJ follow the area.">
-          <JunctionFab />
-        </Figure>
+        <Rail>
+          <Figure id="junction" label="Two evaporations, one overlap"
+            caption="Step through the four stages. The first film (light) is shadowed by the bridge; oxide (thin line) grows on it; the second film (dark) lands offset and overlaps only under the bridge, where the red box marks the junction. Then drag the junction side and watch Ic, the room temperature resistance and EJ follow the area.">
+            <JunctionFab />
+          </Figure>
+          <Trap claim="The whole chip is nanotechnology." truth="Only the junction is. The pads and wires are tens of micrometres across, visible in an optical microscope. A transmon chip is a normal microchip with one nanometre scale feature per qubit, and that feature is where all the variation comes from." />
+          <Takeaway>Two evaporations at two angles through one stencil, with oxide grown in between. The overlap of the two films is the junction.</Takeaway>
+        </Rail>
         </Split>
-        <Row>
-        <Trap claim="The whole chip is nanotechnology." truth="Only the junction is. The pads and wires are tens of micrometres across, visible in an optical microscope. A transmon chip is a normal microchip with one nanometre scale feature per qubit, and that feature is where all the variation comes from." />
-        <Takeaway>Two evaporations at two angles through one stencil, with oxide grown in between. The overlap of the two films is the junction.</Takeaway>
-        </Row>
         <SelfCheck question="Why is the oxide grown between the two evaporations, and not before the first or after the second?"
           answer="The oxide has to sit between the two metal films, because the junction is metal, insulator, metal. Oxidising before the first film would put oxide under everything. Oxidising after the second would coat the top of the stack and leave the two films touching directly where they overlap." />
       </Part>
@@ -156,6 +157,7 @@ export default function SuperconductingChip({ page = 0 }) {
       {show('part-junction-size') && (
       <Part id="part-junction-size" index={2} eyebrow="Reading EJ at room temperature" title="A multimeter tells you the qubit frequency"
         lede="The junction's area sets its critical current, and one constant of aluminium turns a resistance into an energy.">
+        <Split lean>
         <Prose>
           <p>
             The critical current Ic is the largest supercurrent the junction can carry with no
@@ -178,6 +180,11 @@ export default function SuperconductingChip({ page = 0 }) {
             resistance reading is therefore a critical current reading.
           </p>
         </Prose>
+        <Rail>
+          <Trap claim="A lower resistance means a worse junction." truth="Lower Rn means a larger Ic and a larger EJ, so a higher qubit frequency. Neither is better. The target is the Rn that puts the qubit at its designed frequency." />
+          <Takeaway>Area sets Ic. Ic × Rn is fixed by aluminium at about 0.28 mV. So a room temperature resistance gives EJ, and EJ with EC gives the qubit frequency.</Takeaway>
+        </Rail>
+        </Split>
         <Worked title="Size a junction from a multimeter" question="A finished junction reads 10 kΩ at room temperature. What EJ will the qubit have?"
           steps={[
             { do: 'Ic × Rn = πΔ/2e. For aluminium the superconducting gap Δ is about 180 µeV, so the product is about 0.28 mV.', why: 'Ambegaokar and Baratoff, 1963. It depends only on the superconductor, not on the junction.' },
@@ -185,10 +192,6 @@ export default function SuperconductingChip({ page = 0 }) {
             { do: 'EJ = 0.497 GHz per nA × 28 nA = 14 GHz.', why: 'The conversion from Kinds of Qubits. Nothing about the capacitor has entered.' },
           ]}
           answer="About 14 GHz. With a typical 80 fF pad (EC ≈ 240 MHz) that is a 5.0 GHz qubit. The fab knows this before the chip sees a refrigerator." />
-        <Row>
-        <Trap claim="A lower resistance means a worse junction." truth="Lower Rn means a larger Ic and a larger EJ, so a higher qubit frequency. Neither is better. The target is the Rn that puts the qubit at its designed frequency." />
-        <Takeaway>Area sets Ic. Ic × Rn is fixed by aluminium at about 0.28 mV. So a room temperature resistance gives EJ, and EJ with EC gives the qubit frequency.</Takeaway>
-        </Row>
         <SelfCheck question="A second junction reads 20 kΩ. Roughly what are its Ic and EJ?"
           answer="Half of the 10 kΩ junction's: about 14 nA and an EJ of about 7 GHz. Ic × Rn is fixed, so doubling the resistance halves the critical current, and EJ is proportional to Ic." />
       </Part>
@@ -198,6 +201,7 @@ export default function SuperconductingChip({ page = 0 }) {
       {show('part-readout') && (
       <Part id="part-readout" index={3} eyebrow="Reading without touching" title="A resonator two gigahertz away tells you the state"
         lede="The qubit is never measured directly. A strip of metal next to it changes pitch depending on the qubit's state, and a weak tone listens.">
+        <Split>
         <Prose>
           <p>
             Next to every qubit is a readout resonator: a quarter wavelength strip of aluminium,
@@ -224,10 +228,15 @@ export default function SuperconductingChip({ page = 0 }) {
             megahertz.
           </p>
         </Prose>
-        <Figure id="readout" label="χ and Purcell, the same two knobs"
-          caption="The two peaks are the resonator's response with the qubit in 0 and in 1, 2χ apart. Turn g up or Δ down: the peaks separate (readout gets easier) and the Purcell lifetime falls (the qubit gets shorter). The filter column shows what a Purcell filter buys back.">
-          <ReadoutCoupling />
-        </Figure>
+        <Rail>
+          <Figure id="readout" label="χ and Purcell, the same two knobs"
+            caption="The two peaks are the resonator's response with the qubit in 0 and in 1, 2χ apart. Turn g up or Δ down: the peaks separate (readout gets easier) and the Purcell lifetime falls (the qubit gets shorter). The filter column shows what a Purcell filter buys back.">
+            <ReadoutCoupling />
+          </Figure>
+          <Trap claim="Reading the qubit means pulling a photon out of it." truth="The qubit's energy stays put. The resonator is detuned, so the two cannot exchange energy. The readout measures a shift in the resonator's frequency, and the probe photons are the resonator's, not the qubit's." />
+          <Takeaway>Detune the resonator and it cannot take the qubit's energy. It can only report the state, as a frequency shift χ of about a megahertz.</Takeaway>
+        </Rail>
+        </Split>
         <Worked title="Compute a dispersive shift" question="g = 70 MHz, Δ = 1500 MHz, and the transmon's anharmonicity α = −250 MHz. What is χ?"
           steps={[
             { do: 'Two level part: g²/Δ = 70² / 1500 = 4900 / 1500 = 3.27 MHz.', why: 'This is what a qubit with no third level would give.' },
@@ -235,10 +244,6 @@ export default function SuperconductingChip({ page = 0 }) {
             { do: 'χ = 3.27 × (−0.2) = −0.65 MHz.', why: 'The two peaks in the figure sit 2χ, about 1.3 MHz, apart.' },
           ]}
           answer="About −0.65 MHz. The peaks sit 1.3 MHz apart, just over the 1 MHz linewidth, so they overlap partly. The probe has to run for about a microsecond to tell 0 from 1." />
-        <Row>
-        <Trap claim="Reading the qubit means pulling a photon out of it." truth="The qubit's energy stays put. The resonator is detuned, so the two cannot exchange energy. The readout measures a shift in the resonator's frequency, and the probe photons are the resonator's, not the qubit's." />
-        <Takeaway>Detune the resonator and it cannot take the qubit's energy. It can only report the state, as a frequency shift χ of about a megahertz.</Takeaway>
-        </Row>
         <SelfCheck question="A designer moves the resonator from 1500 MHz to 3000 MHz away from the qubit, keeping g and α. Does χ get bigger or smaller?"
           answer="Smaller. The two level part g²/Δ halves, and the transmon factor α/(Δ + α) also shrinks in size. The readout signal gets weaker, which is why the resonator is not placed as far away as possible." />
       </Part>
@@ -248,6 +253,7 @@ export default function SuperconductingChip({ page = 0 }) {
       {show('part-purcell') && (
       <Part id="part-purcell" index={4} eyebrow="The price of a strong readout" title="The readout resonator is also a leak"
         lede="The coupling that lets the resonator hear the qubit also lets the qubit's energy escape through it. A filter closes that path.">
+        <Split lean>
         <Prose>
           <p>
             The resonator is connected to the outside world so that it can be probed. Its
@@ -267,6 +273,13 @@ export default function SuperconductingChip({ page = 0 }) {
             multiplies the Purcell lifetime by 20 to 100.
           </p>
         </Prose>
+        <Rail>
+          <RealWorld title="What a readout looks like">
+            <p>The probe tone is a few photons' worth of microwave power, on for about a microsecond. It travels down the fridge, reflects off the resonator, and comes back up through a chain of amplifiers, the first of which is itself a superconducting device sitting at 15 mK. The phase of the returning tone is compared with the phase that went in, and a threshold on that phase is the bit. A good readout is right 99 times in 100, in about a microsecond.</p>
+          </RealWorld>
+          <Takeaway>The Purcell lifetime is (Δ/g)² / κ. Bigger g or smaller Δ gives a bigger χ and a shorter qubit. A Purcell filter takes the readout without paying the lifetime.</Takeaway>
+        </Rail>
+        </Split>
         <Worked title="Find the Purcell limit" question="The same design as before: g = 70 MHz, Δ = 1500 MHz, κ = 1 MHz. What T1 does the leak allow, without and with a filter that gives a factor of 50?"
           steps={[
             { do: '(Δ/g)² = (1500 / 70)² = 21.4² ≈ 459.', why: 'The leak is suppressed by the square of how far apart the qubit and resonator are, measured in units of g.' },
@@ -274,12 +287,6 @@ export default function SuperconductingChip({ page = 0 }) {
             { do: 'With the filter: 73 µs × 50 ≈ 3.7 ms.', why: 'The filter blocks the qubit frequency, so the leak shrinks by its factor.' },
           ]}
           answer="About 73 µs without a filter, shorter than a good transmon's other channels. With the filter the leak allows about 3.7 ms and stops being the limit." />
-        <Row>
-        <RealWorld title="What a readout looks like">
-          <p>The probe tone is a few photons' worth of microwave power, on for about a microsecond. It travels down the fridge, reflects off the resonator, and comes back up through a chain of amplifiers, the first of which is itself a superconducting device sitting at 15 mK. The phase of the returning tone is compared with the phase that went in, and a threshold on that phase is the bit. A good readout is right 99 times in 100, in about a microsecond.</p>
-        </RealWorld>
-        <Takeaway>The Purcell lifetime is (Δ/g)² / κ. Bigger g or smaller Δ gives a bigger χ and a shorter qubit. A Purcell filter takes the readout without paying the lifetime.</Takeaway>
-        </Row>
         <SelfCheck question="A designer doubles g to get a bigger χ. What happens to the Purcell limited T1 without a filter, and why?"
           answer="It falls by a factor of four. The Purcell rate scales as (g/Δ)², so doubling g quadruples the rate and quarters the lifetime. The bigger χ came at the price of a shorter qubit, which is why the filter exists." />
       </Part>
@@ -289,6 +296,7 @@ export default function SuperconductingChip({ page = 0 }) {
       {show('part-lattice') && (
       <Part id="part-lattice" index={5} eyebrow="A fabrication problem" title="Fixed frequency qubits collide with their neighbours"
         lede="Junctions come out slightly different, so qubit frequencies scatter, and two coupled qubits that land too close stop working together.">
+        <Split lean>
         <Prose>
           <p>
             A junction sets the qubit frequency and cannot be trimmed after cooling. Across a
@@ -308,14 +316,15 @@ export default function SuperconductingChip({ page = 0 }) {
             lattice with fewer pairs has fewer collisions, for the same fabrication.
           </p>
         </Prose>
+        <Rail>
+          <Trap claim="A collision is a fabrication defect in one qubit." truth="Both qubits can be fine on their own. A collision is a property of a pair: two good qubits whose frequencies happen to line up. Move one of them to a different neighbour and the problem is gone." />
+          <Takeaway>Junction scatter fixes the collision probability per pair. Collisions on a chip scale with the number of coupled pairs.</Takeaway>
+        </Rail>
+        </Split>
         <Figure id="lattice" label="Same wafer, two lattices" wide
           caption="Both lattices hold the same qubits with the same random frequency scatter; red edges are collisions (detuning within 40 MHz of zero or of the anharmonicity). Re-roll the fab a few times and compare the counts. Then widen the scatter and watch the square lattice fail first.">
           <HeavyHexLattice />
         </Figure>
-        <Row>
-        <Trap claim="A collision is a fabrication defect in one qubit." truth="Both qubits can be fine on their own. A collision is a property of a pair: two good qubits whose frequencies happen to line up. Move one of them to a different neighbour and the problem is gone." />
-        <Takeaway>Junction scatter fixes the collision probability per pair. Collisions on a chip scale with the number of coupled pairs.</Takeaway>
-        </Row>
         <SelfCheck question="Two coupled qubits sit at 4.90 GHz and 5.15 GHz, and the anharmonicity is −250 MHz. Do they collide?"
           answer="Yes. They are 250 MHz apart, exactly one anharmonicity, so the 0 to 1 transition of the higher qubit lines up with the 1 to 2 transition of the lower one. Being far apart in frequency is not enough; the gap must also avoid |α|." />
       </Part>
@@ -325,6 +334,7 @@ export default function SuperconductingChip({ page = 0 }) {
       {show('part-heavy-hex') && (
       <Part id="part-heavy-hex" index={6} eyebrow="A yield calculation" title="Heavy hex: fewer neighbours, more working chips"
         lede="IBM's chips connect each qubit to only two or three others. That looks like a weakness. It is an answer to the collision problem.">
+        <Split lean>
         <Prose>
           <p>
             Heavy hex is a hexagonal lattice with an extra qubit on every edge. Qubits at the
@@ -344,10 +354,11 @@ export default function SuperconductingChip({ page = 0 }) {
             dense one.
           </p>
         </Prose>
-        <Row>
-        <Trap claim="More connectivity is always better." truth="Only if the connections work. For fixed frequency qubits every extra coupler is another chance of a collision that kills a gate. Heavy hex trades connectivity you would have to route around anyway for gates that reliably exist." />
-        <Takeaway>Fewer neighbours, fewer pairs, fewer collisions, higher yield. Heavy hex is a decision about wafers, not about algorithms.</Takeaway>
-        </Row>
+        <Rail>
+          <Trap claim="More connectivity is always better." truth="Only if the connections work. For fixed frequency qubits every extra coupler is another chance of a collision that kills a gate. Heavy hex trades connectivity you would have to route around anyway for gates that reliably exist." />
+          <Takeaway>Fewer neighbours, fewer pairs, fewer collisions, higher yield. Heavy hex is a decision about wafers, not about algorithms.</Takeaway>
+        </Rail>
+        </Split>
         <SelfCheck question="Google's Sycamore and Willow chips use a square lattice with four neighbours. How do they avoid the collision problem?"
           answer="Their qubits are tunable: each transmon has a second junction in a loop, and a small magnetic flux moves its frequency by hundreds of megahertz. Collisions can be steered away from after the chip is cold. The price is a new noise channel, flux noise, which is why tunable qubits typically have shorter T2." />
       </Part>
@@ -357,6 +368,7 @@ export default function SuperconductingChip({ page = 0 }) {
       {show('part-lifetime') && (
       <Part id="part-lifetime" index={7} eyebrow="A budget, not a property" title="Where the lifetime goes"
         lede="T1 is every way energy can leave, added up as rates. Fix the biggest leak and the next one takes over.">
+        <Split>
         <Prose>
           <p>
             T1 is the time for an excited qubit to decay to 0. It is quoted as one number, and it
@@ -380,10 +392,14 @@ export default function SuperconductingChip({ page = 0 }) {
             keep lowering.
           </p>
         </Prose>
-        <Figure id="t1budget" label="Three channels, one lifetime"
-          caption="Each bar is the T1 that channel alone would allow; the vertical line is the qubit's actual T1, always to the left of the shortest bar. Raise the materials Q and watch the red bar move to the next channel. Remove the Purcell filter and watch it move back.">
-          <T1Budget />
-        </Figure>
+        <Rail>
+          <Figure id="t1budget" label="Three channels, one lifetime"
+            caption="Each bar is the T1 that channel alone would allow; the vertical line is the qubit's actual T1, always to the left of the shortest bar. Raise the materials Q and watch the red bar move to the next channel. Remove the Purcell filter and watch it move back.">
+            <T1Budget />
+          </Figure>
+          <Takeaway>T1 is a sum of rates, so it is shorter than its shortest channel. Improving it means removing the current worst channel and then meeting the next.</Takeaway>
+        </Rail>
+        </Split>
         <Worked title="Add up a lifetime" question="Dielectric alone would allow 300 µs, Purcell alone 300 µs, quasiparticles alone 600 µs. What is T1?"
           steps={[
             { do: 'Convert each to a rate: 1/300, 1/300 and 1/600 per µs.', why: 'Independent channels add as rates, not as times.' },
@@ -391,7 +407,6 @@ export default function SuperconductingChip({ page = 0 }) {
             { do: 'Invert: T1 = 600/5 = 120 µs.', why: 'Shorter than any single channel. Two equal channels halve the lifetime on their own.' },
           ]}
           answer="120 µs. The tempting answer is 300 µs, the smallest bar. The real lifetime is always below it." />
-        <Takeaway>T1 is a sum of rates, so it is shorter than its shortest channel. Improving it means removing the current worst channel and then meeting the next.</Takeaway>
         <SelfCheck question="A qubit's T1 is limited by dielectric loss at Q = one million, about 32 µs. The materials team reaches Q = ten million. Does T1 become ten times longer?"
           answer="Only if nothing else limits it. Dielectric loss alone would now allow about 320 µs, but the Purcell and quasiparticle channels are still there, and their rates still add. T1 rises until the next channel becomes the largest rate, and that channel sets the new limit." />
       </Part>
@@ -401,6 +416,7 @@ export default function SuperconductingChip({ page = 0 }) {
       {show('part-t2') && (
       <Part id="part-t2" index={8} eyebrow="The ceiling on phase" title="T2 can never exceed twice T1"
         lede="A superposition loses its phase whenever the qubit loses its energy, and also whenever anything jitters its frequency.">
+        <Split lean>
         <Prose>
           <p>
             T2 is the time a superposition keeps its phase, the relative angle between the 0 and
@@ -422,10 +438,11 @@ export default function SuperconductingChip({ page = 0 }) {
             moment.
           </p>
         </Prose>
-        <Row>
-        <Trap claim="T2 is just another name for T1." truth="T1 is about energy, T2 is about phase. A qubit can keep its energy for a long time and still lose its phase quickly if its frequency jitters. T2 is at most 2T1 and is often much less." />
-        <Takeaway>T2 is at most 2T1. Every source of frequency jitter pushes it lower. A tunable qubit buys collision freedom with flux noise, paid in T2.</Takeaway>
-        </Row>
+        <Rail>
+          <Trap claim="T2 is just another name for T1." truth="T1 is about energy, T2 is about phase. A qubit can keep its energy for a long time and still lose its phase quickly if its frequency jitters. T2 is at most 2T1 and is often much less." />
+          <Takeaway>T2 is at most 2T1. Every source of frequency jitter pushes it lower. A tunable qubit buys collision freedom with flux noise, paid in T2.</Takeaway>
+        </Rail>
+        </Split>
         <SelfCheck question="A qubit has T1 = 200 µs. What is the longest T2 it can have, and what would it mean if T2 measured 120 µs?"
           answer="The ceiling is 2T1 = 400 µs. A T2 of 120 µs means something besides energy loss is scrambling the phase: frequency jitter from flux noise, stray resonator photons or charge noise. Finding that source is the next coherence job." />
       </Part>
@@ -435,6 +452,7 @@ export default function SuperconductingChip({ page = 0 }) {
       {show('part-real-chip') && (
       <Part id="part-real-chip" index={9} eyebrow="What it is for" title="What a superconducting chip is good at"
         lede="The platform's shape, who builds it, and what the record devices did.">
+        <Split lean>
         <Prose>
           <p>
             Put the chapter together and the platform's shape appears. Gates are fast: tens of
@@ -461,12 +479,13 @@ export default function SuperconductingChip({ page = 0 }) {
             millikelvin, and <LessonLink id="cryogenics_and_control" /> is about why.
           </p>
         </Prose>
-        <Row>
-        <RealWorld title="Numbers from the record devices, as ranges">
-          <p>Qubit counts: 127 (IBM Eagle, 2021), 1121 (IBM Condor, 2023, never offered as a product), 156 (IBM Heron r2, 2024), 105 (Google Willow, 2024). Two qubit gate errors on the best devices: 0.1 to 0.5 percent. T1: 100 to 300 µs typical, with individual qubits past a millisecond in research devices. Readout: about a microsecond at 99 percent. Every one of these is a median over a population.</p>
-        </RealWorld>
-        <Takeaway>Strong coupling to the drive gives fast gates and short lives from the same fact. Good for deep circuits and error correction cycles, not for holding a state. A chip is a population, and the compiler picks from it every day.</Takeaway>
-        </Row>
+        <Rail>
+          <RealWorld title="Numbers from the record devices, as ranges">
+            <p>Qubit counts: 127 (IBM Eagle, 2021), 1121 (IBM Condor, 2023, never offered as a product), 156 (IBM Heron r2, 2024), 105 (Google Willow, 2024). Two qubit gate errors on the best devices: 0.1 to 0.5 percent. T1: 100 to 300 µs typical, with individual qubits past a millisecond in research devices. Readout: about a microsecond at 99 percent. Every one of these is a median over a population.</p>
+          </RealWorld>
+          <Takeaway>Strong coupling to the drive gives fast gates and short lives from the same fact. Good for deep circuits and error correction cycles, not for holding a state. A chip is a population, and the compiler picks from it every day.</Takeaway>
+        </Rail>
+        </Split>
         <SelfCheck question="A chip's median T1 is 200 µs and its best qubit has 400 µs. Why does a compiler not simply run every circuit on the best qubits?"
           answer="A circuit needs several qubits that are coupled to each other, and the best qubit's neighbours may be poor, or its couplers may have high gate error. The compiler picks a connected group with the best combination of lifetime, gate error and readout error, which is rarely the single best qubit." />
       </Part>
@@ -494,7 +513,9 @@ export default function SuperconductingChip({ page = 0 }) {
           <>Ions and neutral atoms as machines: traps, lasers, and what identical qubits buy. Next, in <LessonLink id="trapped_ions_and_atoms" />.</>,
           <>Diamond and the solid state spins: how a defect is made and what it senses. <LessonLink id="diamond_and_spin_qubits" />.</>,
           <>Why 15 millikelvin, and the wiring that gets a microwave pulse to the chip. <LessonLink id="cryogenics_and_control" />.</>,
-        ]} />
+        ]}>
+        <SeeIn3D lesson="superconducting_chip" />
+      </ChapterExit>
       )}
     </ChapterRoot>
   )

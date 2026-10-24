@@ -74,9 +74,14 @@ const LABS = {
   ti: 'trapped-ion',
 }
 const fromHere = (path) => fileURLToPath(new URL(path, import.meta.url))
-const labAliases = Object.fromEntries(
-  Object.entries(LABS).map(([key, dir]) => [`@lab-${key}`, fromHere(`./src/labs/${dir}`)]),
-)
+const labAliases = {
+  ...Object.fromEntries(Object.entries(LABS).map(([key, dir]) => [`@lab-${key}`, fromHere(`./src/labs/${dir}`)])),
+  // The site's own source, for the few plain modules a lab shares with it
+  // rather than copying: the chapter physics (transmonMath, scMath, cryoMath)
+  // and the platform comparison table. Only plain .js with no JSX belongs on
+  // this path, since a lab bundle must not pull in the SPA.
+  '@site': fromHere('./src'),
+}
 
 // The labs are not part of the site build. They are paid content (0017), so
 // their code is not on the static host: `npm run build:labs` builds each one

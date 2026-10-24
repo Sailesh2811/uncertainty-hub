@@ -1,0 +1,55 @@
+/* The show_counts() histogram. Its own stylesheet because the notebook's code
+   cells draw it too, and they must not pull in the whole Compiler sheet. */
+.compiler-counts-set { display: grid; gap: var(--space-md); }
+.compiler-counts { margin: 0; }
+.compiler-counts-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xs);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.compiler-counts-total {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-weight: 400;
+}
+.compiler-counts-list {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.compiler-counts-row {
+  display: grid;
+  grid-template-columns: minmax(3ch, max-content) 1fr minmax(11ch, max-content);
+  align-items: center;
+  gap: var(--space-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.compiler-counts-key { color: var(--text-primary); }
+.compiler-counts-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--meter-track);
+  overflow: hidden;
+}
+.compiler-counts-bar {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--signal);
+}
+.compiler-counts-value { text-align: right; color: var(--text-primary); }
+.compiler-counts-share { color: var(--text-muted); }
+.compiler-counts-more,
+.compiler-counts-empty {
+  margin: var(--space-xs) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}

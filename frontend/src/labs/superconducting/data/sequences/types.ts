@@ -21,6 +21,8 @@ export type Step = {
   explode?: number;
   /** Highlights a leg of the signal path while this step is on screen. */
   signalSegment?: string;
+  /** A simulation tab (data/simulations.ts) to open beside the step. */
+  sim?: string;
   title: string;
   body: string;
   /** Overrides the default dwell when the sequence is auto-playing. */

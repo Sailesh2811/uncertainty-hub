@@ -28,10 +28,18 @@ describe('free lists', () => {
 
   it('are the first two projects of each stage and the first research studio', () => {
     const slugs = pyTuple('PROJECT_SLUGS', projectIndex)
-    const stages = [slugs.slice(0, 6), slugs.slice(6, 12), slugs.slice(12, 18), slugs.slice(18, 24)]
-    const expected = [...stages[0].slice(0, 2), ...stages[1].slice(0, 2), ...stages[2].slice(0, 2), stages[3][0]]
+    // _STAGE_SIZES is (stage, size, free) per row; walk it the way _stages() does.
+    const block = py.match(/_STAGE_SIZES = \(([\s\S]*?)\n\)/)[1]
+    const sizes = [...block.matchAll(/\("([a-z]+)", (\d+), (\d+)\)/g)].map((m) => ({ size: +m[2], free: +m[3] }))
+    expect(sizes.reduce((a, s) => a + s.size, 0)).toBe(slugs.length)
+    let start = 0
+    const expected = sizes.flatMap(({ size, free }) => {
+      const stage = slugs.slice(start, start + size)
+      start += size
+      return stage.slice(0, free)
+    })
     expect(FREE_PROJECTS).toEqual(expected)
-    expect(py).toMatch(/\("research", PROJECT_SLUGS\[18:24\], 1\)/)
+    expect(sizes.map((s) => s.free)).toEqual([2, 2, 2, 1])
   })
 
   it('open the curriculum at the first course', () => {

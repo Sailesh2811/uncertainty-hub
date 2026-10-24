@@ -168,6 +168,17 @@ const LEVELS = [
           { cite: 'PO-QA: A Framework for Portfolio Optimization using Quantum Algorithms by Zaman et al. (2024)', arxiv: '2407.19857' },
         ],
       },
+      {
+        tag: 'Characterisation',
+        slug: 'quantum-state-tomography',
+        title: 'Quantum State Tomography: Rebuild a State from Its Measurements',
+        description:
+          'Rebuild a density matrix from measurement counts: one qubit from three settings, a Bell pair from nine. Find that a finite number of shots gives an estimate with a negative eigenvalue, repair it with the closest physical state, measure how the error falls with shots, and predict what a noisy device reports from its gate and readout errors. This is how labs check that a chip made the state it was asked to make.',
+        papers: [
+          { cite: 'Measurement of qubits by James, Kwiat, Munro & White (2001)', arxiv: 'quant-ph/0103121' },
+          { cite: 'Efficient Method for Computing the Maximum-Likelihood Quantum State from Measurements with Additive Gaussian Noise by Smolin, Gambetta & Smith (2012)', arxiv: '1106.5458' },
+        ],
+      },
     ],
   },
   {

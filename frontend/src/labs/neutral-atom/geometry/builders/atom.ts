@@ -8,6 +8,7 @@ import { material } from "@lab-na/geometry/materials";
 import { slab, labelSprite } from "@lab-na/geometry/primitives";
 import { makeBeam } from "@lab-na/geometry/beams";
 import { makeHalo } from "@lab-na/geometry/glow";
+import { categoryColor } from "@lab-na/data/categories";
 import { orbitRadius, groundOrbitRadius } from "@lab-na/physics/rydberg";
 import { exploration } from "../../systems/ExplorationStore";
 import { sim } from "../../systems/SimulationStore";
@@ -31,8 +32,22 @@ export function ATOM_HOME() {
   return { position: new THREE.Vector3(1.4, 5.6, 33), target: new THREE.Vector3(1.4, 5.0, 0) };
 }
 
-const COLUMN_X: Record<Level["column"], number> = { S: -2.2, P: 2.6, metastable: 7.0, intermediate: 7.0, rydberg: 11.6, virtual: 2.6 };
+/**
+ * The level diagram's columns, in one table: where each kind of level stands,
+ * which component it selects as, and the order kinds stack in. The Rydberg
+ * level and the virtual intermediate of a two-photon ladder are placed by
+ * `layout()` rather than by stacking, so their order is never used.
+ */
+const COLUMNS: Record<Level["column"], { x: number; part: "qubit-states" | "excited-states" | "rydberg-state"; order: number }> = {
+  S: { x: -2.2, part: "qubit-states", order: 0 },
+  P: { x: 2.6, part: "excited-states", order: 1 },
+  metastable: { x: 7.0, part: "excited-states", order: 2 },
+  intermediate: { x: 7.0, part: "excited-states", order: 3 },
+  rydberg: { x: 11.6, part: "rydberg-state", order: 4 },
+  virtual: { x: 2.6, part: "rydberg-state", order: 5 },
+};
 const SUB_STEP = 0.34;
+const INK = categoryColor("support");
 
 /**
  * Levels are placed by kind, not by energy: the fine-structure doublet of an
@@ -42,9 +57,8 @@ const SUB_STEP = 0.34;
  * axis.
  */
 function layout(sp: AtomSpecies) {
-  const order: Level["column"][] = ["S", "P", "metastable", "intermediate"];
   const ordinary = sp.levels.filter((l) => l.column !== "rydberg" && l.column !== "virtual");
-  const sorted = [...ordinary].sort((p, q) => order.indexOf(p.column) - order.indexOf(q.column) || p.energyCm - q.energyCm);
+  const sorted = [...ordinary].sort((p, q) => COLUMNS[p.column].order - COLUMNS[q.column].order || p.energyCm - q.energyCm);
   const ys = new Map<string, number>();
   let y = 0;
   let prev: Level | null = null;
@@ -69,15 +83,6 @@ function layout(sp: AtomSpecies) {
 
 type Spot = { x: number; y: number };
 
-const GROUP_FOR: Record<Level["column"], string> = {
-  S: "qubit-states",
-  P: "excited-states",
-  metastable: "excited-states",
-  intermediate: "excited-states",
-  rydberg: "rydberg-state",
-  virtual: "rydberg-state",
-};
-
 export function buildAtom(): THREE.Group {
   const sp = SPECIES[sim.get().atom];
   const root = new THREE.Group();
@@ -94,9 +99,9 @@ export function buildAtom(): THREE.Group {
   const spots = new Map<string, Spot>();
 
   for (const level of sp.levels) {
-    const x = COLUMN_X[level.column];
+    const x = COLUMNS[level.column].x;
     const y = levelY(level);
-    const group = groups[GROUP_FOR[level.column]]!;
+    const group = groups[COLUMNS[level.column].part]!;
     const subs = level.sublevels ?? [];
     const width = 2.6;
     const bars = Math.max(subs.length, 1);
@@ -106,7 +111,7 @@ export function buildAtom(): THREE.Group {
       if (level.virtual) {
         bar = new THREE.Line(
           new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x - width / 2, by, 0), new THREE.Vector3(x + width / 2, by, 0)]),
-          new THREE.LineDashedMaterial({ color: 0x6b6358, dashSize: 0.18, gapSize: 0.14, toneMapped: false }),
+          new THREE.LineDashedMaterial({ color: INK, dashSize: 0.18, gapSize: 0.14, toneMapped: false }),
         );
         (bar as THREE.Line).computeLineDistances();
       } else {
@@ -118,13 +123,13 @@ export function buildAtom(): THREE.Group {
       const sub = subs[k];
       if (sub) {
         spots.set(sub.id, { x, y: by });
-        const text = labelSprite(sub.label, { height: 0.34, color: "#4a4338", align: "right" });
+        const text = labelSprite(sub.label, { height: 0.34, color: INK, align: "right" });
         text.position.set(x - width / 2 - 0.12, by, 0);
         group.add(text);
       }
     }
     spots.set(level.id, { x, y: y + ((bars - 1) * SUB_STEP) / 2 });
-    const name = labelSprite(level.label + (level.lifetime ? `  ${level.lifetime}` : ""), { height: 0.42, color: "#0b0f2a", align: "left" });
+    const name = labelSprite(level.label + (level.lifetime ? `  ${level.lifetime}` : ""), { height: 0.42, align: "left" });
     name.position.set(x + width / 2 + 0.12, y + ((bars - 1) * SUB_STEP) / 2, 0);
     group.add(name);
     const hit = new THREE.Mesh(new THREE.BoxGeometry(width + 0.4, bars * SUB_STEP + 0.5, 0.8), new THREE.MeshBasicMaterial({ visible: false }));
@@ -134,8 +139,8 @@ export function buildAtom(): THREE.Group {
   // Axis break marks under the Rydberg level.
   for (const dy of [-0.55, -0.7]) {
     const brk = new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(COLUMN_X.rydberg - 0.5, rydbergY + dy - 0.1, 0), new THREE.Vector3(COLUMN_X.rydberg - 0.2, rydbergY + dy + 0.1, 0)]),
-      new THREE.LineBasicMaterial({ color: 0x6b6358, toneMapped: false }),
+      new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(COLUMNS.rydberg.x - 0.5, rydbergY + dy - 0.1, 0), new THREE.Vector3(COLUMNS.rydberg.x - 0.2, rydbergY + dy + 0.1, 0)]),
+      new THREE.LineBasicMaterial({ color: INK, toneMapped: false }),
     );
     groups["rydberg-state"]!.add(brk);
   }
@@ -174,7 +179,8 @@ export function buildAtom(): THREE.Group {
       p1 = new THREE.Vector3(to.x + 1.9, to.y, 0.1);
     }
     const rad = l.style === "ribbon" ? 0.2 : 0.075;
-    group.add(makeBeam({ id: `tr:${t.id}`, laser: t.laser, points: [p0, p1], radius: rad, part: transitionComponent(t.role) }));
+    // The arrow is untagged: its group carries the transition's id, once.
+    group.add(makeBeam({ id: `tr:${t.id}`, laser: t.laser, points: [p0, p1], radius: rad }));
     const dir = p1.clone().sub(p0).normalize();
     const head = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.4, 12), new THREE.MeshBasicMaterial({ color: l.color, toneMapped: false }));
     head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
@@ -190,17 +196,17 @@ export function buildAtom(): THREE.Group {
   for (const id of IDS) {
     const g = comps.get(id)!;
     if (g.children.length === 0) {
-      const marker = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), new THREE.MeshBasicMaterial({ color: 0x9a9082, transparent: true, opacity: 0.6, toneMapped: false }));
+      const marker = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), new THREE.MeshBasicMaterial({ color: INK, transparent: true, opacity: 0.6, toneMapped: false }));
       const slot = unused;
       unused += 1;
-      marker.position.set(COLUMN_X.S, -1.3 - slot * 0.55, 0);
-      const label = labelSprite("Not used in this species", { height: 0.36, color: "#6f6558", align: "left" });
-      label.position.set(COLUMN_X.S + 0.4, -1.3 - slot * 0.55, 0);
+      marker.position.set(COLUMNS.S.x, -1.3 - slot * 0.55, 0);
+      const label = labelSprite("Not used in this species", { height: 0.36, color: INK, align: "left" });
+      label.position.set(COLUMNS.S.x + 0.4, -1.3 - slot * 0.55, 0);
       g.add(marker, label);
     }
   }
 
-  const note = labelSprite("Hyperfine sublevels are spaced for readability. The Rydberg level is on a broken axis.", { height: 0.36, color: "#6f6558" });
+  const note = labelSprite("Hyperfine sublevels are spaced for readability. The Rydberg level is on a broken axis.", { height: 0.36, color: INK });
   note.position.set(3.8, -1.3 - Math.max(unused, 1) * 0.55 - 0.5, 0);
   root.add(note);
 
@@ -261,18 +267,18 @@ function buildCloud(sp: AtomSpecies): Cloud {
   const targets = { S: sampleOrbital("S", count), P: sampleOrbital("P", count), R: sampleOrbital("R", count) };
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(Float32Array.from(targets.S), 3));
-  const points = new THREE.Points(geometry, new THREE.PointsMaterial({ size: 0.09, color: 0x1f5fb8, transparent: true, opacity: 0.75, depthWrite: false, toneMapped: false }));
+  const points = new THREE.Points(geometry, new THREE.PointsMaterial({ size: 0.09, color: categoryColor("atom"), transparent: true, opacity: 0.75, depthWrite: false, toneMapped: false }));
   group.add(points);
   // The nucleus and inner electrons, as shells, drawn far too large for the cloud around them.
   const nucleus = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 14), material("gold"));
   group.add(nucleus);
   for (const [r, o] of [[0.55, 0.16], [0.95, 0.1]] as const) {
-    const shell = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), new THREE.MeshBasicMaterial({ color: 0x4338ca, transparent: true, opacity: o, depthWrite: false, toneMapped: false }));
+    const shell = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), new THREE.MeshBasicMaterial({ color: laser("ryd-420").color, transparent: true, opacity: o, depthWrite: false, toneMapped: false }));
     group.add(shell);
   }
-  const halo = makeHalo(0x1f5fb8, 5.2, 0.16);
+  const halo = makeHalo(categoryColor("atom"), 5.2, 0.16);
   group.add(halo);
-  const name = labelSprite(`valence electron of ${sp.symbol}`, { height: 0.36, color: "#4a4338" });
+  const name = labelSprite(`valence electron of ${sp.symbol}`, { height: 0.36, color: INK });
   name.position.set(0, -4.4, 0);
   group.add(name);
 
@@ -282,18 +288,18 @@ function buildCloud(sp: AtomSpecies): Cloud {
   const b = orbitRadius(sp.id, sp.rydberg.n);
   const logR = (r: number) => 0.6 + (Math.log10(r / a) / Math.log10(b / a)) * 1.6;
   for (const [r, label, color] of [
-    [a, `ground orbit ${(a * 1e9).toFixed(2)} nm`, 0x1f5fb8],
-    [b, `${sp.rydberg.state.replace("1/2", "")} orbit ${(b * 1e6).toFixed(2)} µm, ${Math.round(b / a)} times larger`, 0x1565d8],
+    [a, `ground orbit ${(a * 1e9).toFixed(2)} nm`, categoryColor("atom")],
+    [b, `${sp.rydberg.state.replace("1/2", "")} orbit ${(b * 1e6).toFixed(2)} µm, ${Math.round(b / a)} times larger`, laser("ryd-480").color],
   ] as const) {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(logR(r), 0.025, 6, 64), new THREE.MeshBasicMaterial({ color, toneMapped: false }));
     ring.userData.shared = false;
     ring.position.y = -7.3;
     ratio.add(ring);
-    const text = labelSprite(label, { height: 0.34, color: "#4a4338", align: "left" });
+    const text = labelSprite(label, { height: 0.34, color: INK, align: "left" });
     text.position.set(2.6, -6.4 - (r === a ? 0 : 0.7), 0);
     ratio.add(text);
   }
-  const ratioTitle = labelSprite("sizes on a log scale", { height: 0.34, color: "#6f6558" });
+  const ratioTitle = labelSprite("sizes on a log scale", { height: 0.34, color: INK });
   ratioTitle.position.set(0, -9.4, 0);
   ratio.add(ratioTitle);
   group.add(ratio);

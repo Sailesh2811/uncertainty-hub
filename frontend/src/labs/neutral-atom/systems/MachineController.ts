@@ -177,6 +177,17 @@ export class MachineController {
 
     await this.stages.mountRoot("lab");
     this.viewer.environment.addFloor(FLOOR_Y, 120);
+    // The room is measured from the equipment, so it fits whatever the stage
+    // builds; see shared/roomShell.ts.
+    const equipment = this.stages.mountedRoot;
+    if (equipment) {
+      this.viewer.environment.addRoom({
+        bounds: new THREE.Box3().setFromObject(equipment),
+        floorY: FLOOR_Y,
+        metresPerUnit: stageNode("lab")?.metresPerUnit ?? 0.4,
+        dressing: "laser",
+      });
+    }
   }
 
   /**
@@ -524,8 +535,11 @@ export class MachineController {
   private setEnvironmentForStage(stage: StageId) {
     const roomScale = stageNode(stage)?.scaleKind !== "micro";
     this.viewer.environment.setPreset(roomScale ? "room" : "micro");
-    // In a room a marker stands on top of its part and never fades for facing away.
-    this.viewer.hotspots.setRoomScale(roomScale);
+    this.viewer.environment.setRoomVisible(!stageNode(stage)?.parent);
+    // In a room a marker stands on top of its part and never fades for facing
+    // away. The vacuum stage is the cell on its table, room-like in the same
+    // way, as in the trapped-ion lab.
+    this.viewer.hotspots.setRoomScale(roomScale || stage === "vacuum");
   }
 
   /** Lights the beams of these lasers in the current stage and dims the rest. */

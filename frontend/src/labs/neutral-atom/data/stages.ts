@@ -71,7 +71,8 @@ export const STAGES: StageNode[] = [
     label: "Vacuum",
     subject: "inside the glass cell",
     subjectSize: "~5 cm",
-    metresPerUnit: 0.008,
+    // The cell at VACUUM_K (10) times the lab, which draws it 2.5 times life size: 0.4 / (2.5 * 10). See geometry/specs/inner.spec.ts.
+    metresPerUnit: 0.016,
     descendLabel: "the glass cell",
     scaleKind: "micro",
     cutaway: true,
@@ -90,7 +91,8 @@ export const STAGES: StageNode[] = [
     label: "MOT",
     subject: "the cold atom cloud",
     subjectSize: "~1 cm of beams",
-    metresPerUnit: 0.002,
+    // The cell at MOT_K (16) times the lab: 0.4 / (2.5 * 16). See geometry/specs/inner.spec.ts.
+    metresPerUnit: 0.01,
     descendLabel: "the MOT region",
     scaleKind: "micro",
     rail: [
@@ -126,7 +128,8 @@ export const STAGES: StageNode[] = [
     label: "Zoned machine",
     subject: "storage, entangling and readout zones",
     subjectSize: "~0.5 mm",
-    metresPerUnit: 20e-6,
+    // Drawn at the array's scale from the compiler's zone numbers. See geometry/specs/inner.spec.ts (ZONES_UNIT).
+    metresPerUnit: 4e-6,
     descendLabel: "the zoned machine",
     scaleKind: "micro",
     rail: [

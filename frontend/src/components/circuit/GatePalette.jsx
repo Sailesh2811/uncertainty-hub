@@ -147,11 +147,15 @@ export function GateShortcuts({ open, onToggle, detailsRef }) {
         <div><dt>Drag tile</dt><dd>drop on a wire</dd></div>
         <div><dt>Double-click gate</dt><dd>remove it</dd></div>
         <div><dt>Tab / ↑↓←→</dt><dd>focus and nudge a gate</dd></div>
-        <div><dt>Del</dt><dd>remove selected</dd></div>
-        <div><dt>Esc</dt><dd>deselect</dd></div>
-        <div><dt>Ctrl+D</dt><dd>duplicate selected</dd></div>
-        <div><dt>Ctrl+C / Ctrl+V</dt><dd>copy / paste a gate</dd></div>
+        <div><dt>Del</dt><dd>remove the selection</dd></div>
+        <div><dt>Esc</dt><dd>deselect, then leave step-through</dd></div>
+        <div><dt>Shift+click</dt><dd>add a gate to the selection, or drag on empty canvas to select a group</dd></div>
+        <div><dt>Ctrl+A</dt><dd>select every gate</dd></div>
+        <div><dt>Ctrl+D</dt><dd>duplicate the selection</dd></div>
+        <div><dt>Ctrl+C / Ctrl+V</dt><dd>copy / paste the selection, layout kept</dd></div>
         <div><dt>Ctrl+Z / Ctrl+Y</dt><dd>undo / redo</dd></div>
+        <div><dt>[ / ]</dt><dd>step back / forward through the circuit</dd></div>
+        <div><dt>Click a step number</dt><dd>show the state after that step</dd></div>
         <div><dt>?</dt><dd>show or hide this list</dd></div>
       </dl>
     </details>

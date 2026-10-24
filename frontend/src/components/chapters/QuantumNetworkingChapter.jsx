@@ -15,7 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
-  Row,
+  Rail,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
 import NetLoss from './figures/NetLoss.jsx'
@@ -130,6 +130,7 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
         title="Fibre loss is exponential in distance"
         lede="Light fades as it travels down a fibre, and the fading compounds. This part computes how fast, and what that means for a single photon sent a long way."
       >
+        <Split lean>
         <Prose>
           <p>
             Start with the channel. Light in an optical fibre is absorbed and
@@ -157,6 +158,20 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="If the loss is the problem, send more photons."
+            truth="A detector clicks occasionally with nothing in front of it. Once the arrival rate falls below that dark count rate, most clicks are noise. Running for longer does not help, because the noise accumulates at the same rate as the signal. On telecom fibre that wall is computed to be 400 km, and repeaterless experiments stop close to there."
+          />
+
+          <Takeaway>
+            The fraction of photons that survive a fibre falls exponentially with
+            its length. At 0.2 dB per kilometre, a thousand kilometres lets one
+            photon in 10^20 through.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="loss"
           label="Photons arriving, against distance"
@@ -177,19 +192,6 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
           answer={<p>A factor of a million, and it does not change the conclusion. The improvement is a constant factor and the loss is an exponent, so the gain is used up by adding about three hundred kilometres. A better channel cannot fix a cost that is exponential in distance. Something structural has to change, and part 03 is that change.</p>}
         />
 
-        <Row>
-        <Takeaway>
-          The fraction of photons that survive a fibre falls exponentially with
-          its length. At 0.2 dB per kilometre, a thousand kilometres lets one
-          photon in 10^20 through.
-        </Takeaway>
-
-        <Trap
-          claim="If the loss is the problem, send more photons."
-          truth="A detector clicks occasionally with nothing in front of it. Once the arrival rate falls below that dark count rate, most clicks are noise. Running for longer does not help, because the noise accumulates at the same rate as the signal. On telecom fibre that wall is computed to be 400 km, and repeaterless experiments stop close to there."
-        />
-        </Row>
-
         <SelfCheck
           question="Over 50 km of 0.2 dB/km fibre, what fraction of photons arrives?"
           answer="One in ten. The loss is 0.2 times 50, which is 10 dB, and 10 dB is one factor of ten. Doubling the distance to 100 km doubles the decibels to 20 and squares the fraction to one in a hundred, which is what exponential means here."
@@ -206,6 +208,7 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
         title="A classical link amplifies, and a quantum link may not"
         lede="Classical fibre has the same loss and works over any distance. The difference is one repair that a quantum signal does not allow."
       >
+        <Split lean>
         <Prose>
           <p>
             A classical fibre link has exactly the same physics. It works over
@@ -233,22 +236,23 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Row>
-        <Takeaway>
-          Loss in fibre is exponential in distance, and no cloning removes the
-          one repair that classical networks use against it. Every technique in
-          this chapter exists because of that one sentence.
-        </Takeaway>
+        <Rail>
+          <RealWorld title="Why the obvious fix is closed by a theorem">
+            <p>
+              An amplifier that worked on qubits would also be a cloning machine:
+              feed it one copy of a state and take two out. The no cloning
+              theorem rules that machine out for every input it does not already
+              know, so no future component can supply it.
+            </p>
+          </RealWorld>
 
-        <RealWorld title="Why the obvious fix is closed by a theorem">
-          <p>
-            An amplifier that worked on qubits would also be a cloning machine:
-            feed it one copy of a state and take two out. The no cloning
-            theorem rules that machine out for every input it does not already
-            know, so no future component can supply it.
-          </p>
-        </RealWorld>
-        </Row>
+          <Takeaway>
+            Loss in fibre is exponential in distance, and no cloning removes the
+            one repair that classical networks use against it. Every technique in
+            this chapter exists because of that one sentence.
+          </Takeaway>
+        </Rail>
+        </Split>
 
         <SelfCheck
           question="A classical amplifier and a quantum repeater are both placed every 100 km along a link. Why is only one of them a hard problem?"
@@ -302,20 +306,22 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="repeater"
-          label="Segments against end to end rate"
-          caption="The same distance cut into different numbers of pieces. With a perfect swap, more is always better. Switch to a realistic Bell measurement and a maximum appears."
-        >
-          <NetRepeater />
-        </Figure>
-        </Split>
+        <Rail>
+          <Figure
+            id="repeater"
+            label="Segments against end to end rate"
+            caption="The same distance cut into different numbers of pieces. With a perfect swap, more is always better. Switch to a realistic Bell measurement and a maximum appears."
+          >
+            <NetRepeater />
+          </Figure>
 
-        <Takeaway>
-          Repeaters turn an exponential cost into a polynomial one. With a
-          realistic swap the rate has a maximum, so there is a best number of
-          segments and cutting the link further makes it worse.
-        </Takeaway>
+          <Takeaway>
+            Repeaters turn an exponential cost into a polynomial one. With a
+            realistic swap the rate has a maximum, so there is a best number of
+            segments and cutting the link further makes it worse.
+          </Takeaway>
+        </Rail>
+        </Split>
 
         <SelfCheck
           question="With a swap that succeeds half the time, the best chain over 1000 km is about eight segments. Why not sixteen?"
@@ -333,6 +339,7 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
         title="What a repeater needs that a fibre does not"
         lede="A finished segment has to hold its half of a pair while its neighbours keep trying. That requirement is a quantum memory, and it is the whole engineering problem."
       >
+        <Split lean>
         <Prose>
           <p>
             Read the attempt time in the note under the repeater figure in part 03. A segment that has
@@ -359,18 +366,19 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Row>
-        <Takeaway>
-          A repeater is only as good as its memory. The memory must outlast the
-          wait for the slowest segment, and that wait is set by heralds moving
-          at the speed of light.
-        </Takeaway>
+        <Rail>
+          <Trap
+            claim="Entanglement is instantaneous, so a repeater chain has no latency."
+            truth="Every step needs a classical message. Heralding says whether a segment succeeded, and each swap outcome has to reach the far end before the correction can be applied. Both travel no faster than light. In this chapter that classical round trip sets the attempt rate, and so it sets the entanglement rate of the whole chain."
+          />
 
-        <Trap
-          claim="Entanglement is instantaneous, so a repeater chain has no latency."
-          truth="Every step needs a classical message. Heralding says whether a segment succeeded, and each swap outcome has to reach the far end before the correction can be applied. Both travel no faster than light. In this chapter that classical round trip sets the attempt rate, and so it sets the entanglement rate of the whole chain."
-        />
-        </Row>
+          <Takeaway>
+            A repeater is only as good as its memory. The memory must outlast the
+            wait for the slowest segment, and that wait is set by heralds moving
+            at the speed of light.
+          </Takeaway>
+        </Rail>
+        </Split>
 
         <SelfCheck
           question="Segments are 125 km long, one attempt round takes about 0.6 ms, and a segment needs about 300 attempts on average. Is a memory with a 10 ms coherence time good enough?"
@@ -388,6 +396,7 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
         title="Every swap makes the pair worse"
         lede="Parts 03 and 04 counted pairs and said nothing about whether they were any good. Joining two imperfect pairs gives a pair worse than either."
       >
+        <Split lean>
         <Prose>
           <p>
             A real entangled pair is not a Bell state. It is a Bell state mixed
@@ -414,6 +423,15 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            A swap gives a pair worse than either input, so fidelity falls along
+            a chain. Adding segments raises the rate and lowers the fidelity at
+            the same time.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="fidelity"
           label="Fidelity through a chain, and the cost of getting it back"
@@ -422,12 +440,6 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
         >
           <NetFidelity />
         </Figure>
-
-        <Takeaway>
-          A swap gives a pair worse than either input, so fidelity falls along
-          a chain. Adding segments raises the rate and lowers the fidelity at
-          the same time.
-        </Takeaway>
 
         <SelfCheck
           question="Two pairs at F = 0.9 are swapped. What is the fidelity of the pair that comes out?"
@@ -445,6 +457,7 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
         title="Purification turns several pairs into one better pair"
         lede="The only way to raise fidelity after a swap is to spend pairs. It works only above a threshold, and the threshold decides which links can be repaired at all."
       >
+        <Split lean>
         <Prose>
           <p>
             Purification runs the other way from swapping. Take two pairs and
@@ -469,19 +482,20 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Row cols={2}>
-        <Takeaway>
-          Rate and fidelity are one budget, not two. A chain that produces a
-          pair every second, feeding purification that consumes tens of raw
-          pairs for every clean one, delivers a usable pair every tens of
-          seconds.
-        </Takeaway>
+        <Rail>
+          <Trap
+            claim="Purification can clean up any link, given enough attempts."
+            truth="Only above F = 1/2, and that threshold is a property of the protocol rather than of patience. Below it every round moves the pair further from where you want it. A second line matters too: teleportation beats every classical strategy only above F = 2/3. A pair between one half and two thirds can be improved but is not yet worth using."
+          />
 
-        <Trap
-          claim="Purification can clean up any link, given enough attempts."
-          truth="Only above F = 1/2, and that threshold is a property of the protocol rather than of patience. Below it every round moves the pair further from where you want it. A second line matters too: teleportation beats every classical strategy only above F = 2/3. A pair between one half and two thirds can be improved but is not yet worth using."
-        />
-        </Row>
+          <Takeaway>
+            Rate and fidelity are one budget, not two. A chain that produces a
+            pair every second, feeding purification that consumes tens of raw
+            pairs for every clean one, delivers a usable pair every tens of
+            seconds.
+          </Takeaway>
+        </Rail>
+        </Split>
 
         <SelfCheck
           question="A segment produces pairs at F = 0.95. Is a chain of eight such segments usable? What about sixteen?"
@@ -499,6 +513,7 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
         title="Key distribution, and where its rate collapses"
         lede="One application of all this is deployed, commercial and useful. Where its rate collapses explains the rest of the chapter."
       >
+        <Split lean>
         <Prose>
           <p>
             Quantum key distribution does not send a message. It lets two
@@ -535,6 +550,20 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="Quantum key distribution makes communication unbreakable."
+            truth="It secures the key exchange against an adversary limited only by physics, assuming the equipment behaves as modelled. Real attacks target that assumption, for example by blinding detectors with bright light. The message is still encrypted with a classical cipher, the endpoints are still ordinary computers, and in a trusted-node network the operator holds the key in the clear."
+          />
+
+          <Takeaway>
+            Key distribution works today over a few hundred kilometres. It stops
+            where the dark counts catch the signal and the error rate passes 11
+            percent.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="keyrate"
           label="Secret key rate, and the bound no repeaterless link passes"
@@ -543,19 +572,6 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
         >
           <NetKeyRate />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          Key distribution works today over a few hundred kilometres. It stops
-          where the dark counts catch the signal and the error rate passes 11
-          percent.
-        </Takeaway>
-
-        <Trap
-          claim="Quantum key distribution makes communication unbreakable."
-          truth="It secures the key exchange against an adversary limited only by physics, assuming the equipment behaves as modelled. Real attacks target that assumption, for example by blinding detectors with bright light. The message is still encrypted with a classical cipher, the endpoints are still ordinary computers, and in a trusted-node network the operator holds the key in the clear."
-        />
-        </Row>
 
         <SelfCheck
           question="A vendor reports a link at 400 km with a secret key rate of a few bits per second. What would you check?"
@@ -573,6 +589,7 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
         title="The repeaterless bound is a property of the channel"
         lede="The upper curve in the key rate figure of part 07 is not a better apparatus. It is the most any apparatus could ever get from one length of fibre."
       >
+        <Split lean>
         <Prose>
           <p>
             The upper curve is the secret key capacity of a lossy channel: the
@@ -600,18 +617,19 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Row cols={2}>
-        <Takeaway>
-          The ceiling on key distribution belongs to the channel, not to the
-          equipment. That is what makes the repeater the only real answer
-          rather than one option among several.
-        </Takeaway>
+        <Rail>
+          <Trap
+            claim="Once quantum computers can break encryption, quantum networks are what protects us."
+            truth="They are one answer and not the practical one. Key distribution needs new hardware, dedicated fibre and a trusted node every few hundred kilometres, and it protects only the key exchange. Post-quantum cryptography replaces vulnerable algorithms with classical ones believed hard for quantum computers, runs on existing machines, and has been standardised."
+          />
 
-        <Trap
-          claim="Once quantum computers can break encryption, quantum networks are what protects us."
-          truth="They are one answer and not the practical one. Key distribution needs new hardware, dedicated fibre and a trusted node every few hundred kilometres, and it protects only the key exchange. Post-quantum cryptography replaces vulnerable algorithms with classical ones believed hard for quantum computers, runs on existing machines, and has been standardised."
-        />
-        </Row>
+          <Takeaway>
+            The ceiling on key distribution belongs to the channel, not to the
+            equipment. That is what makes the repeater the only real answer
+            rather than one option among several.
+          </Takeaway>
+        </Rail>
+        </Split>
 
         <SelfCheck
           question="At 200 km of 0.2 dB/km fibre the transmission is η = 10^-4. What is the most secret key one channel use can give, and what does a 10 GHz source make of it?"
@@ -629,6 +647,7 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
         title="A quantum internet is six things, and two of them exist"
         lede="Long distance quantum networks are announced regularly and they are real. Reading which rung they sit on is what makes the announcements interpretable."
       >
+        <Split lean>
         <Prose>
           <p>
             The useful way to order this field is by capability rather than by
@@ -653,6 +672,21 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="A quantum internet will replace the internet."
+            truth="Quantum channels carry qubits expensively and classical channels carry bits almost for free, so nobody proposes moving ordinary traffic. A quantum network is a specialised layer beside the classical one, for tasks that need entanglement between distant parties: key exchange, clock synchronisation, blind computing on a remote machine, and joining processors. Every one still needs the classical internet."
+          />
+
+          <Takeaway>
+            A quantum network spanning thousands of kilometres and a quantum
+            internet are different things, and the difference is not scale. It
+            is whether the end points share entanglement or whether the nodes in
+            between hold the key.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="stages"
           label="Six stages of a quantum internet, and where the line sits"
@@ -661,20 +695,6 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
         >
           <NetStages />
         </Figure>
-
-        <Row cols={2}>
-        <Takeaway>
-          A quantum network spanning thousands of kilometres and a quantum
-          internet are different things, and the difference is not scale. It
-          is whether the end points share entanglement or whether the nodes in
-          between hold the key.
-        </Takeaway>
-
-        <Trap
-          claim="A quantum internet will replace the internet."
-          truth="Quantum channels carry qubits expensively and classical channels carry bits almost for free, so nobody proposes moving ordinary traffic. A quantum network is a specialised layer beside the classical one, for tasks that need entanglement between distant parties: key exchange, clock synchronisation, blind computing on a remote machine, and joining processors. Every one still needs the classical internet."
-        />
-        </Row>
 
         <SelfCheck
           question="Why is device independent key distribution on a higher rung than ordinary key distribution, when both produce a key?"

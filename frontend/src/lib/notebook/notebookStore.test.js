@@ -598,3 +598,44 @@ describe('attachments survive the round trip', () => {
     expect(searchNotes(listNotes(), 'entanglement')).toHaveLength(1)
   })
 })
+
+describe('the note allowance on import and restore', () => {
+  let allowanceMod
+  beforeEach(async () => {
+    allowanceMod = await import('./noteAllowance.js')
+  })
+  afterEach(() => allowanceMod.setNoteAllowance(null))
+
+  const bundleOf = (n) => ({
+    notes: Array.from({ length: n }, (_, i) => ({
+      id: `imp-${i}`, title: `Imported ${i}`, content: [], tags: [], folder: 'General', createdAt: 1, updatedAt: 1,
+    })),
+  })
+
+  it('imports only what the allowance has room for and reports the rest', () => {
+    const before = listNotes().length
+    allowanceMod.setNoteAllowance(before + 2)
+    const { imported, skipped, ok } = importNotes(bundleOf(5), { mode: 'merge' })
+    expect(ok).toBe(true)
+    expect(imported).toBe(2)
+    expect(skipped).toBe(3)
+    expect(listNotes().length).toBe(before + 2)
+  })
+
+  it('imports everything when no allowance is known', () => {
+    const before = listNotes().length
+    const { imported, skipped } = importNotes(bundleOf(3), { mode: 'merge' })
+    expect(imported).toBe(3)
+    expect(skipped).toBe(0)
+    expect(listNotes().length).toBe(before + 3)
+  })
+
+  it('refuses a restore that would go past the allowance', () => {
+    const note = createNote({ title: 'Deleted then undone' })
+    deleteNote(note.id)
+    allowanceMod.setNoteAllowance(listNotes().length)
+    expect(restoreNote(note)).toBeNull()
+    allowanceMod.setNoteAllowance(listNotes().length + 1)
+    expect(restoreNote(note)?.id).toBe(note.id)
+  })
+})

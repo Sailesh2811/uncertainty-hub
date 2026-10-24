@@ -15,6 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -157,16 +158,22 @@ export default function Measurement({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="question"
-          label="One rule, three questions"
-          caption="Pick a state on the left and a question on the right. The Amplitude column is the overlap being taken, and the Squared column squares it. In the Z basis the overlaps are exactly α and β, which is why the first lesson never had to mention a basis."
-        >
-          <TheQuestion />
-        </Figure>
+        <Rail>
+          <Figure
+            id="question"
+            label="One rule, three questions"
+            caption="Pick a state on the left and a question on the right. The Amplitude column is the overlap being taken, and the Squared column squares it. In the Z basis the overlaps are exactly α and β, which is why the first lesson never had to mention a basis."
+          >
+            <TheQuestion />
+          </Figure>
+
+          <Takeaway>
+            There is no such thing as measuring a qubit. There is only measuring
+            it in some basis, and the basis is your choice, not the qubit's.
+          </Takeaway>
+        </Rail>
         </Split>
 
-        <Row>
         <Worked
           title="P(+) for a biased state"
           question={<MathText value="\text{Measure } 0.6|0\rangle + 0.8|1\rangle \text{ in the X basis}" display />}
@@ -196,12 +203,6 @@ export default function Measurement({ page = 0 }) {
             </span>
           }
         />
-
-        <Takeaway>
-          There is no such thing as measuring a qubit. There is only measuring
-          it in some basis, and the basis is your choice, not the qubit's.
-        </Takeaway>
-        </Row>
 
         <SelfCheck
           question="Why does the first lesson never mention a basis, if every measurement needs one?"
@@ -369,6 +370,7 @@ export default function Measurement({ page = 0 }) {
         title="Any axis of the sphere is a legal question"
         lede="Z and X get names, which makes them look like the two kinds of measurement. They are two settings of something continuous."
       >
+        <Split lean>
         <Prose>
           <p>
             <LessonLink id="qubits_states">The first lesson</LessonLink> put every state of a qubit on a sphere. A measurement
@@ -401,6 +403,14 @@ export default function Measurement({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="Only Z and X measurements are real. The rest is mathematics."
+            truth="Any axis is a real measurement and hardware performs them routinely. A rotation by whatever angle you like, followed by the ordinary readout, measures along the axis that the rotation carries onto Z. Variational algorithms, which tune gate angles to minimise a measured average, depend on exactly this."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="axis"
           label="Turn the state, or turn the question"
@@ -410,6 +420,7 @@ export default function Measurement({ page = 0 }) {
           <AxisDial />
         </Figure>
 
+        <Split lean>
         <Prose>
           <p>
             Light gives a version of this you can hold. A polarizing filter
@@ -433,6 +444,19 @@ export default function Measurement({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="The middle filter lets light through because some photons were already diagonal."
+            truth="Everything reaching it is horizontal, because the first filter prepared horizontal polarization. The diagonal photons leaving the middle filter were prepared by that middle measurement."
+          />
+
+          <Takeaway>
+            Randomness is never a property of a state. It is a property of a state
+            and an axis together, and either one can be moved to change it.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           wide
           id="polarizers"
@@ -441,23 +465,6 @@ export default function Measurement({ page = 0 }) {
         >
           <Polarizers />
         </Figure>
-
-        <Trap
-          claim="The middle filter lets light through because some photons were already diagonal."
-          truth="Everything reaching it is horizontal, because the first filter prepared horizontal polarization. The diagonal photons leaving the middle filter were prepared by that middle measurement."
-        />
-
-        <Row>
-        <Trap
-          claim="Only Z and X measurements are real. The rest is mathematics."
-          truth="Any axis is a real measurement and hardware performs them routinely. A rotation by whatever angle you like, followed by the ordinary readout, measures along the axis that the rotation carries onto Z. Variational algorithms, which tune gate angles to minimise a measured average, depend on exactly this."
-        />
-
-        <Takeaway>
-          Randomness is never a property of a state. It is a property of a state
-          and an axis together, and either one can be moved to change it.
-        </Takeaway>
-        </Row>
 
         <SelfCheck
           question="A state sits 60 degrees from the measurement axis. What are the odds?"
@@ -567,33 +574,29 @@ export default function Measurement({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="shots"
-          label="The estimate closing in"
-          caption="The state never changes. Only the shot count does. The shaded band is where an honest estimate should land, and at ten shots it is wide enough that a reading of 0.6 on a 0.75 state is ordinary luck rather than a broken theory."
-        >
-          <ShotNoise />
-        </Figure>
+        <Rail>
+          <Figure
+            id="shots"
+            label="The estimate closing in"
+            caption="The state never changes. Only the shot count does. The shaded band is where an honest estimate should land, and at ten shots it is wide enough that a reading of 0.6 on a 0.75 state is ordinary luck rather than a broken theory."
+          >
+            <ShotNoise />
+          </Figure>
+
+          <RealWorld title="Why a result takes minutes, not microseconds">
+            <p>
+              A single run of a small circuit takes a few tens of microseconds,
+              almost all of it readout and reset rather than gates. Eight
+              thousand shots is therefore a second or two of quantum time and
+              several minutes of everything else: queueing, compilation, control
+              electronics and data transfer. The quantum part is rarely the slow
+              part.
+            </p>
+          </RealWorld>
+        </Rail>
         </Split>
 
-        <Row>
-        <RealWorld title="Why a result takes minutes, not microseconds">
-          <p>
-            A single run of a small circuit takes a few tens of microseconds,
-            almost all of it readout and reset rather than gates. Eight
-            thousand shots is therefore a second or two of quantum time and
-            several minutes of everything else: queueing, compilation, control
-            electronics and data transfer. The quantum part is rarely the slow
-            part.
-          </p>
-        </RealWorld>
-
-        <Takeaway>
-          Probabilities are only ever seen as frequencies, and a frequency
-          costs shots. Four times the shots for twice the accuracy, always.
-        </Takeaway>
-        </Row>
-
+        <Split lean>
         <Prose>
           <p>
             Often the number you want from the shots is not one probability
@@ -609,6 +612,14 @@ export default function Measurement({ page = 0 }) {
             a measured average as small as possible, are built on this number.
           </p>
         </Prose>
+
+        <Rail>
+          <Takeaway>
+            Probabilities are only ever seen as frequencies, and a frequency
+            costs shots. Four times the shots for twice the accuracy, always.
+          </Takeaway>
+        </Rail>
+        </Split>
 
         <Worked
           title="From shot counts to an expectation value"
@@ -656,6 +667,7 @@ export default function Measurement({ page = 0 }) {
         title="How anyone ever learns what a state was"
         lede="You cannot read a state off a qubit. You can rebuild it from three averages, and three is not a coincidence."
       >
+        <Split lean>
         <Prose>
           <p>
             The first lesson pointed out the imbalance and stopped there. A state has
@@ -693,6 +705,15 @@ export default function Measurement({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            A state is learned from many copies and three questions, never from
+            one qubit. The thing you measure is the preparation, not the qubit in
+            front of you.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="tomography"
           label="Rebuilding a state from three averages"
@@ -702,7 +723,6 @@ export default function Measurement({ page = 0 }) {
           <Tomography />
         </Figure>
 
-        <Row>
         <Worked
           title="From three averages back to a state"
           question={<span>The three questions return ⟨X⟩ = 1, ⟨Y⟩ = 0 and ⟨Z⟩ = 0. What was the state?</span>}
@@ -732,13 +752,6 @@ export default function Measurement({ page = 0 }) {
             </span>
           }
         />
-
-        <Takeaway>
-          A state is learned from many copies and three questions, never from
-          one qubit. The thing you measure is the preparation, not the qubit in
-          front of you.
-        </Takeaway>
-        </Row>
 
         <SelfCheck
           question="Why will measuring only in Z, however many shots you spend, never identify the state?"
@@ -911,6 +924,7 @@ export default function Measurement({ page = 0 }) {
           <MeasureTable />
         </Figure>
 
+        <Split>
         <FoundationsRecap
           caption="Measurement, claim by claim."
           rows={[
@@ -926,15 +940,19 @@ export default function Measurement({ page = 0 }) {
           ]}
         />
 
-        <Takeaway>
-          Choose a question, get one answer, and be left holding it. Everything
-          else in this chapter is a consequence of those three clauses.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            Choose a question, get one answer, and be left holding it. Everything
+            else in this chapter is a consequence of those three clauses.
+          </Takeaway>
 
-        <SelfCheck
-          question="Which single fact in this chapter explains both irreversibility and the cost of tomography?"
-          answer="That a measurement leaves the qubit holding the answer rather than the state. Many states give the same answer, so the operation is many-to-one. That is irreversibility, and it is why learning a state needs fresh copies rather than repeated looks. No cloning closes the last way around it, and it comes from a different fact: linearity."
-        />
+          <SelfCheck
+            question="Which single fact in this chapter explains both irreversibility and the cost of tomography?"
+            answer="That a measurement leaves the qubit holding the answer rather than the state. Many states give the same answer, so the operation is many-to-one. That is irreversibility, and it is why learning a state needs fresh copies rather than repeated looks. No cloning closes the last way around it, and it comes from a different fact: linearity."
+          />
+        </Rail>
+        </Split>
+
       </Part>
       )}
 

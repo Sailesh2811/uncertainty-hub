@@ -15,6 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -217,6 +218,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         title="The phase is there, and looking at it shows nothing"
         lede="Before building anything, watch the obvious approach fail. It fails for a reason that is worth naming precisely, because the fix is aimed straight at it."
       >
+        <Split lean>
         <Prose>
           <p>
             Here is the direct idea. You hold the eigenvector. Apply U to it.
@@ -249,6 +251,20 @@ export default function PhaseEstimationChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="Applying U many times makes the phase easier to see."
+            truth="Not on its own. U applied k times gives a global phase of k times phi, and a global phase of any size is still invisible. Repetition only helps once the phase has been made relative, which is what part 04 does with it."
+          />
+
+          <Takeaway>
+            A phase on the whole state is invisible. A phase on one branch of a
+            superposition is measurable. The entire algorithm is the second
+            sentence applied n times.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="invisible"
           label="Two places to point the detector"
@@ -257,19 +273,6 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         >
           <InvisiblePhase />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          A phase on the whole state is invisible. A phase on one branch of a
-          superposition is measurable. The entire algorithm is the second
-          sentence applied n times.
-        </Takeaway>
-
-        <Trap
-          claim="Applying U many times makes the phase easier to see."
-          truth="Not on its own. U applied k times gives a global phase of k times phi, and a global phase of any size is still invisible. Repetition only helps once the phase has been made relative, which is what part 04 does with it."
-        />
-        </Row>
 
         <SelfCheck
           question="Two states: e^(2 pi i / 3) |1⟩, and (|0⟩ + e^(2 pi i / 3)|1⟩) / root 2. Which one has a phase you can measure?"
@@ -379,6 +382,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         title="Why the powers are powers of two"
         lede="More counting qubits should mean more precision. That only works if each one is asked a different question, and there is exactly one sensible way to arrange that."
       >
+        <Split lean>
         <Prose>
           <p>
             Add a second counting qubit and give it the same controlled-U. Both
@@ -417,6 +421,20 @@ export default function PhaseEstimationChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="The counting register now holds the answer, so measure it."
+            truth="Every one of those digits is stored as an angle, and every counting qubit is still exactly fifty fifty. Measuring here returns n random bits. Part 06 is the step that converts the angles into a number."
+          />
+
+          <Takeaway>
+            Counting qubit j applies U 2^j times, so it holds 2^j times phi. In
+            binary that is phi shifted j places, so each wire carries one digit of
+            the answer.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="powers"
           label="One wire per binary digit"
@@ -425,19 +443,6 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         >
           <PowerLadder />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          Counting qubit j applies U 2^j times, so it holds 2^j times phi. In
-          binary that is phi shifted j places, so each wire carries one digit of
-          the answer.
-        </Takeaway>
-
-        <Trap
-          claim="The counting register now holds the answer, so measure it."
-          truth="Every one of those digits is stored as an angle, and every counting qubit is still exactly fifty fifty. Measuring here returns n random bits. Part 06 is the step that converts the angles into a number."
-        />
-        </Row>
 
         <SelfCheck
           question="phi = 0.375, which is 0.011 in binary. What angle does each of three counting qubits hold?"
@@ -455,6 +460,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         title="Four stages, and only the last one moves the histogram"
         lede="Every piece is now in place. Here is the whole circuit, with a note on what each stage is for and a warning about what you will see while stepping through it."
       >
+        <Split lean>
         <Prose>
           <p>The algorithm is four stages, in this order.</p>
           <p>
@@ -491,6 +497,20 @@ export default function PhaseEstimationChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="The measurement collapses the answer out of a superposition of possibilities."
+            truth="By the time you measure, an exactly representable phi leaves the register in a single basis state with probability 1. There is nothing left to collapse. The interference in the inverse transform has already done the work, and measurement only reads the result."
+          />
+
+          <Takeaway>
+            Prepare, spread, kick, decode, measure. The first three stages leave
+            every outcome equally likely, and the whole answer appears inside the
+            inverse transform.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="circuit"
           label="The circuit, one gate at a time"
@@ -500,19 +520,6 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         >
           <QpeCircuit />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          Prepare, spread, kick, decode, measure. The first three stages leave
-          every outcome equally likely, and the whole answer appears inside the
-          inverse transform.
-        </Takeaway>
-
-        <Trap
-          claim="The measurement collapses the answer out of a superposition of possibilities."
-          truth="By the time you measure, an exactly representable phi leaves the register in a single basis state with probability 1. There is nothing left to collapse. The interference in the inverse transform has already done the work, and measurement only reads the result."
-        />
-        </Row>
 
         <SelfCheck
           question="You run the circuit with the eigenstate register in |0⟩ instead of |1⟩, using the phase gate as U. What comes out?"
@@ -624,6 +631,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         title="The grid the register can hold"
         lede="The textbook example always uses a phase that fits exactly. Almost no phase does, so it is worth being clear about what fitting means before looking at what happens when it does not."
       >
+        <Split lean>
         <Prose>
           <p>
             An n qubit register has 2^n possible readings and nothing in
@@ -654,6 +662,20 @@ export default function PhaseEstimationChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="More counting qubits make the answer more likely to be right."
+            truth="They make it more precise, which is a different thing. Doubling the grid also moves the grid, so a phase that was awkwardly placed can stay awkwardly placed. Part 08 is about the qubits you add for confidence rather than for digits."
+          />
+
+          <Takeaway>
+            n counting qubits give a grid of 2^n evenly spaced values. Phases on
+            the grid come back with certainty, and phases between grid points come
+            back as the nearest grid value, most of the time.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="spike"
           label="On a tick, and between two ticks"
@@ -662,19 +684,6 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         >
           <PhaseGrid />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          n counting qubits give a grid of 2^n evenly spaced values. Phases on
-          the grid come back with certainty, and phases between grid points come
-          back as the nearest grid value, most of the time.
-        </Takeaway>
-
-        <Trap
-          claim="More counting qubits make the answer more likely to be right."
-          truth="They make it more precise, which is a different thing. Doubling the grid also moves the grid, so a phase that was awkwardly placed can stay awkwardly placed. Part 08 is about the qubits you add for confidence rather than for digits."
-        />
-        </Row>
 
         <SelfCheck
           question="U is the T gate, so phi = 0.125. How many counting qubits are needed for a certain answer, and what does the register read?"
@@ -791,6 +800,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         title="What it costs, and what it needs"
         lede="The gate count you can see is the cheap half. The expensive half is inside one of the boxes, and there are three preconditions that decide whether an application is possible at all."
       >
+        <Split lean>
         <Prose>
           <p>
             Count the visible gates and phase estimation looks small: n
@@ -838,6 +848,21 @@ export default function PhaseEstimationChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <RealWorld title="Where it is actually used">
+            <p>
+              Shor's algorithm is phase estimation on modular multiplication, and
+              the phase it reads gives the period that factors the number. Quantum
+              chemistry uses it to read the energy of a molecule, since the energy
+              appears as the phase of the time evolution operator. Amplitude
+              estimation, which underlies the quadratic speedups claimed for
+              Monte Carlo methods, is phase estimation on the Grover operator from
+              <LessonLink id="grovers_algorithm" />. All three are the same circuit with a different U.
+            </p>
+          </RealWorld>
+        </Rail>
+        </Split>
+
         <Figure
           id="cost"
           label="Two columns, one of them exponential"
@@ -846,18 +871,6 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         >
           <CostLadder />
         </Figure>
-
-        <RealWorld title="Where it is actually used">
-          <p>
-            Shor's algorithm is phase estimation on modular multiplication, and
-            the phase it reads gives the period that factors the number. Quantum
-            chemistry uses it to read the energy of a molecule, since the energy
-            appears as the phase of the time evolution operator. Amplitude
-            estimation, which underlies the quadratic speedups claimed for
-            Monte Carlo methods, is phase estimation on the Grover operator from
-            <LessonLink id="grovers_algorithm" />. All three are the same circuit with a different U.
-          </p>
-        </RealWorld>
 
         <Row>
         <Takeaway>
@@ -888,6 +901,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         title="The chapter on one page"
         lede="Each claim the chapter made, with what it rests on and the part that shows it."
       >
+        <Split>
         <Figure
           id="catalogue"
           label="Nine claims, and what each rests on"
@@ -897,19 +911,22 @@ export default function PhaseEstimationChapter({ page = 0 }) {
           <FourierRecap rows={RECAP} />
         </Figure>
 
-        <Takeaway>
-          Phase estimation reads phi in U|u⟩ = e^(2 pi i phi)|u⟩ to n binary
-          digits, using n counting qubits, 2^n minus 1 applications of U, and an
-          inverse Fourier transform to decode. It needs U as a circuit, cheap
-          powers of U, and a state overlapping the eigenvector. It is the
-          machine underneath Shor, amplitude estimation and quantum chemistry
-          energies.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            Phase estimation reads phi in U|u⟩ = e^(2 pi i phi)|u⟩ to n binary
+            digits, using n counting qubits, 2^n minus 1 applications of U, and an
+            inverse Fourier transform to decode. It needs U as a circuit, cheap
+            powers of U, and a state overlapping the eigenvector. It is the
+            machine underneath Shor, amplitude estimation and quantum chemistry
+            energies.
+          </Takeaway>
 
-        <SelfCheck
-          question="One sentence: what does phase estimation do that nothing before it could?"
-          answer="It moves a phase, which no measurement can see, into a register of ordinary bits that a single measurement can read. Everything else in the circuit is arrangements for that one conversion."
-        />
+          <SelfCheck
+            question="One sentence: what does phase estimation do that nothing before it could?"
+            answer="It moves a phase, which no measurement can see, into a register of ordinary bits that a single measurement can read. Everything else in the circuit is arrangements for that one conversion."
+          />
+        </Rail>
+        </Split>
       </Part>
       )}
 

@@ -15,6 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -156,26 +157,28 @@ export default function QaoaChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="growth"
-          label="The search space against the answer"
-          caption="Drag the graph size. The number of candidate colorings doubles with every node. The best cut on a ring grows by at most one. Checking every answer gets exponentially harder while the answer itself stays a small, ordinary number."
-        >
-          <QaoaSearchSpace />
-        </Figure>
-        </Split>
+        <Rail>
+          <Figure
+            id="growth"
+            label="The search space against the answer"
+            caption="Drag the graph size. The number of candidate colorings doubles with every node. The best cut on a ring grows by at most one. Checking every answer gets exponentially harder while the answer itself stays a small, ordinary number."
+          >
+            <QaoaSearchSpace />
+          </Figure>
 
-        <RealWorld title="Where Max-Cut actually shows up">
-          <p>
-            Rarely as a literal graph-cutting question. It shows up as the
-            general shape underneath scheduling conflicts, chip layout,
-            portfolio selection with pairwise interactions, and any problem
-            that reduces to splitting a set of things into two groups while
-            satisfying as many pairwise preferences as possible. Max-Cut is
-            the benchmark because it is the simplest member of that family,
-            not because anyone specifically needs graphs cut.
-          </p>
-        </RealWorld>
+          <RealWorld title="Where Max-Cut actually shows up">
+            <p>
+              Rarely as a literal graph-cutting question. It shows up as the
+              general shape underneath scheduling conflicts, chip layout,
+              portfolio selection with pairwise interactions, and any problem
+              that reduces to splitting a set of things into two groups while
+              satisfying as many pairwise preferences as possible. Max-Cut is
+              the benchmark because it is the simplest member of that family,
+              not because anyone specifically needs graphs cut.
+            </p>
+          </RealWorld>
+        </Rail>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -285,6 +288,7 @@ export default function QaoaChapter({ page = 0 }) {
         title="A rotation that a measurement cannot see"
         lede="Run the cost layer by itself, on top of the equal superposition, and measure. Nothing about the result changes. That is worth watching before trusting."
       >
+        <Split>
         <Prose>
           <p>
             Start from H applied to every qubit, the equal superposition over
@@ -318,6 +322,7 @@ export default function QaoaChapter({ page = 0 }) {
         >
           <QaoaPhaseKick />
         </Figure>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -427,6 +432,7 @@ export default function QaoaChapter({ page = 0 }) {
         title="A surface with two knobs, and the peak on it"
         lede="F(beta, gamma) is an ordinary function of two numbers. It can be drawn directly, and the classical half of QAOA is nothing more than climbing it."
       >
+        <Split lean>
         <Prose>
           <p>
             QAOA is a hybrid algorithm in exactly the sense the loop in <LessonLink id="vqe" /> was: the quantum circuit evaluates F at a chosen (beta,
@@ -455,6 +461,33 @@ export default function QaoaChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <RealWorld title="What a real optimiser actually does here">
+            <p>
+              Nobody plots the whole surface on a graph worth running QAOA on;
+              the point of the loop is to avoid that. Gradient-free optimisers,
+              or gradients from the parameter-shift rule the VQE chapter
+              introduced, which applies here too since every gate is still a
+              rotation, walk toward a peak using a handful of evaluations
+              rather than thousands. This figure's grid is a teaching device,
+              not the algorithm.
+            </p>
+          </RealWorld>
+
+          <Trap
+            claim="A better landscape figure would use more layers to get a higher peak."
+            truth="More layers change the picture from a surface into something in more dimensions than can be drawn at all: p layers means 2p angles. Part 6 shows what more layers buy on a graph where one layer's reach is not already enough, without pretending the landscape itself stays drawable."
+          />
+
+          <Takeaway>
+            F is an ordinary two-variable function, evaluated by the quantum
+            circuit and searched by an ordinary classical optimiser. On the
+            triangle the peak is broad and nearly perfect, because one layer's
+            reach already covers the whole graph.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="landscape"
           label="F over every beta and gamma"
@@ -463,32 +496,6 @@ export default function QaoaChapter({ page = 0 }) {
         >
           <QaoaLandscape />
         </Figure>
-
-        <RealWorld title="What a real optimiser actually does here">
-          <p>
-            Nobody plots the whole surface on a graph worth running QAOA on;
-            the point of the loop is to avoid that. Gradient-free optimisers,
-            or gradients from the parameter-shift rule the VQE chapter
-            introduced, which applies here too since every gate is still a
-            rotation, walk toward a peak using a handful of evaluations
-            rather than thousands. This figure's grid is a teaching device,
-            not the algorithm.
-          </p>
-        </RealWorld>
-
-        <Row>
-        <Takeaway>
-          F is an ordinary two-variable function, evaluated by the quantum
-          circuit and searched by an ordinary classical optimiser. On the
-          triangle the peak is broad and nearly perfect, because one layer's
-          reach already covers the whole graph.
-        </Takeaway>
-
-        <Trap
-          claim="A better landscape figure would use more layers to get a higher peak."
-          truth="More layers change the picture from a surface into something in more dimensions than can be drawn at all: p layers means 2p angles. Part 6 shows what more layers buy on a graph where one layer's reach is not already enough, without pretending the landscape itself stays drawable."
-        />
-        </Row>
 
         <SelfCheck
           question="Why does clicking a grid point in the figure give the same value as running the circuit at that beta and gamma directly, rather than an approximation?"
@@ -580,6 +587,7 @@ export default function QaoaChapter({ page = 0 }) {
         title="A run returns samples, not a number"
         lede="F is what the optimiser climbs. It is not what a user walks away with. What actually comes off a QAOA run is a bitstring, one sample at a time."
       >
+        <Split>
         <Prose>
           <p>
             Every measurement in this course reads a full register in one
@@ -612,13 +620,28 @@ export default function QaoaChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="sampling"
-          label="The running best, against the average"
-          caption="Samples drawn from the ring's p = 1 distribution, whose expected cut is only 4.5 of 6. The line is the best cut seen after each sample. It reaches the true optimum quickly and can never fall afterward."
-        >
-          <QaoaSampling />
-        </Figure>
+        <Rail>
+          <Figure
+            id="sampling"
+            label="The running best, against the average"
+            caption="Samples drawn from the ring's p = 1 distribution, whose expected cut is only 4.5 of 6. The line is the best cut seen after each sample. It reaches the true optimum quickly and can never fall afterward."
+          >
+            <QaoaSampling />
+          </Figure>
+
+          <Takeaway>
+            A QAOA run returns bitstrings, sampled from the circuit's output
+            distribution. The expected cut F describes the average of those
+            samples. A practical run keeps the best one seen, which reaches the
+            true optimum far sooner than F alone would suggest.
+          </Takeaway>
+
+          <Trap
+            claim="A low F means the run failed."
+            truth="F describes the average sample, and the average is not what gets kept. A distribution that puts even modest probability on the true optimum will produce it within a small number of draws, and every additional draw is nearly free once the circuit has been built. F is the number the optimiser climbs, not the number a user reports."
+          />
+        </Rail>
+        </Split>
 
         <Worked
           title="How many samples until the best cut appears"
@@ -631,20 +654,6 @@ export default function QaoaChapter({ page = 0 }) {
           ]}
           answer={<p>Nine samples. The expected cut F is only 4.5 of 6 at these angles, yet nine draws are enough to see the true optimum 95 percent of the time. Checking which of the nine is best costs one pass over the edge list per sample. This is why a practical run keeps the best sample rather than reporting F.</p>}
         />
-
-        <Row>
-        <Takeaway>
-          A QAOA run returns bitstrings, sampled from the circuit's output
-          distribution. The expected cut F describes the average of those
-          samples. A practical run keeps the best one seen, which reaches the
-          true optimum far sooner than F alone would suggest.
-        </Takeaway>
-
-        <Trap
-          claim="A low F means the run failed."
-          truth="F describes the average sample, and the average is not what gets kept. A distribution that puts even modest probability on the true optimum will produce it within a small number of draws, and every additional draw is nearly free once the circuit has been built. F is the number the optimiser climbs, not the number a user reports."
-        />
-        </Row>
 
         <SelfCheck
           question="Why does every term of QAOA's cost operator being diagonal in the computational basis matter for how many circuits one run costs?"
@@ -662,6 +671,7 @@ export default function QaoaChapter({ page = 0 }) {
         title="The angles that work exist. Finding them is the hard part"
         lede="Part 6 showed that a deeper circuit can always reach at least as good an answer. It did not show that finding the angles that reach it is easy, and on this same graph, it visibly is not."
       >
+        <Split lean>
         <Prose>
           <p>
             The depth curve in part 6 was warm-started: each depth's search
@@ -686,6 +696,27 @@ export default function QaoaChapter({ page = 0 }) {
             reachable value at that depth did not get worse. Finding it
             reliably did.
           </p>
+        </Prose>
+
+        <Rail>
+          <Trap
+            claim="If deeper circuits can always reach at least as good an answer, running deeper is free."
+            truth="Reaching that answer costs a longer circuit exposed to more hardware noise, and this figure's own numbers: a fixed classical search finds a meaningfully worse point more often as depth grows. Depth buys reachable quality and spends search reliability, and both sides of that trade are real."
+          />
+        </Rail>
+        </Split>
+
+        <Figure
+          id="spread"
+          label="Twelve unaided searches, at each depth"
+          wide
+          caption="Each dot is one restart's final value, at that depth, with no help from a neighboring depth. The vertical spread is what a fixed search budget actually delivers: nearly none at p = 1, over a fifth of the max cut by p = 3."
+        >
+          <QaoaSpread />
+        </Figure>
+
+        <Split lean>
+        <Prose>
           <p>
             This is the same shape of difficulty the VQE chapter's barren
             plateau part described for a different reason: a real algorithm's
@@ -709,26 +740,13 @@ export default function QaoaChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="spread"
-          label="Twelve unaided searches, at each depth"
-          wide
-          caption="Each dot is one restart's final value, at that depth, with no help from a neighboring depth. The vertical spread is what a fixed search budget actually delivers: nearly none at p = 1, over a fifth of the max cut by p = 3."
-        >
-          <QaoaSpread />
-        </Figure>
-
-        <Row cols={2}>
-        <Trap
-          claim="If deeper circuits can always reach at least as good an answer, running deeper is free."
-          truth="Reaching that answer costs a longer circuit exposed to more hardware noise, and this figure's own numbers: a fixed classical search finds a meaningfully worse point more often as depth grows. Depth buys reachable quality and spends search reliability, and both sides of that trade are real."
-        />
-
-        <Trap
-          claim="QAOA's classical optimisation is the easy half, since it runs on ordinary computers."
-          truth="Ordinary hardware does not make a search easy; it makes it cheap to run many times. The landscape genuinely gets harder to search as p grows, on this chapter's own graph, and warm-starting and restarts are real mitigations rather than a proof the difficulty goes away."
-        />
-        </Row>
+        <Rail>
+          <Trap
+            claim="QAOA's classical optimisation is the easy half, since it runs on ordinary computers."
+            truth="Ordinary hardware does not make a search easy; it makes it cheap to run many times. The landscape genuinely gets harder to search as p grows, on this chapter's own graph, and warm-starting and restarts are real mitigations rather than a proof the difficulty goes away."
+          />
+        </Rail>
+        </Split>
 
         <SelfCheck
           question="A colleague reports a QAOA run at p = 4 that converged cleanly to a value noticeably below what a p = 1 run on the same graph found. What does part 6's construction say must be true, and what does that imply happened?"
@@ -746,6 +764,7 @@ export default function QaoaChapter({ page = 0 }) {
         title="Every claim, and what it rests on"
         lede="A recap of the chapter in one table. Each row is something the chapter said about QAOA, next to the figure, construction or computed number that supports it."
       >
+        <Split>
         <Figure
           id="catalogue"
           label="The chapter's claims, and their support"
@@ -755,19 +774,22 @@ export default function QaoaChapter({ page = 0 }) {
           <VariationalRecap rows={RECAP} />
         </Figure>
 
-        <Takeaway>
-          QAOA alternates a cost layer, whose graph-derived phases do nothing
-          to probability alone, with a mixer, whose interference turns those
-          phases into a distribution over colorings. A classical optimiser
-          tunes two angles per layer to improve it. More layers can only
-          raise the best reachable score, at the cost of a longer circuit and
-          a harder classical search to actually find it.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            QAOA alternates a cost layer, whose graph-derived phases do nothing
+            to probability alone, with a mixer, whose interference turns those
+            phases into a distribution over colorings. A classical optimiser
+            tunes two angles per layer to improve it. More layers can only
+            raise the best reachable score, at the cost of a longer circuit and
+            a harder classical search to actually find it.
+          </Takeaway>
 
-        <SelfCheck
-          question="One sentence: what does a QAOA run actually hand back?"
-          answer="A stream of sampled colorings, drawn from a distribution the circuit's tuned angles shaped to favor good cuts, with the best one seen so far kept and checked classically, and no guarantee that any particular sample, or the run as a whole, is the true optimum."
-        />
+          <SelfCheck
+            question="One sentence: what does a QAOA run actually hand back?"
+            answer="A stream of sampled colorings, drawn from a distribution the circuit's tuned angles shaped to favor good cuts, with the best one seen so far kept and checked classically, and no guarantee that any particular sample, or the run as a whole, is the true optimum."
+          />
+        </Rail>
+        </Split>
       </Part>
       )}
 

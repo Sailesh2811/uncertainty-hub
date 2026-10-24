@@ -7,6 +7,7 @@ import { MODULES } from "@lab-ti/data/modules/modules.en";
 import { GLOSSARY_BY_ID } from "@lab-ti/data/glossary";
 import { SIM_TABS } from "@lab-ti/data/simulations";
 import { CHAIN } from "@lab-ti/config/defaults";
+import { LAB_VIEWS } from "@lab-ti/data/views";
 import type { MachineController } from "./MachineController";
 import type { SequenceDirector } from "./SequenceDirector";
 import type { StageId } from "@lab-ti/data/schema";
@@ -16,6 +17,7 @@ import type { StageId } from "@lab-ti/data/schema";
  * shared or bookmarked and comes back the same:
  *
  *   #/<stage>/<component>?mode=tour&step=3&sim=gate&species=ca40&n=8&form=rod&level=physics
+ *   #/lab?view=chamber        (a named pose from data/views.ts, read only)
  *   #/glossary/lamb-dicke     #/module/m10-the-ms-gate     #/compare
  *
  * The hash is written (replaceState, so Back is not flooded) when the state
@@ -99,6 +101,14 @@ async function apply(parsed: Parsed, controller: MachineController, director: Se
       if (step > 1) await director.goTo(step - 1);
       exploration.set({ mode: seq as never });
     }
+    return;
+  }
+  const view = p.get("view");
+  if (view && LAB_VIEWS.some((v) => v.id === view)) {
+    // A named camera pose on the lab stage (data/views.ts), as the digit
+    // keys give; read only, since a pose is not state worth writing back.
+    exploration.set({ mode: "explore" });
+    await controller.goToView(view);
     return;
   }
   if (parsed.stage) await controller.descendToStage(parsed.stage);

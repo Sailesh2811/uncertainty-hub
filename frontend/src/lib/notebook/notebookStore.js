@@ -37,7 +37,7 @@
 //      pick for them.
 
 import { getSupabase, getUser } from '../auth.js'
-import { announceNoteLimit, atNoteLimit } from './noteAllowance.js'
+import { announceNoteLimit, atNoteLimit, getNoteAllowance } from './noteAllowance.js'
 import { saveVersion } from './versions.js'
 
 const STORE_KEY = 'qcb.notebook.notes'
@@ -65,10 +65,15 @@ export function circuitBlock({ data = null, source = 'manual', name = '' } = {})
   return { id: newId('b'), type: 'circuit', format: 'qcircuit.json@1', data, source, name }
 }
 
+export function plotBlock({ data = '', kind = 'bar', title = '', xLabel = '', yLabel = '', yFrom = 'zero' } = {}) {
+  return { id: newId('b'), type: 'plot', data, kind, title, xLabel, yLabel, ...(yFrom === 'data' ? { yFrom } : {}) }
+}
+
 export const BLOCK_FACTORIES = {
   text: () => textBlock(''),
   code: () => codeBlock(),
   circuit: () => circuitBlock(),
+  plot: () => plotBlock(),
 }
 
 // ── store ─────────────────────────────────────────────────────────────────────
@@ -769,6 +774,15 @@ export function duplicateNote(id) {
 export function restoreNote(note) {
   const clean = normalizeNote(note)
   if (!clean?.id) return null
+  // A restore is a new live note as far as the allowance is concerned. Past
+  // it, the database trigger would refuse the push and the note would live
+  // only in this browser with sync in error, which is what the allowance is
+  // there to prevent. NoteLimitDialog explains; the caller gets null.
+  const others = Object.keys(readStore()).filter((k) => k !== clean.id).length
+  if (atNoteLimit(others)) {
+    announceNoteLimit()
+    return null
+  }
   // Bump `updatedAt` past the tombstone the delete just wrote. Restoring with
   // the original timestamp leaves the note older than its own deletion, and the
   // next sync — reading a tombstone newer than the local copy — deletes it
@@ -832,14 +846,22 @@ export function exportAllNotes() {
 
 // Import notes from a previously exported bundle. `mode: 'merge'` keeps existing
 // notes (new ids for collisions); `mode: 'replace'` swaps the whole store.
-// Returns { imported, ok }.
+// Returns { imported, skipped, ok }. Only as many notes as the allowance has
+// room for are taken, in bundle order; the rest are `skipped` and the caller
+// says so. Importing past it would leave notes the server refuses, stuck in
+// this browser with sync showing an error for good.
 export function importNotes(payload, { mode = 'merge' } = {}) {
   const incoming = Array.isArray(payload) ? payload : payload?.notes
-  if (!Array.isArray(incoming)) return { imported: 0, ok: false }
+  if (!Array.isArray(incoming)) return { imported: 0, skipped: 0, ok: false }
 
-  const clean = incoming.map(normalizeNote).filter(Boolean)
+  const all = incoming.map(normalizeNote).filter(Boolean)
   const before = readStore() // pre-import state, needed to tombstone in replace mode
   const base = mode === 'replace' ? {} : before
+  const allowance = getNoteAllowance()
+  const room = allowance === null ? all.length : Math.max(0, allowance - Object.keys(base).length)
+  const clean = all.slice(0, room)
+  const skipped = all.length - clean.length
+  if (skipped > 0) announceNoteLimit()
   const next = { ...base }
   const importedNotes = []
   for (const note of clean) {
@@ -862,7 +884,7 @@ export function importNotes(payload, { mode = 'merge' } = {}) {
     }
     for (const note of importedNotes) remoteUpsert(note)
   }
-  return { imported: ok ? importedNotes.length : 0, ok }
+  return { imported: ok ? importedNotes.length : 0, skipped, ok }
 }
 
 // ── search, folders & tags ───────────────────────────────────────────────────
@@ -880,8 +902,9 @@ function noteHaystack(note) {
   const parts = [note.title, note.folder, ...(note.tags || []), note.attachedTo?.label || '']
   for (const b of note.content || []) {
     if (b.type === 'text') parts.push(b.markdown)
-    else if (b.type === 'code') parts.push(b.code, b.framework)
+    else if (b.type === 'code') parts.push(b.code, b.framework, b.lastResult?.output || '')
     else if (b.type === 'circuit') parts.push(b.name, b.source)
+    else if (b.type === 'plot') parts.push(b.title, b.xLabel, b.yLabel, b.data)
   }
   const hay = parts.join('\n').toLowerCase()
   _haystacks.set(note, hay)

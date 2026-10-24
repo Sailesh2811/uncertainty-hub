@@ -15,6 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -184,25 +185,27 @@ export default function QecChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="errors"
-          label="Every error, on four bars"
-          caption="Pick an axis and drag the rotation angle. The four weights are the squared coefficients of I, X, Y and Z, and they add to one whatever you choose. A tilted axis puts weight on three rows at once, which is what a real imperfection does, and it is still only these four."
-        >
-          <ErrorZoo />
-        </Figure>
-        </Split>
+        <Rail>
+          <Figure
+            id="errors"
+            label="Every error, on four bars"
+            caption="Pick an axis and drag the rotation angle. The four weights are the squared coefficients of I, X, Y and Z, and they add to one whatever you choose. A tilted axis puts weight on three rows at once, which is what a real imperfection does, and it is still only these four."
+          >
+            <ErrorZoo />
+          </Figure>
 
-        <RealWorld title="What the environment is actually doing">
-          <p>
-            Two clocks matter on real hardware. T1 is how long a qubit takes to
-            fall from |1⟩ to |0⟩, which is bit flip damage. T2 is how long
-            it takes to lose the phase relationship between |0⟩ and |1⟩,
-            which is phase flip damage, and on almost every platform T2 is the
-            shorter of the two. Phase is the fragile part, and it is exactly the
-            part a classical code was never built to protect.
-          </p>
-        </RealWorld>
+          <RealWorld title="What the environment is actually doing">
+            <p>
+              Two clocks matter on real hardware. T1 is how long a qubit takes to
+              fall from |1⟩ to |0⟩, which is bit flip damage. T2 is how long
+              it takes to lose the phase relationship between |0⟩ and |1⟩,
+              which is phase flip damage, and on almost every platform T2 is the
+              shorter of the two. Phase is the fragile part, and it is exactly the
+              part a classical code was never built to protect.
+            </p>
+          </RealWorld>
+        </Rail>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -233,6 +236,7 @@ export default function QecChapter({ page = 0 }) {
         title="The obvious fix is illegal"
         lede="Classically you keep three copies and take a vote. That plan fails at the first step, for a reason an earlier lesson already proved."
       >
+        <Split lean>
         <Prose>
           <p>
             The classical repetition code is easy. Write the bit three times.
@@ -264,6 +268,20 @@ export default function QecChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            You cannot copy an unknown qubit and you cannot look at one without
+            destroying it. Any code has to protect a state it never holds twice
+            and never reads.
+          </Takeaway>
+
+          <Trap
+            claim="No-cloning means quantum information cannot be moved or protected."
+            truth="It cannot be duplicated. Moving it is fine: teleportation moves a state exactly, and destroys the original in doing so, which is what keeps it legal. Protecting it is also fine, and this chapter is how."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="cloning"
           label="What linearity forces, next to what a copy would be"
@@ -272,19 +290,6 @@ export default function QecChapter({ page = 0 }) {
         >
           <CloneFidelity />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          You cannot copy an unknown qubit and you cannot look at one without
-          destroying it. Any code has to protect a state it never holds twice
-          and never reads.
-        </Takeaway>
-
-        <Trap
-          claim="No-cloning means quantum information cannot be moved or protected."
-          truth="It cannot be duplicated. Moving it is fine: teleportation moves a state exactly, and destroys the original in doing so, which is what keeps it legal. Protecting it is also fine, and this chapter is how."
-        />
-        </Row>
 
         <SelfCheck
           question="The encoder in the next part turns alpha|0⟩ + beta|1⟩ into alpha|000⟩ + beta|111⟩. Why is that not a forbidden copy?"
@@ -377,6 +382,7 @@ export default function QecChapter({ page = 0 }) {
         title="Asking where the error is without asking what the state is"
         lede="The trick that makes the whole subject work. Two extra qubits learn whether the data agrees with itself, and learn nothing else."
       >
+        <Split lean>
         <Prose>
           <p>
             The code words are |000⟩ and |111⟩. In both of them, all three
@@ -415,6 +421,20 @@ export default function QecChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            A parity check asks whether two qubits agree, which is a question the
+            code words all answer the same way. Reading it on an ancilla therefore
+            locates an error without revealing or disturbing the logical state.
+          </Takeaway>
+
+          <Trap
+            claim="The syndrome measurement collapses the state a little, so repeated correction slowly degrades it."
+            truth="It collapses the register onto the space where the syndrome has that value, and both code words live in that space together. Nothing about the logical state is projected. A perfect code can be corrected forever."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="syndrome"
           label="The diagnosis, run on the simulator"
@@ -436,19 +456,6 @@ export default function QecChapter({ page = 0 }) {
           answer={<p>The syndrome is 01, the decoder applies X to q2, and the register returns to alpha|000⟩ + beta|111⟩ exactly. Notice that alpha and beta appeared in every line and never affected the answer. That is the property being bought.</p>}
         />
 
-        <Row>
-        <Takeaway>
-          A parity check asks whether two qubits agree, which is a question the
-          code words all answer the same way. Reading it on an ancilla therefore
-          locates an error without revealing or disturbing the logical state.
-        </Takeaway>
-
-        <Trap
-          claim="The syndrome measurement collapses the state a little, so repeated correction slowly degrades it."
-          truth="It collapses the register onto the space where the syndrome has that value, and both code words live in that space together. Nothing about the logical state is projected. A perfect code can be corrected forever."
-        />
-        </Row>
-
         <SelfCheck
           question="Why are two checks enough, when there are three qubits that could have been hit?"
           answer="Two bits have four values, and there are four situations to tell apart: no error, and an error on each of the three qubits. Two checks is the smallest number that fits, and the three single-qubit errors happen to land on three different non-zero patterns, so the fit is exact."
@@ -465,6 +472,7 @@ export default function QecChapter({ page = 0 }) {
         title="How a continuous error becomes a discrete one"
         lede="Part 01 left a debt. Real errors are small rotations, and the correction table only holds full flips. This is where that is paid, and it is the most surprising fact in the subject."
       >
+        <Split lean>
         <Prose>
           <p>
             A real error is not a bit flip. It is a small rotation, say by one
@@ -505,6 +513,32 @@ export default function QecChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <RealWorld title="Why hardware teams quote a gate error rate">
+            <p>
+              Because of this part, a device's noise can be summarised by a single
+              probability rather than by the shape of its imperfections. Whatever
+              the environment actually does, the syndrome measurement turns it
+              into "a Pauli error happened with probability p". That is what makes
+              the threshold in part 09 a number rather than a curve, and it is why
+              benchmarking a quantum computer means measuring one figure per gate.
+            </p>
+          </RealWorld>
+
+          <Takeaway>
+            A small rotation is a superposition of no error and a full error. The
+            syndrome measurement projects onto one or the other, so the code only
+            ever has to correct the discrete cases in its table, and the
+            correction is exact rather than approximate.
+          </Takeaway>
+
+          <Trap
+            claim="Error correction reduces the error rather than removing it."
+            truth="Within its distance, it removes it. The corrected state is the original state exactly, with no residual. What is left is the chance that too many errors landed at once for the code to tell them apart, and that is a probability of total failure rather than a small ongoing degradation."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="discrete"
           label="A partial rotation, and the two branches it collapses onto"
@@ -513,31 +547,6 @@ export default function QecChapter({ page = 0 }) {
         >
           <ErrorDiscretised />
         </Figure>
-
-        <RealWorld title="Why hardware teams quote a gate error rate">
-          <p>
-            Because of this part, a device's noise can be summarised by a single
-            probability rather than by the shape of its imperfections. Whatever
-            the environment actually does, the syndrome measurement turns it
-            into "a Pauli error happened with probability p". That is what makes
-            the threshold in part 09 a number rather than a curve, and it is why
-            benchmarking a quantum computer means measuring one figure per gate.
-          </p>
-        </RealWorld>
-
-        <Row>
-        <Takeaway>
-          A small rotation is a superposition of no error and a full error. The
-          syndrome measurement projects onto one or the other, so the code only
-          ever has to correct the discrete cases in its table, and the
-          correction is exact rather than approximate.
-        </Takeaway>
-
-        <Trap
-          claim="Error correction reduces the error rather than removing it."
-          truth="Within its distance, it removes it. The corrected state is the original state exactly, with no residual. What is left is the chance that too many errors landed at once for the code to tell them apart, and that is a probability of total failure rather than a small ongoing degradation."
-        />
-        </Row>
 
         <SelfCheck
           question="A qubit suffers a rotation of 2 degrees. How often does the syndrome fire, and what happens on the shots where it does not?"
@@ -666,26 +675,28 @@ export default function QecChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="shor"
-          label="Where each kind of error shows up"
-          caption="Pick an error type and a qubit. Bit flips move an inner check inside their own block. Phase flips are invisible to every inner check and move an outer one instead. Y errors move both. All twenty seven single qubit errors are seen, which is what makes this the first complete quantum code."
-        >
-          <ShorNine />
-        </Figure>
-        </Split>
+        <Rail>
+          <Figure
+            id="shor"
+            label="Where each kind of error shows up"
+            caption="Pick an error type and a qubit. Bit flips move an inner check inside their own block. Phase flips are invisible to every inner check and move an outer one instead. Y errors move both. All twenty seven single qubit errors are seen, which is what makes this the first complete quantum code."
+          >
+            <ShorNine />
+          </Figure>
 
-        <RealWorld title="1995, and what it settled">
-          <p>
-            Before Shor's code, a serious argument held that quantum computing
-            was impossible in principle: the state is continuous, it cannot be
-            copied, it cannot be examined, and so it cannot be protected. The
-            nine qubit code answered that argument by construction, and the
-            threshold theorem two years later turned the answer into an
-            engineering target. Everything since has been about lowering the
-            price rather than about whether it can be paid.
-          </p>
-        </RealWorld>
+          <RealWorld title="1995, and what it settled">
+            <p>
+              Before Shor's code, a serious argument held that quantum computing
+              was impossible in principle: the state is continuous, it cannot be
+              copied, it cannot be examined, and so it cannot be protected. The
+              nine qubit code answered that argument by construction, and the
+              threshold theorem two years later turned the answer into an
+              engineering target. Everything since has been about lowering the
+              price rather than about whether it can be paid.
+            </p>
+          </RealWorld>
+        </Rail>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -716,6 +727,7 @@ export default function QecChapter({ page = 0 }) {
         title="A code written as a list of checks"
         lede="Circuits do not scale as a way of describing codes. This notation does, and it turns every syndrome in the chapter into a rule that can be applied by eye."
       >
+        <Split lean>
         <Prose>
           <p>
             So far a code has been a circuit. That stops working at any size: the
@@ -758,6 +770,21 @@ export default function QecChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            A code is a list of Pauli checks, and its syndrome is which of them
+            anticommute with the error. [[n,k,d]] gives qubits used, qubits
+            protected, and distance, and distance 3 is the minimum that corrects
+            anything.
+          </Takeaway>
+
+          <Trap
+            claim="More physical qubits means a better code."
+            truth="Shor uses 9 to get distance 3 and the five qubit code gets the same distance with 5, which is provably the fewest possible. What the extra qubits buy in practice is not distance but locality: the surface code uses far more qubits than either, and its checks only ever touch neighbours, which is the only reason it can be built."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="codes"
           label="Five codes, and every error each one can see"
@@ -780,20 +807,6 @@ export default function QecChapter({ page = 0 }) {
           answer={<p>This check reads 0. That does not mean the error is invisible: the code has three other checks, and IZIII anticommutes with some of them. Try it in the figure. A code sees an error when at least one check moves, which is why five qubits with four checks can see all fifteen single qubit errors.</p>}
         />
 
-        <Row>
-        <Takeaway>
-          A code is a list of Pauli checks, and its syndrome is which of them
-          anticommute with the error. [[n,k,d]] gives qubits used, qubits
-          protected, and distance, and distance 3 is the minimum that corrects
-          anything.
-        </Takeaway>
-
-        <Trap
-          claim="More physical qubits means a better code."
-          truth="Shor uses 9 to get distance 3 and the five qubit code gets the same distance with 5, which is provably the fewest possible. What the extra qubits buy in practice is not distance but locality: the surface code uses far more qubits than either, and its checks only ever touch neighbours, which is the only reason it can be built."
-        />
-        </Row>
-
         <SelfCheck
           question="Why can a code with distance 2 detect an error but not correct one?"
           answer="Distance 2 means every single error moves at least one check, so the code knows something happened. But two different single errors can share a syndrome, so the decoder cannot tell which one it was, and applying the wrong correction adds a second error instead of removing the first. Correcting needs the syndrome to name the error uniquely, and that starts at distance 3."
@@ -810,6 +823,7 @@ export default function QecChapter({ page = 0 }) {
         title="When encoding helps, and when it makes things worse"
         lede="A code adds qubits, and every added qubit is another thing that can break. Whether that is a good trade is a calculation, and for the first code in this chapter it comes out badly."
       >
+        <Split lean>
         <Prose>
           <p>
             Take the three qubit code and a channel that only produces bit
@@ -838,6 +852,21 @@ export default function QecChapter({ page = 0 }) {
             which is how a reader ends up believing that any encoding is better
             than none.
           </p>
+        </Prose>
+
+        <Rail>
+          <Takeaway>
+            Encoding helps only when the code covers the errors the hardware
+            actually makes. Below the threshold error rate, concatenation drives
+            the logical error down doubly exponentially for an exponential price,
+            which is what makes arbitrarily long computation possible in
+            principle.
+          </Takeaway>
+        </Rail>
+        </Split>
+
+        <Split lean>
+        <Prose>
           <p>
             For a code that does handle both errors, the accounting works, and it
             works remarkably. Below the break-even point, encoding the encoded
@@ -857,6 +886,31 @@ export default function QecChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <RealWorld title="What the threshold is worth in practice">
+            <p>
+              The surface code is the leading candidate because its checks only
+              touch neighbouring qubits on a two dimensional grid, which is what
+              hardware can actually wire. Its threshold is around one percent,
+              which is a rate several platforms have now reached, and the price at
+              useful error rates is roughly a thousand physical qubits per logical
+              qubit.
+            </p>
+            <p>
+              Published estimates for factoring a 2048 bit RSA key run to
+              around twenty million physical qubits running for several hours.
+              Current devices have a few hundred to a few thousand physical
+              qubits, which is the gap this subject is trying to close.
+            </p>
+          </RealWorld>
+
+          <Trap
+            claim="The threshold is a property of the hardware."
+            truth="It is a property of the code, the decoder and the noise model together. Quoted thresholds move by an order of magnitude between papers because those three things differ, so a threshold number is only meaningful next to the assumptions it was computed under."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="threshold"
           label="Logical error against physical error, under two channels"
@@ -865,38 +919,6 @@ export default function QecChapter({ page = 0 }) {
         >
           <ThresholdCurve />
         </Figure>
-
-        <RealWorld title="What the threshold is worth in practice">
-          <p>
-            The surface code is the leading candidate because its checks only
-            touch neighbouring qubits on a two dimensional grid, which is what
-            hardware can actually wire. Its threshold is around one percent,
-            which is a rate several platforms have now reached, and the price at
-            useful error rates is roughly a thousand physical qubits per logical
-            qubit.
-          </p>
-          <p>
-            Published estimates for factoring a 2048 bit RSA key run to
-            around twenty million physical qubits running for several hours.
-            Current devices have a few hundred to a few thousand physical
-            qubits, which is the gap this subject is trying to close.
-          </p>
-        </RealWorld>
-
-        <Row>
-        <Takeaway>
-          Encoding helps only when the code covers the errors the hardware
-          actually makes. Below the threshold error rate, concatenation drives
-          the logical error down doubly exponentially for an exponential price,
-          which is what makes arbitrarily long computation possible in
-          principle.
-        </Takeaway>
-
-        <Trap
-          claim="The threshold is a property of the hardware."
-          truth="It is a property of the code, the decoder and the noise model together. Quoted thresholds move by an order of magnitude between papers because those three things differ, so a threshold number is only meaningful next to the assumptions it was computed under."
-        />
-        </Row>
 
         <SelfCheck
           question="A device has p = 0.001 under bit flip noise. What does one level of the three qubit code give, and what does a second?"
@@ -914,6 +936,7 @@ export default function QecChapter({ page = 0 }) {
         title="Error correction in nine claims"
         lede="Each claim this chapter made, in the order it made them, next to the part and the fact it rests on."
       >
+        <Split>
         <div className="hw-recap">
           <table>
             <caption>The chapter's claims, and what each one rests on</caption>
@@ -931,18 +954,21 @@ export default function QecChapter({ page = 0 }) {
           </table>
         </div>
 
-        <Takeaway>
-          Encode one qubit into many so no single qubit holds it. Measure
-          parities on ancillas to locate errors without reading the state. The
-          measurement makes continuous errors discrete, so the correction is
-          exact. Handle both X and Z or the code makes things worse. Below the
-          threshold, nesting the code drives the error as low as you like.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            Encode one qubit into many so no single qubit holds it. Measure
+            parities on ancillas to locate errors without reading the state. The
+            measurement makes continuous errors discrete, so the correction is
+            exact. Handle both X and Z or the code makes things worse. Below the
+            threshold, nesting the code drives the error as low as you like.
+          </Takeaway>
 
-        <SelfCheck
-          question="One sentence: what does a quantum error correcting code do that a classical one does not?"
-          answer="It protects phase as well as value, and it does so without ever copying or reading the data, by measuring only relationships between qubits. The measurement of those relationships also turns a continuous error into a discrete one, so a finite correction table is enough."
-        />
+          <SelfCheck
+            question="One sentence: what does a quantum error correcting code do that a classical one does not?"
+            answer="It protects phase as well as value, and it does so without ever copying or reading the data, by measuring only relationships between qubits. The measurement of those relationships also turns a continuous error into a discrete one, so a finite correction table is enough."
+          />
+        </Rail>
+        </Split>
       </Part>
       )}
 

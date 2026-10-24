@@ -34,6 +34,7 @@ TRACK_ORDER = {
         "vqe",
         "noise_model",
         "quantum_error_correction",
+        "density_matrices",
     ],
     "hardware": [
         "qubit_modalities",

@@ -20,6 +20,23 @@ function apiMessage(err, fallback) {
   return err?.response?.data?.detail || err?.message || fallback
 }
 
+// A snippet remembers its SDK as a first-line comment, because saved_code has
+// no column for it and the comment survives every path a snippet takes
+// (download, notebook import, another device). Packed on save, unpacked on
+// load, so the editor never shows it.
+const SDK_HEADER = /^# sdk: (qiskit|cirq|pennylane)\r?\n/
+
+export function packSnippetCode(code, sdk) {
+  return `# sdk: ${sdk || 'qiskit'}\n${unpackSnippetCode(code).code}`
+}
+
+/** Split a stored snippet into its code and SDK. Old snippets have no header. */
+export function unpackSnippetCode(stored) {
+  const text = String(stored || '')
+  const m = SDK_HEADER.exec(text)
+  return m ? { code: text.slice(m[0].length), sdk: m[1] } : { code: text, sdk: null }
+}
+
 /** All snippets for the signed-in user, newest first. */
 export async function listSnippets() {
   try {

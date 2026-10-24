@@ -29,4 +29,19 @@ describe('certificate requirements', () => {
     }))
     expect(backend).toEqual(COURSES.map(c => ({ key: c.key, title: c.title, lessons: c.lessons })))
   })
+
+  it('gives every course its own three-letter serial code', () => {
+    const src = readFileSync(join(here, '..', '..', '..', 'backend', 'app', 'services', 'course_certificates.py'), 'utf-8')
+    const block = src.match(/SERIAL_CODES = \{([\s\S]*?)\}/)[1]
+    const codes = Object.fromEntries([...block.matchAll(/"([a-z]+)": "([A-Z]{3})"/g)].map(m => [m[1], m[2]]))
+    expect(Object.keys(codes).sort()).toEqual(COURSES.map(c => c.key).sort())
+    expect(new Set(Object.values(codes)).size).toBe(COURSES.length)
+  })
+
+  it('draws every course on the Learn page', () => {
+    const art = readFileSync(join(here, '..', 'components', 'CourseArt.jsx'), 'utf-8')
+    const block = art.match(/const ART = \{([\s\S]*?)\}/)[1]
+    const keys = [...block.matchAll(/^\s*([a-z]+):/gm)].map(m => m[1]).sort()
+    expect(keys).toEqual(COURSES.map(c => c.key).sort())
+  })
 })

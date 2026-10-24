@@ -22,8 +22,8 @@ export const HARDWARE_LABS = [
     summary:
       'Walk into a dilution refrigerator, strip it down plate by plate, and descend to the transmon and the Josephson junction that make the qubit.',
     detail:
-      'Follow one control pulse from the room-temperature racks to the chip and back as a readout signal. Follow the helium-3 round its closed loop to the phase boundary at 10 mK. Then run the refrigerator yourself: turn up the still heater or the heat load, and watch the base temperature respond until the two phases merge.',
-    does: ['Guided tour, 12 steps', 'Follow the signal', 'Run the dilution fridge'],
+      'Follow one control pulse from the room-temperature racks to the chip and back as a readout signal, and the helium-3 round its closed loop to 10 mK. Then run the physics: the refrigerator, the wiring heat budget, thermal photons, transmon design, frequency collisions, readout and the T1 budget.',
+    does: ['Guided tour, 20 steps', 'Follow the signal', 'Nine live simulations'],
     seoTitle: '3D Superconducting Quantum Computer: Cryostat to Qubit',
     seoDescription:
       'Explore a superconducting quantum computer in 3D. Strip down the dilution refrigerator, follow a control pulse to the chip, and descend to a single Josephson junction.',

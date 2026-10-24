@@ -15,6 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -110,6 +111,7 @@ export default function TopologicalQuantumComputingChapter({ page = 0 }) {
         title="Split one qubit into two halves and put them far apart"
         lede="The surface code buys a low error rate by spending qubits on a code. This chapter's proposal is to buy it from the material instead, and the Kitaev chain is the simplest system where you can watch that actually happen."
       >
+        <Split lean>
         <Prose>
           <p>
             A qubit stored in one place can be read by anything that touches
@@ -148,19 +150,20 @@ export default function TopologicalQuantumComputingChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Row>
-        <Takeaway>
-          A topological qubit needs two states of equal energy that differ
-          only in a property no local measurement can read. The Kitaev chain
-          is a wire of sites with three numbers, t, delta and mu, where that
-          can happen.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            A topological qubit needs two states of equal energy that differ
+            only in a property no local measurement can read. The Kitaev chain
+            is a wire of sites with three numbers, t, delta and mu, where that
+            can happen.
+          </Takeaway>
 
-        <SelfCheck
-          question="Why is a degenerate ground state, on its own, not enough to protect a qubit?"
-          answer="Two states of equal energy give a place to store a qubit, but a local disturbance can still tell them apart if they differ at one place. The protection needs the second requirement as well: the two states must differ only in a property that no local operator can read."
-        />
-        </Row>
+          <SelfCheck
+            question="Why is a degenerate ground state, on its own, not enough to protect a qubit?"
+            answer="Two states of equal energy give a place to store a qubit, but a local disturbance can still tell them apart if they differ at one place. The protection needs the second requirement as well: the two states must differ only in a property that no local operator can read."
+          />
+        </Rail>
+        </Split>
       </Part>
       )}
 
@@ -173,6 +176,7 @@ export default function TopologicalQuantumComputingChapter({ page = 0 }) {
         title="Two leftover halves, and how far apart they are in energy"
         lede="Rewrite the wire in half-electrons and two of them are left unpaired at the ends. The energy between the qubit's two states then falls off with the length of the wire."
       >
+        <Split lean>
         <Prose>
           <p>
             The useful move is to split each electron into two halves. Every
@@ -205,6 +209,21 @@ export default function TopologicalQuantumComputingChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="A topological qubit is protected because its state is spread out, so noise cannot reach all of it."
+            truth="Being spread out is not enough. Outside the topological phase the state is spread over the same wire, and the splitting is flat and large. What matters is that the two states differ only in a property no local operator measures: the fermion parity shared between the two end modes, which exists in one phase and not the other."
+          />
+
+          <Takeaway>
+            The two states of a topological qubit differ in energy by an amount
+            that falls exponentially with the length of the wire. That is the
+            proposal in one sentence: protection bought from the material, in a
+            physical length, with no code and no decoder.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="chain"
           label="The splitting, against the length of the wire"
@@ -225,20 +244,6 @@ export default function TopologicalQuantumComputingChapter({ page = 0 }) {
           answer={<p>Doubling the length roughly squares the splitting. At mu = 0.8 the factor is 0.4 per site. A 9-site wire splits by about 4 in ten thousand of the hopping energy. A 17-site wire splits by about 3 in ten million, the first number multiplied by 0.4 eight more times. In the surface code the same gain needs more qubits and a decoder running every cycle; here it needs a longer wire.</p>}
         />
 
-        <Row>
-        <Takeaway>
-          The two states of a topological qubit differ in energy by an amount
-          that falls exponentially with the length of the wire. That is the
-          proposal in one sentence: protection bought from the material, in a
-          physical length, with no code and no decoder.
-        </Takeaway>
-
-        <Trap
-          claim="A topological qubit is protected because its state is spread out, so noise cannot reach all of it."
-          truth="Being spread out is not enough. Outside the topological phase the state is spread over the same wire, and the splitting is flat and large. What matters is that the two states differ only in a property no local operator measures: the fermion parity shared between the two end modes, which exists in one phase and not the other."
-        />
-        </Row>
-
         <SelfCheck
           question="Set the figure to mu = 3, outside the topological phase. The splitting is now large and it barely changes with length. What has actually changed about the wire?"
           answer="The unpaired end modes are gone. At mu = 3 the Hamiltonian pairs each site's two halves with each other, so nothing is left over at the ends. The plotted splitting is then the energy of the lowest ordinary excitation, which does not depend on the length of the wire."
@@ -255,6 +260,7 @@ export default function TopologicalQuantumComputingChapter({ page = 0 }) {
         title="Anyons, and what happens when two of them meet"
         lede="The end modes of a wire are one example of a wider class of particles. Their fusion rules are where the qubit is stored."
       >
+        <Split lean>
         <Prose>
           <p>
             Step up from the wire to the general picture. In two dimensions,
@@ -284,23 +290,24 @@ export default function TopologicalQuantumComputingChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Row>
-        <Takeaway>
-          An anyon is an excitation in two dimensions whose exchange can do
-          more than a sign change. For non-abelian anyons, two of them brought
-          together have more than one possible fusion outcome, and that
-          outcome is where the qubit lives.
-        </Takeaway>
+        <Rail>
+          <Trap
+            claim="The braiding statistics of non-abelian anyons have never been seen at all, so this is pure theory."
+            truth="They have been produced on ordinary quantum processors. Superconducting and trapped-ion devices have prepared states with the right topological order and measured non-abelian braiding statistics directly. That is a real result, and it is a simulation of the anyons on error prone hardware rather than a topological qubit, so it does not carry the protection this chapter is about."
+          />
+
+          <Takeaway>
+            An anyon is an excitation in two dimensions whose exchange can do
+            more than a sign change. For non-abelian anyons, two of them brought
+            together have more than one possible fusion outcome, and that
+            outcome is where the qubit lives.
+          </Takeaway>
+        </Rail>
+        </Split>
 
         <SelfCheck
           question="Two Ising sigma anyons are brought together. What are the possible outcomes, and is the outcome fixed in advance?"
           answer="They fuse to the vacuum, 1, or to a fermion, psi. The outcome is not fixed by the anyons themselves: it is a property of the pair, and different states of the system give different outcomes. That undetermined outcome is what a topological qubit stores."
-        />
-        </Row>
-
-        <Trap
-          claim="The braiding statistics of non-abelian anyons have never been seen at all, so this is pure theory."
-          truth="They have been produced on ordinary quantum processors. Superconducting and trapped-ion devices have prepared states with the right topological order and measured non-abelian braiding statistics directly. That is a real result, and it is a simulation of the anyons on error prone hardware rather than a topological qubit, so it does not carry the protection this chapter is about."
         />
       </Part>
       )}
@@ -325,30 +332,32 @@ export default function TopologicalQuantumComputingChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="fusion"
-          label="How many states a set of anyons shares"
-          caption="The dimension of the fusion space against the number of anyons, for the Ising and Fibonacci models. Both give exactly two states for four anyons, which is one qubit."
-        >
-          <TqcFusionSpace />
-        </Figure>
-        </Split>
+        <Rail>
+          <Figure
+            id="fusion"
+            label="How many states a set of anyons shares"
+            caption="The dimension of the fusion space against the number of anyons, for the Ising and Fibonacci models. Both give exactly two states for four anyons, which is one qubit."
+          >
+            <TqcFusionSpace />
+          </Figure>
 
-        <RealWorld title="Reading this back onto the wire">
-          <p>
-            The Majorana zero modes at the ends of a Kitaev chain are Ising
-            anyons, seen in one dimension. Four of them, meaning two wires,
-            share exactly two states, which is the one qubit whose splitting
-            part two measured. The two states differ in how the fermion parity
-            is divided between the two pairs, and that is a property of the
-            four modes together.
-          </p>
-          <p>
-            Measuring the occupancy at
-            one end of one wire returns a random answer that says nothing
-            about which of the two states the set is in.
-          </p>
-        </RealWorld>
+          <RealWorld title="Reading this back onto the wire">
+            <p>
+              The Majorana zero modes at the ends of a Kitaev chain are Ising
+              anyons, seen in one dimension. Four of them, meaning two wires,
+              share exactly two states, which is the one qubit whose splitting
+              part two measured. The two states differ in how the fermion parity
+              is divided between the two pairs, and that is a property of the
+              four modes together.
+            </p>
+            <p>
+              Measuring the occupancy at
+              one end of one wire returns a random answer that says nothing
+              about which of the two states the set is in.
+            </p>
+          </RealWorld>
+        </Rail>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -380,6 +389,7 @@ export default function TopologicalQuantumComputingChapter({ page = 0 }) {
         title="A gate is a path, and the path is the only thing that matters"
         lede="Moving one anyon around another applies a matrix to the fusion space. Which matrix is decided by the topology of the path and by nothing else, which is a genuinely different kind of gate from every other one in this course."
       >
+        <Split lean>
         <Prose>
           <p>
             Every other gate in this course is a pulse. It has a duration, an
@@ -417,6 +427,21 @@ export default function TopologicalQuantumComputingChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="Because braid gates are topologically protected, a topological quantum computer has no gate errors."
+            truth="It has no error from getting the path slightly wrong, which is a real and large class of error to be rid of. It still has error from anything that changes the fusion outcomes, from moving anyons close enough that their fusion becomes energetically relevant, and from the thermal channel part eight measures. Protection removes a category of error, not the concept."
+          />
+
+          <Takeaway>
+            A braid gate has no parameter to calibrate. The only thing that
+            determines it is which strands crossed, so timing error, amplitude
+            error and pulse distortion, three of the largest error sources in
+            every other platform in this course, have nothing to act on.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="braid"
           label="Build a braid, read the gate"
@@ -425,20 +450,6 @@ export default function TopologicalQuantumComputingChapter({ page = 0 }) {
         >
           <TqcBraidGates />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          A braid gate has no parameter to calibrate. The only thing that
-          determines it is which strands crossed, so timing error, amplitude
-          error and pulse distortion, three of the largest error sources in
-          every other platform in this course, have nothing to act on.
-        </Takeaway>
-
-        <Trap
-          claim="Because braid gates are topologically protected, a topological quantum computer has no gate errors."
-          truth="It has no error from getting the path slightly wrong, which is a real and large class of error to be rid of. It still has error from anything that changes the fusion outcomes, from moving anyons close enough that their fusion becomes energetically relevant, and from the thermal channel part eight measures. Protection removes a category of error, not the concept."
-        />
-        </Row>
 
         <SelfCheck
           question="Press cross 1 over 2 four times, which is the braid b1, b1, b1, b1. The figure reports the identity. Why is that a statement about the anyon model rather than about the drawing?"
@@ -456,6 +467,7 @@ export default function TopologicalQuantumComputingChapter({ page = 0 }) {
         title="Braiding Ising anyons reaches exactly 24 gates, and then stops"
         lede="The universality question has a numerical answer for these models. It can be settled by counting."
       >
+        <Split lean>
         <Prose>
           <p>
             A quantum computer needs a universal gate set: one that can
@@ -481,18 +493,19 @@ export default function TopologicalQuantumComputingChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Row>
-        <Takeaway>
-          Every braid of Ising anyons, of any length, performs one of exactly
-          24 single qubit gates. Those 24 are the Clifford group, and the T
-          gate is not among them.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            Every braid of Ising anyons, of any length, performs one of exactly
+            24 single qubit gates. Those 24 are the Clifford group, and the T
+            gate is not among them.
+          </Takeaway>
 
-        <SelfCheck
-          question="Why does a set of reachable gates that stops growing at braid length four stay at 24 forever?"
-          answer="A braid followed by a braid is a braid, so the reachable gates form a group. If no new gate appears at length five, every longer braid is a product of gates already in the set, and products of those gates are also already in it. The count cannot grow again."
-        />
-        </Row>
+          <SelfCheck
+            question="Why does a set of reachable gates that stops growing at braid length four stay at 24 forever?"
+            answer="A braid followed by a braid is a braid, so the reachable gates form a group. If no new gate appears at length five, every longer braid is a product of gates already in the set, and products of those gates are also already in it. The count cannot grow again."
+          />
+        </Rail>
+        </Split>
       </Part>
       )}
 
@@ -505,6 +518,7 @@ export default function TopologicalQuantumComputingChapter({ page = 0 }) {
         title="One model misses T by a fixed distance, the other reaches everything"
         lede="Ising braiding stays a fixed distance from the T gate. Fibonacci braiding gets as close to any gate as you ask."
       >
+        <Split lean>
         <Prose>
           <p>
             To say how far it misses by, fix what distance means. Two gates
@@ -522,6 +536,22 @@ export default function TopologicalQuantumComputingChapter({ page = 0 }) {
             the difference between the two lines is a measurement.
           </p>
         </Prose>
+
+        <Rail>
+          <Trap
+            claim="Non-abelian anyons are what make topological quantum computing universal."
+            truth="Non-abelian statistics are necessary, since an abelian anyon only contributes a phase. They are not sufficient: Ising anyons are non-abelian and their braiding reaches only 24 gates. The particular non-abelian model decides whether braiding alone is universal."
+          />
+
+          <Takeaway>
+            Braiding Ising anyons, which is what Majorana hardware would give,
+            reaches the 24 Clifford gates and no others. Braiding Fibonacci
+            anyons is universal on its own. No material hosting Fibonacci anyons
+            has been demonstrated, so the practical proposals are the ones that
+            need a non-braid gate from somewhere else.
+          </Takeaway>
+        </Rail>
+        </Split>
 
         <Figure
           id="reach"
@@ -541,21 +571,6 @@ export default function TopologicalQuantumComputingChapter({ page = 0 }) {
           ]}
           answer={<p>The gap is a counting fact, not slow convergence. A set of 24 gates cannot come arbitrarily close to a gate outside it, as a dense set can. The surface code needs magic state distillation for the same reason: both give the Clifford set and stop there.</p>}
         />
-
-        <Row cols={2}>
-        <Takeaway>
-          Braiding Ising anyons, which is what Majorana hardware would give,
-          reaches the 24 Clifford gates and no others. Braiding Fibonacci
-          anyons is universal on its own. No material hosting Fibonacci anyons
-          has been demonstrated, so the practical proposals are the ones that
-          need a non-braid gate from somewhere else.
-        </Takeaway>
-
-        <Trap
-          claim="Non-abelian anyons are what make topological quantum computing universal."
-          truth="Non-abelian statistics are necessary, since an abelian anyon only contributes a phase. They are not sufficient: Ising anyons are non-abelian and their braiding reaches only 24 gates. The particular non-abelian model decides whether braiding alone is universal."
-        />
-        </Row>
 
         <SelfCheck
           question="A proposal uses Majorana-based qubits and claims a universal gate set. Given this part's result, what must it be doing?"
@@ -640,6 +655,7 @@ export default function TopologicalQuantumComputingChapter({ page = 0 }) {
         title="An exponentially protected qubit still has a best size"
         lede="The crossing between the two channels sets how long a wire is worth building, and it is where the field's experimental questions sit."
       >
+        <Row>
         <RealWorld title="What this means for a real device">
           <p>
             A topological qubit has an optimal size, which is surprising for
@@ -661,6 +677,7 @@ export default function TopologicalQuantumComputingChapter({ page = 0 }) {
           thermal floor. Past it, only a larger gap or a lower temperature
           reduces the error.
         </Takeaway>
+        </Row>
 
         <Row cols={2}>
         <Trap
@@ -690,6 +707,7 @@ export default function TopologicalQuantumComputingChapter({ page = 0 }) {
         title="Every claim this chapter made, and what it rests on"
         lede="Seven sentences, each next to the figure or derivation that supports it."
       >
+        <Split lean>
         <Figure
           id="claims"
           label="The chapter's claims, and their support"
@@ -699,12 +717,15 @@ export default function TopologicalQuantumComputingChapter({ page = 0 }) {
           <TqcClaimsTable />
         </Figure>
 
-        <Takeaway>
-          A topological qubit stores its state in the fusion space of several
-          anyons. Its protection is exponential in a physical length and
-          bounded below by a thermal floor. Ising braiding gives 24 gates with
-          nothing to calibrate, which is not a universal set.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            A topological qubit stores its state in the fusion space of several
+            anyons. Its protection is exponential in a physical length and
+            bounded below by a thermal floor. Ising braiding gives 24 gates with
+            nothing to calibrate, which is not a universal set.
+          </Takeaway>
+        </Rail>
+        </Split>
       </Part>
       )}
 

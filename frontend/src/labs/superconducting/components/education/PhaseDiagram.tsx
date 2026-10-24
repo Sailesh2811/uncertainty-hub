@@ -4,7 +4,7 @@ import {
   TRICRITICAL,
   concentratedBranch,
   diluteBranch,
-} from "@lab-sc/systems/cryoModel";
+} from "@lab-sc/physics/cryoModel";
 
 /**
  * The ³He–⁴He phase diagram.

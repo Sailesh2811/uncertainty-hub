@@ -26,6 +26,7 @@ export const READING_MINUTES = {
   grovers_algorithm: 40,
   vqe: 45,
   noise_model: 35,
+  density_matrices: 35,
   quantum_error_correction: 45,
   shors_algorithm: 50,
   hamiltonian_simulation: 40,

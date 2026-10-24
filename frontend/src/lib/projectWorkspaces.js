@@ -38,6 +38,7 @@ const LOADERS = {
   'shor-factoring-rsa': () => import('./projectWorkspaces/shor-factoring-rsa.js'),
   'quantum-phase-estimation-chemistry': () => import('./projectWorkspaces/quantum-phase-estimation-chemistry.js'),
   'portfolio-optimization-quantum-finance': () => import('./projectWorkspaces/portfolio-optimization-quantum-finance.js'),
+  'quantum-state-tomography': () => import('./projectWorkspaces/quantum-state-tomography.js'),
   'surface-code-logical-qubit': () => import('./projectWorkspaces/surface-code-logical-qubit.js'),
   'hhl-linear-systems': () => import('./projectWorkspaces/hhl-linear-systems.js'),
   'barren-plateaus-trainability': () => import('./projectWorkspaces/barren-plateaus-trainability.js'),

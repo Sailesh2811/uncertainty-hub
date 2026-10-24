@@ -15,6 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -158,24 +159,26 @@ export default function QuantumWalksChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="classical"
-          label="The classical walk's own distribution"
-          caption="Drag the step count. The distribution stays a symmetric bell shape at every step count, and its spread, read off directly rather than assumed, grows with the square root of the step count."
-        >
-          <QwClassicalSpread />
-        </Figure>
-        </Split>
+        <Rail>
+          <Figure
+            id="classical"
+            label="The classical walk's own distribution"
+            caption="Drag the step count. The distribution stays a symmetric bell shape at every step count, and its spread, read off directly rather than assumed, grows with the square root of the step count."
+          >
+            <QwClassicalSpread />
+          </Figure>
 
-        <RealWorld title="Where diffusive spreading shows up">
-          <p>
-            Almost anywhere a quantity accumulates many small, independent,
-            random nudges. A pollen grain jittering in water, a gas molecule's
-            path between collisions, and the price series behind the simplest
-            option-pricing models all share this same square-root law, for
-            the same underlying reason: independent contributions, added.
-          </p>
-        </RealWorld>
+          <RealWorld title="Where diffusive spreading shows up">
+            <p>
+              Almost anywhere a quantity accumulates many small, independent,
+              random nudges. A pollen grain jittering in water, a gas molecule's
+              path between collisions, and the price series behind the simplest
+              option-pricing models all share this same square-root law, for
+              the same underlying reason: independent contributions, added.
+            </p>
+          </RealWorld>
+        </Rail>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -207,6 +210,7 @@ export default function QuantumWalksChapter({ page = 0 }) {
         title="A coin that cannot be thrown away"
         lede="Building a quantum version of this walk needs one more register than a reader might expect, and the reason is not decoration. It is what keeps the whole thing reversible."
       >
+        <Split lean>
         <Prose>
           <p>
             A natural first guess is to skip the coin and put the position
@@ -248,6 +252,21 @@ export default function QuantumWalksChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            A quantum walk needs a coin qubit alongside the position register
+            because a shift that threw the coin's outcome away would not be
+            reversible, and a circuit can only implement a reversible,
+            unitary operation.
+          </Takeaway>
+
+          <Trap
+            claim="The coin qubit is just a label for which classical branch the walker is on."
+            truth="A label could be copied and discarded freely. The coin qubit cannot: it stays in superposition with position, entangled with it after the very first step, and it is exactly that entanglement that lets later steps interfere constructively or destructively rather than merely branching."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="coinshift"
           label="One step, staged: coin, then shift"
@@ -256,20 +275,6 @@ export default function QuantumWalksChapter({ page = 0 }) {
         >
           <QwCoinShift />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          A quantum walk needs a coin qubit alongside the position register
-          because a shift that threw the coin's outcome away would not be
-          reversible, and a circuit can only implement a reversible,
-          unitary operation.
-        </Takeaway>
-
-        <Trap
-          claim="The coin qubit is just a label for which classical branch the walker is on."
-          truth="A label could be copied and discarded freely. The coin qubit cannot: it stays in superposition with position, entangled with it after the very first step, and it is exactly that entanglement that lets later steps interfere constructively or destructively rather than merely branching."
-        />
-        </Row>
 
         <SelfCheck
           question="Why can't a quantum walk just measure the coin after each flip and move the position classically based on the result?"
@@ -287,6 +292,7 @@ export default function QuantumWalksChapter({ page = 0 }) {
         title="Three steps, tracked exactly"
         lede="The first two steps match the classical walk amplitude for amplitude. The third is where interference first changes the answer, and it is worth seeing exactly how."
       >
+        <Split>
         <Prose>
           <p>
             Start the walker at position 0 with coin state |0⟩. Step 1 applies
@@ -323,13 +329,28 @@ export default function QuantumWalksChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="onestep"
-          label="Quantum against classical, one step at a time"
-          caption="Toggle between step 1, 2 and 3. The first two steps overlay exactly. At step 3 the quantum bars pull away from the classical ones, most visibly at position -1."
-        >
-          <QwOneStep />
-        </Figure>
+        <Rail>
+          <Figure
+            id="onestep"
+            label="Quantum against classical, one step at a time"
+            caption="Toggle between step 1, 2 and 3. The first two steps overlay exactly. At step 3 the quantum bars pull away from the classical ones, most visibly at position -1."
+          >
+            <QwOneStep />
+          </Figure>
+
+          <Takeaway>
+            The first two steps of a Hadamard walk match the classical binomial
+            distribution exactly. The third step is where a destructive
+            cancellation first changes what gets measured, pushing extra
+            probability toward one side at the other side's expense.
+          </Takeaway>
+
+          <Trap
+            claim="Any two-step-and-beyond quantum walk must already look totally unlike its classical counterpart."
+            truth="Steps 1 and 2 of this walk match the classical distribution exactly, not approximately. Interference has to have more than one path reaching the same position before it can do anything at all, and with only one or two steps taken, not enough paths have crossed yet."
+          />
+        </Rail>
+        </Split>
 
         <Worked
           title="Where the extra probability at position -1 comes from"
@@ -343,20 +364,6 @@ export default function QuantumWalksChapter({ page = 0 }) {
           ]}
           answer={<p>5/8, against the classical 3/8. The extra 2/8 did not appear from nowhere: it is exactly the probability that a destructive cancellation at position 0 kept from ever reaching position +1. Nothing here is a coincidence of this particular coin or graph; it is the same coin, the same shift, applied one more time.</p>}
         />
-
-        <Row>
-        <Takeaway>
-          The first two steps of a Hadamard walk match the classical binomial
-          distribution exactly. The third step is where a destructive
-          cancellation first changes what gets measured, pushing extra
-          probability toward one side at the other side's expense.
-        </Takeaway>
-
-        <Trap
-          claim="Any two-step-and-beyond quantum walk must already look totally unlike its classical counterpart."
-          truth="Steps 1 and 2 of this walk match the classical distribution exactly, not approximately. Interference has to have more than one path reaching the same position before it can do anything at all, and with only one or two steps taken, not enough paths have crossed yet."
-        />
-        </Row>
 
         <SelfCheck
           question="Why does position +1 hold less probability than position -1 after 3 steps, rather than the two being equal by some symmetry?"
@@ -374,6 +381,7 @@ export default function QuantumWalksChapter({ page = 0 }) {
         title="What the third step's asymmetry grows into"
         lede="Run the same walk for far more steps than anyone would track by hand, and the shape the interference in part 3 builds is a distribution no classical coin could produce."
       >
+        <Split lean>
         <Prose>
           <p>
             The classical walk's distribution, at any step count, is a
@@ -399,6 +407,21 @@ export default function QuantumWalksChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            A Hadamard walk's long-run distribution is two asymmetric peaks near
+            the edges of its reachable range, not a scaled copy of the
+            classical bell curve. The asymmetry traced by hand in part 3 is
+            the same mechanism, simply run for more steps.
+          </Takeaway>
+
+          <Trap
+            claim="A quantum walk's distribution is just a narrower version of the classical bell curve."
+            truth="Narrower would still be centred on 0 and symmetric. This distribution is neither: its probability sits in two peaks away from the centre, and the classical walk's most likely position, 0, is close to the quantum walk's least likely one."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="interference"
           label="The distribution, quantum against classical"
@@ -407,20 +430,6 @@ export default function QuantumWalksChapter({ page = 0 }) {
         >
           <QwInterference />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          A Hadamard walk's long-run distribution is two asymmetric peaks near
-          the edges of its reachable range, not a scaled copy of the
-          classical bell curve. The asymmetry traced by hand in part 3 is
-          the same mechanism, simply run for more steps.
-        </Takeaway>
-
-        <Trap
-          claim="A quantum walk's distribution is just a narrower version of the classical bell curve."
-          truth="Narrower would still be centred on 0 and symmetric. This distribution is neither: its probability sits in two peaks away from the centre, and the classical walk's most likely position, 0, is close to the quantum walk's least likely one."
-        />
-        </Row>
 
         <SelfCheck
           question="If the coin started in state |1⟩ instead of |0⟩, what would happen to the figure's two peaks?"
@@ -508,6 +517,7 @@ export default function QuantumWalksChapter({ page = 0 }) {
         title="A walk with no coin at all"
         lede="Everything so far used a coin and discrete steps. Neither is required: a walk can be built directly from a graph's own structure, evolving in continuous time."
       >
+        <Split lean>
         <Prose>
           <p>
             A continuous-time quantum walk has no coin register and no
@@ -549,6 +559,20 @@ export default function QuantumWalksChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            A continuous-time quantum walk has no coin and no discrete step. Its
+            entire evolution is U(t), the exponential of -iAt, built directly from a graph's
+            adjacency matrix, evaluated at any real-valued time t.
+          </Takeaway>
+
+          <Trap
+            claim="A continuous-time walk is just the coined walk with very small steps."
+            truth="They are two separate constructions. The coined walk needs a coin register and a shift conditioned on it; the continuous walk needs neither, and is generated directly by the graph's own adjacency matrix. Reserve the connection between them for the note in the prose above, not for something either construction here depends on."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="continuous"
           label="Probability spreading on a 9-node path"
@@ -557,19 +581,6 @@ export default function QuantumWalksChapter({ page = 0 }) {
         >
           <QwContinuous />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          A continuous-time quantum walk has no coin and no discrete step. Its
-          entire evolution is U(t), the exponential of -iAt, built directly from a graph's
-          adjacency matrix, evaluated at any real-valued time t.
-        </Takeaway>
-
-        <Trap
-          claim="A continuous-time walk is just the coined walk with very small steps."
-          truth="They are two separate constructions. The coined walk needs a coin register and a shift conditioned on it; the continuous walk needs neither, and is generated directly by the graph's own adjacency matrix. Reserve the connection between them for the note in the prose above, not for something either construction here depends on."
-        />
-        </Row>
 
         <SelfCheck
           question="What plays the role that the coin operator played in the discrete walk, in this construction?"
@@ -613,27 +624,29 @@ export default function QuantumWalksChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="search"
-          label="Probability at the marked node, over time"
-          caption="Pick a graph size. Probability at the marked node rises from 1/n toward almost 1, at a time that grows with n, then falls if the walk keeps running past that peak."
-        >
-          <QwSearchTrace />
-        </Figure>
-        </Split>
+        <Rail>
+          <Figure
+            id="search"
+            label="Probability at the marked node, over time"
+            caption="Pick a graph size. Probability at the marked node rises from 1/n toward almost 1, at a time that grows with n, then falls if the walk keeps running past that peak."
+          >
+            <QwSearchTrace />
+          </Figure>
 
-        <RealWorld title="Where this construction actually comes from">
-          <p>
-            This is the Childs-Goldstone construction, one of the first clean
-            demonstrations that a continuous-time quantum walk can search a
-            graph faster than a classical one. It is deliberately built on
-            the complete graph because that graph's symmetry makes the answer
-            exact and small enough to compute directly. Real applications
-            point the same idea at structured graphs, such as the glued-trees
-            graph, where a quantum walk provably outruns any classical
-            algorithm exploring the same structure.
-          </p>
-        </RealWorld>
+          <RealWorld title="Where this construction actually comes from">
+            <p>
+              This is the Childs-Goldstone construction, one of the first clean
+              demonstrations that a continuous-time quantum walk can search a
+              graph faster than a classical one. It is deliberately built on
+              the complete graph because that graph's symmetry makes the answer
+              exact and small enough to compute directly. Real applications
+              point the same idea at structured graphs, such as the glued-trees
+              graph, where a quantum walk provably outruns any classical
+              algorithm exploring the same structure.
+            </p>
+          </RealWorld>
+        </Rail>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -665,6 +678,7 @@ export default function QuantumWalksChapter({ page = 0 }) {
         title="How much faster, measured against the classical case"
         lede="Part 07 showed the search working on one graph size. Measuring it across several sizes turns 'faster' into a number, and names what it does not claim."
       >
+        <Split lean>
         <Prose>
           <p>
             A simple classical random walk on the complete graph, moving to a
@@ -697,6 +711,22 @@ export default function QuantumWalksChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            On the complete graph, quantum walk search's hitting time grows with
+            the square root of the number of nodes, against a classical hitting
+            time that grows linearly, a quadratic speedup measured directly
+            rather than assumed. It is a property of this graph's symmetry,
+            not a guarantee for every graph.
+          </Takeaway>
+
+          <Trap
+            claim="Quantum walks give an exponential speedup for graph search, the way Shor's algorithm does for factoring."
+            truth="The measured gap here is quadratic, the same order as Grover's algorithm, not exponential. No construction in this chapter, or in the wider literature on quantum walk search, claims an exponential speedup for a general search problem."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="hitting"
           label="Hitting time, quantum against classical"
@@ -705,21 +735,6 @@ export default function QuantumWalksChapter({ page = 0 }) {
         >
           <QwHittingTime />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          On the complete graph, quantum walk search's hitting time grows with
-          the square root of the number of nodes, against a classical hitting
-          time that grows linearly, a quadratic speedup measured directly
-          rather than assumed. It is a property of this graph's symmetry,
-          not a guarantee for every graph.
-        </Takeaway>
-
-        <Trap
-          claim="Quantum walks give an exponential speedup for graph search, the way Shor's algorithm does for factoring."
-          truth="The measured gap here is quadratic, the same order as Grover's algorithm, not exponential. No construction in this chapter, or in the wider literature on quantum walk search, claims an exponential speedup for a general search problem."
-        />
-        </Row>
 
         <SelfCheck
           question="A colleague claims a quantum walk search speeds up every graph search problem exponentially. What single number from this part is the fastest way to correct them?"
@@ -737,6 +752,7 @@ export default function QuantumWalksChapter({ page = 0 }) {
         title="The chapter on one page"
         lede="Each claim the chapter made, with what it rests on and the part that shows it."
       >
+        <Split>
         <Figure
           id="catalogue"
           label="Eight claims, and what each rests on"
@@ -746,22 +762,25 @@ export default function QuantumWalksChapter({ page = 0 }) {
           <SearchRecap rows={RECAP} />
         </Figure>
 
-        <Takeaway>
-          A quantum walk keeps a coin qubit in superposition with a position
-          register so that its shift stays reversible, and the interference
-          that superposition makes possible produces an asymmetric
-          distribution whose spread grows linearly rather than as a square
-          root. A continuous-time version drops the coin entirely, generated
-          directly by a graph's adjacency matrix, and the same interference
-          mechanism, pointed at a marked node on the complete graph, delivers
-          a measured quadratic speedup in hitting time over the classical
-          case.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            A quantum walk keeps a coin qubit in superposition with a position
+            register so that its shift stays reversible, and the interference
+            that superposition makes possible produces an asymmetric
+            distribution whose spread grows linearly rather than as a square
+            root. A continuous-time version drops the coin entirely, generated
+            directly by a graph's adjacency matrix, and the same interference
+            mechanism, pointed at a marked node on the complete graph, delivers
+            a measured quadratic speedup in hitting time over the classical
+            case.
+          </Takeaway>
 
-        <SelfCheck
-          question="One sentence: what does a quantum walk actually add to a classical random walk?"
-          answer="A coin register kept in superposition rather than measured after each step, so that amplitudes arriving at the same position from different histories interfere, producing a spread and a search behaviour no classical random process can reach."
-        />
+          <SelfCheck
+            question="One sentence: what does a quantum walk actually add to a classical random walk?"
+            answer="A coin register kept in superposition rather than measured after each step, so that amplitudes arriving at the same position from different histories interfere, producing a spread and a search behaviour no classical random process can reach."
+          />
+        </Rail>
+        </Split>
       </Part>
       )}
 

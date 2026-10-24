@@ -295,7 +295,7 @@ export default function Pricing() {
           )}
           <div className="pr-tier-cta">{proCta()}</div>
           <Features items={[
-            { text: 'Every lesson in all seven courses' },
+            { text: 'Every lesson in every course' },
             { text: 'Every project and research studio' },
             { text: 'All three 3D hardware labs' },
             { text: `${free.notes_pro} research notebook notes` },

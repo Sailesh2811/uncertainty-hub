@@ -1,20 +1,12 @@
+import { PartStepper } from "../../../shared/PartStepper";
 import { exploration, useExploration, type DetailLevel } from "@lab-sc/systems/ExplorationStore";
 import { component, graph } from "@lab-sc/systems/graph";
 import { Quantities } from "@lab-sc/components/ui/Quantities";
 import { EnergyLevels } from "./EnergyLevels";
 import { PhaseDiagram } from "./PhaseDiagram";
 import { useFridge } from "@lab-sc/systems/FridgeStore";
-import type { Category } from "@lab-sc/data/schema";
+import { categoryVar } from "@lab-sc/data/categories";
 import { stageNode } from "@lab-sc/data/stages";
-
-const CATEGORY_VAR: Record<Category, string> = {
-  cryogenic: "var(--cat-cryogenic)",
-  quantum: "var(--cat-quantum)",
-  control: "var(--cat-control)",
-  readout: "var(--cat-readout)",
-  classical: "var(--cat-classical)",
-  interconnect: "var(--cat-interconnect)",
-};
 
 const LEVELS: { id: DetailLevel; label: string }[] = [
   { id: "summary", label: "Overview" },
@@ -102,7 +94,7 @@ export function ComponentPanel({
     <section
       className="panel surface"
       aria-label={`About ${node.name}`}
-      style={{ ["--cat" as string]: CATEGORY_VAR[node.category] }}
+      style={{ ["--cat" as string]: categoryVar(node.category) }}
     >
       <header className="panel-head">
         <span className="cat-chip">{node.category}</span>
@@ -115,6 +107,7 @@ export function ComponentPanel({
             ×
           </button>
         </div>
+        <PartStepper selected={node.id} onSelect={onSelect} />
       </header>
 
       <div className="levels" role="group" aria-label="Explanation depth">

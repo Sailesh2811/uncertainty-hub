@@ -9,10 +9,47 @@
 //     returns an explicit error for exactly that reason — telling someone their
 //     safety net is empty when it is merely unreachable is the worse lie.
 
-import { useEffect, useState } from 'react'
-import { History, X, RotateCcw, FilePlus2, Loader2, TriangleAlert } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { History, X, RotateCcw, FilePlus2, Loader2, TriangleAlert, GitCompare } from 'lucide-react'
 import { listVersions, describeReason } from '../../lib/notebook/versions.js'
+import { getNote } from '../../lib/notebook/notebookStore.js'
+import { noteToLines, diffLines, diffStats, withContext } from '../../lib/notebook/textDiff.js'
 import MarkdownView from './MarkdownView.jsx'
+
+// What restoring this version would change: lines it would bring back are
+// marked +, lines it would remove from the current note are marked -.
+function VersionDiff({ version, noteId }) {
+  const diff = useMemo(() => {
+    const current = getNote(noteId)
+    return diffLines(noteToLines(current?.content), noteToLines(version.content))
+  }, [version, noteId])
+
+  if (diff === null) {
+    return <p className="nb-history-diff-note">These versions are too long to compare line by line. Use the preview instead.</p>
+  }
+  const { added, removed } = diffStats(diff)
+  if (added === 0 && removed === 0) {
+    return <p className="nb-history-diff-note">This version has the same text as the note as it stands now.</p>
+  }
+  return (
+    <div className="nb-history-diff">
+      <p className="nb-history-diff-note">
+        Restoring would bring back {added} line{added === 1 ? '' : 's'} and remove {removed} from the current note.
+      </p>
+      <pre className="nb-history-diff-body" aria-label="Changes restoring would make">
+        {withContext(diff).map((d, i) => (
+          d.type === 'skip'
+            ? <span key={i} className="nb-diff-skip">  {d.count} unchanged line{d.count === 1 ? '' : 's'}</span>
+            : (
+              <span key={i} className={`nb-diff-line is-${d.type}`}>
+                {d.type === 'add' ? '+ ' : d.type === 'del' ? '- ' : '  '}{d.text || ' '}
+              </span>
+            )
+        ))}
+      </pre>
+    </div>
+  )
+}
 
 function relativeTime(ts) {
   const diff = Date.now() - ts
@@ -77,6 +114,7 @@ export default function HistoryPanel({ noteId, onClose, onRestore, onCopy }) {
   const [state, setState] = useState({ loading: true, versions: [], error: null })
   const [selectedId, setSelectedId] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [comparing, setComparing] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -171,6 +209,13 @@ export default function HistoryPanel({ noteId, onClose, onRestore, onCopy }) {
                       <span className="nb-history-meta">{exactTime(selected.createdAt)}</span>
                     </div>
                     <div className="nb-history-actions">
+                      <button
+                        className={`nb-history-btn${comparing ? ' is-on' : ''}`}
+                        onClick={() => setComparing((c) => !c)}
+                        aria-pressed={comparing}
+                      >
+                        <GitCompare size={14} /> Compare with current
+                      </button>
                       <button className="nb-history-btn" onClick={() => onCopy(selected)} disabled={busy}>
                         <FilePlus2 size={14} /> Copy as new note
                       </button>
@@ -180,7 +225,7 @@ export default function HistoryPanel({ noteId, onClose, onRestore, onCopy }) {
                       </button>
                     </div>
                   </div>
-                  <VersionPreview version={selected} />
+                  {comparing ? <VersionDiff version={selected} noteId={noteId} /> : <VersionPreview version={selected} />}
                 </>
               )}
             </div>

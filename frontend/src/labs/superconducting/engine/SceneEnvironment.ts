@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { floorTiles } from "@lab-sc/geometry/textures";
-import { sceneColors } from "../../shared/labTheme";
+import { roomColors, sceneColors } from "../../shared/labTheme";
+import { RoomShell, type RoomOptions } from "../../shared/roomShell";
 
 /**
  * Aerial perspective. Light enough that the whole installation, seen from
@@ -29,6 +30,9 @@ export class SceneEnvironment {
   private environmentMap: THREE.Texture;
   private floorTexture: THREE.Texture | null = null;
   private floorMaterial: THREE.MeshStandardMaterial | null = null;
+  private room: RoomShell | null = null;
+  private roomWanted = true;
+  private roomScale = true;
   private disposables: { dispose(): void }[] = [];
   /** The page colour (--scene-ground), shared by the clear colour and the fog. */
   private ground = sceneColors().ground;
@@ -58,6 +62,7 @@ export class SceneEnvironment {
     this.ground = ground;
     if (this.scene.fog) (this.scene.fog as THREE.FogExp2).color.setHex(ground);
     this.floorMaterial?.color.setHex(floor);
+    this.room?.applyColors(roomColors());
   }
 
   private buildLights() {
@@ -237,6 +242,29 @@ export class SceneEnvironment {
    * micro preset raises ambient and fill substantially and kills the fog,
    * giving the electrodes something to be lit by.
    */
+  /** Builds the room around the equipment (see shared/roomShell). Once. */
+  addRoom(options: Omit<RoomOptions, "colors">) {
+    if (this.room) return;
+    this.room = new RoomShell({ ...options, colors: roomColors() });
+    this.group.add(this.room.group);
+    this.updateRoomVisibility();
+  }
+
+  /** The room belongs to the outermost stage only: a chip is not in a room. */
+  setRoomVisible(visible: boolean) {
+    this.roomWanted = visible;
+    this.updateRoomVisibility();
+  }
+
+  /** Called before each render: hides the walls the camera is outside of. */
+  syncRoom(camera: THREE.Camera) {
+    this.room?.sync(camera);
+  }
+
+  private updateRoomVisibility() {
+    if (this.room) this.room.group.visible = this.roomWanted && this.roomScale;
+  }
+
   setPreset(kind: "room" | "micro") {
     const room = kind === "room";
     const set = (name: string, intensity: number) => {
@@ -254,6 +282,8 @@ export class SceneEnvironment {
     // simply renders black until the probe itself is brightened.
     this.scene.environmentIntensity = room ? 1.0 : 1.3;
     this.scene.fog = room ? new THREE.FogExp2(this.ground, ROOM_FOG) : null;
+    this.roomScale = room;
+    this.updateRoomVisibility();
     for (const name of ["floor", "contact-shadow"]) {
       const object = this.group.getObjectByName(name);
       if (object) object.visible = room;
@@ -273,6 +303,8 @@ export class SceneEnvironment {
     this.scene.fog = null;
     this.environmentMap.dispose();
     this.floorTexture?.dispose();
+    this.room?.dispose();
+    this.room = null;
     for (const item of this.disposables) item.dispose();
     this.group.traverse((child) => {
       const mesh = child as Partial<THREE.Mesh>;

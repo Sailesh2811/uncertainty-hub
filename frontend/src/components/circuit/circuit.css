@@ -2355,3 +2355,118 @@
      width on the smallest phones; the SVG scales via viewBox. */
   .mini-circuit { width: 100%; max-width: 200px; height: auto; }
 }
+
+/* ── Step-through ─────────────────────────────────────────────────────────
+      A slim bar under the toolbar, a cursor rule on the canvas, and the gates
+      past it faded. The cursor is the accent, not --signal: it marks where the
+      reader is looking, not a measured state. ── */
+.cs-stepbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+.cs-stepbar .cs-stepper-label { padding-left: 0; }
+.cs-step-readout {
+  min-width: 11ch;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+.cs-stepbar.is-stepping .cs-step-readout { color: var(--accent); }
+.cs-step-hint {
+  flex-basis: 100%;
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.cs-step-jump {
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+}
+.cs-step-jump:hover { color: var(--accent); }
+.cs-step-jump:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cs-step-jump.is-current {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.cs-step-cursor {
+  width: 2px;
+  background: var(--accent);
+  border-radius: 1px;
+  pointer-events: none;
+  z-index: 7;
+}
+
+.cs-gate-wrap.is-ahead,
+.cs-barrier.is-ahead,
+.cs-cconn-wrap.is-ahead {
+  opacity: 0.28;
+  filter: saturate(0.4);
+}
+
+.cs-step-flag {
+  margin-left: 8px;
+  vertical-align: middle;
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  color: var(--accent);
+}
+
+/* ── Multi-select ─────────────────────────────────────────────────────────
+      A dashed band while dragging on empty canvas, and a bar naming what is
+      selected with the actions that apply to all of it. ── */
+.cs-select-band {
+  border: 1px dashed var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 20;
+}
+.cs-group-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+.cs-group-count { font-weight: 700; color: var(--text-primary); }
+.cs-group-hint { flex: 1; min-width: 16ch; font-size: var(--text-2xs); color: var(--text-muted); }
+
+/* ── Matrix tab ───────────────────────────────────────────────────────────
+      Ink weight is |u| (--u-mag, 0 to 1). Mono, tabular, scrolls inside its
+      own box so a 16 by 16 table never widens the analysis rail. ── */
+.cs-unitary-scroll { overflow-x: auto; max-width: 100%; }
+.cs-unitary-table {
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+.cs-unitary-table th {
+  padding: 3px 5px;
+  color: var(--text-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cs-unitary-corner { font-size: 0.58rem; }
+.cs-unitary-table td {
+  min-width: 3.2em;
+  padding: 4px 5px;
+  border: 1px solid var(--cs-hair);
+  text-align: center;
+  white-space: nowrap;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--text-primary) calc(var(--u-mag) * 22%), transparent);
+}
+.cs-unitary-table td.is-zero { color: var(--text-muted); opacity: 0.6; }
+.cs-unitary-table.is-dense td { min-width: 1.4em; height: 1.4em; padding: 0; }

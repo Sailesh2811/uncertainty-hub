@@ -4,12 +4,11 @@
 // textarea and picks a chart type; the block renders an inline SVG plot
 // beside the data. No chart library is loaded for it: line, bar and
 // scatter drawn from scratch fit inside 250 lines and cost nothing at
-// startup. A heavier chart offering (log axes, secondary series, error
-// bars) is the natural follow-up and would swap the render function
-// here for a real library, keeping the storage shape.
+// startup. Several series, error bars and a category axis are read from
+// the same text (lib/notebook/plotData.js documents the format).
 //
 // Storage: { data (raw text), kind ('line' | 'bar' | 'scatter'),
-//            title, xLabel, yLabel }. Markdown export writes the raw data
+//            title, xLabel, yLabel, yFrom ('zero' | 'data') }. Markdown export writes the raw data
 // back as a fenced ```csv block, so the round-trip through export/import
 // keeps everything a reader would type.
 
@@ -31,6 +30,7 @@ export const DataPlotNode = Node.create({
       title: { default: '' },
       xLabel: { default: '' },
       yLabel: { default: '' },
+      yFrom: { default: 'zero' },
     }
   },
 

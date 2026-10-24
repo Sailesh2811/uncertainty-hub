@@ -24,6 +24,9 @@ export const INTERMEDIATE_LESSONS = [
   { id: 'vqe', label: 'Variational Quantum Eigen Solver' },
   { id: 'noise_model', label: 'Noise Model' },
   { id: 'quantum_error_correction', label: 'Quantum Error Correction' },
+  // Quantum Information Theory (Course 8). Appended, not interleaved, so a
+  // reader's next lesson in this track does not move under them.
+  { id: 'density_matrices', label: 'Density Matrices' },
 ]
 
 // The hardware track sits between algorithms and scaling: a reader who can run

@@ -27,6 +27,7 @@ import {
   toProbabilities, topLabels,
 } from '../../lib/hardware.js'
 import HardwareWeather from '../HardwareWeather.jsx'
+import AddToNotebookButton from '../notebook/AddToNotebookButton.jsx'
 import '../HardwareRun.css'
 
 const POLL_MS = 15000
@@ -357,6 +358,14 @@ export default function HardwareRunLauncher({ circuit }) {
                           <span>{job.credits_spent ? `${job.credits_spent} credits` : 'free run'}</span>
                         </div>
                         {job.status === 'done' && <Compare job={job} />}
+                        {job.status === 'done' && (
+                          <AddToNotebookButton
+                            className="btn-quiet btn-sm hw-to-note"
+                            what={`the ${job.device} run`}
+                            defaultTitle={`Hardware run on ${job.device}`}
+                            getBlocks={async () => (await import('../../lib/notebook/appendToNote.js')).hardwareBlocks(job)}
+                          />
+                        )}
                         {job.status === 'failed' && (
                           <p className="hw-error">{job.error || 'The run failed.'}</p>
                         )}

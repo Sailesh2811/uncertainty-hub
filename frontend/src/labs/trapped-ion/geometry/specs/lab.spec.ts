@@ -63,12 +63,21 @@ export const CHAMBER = {
 } as const;
 
 /** What each port carries. */
+/**
+ * The trap axis runs along x (the vacuum, trap and chain stages all draw it
+ * so), which puts ports 0 and 4 on the axis. Light that must reach one ion
+ * cannot come along the axis, where it would cross every ion in the chain, so
+ * the addressing objective sits on a 45 degree window (port 1) and the Raman
+ * light pairs it with the cooling window (port 3): the two cross at 90
+ * degrees with their difference along the axis, as the MS gate needs. The
+ * microwave horn, which drives every ion at once, takes the axial port.
+ */
 export const PORTS = {
   pumps: 0, // +x: the pumping cross, ion pump below, gauge above, valve
-  microwave: 1, // front right: the microwave horn looks in here
+  addressing: 1, // front right: the individual-addressing objective, fed from the laser table
   view: 2, // front: a plain viewport, for looking at the ions by eye or camera
-  cooling: 3, // front left: cooling and repump light, at 45 degrees to the trap axis
-  addressing: 4, // -x: the individual-addressing objective, fed from the laser table
+  cooling: 3, // front left: cooling, repump and the global Raman arm, at 45 degrees to the trap axis
+  microwave: 4, // -x, on the axis: the microwave horn looks in here
   photoionization: 5, // back left: the loading beams
   dc: 6, // back: the DC electrode feedthrough
   rf: 7, // back right: the RF feedthrough and the helical resonator
@@ -231,9 +240,9 @@ export function fibrePath(lane: Lane): THREE.Vector3[] {
   const end = toAddressing
     ? addressingBack().add(v3(0, lane.stack, lane.stack * 2))
     : collimatorPoint(lane).addScaledVector(portDirection(lane.port), 0.07);
-  const approach = toAddressing
-    ? end.clone().add(v3(-0.2, -0.05, 0))
-    : end.clone().addScaledVector(portDirection(lane.port), 0.25).setY(TABLE_TOP + 0.03);
+  // Every fibre drops to the table behind its optic and rises into it along
+  // the port's axis, so none crosses in front of a window.
+  const approach = end.clone().addScaledVector(portDirection(lane.port), 0.25).setY(TABLE_TOP + 0.03);
   return [
     start,
     start.clone().add(v3(0.22, 0.14, 0)),

@@ -149,6 +149,12 @@ export function App() {
       if (event.key === "Escape") {
         if (helpOpen) setHelpOpen(false);
         else if (exploration.get().selected) clear();
+        // With nothing selected, Escape climbs one rung of the scale ladder,
+        // so it always means one step back. An open menu or a running
+        // sequence keeps its own Escape.
+        else if (!exploration.get().sequenceId && !exploration.get().transitioning && !document.querySelector(".view-list")) {
+          void active?.ascend();
+        }
         return;
       }
       if (event.key === "?") {
@@ -327,8 +333,30 @@ function Intro({ dismissed, onTour }: { dismissed: boolean; onTour: () => void }
           >
             Explore on my own
           </button>
+          <button
+            type="button"
+            className="intro-secondary intro-find"
+            tabIndex={hidden ? -1 : 0}
+            onClick={() => {
+              setEngaged(true);
+              document.querySelector<HTMLInputElement>(".rail-search")?.focus();
+            }}
+          >
+            Find a part
+          </button>
         </div>
-        <p className="hint">Drag to orbit · scroll to zoom · click a marker · press ? for shortcuts</p>
+        <ol className="intro-steps">
+          <li>
+            <b>Look around.</b> Drag to orbit, scroll to zoom.
+          </li>
+          <li>
+            <b>Pick a part.</b> Click a ringed marker, or choose one from the list.
+          </li>
+          <li>
+            <b>Go deeper.</b> The scale ladder takes you inside; Esc steps back out.
+          </li>
+        </ol>
+        <p className="hint">Press ? for every shortcut</p>
         <p className="intro-small-screen">
           This lab works best on a larger screen. On a phone, pick a part from Parts and move
           between Views in the toolbar.

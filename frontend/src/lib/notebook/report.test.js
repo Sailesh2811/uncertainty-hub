@@ -242,3 +242,27 @@ describe('reportToMarkdown', () => {
     expect(md).toContain('stray thought')
   })
 })
+
+describe('plots and sketches in the report', () => {
+  const note = {
+    title: 'Fidelity vs depth',
+    content: [
+      { type: 'text', markdown: '## Method\n\nRandomised benchmarking.' },
+      { type: 'sketch', src: 'https://bucket.test/setup.png' },
+      { type: 'plot', kind: 'line', title: 'Fidelity', data: 'x, f\n1, 0.99\n2, 0.97' },
+    ],
+  }
+
+  it('files a plot under Result and a sketch under Method', () => {
+    const report = buildReport(note)
+    const section = (key) => report.sections.find((s) => s.key === key)
+    expect(section('result').blocks.map((b) => b.type)).toEqual(['plot'])
+    expect(section('method').blocks.map((b) => b.type)).toEqual(['text', 'sketch'])
+  })
+
+  it('keeps both in the Markdown', () => {
+    const md = reportToMarkdown(buildReport(note))
+    expect(md).toContain('```csv\nx, f\n1, 0.99\n2, 0.97\n```')
+    expect(md).toContain('![Sketch](https://bucket.test/setup.png)')
+  })
+})

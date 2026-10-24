@@ -144,9 +144,12 @@ async function insertImageFile(editor, file, noteId) {
   }
 }
 
-export default function NoteDocument({ noteId, initialContent, onChange, autoFocus }) {
+// `onEditor` hands the page the live editor once it exists (and null on
+// unmount), for actions that act on the whole document such as Run all code.
+export default function NoteDocument({ noteId, initialContent, onChange, autoFocus, onEditor }) {
   const initial = useRef(initialContent) // captured once — never re-set (would reset the caret)
   const onChangeRef = useRef(onChange)
+  const onEditorRef = useRef(onEditor)
   // ProseMirror's paste/drop handlers are built once when the editor is created,
   // so reading `noteId` directly inside them would pin the value from that first
   // render. Uploads are keyed by note id, and a stale one files the image under
@@ -180,6 +183,11 @@ export default function NoteDocument({ noteId, initialContent, onChange, autoFoc
   useEffect(() => {
     onChangeRef.current = onChange
   }, [onChange])
+
+  useEffect(() => {
+    onEditorRef.current = onEditor
+  }, [onEditor])
+  useEffect(() => () => onEditorRef.current?.(null), [])
 
   useEffect(() => {
     noteIdRef.current = noteId
@@ -314,6 +322,7 @@ export default function NoteDocument({ noteId, initialContent, onChange, autoFoc
     },
     onCreate: ({ editor }) => {
       editorRef.current = editor
+      onEditorRef.current?.(editor)
       const manager = editor.storage.markdown?.manager
       if (!manager) return
       try {

@@ -11,6 +11,12 @@ import { FridgeConsole } from "@lab-sc/components/education/FridgeConsole";
 import { SequencePanel } from "@lab-sc/components/education/SequencePanel";
 import { ModuleLibrary } from "@lab-sc/components/education/ModuleLibrary";
 import { StackView } from "@lab-sc/components/education/StackView";
+import { SimDock } from "@lab-sc/components/education/SimDock";
+import { ComparePanel } from "@lab-sc/components/education/ComparePanel";
+import { GlossaryPanel } from "@lab-sc/components/education/GlossaryPanel";
+import { SearchPalette } from "@lab-sc/components/navigation/SearchPalette";
+import { setController as publishController } from "@lab-sc/systems/controllerRef";
+import { startDeepLinks } from "@lab-sc/systems/deeplink";
 import type { SequenceDirector } from "@lab-sc/systems/SequenceDirector";
 import type { ExplorationMode } from "@lab-sc/systems/ExplorationStore";
 import { exploration, useExploration } from "@lab-sc/systems/ExplorationStore";
@@ -24,6 +30,7 @@ import { stageChain } from "@lab-sc/data/stages";
 import { sequence as findSequence } from "@lab-sc/data/sequences";
 import { prefersReducedMotion } from "@lab-sc/systems/motion";
 import "@lab-sc/styles/app.css";
+import "@lab-sc/styles/sims.css";
 
 /**
  * One sentence about what the canvas shows: the rung of the scale ladder and
@@ -49,18 +56,28 @@ export function App() {
   const mode = useExploration((s) => s.mode);
   const stage = useExploration((s) => s.stage);
   const sequenceStep = useExploration((s) => s.sequenceStep);
+  const compareOpen = useExploration((s) => s.compareOpen);
+  const glossaryOpen = useExploration((s) => s.glossary !== null);
+  const simOpen = useExploration((s) => s.simTab !== null);
   const controllerRef = useRef<MachineController | null>(null);
   const directorRef = useRef<SequenceDirector | null>(null);
 
+  const stopLinks = useRef<(() => void) | null>(null);
   const handleReady = useCallback((instance: MachineController) => {
     controllerRef.current = instance;
+    publishController(instance);
     setController(instance);
     void import("@lab-sc/systems/SequenceDirector").then(({ SequenceDirector }) => {
       const created = new SequenceDirector(instance);
       directorRef.current = created;
       setDirector(created);
+      // Deep links start once both the controller and the director exist.
+      stopLinks.current?.();
+      stopLinks.current = startDeepLinks(instance, () => directorRef.current);
     });
   }, []);
+
+  useEffect(() => () => stopLinks.current?.(), []);
 
   /**
    * Modes are not separate screens — they are different ways into the same
@@ -89,6 +106,7 @@ export function App() {
   }, []);
 
   const select = useCallback((id: string) => {
+    exploration.set({ compareOpen: false, glossary: null });
     controllerRef.current?.select(id);
     // On mobile the list and the explanation share one sheet, so choosing a
     // part has to hand the sheet over to the explanation.
@@ -106,7 +124,7 @@ export function App() {
   /** Starts the whole-machine tour, playing on its own. With reduced motion
    *  it waits on the first step for Next or Auto play instead. */
   const startTour = useCallback(() => {
-    exploration.set({ mode: "tour", moduleOpen: null });
+    exploration.set({ mode: "tour", moduleOpen: null, compareOpen: false, glossary: null });
     setStackOpen(false);
     void directorRef.current?.start("tour", { autoplay: !prefersReducedMotion() });
   }, []);
@@ -131,13 +149,19 @@ export function App() {
       if (event.key === "Escape") {
         if (helpOpen) setHelpOpen(false);
         else if (exploration.get().selected) clear();
+        // With nothing selected, Escape climbs one rung of the scale ladder,
+        // so it always means one step back. An open menu or a running
+        // sequence keeps its own Escape.
+        else if (!exploration.get().sequenceId && !exploration.get().transitioning && !document.querySelector(".view-list")) {
+          void active?.ascend();
+        }
         return;
       }
       if (event.key === "?") {
         setHelpOpen((open) => !open);
         return;
       }
-      if (!active || exploration.get().transitioning) return;
+      if (!active || exploration.get().transitioning || exploration.get().searchOpen) return;
       const view = MACHINE_VIEWS.find((entry) => entry.key === event.key);
       if (view) {
         if (exploration.get().sequenceId) directorRef.current?.stop();
@@ -196,7 +220,11 @@ export function App() {
           <ComponentRail onSelect={select} open={railOpen} onClose={() => setRailOpen(false)} />
         </div>
 
-        {stackOpen ? (
+        {glossaryOpen ? (
+          <GlossaryPanel onShowInMachine={showInMachine} />
+        ) : compareOpen ? (
+          <ComparePanel />
+        ) : stackOpen ? (
           <StackView
             onSelect={(id) => {
               setStackOpen(false);
@@ -217,10 +245,13 @@ export function App() {
             screen there, and the machine should be at its nominal settings
             while someone is being walked round the loop — and while the
             curriculum or the system stack is open, since those take the whole
-            column it sits in. */}
-        {FRIDGE_STAGES.has(stage) && !sequenceId && !stackOpen && mode !== "learn" ? (
+            column it sits in. The simulation dock takes the same slot, and
+            carries the same console as its Refrigerator tab, so it wins. */}
+        {FRIDGE_STAGES.has(stage) && !sequenceId && !stackOpen && mode !== "learn" && !simOpen ? (
           <FridgeConsole />
         ) : null}
+
+        <SimDock />
 
         <ScaleLadder controller={controller} />
         <Toolbar
@@ -233,8 +264,10 @@ export function App() {
         <Breadcrumb onSelect={select} />
       </div>
 
+      <SearchPalette controller={controller} />
+
       <Intro
-        dismissed={Boolean(selected) || Boolean(sequenceId) || loading}
+        dismissed={Boolean(selected) || Boolean(sequenceId) || simOpen || compareOpen || glossaryOpen || loading}
         onTour={startTour}
       />
 
@@ -317,8 +350,30 @@ function Intro({ dismissed, onTour }: { dismissed: boolean; onTour: () => void }
           >
             Explore on my own
           </button>
+          <button
+            type="button"
+            className="intro-secondary intro-find"
+            tabIndex={hidden ? -1 : 0}
+            onClick={() => {
+              setEngaged(true);
+              document.querySelector<HTMLInputElement>(".rail-search")?.focus();
+            }}
+          >
+            Find a part
+          </button>
         </div>
-        <p className="hint">Drag to orbit · scroll to zoom · click a marker · press ? for shortcuts</p>
+        <ol className="intro-steps">
+          <li>
+            <b>Look around.</b> Drag to orbit, scroll to zoom.
+          </li>
+          <li>
+            <b>Pick a part.</b> Click a ringed marker, or choose one from the list.
+          </li>
+          <li>
+            <b>Go deeper.</b> The scale ladder takes you inside; Esc steps back out.
+          </li>
+        </ol>
+        <p className="hint">Press ? for every shortcut</p>
         <p className="intro-small-screen">
           This lab works best on a larger screen. On a phone, pick a part from Parts and move
           between Views in the toolbar.

@@ -464,6 +464,92 @@ for state, count in counts.items():
 `,
     'entanglement',
   ),
+  T(
+    'qiskit',
+    'Bell counts, drawn',
+    'A Bell pair sampled 2048 times. show_counts draws the histogram and the last line prints the circuit.',
+    `from qiskit import QuantumCircuit
+from qiskit_aer import AerSimulator
+
+qc = QuantumCircuit(2, 2)
+qc.h(0)
+qc.cx(0, 1)
+qc.measure([0, 1], [0, 1])
+
+counts = AerSimulator().run(qc, shots=2048).result().get_counts()
+
+# show_counts draws the histogram in the output pane.
+show_counts(counts, title="Bell pair, 2048 shots")
+
+# A bare expression on the last line is printed, like a notebook cell.
+qc.draw()
+`,
+    'entanglement',
+  ),
+  T(
+    'qiskit',
+    'Noise model',
+    'The same Bell pair on a perfect simulator and on one with gate and readout error, side by side.',
+    `from qiskit import QuantumCircuit, transpile
+from qiskit_aer import AerSimulator
+from qiskit_aer.noise import NoiseModel, depolarizing_error, ReadoutError
+
+# The same Bell circuit twice: once on a perfect simulator, once with noise.
+qc = QuantumCircuit(2, 2)
+qc.h(0)
+qc.cx(0, 1)
+qc.measure([0, 1], [0, 1])
+
+noise = NoiseModel()
+noise.add_all_qubit_quantum_error(depolarizing_error(0.01, 1), ["h", "x", "sx", "rz"])
+noise.add_all_qubit_quantum_error(depolarizing_error(0.05, 2), ["cx"])
+noise.add_all_qubit_readout_error(ReadoutError([[0.97, 0.03], [0.03, 0.97]]))
+
+ideal = AerSimulator().run(qc, shots=4096).result().get_counts()
+noisy_sim = AerSimulator(noise_model=noise)
+noisy = noisy_sim.run(transpile(qc, noisy_sim), shots=4096).result().get_counts()
+
+show_counts(ideal, title="Perfect device")
+show_counts(noisy, title="1% gate, 5% CX, 3% readout error")
+
+wrong = sum(v for k, v in noisy.items() if k in ("01", "10"))
+print(f"Outcomes a perfect Bell pair never gives: {wrong} of 4096 ({wrong / 4096:.1%})")
+`,
+    'noise',
+  ),
+  T(
+    'qiskit',
+    'Transpile to a device',
+    'Route a five-qubit GHZ circuit onto qubits in a line and see how much deeper the device version gets.',
+    `from qiskit import QuantumCircuit, transpile
+from qiskit.providers.fake_provider import GenericBackendV2
+from qiskit_aer import AerSimulator
+
+# A five-qubit GHZ state, written for an ideal machine where any qubit can
+# talk to any other.
+qc = QuantumCircuit(5)
+qc.h(0)
+for t in range(1, 5):
+    qc.cx(0, t)
+qc.measure_all()
+
+# A real device only couples neighbours, so the transpiler has to route the
+# CX gates through SWAPs and rewrite every gate into the native set.
+# GenericBackendV2 is a stand-in device: five qubits in a line, each with
+# its own made-up but realistic error rates.
+backend = GenericBackendV2(num_qubits=5, coupling_map=[[0, 1], [1, 2], [2, 3], [3, 4]], seed=11)
+mapped = transpile(qc, backend, optimization_level=1, seed_transpiler=7)
+
+print("Ideal circuit:  depth", qc.depth(), " two-qubit gates", qc.num_nonlocal_gates())
+print("On the device:  depth", mapped.depth(), " two-qubit gates", mapped.num_nonlocal_gates())
+print("Native gates:  ", dict(mapped.count_ops()))
+
+# Run the mapped circuit with the stand-in device's error rates.
+sim = AerSimulator.from_backend(backend)
+show_counts(sim.run(mapped, shots=2048).result().get_counts(), title="GHZ on a noisy five-qubit device")
+`,
+    'noise',
+  ),
 ]
 
 export const SDK_OPTIONS = [

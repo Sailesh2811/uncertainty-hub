@@ -137,10 +137,10 @@ export function buildQccd(): THREE.Group {
   const beams = new THREE.Group();
   for (const g of ["G1", "G2"]) {
     const p = zonePoint(g, 0.2);
-    beams.add(makeBeam({ id: `raman-${g}`, laser: "raman-355", points: [new THREE.Vector3(p.x - 3.5, 0.2, p.z + 0.5), new THREE.Vector3(p.x, 0.2, p.z)], radius: 0.07, part: "gate-zone" }));
-    beams.add(makeBeam({ id: `raman2-${g}`, laser: "raman-355", points: [new THREE.Vector3(p.x - 0.5, 0.2, p.z - 3.2), new THREE.Vector3(p.x, 0.2, p.z)], radius: 0.07, part: "gate-zone" }));
+    beams.add(makeBeam({ id: `raman-${g}`, laser: "raman-355", points: [new THREE.Vector3(p.x - 3.5, 0.2, p.z + 0.5), new THREE.Vector3(p.x, 0.2, p.z)], radius: 0.07 }));
+    beams.add(makeBeam({ id: `raman2-${g}`, laser: "raman-355", points: [new THREE.Vector3(p.x - 0.5, 0.2, p.z - 3.2), new THREE.Vector3(p.x, 0.2, p.z)], radius: 0.07 }));
   }
-  beams.add(makeBeam({ id: "pi-load", laser: "pi-399", points: [new THREE.Vector3(zone("L").at[0], 0.2, 4.6), new THREE.Vector3(zone("L").at[0], 0.2, -4.6)], radius: 0.07, part: "loading-zone" }));
+  beams.add(makeBeam({ id: "pi-load", laser: "pi-399", points: [new THREE.Vector3(zone("L").at[0], 0.2, 4.6), new THREE.Vector3(zone("L").at[0], 0.2, -4.6)], radius: 0.07 }));
   root.add(beams);
 
   // The ribbon cable that carries the waveforms off the chip.

@@ -36,6 +36,9 @@ export type FlyOptions = {
  * Under `prefers-reduced-motion` a move becomes an immediate cut, which is
  * the honest reading of "no animation" — the destination is still reached.
  */
+/** The default zoom-out limit, in scene units; see setHome. */
+const MAX_DISTANCE = 40;
+
 export class CameraDirector {
   private active: gsap.core.Tween | null = null;
   private home: CameraPose;
@@ -62,6 +65,10 @@ export class CameraDirector {
       target: pose?.target?.clone() ?? this.controls.target.clone(),
       fov: pose?.fov ?? this.camera.fov,
     };
+    // Zooming out stops at 40 units, which suits most stages; one whose home
+    // stands further back (a long ion chain, an inner stage drawn large) gets
+    // room to zoom out past its own home rather than being clamped short of it.
+    this.controls.maxDistance = Math.max(MAX_DISTANCE, this.home.position.distanceTo(this.home.target) * 1.5);
   }
 
   get homePose(): CameraPose {

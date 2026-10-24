@@ -48,6 +48,9 @@ COURSES = (
         "qubit_modalities", "superconducting_chip", "trapped_ions_and_atoms",
         "diamond_and_spin_qubits", "cryogenics_and_control",
     )),
+    ("information", "Quantum Information Theory", (
+        "density_matrices",
+    )),
 )
 
 
@@ -60,6 +63,7 @@ def _day(iso):
 SERIAL_CODES = {
     "foundations": "FND", "protocols": "PRO", "search": "SRC", "fourier": "FOU",
     "applied": "APP", "faulttolerance": "FTQ", "hardware": "HWR",
+    "information": "INF",
 }
 
 

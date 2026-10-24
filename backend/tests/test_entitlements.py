@@ -21,7 +21,10 @@ from app.services.review import reward_for
 
 def test_the_stages_cover_the_roster_in_order():
     assert sum((list(slugs) for _, slugs, _ in PROJECT_STAGES), []) == list(PROJECT_SLUGS)
-    assert [len(slugs) for _, slugs, _ in PROJECT_STAGES] == [6, 6, 6, 6]
+    assert [len(slugs) for _, slugs, _ in PROJECT_STAGES] == [6, 7, 6, 6]
+    # Each stage ends where the Projects page's level ends.
+    assert PROJECT_STAGES[1][1][-1] == "quantum-state-tomography"
+    assert PROJECT_STAGES[2][1][0] == "surface-code-logical-qubit"
 
 
 def test_two_free_projects_per_stage_and_one_research_studio():

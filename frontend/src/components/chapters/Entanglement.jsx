@@ -15,6 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -235,16 +236,23 @@ export default function Entanglement({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="product"
-          label="Every product state, and the number that gives it away"
-          caption="The two dials build every product state whose amplitudes are real and positive. Aim for the Φ+ column and watch what happens: fixing two of the amplitudes always breaks the other two. The number at the bottom explains why, and it stays at 0.00 at every setting of both dials."
-        >
-          <ProductTest />
-        </Figure>
+        <Rail>
+          <Figure
+            id="product"
+            label="Every product state, and the number that gives it away"
+            caption="The two dials build every product state whose amplitudes are real and positive. Aim for the Φ+ column and watch what happens: fixing two of the amplitudes always breaks the other two. The number at the bottom explains why, and it stays at 0.00 at every setting of both dials."
+          >
+            <ProductTest />
+          </Figure>
+
+          <Takeaway>
+            Entangled means the four amplitudes do not come from multiplying two
+            pairs. One subtraction decides it, and being random has nothing to do
+            with it.
+          </Takeaway>
+        </Rail>
         </Split>
 
-        <Row>
         <Worked
           title="Testing two states by hand"
           question={<span>Are |++⟩ and Φ+ entangled? Both have two or more non zero amplitudes.</span>}
@@ -274,13 +282,6 @@ export default function Entanglement({ page = 0 }) {
           }
         />
 
-        <Takeaway>
-          Entangled means the four amplitudes do not come from multiplying two
-          pairs. One subtraction decides it, and being random has nothing to do
-          with it.
-        </Takeaway>
-        </Row>
-
         <SelfCheck
           question="A state has α = 0.6, β = 0.8, γ = 0, δ = 0. Entangled?"
           answer="No. αδ − βγ = 0 − 0 = 0, so it factors. It is |0⟩ for the first qubit and 0.6|0⟩ + 0.8|1⟩ for the second: the first is certain and the second is biased, and neither knows anything about the other."
@@ -297,6 +298,7 @@ export default function Entanglement({ page = 0 }) {
         title="One gate can entangle, and only because of linearity"
         lede="On basis states CNOT is entirely classical. Linearity, the rule that a gate acts on a sum term by term, is what lets it entangle a control in superposition."
       >
+        <Split lean>
         <Prose>
           <p>
             No single qubit gate can ever entangle anything. A gate on A rewrites
@@ -350,6 +352,30 @@ export default function Entanglement({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <RealWorld title="Two qubit gates are the hard ones">
+            <p>
+              On real hardware a single qubit gate is a pulse on one qubit and is
+              comfortably the easy case. A two qubit gate has to make two qubits
+              interact in a controlled way, takes roughly ten times longer, and is
+              usually ten times noisier. The two qubit gate error rate is the
+              number most often quoted for how good a quantum computer is,
+              because those are the gates that make entanglement.
+            </p>
+          </RealWorld>
+
+          <Trap
+            claim="Any circuit on two qubits produces entanglement."
+            truth="Only a two qubit gate can, and even then only if it acts on something in superposition. CNOT on |00⟩ leaves |00⟩. A wall of H gates on ten qubits produces a huge superposition with no entanglement in it at all."
+          />
+
+          <Takeaway>
+            Entanglement needs a two qubit gate acting on a superposed control.
+            Both halves of that sentence are required, and neither is exotic.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="cnot"
           label="The same gate, twice, doing different jobs"
@@ -358,29 +384,6 @@ export default function Entanglement({ page = 0 }) {
         >
           <CnotEntangler />
         </Figure>
-
-        <Row>
-        <RealWorld title="Two qubit gates are the hard ones">
-          <p>
-            On real hardware a single qubit gate is a pulse on one qubit and is
-            comfortably the easy case. A two qubit gate has to make two qubits
-            interact in a controlled way, takes roughly ten times longer, and is
-            usually ten times noisier. The two qubit gate error rate is the
-            number most often quoted for how good a quantum computer is,
-            because those are the gates that make entanglement.
-          </p>
-        </RealWorld>
-
-        <Trap
-          claim="Any circuit on two qubits produces entanglement."
-          truth="Only a two qubit gate can, and even then only if it acts on something in superposition. CNOT on |00⟩ leaves |00⟩. A wall of H gates on ten qubits produces a huge superposition with no entanglement in it at all."
-        />
-        </Row>
-
-        <Takeaway>
-          Entanglement needs a two qubit gate acting on a superposed control.
-          Both halves of that sentence are required, and neither is exotic.
-        </Takeaway>
 
         <SelfCheck
           question="You apply a CNOT and then a second CNOT, the same way round. What do you have?"
@@ -471,6 +474,7 @@ export default function Entanglement({ page = 0 }) {
         title="Each half has no state of its own"
         lede="You can know the pair exactly and have nothing to write down for either qubit. Here is that happening on a dial."
       >
+        <Split lean>
         <Prose>
           <p>
             Take Φ+ and ask a simple question: what state is the first qubit in?
@@ -504,6 +508,15 @@ export default function Entanglement({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            A Bell pair is exactly known and its halves are not. Complete
+            knowledge of a whole with no knowledge of the parts is the thing
+            classical physics has no room for.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="half"
           label="Turn the dial and watch both arrows disappear"
@@ -513,7 +526,6 @@ export default function Entanglement({ page = 0 }) {
           <EachHalf />
         </Figure>
 
-        <Row>
         <Worked
           title="Why the arrow is zero, in one line"
           question={<span>What are the odds for the first qubit of Φ+, in the 0 or 1 question and in the + or − question?</span>}
@@ -543,13 +555,6 @@ export default function Entanglement({ page = 0 }) {
             </span>
           }
         />
-
-        <Takeaway>
-          A Bell pair is exactly known and its halves are not. Complete
-          knowledge of a whole with no knowledge of the parts is the thing
-          classical physics has no room for.
-        </Takeaway>
-        </Row>
 
         <SelfCheck
           question="Someone draws two Bloch spheres for a Bell pair, each with an arrow on it. What is wrong?"
@@ -717,6 +722,7 @@ export default function Entanglement({ page = 0 }) {
         title="The correlations are stronger than any prepared list"
         lede="The last defence of the classical picture is that the answers were fixed in advance. This is the experiment that closes it."
       >
+        <Split lean>
         <Prose>
           <p>
             One reasonable story survives everything so far. Perhaps, when the
@@ -759,6 +765,31 @@ export default function Entanglement({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <RealWorld title="This has been done, carefully, for fifty years">
+            <p>
+              The first convincing runs were in the 1970s and 1980s, and each one
+              left a loophole that a determined sceptic could use. By 2015 three
+              groups had closed the remaining ones at the same time, with detectors
+              good enough and separations wide enough that no explanation of the
+              classical kind survives. The 2022 Nobel Prize in Physics went to
+              three of the people who did this work.
+            </p>
+          </RealWorld>
+
+          <Trap
+            claim="The qubits must be signalling each other during the game."
+            truth="They are not, and part 07 is the reason. Each player's own answers are a fair coin regardless of the other's question. The correlation appears only in the joint score, which is computed afterwards by comparing both records."
+          />
+
+          <Takeaway>
+            Above 75% there is no list. The answers were not decided when the pair
+            was made, and no story in which they were can reproduce what a Bell
+            pair does.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="game"
           label="Play it both ways"
@@ -797,30 +828,6 @@ export default function Entanglement({ page = 0 }) {
           }
         />
 
-        <Row>
-        <RealWorld title="This has been done, carefully, for fifty years">
-          <p>
-            The first convincing runs were in the 1970s and 1980s, and each one
-            left a loophole that a determined sceptic could use. By 2015 three
-            groups had closed the remaining ones at the same time, with detectors
-            good enough and separations wide enough that no explanation of the
-            classical kind survives. The 2022 Nobel Prize in Physics went to
-            three of the people who did this work.
-          </p>
-        </RealWorld>
-
-        <Trap
-          claim="The qubits must be signalling each other during the game."
-          truth="They are not, and part 07 is the reason. Each player's own answers are a fair coin regardless of the other's question. The correlation appears only in the joint score, which is computed afterwards by comparing both records."
-        />
-        </Row>
-
-        <Takeaway>
-          Above 75% there is no list. The answers were not decided when the pair
-          was made, and no story in which they were can reproduce what a Bell
-          pair does.
-        </Takeaway>
-
         <SelfCheck
           question="Why does the classical ceiling not depend on how clever the strategy is?"
           answer="Because with no communication, Alice's answer is a function of x alone and Bob's of y alone. There are only four such functions each, so sixteen plans in total, and you can check every one of them. Three cases out of four is the best any of them manages."
@@ -837,6 +844,7 @@ export default function Entanglement({ page = 0 }) {
         title="Entanglement is a resource, and it gets used up"
         lede="Two classical bits carried by one qubit, using a pair that was shared before either bit existed."
       >
+        <Split lean>
         <Prose>
           <p>
             Everything so far has been about what entanglement is. This part is
@@ -865,6 +873,20 @@ export default function Entanglement({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="Superdense coding sends two bits using nothing but one qubit."
+            truth="It uses one qubit and half of a pair that was distributed earlier. Count everything that crossed the room and it is two qubits for two bits. What is remarkable is that half of the cost can be paid in advance, before the message exists."
+          />
+
+          <Takeaway>
+            A shared pair plus one qubit carries two bits. The pair is spent doing
+            it, which is what makes entanglement a resource rather than a
+            property.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="dense"
           label="Two bits on one qubit"
@@ -873,19 +895,6 @@ export default function Entanglement({ page = 0 }) {
         >
           <SuperdenseCoding />
         </Figure>
-
-        <Row>
-        <Trap
-          claim="Superdense coding sends two bits using nothing but one qubit."
-          truth="It uses one qubit and half of a pair that was distributed earlier. Count everything that crossed the room and it is two qubits for two bits. What is remarkable is that half of the cost can be paid in advance, before the message exists."
-        />
-
-        <Takeaway>
-          A shared pair plus one qubit carries two bits. The pair is spent doing
-          it, which is what makes entanglement a resource rather than a
-          property.
-        </Takeaway>
-        </Row>
 
         <SelfCheck
           question="Alice applies her gate before she has decided which bits to send. Does the protocol still work?"
@@ -912,6 +921,7 @@ export default function Entanglement({ page = 0 }) {
           <EntangleTable />
         </Figure>
 
+        <Split>
         <FoundationsRecap
           caption="Entanglement, claim by claim."
           rows={[
@@ -927,17 +937,21 @@ export default function Entanglement({ page = 0 }) {
           ]}
         />
 
-        <Takeaway>
-          Four amplitudes, one test, and one consequence. If αδ does not equal
-          βγ, the pair does not come apart, neither half has a state of its own,
-          and the correlations that follow are beyond anything a prepared list
-          could arrange.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            Four amplitudes, one test, and one consequence. If αδ does not equal
+            βγ, the pair does not come apart, neither half has a state of its own,
+            and the correlations that follow are beyond anything a prepared list
+            could arrange.
+          </Takeaway>
 
-        <SelfCheck
-          question="What single fact explains the shrunken Bloch arrows and the Bell game score at once?"
-          answer="That the state belongs to the pair and not to the parts. There is nothing local to draw, so the arrows are zero. There is nothing local carrying an answer, so no prepared list exists. The only thing there is to describe is the relationship, which is exactly what the correlation columns measure."
-        />
+          <SelfCheck
+            question="What single fact explains the shrunken Bloch arrows and the Bell game score at once?"
+            answer="That the state belongs to the pair and not to the parts. There is nothing local to draw, so the arrows are zero. There is nothing local carrying an answer, so no prepared list exists. The only thing there is to describe is the relationship, which is exactly what the correlation columns measure."
+          />
+        </Rail>
+        </Split>
+
       </Part>
       )}
 

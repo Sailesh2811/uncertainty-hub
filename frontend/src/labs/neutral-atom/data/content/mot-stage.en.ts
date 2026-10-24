@@ -33,12 +33,12 @@ export const MOT_STAGE_CONTENT: Record<string, ContentRecord> = {
   "mot-beams": {
     tagline: "Three pairs of counter-propagating 780 nm beams, circularly polarized, tuned below the line.",
     summary:
-      "Six beams along three axes cross at the center. Each has a radius of about 1 cm and an intensity near 1.5 times the saturation intensity, and is tuned about 2.5 linewidths, 15 MHz, below the F=2 to F'=3 line. Opposite beams have opposite circular polarizations, which is what lets the magnetic field turn the cooling into trapping.",
+      "Six beams cross at the center: two horizontal pairs at 45 degrees to the cell's long axis, through its side faces, and one pair tilted 30 degrees off vertical, through the top and bottom faces beside the objective. Each has a radius of about 1 cm and an intensity near 1.5 times the saturation intensity, and is tuned about 2.5 linewidths, 15 MHz, below the F=2 to F'=3 line. Opposite beams have opposite circular polarizations, which is what lets the magnetic field turn the cooling into trapping.",
     why: "One pair of beams cools along one axis, so three pairs cool in all directions, and with the field they trap. The detuning sets the temperature and the capture velocity.",
     whatBreaks:
       "If the power in two opposing beams is unbalanced, the cloud is pushed off the center. A wrong polarization handedness turns the trap into an anti-trap and the cloud disappears.",
     engineering:
-      "The light comes from fibers, is expanded to a 1 cm radius and sent through quarter-wave plates. Often a retroreflected pair is used for each axis, with the same power and a mirror and a waveplate on the far side. The repump is overlapped in one of them.",
+      "The light comes from one fiber splitter that feeds six collimators, each expanding its beam to a 1 cm radius behind a quarter-wave plate. The repump rides on the cooling light as a sideband and the D1 light shares the same fibers, so all three leave every collimator. Some machines retroreflect one beam per axis instead, with a mirror and a waveplate on the far side.",
     mathematics:
       "F = hbar k (Gamma / 2) [ s / (1 + s_tot + 4 (Delta - k v - mu' B(x) / hbar)^2 / Gamma^2) - s / (1 + s_tot + 4 (Delta + k v + mu' B(x) / hbar)^2 / Gamma^2) ]",
     quantities: [
@@ -51,7 +51,7 @@ export const MOT_STAGE_CONTENT: Record<string, ContentRecord> = {
   "repump-beam": {
     tagline: "Light on F=1 to F'=2 that brings atoms back into the cooling cycle.",
     summary:
-      "The repump is a beam, a few milliwatts, tuned to the F=1 to F'=2 transition, 6.835 GHz below the cooling light. It overlaps one of the cooling beams. Atoms that leaked from F=2 to F=1 by off-resonant scattering are excited by it and fall back to F=2 half of the time.",
+      "The repump is a beam, a few milliwatts, tuned to the F=1 to F'=2 transition, 6.835 GHz below the cooling light. Here it is a sideband on the cooling light, so it leaves all six collimators with it. Atoms that leaked from F=2 to F=1 by off-resonant scattering are excited by it and fall back to F=2 half of the time.",
     why: "The cooling light cannot see atoms in F=1, so each time an atom leaks there it stops scattering. Without a repump the cloud goes dark in a few milliseconds.",
     whatBreaks:
       "If the repump is weak or off resonance the cloud fades and the atom number drops, and the temperature rises because fewer atoms are being cooled.",
@@ -106,7 +106,7 @@ export const MOT_STAGE_CONTENT: Record<string, ContentRecord> = {
   "shim-coils": {
     tagline: "Three pairs of coils that null the stray field and set the bias field.",
     summary:
-      "The shim coils are three pairs of Helmholtz coils, one per axis, that cancel the Earth's field and any residual from the electronics to under a milligauss, and during the later stages set a bias field of a few gauss along a chosen axis. The bias defines the direction of the atomic spins.",
+      "The shim coils are three pairs of rectangular coils on the coil cage, one per axis, that cancel the Earth's field and any residual from the electronics to under a milligauss, and during the later stages set a bias field of a few gauss along a chosen axis. The bias defines the direction of the atomic spins.",
     why: "Sub-Doppler cooling needs the stray field below a few milligauss, and the qubit needs a stable, uniform field of a few gauss along one axis.",
     whatBreaks:
       "A drifting stray field warms the molasses and a noisy bias current dephases the Zeeman-sensitive states. A field gradient across the array makes the qubit frequency depend on the atom's position.",

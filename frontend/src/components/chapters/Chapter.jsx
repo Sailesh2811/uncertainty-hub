@@ -152,9 +152,17 @@ export function Part({ id, index, eyebrow, title, lede, children }) {
   )
 }
 
-/** Body prose, held to a reading measure regardless of how wide the page is. */
-export function Prose({ children }) {
-  return <div className="chapter-prose">{children}</div>
+/**
+ * Body prose, held to a reading measure regardless of how wide the page is.
+ *
+ * Prose belongs in a Split, beside the figure or the margin cards it talks
+ * about. On its own it is a 42rem column in a 92rem page, and 151 of those
+ * left more than half of most lesson screens blank. `chapterLayout.test.js`
+ * fails on a bare Prose under a Part; `solo` is the deliberate exception, and
+ * it centres the column so the emptiness is at least even.
+ */
+export function Prose({ solo = false, children }) {
+  return <div className={`chapter-prose${solo ? ' is-solo' : ''}`}>{children}</div>
 }
 
 /**
@@ -162,17 +170,87 @@ export function Prose({ children }) {
  *
  * This is the layout the chapter format exists for, and leaving it out was the
  * mistake in the first pass — a reading measure is about 34rem, so a single
- * centred column inside a 78rem page spends more than half the screen on
+ * centred column inside a 92rem page spends more than half the screen on
  * nothing while the figure it describes sits a scroll away. Side by side, the
  * paragraph and its figure are visible at once, which is the only arrangement
  * in which "watch α disagree with P(0)" is an instruction the reader can
  * actually follow.
  *
- * `lean` shifts the balance toward the prose for the parts whose figure is a
- * small diagram rather than an instrument.
+ * The two columns are rarely the same height, and with both started at the
+ * top the shorter one used to leave a block of bare page under itself. So the
+ * shorter column sticks below the lesson bar while the taller one scrolls
+ * past, as long as it fits on screen: a sticky column taller than the
+ * viewport would hide its own bottom until the part ended. Which column that
+ * is depends on the width and on what a figure is showing, so it is measured,
+ * not declared.
+ *
+ * `lean` shifts the balance toward the prose for the parts whose right column
+ * is a small diagram or a stack of margin cards rather than an instrument.
  */
 export function Split({ lean = false, children }) {
-  return <div className={`chapter-split${lean ? ' is-lean' : ''}`}>{children}</div>
+  const ref = useRef(null)
+  const stick = useStickyColumn(ref)
+  return (
+    <div
+      ref={ref}
+      className={`chapter-split${lean ? ' is-lean' : ''}`}
+      data-stick={stick || undefined}
+    >
+      {children}
+    </div>
+  )
+}
+
+// Clear of the sticky lesson bar (the same 5.5rem the parts use as their
+// scroll margin) with a little air below it. Kept in step with
+// `.chapter-split[data-stick]` in chapters.css.
+const STICK_TOP_PX = 96
+const TWO_COLUMN_MIN_PX = 900
+
+/**
+ * Which column of a two-column Split should stick: '1', '2' or null.
+ * Null when the layout is one column, when the columns are within a few
+ * lines of each other, or when the shorter one would not fit on screen.
+ */
+function useStickyColumn(ref) {
+  const [stick, setStick] = useState(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || typeof ResizeObserver === 'undefined' || typeof window === 'undefined') return undefined
+    const measure = () => {
+      const cols = el.children
+      if (cols.length !== 2 || window.innerWidth < TWO_COLUMN_MIN_PX) {
+        setStick(null)
+        return
+      }
+      const a = cols[0].offsetHeight
+      const b = cols[1].offsetHeight
+      const room = window.innerHeight - STICK_TOP_PX - 16
+      const shorter = a < b ? a : b
+      if (Math.abs(a - b) < 80 || shorter > room) setStick(null)
+      else setStick(a < b ? '1' : '2')
+    }
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    for (const child of el.children) ro.observe(child)
+    window.addEventListener('resize', measure)
+    measure()
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [ref])
+  return stick
+}
+
+/**
+ * The margin column of a Split: a figure and the cards that go with it
+ * (Takeaway, Trap, RealWorld), stacked. A part whose figure needs the full
+ * width puts its cards here instead, so the prose still has something beside
+ * it rather than half a page of nothing.
+ */
+export function Rail({ children }) {
+  return <div className="chapter-rail">{children}</div>
 }
 
 /**
@@ -302,39 +380,48 @@ export function Trap({ claim, truth }) {
  */
 export function Worked({ title, question, steps = [], answer }) {
   return (
+    // On a wide page the problem (and, below it, the answer) sits in a left
+    // column and the steps run down the right, so a worked example that used
+    // to be one long box at full width is two halves a reader can scan
+    // across. The source order stays question, steps, answer, which is the
+    // order a screen reader hears it in; only the grid moves the answer.
     <aside className="chapter-worked">
-      <p className="chapter-worked-label">Worked example</p>
-      <h3 className="chapter-worked-title">{title}</h3>
-      {question && <div className="chapter-worked-question">{question}</div>}
-      <ol className="chapter-worked-steps">
-        {steps.map((step, i) => {
-          // A step is either {do, why} or the bare instruction. Both spellings
-          // are in use across the chapters, and reading `step.do` off a string
-          // renders a numbered step with nothing in it, which is a failure a
-          // reader sees and a test does not.
-          const body = typeof step === 'string' ? step : step.do
-          const why = typeof step === 'string' ? null : step.why
-          return (
-            <li key={why ?? i}>
-              <span className="chapter-worked-step-num">{i + 1}</span>
-              <div>
-                <div className="chapter-worked-do">{body}</div>
-                {why && <p className="chapter-worked-why">{why}</p>}
-              </div>
-            </li>
-          )
-        })}
-      </ol>
-      {answer && (
-        // The answer body is wrapped rather than spread into the grid: an
-        // answer made of several nodes (a formula, then a sentence about it)
-        // would otherwise become several grid items and wrap down the 5.5rem
-        // label column one word at a time.
-        <div className="chapter-worked-answer">
-          <span>Answer</span>
-          <div className="chapter-worked-answer-body">{answer}</div>
+      <div className="chapter-worked-grid">
+        <div className="chapter-worked-head">
+          <p className="chapter-worked-label">Worked example</p>
+          <h3 className="chapter-worked-title">{title}</h3>
+          {question && <div className="chapter-worked-question">{question}</div>}
         </div>
-      )}
+        <ol className="chapter-worked-steps">
+          {steps.map((step, i) => {
+            // A step is either {do, why} or the bare instruction. Both spellings
+            // are in use across the chapters, and reading `step.do` off a string
+            // renders a numbered step with nothing in it, which is a failure a
+            // reader sees and a test does not.
+            const body = typeof step === 'string' ? step : step.do
+            const why = typeof step === 'string' ? null : step.why
+            return (
+              <li key={why ?? i}>
+                <span className="chapter-worked-step-num">{i + 1}</span>
+                <div>
+                  <div className="chapter-worked-do">{body}</div>
+                  {why && <p className="chapter-worked-why">{why}</p>}
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+        {answer && (
+          // The answer body is wrapped rather than spread into the grid: an
+          // answer made of several nodes (a formula, then a sentence about it)
+          // would otherwise become several grid items and wrap down the 5.5rem
+          // label column one word at a time.
+          <div className="chapter-worked-answer">
+            <span>Answer</span>
+            <div className="chapter-worked-answer-body">{answer}</div>
+          </div>
+        )}
+      </div>
     </aside>
   )
 }
@@ -369,46 +456,62 @@ export function SelfCheck({ question, answer }) {
       role="group"
       aria-labelledby={questionId}
     >
-      <p className="chapter-check-label" aria-hidden="true">Check yourself</p>
-      <p className="chapter-check-question" id={questionId}>
-        <span className="sr-only">Check yourself: </span>
-        {question}
-      </p>
-      <label className="chapter-check-attempt-label" htmlFor={attemptId}>
-        Your answer first <span>(optional, not saved)</span>
-      </label>
-      <textarea
-        id={attemptId}
-        className="chapter-check-attempt"
-        rows={2}
-        value={attempt}
-        onChange={(e) => setAttempt(e.target.value)}
-      />
-      <button
-        type="button"
-        className="btn-secondary btn-sm chapter-check-toggle"
-        aria-expanded={shown}
-        aria-controls={answerId}
-        onClick={() => setShown((v) => !v)}
-      >
-        {shown ? 'Hide the answer' : 'Show the answer'}
-      </button>
-      {/* The region always exists, so aria-controls points at something even
-          while the answer is closed; only its contents come and go. */}
-      <div id={answerId}>
-        <AnimatePresence initial={false}>
-          {shown && (
-            <Motion.div
-              className="chapter-check-answer"
-              initial={reduce ? false : { height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { height: 0, opacity: 0 }}
-              transition={{ duration: reduce ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div className="chapter-check-answer-body">{answer}</div>
-            </Motion.div>
+      {/* Two halves on a wide page: the question and the reader's own attempt
+          on the left, the answer panel on the right. The panel is drawn while
+          the answer is still hidden, so the right half holds the button
+          rather than nothing, and when it opens the answer lands beside the
+          attempt it is meant to be compared with. */}
+      <div className="chapter-check-grid">
+        <div className="chapter-check-ask">
+          <p className="chapter-check-label" aria-hidden="true">Check yourself</p>
+          <p className="chapter-check-question" id={questionId}>
+            <span className="sr-only">Check yourself: </span>
+            {question}
+          </p>
+          <label className="chapter-check-attempt-label" htmlFor={attemptId}>
+            Your answer first <span>(optional, not saved)</span>
+          </label>
+          <textarea
+            id={attemptId}
+            className="chapter-check-attempt"
+            rows={2}
+            value={attempt}
+            onChange={(e) => setAttempt(e.target.value)}
+          />
+        </div>
+        <div className="chapter-check-reveal">
+          {!shown && (
+            <p className="chapter-check-hint" aria-hidden="true">
+              Commit to an answer, then check it.
+            </p>
           )}
-        </AnimatePresence>
+          <button
+            type="button"
+            className="btn-secondary btn-sm chapter-check-toggle"
+            aria-expanded={shown}
+            aria-controls={answerId}
+            onClick={() => setShown((v) => !v)}
+          >
+            {shown ? 'Hide the answer' : 'Show the answer'}
+          </button>
+          {/* The region always exists, so aria-controls points at something even
+              while the answer is closed; only its contents come and go. */}
+          <div id={answerId}>
+            <AnimatePresence initial={false}>
+              {shown && (
+                <Motion.div
+                  className="chapter-check-answer"
+                  initial={reduce ? false : { height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { height: 0, opacity: 0 }}
+                  transition={{ duration: reduce ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <div className="chapter-check-answer-body">{answer}</div>
+                </Motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
       </div>
     </div>
   )

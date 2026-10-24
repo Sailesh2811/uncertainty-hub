@@ -1,0 +1,669 @@
+/* ================================================== simulations and tools ===
+ * The dock, the charts and the controls they share. Same paper-and-ink language
+ * as the rest of the interface: thin lines, small caps labels, one accent.
+ * ========================================================================= */
+
+/* ------------------------------------------------------------------- dock */
+/* An instrument strip along the bottom of the view. It pins to the bottom of
+   the centre column's middle row, so it overlays the model without resizing
+   the rows the rail and panel live in. */
+.dock {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end;
+  justify-self: stretch;
+  max-height: 54%;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px 10px;
+  overflow: hidden;
+}
+.dock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dock-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.dock-tabs button {
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
+}
+.dock-tabs button:hover {
+  background: var(--hover);
+}
+.dock-tabs button[aria-selected="true"] {
+  color: var(--text-primary);
+  background: var(--accent-dim);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.dock-blurb {
+  margin: 4px 2px 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.dock-body {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.sim-grid {
+  display: grid;
+  grid-template-columns: minmax(230px, 0.8fr) minmax(0, 1.6fr);
+  gap: 14px;
+  align-items: start;
+}
+.sim-grid > .panel-note {
+  grid-column: 1 / -1;
+}
+.sim-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+.sim-plots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 10px 12px;
+  min-width: 0;
+  align-content: start;
+}
+.panel-note {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: var(--text-faint);
+  border-top: 1px dashed var(--line);
+  padding-top: 7px;
+}
+
+/* ------------------------------------------------------------- controls */
+.ctl {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.ctl > label,
+.ctl label:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.ctl label b {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 11.5px;
+}
+.ctl input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  margin: 0;
+}
+.ctl small {
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--text-faint);
+}
+.ctl.seg > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.ctl.seg button,
+.btn-row button,
+.gate-palette button,
+.species-row button {
+  font-size: 11px;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  color: var(--text-secondary);
+}
+.ctl.seg button:hover,
+.btn-row button:hover:not(:disabled),
+.gate-palette button:hover,
+.species-row button:hover {
+  background: var(--hover-strong);
+}
+.ctl.seg button[aria-pressed="true"],
+.gate-palette button[aria-pressed="true"],
+.species-row button[aria-pressed="true"] {
+  background: var(--accent-dim);
+  border-color: var(--accent-line);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.btn-row button:disabled {
+  opacity: 0.4;
+}
+.ctl.toggle {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+.ctl.toggle small {
+  flex-basis: 100%;
+}
+.ctl.select select,
+.ctl.select input {
+  font: inherit;
+  font-size: 11.5px;
+  padding: 3px 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  width: 100%;
+}
+.ctl-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  gap: 6px;
+}
+.gate-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.hint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+.widget {
+  border: 1px solid var(--line-faint);
+  border-radius: var(--radius);
+  padding: 10px;
+  background: var(--bg-inset);
+}
+.widget .sim-grid {
+  grid-template-columns: 1fr;
+}
+.widget .sim-plots {
+  grid-template-columns: 1fr;
+}
+
+/* --------------------------------------------------------------- plots */
+.plot {
+  margin: 0;
+  min-width: 0;
+}
+.plot svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.plot .grid {
+  stroke: var(--line-faint);
+  stroke-width: 1;
+}
+.plot .axis {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.plot .tick {
+  font-size: 8.5px;
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+}
+.plot .label {
+  font-size: 9px;
+  fill: var(--text-secondary);
+}
+.plot .guide {
+  font-size: 8.5px;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 3px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 3px;
+  margin-right: 4px;
+  vertical-align: middle;
+  border-radius: 1px;
+}
+.bloch-row {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 10px;
+  align-items: center;
+  grid-column: 1 / -1;
+}
+.bloch {
+  width: 150px;
+  height: 150px;
+}
+.bloch-shell {
+  fill: var(--bg-raised);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.bloch-ring {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 0.8;
+}
+.bloch-ring.faint {
+  opacity: 0.5;
+}
+.bloch-axis {
+  stroke: var(--line);
+  stroke-width: 0.8;
+}
+.bloch-label {
+  font-size: 8.5px;
+  fill: var(--text-muted);
+}
+.bloch-trace {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  opacity: 0.7;
+}
+.bloch-vector {
+  stroke: var(--signal);
+  stroke-width: 2;
+}
+.bloch-tip {
+  fill: var(--signal);
+}
+
+/* ---------------------------------------------------------- level diagram */
+.levels-diagram {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.species-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.levels-diagram svg {
+  width: 100%;
+  height: auto;
+}
+.lvl-bar {
+  stroke: var(--text-primary);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.lvl-virtual {
+  stroke: var(--text-muted);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+.lvl-name {
+  font-size: 9px;
+  fill: var(--text-primary);
+  font-weight: 600;
+}
+.lvl-sub {
+  font-size: 7.5px;
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+}
+.decay {
+  fill: none;
+  stroke: var(--text-faint);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+.branch {
+  font-size: 7.5px;
+  fill: var(--text-muted);
+}
+.tr {
+  cursor: pointer;
+  outline: none;
+}
+.tr:focus-visible line:last-of-type {
+  stroke-width: 3.2;
+}
+.tr[data-on="true"] {
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.2));
+}
+.tr-label {
+  font-size: 8px;
+  font-weight: 600;
+}
+.tr-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11.5px;
+}
+.tr-card p {
+  margin: 0;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.tr-card small {
+  color: var(--text-faint);
+}
+.tr-card b {
+  font-size: 12.5px;
+}
+
+/* -------------------------------------------------- budget, histogram, schedule */
+.budget ul,
+.histogram ul {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.budget li,
+.histogram li {
+  display: grid;
+  grid-template-columns: 128px 1fr 54px;
+  gap: 8px;
+  align-items: center;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.histogram li {
+  grid-template-columns: 56px 1fr 40px;
+}
+.b-track {
+  position: relative;
+  display: block;
+  height: 10px;
+  background: var(--bg-inset);
+  border-radius: 2px;
+}
+.b-track i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.b-track em {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--signal);
+}
+.budget b,
+.histogram b {
+  text-align: end;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.circuit .wire {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.circuit .gate {
+  cursor: pointer;
+}
+.circuit .box {
+  fill: var(--bg-raised);
+  stroke: var(--accent-line);
+}
+.circuit .box-t {
+  font-size: 8px;
+  fill: var(--text-primary);
+  font-weight: 700;
+}
+.circuit .link {
+  stroke: var(--accent);
+  stroke-width: 1.4;
+}
+.circuit .dot,
+.circuit .box-two {
+  fill: var(--accent);
+}
+.circuit .plus {
+  fill: var(--bg-raised);
+  stroke: var(--accent);
+  stroke-width: 1.4;
+}
+.circuit .plus-l {
+  stroke: var(--accent);
+  stroke-width: 1.4;
+}
+.ion-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ------------------------------------------------- compare, glossary, palette */
+.compare,
+.glossary {
+  grid-column: 3;
+  grid-row: 2 / span 2;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 12px 14px;
+}
+.compare-body,
+.glossary-body {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+}
+.compare-row h3 {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+}
+.compare-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.compare-cols.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+@media (max-width: 560px) {
+  .compare-cols.three {
+    grid-template-columns: 1fr;
+  }
+}
+.compare-cols p {
+  margin: 2px 0 4px;
+  font-size: 12.5px;
+}
+.compare-cols small {
+  display: block;
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: var(--text-faint);
+}
+.compare-row .prose {
+  font-size: 11.5px;
+  margin: 6px 0 0;
+}
+.compare-live {
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  background: var(--accent-dim);
+}
+.glossary-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.glossary-list button {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 4px;
+  text-align: start;
+  border-bottom: 1px solid var(--line-faint);
+}
+.glossary-list button:hover {
+  background: var(--hover);
+}
+.glossary-list small {
+  color: var(--text-muted);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+.prose.strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.search-input {
+  width: 100%;
+  font: inherit;
+  font-size: 13px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  color: var(--text-primary);
+}
+.palette-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 12vh;
+  background: var(--scrim);
+}
+.palette {
+  width: min(560px, calc(100vw - 28px));
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 70vh;
+}
+.palette ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+}
+.palette .palette-option {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 68px 1fr;
+  gap: 2px 8px;
+  text-align: start;
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+/* The active option is the one Enter takes; drawn as a ring as well as a
+   wash, since focus stays in the field. */
+.palette .palette-option[data-active="true"] {
+  background: var(--accent-dim);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.palette .kind {
+  grid-row: 1 / span 2;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  align-self: center;
+}
+.palette li small {
+  color: var(--text-muted);
+  font-size: 10.5px;
+  grid-column: 2;
+}
+.palette .none {
+  margin: 0;
+  padding: 10px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.palette .none:empty {
+  padding: 0;
+}
+
+@media (max-width: 1040px) {
+  .sim-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .dock {
+    grid-column: 1 / -1;
+    max-height: 56vh;
+  }
+  .compare,
+  .glossary {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .bloch-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* During a tour the toolbar moves up into the dock's row, above the caption;
+   the dock stands on it rather than under it. */
+.app[data-sequence="true"] .dock {
+  margin-bottom: 58px;
+  max-height: calc(54% - 58px);
+}
+
+/* The refrigerator console inside the dock: the dock is the surface, so the
+   console drops its own placement and scroll. */
+.console.console-embedded {
+  grid-column: auto;
+  grid-row: auto;
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+}
+
+/* One fabricated chip in the Frequency plan tab. */
+.chip-map svg {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  max-height: 130px;
+  height: auto;
+}

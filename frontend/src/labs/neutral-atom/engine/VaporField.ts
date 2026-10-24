@@ -28,13 +28,21 @@ export class VaporField {
   private captureChance = 0.05;
   private rate = 1;
   private scratch = new THREE.Vector3();
+  /** The wall atoms stop at: an atom on the negative side of it starts over at the source. */
+  private stop: THREE.Plane | null;
 
-  constructor(options: { origin: THREE.Vector3; target: THREE.Vector3; captureRadius: number; size?: number }) {
+  /**
+   * `stop` is the glass the atoms hit, as a plane whose positive side is the
+   * inside of the cell. Without one they run on to twice the source-to-target
+   * distance, which on a stage drawn to scale is through the far wall.
+   */
+  constructor(options: { origin: THREE.Vector3; target: THREE.Vector3; captureRadius: number; size?: number; stop?: THREE.Plane }) {
     this.count = Math.round(260 * quality().particleScale);
     this.origin = options.origin.clone();
     this.target = options.target.clone();
     this.direction = options.target.clone().sub(options.origin).normalize();
     this.captureRadius = options.captureRadius;
+    this.stop = options.stop?.clone() ?? null;
     this.positions = new Float32Array(this.count * 3);
     this.colors = new Float32Array(this.count * 3);
     this.velocities = new Float32Array(this.count * 3);
@@ -76,7 +84,12 @@ export class VaporField {
       .clone()
       .add(new THREE.Vector3((Math.random() - 0.5) * spread, (Math.random() - 0.5) * spread, (Math.random() - 0.5) * spread))
       .normalize();
-    const travel = this.origin.distanceTo(this.target) * 1.8;
+    // A fresh field starts spread along the stream, up to the wall if there is one.
+    let travel = this.origin.distanceTo(this.target) * 1.8;
+    if (this.stop) {
+      const hit = new THREE.Ray(this.origin, dir).distanceToPlane(this.stop);
+      if (hit !== null && hit > 0) travel = Math.min(travel, hit);
+    }
     this.positions.set(
       [this.origin.x + dir.x * travel * phase, this.origin.y + dir.y * travel * phase, this.origin.z + dir.z * travel * phase],
       i * 3,
@@ -111,7 +124,10 @@ export class VaporField {
       if (this.caught[i]) {
         this.age[i] = this.age[i]! + delta;
         if (this.age[i]! > 1.8) this.respawn(i, 0);
-      } else if (this.scratch.set(this.positions[k]!, this.positions[k + 1]!, this.positions[k + 2]!).distanceTo(this.origin) > limit) {
+      } else if (
+        this.scratch.set(this.positions[k]!, this.positions[k + 1]!, this.positions[k + 2]!).distanceTo(this.origin) > limit ||
+        (this.stop && this.stop.distanceToPoint(this.scratch) < 0)
+      ) {
         this.respawn(i, 0);
       }
     }

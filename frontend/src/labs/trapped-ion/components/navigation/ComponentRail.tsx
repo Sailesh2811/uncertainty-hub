@@ -121,6 +121,7 @@ function Row({
     <button
       type="button"
       className={`part${nested ? " child" : ""}`}
+      data-part-id={node.id}
       style={{ ["--cat" as string]: categoryVar(node.category) }}
       aria-current={selected === node.id}
       onClick={() => onSelect(node.id)}

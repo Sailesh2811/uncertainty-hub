@@ -62,6 +62,16 @@ export async function labUrl(lab) {
   return res.data.url
 }
 
+/**
+ * The part of a link's fragment the lab understands: its own hash route,
+ * `#/<stage>/<part>?view=...` (systems/deeplink.ts in each lab). Anything else,
+ * such as an in-page anchor, is dropped rather than handed to the lab.
+ */
+export function labRoute(hash) {
+  if (typeof hash !== 'string' || !hash.startsWith('#/') || hash.length > 300) return ''
+  return hash
+}
+
 /** Load the lab in this tab, recording the hop first. */
 export function enterLab(key, url) {
   markHop(key)

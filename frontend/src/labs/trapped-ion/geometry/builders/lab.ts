@@ -797,7 +797,8 @@ function buildCoils(): THREE.Object3D {
     c.position.set(C.x, (s > 0 ? TOP_FLANGE_Y : BOTTOM_FLANGE_Y) - s * 0.075, C.z);
     group.add(c);
   }
-  for (const k of [PORTS.view, PORTS.dc, PORTS.addressing, PORTS.pumps]) {
+  // Bias coils on the four orthogonal ports (0, 2, 4, 6).
+  for (const k of [PORTS.view, PORTS.dc, PORTS.microwave, PORTS.pumps]) {
     const dir = portDirection(k);
     const c = coil(CHAMBER.portRadius + 0.02, CHAMBER.portRadius + 0.09, 0.07);
     c.quaternion.setFromUnitVectors(UP, dir);
@@ -851,7 +852,7 @@ function buildChamberOptics(): THREE.Object3D {
     fibres.add(col);
   }
 
-  // The individual-addressing objective on port 4, fed by the Raman and 729 nm fibres.
+  // The individual-addressing objective on its 45 degree port, fed by the Raman and 729 nm fibres.
   const addr = new THREE.Group();
   tagPart(addr, "addressing-optics", true);
   const adir = portDirection(PORTS.addressing);
@@ -1037,7 +1038,7 @@ function buildResonator(): THREE.Object3D {
   return g;
 }
 
-/** Where the horn sits: on the front-right port's axis, looking in. */
+/** Where the horn sits: on the axial port's axis, looking in. */
 function hornPoint() {
   return portTip(PORTS.microwave, 0.62);
 }
@@ -1069,7 +1070,8 @@ function buildMicrowaveHorn(): THREE.Object3D {
         from,
         from.clone().add(v(0.06, -0.2, 0.05)),
         v(from.x + 0.1, TABLE_TOP + 0.03, from.z + 0.1),
-        v(SPUR_CHAMBER_X + 0.3, TABLE_TOP + 0.03, from.z),
+        // Behind the chamber and its pump, not under them.
+        v(from.x + 0.1, TABLE_TOP + 0.03, SPUR_END_Z + 0.05),
         v(SPUR_CHAMBER_X + 0.3, TABLE_TOP + 0.03, SPUR_END_Z + 0.05),
         v(SPUR_CHAMBER_X + 0.12, TABLE_TOP + 0.4, SPUR_END_Z + 0.05),
         v(SPUR_CHAMBER_X + 0.12, TRAY_Y - 0.06, SPUR_END_Z + 0.05),

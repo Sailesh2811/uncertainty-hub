@@ -52,6 +52,7 @@ const CHAPTERS = [
   { id: 'trapped_ions_and_atoms', source: './TrappedIonsAndAtoms.jsx' },
   { id: 'diamond_and_spin_qubits', source: './DiamondAndSpinQubits.jsx' },
   { id: 'cryogenics_and_control', source: './CryogenicsAndControl.jsx' },
+  { id: 'density_matrices', source: './DensityMatricesChapter.jsx' },
 ]
 
 describe('chapter pagination', () => {

@@ -5,6 +5,8 @@ import { PartRegistry } from "./PartRegistry";
 import { HotspotLayer, type HotspotSpec } from "./HotspotLayer";
 import { SceneEnvironment } from "./SceneEnvironment";
 import { onLabThemeChange, sceneColors } from "../../shared/labTheme";
+import { ChromeRects, placeCallout, type Placement } from "../../shared/calloutPlacement";
+import { ViewInsets, sideInsets, type Insets } from "../../shared/viewInsets";
 import { ambientMotionAllowed } from "@lab-ti/systems/motion";
 import { quality } from "@lab-ti/systems/quality";
 
@@ -57,7 +59,6 @@ export class Viewer {
   private intersectionObserver: IntersectionObserver;
   private width = 1;
   private height = 1;
-  private bottomInset = 0;
   private isVisible = true;
   private isPageVisible = true;
 
@@ -85,6 +86,17 @@ export class Viewer {
   private interactionUntil = 0;
   private authoring = false;
   private calloutEl: HTMLElement | null = null;
+  /** The panels a callout must keep clear of, read at most four times a second. */
+  private chrome = new ChromeRects(
+    () => this.container.closest<HTMLElement>(".app"),
+    () => this.container.getBoundingClientRect(),
+    () => {
+      this.updateSideInsets();
+      this.positionCallout();
+    },
+  );
+  /** Where the docked panels leave the canvas free; see shared/viewInsets. */
+  private insets = new ViewInsets();
   private calloutId: string | null = null;
 
   constructor(container: HTMLElement, callbacks: ViewerCallbacks = {}) {
@@ -187,9 +199,11 @@ export class Viewer {
 
   private resize = () => {
     this.width = Math.max(this.container.clientWidth, 1);
+    this.chrome.invalidate();
     this.height = Math.max(this.container.clientHeight, 1);
     this.camera.aspect = this.width / this.height;
     this.applyView();
+    this.updateSideInsets();
     this.renderer.setSize(this.width, this.height, false);
     this.hotspots.setPixelSize(
       this.coarsePointer ? HOTSPOT_PIXELS * 1.25 : HOTSPOT_PIXELS,
@@ -206,18 +220,22 @@ export class Viewer {
    * projection matrix, stay correct.
    */
   setBottomInset(pixels: number) {
-    this.bottomInset = Math.max(0, Math.round(pixels));
-    this.applyView();
+    this.setInsets({ bottom: pixels });
+  }
+
+  /** Keeps the model centred in the canvas the panels leave free. */
+  setInsets(insets: Partial<Insets>) {
+    this.insets.set(insets);
     this.scheduler.invalidate();
   }
 
+  private updateSideInsets() {
+    this.chrome.start();
+    this.setInsets(sideInsets(this.container.closest(".app"), this.container.getBoundingClientRect()));
+  }
+
   private applyView() {
-    if (this.bottomInset > 0 && this.bottomInset < this.height * 0.8) {
-      this.camera.setViewOffset(this.width, this.height, 0, this.bottomInset / 2, this.width, this.height);
-    } else {
-      this.camera.clearViewOffset();
-    }
-    this.camera.updateProjectionMatrix();
+    this.insets.apply(this.camera, this.width, this.height);
   }
 
   // ----------------------------------------------------------------- loop
@@ -244,6 +262,10 @@ export class Viewer {
     if (this.controls.update(delta)) this.scheduler.invalidate();
     if (this.hoverProbe) this.resolveHover();
 
+    if (this.insets.step(delta)) {
+      this.insets.apply(this.camera, this.width, this.height);
+      this.scheduler.invalidate();
+    }
     const markersSettled = this.hotspots.update(this.camera, delta, this.selectedId, this.hoveredId);
     let animatorsSettled = true;
     for (const animator of this.animators) {
@@ -252,6 +274,7 @@ export class Viewer {
     if (!this.scheduler.shouldRender(markersSettled && animatorsSettled)) return;
 
     this.positionCallout();
+    this.environment.syncRoom(this.camera);
     this.renderer.render(this.scene, this.camera);
   };
 
@@ -486,9 +509,23 @@ export class Viewer {
       return;
     }
     element.dataset.offscreen = point.behind ? "true" : "false";
+    // Measured before the transform is written, so the read does not force
+    // a second layout in the same frame.
+    const body = element.firstElementChild as HTMLElement | null;
+    const preferred: Placement = {
+      side: point.x > this.width * 0.58 ? "left" : "right",
+      vside: point.y > this.height * 0.62 ? "above" : "below",
+    };
+    const placement = body
+      ? placeCallout(point.x, point.y, body.offsetWidth, body.offsetHeight, this, this.chrome.get(), preferred)
+      : preferred;
     element.style.transform = `translate3d(${Math.round(point.x)}px, ${Math.round(point.y)}px, 0)`;
-    element.dataset.side = point.x > this.width * 0.58 ? "left" : "right";
-    element.dataset.vside = point.y > this.height * 0.62 ? "above" : "below";
+    // No corner clears the panels: hide the label rather than cover them.
+    element.dataset.blocked = placement ? "false" : "true";
+    if (placement) {
+      element.dataset.side = placement.side;
+      element.dataset.vside = placement.vside;
+    }
     element.dataset.behind = point.opacity < 0.35 ? "true" : "false";
   }
 
@@ -525,6 +562,7 @@ export class Viewer {
     this.controls.removeEventListener("start", this.onControlStart);
     this.controls.dispose();
     this.resizeObserver.disconnect();
+    this.chrome.dispose();
     this.intersectionObserver.disconnect();
     document.removeEventListener("visibilitychange", this.onVisibilityChange);
 

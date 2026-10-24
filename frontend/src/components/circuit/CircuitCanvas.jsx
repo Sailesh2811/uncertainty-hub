@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { GATE_DEFS, gateColor } from '../../lib/quantum/gates.js'
 import {
-  gateSpan, gateWires, columnCount, conditionClauses, describeCondition,
+  gateSpan, gateWires, columnCount, conditionClauses, describeCondition, gatesInRect,
 } from '../../lib/quantum/circuitModel.js'
 import { subscribe, getSnapshot, registerDrop, armDrag, consumeClickSuppression } from './dragBus.js'
 
@@ -74,7 +74,8 @@ function GateNode({ gate, row, selected, onSelect, onMove, onDelete, outcome, id
     onClick: e => {
       e.stopPropagation()
       if (consumeClickSuppression()) return // a drag just ended — don't also select
-      onSelect(gate.id)
+      // Shift, Ctrl or Cmd adds the gate to (or takes it out of) the selection.
+      onSelect(gate.id, { additive: e.shiftKey || e.ctrlKey || e.metaKey })
     },
     // Double-click / double-tap removes the gate. Faster than click-then-Del,
     // and the touch equivalent of Delete for readers on tablets. The onClick
@@ -169,7 +170,13 @@ export default function CircuitCanvas({
   circuit,
   sim,
   selectedId,
+  // Several selected gates (the sandbox). When given it decides what draws
+  // as selected; screens that select one gate keep passing selectedId.
+  selectedIds = null,
   onSelect,
+  // With this, dragging on empty canvas draws a band that selects every gate
+  // inside it: onSelectRect(ids, additive).
+  onSelectRect = null,
   onDropNewGate,
   onMoveGate,
   onRewireControl,
@@ -178,8 +185,15 @@ export default function CircuitCanvas({
   // Starting states are part of the question in a review drill (every wire
   // starts in |0⟩), so they are drawn as labels rather than buttons.
   lockInits = false,
+  // Step-through cursor (sandbox only): null is the whole circuit, -1 the
+  // initial state, else the last column that has run. Gates past it are drawn
+  // faded, and with onStepTo the step ruler numbers become buttons.
+  step = null,
+  onStepTo = null,
 }) {
   const { numQubits } = circuit
+  const ahead = g => step != null && g.column > step
+  const isSelected = id => (selectedIds ? selectedIds.has(id) : id === selectedId)
   const measurementById = new Map((sim?.measurements || []).map(m => [m.id, m]))
   // Conditional gates whose bit did not match on this run. Without this a gate
   // that never fired looks identical to one that did, and the learner reads a
@@ -223,6 +237,57 @@ export default function CircuitCanvas({
 
   // Shared pointer-drag state (works for mouse + touch). { active, x, y, target }
   const drag = useSyncExternalStore(subscribe, getSnapshot)
+
+  // Drag-to-select band, in stage coordinates. A gate's own pointerdown stops
+  // propagation, so a band only ever starts on empty canvas. It counts as a
+  // band only past a few pixels, so a plain click still clears the selection.
+  const stageRef = useRef(null)
+  const bandRef = useRef(null)
+  const [band, setBand] = useState(null)
+  const suppressStageClick = useRef(false)
+
+  const bandPoint = e => {
+    const r = stageRef.current.getBoundingClientRect()
+    return { x: e.clientX - r.left, y: e.clientY - r.top }
+  }
+  const onBandDown = e => {
+    if (!onSelectRect || e.button !== 0 || drag.active) return
+    const p = bandPoint(e)
+    bandRef.current = { x0: p.x, y0: p.y, x1: p.x, y1: p.y, additive: e.shiftKey || e.ctrlKey || e.metaKey, live: false }
+  }
+  const onBandMove = e => {
+    const b = bandRef.current
+    if (!b) return
+    const p = bandPoint(e)
+    b.x1 = p.x
+    b.y1 = p.y
+    if (!b.live && Math.hypot(b.x1 - b.x0, b.y1 - b.y0) > 6) {
+      b.live = true
+      e.currentTarget.setPointerCapture?.(e.pointerId)
+    }
+    if (b.live) setBand({ ...b })
+  }
+  const onBandUp = () => {
+    const b = bandRef.current
+    bandRef.current = null
+    if (!b?.live) return
+    setBand(null)
+    suppressStageClick.current = true
+    const left = Math.min(b.x0, b.x1)
+    const right = Math.max(b.x0, b.x1)
+    const top = Math.min(b.y0, b.y1)
+    const bottom = Math.max(b.y0, b.y1)
+    const colAt = x => Math.floor((x - GUTTER) / COL_W)
+    const rowAt = y => Math.floor((y - PAD) / ROW_H)
+    const rect = {
+      colMin: Math.max(0, colAt(left)),
+      colMax: colAt(right),
+      rowMin: Math.max(0, rowAt(top)),
+      rowMax: Math.min(numQubits - 1, rowAt(bottom)),
+    }
+    if (rect.colMax < rect.colMin || rect.rowMax < rect.rowMin) return
+    onSelectRect(gatesInRect(circuit, rect), b.additive)
+  }
 
   // The step grid is drawn to fill whatever width the composer column has,
   // rather than to a fixed count. A fixed count either overflowed into a
@@ -275,10 +340,30 @@ export default function CircuitCanvas({
   return (
     <div className="cs-canvas-scroll" ref={scrollRef}>
       <div
+        ref={stageRef}
         className="relative cs-canvas-stage"
         style={{ '--cs-canvas-min': `${width}px`, height }}
-        onClick={() => onSelect(null)}
+        onClick={() => {
+          if (suppressStageClick.current) { suppressStageClick.current = false; return }
+          onSelect(null)
+        }}
+        onPointerDown={onBandDown}
+        onPointerMove={onBandMove}
+        onPointerUp={onBandUp}
+        onPointerCancel={() => { bandRef.current = null; setBand(null) }}
       >
+        {band && (
+          <div
+            className="cs-select-band absolute"
+            aria-hidden="true"
+            style={{
+              left: Math.min(band.x0, band.x1),
+              top: Math.min(band.y0, band.y1),
+              width: Math.abs(band.x1 - band.x0),
+              height: Math.abs(band.y1 - band.y0),
+            }}
+          />
+        )}
         {/* ── Qubit wires ── */}
         {Array.from({ length: numQubits }).map((_, r) => (
           <div
@@ -374,15 +459,51 @@ export default function CircuitCanvas({
               2-gate canvas with 12 pale "3 4 5 … 14" labels. Cap at four
               empty columns after the last real gate; the drop zone itself
               still extends the full canvas width. ── */}
-        {Array.from({ length: Math.min(cols, lastCol + 5) }).map((_, col) => (
-          <span
-            key={`col-${col}`}
-            className={`cs-step-label absolute${col > lastCol ? ' is-empty' : ''}`}
-            style={{ left: colX(col) - 14, top: 5, width: 28, textAlign: 'center' }}
-          >
-            {col + 1}
-          </span>
-        ))}
+        {Array.from({ length: Math.min(cols, lastCol + 5) }).map((_, col) => {
+          const occupied = onStepTo && circuit.gates.some(g => g.column === col)
+          const style = { left: colX(col) - 14, top: 5, width: 28, textAlign: 'center' }
+          if (!occupied) {
+            return (
+              <span
+                key={`col-${col}`}
+                className={`cs-step-label absolute${col > lastCol ? ' is-empty' : ''}`}
+                style={style}
+              >
+                {col + 1}
+              </span>
+            )
+          }
+          // Clicking a step number puts the cursor after that column; clicking
+          // the current one again lets go of it.
+          const current = step === col
+          return (
+            <button
+              key={`col-${col}`}
+              type="button"
+              className={`cs-step-label cs-step-jump absolute${current ? ' is-current' : ''}`}
+              style={style}
+              aria-pressed={current}
+              aria-label={current ? `Showing the state after step ${col + 1}. Show the whole circuit` : `Show the state after step ${col + 1}`}
+              title={current ? 'Show the whole circuit' : `State after step ${col + 1}`}
+              onClick={e => { e.stopPropagation(); onStepTo(current ? null : col) }}
+            >
+              {col + 1}
+            </button>
+          )
+        })}
+
+        {/* ── Step cursor: a rule just after the last column that has run. ── */}
+        {step != null && (
+          <div
+            className="cs-step-cursor absolute"
+            aria-hidden="true"
+            style={{
+              left: step < 0 ? GUTTER - 6 : colX(step) + COL_W / 2 - 1,
+              top: PAD - 6,
+              height: numQubits * ROW_H + (showClassical ? CLASSICAL_H : 0) + 6,
+            }}
+          />
+        )}
 
         {/* ── Empty state ────────────────────────────────────────────────
              The wires stay visible (they teach the grammar), but no prompt
@@ -395,11 +516,11 @@ export default function CircuitCanvas({
               divider it is rather than as a node sitting on one wire. It has no
               per-wire nodes, so it gets its own pass. ── */}
         {circuit.gates.filter(g => g.type === 'BARRIER').map(gate => {
-          const selected = gate.id === selectedId
+          const selected = isSelected(gate.id)
           return (
             <div
               key={gate.id}
-              className={`cs-barrier${selected ? ' is-selected' : ''}`}
+              className={`cs-barrier${selected ? ' is-selected' : ''}${ahead(gate) ? ' is-ahead' : ''}`}
               style={{ left: colX(gate.column) - COL_W / 2, top: PAD, width: COL_W, height: numQubits * ROW_H }}
             >
               <button
@@ -412,7 +533,7 @@ export default function CircuitCanvas({
                 onClick={e => {
                   e.stopPropagation()
                   if (consumeClickSuppression()) return
-                  onSelect(gate.id)
+                  onSelect(gate.id, { additive: e.shiftKey || e.ctrlKey || e.metaKey })
                 }}
                 onPointerDown={e => {
                   e.stopPropagation()
@@ -435,7 +556,7 @@ export default function CircuitCanvas({
           const wires = gateWires(gate)
           const min = span.min
           const cx = colX(gate.column)
-          const selected = gate.id === selectedId
+          const selected = isSelected(gate.id)
           const accent = gateColor(gate.type).accent
           const containerTop = rowY(min) - ROW_H / 2
           const containerHeight = (span.max - min) * ROW_H + ROW_H
@@ -443,7 +564,7 @@ export default function CircuitCanvas({
           return (
             <div
               key={gate.id}
-              className="absolute cs-gate-wrap"
+              className={`absolute cs-gate-wrap${ahead(gate) ? ' is-ahead' : ''}`}
               style={{ left: cx - COL_W / 2, top: containerTop, width: COL_W, height: containerHeight, pointerEvents: 'none', zIndex: selected ? 8 : 6 }}
             >
               {/* Connector line across the reserved span */}
@@ -519,7 +640,7 @@ export default function CircuitCanvas({
           return (
             <div
               key={`cc-${gate.id}`}
-              className={`cs-cconn-wrap${idle ? ' is-idle' : ''}`}
+              className={`cs-cconn-wrap${idle ? ' is-idle' : ''}${ahead(gate) ? ' is-ahead' : ''}`}
               title={title}
             >
               <div

@@ -15,6 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -218,6 +219,7 @@ export default function TeleportationChapter({ page = 0 }) {
         title="Three qubits, and a line nothing quantum crosses"
         lede="A shared pair, a joint measurement, two ordinary bits, and one correction."
       >
+        <Split lean>
         <Prose>
           <p>
             Three qubits are involved. The first, q0, carries the unknown state
@@ -254,6 +256,20 @@ export default function TeleportationChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="The state travels along the entanglement."
+            truth="Nothing travels along it. The pair is a shared resource that was distributed earlier, and the only thing that moves during the protocol is two classical bits, at ordinary speed, over an ordinary channel."
+          />
+
+          <Takeaway>
+            Share a pair, measure two qubits together, send two bits, apply one
+            correction. Nothing in the list is exotic, and the superdense coding lesson supplied
+            every piece of it.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="circuit"
           label="The whole protocol, with the boundary drawn"
@@ -262,19 +278,6 @@ export default function TeleportationChapter({ page = 0 }) {
         >
           <TeleportCircuit />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          Share a pair, measure two qubits together, send two bits, apply one
-          correction. Nothing in the list is exotic, and the superdense coding lesson supplied
-          every piece of it.
-        </Takeaway>
-
-        <Trap
-          claim="The state travels along the entanglement."
-          truth="Nothing travels along it. The pair is a shared resource that was distributed earlier, and the only thing that moves during the protocol is two classical bits, at ordinary speed, over an ordinary channel."
-        />
-        </Row>
 
         <SelfCheck
           question="Which qubit ends up holding the state, and which qubits are consumed?"
@@ -292,6 +295,7 @@ export default function TeleportationChapter({ page = 0 }) {
         title="Alice's measurement is random, so Bob gets one of four wrong states"
         lede="This is the step people expect to fail, and the reason it does not is that all four wrong states are wrong in known ways."
       >
+        <Split lean>
         <Prose>
           <p>
             Alice cannot choose what her measurement returns. She gets 00, 01,
@@ -326,6 +330,14 @@ export default function TeleportationChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            Four branches, each a quarter, each a known distortion. The randomness
+            is real and it is repairable, which is the whole trick.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="branches"
           label="Four outcomes, four distortions"
@@ -335,7 +347,6 @@ export default function TeleportationChapter({ page = 0 }) {
           <FourBranches />
         </Figure>
 
-        <Row>
         <Worked
           title="Why the outcome cannot depend on the state"
           question={<span>Suppose branch 00 were more likely when Alice sends |0⟩. What would follow?</span>}
@@ -365,12 +376,6 @@ export default function TeleportationChapter({ page = 0 }) {
             </span>
           }
         />
-
-        <Takeaway>
-          Four branches, each a quarter, each a known distortion. The randomness
-          is real and it is repairable, which is the whole trick.
-        </Takeaway>
-        </Row>
 
         <SelfCheck
           question="Alice runs the protocol and gets 10. What does Bob have at that moment?"
@@ -534,6 +539,7 @@ export default function TeleportationChapter({ page = 0 }) {
         title="The original is destroyed, and it has to be"
         lede="At the end Bob has the state. Check what Alice has, and the no cloning theorem from the measurement lesson is doing its work."
       >
+        <Split lean>
         <Prose>
           <p>
             <LessonLink id="measurement" /> proved that no machine can produce two copies of an
@@ -564,6 +570,20 @@ export default function TeleportationChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="Teleportation copies the state and then deletes the original."
+            truth="There is never a moment with two copies to delete one of. Alice's measurement destroys hers before Bob's is usable, and the protocol has no step in between where a copy exists."
+          />
+
+          <Takeaway>
+            The measurement that starts the protocol is the same event that
+            destroys the original. That ordering is what keeps no cloning
+            satisfied at every instant, not just at the end.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="gone"
           label="Both sides, after the protocol"
@@ -572,19 +592,6 @@ export default function TeleportationChapter({ page = 0 }) {
         >
           <OriginalGone />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          The measurement that starts the protocol is the same event that
-          destroys the original. That ordering is what keeps no cloning
-          satisfied at every instant, not just at the end.
-        </Takeaway>
-
-        <Trap
-          claim="Teleportation copies the state and then deletes the original."
-          truth="There is never a moment with two copies to delete one of. Alice's measurement destroys hers before Bob's is usable, and the protocol has no step in between where a copy exists."
-        />
-        </Row>
 
         <SelfCheck
           question="Could Alice keep a backup by not measuring, and send the state some other way?"
@@ -602,6 +609,7 @@ export default function TeleportationChapter({ page = 0 }) {
         title="Teleport half of a pair and two strangers become entangled"
         lede="The protocol never needed the state to be one Alice could describe. Feed it half of another entangled pair and something genuinely new comes out."
       >
+        <Split lean>
         <Prose>
           <p>
             Everything so far teleported a state that Alice could in principle
@@ -635,6 +643,26 @@ export default function TeleportationChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <RealWorld title="Repeaters are the missing piece of a quantum internet">
+            <p>
+              Fibre attenuates single photons by roughly a factor of ten every
+              fifty kilometres, so direct distribution runs out at a few hundred.
+              Working repeaters need entanglement swapping plus quantum memories
+              good enough to hold a half pair while the neighbouring link
+              succeeds, and building those memories is where most of the
+              engineering effort currently goes.
+            </p>
+          </RealWorld>
+
+          <Takeaway>
+            Teleporting half of an entangled pair links two qubits that never
+            met. Chaining that is the only known route to long distance
+            entanglement.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="swap"
           label="Two pairs in, one long pair out"
@@ -643,25 +671,6 @@ export default function TeleportationChapter({ page = 0 }) {
         >
           <EntanglementSwap />
         </Figure>
-
-        <Row>
-        <RealWorld title="Repeaters are the missing piece of a quantum internet">
-          <p>
-            Fibre attenuates single photons by roughly a factor of ten every
-            fifty kilometres, so direct distribution runs out at a few hundred.
-            Working repeaters need entanglement swapping plus quantum memories
-            good enough to hold a half pair while the neighbouring link
-            succeeds, and building those memories is where most of the
-            engineering effort currently goes.
-          </p>
-        </RealWorld>
-
-        <Takeaway>
-          Teleporting half of an entangled pair links two qubits that never
-          met. Chaining that is the only known route to long distance
-          entanglement.
-        </Takeaway>
-        </Row>
 
         <SelfCheck
           question="The middle measures and gets 11 rather than 00. Are Alice and Charlie still entangled?"
@@ -753,6 +762,7 @@ export default function TeleportationChapter({ page = 0 }) {
         title="Mostly a component, rarely a transport protocol"
         lede="The long distance use is the famous one and the rarest. Teleportation is mainly something that happens inside a computer."
       >
+        <Split lean>
         <Prose>
           <p>
             The framing everyone arrives with is transport: a state sent from
@@ -788,6 +798,20 @@ export default function TeleportationChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="Teleportation is a communication technology waiting to be deployed."
+            truth="Its main use is inside quantum computers, where it moves states across a chip and applies gates that are hard to protect. The long distance version needs repeaters, and repeaters need quantum memories that do not exist yet at the required quality."
+          />
+
+          <Takeaway>
+            One primitive, four jobs, one price. Teleportation is a component you
+            will meet inside other protocols far more often than as a protocol in
+            its own right.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="uses"
           label="Four places teleportation appears"
@@ -796,19 +820,6 @@ export default function TeleportationChapter({ page = 0 }) {
         >
           <TeleportUses />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          One primitive, four jobs, one price. Teleportation is a component you
-          will meet inside other protocols far more often than as a protocol in
-          its own right.
-        </Takeaway>
-
-        <Trap
-          claim="Teleportation is a communication technology waiting to be deployed."
-          truth="Its main use is inside quantum computers, where it moves states across a chip and applies gates that are hard to protect. The long distance version needs repeaters, and repeaters need quantum memories that do not exist yet at the required quality."
-        />
-        </Row>
 
         <SelfCheck
           question="Why would a chip designer teleport a state across a processor rather than move it with SWAP gates?"
@@ -835,22 +846,26 @@ export default function TeleportationChapter({ page = 0 }) {
           <TeleportTable />
         </Figure>
 
+        <Split>
         <ProtocolRecap
           caption="The claims of this chapter, in part order."
           rows={RECAP}
         />
 
-        <Takeaway>
-          A pair shared in advance, a joint measurement with four random
-          outcomes, two classical bits, and one correction. The original is
-          destroyed, nothing outruns light, and what arrives is the state
-          itself.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            A pair shared in advance, a joint measurement with four random
+            outcomes, two classical bits, and one correction. The original is
+            destroyed, nothing outruns light, and what arrives is the state
+            itself.
+          </Takeaway>
 
-        <SelfCheck
-          question="Which single fact explains the equal branch probabilities, the no signalling result, and why Bob must wait?"
-          answer="That half of an entangled pair is maximally mixed and no local operation changes that. It forces the four branches to be equally likely whatever the state, it leaves Bob's qubit carrying nothing before the bits arrive, and it is why the classical message is not optional."
-        />
+          <SelfCheck
+            question="Which single fact explains the equal branch probabilities, the no signalling result, and why Bob must wait?"
+            answer="That half of an entangled pair is maximally mixed and no local operation changes that. It forces the four branches to be equally likely whatever the state, it leaves Bob's qubit carrying nothing before the bits arrive, and it is why the classical message is not optional."
+          />
+        </Rail>
+        </Split>
       </Part>
       )}
 

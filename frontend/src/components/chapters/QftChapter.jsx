@@ -15,6 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -217,6 +218,7 @@ export default function QftChapter({ page = 0 }) {
         title="Why this is a Fourier transform and not just called one"
         lede="Stack the outputs as columns and the matrix that appears is the discrete Fourier matrix, entry for entry."
       >
+        <Split lean>
         <Prose>
           <p>
             A transform is defined by what it does to a basis, so writing down
@@ -245,6 +247,20 @@ export default function QftChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="Being the same matrix means it does the same job as an FFT."
+            truth="It applies the same matrix to a different kind of object. An FFT is handed a list of N numbers and returns a list of N numbers. The QFT is applied to a register whose amplitudes nobody can write down and nobody can read back. Part 07 is that difference in full."
+          />
+
+          <Takeaway>
+            The QFT is the discrete Fourier matrix, applied to the amplitudes of a
+            register. It is unitary, so it is a legal gate, and its inverse is the
+            same thing with the phases negated.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="matrix"
           label="The discrete Fourier matrix, as phases"
@@ -253,19 +269,6 @@ export default function QftChapter({ page = 0 }) {
         >
           <DftMatrix />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          The QFT is the discrete Fourier matrix, applied to the amplitudes of a
-          register. It is unitary, so it is a legal gate, and its inverse is the
-          same thing with the phases negated.
-        </Takeaway>
-
-        <Trap
-          claim="Being the same matrix means it does the same job as an FFT."
-          truth="It applies the same matrix to a different kind of object. An FFT is handed a list of N numbers and returns a list of N numbers. The QFT is applied to a register whose amplitudes nobody can write down and nobody can read back. Part 07 is that difference in full."
-        />
-        </Row>
 
         <SelfCheck
           question="The matrix is N by N, and N is 2^n. How can a circuit of n squared gates apply an exponentially large matrix?"
@@ -283,6 +286,7 @@ export default function QftChapter({ page = 0 }) {
         title="The output is not entangled"
         lede="A sum over 2^n terms, each with its own phase, that comes apart completely into n separate qubits. This is why a small circuit is possible at all."
       >
+        <Split lean>
         <Prose>
           <p>
             The formula in part 01 is a sum over N terms and it looks like the
@@ -318,6 +322,20 @@ export default function QftChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="A superposition over 2^n terms must be entangled."
+            truth="No. An equal superposition over every basis string is what n Hadamards on n separate wires produce, and nothing there is entangled either. Entanglement is about whether the state factors, not about how many terms are in the sum when you write it out in one basis."
+          />
+
+          <Takeaway>
+            The transform of a basis state is a product state. It creates no
+            entanglement whatever, which is exactly why n wires can be set
+            independently and the circuit can be small.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="product"
           label="Every wire has a state of its own"
@@ -326,19 +344,6 @@ export default function QftChapter({ page = 0 }) {
         >
           <ProductForm />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          The transform of a basis state is a product state. It creates no
-          entanglement whatever, which is exactly why n wires can be set
-          independently and the circuit can be small.
-        </Takeaway>
-
-        <Trap
-          claim="A superposition over 2^n terms must be entangled."
-          truth="No. An equal superposition over every basis string is what n Hadamards on n separate wires produce, and nothing there is entangled either. Entanglement is about whether the state factors, not about how many terms are in the sum when you write it out in one basis."
-        />
-        </Row>
 
         <Worked
           title="Multiplying the factors out at n = 2"
@@ -440,6 +445,7 @@ export default function QftChapter({ page = 0 }) {
         title="One Hadamard per wire, one rotation per pair"
         lede="Now build what part 04 described. Each gate writes exactly one binary digit of one wire's phase."
       >
+        <Split lean>
         <Prose>
           <p>
             Start with a Hadamard on a wire. It takes |0⟩ to (|0⟩ +
@@ -472,6 +478,20 @@ export default function QftChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="The controlled rotations entangle the wires."
+            truth="They do not, here. Every wire ends with a Bloch vector of length 1, which part 03's figure shows directly. A controlled phase gate can entangle in general, but on the states this circuit produces it only ever adds a phase that the product form was already asking for."
+          />
+
+          <Takeaway>
+            Hadamard writes a wire's first binary digit. Each controlled rotation
+            adds one more, taken from a less significant wire. That is the whole
+            circuit, and it is why there is one rotation for every pair.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="circuit"
           label="Every gate, with the dials live"
@@ -480,19 +500,6 @@ export default function QftChapter({ page = 0 }) {
         >
           <QftCircuit />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          Hadamard writes a wire's first binary digit. Each controlled rotation
-          adds one more, taken from a less significant wire. That is the whole
-          circuit, and it is why there is one rotation for every pair.
-        </Takeaway>
-
-        <Trap
-          claim="The controlled rotations entangle the wires."
-          truth="They do not, here. Every wire ends with a Bloch vector of length 1, which part 03's figure shows directly. A controlled phase gate can entangle in general, but on the states this circuit produces it only ever adds a phase that the product form was already asking for."
-        />
-        </Row>
 
         <SelfCheck
           question="Why does the circuit process the most significant wire first?"
@@ -510,6 +517,7 @@ export default function QftChapter({ page = 0 }) {
         title="The swaps, and the number everyone quotes"
         lede="Count the gates, note what the swaps are for, and then be careful about the comparison the count invites."
       >
+        <Split lean>
         <Prose>
           <p>
             Count them. One Hadamard per wire is n. One rotation per pair of
@@ -543,6 +551,20 @@ export default function QftChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="The final swaps could be dropped to save gates."
+            truth="They are already free, so there is nothing to save. But they cannot simply be ignored either: without them the register is in reverse bit order, and anything reading it afterwards has to know that. Dropping them is a relabelling, not a deletion."
+          />
+
+          <Takeaway>
+            About n squared over two gates, plus swaps that are free. That is a
+            real fact about the circuit. What it is not is a like for like
+            comparison against the FFT.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="cost"
           label="The gate count, and the comparison to be careful with"
@@ -551,19 +573,6 @@ export default function QftChapter({ page = 0 }) {
         >
           <GateCount />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          About n squared over two gates, plus swaps that are free. That is a
-          real fact about the circuit. What it is not is a like for like
-          comparison against the FFT.
-        </Takeaway>
-
-        <Trap
-          claim="The final swaps could be dropped to save gates."
-          truth="They are already free, so there is nothing to save. But they cannot simply be ignored either: without them the register is in reverse bit order, and anything reading it afterwards has to know that. Dropping them is a relabelling, not a deletion."
-        />
-        </Row>
 
         <Worked
           title="The count at n = 4"
@@ -667,6 +676,7 @@ export default function QftChapter({ page = 0 }) {
         title="Turning a period into a position"
         lede="One measurement is all you ever get. The transform arranges for one measurement to be enough."
       >
+        <Split lean>
         <Prose>
           <p>
             Suppose the register holds an equal superposition of the basis
@@ -709,6 +719,32 @@ export default function QftChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="Shifting the periodic state changes the answer."
+            truth="It changes every phase and no probability. The peaks stay exactly where they were, which is essential: in period finding the offset is unknown, and an answer that depended on it would be unusable."
+          />
+
+          <RealWorld title="Where this becomes Shor">
+            <p>
+              Shor's algorithm reduces factoring to finding the period of a
+              function built from the number you want to factor. Evaluating that
+              function into a register and measuring the output leaves the input
+              register in exactly the periodic state above. The transform then
+              turns that period into a measurable position, and a continued
+              fraction step turns the measured position into r. Every part of that
+              chain except the transform is classical.
+            </p>
+          </RealWorld>
+
+          <Takeaway>
+            The transform converts a period into a position. That is one number,
+            it survives measurement, and it is the only property of the QFT any
+            real algorithm uses.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="peaks"
           label="Periodic in, peaked out"
@@ -717,19 +753,6 @@ export default function QftChapter({ page = 0 }) {
         >
           <PeriodPeaks />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          The transform converts a period into a position. That is one number,
-          it survives measurement, and it is the only property of the QFT any
-          real algorithm uses.
-        </Takeaway>
-
-        <Trap
-          claim="Shifting the periodic state changes the answer."
-          truth="It changes every phase and no probability. The peaks stay exactly where they were, which is essential: in period finding the offset is unknown, and an answer that depended on it would be unusable."
-        />
-        </Row>
 
         <Worked
           title="A comb of period 2 on three qubits"
@@ -742,18 +765,6 @@ export default function QftChapter({ page = 0 }) {
           ]}
           answer="Both combs give outcome 0 or 4, each with probability one half. The shift changed a sign and moved no peak, and N divided by the spacing 4 gives back r = 2."
         />
-
-        <RealWorld title="Where this becomes Shor">
-          <p>
-            Shor's algorithm reduces factoring to finding the period of a
-            function built from the number you want to factor. Evaluating that
-            function into a register and measuring the output leaves the input
-            register in exactly the periodic state above. The transform then
-            turns that period into a measurable position, and a continued
-            fraction step turns the measured position into r. Every part of that
-            chain except the transform is classical.
-          </p>
-        </RealWorld>
 
         <SelfCheck
           question="N is 256 and the measured outcomes cluster at 0, 32, 64, 96 and so on. What is r?"
@@ -771,6 +782,7 @@ export default function QftChapter({ page = 0 }) {
         title="Throwing away the rotations that are too small to apply"
         lede="Most of the gates in a large QFT turn by less than the machine's own error. Leaving them out makes the result better."
       >
+        <Split lean>
         <Prose>
           <p>
             R_k turns by pi over 2^(k-1). By R_10 that is about a third of a
@@ -798,6 +810,20 @@ export default function QftChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="An approximate algorithm gives an approximate answer."
+            truth="Not here. Period finding reads which peak the measurement landed on, and a small phase error does not move a peak to a different integer. The approximation shifts probability slightly, and the answer that comes out is still exact."
+          />
+
+          <Takeaway>
+            Drop rotations finer than the noise floor. The cost goes from n
+            squared to about n log n, and on a real device the approximation is
+            more accurate than the exact circuit.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="approx"
           label="What a cutoff costs"
@@ -806,19 +832,6 @@ export default function QftChapter({ page = 0 }) {
         >
           <ApproximateQft />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          Drop rotations finer than the noise floor. The cost goes from n
-          squared to about n log n, and on a real device the approximation is
-          more accurate than the exact circuit.
-        </Takeaway>
-
-        <Trap
-          claim="An approximate algorithm gives an approximate answer."
-          truth="Not here. Period finding reads which peak the measurement landed on, and a small phase error does not move a peak to a different integer. The approximation shifts probability slightly, and the answer that comes out is still exact."
-        />
-        </Row>
 
         <SelfCheck
           question="Why does the approximation get relatively cheaper as n grows?"
@@ -836,6 +849,7 @@ export default function QftChapter({ page = 0 }) {
         title="The chapter on one page"
         lede="Each claim the chapter made, with what it rests on and the part that shows it."
       >
+        <Split>
         <Figure
           id="catalogue"
           label="Nine claims, and what each rests on"
@@ -845,18 +859,21 @@ export default function QftChapter({ page = 0 }) {
           <FourierRecap rows={RECAP} />
         </Figure>
 
-        <Takeaway>
-          The QFT applies the discrete Fourier matrix to 2^n amplitudes using
-          about n squared gates, producing a product state whose wires hold the
-          input as binary fractions. It cannot be used as a fast FFT, because
-          loading and reading are both exponential. It is used to turn periodic
-          structure into a position that a single measurement can find.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            The QFT applies the discrete Fourier matrix to 2^n amplitudes using
+            about n squared gates, producing a product state whose wires hold the
+            input as binary fractions. It cannot be used as a fast FFT, because
+            loading and reading are both exponential. It is used to turn periodic
+            structure into a position that a single measurement can find.
+          </Takeaway>
 
-        <SelfCheck
-          question="One sentence: what does the QFT let you do that you could not do before?"
-          answer="It lets a single measurement reveal the period of a state, by moving that period from the phases, where no measurement can see it, into the probabilities, where one can. Everything else about the transform is machinery for that."
-        />
+          <SelfCheck
+            question="One sentence: what does the QFT let you do that you could not do before?"
+            answer="It lets a single measurement reveal the period of a state, by moving that period from the phases, where no measurement can see it, into the probabilities, where one can. Everything else about the transform is machinery for that."
+          />
+        </Rail>
+        </Split>
       </Part>
       )}
 

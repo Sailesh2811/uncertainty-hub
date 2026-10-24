@@ -15,7 +15,7 @@
  * "continue here" card can redraw the same figure in white ink.
  *
  * Layout: the viewBox is 240 by 132 and every figure keeps a 12-unit margin
- * and is centred on x = 120, so the seven cards line up as a set.
+ * and is centred on x = 120, so the cards line up as a set.
  */
 
 const W = 240
@@ -266,6 +266,36 @@ function Hardware() {
   )
 }
 
+/** Course 8: a mixed state inside the Bloch ball, and its density matrix. */
+function Information() {
+  return (
+    <Frame title="A mixed state inside the Bloch ball, beside its density matrix">
+      <circle className="ca-accent-soft ca-line" cx="86" cy="66" r="44" />
+      <ellipse className="ca-faint ca-dash" cx="86" cy="66" rx="44" ry="13" />
+      <line className="ca-faint ca-dash" x1="86" y1="22" x2="86" y2="110" />
+      <circle className="ca-ink-fill" cx="86" cy="22" r="2.5" />
+      <circle className="ca-ink-fill" cx="86" cy="110" r="2.5" />
+      <text className="ca-label" x="92" y="19">|0⟩</text>
+      <text className="ca-label" x="92" y="122">|1⟩</text>
+      <line className="ca-accent ca-thick" x1="86" y1="66" x2="102" y2="46" />
+      <circle className="ca-accent-fill" cx="102" cy="46" r="4.5" />
+      <text className="ca-label" x="108" y="44">r</text>
+
+      <text className="ca-label ca-end" x="150" y="70">ρ =</text>
+      <line className="ca-line" x1="156" y1="40" x2="156" y2="92" />
+      <line className="ca-line" x1="226" y1="40" x2="226" y2="92" />
+      <rect className="ca-card ca-accent" x="162" y="44" width="26" height="20" rx="2" />
+      <rect className="ca-card ca-line" x="194" y="44" width="26" height="20" rx="2" />
+      <rect className="ca-card ca-line" x="162" y="68" width="26" height="20" rx="2" />
+      <rect className="ca-card ca-accent" x="194" y="68" width="26" height="20" rx="2" />
+      <text className="ca-label ca-mid" x="175" y="58">.74</text>
+      <text className="ca-label ca-mid ca-muted" x="207" y="58">.18</text>
+      <text className="ca-label ca-mid ca-muted" x="175" y="82">.18</text>
+      <text className="ca-label ca-mid" x="207" y="82">.26</text>
+    </Frame>
+  )
+}
+
 const ART = {
   foundations: Foundations,
   protocols: Protocols,
@@ -274,6 +304,7 @@ const ART = {
   applied: Applied,
   faulttolerance: FaultTolerance,
   hardware: Hardware,
+  information: Information,
 }
 
 export default function CourseArt({ course }) {

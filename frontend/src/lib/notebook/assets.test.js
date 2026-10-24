@@ -68,6 +68,7 @@ const {
   isAssetUrl,
   uploadImage,
   countEmbeddedImages,
+  countInlineBlockImages,
   migrateNoteImages,
   deleteNoteAssets,
 } = await import('./assets.js')
@@ -275,5 +276,37 @@ describe('deleteNoteAssets', () => {
     currentUser = { id: 'user-1' }
     expect(await deleteNoteAssets('')).toEqual({ deleted: 0 })
     expect(removed).toHaveLength(0)
+  })
+})
+
+
+describe('migrateNoteImages, plots and sketches', () => {
+  beforeEach(() => { uploads = []; failNextUpload = null })
+
+  it('lifts a code result plot to { url } and a sketch to its URL', async () => {
+    const note = {
+      id: 'note-9',
+      content: [
+        { type: 'code', code: 'x', lastResult: { status: 'ok', images: [PNG_B64, { url: 'https://kept.test/a.png' }] } },
+        { type: 'sketch', src: PNG_DATA_URL },
+      ],
+    }
+    expect(countInlineBlockImages(note)).toBe(2)
+    const result = await migrateNoteImages(note)
+    expect(result.changed).toBe(true)
+    expect(result.uploaded).toBe(2)
+    const [code, sketch] = result.content
+    expect(code.lastResult.images[0].url).toMatch(/notebook-assets\/user-1\/note-9\//)
+    expect(code.lastResult.images[1]).toEqual({ url: 'https://kept.test/a.png' })
+    expect(sketch.src).toMatch(/^https:\/\/proj\.supabase\.co\//)
+    expect(countInlineBlockImages({ content: result.content })).toBe(0)
+  })
+
+  it('keeps a plot inline when its upload fails', async () => {
+    failNextUpload = new Error('quota')
+    const note = { id: 'n', content: [{ type: 'code', lastResult: { images: [PNG_B64] } }] }
+    const result = await migrateNoteImages(note)
+    expect(result.failed).toBe(1)
+    expect(result.content[0].lastResult.images).toEqual([PNG_B64])
   })
 })

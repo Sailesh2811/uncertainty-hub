@@ -15,6 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -228,6 +229,7 @@ export default function DeutschJozsaChapter({ page = 0 }) {
         title="Why half the table settles nothing"
         lede="The number to beat, and the reason it is a proper bound rather than the best anybody has managed so far."
       >
+        <Split lean>
         <Prose>
           <p>
             Start querying. If two answers ever disagree, the function cannot be
@@ -260,6 +262,20 @@ export default function DeutschJozsaChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="A cleverer choice of which inputs to check would do better."
+            truth="It would not. Any half of the table is consistent with both kinds, so no strategy for picking inputs escapes it. This is why the bound is a proof and not a record."
+          />
+
+          <Takeaway>
+            Two queries in the best case, and one more than half the table in the
+            worst. The worst case is what a deterministic algorithm must survive,
+            and it grows exponentially in n.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="classical"
           label="Running the worst case, one query at a time"
@@ -268,19 +284,6 @@ export default function DeutschJozsaChapter({ page = 0 }) {
         >
           <ClassicalQueries />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          Two queries in the best case, and one more than half the table in the
-          worst. The worst case is what a deterministic algorithm must survive,
-          and it grows exponentially in n.
-        </Takeaway>
-
-        <Trap
-          claim="A cleverer choice of which inputs to check would do better."
-          truth="It would not. Any half of the table is consistent with both kinds, so no strategy for picking inputs escapes it. This is why the bound is a proof and not a record."
-        />
-        </Row>
 
         <Worked
           title="The cost at n = 4"
@@ -379,6 +382,7 @@ export default function DeutschJozsaChapter({ page = 0 }) {
         title="The answer ends up on the wire the oracle did not write to"
         lede="Set the target to |−⟩ and something strange happens: the target does not change, and the input does."
       >
+        <Split lean>
         <Prose>
           <p>
             Prepare the target in the state |−⟩, which is
@@ -409,6 +413,20 @@ export default function DeutschJozsaChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="The sign really belongs to the target, since that is the wire the oracle acted on."
+            truth="A scalar in front of a product state belongs to neither wire in particular. Writing it on the input is a choice, and it is the useful choice, because the input register is the one about to be interfered."
+          />
+
+          <Takeaway>
+            With the target in |−⟩, the oracle stops writing bits and starts
+            writing signs. That is the whole mechanism, and every algorithm in the
+            rest of this course uses it.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="kickback"
           label="The target does not move, the input picks up a sign"
@@ -417,19 +435,6 @@ export default function DeutschJozsaChapter({ page = 0 }) {
         >
           <PhaseKickback />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          With the target in |−⟩, the oracle stops writing bits and starts
-          writing signs. That is the whole mechanism, and every algorithm in the
-          rest of this course uses it.
-        </Takeaway>
-
-        <Trap
-          claim="The sign really belongs to the target, since that is the wire the oracle acted on."
-          truth="A scalar in front of a product state belongs to neither wire in particular. Writing it on the input is a choice, and it is the useful choice, because the input register is the one about to be interfered."
-        />
-        </Row>
 
         <Worked
           title="Kickback with a constant oracle"
@@ -458,6 +463,7 @@ export default function DeutschJozsaChapter({ page = 0 }) {
         title="The whole truth table, in signs, after a single call"
         lede="Put the input register in a superposition of all 2^n inputs first. The one oracle call then marks every one of them."
       >
+        <Split lean>
         <Prose>
           <p>
             Apply a Hadamard to each of the n input wires. <LessonLink id="superposition" /> showed what
@@ -490,6 +496,20 @@ export default function DeutschJozsaChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="The computer evaluated f at 2^n places, so it did 2^n times the work."
+            truth="It applied one gate to one register. Nothing was evaluated 2^n times, and nothing is stored 2^n ways that you can read out. The register holds one state, and it is the interference of that state that produces an answer."
+          />
+
+          <Takeaway>
+            One oracle call puts the whole truth table into the register as a
+            pattern of signs. Nothing about that pattern is measurable yet,
+            because the signs do not affect any probability.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="circuit"
           label="The circuit, stepped through"
@@ -507,19 +527,6 @@ export default function DeutschJozsaChapter({ page = 0 }) {
         >
           <SignedRegister />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          One oracle call puts the whole truth table into the register as a
-          pattern of signs. Nothing about that pattern is measurable yet,
-          because the signs do not affect any probability.
-        </Takeaway>
-
-        <Trap
-          claim="The computer evaluated f at 2^n places, so it did 2^n times the work."
-          truth="It applied one gate to one register. Nothing was evaluated 2^n times, and nothing is stored 2^n ways that you can read out. The register holds one state, and it is the interference of that state that produces an answer."
-        />
-        </Row>
 
         <SelfCheck
           question="Two different balanced oracles produce different sign patterns. What do their measurement statistics look like at this point in the circuit?"
@@ -619,6 +626,7 @@ export default function DeutschJozsaChapter({ page = 0 }) {
         title="Reading the register, and what else it says"
         lede="The verdict is one bit. The register is n bits, and the rest of it is not noise."
       >
+        <Split lean>
         <Prose>
           <p>
             Measure the input register. If every wire reads 0, the function is
@@ -651,6 +659,20 @@ export default function DeutschJozsaChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="Since the result is exact, running the circuit twice is pointless."
+            truth="It is pointless on a perfect simulator. On hardware it is not, because a real device has readout error and gate error, and repetition is how those are distinguished from the answer. The algorithm is exact, the machine is not."
+          />
+
+          <Takeaway>
+            All zeros means constant, anything else means balanced, and the answer
+            is exact. The measured string additionally names which input bits f
+            reads, which is Bernstein-Vazirani for free.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="verdict"
           label="One query, one readout, the whole register"
@@ -659,19 +681,6 @@ export default function DeutschJozsaChapter({ page = 0 }) {
         >
           <VerdictReadout />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          All zeros means constant, anything else means balanced, and the answer
-          is exact. The measured string additionally names which input bits f
-          reads, which is Bernstein-Vazirani for free.
-        </Takeaway>
-
-        <Trap
-          claim="Since the result is exact, running the circuit twice is pointless."
-          truth="It is pointless on a perfect simulator. On hardware it is not, because a real device has readout error and gate error, and repetition is how those are distinguished from the answer. The algorithm is exact, the machine is not."
-        />
-        </Row>
 
         <SelfCheck
           question="An oracle at n = 4 returns the parity of the first and third input bits. What does the register read?"
@@ -759,6 +768,7 @@ export default function DeutschJozsaChapter({ page = 0 }) {
         title="Exponential against what, exactly"
         lede="The gap is real, and it is against classical algorithms that must be right every time. Allow a classical algorithm to be wrong once in a billion and the picture changes a lot."
       >
+        <Split lean>
         <Prose>
           <p>
             The headline is exponential. One query against 2^(n-1) + 1 is as
@@ -798,6 +808,30 @@ export default function DeutschJozsaChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="Deutsch-Jozsa shows quantum computers are exponentially faster."
+            truth="It shows one query problem where the exact classical cost is exponential. It says nothing about problems anyone has, and nothing about a classical algorithm willing to be wrong once in a billion. The honest sentence is that it was the first provable separation, and that is a claim about theory."
+          />
+
+          <RealWorld title="Why it still gets taught first">
+            <p>
+              Because every part of it is reusable. Prepare a uniform
+              superposition, query an oracle once with the target in |−⟩, and
+              interfere the result: that is the skeleton of Bernstein-Vazirani,
+              Simon, Grover and phase estimation. The problem is a toy and the
+              machinery is not.
+            </p>
+          </RealWorld>
+
+          <Takeaway>
+            Exponential against exact classical algorithms, and about thirty
+            queries against one against randomized ones. Both are true. Quoting
+            only the first is how the overclaims start.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="gap"
           label="Three costs, on one set of axes"
@@ -806,29 +840,6 @@ export default function DeutschJozsaChapter({ page = 0 }) {
         >
           <TheGapHonestly />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          Exponential against exact classical algorithms, and about thirty
-          queries against one against randomized ones. Both are true. Quoting
-          only the first is how the overclaims start.
-        </Takeaway>
-
-        <Trap
-          claim="Deutsch-Jozsa shows quantum computers are exponentially faster."
-          truth="It shows one query problem where the exact classical cost is exponential. It says nothing about problems anyone has, and nothing about a classical algorithm willing to be wrong once in a billion. The honest sentence is that it was the first provable separation, and that is a claim about theory."
-        />
-        </Row>
-
-        <RealWorld title="Why it still gets taught first">
-          <p>
-            Because every part of it is reusable. Prepare a uniform
-            superposition, query an oracle once with the target in |−⟩, and
-            interfere the result: that is the skeleton of Bernstein-Vazirani,
-            Simon, Grover and phase estimation. The problem is a toy and the
-            machinery is not.
-          </p>
-        </RealWorld>
 
         <SelfCheck
           question="Why does the randomized classical cost not depend on n?"
@@ -846,6 +857,7 @@ export default function DeutschJozsaChapter({ page = 0 }) {
         title="The chapter on one page"
         lede="Each claim the chapter made, with what it rests on and the part that shows it."
       >
+        <Split>
         <Figure
           id="catalogue"
           label="Nine claims, and what each rests on"
@@ -855,18 +867,21 @@ export default function DeutschJozsaChapter({ page = 0 }) {
           <SearchRecap rows={RECAP} />
         </Figure>
 
-        <Takeaway>
-          Spread the inputs, put the target in |−⟩, query once so the answer
-          lands as signs, then interfere so the signs become heights. Read the
-          register: all zeros means constant. The promise is what makes the
-          answer exact, and the speedup is exponential only against classical
-          algorithms that are never allowed to be wrong.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            Spread the inputs, put the target in |−⟩, query once so the answer
+            lands as signs, then interfere so the signs become heights. Read the
+            register: all zeros means constant. The promise is what makes the
+            answer exact, and the speedup is exponential only against classical
+            algorithms that are never allowed to be wrong.
+          </Takeaway>
 
-        <SelfCheck
-          question="Which single idea from this chapter is used by every later algorithm in the course?"
-          answer="Phase kickback. Preparing the target in |−⟩ so that an oracle writes its answer as a phase on the input register is what makes the answer something interference can act on, and Bernstein-Vazirani, Simon, Grover and phase estimation all open with the same move."
-        />
+          <SelfCheck
+            question="Which single idea from this chapter is used by every later algorithm in the course?"
+            answer="Phase kickback. Preparing the target in |−⟩ so that an oracle writes its answer as a phase on the input register is what makes the answer something interference can act on, and Bernstein-Vazirani, Simon, Grover and phase estimation all open with the same move."
+          />
+        </Rail>
+        </Split>
       </Part>
       )}
 

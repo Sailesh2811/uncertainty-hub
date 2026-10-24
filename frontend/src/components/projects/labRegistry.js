@@ -22,6 +22,7 @@ const QGANLab = lazy(() => import('./QGANLab.jsx'))
 const HHLLab = lazy(() => import('./HHLLab.jsx'))
 const BarrenPlateauLab = lazy(() => import('./BarrenPlateauLab.jsx'))
 const QAOALogisticsLab = lazy(() => import('./QAOALogisticsLab.jsx'))
+const TomographyLab = lazy(() => import('./TomographyLab.jsx'))
 
 export const PROJECT_LABS = {
   'quantum-random-number-generator': QRNGLab,
@@ -36,6 +37,7 @@ export const PROJECT_LABS = {
   'shor-factoring-rsa': ShorLab,
   'quantum-phase-estimation-chemistry': QPELab,
   'portfolio-optimization-quantum-finance': QPFinanceLab,
+  'quantum-state-tomography': TomographyLab,
   'surface-code-logical-qubit': SurfaceCodeLab,
   'error-mitigation-zne-pec': ErrorMitigationLab,
   'quantum-gan-financial-distributions': QGANLab,

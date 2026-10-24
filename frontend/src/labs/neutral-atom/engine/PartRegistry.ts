@@ -36,6 +36,25 @@ export function tagPart(object: THREE.Object3D, id: string, pickable = true): TH
 }
 
 /**
+ * Ids tagged on more than one object under `root`. The registry keeps the
+ * last object it meets for an id, so a second tag silently replaces the first:
+ * a beam tagged with its laser's id once became the laser in the registry, and
+ * selecting the laser selected a line of light. Each id belongs on exactly one
+ * object (tag the group, leave its pieces untagged).
+ */
+export function duplicateTags(root: THREE.Object3D): string[] {
+  const seen = new Set<string>();
+  const twice = new Set<string>();
+  root.traverse((child) => {
+    const id = child.userData[PART_ID_KEY];
+    if (typeof id !== "string") return;
+    if (seen.has(id)) twice.add(id);
+    seen.add(id);
+  });
+  return [...twice];
+}
+
+/**
  * Walks up from a hit object to the innermost tagged ancestor, which is the
  * most specific part containing that surface. `accept` lets the caller skip
  * ancestors that are not currently selectable and keep climbing.
@@ -64,6 +83,10 @@ export class PartRegistry {
   /** Indexes every tagged object under `root`. Call once after a build. */
   index(root: THREE.Object3D) {
     if (!this.roots.includes(root)) this.roots.push(root);
+    if (import.meta.env?.DEV) {
+      const twice = duplicateTags(root);
+      if (twice.length) console.warn(`[parts] tagged on more than one object, the last wins: ${twice.join(", ")}`);
+    }
     root.traverse((child) => {
       const id = child.userData[PART_ID_KEY];
       if (typeof id !== "string") return;

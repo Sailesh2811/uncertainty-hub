@@ -36,6 +36,7 @@ export function blocksToDoc(manager, content) {
           framework: block.framework || 'qiskit',
           code: block.code || '',
           lastResult: block.lastResult || null,
+          withAbove: Boolean(block.withAbove),
         },
       })
     } else if (block.type === 'circuit') {
@@ -58,6 +59,7 @@ export function blocksToDoc(manager, content) {
           kind: block.kind || 'line',
           title: block.title || '',
           xLabel: block.xLabel || '',
+          yFrom: block.yFrom === 'data' ? 'data' : 'zero',
           yLabel: block.yLabel || '',
         },
       })
@@ -118,6 +120,8 @@ export function docToBlocks(manager, docJSON) {
         framework: node.attrs?.framework || 'qiskit',
         code: node.attrs?.code || '',
         lastResult: node.attrs?.lastResult || null,
+        // Only stored when on, so the common cell's JSON does not change.
+        ...(node.attrs?.withAbove ? { withAbove: true } : {}),
       })
     } else if (node.type === 'circuitNode') {
       flush()
@@ -142,6 +146,7 @@ export function docToBlocks(manager, docJSON) {
         title: node.attrs?.title || '',
         xLabel: node.attrs?.xLabel || '',
         yLabel: node.attrs?.yLabel || '',
+        ...(node.attrs?.yFrom === 'data' ? { yFrom: 'data' } : {}),
       })
     } else {
       buffer.push(node)

@@ -26,7 +26,7 @@ def certificate(request: Request):
         "load your progress",
     ).data
     review = run_query(
-        db.table("review_items").select("streak, updated_at").eq("user_id", user.id),
+        db.table("review_items").select("lesson_id, streak, updated_at").eq("user_id", user.id),
         "load your review history",
     ).data
     attempts = run_query(

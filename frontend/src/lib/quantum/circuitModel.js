@@ -263,6 +263,139 @@ export function removeGate(circuit, id) {
   return { ...circuit, gates: circuit.gates.filter(g => g.id !== id) }
 }
 
+// ── Groups ───────────────────────────────────────────────────────────────────
+//
+// A selection of several gates moves, copies and pastes as one rigid shape:
+// every gate shifts by the same wires and columns, so the relative layout the
+// learner built (a CX ladder, an oracle block) survives. A group move that
+// would leave the register or land on a gate outside the group returns the
+// circuit unchanged, the same rule as an illegal single drop, and the caller
+// must not push an undo step for it.
+
+// A barrier holds every wire, so it shifts in time only.
+function shiftGate(gate, dRow, dCol) {
+  if (gate.type === 'BARRIER') return { ...gate, column: gate.column + dCol }
+  return {
+    ...gate,
+    targets: gate.targets.map(t => t + dRow),
+    controls: (gate.controls || []).map(c => c + dRow),
+    column: gate.column + dCol,
+  }
+}
+
+function fitsAmong(others, moved, numQubits) {
+  for (const g of moved) {
+    if (g.column < 0) return false
+    const s = gateSpan(g)
+    if (s.min < 0 || s.max > numQubits - 1) return false
+    const clash = others.some(o => {
+      if (o.column !== g.column) return false
+      const os = gateSpan(o)
+      return s.min <= os.max && os.min <= s.max
+    })
+    if (clash) return false
+  }
+  return true
+}
+
+export function moveGates(circuit, ids, dRow, dCol) {
+  const set = new Set(ids)
+  const group = circuit.gates.filter(g => set.has(g.id))
+  if (group.length === 0 || (dRow === 0 && dCol === 0)) return circuit
+  const others = circuit.gates.filter(g => !set.has(g.id))
+  const moved = group.map(g => shiftGate(g, dRow, dCol))
+  if (!fitsAmong(others, moved, circuit.numQubits)) return circuit
+  const byId = new Map(moved.map(g => [g.id, g]))
+  return { ...circuit, gates: circuit.gates.map(g => byId.get(g.id) || g) }
+}
+
+export function removeGates(circuit, ids) {
+  const set = new Set(ids)
+  return { ...circuit, gates: circuit.gates.filter(g => !set.has(g.id)) }
+}
+
+/** Detached copies of the selected gates, in circuit order, for a clipboard. */
+export function copyGates(circuit, ids) {
+  const set = new Set(ids)
+  return circuit.gates.filter(g => set.has(g.id)).map(g => ({
+    ...g,
+    targets: [...g.targets],
+    controls: [...(g.controls || [])],
+    ...(g.params ? { params: [...g.params] } : {}),
+    ...(g.condition ? { condition: { bits: conditionClauses(g).map(c => ({ ...c })) } } : {}),
+  }))
+}
+
+/**
+ * Paste a group so its top-left gate lands on `row`/`col`, keeping the layout.
+ * The shape is pulled back on-grid vertically if it would overhang, then
+ * pushed right until no column of it lands on an existing gate. Returns
+ * `{ circuit, ids }`; ids is empty when the group cannot fit the register.
+ */
+export function pasteGates(circuit, gates, row, col) {
+  const valid = (gates || []).filter(g => GATE_DEFS[g.type])
+  if (valid.length === 0) return { circuit, ids: [] }
+
+  const wired = valid.filter(g => g.type !== 'BARRIER')
+  const wires = wired.flatMap(gateWires)
+  const lo = wires.length ? Math.min(...wires) : 0
+  const hi = wires.length ? Math.max(...wires) : 0
+  if (hi - lo + 1 > circuit.numQubits) return { circuit, ids: [] }
+
+  let dRow = row - lo
+  if (lo + dRow < 0) dRow = -lo
+  if (hi + dRow > circuit.numQubits - 1) dRow = circuit.numQubits - 1 - hi
+  const minCol = Math.min(...valid.map(g => g.column))
+
+  const fresh = valid.map(g => {
+    const copy = {
+      ...g,
+      id: newId(),
+      targets: [...g.targets],
+      controls: [...(g.controls || [])],
+      ...(g.params ? { params: [...g.params] } : {}),
+      ...(g.condition ? { condition: normalizeCondition(conditionClauses(g), circuit.numQubits) } : {}),
+    }
+    // A barrier is rebuilt for this register's width.
+    if (g.type === 'BARRIER') copy.targets = Array.from({ length: circuit.numQubits }, (_, i) => i)
+    return copy
+  })
+
+  let dCol = Math.max(0, col) - minCol
+  for (let guard = 0; guard < 4096; guard++) {
+    const placed = fresh.map(g => shiftGate(g, g.type === 'BARRIER' ? 0 : dRow, dCol))
+    if (fitsAmong(circuit.gates, placed, circuit.numQubits)) {
+      return { circuit: { ...circuit, gates: [...circuit.gates, ...placed] }, ids: placed.map(g => g.id) }
+    }
+    dCol += 1
+  }
+  return { circuit, ids: [] }
+}
+
+/** Copy the group to the first free place just after it. */
+export function duplicateGates(circuit, ids) {
+  const group = copyGates(circuit, ids)
+  if (group.length === 0) return { circuit, ids: [] }
+  const wires = group.filter(g => g.type !== 'BARRIER').flatMap(gateWires)
+  const top = wires.length ? Math.min(...wires) : 0
+  const after = Math.max(...group.map(g => g.column)) + 1
+  return pasteGates(circuit, group, top, after)
+}
+
+/**
+ * Ids of the gates inside a column/wire rectangle (inclusive), for a
+ * drag-to-select band. A gate is inside when its column is in range and its
+ * span touches the rows; a barrier when its column is.
+ */
+export function gatesInRect(circuit, { colMin, colMax, rowMin, rowMax }) {
+  return circuit.gates.filter(g => {
+    if (g.column < colMin || g.column > colMax) return false
+    if (g.type === 'BARRIER') return true
+    const s = gateSpan(g)
+    return s.min <= rowMax && rowMin <= s.max
+  }).map(g => g.id)
+}
+
 export function setNumQubits(circuit, n) {
   const next = Math.max(MIN_QUBITS, Math.min(MAX_QUBITS, n))
   // Drop gates that no longer fit; grow/shrink inits. A gate conditioned on a

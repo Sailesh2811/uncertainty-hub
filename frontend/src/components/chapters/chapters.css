@@ -1912,7 +1912,7 @@
   color: var(--text-primary);
 }
 
-.chapter-worked-answer span {
+.chapter-worked-answer > span {
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   text-transform: uppercase;
@@ -2131,6 +2131,50 @@
 }
 
 .chapter-exit-deferred + .chapter-exit-deferred-plain { margin-top: 0.7rem; }
+
+/* "See it in 3D": the places in the hardware labs a lesson describes, under
+   the exit's two columns (SeeIn3D.jsx). */
+.see-in-3d {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  max-width: 42rem;
+}
+.see-in-3d h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.6rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+.see-in-3d ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.see-in-3d li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+}
+.see-in-3d-lab {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+.see-in-3d p {
+  margin: 0.6rem 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
 
 /* ── Fig. — ignorance versus superposition ────────────────── */
 
@@ -10314,4 +10358,400 @@ svg.fig-grv-amps {
 .chapter-part-title {
   font-size: clamp(2rem, 1.25rem + 2.1vw, 3rem);
   max-width: 22ch;
+}
+
+/* ── Margin rail (2026-10) ────────────────────────────────────
+   Every part is two columns on a wide page: prose on the left, and on the
+   right the figure it talks about, or the cards that go with it (Keep this,
+   Not this, In the real world) when the figure needs the full width. Before
+   this, 151 prose blocks stood alone at 42rem in a 92rem page and left more
+   than half of most screens blank. Kept at the end of the file, after the
+   measure caps above, because the rail lifts some of them by order. */
+
+.chapter-rail {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.85rem, 1.6vw, 1.15rem);
+  min-width: 0;
+}
+
+/* In the rail every card fills the column: it is the measure. The caps above
+   are for the rare card that still runs at full width. */
+.chapter-rail > *,
+.chapter-rail .chapter-real p { max-width: none; }
+
+/* The same for a card in a Row or directly in a Split column: the cell is the
+   measure, and a 76ch card in a wider cell left a strip of bare page beside
+   it inside its own column. */
+.chapter-row > .chapter-real,
+.chapter-row > .chapter-takeaway,
+.chapter-split > .chapter-real,
+.chapter-split > .chapter-takeaway { max-width: none; }
+.chapter-rail > .chapter-figure,
+.chapter-rail > .chapter-real,
+.chapter-rail > .chapter-trap,
+.chapter-rail > .chapter-takeaway,
+.chapter-rail > .chapter-worked { margin: 0; }
+
+/* Split measures which column is shorter (Split in Chapter.jsx) and marks it;
+   that column rides along under the lesson bar while the other scrolls. The
+   top matches STICK_TOP_PX there. */
+@media (min-width: 900px) {
+  .chapter-split[data-stick="1"] > :first-child,
+  .chapter-split[data-stick="2"] > :nth-child(2) {
+    position: sticky;
+    top: 6rem;
+    align-self: start;
+  }
+}
+
+/* Prose that stands alone on purpose is centred, so what is left of the page
+   is shared evenly rather than all of it piling up on the right. */
+.chapter-prose.is-solo { margin-inline: auto; }
+
+/* Worked example: problem and answer on the left, steps down the right, once
+   the box itself is wide enough. A container query rather than a media query,
+   because the same component sits at full width under a part and inside a
+   half-width rail, and only the first has room for two columns. The box is
+   the container, so the grid is the wrapper inside it. */
+.chapter-worked { container-type: inline-size; }
+
+@container (min-width: 46rem) {
+  .chapter-worked-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-areas:
+      "head steps"
+      "answer steps";
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(1.25rem, 2.5vw, 2rem);
+  }
+  .chapter-worked-head { grid-area: head; }
+  .chapter-worked-question { margin-bottom: 0; }
+  .chapter-worked-steps {
+    grid-area: steps;
+    align-self: start;
+    border-top: 0;
+    padding-top: 0;
+    padding-left: clamp(1.25rem, 2.5vw, 2rem);
+    border-left: 1px solid var(--ch-hair);
+  }
+  .chapter-worked-answer {
+    grid-area: answer;
+    align-self: start;
+  }
+}
+
+/* Self-check: the question and the reader's attempt on the left, the answer
+   panel on the right. The panel is there while the answer is hidden, holding
+   the button and a one-line prompt, so the right half is never just blank. */
+.chapter-check { container-type: inline-size; }
+.chapter-check-attempt { max-width: none; }
+
+.chapter-check-hint {
+  margin: 0 0 0.6rem;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+@container (min-width: 46rem) {
+  .chapter-check-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    column-gap: clamp(1.25rem, 2.5vw, 2rem);
+    align-items: start;
+  }
+  .chapter-check-ask > :last-child { margin-bottom: 0; }
+  .chapter-check-reveal {
+    padding-left: clamp(1.25rem, 2.5vw, 2rem);
+    border-left: 1px solid var(--ch-hair);
+    min-height: 100%;
+  }
+  .chapter-check-reveal .chapter-check-answer-body {
+    margin-top: 0.8rem;
+  }
+}
+
+/* A narrow rail (a tablet, or the 0.75fr side of a lean Split) leaves the
+   5.5rem label column of a Takeaway or Trap beside a text column a few words
+   wide. There the label sits above its text, as it does on a phone. */
+.chapter-rail { container-type: inline-size; }
+
+@container (max-width: 26rem) {
+  .chapter-takeaway,
+  .chapter-trap p {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   QUANTUM INFORMATION THEORY FIGURES (density matrices first)
+   Prefix .fig-dm-*, shared by every chapter of the course.
+   DensityGrid draws ρ: text per entry, a filled square for its
+   magnitude on a fixed scale (a full square is 1), so grids side
+   by side read against each other. Every SVG carries its own
+   max-width, since .chapter-figure svg is width 100%.
+═══════════════════════════════════════════════════════════ */
+
+.fig-dm-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.fig-dm-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.fig-dm-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.fig-dm-chip {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  min-height: 2.25rem;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.fig-dm-chip.is-on {
+  background: var(--ch-accent);
+  border-color: var(--ch-accent);
+  color: var(--on-accent);
+}
+
+.fig-dm-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.fig-dm-slider {
+  display: grid;
+  grid-template-columns: minmax(5.5rem, auto) 1fr 3rem;
+  gap: 0.6rem;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+.fig-dm-slider input { width: 100%; accent-color: var(--ch-accent); }
+
+.fig-dm-slider b {
+  color: var(--ch-accent-text);
+  text-align: right;
+}
+
+.fig-dm-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.4rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig-dm-readout b,
+.fig-dm-note b {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.fig-dm-note {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+/* The matrix itself. */
+.fig-dm-grid { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+
+.fig-dm-grid-title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+.fig-dm-grid table {
+  border-collapse: separate;
+  border-spacing: 3px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.fig-dm-grid th {
+  font-weight: 400;
+  color: var(--text-muted);
+  padding: 0 0.3rem;
+  text-align: center;
+}
+
+.fig-dm-grid td {
+  position: relative;
+  min-width: 4.6rem;
+  height: 2.6rem;
+  padding: 0 0.3rem;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+
+.fig-dm-grid td.is-diag { border-color: var(--ch-hair); }
+
+.fig-dm-mag {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--ch-accent) 22%, transparent);
+  transform-origin: center;
+  transition: transform 0.2s;
+}
+
+.fig-dm-val { position: relative; color: var(--text-primary); white-space: nowrap; }
+
+.fig-dm-grid.is-compact td { min-width: 3.4rem; height: 2.1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fig-dm-mag { transition: none; }
+}
+
+/* A ket column beside its matrix, or a disc beside a matrix. */
+.fig-dm-outer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem 1.2rem;
+}
+
+.fig-dm-ket {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.4rem 0.6rem;
+  border-left: 2px solid var(--ch-hair);
+  border-right: 2px solid var(--ch-hair);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-align: center;
+}
+
+.fig-dm-ket-label { color: var(--text-muted); }
+.fig-dm-op { color: var(--text-muted); }
+
+.chapter-figure svg.fig-dm-disc { max-width: 15rem; margin-inline: auto; }
+.chapter-figure svg.fig-dm-disc.is-small { max-width: 11rem; margin: 0; }
+
+.fig-dm-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.fig-dm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+}
+
+.fig-dm-card-title {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.fig-dm-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--meter-track);
+  overflow: hidden;
+}
+
+.fig-dm-bar span {
+  display: block;
+  height: 100%;
+  background: var(--ch-accent);
+  transition: width 0.2s;
+}
+
+@media (max-width: 640px) {
+  .fig-dm-two { grid-template-columns: 1fr; }
+}
+
+/* Signed eigenvalue bars: positive grows right of centre, negative left. */
+.fig-dm-eigs { display: flex; flex-direction: column; gap: 0.4rem; }
+
+.fig-dm-eig {
+  display: grid;
+  grid-template-columns: minmax(8rem, auto) 1fr 3rem;
+  gap: 0.6rem;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.fig-dm-eig-key { color: var(--text-secondary); }
+.fig-dm-eig b { text-align: right; font-weight: 500; }
+
+.fig-dm-eig-track {
+  position: relative;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--meter-track);
+}
+
+.fig-dm-eig-track::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  border-left: 1px solid var(--border-strong);
+}
+
+.fig-dm-eig-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--ch-accent);
+}
+
+.fig-dm-eig-fill.is-neg { background: var(--danger); }
+
+.fig-dm-verdict {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.fig-dm-verdict.is-bad { color: var(--danger); }
+
+/* A pair beside its two halves. */
+.fig-dm-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.4rem;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.fig-dm-pair-halves {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
 }

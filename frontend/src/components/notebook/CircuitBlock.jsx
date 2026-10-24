@@ -4,10 +4,19 @@
 // The interop contract is the portable `qcircuit.json@1` form (see
 // lib/quantum/persistence). The block stores that JSON inline so the note is
 // self-contained; it never reaches into the Composer's internals.
+//
+// Import lists both homes a saved circuit can have: this browser's Sandbox
+// projects and the circuits saved to the account, which follow the reader to
+// another device. Simulate runs the circuit in place with the same engine as
+// the Sandbox and can drop the result into the note as a plot block.
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Cpu, Download, Upload, ExternalLink, ChevronDown, Trash2 } from 'lucide-react'
+import { Cpu, Download, Upload, ExternalLink, ChevronDown, Trash2, Play, BarChart3 } from 'lucide-react'
+import { listCircuits } from '../../lib/savedCircuits.js'
+import { circuitOutcomes, OUTCOME_SHOTS } from '../../lib/quantum/outcomes.js'
+import { parsePlotData, probsToPlotData, countsToPlotData } from '../../lib/notebook/plotData.js'
+import PlotSvg from './PlotSvg.jsx'
 import {
   listProjects,
   loadProject,
@@ -30,15 +39,60 @@ function safePortableToCircuit(data) {
   }
 }
 
-export default function CircuitBlock({ block, onChange, onCreateCode }) {
+const SIM_SHOTS = OUTCOME_SHOTS
+
+// The circuit's outcome distribution, exact or sampled by the Sandbox's own
+// rule (lib/quantum/outcomes.js), as plot-block text.
+function simulateForNote(circuit) {
+  const out = circuitOutcomes(circuit)
+  return out.kind === 'counts'
+    ? { kind: 'counts', data: countsToPlotData([{ name: 'count', counts: out.counts }]), shots: out.shots }
+    : { kind: 'probs', data: probsToPlotData(out.probs) }
+}
+
+export default function CircuitBlock({ block, onChange, onCreateCode, onAddPlot }) {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [error, setError] = useState('')
+  const [simOpen, setSimOpen] = useState(false)
   const fileRef = useRef(null)
 
   const circuit = safePortableToCircuit(block.data)
   const unreadable = Boolean(block.data) && !circuit
   const projects = listProjects()
+
+  // Account circuits, fetched when the menu opens. A failure is shown, not
+  // swallowed: an empty list would read as "you have none".
+  const [account, setAccount] = useState({ state: 'idle', rows: [], error: '' })
+  useEffect(() => {
+    if (!menuOpen) return undefined
+    let cancelled = false
+    listCircuits()
+      .then((rows) => { if (!cancelled) setAccount({ state: 'ready', rows, error: '' }) })
+      .catch((err) => { if (!cancelled) setAccount({ state: 'error', rows: [], error: err.message || 'Could not load your saved circuits.' }) })
+    return () => { cancelled = true }
+  }, [menuOpen])
+
+  const sim = useMemo(() => {
+    if (!simOpen || !circuit) return null
+    try {
+      return simulateForNote(circuit)
+    } catch {
+      return { error: 'This circuit could not be simulated here. Open it in the Sandbox instead.' }
+    }
+  }, [simOpen, circuit])
+
+  function addSimulationAsPlot() {
+    if (!sim?.data) return
+    onAddPlot?.({
+      kind: 'bar',
+      data: sim.data,
+      title: `${block.name || 'Circuit'}, ${sim.kind === 'counts' ? `${SIM_SHOTS} shots` : 'exact probabilities'}`,
+      xLabel: 'outcome',
+      yLabel: sim.kind === 'counts' ? 'count' : 'probability',
+      yFrom: 'zero',
+    })
+  }
 
   function importModel(model, source, name) {
     if (!model || !model.gates) {
@@ -130,13 +184,24 @@ export default function CircuitBlock({ block, onChange, onCreateCode }) {
               <button className="nb-fw-item" onClick={() => fileRef.current?.click()}>
                 <Upload size={12} /> Upload JSON file…
               </button>
-              {projects.length > 0 && <div className="nb-import-divider">Saved Sandbox projects</div>}
+              <div className="nb-import-divider">Saved to your account</div>
+              {account.state === 'idle' && <div className="nb-import-empty" role="status">Loading your circuits.</div>}
+              {account.state === 'error' && <div className="nb-import-empty nb-import-error" role="alert">{account.error}</div>}
+              {account.state === 'ready' && account.rows.length === 0 && (
+                <div className="nb-import-empty">None yet. Save a circuit to your account from the Sandbox.</div>
+              )}
+              {account.rows.map((row) => (
+                <button key={row.id} className="nb-fw-item" onClick={() => importModel(row.circuit, 'composer-import', row.name)}>
+                  {row.name}
+                </button>
+              ))}
+              <div className="nb-import-divider">Saved in this browser</div>
               {projects.map((name) => (
                 <button key={name} className="nb-fw-item" onClick={() => importProject(name)}>
                   {name}
                 </button>
               ))}
-              {projects.length === 0 && <div className="nb-import-empty">No saved projects yet. Save one in the Circuit Sandbox.</div>}
+              {projects.length === 0 && <div className="nb-import-empty">No projects saved in this browser.</div>}
             </div>
           )}
         </div>
@@ -144,6 +209,17 @@ export default function CircuitBlock({ block, onChange, onCreateCode }) {
         <button className="nb-code-icon-btn" onClick={openInComposer} title="This block is read-only. Open the circuit in the Sandbox to edit it.">
           <ExternalLink size={13} aria-hidden="true" /> Open in Sandbox
         </button>
+
+        {circuit && (
+          <button
+            className={`nb-code-icon-btn${simOpen ? ' is-on' : ''}`}
+            onClick={() => setSimOpen((o) => !o)}
+            aria-pressed={simOpen}
+            title="Simulate this circuit here and show its outcome distribution"
+          >
+            <Play size={13} aria-hidden="true" /> Simulate
+          </button>
+        )}
 
         {circuit && (
           <button className="nb-code-icon-btn nb-circuit-to-code" onClick={createCodeBlock} title="Create a runnable Qiskit block from this circuit">
@@ -181,6 +257,30 @@ export default function CircuitBlock({ block, onChange, onCreateCode }) {
               <Download size={12} /> Export
             </button>
           </div>
+          {sim && (
+            <div className="nb-circuit-sim">
+              {sim.error ? (
+                <p className="nb-circuit-error">{sim.error}</p>
+              ) : (
+                <>
+                  <PlotSvg
+                    parsed={parsePlotData(sim.data)}
+                    kind="bar"
+                    title={sim.kind === 'counts'
+                      ? `${sim.shots.toLocaleString()} shots (an outcome changes what runs next, so this is sampled)`
+                      : 'Exact outcome probabilities'}
+                    xLabel="outcome"
+                    yLabel={sim.kind === 'counts' ? 'count' : 'probability'}
+                  />
+                  {onAddPlot && (
+                    <button className="nb-code-icon-btn" onClick={addSimulationAsPlot}>
+                      <BarChart3 size={13} aria-hidden="true" /> Add to the note as a plot
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          )}
         </>
       ) : (
         <button className="nb-circuit-empty" onClick={() => setMenuOpen(true)}>

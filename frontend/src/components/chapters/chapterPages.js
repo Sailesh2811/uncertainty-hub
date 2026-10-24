@@ -1519,6 +1519,51 @@ const CRYO_PAGES = [
     parts: [{ id: 'part-machine', label: 'The machine' }, { id: 'part-recap', label: 'On one page' }] },
 ]
 
+// Quantum Information Theory, Course 8. Appended after the original seven
+// courses; the reorder pass after the course expansion may move it.
+const DENSITY_MATRICES_PAGES = [
+  {
+    slug: 'why-a-matrix',
+    label: 'Why a matrix',
+    title: 'A ket cannot say what you do not know',
+    lede: 'The outer product |ψ⟩⟨ψ| for a pure state, then a mixture as a weighted sum of outer products, with populations on the diagonal and coherences off it.',
+    parts: [
+      { id: 'part-ignorance', label: 'Outer product' },
+      { id: 'part-reading', label: 'Mixtures' },
+    ],
+  },
+  {
+    slug: 'same-predictions',
+    label: 'Predictions',
+    title: 'Every prediction is read off ρ',
+    lede: 'The Born rule as ⟨φ|ρ|φ⟩, and why two different recipes with the same matrix cannot be told apart by any measurement.',
+    parts: [
+      { id: 'part-born', label: 'Born rule' },
+      { id: 'part-recipes', label: 'One state, many recipes' },
+    ],
+  },
+  {
+    slug: 'bloch-ball',
+    label: 'Bloch ball',
+    title: 'One qubit is a point in the Bloch ball',
+    lede: 'ρ = (I + xX + yY + zZ)/2, purity (1 + |r|²)/2, and the eigenvalue test that decides whether a matrix is a state at all.',
+    parts: [
+      { id: 'part-ball', label: 'Bloch ball' },
+      { id: 'part-eigen', label: 'Eigenvalues' },
+    ],
+  },
+  {
+    slug: 'half-a-pair',
+    label: 'Half a pair',
+    title: 'The state of one qubit of a pair is a partial trace',
+    lede: 'The partial trace, why a pure entangled pair has mixed halves, and the chapter on one page.',
+    parts: [
+      { id: 'part-partial', label: 'Partial trace' },
+      { id: 'part-claims', label: 'The chapter on one page' },
+    ],
+  },
+]
+
 const CHAPTER_PAGES = {
   qubits_states: QUBITS_STATES_PAGES,
   single_gates: SINGLE_GATES_PAGES,
@@ -1551,6 +1596,7 @@ const CHAPTER_PAGES = {
   trapped_ions_and_atoms: TRAPPED_IONS_PAGES,
   diamond_and_spin_qubits: DIAMOND_PAGES,
   cryogenics_and_control: CRYO_PAGES,
+  density_matrices: DENSITY_MATRICES_PAGES,
 }
 
 /* The research track completes on reading and asks open questions instead of

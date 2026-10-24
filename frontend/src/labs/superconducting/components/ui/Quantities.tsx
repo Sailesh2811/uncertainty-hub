@@ -10,6 +10,7 @@ import type { Quantity } from "@lab-sc/data/schema";
  * of authoring and impossible to hide at the point of display.
  */
 const CLASS_TITLE: Record<Quantity["class"], string> = {
+  computed: "Computed live from the current settings by the simulation",
   typical: "Representative of current devices, not a constant",
   approximate: "Rounded or accurate to an order of magnitude",
   "architecture-dependent": "Varies materially between designs and vendors",

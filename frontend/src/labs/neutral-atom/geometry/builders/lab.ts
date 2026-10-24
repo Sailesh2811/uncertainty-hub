@@ -4,6 +4,7 @@ import { material } from "../materials";
 import { cable, hose, member, outline, plate, rod, slab } from "../primitives";
 import { faceplate, laserLabel } from "../textures";
 import { makeBeam } from "../beams";
+import { COIL_CAGE } from "../specs/inner.spec";
 import { laser as laserInfo, type LaserId } from "@lab-na/data/lasers";
 import { buildElectronics, polyline } from "./electronics";
 import {
@@ -822,7 +823,8 @@ function coil(innerRadius: number, outerRadius: number, width: number): THREE.Gr
 }
 
 /** Half-extents of the coil cage, which carries every coil round the cell. */
-const CAGE = { x: 0.56, z: 0.36, top: 0.5 } as const;
+// The coil cage is shared with the vacuum and MOT stages, so its numbers live in one place.
+const CAGE = COIL_CAGE;
 
 /**
  * The coils: the anti-Helmholtz pair above and below the cell, and three

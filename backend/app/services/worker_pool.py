@@ -4,6 +4,7 @@ import secrets
 import subprocess
 import sys
 import os
+import time
 from multiprocessing.connection import Listener
 
 from app.services.limits import thread_limit_env
@@ -15,6 +16,10 @@ def _executor_threads():
     except ValueError:
         return 1
     return max(1, threads)
+
+
+class RunCancelled(Exception):
+    """The caller asked for the run to stop before the worker answered."""
 
 
 class WorkerProcess:
@@ -74,24 +79,41 @@ class WorkerProcess:
         self.job_count = 0
 
 
-    async def execute(self, code, plot_dir, timeout=30):
+    async def execute(self, code, plot_dir, timeout=30, cancel_event=None):
         async with self.lock:
             # Ensure the process is alive
             if not self.conn or self.proc.poll() is not None:
                 # If it's dead, restart it inline
                 await self._restart_unsafe()
-                
+
             self.job_count += 1
-            
+
             loop = asyncio.get_running_loop()
             try:
                 # Send code to execute
                 await loop.run_in_executor(None, self.conn.send, {"code": code, "plot_dir": plot_dir})
-                
-                # Receive result with timeout
-                fut = loop.run_in_executor(None, self.conn.recv)
-                result = await asyncio.wait_for(fut, timeout=timeout)
-                return result
+
+                # Receive result with timeout, or give up early when the
+                # reader presses Stop. Either way the worker is mid-run and
+                # cannot be reused, so both paths restart it below.
+                recv = asyncio.ensure_future(loop.run_in_executor(None, self.conn.recv))
+                waiters = {recv}
+                cancel_wait = None
+                if cancel_event is not None:
+                    cancel_wait = asyncio.ensure_future(cancel_event.wait())
+                    waiters.add(cancel_wait)
+                done, _ = await asyncio.wait(waiters, timeout=timeout, return_when=asyncio.FIRST_COMPLETED)
+                if cancel_wait is not None and not cancel_wait.done():
+                    cancel_wait.cancel()
+                if recv in done:
+                    return recv.result()
+                # The pending recv fails once the restart below closes the
+                # pipe. Nobody awaits it any more, so consume its exception
+                # rather than log "Future exception was never retrieved".
+                recv.add_done_callback(lambda f: f.cancelled() or f.exception())
+                if cancel_wait is not None and cancel_wait in done:
+                    raise RunCancelled()
+                raise asyncio.TimeoutError()
             except (asyncio.TimeoutError, Exception) as e:
                 # If timeout or any error occurs, kill worker and restart
                 await self._restart_unsafe()
@@ -166,7 +188,12 @@ class WorkerPool:
                 await self.queue.put(worker)
             self._started = True
 
-    async def execute(self, code, plot_dir, timeout=30):
+    async def execute(self, code, plot_dir, timeout=30, cancel_event=None):
+        """Run `code` on a free worker.
+
+        The result dict gains `queued_ms`, the time spent waiting for a worker,
+        so the Compiler can report run time and queue time separately.
+        """
         if self._stopped:
             raise RuntimeError("WorkerPool has been shut down")
 
@@ -177,9 +204,13 @@ class WorkerPool:
         if not self._started:
             await self.start()
 
+        queued_at = time.perf_counter()
         worker = await self.queue.get()
+        queued_ms = int((time.perf_counter() - queued_at) * 1000)
         try:
-            result = await worker.execute(code, plot_dir, timeout)
+            result = await worker.execute(code, plot_dir, timeout, cancel_event=cancel_event)
+            if isinstance(result, dict):
+                result["queued_ms"] = queued_ms
 
             # A run that hit the memory ceiling leaves the interpreter at its
             # RLIMIT_AS cap, possibly with a C extension interrupted mid-

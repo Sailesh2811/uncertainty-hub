@@ -36,6 +36,7 @@ PROJECT_SLUGS = (
     "shor-factoring-rsa",
     "quantum-phase-estimation-chemistry",
     "portfolio-optimization-quantum-finance",
+    "quantum-state-tomography",
     # Advanced
     "surface-code-logical-qubit",
     "error-mitigation-zne-pec",

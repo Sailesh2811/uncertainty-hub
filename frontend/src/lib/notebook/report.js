@@ -114,6 +114,17 @@ export function buildReport(note) {
       bySection.get('code').push(block)
       continue
     }
+    // A plot of what was measured is the result; a sketch is how it was set
+    // up. Skipping both broke the rule at the top of this file, and a shared
+    // report lost the one figure its reader came for.
+    if (block.type === 'plot') {
+      bySection.get('result').push(block)
+      continue
+    }
+    if (block.type === 'sketch') {
+      if (block.src) bySection.get('method').push(block)
+      continue
+    }
     if (block.type !== 'text') continue
 
     const chunks = splitByHeadings(block.markdown, { dropFirstH1: !firstTextSeen })
@@ -195,8 +206,16 @@ export function reportToMarkdown(report) {
         if (block.lastResult?.output) {
           lines.push('', 'Output:', '```', block.lastResult.output, '```')
         }
+        for (const img of block.lastResult?.images || []) {
+          if (img && typeof img === 'object' && img.url) lines.push('', `![Figure](${img.url})`)
+        }
       } else if (block.type === 'circuit') {
         lines.push(`_Circuit${block.name ? `: ${block.name}` : ''}_`)
+      } else if (block.type === 'plot') {
+        if (block.title) lines.push(`_${block.title}_`, '')
+        lines.push('```csv', (block.data || '').trimEnd(), '```')
+      } else if (block.type === 'sketch' && block.src) {
+        lines.push('![Sketch](' + block.src + ')')
       }
     }
   }

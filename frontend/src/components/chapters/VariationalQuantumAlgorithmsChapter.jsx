@@ -15,6 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -157,25 +158,27 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="loop"
-          label="Four questions, three algorithms"
-          caption="Select an algorithm. The same four rows are answered for each: what plays the ansatz, how the cost is read, what the optimizer is doing, and what a finished run hands back."
-        >
-          <VqaLoopTable />
-        </Figure>
-        </Split>
+        <Rail>
+          <Figure
+            id="loop"
+            label="Four questions, three algorithms"
+            caption="Select an algorithm. The same four rows are answered for each: what plays the ansatz, how the cost is read, what the optimizer is doing, and what a finished run hands back."
+          >
+            <VqaLoopTable />
+          </Figure>
 
-        <RealWorld title="Why the shape is worth naming on its own">
-          <p>
-            A team that has built a working VQE pipeline, an ansatz, a
-            measurement scheme, a classical optimizer loop, has built most of
-            a QAOA pipeline and most of a variational classifier too. The
-            expensive parts, getting circuits onto real hardware reliably and
-            managing the classical optimizer's interaction with shot noise,
-            transfer. Only the cost function and the ansatz change.
-          </p>
-        </RealWorld>
+          <RealWorld title="Why the shape is worth naming on its own">
+            <p>
+              A team that has built a working VQE pipeline, an ansatz, a
+              measurement scheme, a classical optimizer loop, has built most of
+              a QAOA pipeline and most of a variational classifier too. The
+              expensive parts, getting circuits onto real hardware reliably and
+              managing the classical optimizer's interaction with shot noise,
+              transfer. Only the cost function and the ansatz change.
+            </p>
+          </RealWorld>
+        </Rail>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -207,6 +210,7 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
         title="What an ansatz can reach, measured rather than assumed"
         lede="The ansatz decides which states are reachable at all; the optimizer only ever searches inside that set. Whether an entangling gate actually expands that set is a question with a number behind it, not just a plausible sentence."
       >
+        <Split lean>
         <Prose>
           <p>
             The VQE lesson already showed one ansatz that cannot reach a given
@@ -237,6 +241,22 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
             family that reaches everywhere gives fidelities spread the way
             random states spread them.
           </p>
+        </Prose>
+
+        <Rail>
+          <Takeaway>
+            Expressibility, how evenly an ansatz family covers the Hilbert
+            space, and trainability are separate questions with separate
+            evidence. An entangling ansatz measurably reaches further
+            across Hilbert space than a product one does, but that gap only
+            opens once rotations follow an entangler rather than the other way
+            around.
+          </Takeaway>
+        </Rail>
+        </Split>
+
+        <Split lean>
+        <Prose>
           <p>
             The natural first guess is that the CZ shows up at once, already
             at one layer. That guess is wrong, and the reason takes three
@@ -277,6 +297,14 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="Adding an entangling gate to an ansatz always makes it more expressive."
+            truth="Only if something comes after it that the entangling gate has changed the input to. One layer of rotations followed by one entangler and nothing else is exactly as expressive, in the sense this figure measures, as no entangler at all: a fact this chapter's own test suite checks as an exact equality, not an approximation."
+          />
+        </Rail>
+        </Split>
+
         <Figure
           id="express"
           label="How far each ansatz family actually reaches"
@@ -297,22 +325,6 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
           answer={<p>The two families' statistics at one layer are identical for every seed, not just this one, because the argument uses no property of the random angles at all. That is why the two families sit at the same point at one layer in the figure, on every redraw.</p>}
         />
 
-        <Row>
-        <Takeaway>
-          Expressibility, how evenly an ansatz family covers the Hilbert
-          space, and trainability are separate questions with separate
-          evidence. An entangling ansatz measurably reaches further
-          across Hilbert space than a product one does, but that gap only
-          opens once rotations follow an entangler rather than the other way
-          around.
-        </Takeaway>
-
-        <Trap
-          claim="Adding an entangling gate to an ansatz always makes it more expressive."
-          truth="Only if something comes after it that the entangling gate has changed the input to. One layer of rotations followed by one entangler and nothing else is exactly as expressive, in the sense this figure measures, as no entangler at all: a fact this chapter's own test suite checks as an exact equality, not an approximation."
-        />
-        </Row>
-
         <SelfCheck
           question="Why does the mean pairwise fidelity, rather than the variance, fail to distinguish the product family from the entangled one, even at eight layers?"
           answer="Because the mean of |⟨a|b⟩|^2 over two independent random draws from a product-state ensemble equals the product of each qubit's own mean overlap, and for single-qubit rotations reaching the whole Bloch sphere that per-qubit mean is exactly 1/2. Multiplying two halves gives 1/4, which is also the exact Haar mean for the full four-dimensional space. The two families' means agree by construction, at every depth, which is exactly why the published expressibility measure compares whole distributions rather than a single average."
@@ -329,6 +341,7 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
         title="The local-observable advantage, and its shelf life"
         lede="The VQE chapter measured one axis of the barren-plateau result: more qubits flattens a global observable's gradient far faster than a local one's. This chapter measures the other axis, and the advice does not survive it unchanged."
       >
+        <Split>
         <Prose>
           <p>
             A barren plateau is a region of the cost landscape where the
@@ -373,6 +386,7 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
         >
           <PlateauDepth />
         </Figure>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -446,27 +460,29 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="race"
-          label="Two ways to spend a circuit-evaluation budget"
-          caption="Cost against circuit evaluations spent, for gradient-based descent and a gradient-free pattern search on the same synthetic surface. Drag the shot slider to add noise only to the pattern search's trials."
-        >
-          <OptimizerRace />
-        </Figure>
-        </Split>
+        <Rail>
+          <Figure
+            id="race"
+            label="Two ways to spend a circuit-evaluation budget"
+            caption="Cost against circuit evaluations spent, for gradient-based descent and a gradient-free pattern search on the same synthetic surface. Drag the shot slider to add noise only to the pattern search's trials."
+          >
+            <OptimizerRace />
+          </Figure>
 
-        <RealWorld title="Why COBYLA is still a common default anyway">
-          <p>
-            Real VQA cost surfaces are not always as well-behaved as this
-            figure's synthetic one, and a landscape with sharp features or
-            discontinuities from hardware quirks can make a gradient
-            actively misleading even when it is measured exactly. COBYLA and
-            Nelder-Mead trade the efficiency this figure measures for
-            robustness on exactly that kind of landscape, which is a real
-            trade, not a mistake, and is why they remain common defaults on
-            noisy hardware despite spending more evaluations per step.
-          </p>
-        </RealWorld>
+          <RealWorld title="Why COBYLA is still a common default anyway">
+            <p>
+              Real VQA cost surfaces are not always as well-behaved as this
+              figure's synthetic one, and a landscape with sharp features or
+              discontinuities from hardware quirks can make a gradient
+              actively misleading even when it is measured exactly. COBYLA and
+              Nelder-Mead trade the efficiency this figure measures for
+              robustness on exactly that kind of landscape, which is a real
+              trade, not a mistake, and is why they remain common defaults on
+              noisy hardware despite spending more evaluations per step.
+            </p>
+          </RealWorld>
+        </Rail>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -499,6 +515,7 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
         title="Every claim, and what it rests on"
         lede="A recap of the chapter in one table. Each row is something the chapter said about the whole family of variational algorithms, next to the result or measurement that supports it."
       >
+        <Split>
         <Figure
           id="claims"
           label="The chapter's claims, and their support"
@@ -508,19 +525,22 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
           <VariationalRecap rows={RECAP} />
         </Figure>
 
-        <Takeaway>
-          Every VQA runs the same loop with a different cost. Its ansatz's
-          reach and its trainability pull against each other, measurably. Its
-          local-observable advantage against barren plateaus is real and
-          shrinks with depth. Its classical optimizer spends a circuit budget
-          in a way that depends on the method. And no member of the family
-          carries a proof of advantage over the best classical alternative.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            Every VQA runs the same loop with a different cost. Its ansatz's
+            reach and its trainability pull against each other, measurably. Its
+            local-observable advantage against barren plateaus is real and
+            shrinks with depth. Its classical optimizer spends a circuit budget
+            in a way that depends on the method. And no member of the family
+            carries a proof of advantage over the best classical alternative.
+          </Takeaway>
 
-        <SelfCheck
-          question="One sentence: what does this chapter add that the VQE and QAOA lessons, taken together, do not already say?"
-          answer="That the two of them are instances of one loop rather than two separate algorithms, and that the loop's own components, the ansatz's reach, its barren-plateau vulnerability, and its classical optimizer, each carry a claim that is true of the whole family and not specific to either algorithm's own worked example."
-        />
+          <SelfCheck
+            question="One sentence: what does this chapter add that the VQE and QAOA lessons, taken together, do not already say?"
+            answer="That the two of them are instances of one loop rather than two separate algorithms, and that the loop's own components, the ansatz's reach, its barren-plateau vulnerability, and its classical optimizer, each carry a claim that is true of the whole family and not specific to either algorithm's own worked example."
+          />
+        </Rail>
+        </Split>
       </Part>
       )}
 

@@ -1,19 +1,24 @@
 // Code block: edit quantum code, import it from the Compiler, and run it
 // against the *same* backend the Compiler uses (/api/execute) — the notebook
-// never runs its own engine. Output (stdout/stderr/plots) renders inline and is
-// persisted with the note so results survive a reload.
+// never runs its own engine. Output (stdout/stderr/plots/counts) renders
+// inline and is persisted with the note so results survive a reload. The run
+// itself goes through lib/notebook/runResult.js, which "Run all code" shares:
+// a run that never started leaves the last good output alone, a result knows
+// which code produced it, and plots are uploaded rather than kept as base64.
 
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Editor from '@monaco-editor/react'
 import {
   Play, Loader2, Copy, Check, Download, ExternalLink, ChevronDown, ChevronRight,
-  CircleCheck, CircleX, LogIn,
+  CircleCheck, CircleX, LogIn, Layers, AlertTriangle,
 } from 'lucide-react'
 import { readCompilerDraft } from '../../lib/notebook/notebookStore.js'
 import { toastSuccess, toastError } from './ui/toast.js'
 import { useMonacoTheme } from '../../lib/editorTheme.js'
-import { executeCode, SIGNED_OUT_RUN_MESSAGE } from '../../lib/executeCode.js'
+import { SIGNED_OUT_RUN_MESSAGE } from '../../lib/executeCode.js'
+import { runCell, isStale, imageSrc } from '../../lib/notebook/runResult.js'
+import CountsChart from '../compiler/CountsChart.jsx'
 import { useSessionUser } from '../../lib/useSessionUser.js'
 import { useRunAllowance } from '../compiler/useRunAllowance.js'
 
@@ -34,7 +39,9 @@ const FRAMEWORKS = [
 // Map a notebook framework to a Compiler SDK tab (Compiler has no plain Python).
 const toSdk = (fw) => (fw === 'python' ? 'qiskit' : fw)
 
-export default function CodeBlock({ block, onChange }) {
+// `getCodeAbove` returns the code of the cells above this one, in order, for
+// "Include cells above". `noteId` files uploaded plots under the right note.
+export default function CodeBlock({ block, onChange, noteId = null, getCodeAbove = null }) {
   const navigate = useNavigate()
   const sessionUser = useSessionUser()
   const signedIn = Boolean(sessionUser)
@@ -47,6 +54,7 @@ export default function CodeBlock({ block, onChange }) {
   const [outputCollapsed, setOutputCollapsed] = useState(false)
   const runRef = useRef(null)
   const result = block.lastResult
+  const stale = isStale(result, block.code)
 
   const run = useCallback(async () => {
     if (running) return
@@ -59,27 +67,24 @@ export default function CodeBlock({ block, onChange }) {
     }
     setRunning(true)
     setAnnouncement('')
-    const result = await executeCode(block.code, { surface: 'notebook' }) // never throws
-    setAnnouncement(
-      result.failed
-        ? `The run did not start. ${result.stderr}`
-        : result.ok
-          ? 'Run finished. The output is below the code.'
-          : 'Run stopped with an error. The error is below the code.',
-    )
+    const above = block.withAbove && getCodeAbove ? getCodeAbove() : []
+    const res = await runCell(block.code, { withAbove: block.withAbove, above, noteId }) // never throws
     refreshAllowance()
-    onChange({
-      lastResult: {
-        status: result.ok ? 'ok' : 'error',
-        output: result.stdout,
-        error: result.stderr,
-        images: result.images,
-        durationMs: result.durationMs,
-        runAt: Date.now(),
-      },
-    })
     setRunning(false)
-  }, [block.code, running, signedIn, onChange, refreshAllowance])
+    // A run that never started is not a result: the output from the last
+    // run that did is still true, and is what the learner is writing up.
+    if (res.failed) {
+      toastError(res.message)
+      setAnnouncement(`The run did not start. ${res.message} The previous output is unchanged.`)
+      return
+    }
+    setAnnouncement(
+      res.lastResult.status === 'ok'
+        ? 'Run finished. The output is below the code.'
+        : 'Run stopped with an error. The error is below the code.',
+    )
+    onChange({ lastResult: res.lastResult })
+  }, [block.code, block.withAbove, running, signedIn, onChange, refreshAllowance, getCodeAbove, noteId])
 
   // Keep a stable ref so the Monaco Ctrl+Enter command always runs the latest.
   useEffect(() => {
@@ -192,6 +197,18 @@ export default function CodeBlock({ block, onChange }) {
           <span className={`nb-code-allowance is-${allowance.tone}`}>{allowance.text}</span>
         )}
 
+        <button
+          type="button"
+          className={`nb-code-icon-btn${block.withAbove ? ' is-on' : ''}`}
+          onClick={() => onChange({ withAbove: !block.withAbove })}
+          aria-pressed={Boolean(block.withAbove)}
+          title={block.withAbove
+            ? 'This cell runs after the code of every cell above it. Each run is still a fresh interpreter.'
+            : 'Run the code of every cell above first, so this cell can use their variables'}
+        >
+          <Layers size={13} aria-hidden="true" /> Cells above
+        </button>
+
         <div className="nb-code-toolbar-spacer" />
 
         <button type="button" className="nb-code-icon-btn" onClick={importFromCompiler} title="Replace this code with the Compiler's current program">
@@ -244,15 +261,24 @@ export default function CodeBlock({ block, onChange }) {
             </span>
             <span className="nb-code-output-label">Output</span>
             <span className="nb-code-output-spacer" />
+            {stale && (
+              <span className="nb-code-stale" title="The code changed after this run. Run it again to refresh the output.">
+                <AlertTriangle size={12} aria-hidden="true" /> Out of date
+              </span>
+            )}
             {result.durationMs != null && <span className="nb-code-runtime">{(result.durationMs / 1000).toFixed(2)}s</span>}
           </button>
+          {stale && <span className="sr-only">This output is out of date: the code changed since it ran.</span>}
           {!outputCollapsed && (
             <>
               {result.output && <pre className="nb-code-stdout">{result.output}</pre>}
+              {result.counts?.length > 0 && (
+                <div className="nb-code-counts"><CountsChart sets={result.counts} /></div>
+              )}
               {result.images?.length > 0 && (
                 <div className="nb-code-images">
-                  {result.images.map((b64, i) => (
-                    <img key={i} src={`data:image/png;base64,${b64}`} alt={`Plot ${i + 1}`} className="nb-code-plot" />
+                  {result.images.map((img, i) => (
+                    <img key={i} src={imageSrc(img)} alt={`Plot ${i + 1}`} className="nb-code-plot" />
                   ))}
                 </div>
               )}

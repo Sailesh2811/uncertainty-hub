@@ -9,6 +9,7 @@ import { friendlyError } from '../lib/apiError.js'
 import { CODEGEN } from '../lib/quantum/codegen.js'
 import { sampleShots } from '../lib/quantum/simulator.js'
 import { hardwareStatus, listHardwareJobs, submitHardwareJob, toProbabilities, topLabels } from '../lib/hardware.js'
+import AddToNotebookButton from './notebook/AddToNotebookButton.jsx'
 import './HardwareRun.css'
 
 const POLL_MS = 15000
@@ -107,6 +108,14 @@ export default function HardwareRun({ circuit, deviceNoise }) {
             <span>{job.credits_spent ? `${job.credits_spent} credits` : 'free run'}</span>
           </div>
           {job.status === 'done' ? <Compare job={job} /> : <p className="hw-error">{job.error || 'The run failed.'}</p>}
+          {job.status === 'done' && (
+            <AddToNotebookButton
+              className="btn-quiet btn-sm hw-to-note"
+              what={`the ${job.device} run`}
+              defaultTitle={`Hardware run on ${job.device}`}
+              getBlocks={async () => (await import('../lib/notebook/appendToNote.js')).hardwareBlocks(job)}
+            />
+          )}
         </div>
       ))}
     </div>

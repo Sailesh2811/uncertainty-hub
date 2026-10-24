@@ -37,9 +37,9 @@ const card = (c, slug) => c.querySelector(`a.practical-card[href="/projects/${sl
 describe('Projects', () => {
   beforeEach(() => cleanup())
 
-  it('lists 24 projects in four levels, with one h1', async () => {
+  it('lists 25 projects in four levels, with one h1', async () => {
     const { container } = await draw()
-    expect(container.querySelectorAll('.practical-card')).toHaveLength(24)
+    expect(container.querySelectorAll('.practical-card')).toHaveLength(25)
     expect(container.querySelectorAll('.practicals-part')).toHaveLength(4)
     expect(container.querySelectorAll('h1')).toHaveLength(1)
   })

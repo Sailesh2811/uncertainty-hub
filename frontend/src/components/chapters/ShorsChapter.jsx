@@ -15,6 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -184,27 +185,29 @@ export default function ShorsChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="wall"
-          label="The same key, two ways"
-          caption="Pick a key size. The first row is the number field sieve heuristic, on a machine doing a million million operations a second. The second is Shor's algorithm on hardware nobody has built. Watch the two ratios underneath as you double the key: the classical work multiplies by millions, the quantum work by about eight."
-        >
-          <FactoringWall />
-        </Figure>
-        </Split>
+        <Rail>
+          <Figure
+            id="wall"
+            label="The same key, two ways"
+            caption="Pick a key size. The first row is the number field sieve heuristic, on a machine doing a million million operations a second. The second is Shor's algorithm on hardware nobody has built. Watch the two ratios underneath as you double the key: the classical work multiplies by millions, the quantum work by about eight."
+          >
+            <FactoringWall />
+          </Figure>
 
-        <RealWorld title="Harvest now, decrypt later">
-          <p>
-            Encrypted traffic can be recorded today and stored. If a machine
-            capable of running this algorithm is built in twenty years, every
-            recorded session that used RSA or elliptic curve key exchange can be
-            opened then. Anything that has to stay secret for decades, such as
-            medical records, state communications and long-lived signing keys,
-            is already exposed. That is why the United States standards body
-            finished selecting post-quantum replacements in 2024, long before
-            any device could threaten the current ones.
-          </p>
-        </RealWorld>
+          <RealWorld title="Harvest now, decrypt later">
+            <p>
+              Encrypted traffic can be recorded today and stored. If a machine
+              capable of running this algorithm is built in twenty years, every
+              recorded session that used RSA or elliptic curve key exchange can be
+              opened then. Anything that has to stay secret for decades, such as
+              medical records, state communications and long-lived signing keys,
+              is already exposed. That is why the United States standards body
+              finished selecting post-quantum replacements in 2024, long before
+              any device could threaten the current ones.
+            </p>
+          </RealWorld>
+        </Rail>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -477,26 +480,28 @@ export default function ShorsChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="collapse"
-          label="What one measurement of the work register leaves"
-          caption="Every exponent from 0 to 31 is present at the start. Measure the work register and only the exponents mapping to that one remainder survive, spaced r apart. Measure again: the spacing is the same and the offset has moved. The offset is random, and no run ever learns it."
-        >
-          <WorkCollapse />
-        </Figure>
-        </Split>
+        <Rail>
+          <Figure
+            id="collapse"
+            label="What one measurement of the work register leaves"
+            caption="Every exponent from 0 to 31 is present at the start. Measure the work register and only the exponents mapping to that one remainder survive, spaced r apart. Measure again: the spacing is the same and the offset has moved. The offset is random, and no run ever learns it."
+          >
+            <WorkCollapse />
+          </Figure>
 
-        <RealWorld title="Why the work register can be ignored afterwards">
-          <p>
-            A real implementation does not measure the work register. It leaves
-            it entangled and never touches it again. That gives the counting
-            register exactly the same statistics as measuring would, because a
-            register that is never used again cannot influence anything, and
-            treating it as though it had been measured is the standard way to
-            reason about it. The measurement is drawn in the figure only because
-            it makes the comb visible.
-          </p>
-        </RealWorld>
+          <RealWorld title="Why the work register can be ignored afterwards">
+            <p>
+              A real implementation does not measure the work register. It leaves
+              it entangled and never touches it again. That gives the counting
+              register exactly the same statistics as measuring would, because a
+              register that is never used again cannot influence anything, and
+              treating it as though it had been measured is the standard way to
+              reason about it. The measurement is drawn in the figure only because
+              it makes the comb visible.
+            </p>
+          </RealWorld>
+        </Rail>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -579,7 +584,6 @@ export default function ShorsChapter({ page = 0 }) {
           id="peaks"
           label="The counting register, before and after the transform"
           caption="Both charts are the marginal of the same simulated two register state. Before the transform every outcome is equally likely, at every setting. After it the probability sits on multiples of 2^n over r. Nothing was measured more often and nothing was searched. The change is one layer of Fourier gates."
-          wide
         >
           <PeakSpacing />
         </Figure>
@@ -656,6 +660,19 @@ export default function ShorsChapter({ page = 0 }) {
             <b>The inverse quantum Fourier transform</b> turns the comb into
             peaks, and the counting register is measured.
           </p>
+        </Prose>
+
+        <Figure
+          id="circuit"
+          label="The circuit, stage by stage"
+          caption="The registers are drawn as two buses rather than as individual wires, because a real run has thousands of them. Step through the four stages. The name of the state after each one is the vocabulary the rest of the chapter uses."
+        >
+          <ShorCircuit />
+        </Figure>
+        </Split>
+
+        <Split lean>
+        <Prose>
           <p>
             Now count the cost. The transform is about{' '}
             <MathText raw value="n^2" /> gates. The arithmetic is about{' '}
@@ -689,27 +706,19 @@ export default function ShorsChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="circuit"
-          label="The circuit, stage by stage"
-          caption="The registers are drawn as two buses rather than as individual wires, because a real run has thousands of them. Step through the four stages. The name of the state after each one is the vocabulary the rest of the chapter uses."
-        >
-          <ShorCircuit />
-        </Figure>
+        <Rail>
+          <Takeaway>
+            Hadamards, modular exponentiation, then an inverse Fourier transform.
+            The transform costs about n squared gates and the arithmetic costs
+            about n cubed, so the algorithm is mostly a reversible multiplier.
+          </Takeaway>
+
+          <Trap
+            claim="Shor's algorithm is a Fourier transform."
+            truth="The Fourier transform is the step that makes it work and a small fraction of what it costs. Building a reversible modular multiplier that runs on a superposition, without leaving garbage entangled to the answer, is the engineering problem."
+          />
+        </Rail>
         </Split>
-
-        <Row>
-        <Takeaway>
-          Hadamards, modular exponentiation, then an inverse Fourier transform.
-          The transform costs about n squared gates and the arithmetic costs
-          about n cubed, so the algorithm is mostly a reversible multiplier.
-        </Takeaway>
-
-        <Trap
-          claim="Shor's algorithm is a Fourier transform."
-          truth="The Fourier transform is the step that makes it work and a small fraction of what it costs. Building a reversible modular multiplier that runs on a superposition, without leaving garbage entangled to the answer, is the engineering problem."
-        />
-        </Row>
 
         <SelfCheck
           question="Why can the numbers a, a squared, a to the fourth and so on be computed classically before the circuit runs?"
@@ -785,7 +794,6 @@ export default function ShorsChapter({ page = 0 }) {
           id="fractions"
           label="Continued fractions, applied to a real outcome"
           caption="Pick an outcome the register actually produces, or drag to any outcome at all. Each row is a convergent, and the test in the last column is the same test the algorithm runs. Try k = 0, which is a legal measurement with real probability and no information in it."
-          wide
         >
           <ContinuedFraction />
         </Figure>
@@ -878,7 +886,6 @@ export default function ShorsChapter({ page = 0 }) {
           id="trial"
           label="A batch of shots, sorted by what happened"
           caption="Shots drawn from the real distribution, tallied by outcome. The exact rate beside the bars is summed over every outcome rather than sampled, so the two should agree. Pick a base whose order is odd and every shot fails at the classical step, which is the case that more shots cannot fix."
-          wide
         >
           <RepeatUntilSuccess />
         </Figure>
@@ -963,28 +970,29 @@ export default function ShorsChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="cost"
-          label="Resource estimates, with the assumptions exposed"
-          caption="The table is computed from the standard formulas. The sliders are the two soft numbers underneath every published estimate: how many physical qubits make one logical qubit, and how fast Toffoli gates can be executed. Move either and the whole table moves."
-          wide
-        >
-          <CostTable />
-        </Figure>
-        </Split>
+        <Rail>
+          <Figure
+            id="cost"
+            label="Resource estimates, with the assumptions exposed"
+            caption="The table is computed from the standard formulas. The sliders are the two soft numbers underneath every published estimate: how many physical qubits make one logical qubit, and how fast Toffoli gates can be executed. Move either and the whole table moves."
+          >
+            <CostTable />
+          </Figure>
 
-        <RealWorld title="Why post-quantum cryptography is already deployed">
-          <p>
-            The standards were finalised in 2024 and the algorithms are in
-            browsers and messaging apps now, well before any machine can run
-            Shor's on a real key. The reason is the recording problem: traffic
-            captured today can be decrypted whenever the machine arrives, so
-            protecting anything with a long secrecy requirement has to happen in
-            advance. The replacements rest on different mathematics, chiefly
-            problems about lattices, for which no efficient quantum algorithm is
-            known.
-          </p>
-        </RealWorld>
+          <RealWorld title="Why post-quantum cryptography is already deployed">
+            <p>
+              The standards were finalised in 2024 and the algorithms are in
+              browsers and messaging apps now, well before any machine can run
+              Shor's on a real key. The reason is the recording problem: traffic
+              captured today can be decrypted whenever the machine arrives, so
+              protecting anything with a long secrecy requirement has to happen in
+              advance. The replacements rest on different mathematics, chiefly
+              problems about lattices, for which no efficient quantum algorithm is
+              known.
+            </p>
+          </RealWorld>
+        </Rail>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -1016,28 +1024,31 @@ export default function ShorsChapter({ page = 0 }) {
         title="The chapter on one page"
         lede="Each claim the chapter made, with what it rests on and the part that shows it."
       >
+        <Split>
         <Figure
           id="claims"
           label="Nine claims, and what each rests on"
           caption="One row per part. The first line is the claim. The second line is the reason it holds: an identity, a count or a check you can run in that part's figure."
-          wide
         >
           <FourierRecap rows={RECAP} />
         </Figure>
 
-        <Takeaway>
-          Reduce factoring to order finding, classically. Build a superposition
-          over exponents and evaluate a^x mod N on it. Let the work register go,
-          leaving a comb of spacing r. Transform, so the spacing becomes peak
-          positions that do not depend on the unknown offset. Measure once,
-          recover r by continued fractions, check it exactly, and finish with a
-          gcd.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            Reduce factoring to order finding, classically. Build a superposition
+            over exponents and evaluate a^x mod N on it. Let the work register go,
+            leaving a comb of spacing r. Transform, so the spacing becomes peak
+            positions that do not depend on the unknown offset. Measure once,
+            recover r by continued fractions, check it exactly, and finish with a
+            gcd.
+          </Takeaway>
 
-        <SelfCheck
-          question="One sentence: what does the quantum computer contribute to factoring?"
-          answer="It measures the period of a^x mod N, by turning that period into the positions of the peaks in a probability distribution, which is something no classical method is known to do efficiently. Every other step of the algorithm, including the factoring itself, is classical arithmetic."
-        />
+          <SelfCheck
+            question="One sentence: what does the quantum computer contribute to factoring?"
+            answer="It measures the period of a^x mod N, by turning that period into the positions of the peaks in a probability distribution, which is something no classical method is known to do efficiently. Every other step of the algorithm, including the factoring itself, is classical arithmetic."
+          />
+        </Rail>
+        </Split>
       </Part>
       )}
 

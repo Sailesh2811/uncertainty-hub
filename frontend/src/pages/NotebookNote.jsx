@@ -4,17 +4,22 @@ import {
   ArrowLeft, Trash2, Plus, X, Check,
   Folder, Copy, Star, Download, Printer, ClipboardCheck, MoreHorizontal,
   ListTree, Command, Keyboard, FileText, History, Save, Link2, Link2Off,
-  FlaskConical, Share2, PenLine, Maximize2, Minimize2,
+  FlaskConical, Share2, PenLine, Maximize2, Minimize2, Play, Loader2,
 } from 'lucide-react'
+import { runCell, codeCellsBefore } from '../lib/notebook/runResult.js'
 import {
   getNote, createNote, updateNote, deleteNote, duplicateNote, restoreNote,
   allFolders, allTags, listNotes, pushRecentNote, syncWithRemote, fetchNoteRemote, DEFAULT_FOLDER,
 } from '../lib/notebook/notebookStore.js'
 import { TEMPLATES } from '../lib/notebook/templates.js'
+import { atNoteLimit } from '../lib/notebook/noteAllowance.js'
 import { extractOutline, tagColor, findBacklinks, circuitBlockToMarkdown } from '../lib/notebook/noteUtils.js'
 import { portableToCircuit } from '../lib/quantum/persistence.js'
 import MarkdownView from '../components/notebook/MarkdownView.jsx'
 import NotebookCircuitView from '../components/notebook/NotebookCircuitView.jsx'
+import RunOutput from '../components/notebook/RunOutput.jsx'
+import PlotSvg from '../components/notebook/PlotSvg.jsx'
+import { parsePlotData } from '../lib/notebook/plotData.js'
 import CommandPalette from '../components/notebook/CommandPalette.jsx'
 import OutlinePanel from '../components/notebook/OutlinePanel.jsx'
 import ShortcutsHelp from '../components/notebook/ShortcutsHelp.jsx'
@@ -71,6 +76,14 @@ function noteToMarkdown(note) {
       lines.push(`\`\`\`${block.framework || 'python'}`)
       lines.push(block.code || '')
       lines.push('```')
+      // The run travels with the code: an export that kept the program and
+      // dropped what it printed lost the half a reader wanted.
+      const r = block.lastResult
+      if (r?.output) lines.push('', 'Output:', '```text', r.output.trimEnd(), '```')
+      if (r?.error) lines.push('', r.status === 'error' ? 'Error:' : 'Warnings:', '```text', r.error.trimEnd(), '```')
+      for (const img of r?.images || []) {
+        if (img && typeof img === 'object' && img.url) lines.push('', `![Figure](${img.url})`)
+      }
       continue
     }
 
@@ -162,12 +175,13 @@ const PrintDocument = memo(function PrintDocument({ note, wordTotal }) {
             <section key={block.id} className="nb-print-block">
               <p className="nb-print-block-label">Code · {block.framework || 'python'}</p>
               <pre className="nb-print-code">{block.code || '# Empty code block'}</pre>
-              {block.lastResult?.output && (
-                <>
-                  <p className="nb-print-block-label">Output</p>
-                  <pre className="nb-print-code">{block.lastResult.output}</pre>
-                </>
-              )}
+              <RunOutput
+                result={block.lastResult}
+                labelClass="nb-print-block-label"
+                outputClass="nb-print-code"
+                figuresClass="nb-print-figures"
+                figureClass="nb-print-sketch"
+              />
             </section>
           )
         }
@@ -195,7 +209,13 @@ const PrintDocument = memo(function PrintDocument({ note, wordTotal }) {
           return (
             <section key={block.id} className="nb-print-block">
               <p className="nb-print-block-label">Plot{block.title ? ` · ${block.title}` : ''}</p>
-              <pre className="nb-print-code">{block.data || '(no data)'}</pre>
+              <PlotSvg
+                parsed={parsePlotData(block.data)}
+                kind={block.kind || 'line'}
+                xLabel={block.xLabel}
+                yLabel={block.yLabel}
+                yFrom={block.yFrom}
+              />
             </section>
           )
         }
@@ -235,6 +255,56 @@ export default function NotebookNote() {
   const [sharing, setSharing] = useState(false)
   const sessionUser = useSessionUser()
   const signedIn = Boolean(sessionUser)
+  // The live editor, for Run all code. Set by NoteDocument once it mounts.
+  const noteEditorRef = useRef(null)
+  const handleEditor = useCallback((ed) => { noteEditorRef.current = ed }, [])
+  const [runningAll, setRunningAll] = useState(null) // null | { done, total }
+
+  // Run every code cell in document order, through the same runCell a single
+  // cell uses. Stops at the first error, since later cells usually depend on
+  // the earlier ones, and at a run that never started (out of runs, offline),
+  // which leaves every remaining cell's last output as it was. Positions are
+  // re-read before each cell because the reader can keep typing meanwhile.
+  const runAllCode = useCallback(async () => {
+    const editor = noteEditorRef.current
+    if (!editor || runningAll) return
+    const cellPositions = () => {
+      const out = []
+      editor.state.doc.descendants((n, p) => {
+        if (n.type.name === 'runnableCode') { out.push(p); return false }
+        return true
+      })
+      return out
+    }
+    const total = cellPositions().length
+    if (!total) { toastError('This note has no code cells to run.'); return }
+    setRunningAll({ done: 0, total })
+    let done = 0
+    let stopped = null
+    for (let i = 0; i < total; i++) {
+      const pos = cellPositions()[i]
+      const node = pos == null ? null : editor.state.doc.nodeAt(pos)
+      if (!node) break
+      const above = node.attrs.withAbove ? codeCellsBefore(editor.state.doc, pos) : []
+      const res = await runCell(node.attrs.code, { withAbove: node.attrs.withAbove, above, noteId: id })
+      if (editor.isDestroyed) return
+      if (res.failed) { stopped = res.message; break }
+      const at = cellPositions()[i]
+      const current = at == null ? null : editor.state.doc.nodeAt(at)
+      if (current) {
+        editor.chain().command(({ tr }) => {
+          tr.setNodeMarkup(at, undefined, { ...current.attrs, lastResult: res.lastResult })
+          return true
+        }).run()
+      }
+      done += 1
+      setRunningAll({ done, total })
+      if (res.lastResult.status === 'error') { stopped = `Cell ${i + 1} raised an error, so the cells after it were not run.`; break }
+    }
+    setRunningAll(null)
+    if (stopped) toastError(`Ran ${done} of ${total} code cells. ${stopped}`)
+    else toastSuccess(`Ran all ${total} code cell${total === 1 ? '' : 's'}.`)
+  }, [runningAll, id])
   // Loads the plan's note allowance into the store (0017).
   useEntitlements(sessionUser)
   // Open by default only where the rail sits beside the text. Narrower than that
@@ -613,8 +683,9 @@ export default function NotebookNote() {
         label: 'Undo',
         run: () => {
           const back = restoreNote(snapshot)
+          // At the note limit restoreNote opens NoteLimitDialog itself.
           if (back) navigate(`/notebook/${back.id}`)
-          else toastError("Couldn't restore that note.")
+          else if (!atNoteLimit(listNotes().length)) toastError("Couldn't restore that note.")
         },
       },
     })
@@ -779,6 +850,7 @@ export default function NotebookNote() {
       { key: 'exportmd', section: 'This note', title: 'Export .md', Icon: Download, run: exportMarkdown },
       { key: 'exportpdf', section: 'This note', title: 'Export PDF', hint: 'Ctrl+Shift+P', Icon: Printer, run: exportPdf },
       { key: 'outline', section: 'This note', title: showOutline ? 'Hide outline' : 'Show outline', Icon: ListTree, run: () => setShowOutline((o) => !o) },
+      ...(signedIn ? [{ key: 'runall', section: 'This note', title: 'Run all code', hint: 'In order, stops at an error', Icon: Play, run: runAllCode }] : []),
       { key: 'help', section: 'This note', title: 'Keyboard shortcuts', hint: '?', Icon: Keyboard, run: () => setHelpOpen(true) },
       { key: 'delete', section: 'This note', title: 'Delete note', Icon: Trash2, run: handleDeleteNote },
     ]
@@ -800,7 +872,7 @@ export default function NotebookNote() {
       }))
     return [...actions, ...create, ...openNotes]
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [note, showOutline])
+  }, [note, showOutline, signedIn, runAllCode])
 
   const attachment = resolveAttachment(note?.attachedTo)
   // Deferred note, same as the print mirror: projecting on every keystroke
@@ -862,6 +934,18 @@ export default function NotebookNote() {
           >
             <Maximize2 size={17} />
           </button>
+          {signedIn && !reportMode && note?.content?.some((b) => b.type === 'code') && (
+            <button
+              className="nb-icon-btn"
+              onClick={runAllCode}
+              disabled={Boolean(runningAll)}
+              aria-busy={Boolean(runningAll)}
+              title="Run all code cells in order. Each run is a fresh interpreter; turn on Cells above in a cell to reuse earlier variables."
+              aria-label={runningAll ? `Running code cell ${runningAll.done + 1} of ${runningAll.total}` : 'Run all code'}
+            >
+              {runningAll ? <Loader2 size={17} className="animate-spin" /> : <Play size={17} />}
+            </button>
+          )}
           <button
             className={`nb-icon-btn${reportMode ? ' is-open' : ''}`}
             onClick={() => setReportMode((r) => !r)}
@@ -1120,6 +1204,7 @@ export default function NotebookNote() {
             initialContent={note.content}
             onChange={handleContentChange}
             autoFocus={editorReload.adoptedId !== note.id}
+            onEditor={handleEditor}
           />
         </Suspense>
         </>

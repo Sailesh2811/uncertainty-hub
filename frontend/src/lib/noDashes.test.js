@@ -47,5 +47,7 @@ describe('no en or em dashes in reader-facing text', () => {
       lines.forEach((line, i) => { if (DASH.test(line)) offenders.push(`${relative(src, p)}:${i + 1}`) })
     }
     expect(offenders).toEqual([])
-  })
+    // A read of every source file: about 2 s alone, past the 5 s default when
+    // the full suite has every core busy. The work is I/O, not a hang.
+  }, 30_000)
 })

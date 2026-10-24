@@ -10,7 +10,7 @@
 // about both. notebookStore.js imports neither, so there is no cycle.
 
 import { listNotes, updateNote, getStorageInfo } from './notebookStore.js'
-import { countEmbeddedImages, migrateNoteImages } from './assets.js'
+import { countEmbeddedImages, countInlineBlockImages, migrateNoteImages } from './assets.js'
 import { getUser } from '../auth.js'
 
 // Uploads per pass. A notebook full of screenshots should not fire off fifty
@@ -43,7 +43,7 @@ export async function migrateEmbeddedImages() {
   // storage for that user — not a backlog waiting to be cleared.
   if (!getUser()?.id) return idle
 
-  const pending = listNotes().filter((note) => countEmbeddedImages(note) > 0)
+  const pending = listNotes().filter((note) => countEmbeddedImages(note) + countInlineBlockImages(note) > 0)
   if (pending.length === 0) return idle
 
   _running = true

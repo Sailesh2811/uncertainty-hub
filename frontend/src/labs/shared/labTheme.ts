@@ -43,6 +43,16 @@ export function sceneColors(): { ground: number; floor: number } {
   };
 }
 
+/** The room shell's surfaces: wall, ceiling, trim and the light panels' glow. */
+export function roomColors(): { wall: number; ceiling: number; trim: number; light: number } {
+  return {
+    wall: readColor("--scene-wall", 0xe9ecf3),
+    ceiling: readColor("--scene-ceiling", 0xf1f2f6),
+    trim: readColor("--scene-trim", 0x8b93a7),
+    light: readColor("--scene-light", 0xfff6e6),
+  };
+}
+
 /** Calls back with the new mode whenever the reader or the system changes it. */
 export function onLabThemeChange(listener: (mode: LabMode) => void): () => void {
   return subscribeMode((mode: string) => listener(mode === "dark" ? "dark" : "light"));

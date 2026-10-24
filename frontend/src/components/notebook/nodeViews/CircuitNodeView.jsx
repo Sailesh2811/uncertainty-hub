@@ -29,6 +29,12 @@ export default function CircuitNodeView({ node, updateAttributes, deleteNode, ed
       .run()
   }
 
+  const insertPlotAfter = (attrs) => {
+    const pos = typeof getPos === 'function' ? getPos() : null
+    if (pos == null) return
+    editor.chain().insertContentAt(pos + node.nodeSize, { type: 'dataPlot', attrs }).run()
+  }
+
   return (
     <NodeViewWrapper className="nb-nodeview nb-nodeview-circuit">
       <div className="nb-nodeview-gutter" contentEditable={false}>
@@ -49,7 +55,12 @@ export default function CircuitNodeView({ node, updateAttributes, deleteNode, ed
         </button>
       </div>
       <div className="nb-nodeview-body" contentEditable={false}>
-        <CircuitBlock block={block} onChange={(patch) => updateAttributes(patch)} onCreateCode={insertCodeAfter} />
+        <CircuitBlock
+          block={block}
+          onChange={(patch) => updateAttributes(patch)}
+          onCreateCode={insertCodeAfter}
+          onAddPlot={insertPlotAfter}
+        />
       </div>
       {confirmEl}
     </NodeViewWrapper>

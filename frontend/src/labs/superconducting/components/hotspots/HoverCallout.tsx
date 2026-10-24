@@ -1,17 +1,8 @@
 import { useCallback } from "react";
 import { component } from "@lab-sc/systems/graph";
 import { useExploration } from "@lab-sc/systems/ExplorationStore";
-import type { Category } from "@lab-sc/data/schema";
+import { categoryVar } from "@lab-sc/data/categories";
 import type { MachineController } from "@lab-sc/systems/MachineController";
-
-const CATEGORY_VAR: Record<Category, string> = {
-  cryogenic: "var(--cat-cryogenic)",
-  quantum: "var(--cat-quantum)",
-  control: "var(--cat-control)",
-  readout: "var(--cat-readout)",
-  classical: "var(--cat-classical)",
-  interconnect: "var(--cat-interconnect)",
-};
 
 /**
  * The label that tracks a marker on the model.
@@ -38,7 +29,7 @@ export function HoverCallout({ controller }: { controller: MachineController | n
 
   return (
     <div className="callout" ref={attach} data-side="right" data-vside="below" aria-hidden="true">
-      <div className="callout-body" style={{ ["--cat" as string]: CATEGORY_VAR[node.category] }}>
+      <div className="callout-body" style={{ ["--cat" as string]: categoryVar(node.category) }}>
         <b>{node.name}</b>
         <small>{node.content.tagline}</small>
       </div>

@@ -16,6 +16,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -190,6 +191,7 @@ export default function SingleGates({ page = 0 }) {
         title="Applying a gate is one multiplication"
         lede="Two rows, two columns, four products. Learn this before any gate has a name and the rest of the chapter is checkable."
       >
+        <Split lean>
         <Prose>
           <p>
             A state is two numbers stacked in a column. A gate is four numbers
@@ -213,6 +215,15 @@ export default function SingleGates({ page = 0 }) {
             interference will come from in <LessonLink id="superposition">the superposition lesson</LessonLink>.
           </p>
         </Prose>
+
+        <Rail>
+          <Takeaway>
+            If you can do the two lines of arithmetic, you never have to remember
+            what a gate does. You can work it out, for any input, in about ten
+            seconds.
+          </Takeaway>
+        </Rail>
+        </Split>
 
         <Figure
           id="matrix"
@@ -274,12 +285,6 @@ export default function SingleGates({ page = 0 }) {
           }
         />
         </Row>
-
-        <Takeaway>
-          If you can do the two lines of arithmetic, you never have to remember
-          what a gate does. You can work it out, for any input, in about ten
-          seconds.
-        </Takeaway>
 
         <SelfCheck
           question="A gate has 0 in the top right entry. What does that tell you about the new α?"
@@ -400,7 +405,6 @@ export default function SingleGates({ page = 0 }) {
         </Figure>
         </Split>
 
-        <Row>
         <Worked
           title="Z on a state that is not |+⟩"
           question={<MathText value="Z(0.6|0\rangle + 0.8|1\rangle)" display />}
@@ -426,17 +430,18 @@ export default function SingleGates({ page = 0 }) {
           }
         />
 
+        <Row>
         <Trap
           claim="Z has no effect, since it never changes any measurement result."
           truth="Z changes the state. What it does not change is the answer to one particular question, asked immediately. Ask a different question, by putting another gate first, and the difference is total."
         />
-        </Row>
 
         <Takeaway>
           Two states with the same probabilities are not the same state. The
           difference is a phase. It is invisible to a 0/1 measurement made
           straight away, and a later gate can turn it into a certain answer.
         </Takeaway>
+        </Row>
 
         <SelfCheck
           question="Z is applied twice in a row. What is the net effect?"
@@ -526,6 +531,7 @@ export default function SingleGates({ page = 0 }) {
         title="The order you apply them in is part of the answer"
         lede="Same three gates, one swap, and the outcome goes from never zero to always zero."
       >
+        <Split lean>
         <Prose>
           <p>
             Gates compose by multiplication, and matrix multiplication does not
@@ -550,6 +556,14 @@ export default function SingleGates({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            A circuit is a product, and products do not commute. Reading a
+            circuit means walking it in order and carrying the state with you.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="order"
           label="Two orders, opposite certainties"
@@ -559,7 +573,6 @@ export default function SingleGates({ page = 0 }) {
           <OrderMatters />
         </Figure>
 
-        <Row>
         <Worked
           title="Why H Z H is X"
           question={<span>Follow |0⟩ through H, then Z, then H, one gate at a time.</span>}
@@ -590,12 +603,6 @@ export default function SingleGates({ page = 0 }) {
           }
         />
 
-        <Takeaway>
-          A circuit is a product, and products do not commute. Reading a
-          circuit means walking it in order and carrying the state with you.
-        </Takeaway>
-        </Row>
-
         <SelfCheck
           question="Does the order ever not matter?"
           answer="Sometimes. Two gates commute when their matrices multiply to the same thing either way, and gates about the same axis always do: S then T is the same as T then S, since both are turns about z. Gates about different axes generally do not."
@@ -612,6 +619,7 @@ export default function SingleGates({ page = 0 }) {
         title="Every single qubit gate is a turn of the sphere"
         lede="Three unrelated tables of numbers become one dial with an axis and an angle."
       >
+        <Split lean>
         <Prose>
           <p>
             You now have three gates, X, Z and H, and three grids of numbers,
@@ -656,6 +664,30 @@ export default function SingleGates({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <RealWorld title="The angle is a dial, not a menu">
+            <p>
+              Classical logic has a finite catalogue of gates, because a bit has
+              only two values and there are only four functions of one bit. A
+              qubit gate has a continuous angle. Many machines accept a rotation
+              by any angle you like, and X is then the case where you asked for
+              180° about x.
+            </p>
+          </RealWorld>
+
+          <Trap
+            claim="The Bloch sphere shows the qubit spinning around, so a gate speeds it up or slows it down."
+            truth="Nothing is spinning. The sphere is a map of states, not a picture of an object. A gate moves the state from one point on the map to another. It does not set anything turning that keeps going afterwards."
+          />
+
+          <Takeaway>
+            Axis and angle is the compressed form of everything in this chapter.
+            If you can name a gate's axis, you can predict what it will and will
+            not change without touching a matrix.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="rotate"
           label="Axis and angle"
@@ -666,29 +698,6 @@ export default function SingleGates({ page = 0 }) {
             <RotationAxes />
           </Suspense>
         </Figure>
-
-        <Row>
-        <RealWorld title="The angle is a dial, not a menu">
-          <p>
-            Classical logic has a finite catalogue of gates, because a bit has
-            only two values and there are only four functions of one bit. A
-            qubit gate has a continuous angle. Many machines accept a rotation
-            by any angle you like, and X is then the case where you asked for
-            180° about x.
-          </p>
-        </RealWorld>
-
-        <Trap
-          claim="The Bloch sphere shows the qubit spinning around, so a gate speeds it up or slows it down."
-          truth="Nothing is spinning. The sphere is a map of states, not a picture of an object. A gate moves the state from one point on the map to another. It does not set anything turning that keeps going afterwards."
-        />
-        </Row>
-
-        <Takeaway>
-          Axis and angle is the compressed form of everything in this chapter.
-          If you can name a gate's axis, you can predict what it will and will
-          not change without touching a matrix.
-        </Takeaway>
 
         <SelfCheck
           question="A gate is a 90° rotation about the z axis. Without computing anything, what happens to P(0)?"
@@ -804,13 +813,21 @@ export default function SingleGates({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="unitary"
-          label="A gate that is not allowed"
-          caption="At k = 1 this is the identity and everything is fine. Anywhere else the two probabilities stop adding to 1. At k = 0 a second thing breaks: |+⟩ and |−⟩ both come out as exactly 0.71 |0⟩, and the operation has destroyed the information that told them apart."
-        >
-          <Unitarity />
-        </Figure>
+        <Rail>
+          <Figure
+            id="unitary"
+            label="A gate that is not allowed"
+            caption="At k = 1 this is the identity and everything is fine. Anywhere else the two probabilities stop adding to 1. At k = 0 a second thing breaks: |+⟩ and |−⟩ both come out as exactly 0.71 |0⟩, and the operation has destroyed the information that told them apart."
+          >
+            <Unitarity />
+          </Figure>
+
+          <Takeaway>
+            Unitary means probability still adds to 1, for every input. That one
+            condition also guarantees nothing is lost, so every gate can be
+            undone.
+          </Takeaway>
+        </Rail>
         </Split>
 
         <Row>
@@ -831,12 +848,6 @@ export default function SingleGates({ page = 0 }) {
         />
         </Row>
 
-        <Takeaway>
-          Unitary means probability still adds to 1, for every input. That one
-          condition also guarantees nothing is lost, so every gate can be
-          undone.
-        </Takeaway>
-
         <SelfCheck
           question="Someone proposes a gate that maps both |0⟩ and |1⟩ to |0⟩, calling it a reset. Is it a gate?"
           answer="No. Two inputs give one output, so it cannot be inverted, and it is not unitary. Reset is a real operation on real hardware, but it works by measuring and then conditionally flipping, which is why it is grouped with measurement rather than with gates."
@@ -853,12 +864,22 @@ export default function SingleGates({ page = 0 }) {
         title="The gate table, and every claim it rests on"
         lede="Every gate in one frame, then each claim the chapter made with the part that showed it."
       >
+        <Split lean>
         <Prose>
           <p>
             Here is every gate in the chapter in one table. X, Y and Z are
             called the Pauli gates.
           </p>
         </Prose>
+
+        <Rail>
+          <Takeaway>
+            A handful of gates, one multiplication, one rule. X swaps, Z flips a
+            sign, H mixes, S and T turn the phase a little, and unitarity says
+            every one of them can be undone.
+          </Takeaway>
+        </Rail>
+        </Split>
 
         <Figure
           id="zoo"
@@ -869,6 +890,7 @@ export default function SingleGates({ page = 0 }) {
           <GateZoo />
         </Figure>
 
+        <Split>
         <FoundationsRecap
           caption="Single Qubit Gates, claim by claim."
           rows={[
@@ -884,16 +906,14 @@ export default function SingleGates({ page = 0 }) {
           ]}
         />
 
-        <Takeaway>
-          A handful of gates, one multiplication, one rule. X swaps, Z flips a
-          sign, H mixes, S and T turn the phase a little, and unitarity says
-          every one of them can be undone.
-        </Takeaway>
+        <Rail>
+          <SelfCheck
+            question="Which gates in the table leave |+⟩ completely unchanged?"
+            answer="X and the identity. Everything else moves it. Z sends |+⟩ to |−⟩, and Y sends it to |−⟩ as well, apart from an overall factor that no measurement can detect. H sends it to |0⟩. S and T rotate it round the equator. The |+⟩ row is the fastest way to tell these gates apart."
+          />
+        </Rail>
+        </Split>
 
-        <SelfCheck
-          question="Which gates in the table leave |+⟩ completely unchanged?"
-          answer="X and the identity. Everything else moves it. Z sends |+⟩ to |−⟩, and Y sends it to |−⟩ as well, apart from an overall factor that no measurement can detect. H sends it to |0⟩. S and T rotate it round the equator. The |+⟩ row is the fastest way to tell these gates apart."
-        />
       </Part>
       )}
 

@@ -43,3 +43,135 @@
 .labs-page .bench-num {
   color: var(--text-muted);
 }
+
+/* Side by side: the shared comparison table (lib/platformCompare.js). Set
+   like the bench colophon: a rule above, a billed heading, prose at the
+   reading measure. Values are measured quantities, so they take the mono
+   face; the trade-off sits under each question in the row header. */
+.labs-compare {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  border-top: 2px solid var(--bill-night);
+}
+
+.labs-compare-head h2 {
+  font-family: var(--font-bill);
+  font-size: var(--bill-3);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: var(--bill-tracking);
+  color: var(--bill-night);
+  margin: 0 0 1rem;
+}
+
+.labs-compare-head p {
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  color: var(--text-secondary);
+  max-width: 62ch;
+  margin: 0 0 1.5rem;
+}
+
+.labs-compare-head a {
+  color: var(--accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.labs-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.labs-compare-table thead th {
+  font-family: var(--font-bill);
+  font-size: var(--bill-6);
+  font-weight: 800;
+  text-align: start;
+  padding: 0 0.75rem 0.6rem;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.labs-compare-table thead th a {
+  color: var(--accent-strong);
+  text-decoration: none;
+}
+.labs-compare-table thead th a:hover {
+  text-decoration: underline;
+}
+
+.labs-compare-table tbody th,
+.labs-compare-table td {
+  vertical-align: top;
+  text-align: start;
+  padding: 0.85rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.labs-compare-table tbody th {
+  width: 34%;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.labs-compare-trade {
+  display: block;
+  margin-top: 0.35rem;
+  font-weight: 400;
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.labs-compare-value {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-primary);
+}
+
+.labs-compare-class {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+/* A phone gets one card per question: the question and its trade-off, then
+   the three platforms, each named, stacked. Same table underneath. */
+@media (max-width: 720px) {
+  .labs-compare-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .labs-compare-table,
+  .labs-compare-table tbody,
+  .labs-compare-table tr,
+  .labs-compare-table tbody th,
+  .labs-compare-table td {
+    display: block;
+    width: auto;
+  }
+  .labs-compare-table tr {
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .labs-compare-table tbody th,
+  .labs-compare-table td {
+    padding: 0.3rem 0;
+    border: 0;
+  }
+  .labs-compare-table td::before {
+    content: attr(data-platform);
+    display: block;
+    font-family: var(--font-bill);
+    font-weight: 800;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+}

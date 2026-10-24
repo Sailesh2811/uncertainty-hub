@@ -17,6 +17,10 @@ import { ArrayMover, type MovePlan } from "../../engine/ArrayMover";
 import { atomMaterial, atomQuad } from "../shaders/atom";
 import { shellMaterial } from "../shaders/rydberg";
 import { heightTexture, surfaceMaterial } from "../shaders/tweezerSurface";
+import { laser } from "@lab-na/data/lasers";
+import { categoryColor } from "@lab-na/data/categories";
+import { glowMaterial } from "@lab-na/geometry/materials";
+import { DICHROIC, SPLITTER, tweezerPath } from "../specs/lab.spec";
 
 /**
  * The tweezer array, one scene unit equal to four micrometers (the default
@@ -33,17 +37,45 @@ import { heightTexture, surfaceMaterial } from "../shaders/tweezerSurface";
  *
  * The array itself is not to scale in one respect: the atom's glow is drawn
  * far larger than the atom, which is about a nanometer across.
+ *
+ * Above the objective the tweezer light arrives the way the lab stage routes
+ * it (`tweezerPath()` in the lab spec): along +z from the periscope to the top
+ * mirror, down through the dichroic, which sends the atoms' fluorescence off
+ * along -x to the cameras, and into the objective. Distances up there are
+ * compressed to fit the stage; the directions are the lab's. The SLM and the
+ * crossed AODs sit far upstream on the table, so they are drawn as two
+ * labelled schematic insets on the arriving beam, in the order the light
+ * meets them.
  */
 
 export const ARRAY_UNIT = 4e-6;
 
 export function ARRAY_HOME() {
-  return { position: new THREE.Vector3(5, 22, 28), target: new THREE.Vector3(0, 4.5, 0) };
+  return { position: new THREE.Vector3(25, 15, 25), target: new THREE.Vector3(-1, 6, -4) };
 }
 
 const CAP = () => Math.min(quality().maxAtoms, ARRAY.maxSites);
 const U = ARRAY_UNIT;
-const OBJECTIVE_Y = 13;
+const OBJECTIVE_Y = 7.5;
+const OBJECTIVE_TOP_Y = OBJECTIVE_Y + 3.6;
+/** The compressed heights of the dichroic and the top mirror over the objective. */
+const DICHROIC_Y = OBJECTIVE_TOP_Y + 1.6;
+const TOP_MIRROR_Y = DICHROIC_Y + 2.2;
+const INSET = 3.6;
+
+/**
+ * The last legs of the lab's tweezer path, as directions: the arrival at the
+ * top mirror, the drop through the dichroic, and the way the fluorescence
+ * leaves the dichroic for the cameras.
+ */
+function pathDirections() {
+  const p = tweezerPath();
+  const n = p.length;
+  const arrive = p[n - 4]!.clone().sub(p[n - 5]!).normalize();
+  const down = p[n - 3]!.clone().sub(p[n - 4]!).normalize();
+  const toCameras = SPLITTER.clone().sub(DICHROIC).normalize();
+  return { arrive, down, toCameras };
+}
 
 type SiteBuffers = { bright: THREE.InstancedBufferAttribute; ryd: THREE.InstancedBufferAttribute; flag: THREE.InstancedBufferAttribute; seed: THREE.InstancedBufferAttribute };
 
@@ -104,30 +136,44 @@ export function buildArray(): THREE.Group {
   tagPart(objective, "array-objective", true);
   const barrel = new THREE.Mesh(
     new THREE.LatheGeometry(
-      [new THREE.Vector2(0.01, OBJECTIVE_Y), new THREE.Vector2(2.2, OBJECTIVE_Y), new THREE.Vector2(2.6, OBJECTIVE_Y + 1.2), new THREE.Vector2(4.2, OBJECTIVE_Y + 3.4), new THREE.Vector2(4.2, OBJECTIVE_Y + 6.4), new THREE.Vector2(0.01, OBJECTIVE_Y + 6.4)],
+      [new THREE.Vector2(0.01, OBJECTIVE_Y), new THREE.Vector2(1.3, OBJECTIVE_Y), new THREE.Vector2(1.5, OBJECTIVE_Y + 0.7), new THREE.Vector2(2.4, OBJECTIVE_Y + 1.95), new THREE.Vector2(2.4, OBJECTIVE_TOP_Y), new THREE.Vector2(0.01, OBJECTIVE_TOP_Y)],
       32,
     ),
     material("anodised"),
   );
-  const front = new THREE.Mesh(new THREE.CircleGeometry(2.0, 28), new THREE.MeshStandardMaterial({ color: 0xcde4ef, metalness: 0.05, roughness: 0.04, transparent: true, opacity: 0.6 }));
+  const front = new THREE.Mesh(new THREE.CircleGeometry(1.2, 28), new THREE.MeshStandardMaterial({ color: 0xcde4ef, metalness: 0.05, roughness: 0.04, transparent: true, opacity: 0.6 }));
   front.userData.shared = false;
   (front.material as THREE.Material).userData.shared = false;
   front.rotation.x = Math.PI / 2;
   front.position.y = OBJECTIVE_Y - 0.02;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.12, 8, 40), material("gold"));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.08, 8, 40), material("gold"));
   ring.rotation.x = Math.PI / 2;
-  ring.position.y = OBJECTIVE_Y + 5.2;
+  ring.position.y = OBJECTIVE_Y + 2.9;
   objective.add(barrel, front, ring);
   root.add(objective);
 
-  // ---- the SLM and AOD sources of the pattern
+  // ---- the tweezer light from above: top mirror, dichroic, objective
+  const { arrive, down, toCameras } = pathDirections();
+  const topMirror = down.clone().multiplyScalar(-(TOP_MIRROR_Y - OBJECTIVE_TOP_Y)).add(new THREE.Vector3(0, OBJECTIVE_TOP_Y, 0));
+  const dichroicAt = new THREE.Vector3(0, DICHROIC_Y, 0);
+  const slmAt = topMirror.clone().addScaledVector(arrive, -15);
+  const aodAt = topMirror.clone().addScaledVector(arrive, -8);
+  const source = topMirror.clone().addScaledVector(arrive, -19);
+  // The insets are turned half way toward the viewer so their faces read; the beam passes through their centres.
+  const facing = arrive.clone().add(new THREE.Vector3(1, 0, 0)).normalize();
+  root.add(buildRelay(topMirror, dichroicAt, arrive, down, toCameras));
+  // One beam, untagged, from upstream of the insets to the objective's back aperture.
+  root.add(makeBeam({ id: "tweezer-path", laser: "tweezer-850", points: [source, topMirror, new THREE.Vector3(0, OBJECTIVE_TOP_Y, 0)], radius: 0.16 }));
+
+  // ---- the SLM and AOD, as schematic insets on the arriving beam
   const { group: slm, texture: slmTexture, canvas: slmCanvas } = buildSlmPanel();
+  slm.position.copy(slmAt);
+  slm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), facing);
   root.add(slm);
   const aod = buildAodPanel();
+  aod.group.position.copy(aodAt);
+  aod.group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), facing);
   root.add(aod.group);
-  const beamSlm = makeBeam({ id: "tweezer-slm", laser: "tweezer-850", points: [new THREE.Vector3(-13.6, OBJECTIVE_Y + 3, 0), new THREE.Vector3(-4.4, OBJECTIVE_Y + 3, 0)], radius: 0.16, part: "slm-pattern" });
-  const beamAod = makeBeam({ id: "tweezer-aod", laser: "tweezer-850", points: [new THREE.Vector3(13.6, OBJECTIVE_Y + 3, 0), new THREE.Vector3(4.4, OBJECTIVE_Y + 3, 0)], radius: 0.16, part: "aod-tones" });
-  root.add(beamSlm, beamAod);
 
   // ---- moving tweezers during rearrangement
   const transport = new THREE.Group();
@@ -213,7 +259,7 @@ export function buildArray(): THREE.Group {
   const fluor = new THREE.Group();
   tagPart(fluor, "fluorescence-light", true);
   const cone = new THREE.Mesh(
-    new THREE.ConeGeometry(6, OBJECTIVE_Y, 28, 1, true),
+    new THREE.ConeGeometry(1.3, OBJECTIVE_Y, 28, 1, true),
     new THREE.MeshBasicMaterial({ color: 0xd1242a, transparent: true, opacity: 0.06, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }),
   );
   cone.userData.shared = false;
@@ -221,8 +267,15 @@ export function buildArray(): THREE.Group {
   cone.position.y = OBJECTIVE_Y / 2;
   cone.rotation.x = Math.PI;
   fluor.add(cone);
-  fluor.add(makeBeam({ id: "image-a", laser: "image-780", points: [new THREE.Vector3(-14, 0.4, 5), new THREE.Vector3(14, 0.4, -5)], radius: 0.12, part: "fluorescence-light", level: 0.3 }));
-  fluor.add(makeBeam({ id: "image-b", laser: "image-780", points: [new THREE.Vector3(14, 0.4, 5), new THREE.Vector3(-14, 0.4, -5)], radius: 0.12, part: "fluorescence-light", level: 0.3 }));
+  // The imaging light across the array, and the fluorescence up the objective
+  // to the dichroic, which turns it toward the cameras. Beams untagged: the
+  // group carries the id.
+  fluor.add(makeBeam({ id: "image-a", laser: "image-780", points: [new THREE.Vector3(-14, 0.4, 5), new THREE.Vector3(14, 0.4, -5)], radius: 0.12, level: 0.3 }));
+  fluor.add(makeBeam({ id: "image-b", laser: "image-780", points: [new THREE.Vector3(14, 0.4, 5), new THREE.Vector3(-14, 0.4, -5)], radius: 0.12, level: 0.3 }));
+  fluor.add(makeBeam({ id: "fluorescence-up", laser: "image-780", points: [new THREE.Vector3(0.6, OBJECTIVE_TOP_Y, 0), new THREE.Vector3(0.6, DICHROIC_Y + 0.6, 0), new THREE.Vector3(0.6, DICHROIC_Y + 0.6, 0).addScaledVector(toCameras, 7)], radius: 0.18, level: 0.3 }));
+  const toCam = labelSprite("fluorescence to the cameras", { height: 0.55, color: categoryColor("detection"), align: "right" });
+  toCam.position.copy(new THREE.Vector3(0.6, DICHROIC_Y + 1.3, 0).addScaledVector(toCameras, 7));
+  fluor.add(toCam);
   root.add(fluor);
 
   const view = new ArrayView({
@@ -251,12 +304,46 @@ export function buildArray(): THREE.Group {
     buffers: { bright, ryd, flag, seed },
     slm: { group: slm, texture: slmTexture, canvas: slmCanvas },
     aod,
-    beamSlm,
-    beamAod,
     cone,
   });
   root.userData.live = view;
   return root;
+}
+
+// ------------------------------------------------------------ the relay above
+
+/**
+ * The top mirror and the dichroic over the objective, drawn as context: they
+ * are the lab stage's parts. The dichroic passes the tweezer light down and
+ * reflects the fluorescence coming up toward the cameras.
+ */
+function buildRelay(topMirror: THREE.Vector3, dichroic: THREE.Vector3, arrive: THREE.Vector3, down: THREE.Vector3, toCameras: THREE.Vector3): THREE.Object3D {
+  const g = new THREE.Group();
+  g.name = "relay-context";
+  const mirrorNormal = arrive.clone().negate().add(down).normalize().negate();
+  const mirror = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.2, 32), material("aluminium"));
+  mirror.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), mirrorNormal);
+  mirror.position.copy(topMirror);
+  const plateNormal = toCameras.clone().sub(down.clone().negate()).normalize();
+  const plate = new THREE.Mesh(
+    new THREE.BoxGeometry(2, 0.08, 2),
+    new THREE.MeshStandardMaterial({ color: laser("image-780").color, transparent: true, opacity: 0.35, metalness: 0.1, roughness: 0.1, depthWrite: false }),
+  );
+  plate.userData.shared = false;
+  (plate.material as THREE.Material).userData.shared = false;
+  plate.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), plateNormal);
+  plate.position.copy(dichroic);
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, DICHROIC_Y - OBJECTIVE_TOP_Y - 0.8, 28, 1, true), material("anodised"));
+  tube.position.set(0, (DICHROIC_Y - 0.8 + OBJECTIVE_TOP_Y) / 2, 0);
+  g.add(mirror, plate, tube);
+  const mLabel = labelSprite("top mirror", { height: 0.5, color: categoryColor("support"), align: "left" });
+  mLabel.position.copy(topMirror).add(new THREE.Vector3(2, 0.6, 0));
+  const dLabel = labelSprite("dichroic", { height: 0.5, color: categoryColor("support"), align: "left" });
+  dLabel.position.copy(dichroic).add(new THREE.Vector3(2.2, 0, 0));
+  const note = labelSprite("heights above the objective compressed", { height: 0.42, color: categoryColor("support"), align: "left" });
+  note.position.copy(dichroic).add(new THREE.Vector3(2.2, -0.8, 0));
+  g.add(mLabel, dLabel, note);
+  return g;
 }
 
 // ------------------------------------------------------------ SLM and AOD panels
@@ -268,40 +355,35 @@ function buildSlmPanel() {
   canvas.width = canvas.height = 128;
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  const plate = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }));
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(INSET, INSET), new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }));
   plate.userData.shared = false;
   (plate.material as THREE.Material).userData.shared = false;
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(9.6, 9.6, 0.4), material("anodised"));
-  frame.position.z = -0.25;
-  const label = labelSprite("SLM hologram", { height: 0.7, color: "#4a4338" });
-  label.position.set(0, -5.6, 0.1);
+  plate.position.z = 0.22;
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(INSET + 0.5, INSET + 0.5, 0.4), material("anodised"));
+  const label = labelSprite("SLM hologram, schematic inset", { height: 0.45, color: categoryColor("support") });
+  label.position.set(0, -INSET / 2 - 0.7, 0.3);
   group.add(frame, plate, label);
-  group.position.set(-17.5, OBJECTIVE_Y + 3, 0);
-  group.rotation.y = 0.35;
   return { group, texture, canvas };
 }
 
 function buildAodPanel() {
   const group = new THREE.Group();
   tagPart(group, "aod-tones", true);
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(9.6, 9.6, 0.4), material("anodised"));
-  frame.position.z = -0.25;
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(INSET + 0.5, INSET + 0.5, 0.4), material("anodised"));
   group.add(frame);
-  const bg = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ color: 0xf1e8d6, toneMapped: false }));
-  bg.userData.shared = false;
-  (bg.material as THREE.Material).userData.shared = false;
+  const bg = new THREE.Mesh(new THREE.PlaneGeometry(INSET, INSET), material("ceramic"));
+  bg.position.z = 0.21;
   group.add(bg);
-  const bars = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 0.1), new THREE.MeshBasicMaterial({ color: 0x475569, toneMapped: false }), 128);
+  // The bars are drawn on a 9-unit face and scaled to the inset.
+  const bars = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 0.1), glowMaterial(laser("rf-aod").color), 128);
   bars.userData.shared = false;
-  (bars.material as THREE.Material).userData.shared = false;
   bars.count = 0;
-  bars.position.z = 0.1;
+  bars.scale.setScalar(INSET / 9);
+  bars.position.z = 0.26;
   group.add(bars);
-  const label = labelSprite("AOD tones", { height: 0.7, color: "#4a4338" });
-  label.position.set(0, -5.6, 0.1);
+  const label = labelSprite("crossed AODs, schematic inset", { height: 0.45, color: categoryColor("support") });
+  label.position.set(0, -INSET / 2 - 0.7, 0.3);
   group.add(label);
-  group.position.set(17.5, OBJECTIVE_Y + 3, 0);
-  group.rotation.y = -0.35;
   return { group, bars };
 }
 
@@ -333,8 +415,6 @@ type Parts = {
   buffers: SiteBuffers;
   slm: { group: THREE.Group; texture: THREE.CanvasTexture; canvas: HTMLCanvasElement };
   aod: { group: THREE.Group; bars: THREE.InstancedMesh };
-  beamSlm: THREE.Mesh;
-  beamAod: THREE.Mesh;
   cone: THREE.Mesh;
 };
 
@@ -461,10 +541,10 @@ export class ArrayView implements LiveView {
       this.holoKey = holoKey;
       this.drawHologram(state.hologram, lat);
     }
-    (this.parts.slm.group.children[1] as THREE.Mesh).visible = true;
-    this.parts.slm.group.scale.setScalar(slmOn ? 1 : 0.8);
-    this.parts.aod.group.scale.setScalar(slmOn ? 0.8 : 1);
-    this.levels = { "tweezer-slm": slmOn ? 1 : 0.1, "tweezer-aod": slmOn ? 0.1 : 1 };
+    // The inset that makes the pattern in this mode is drawn full size; the
+    // other passes the light through unchanged and is drawn smaller.
+    this.parts.slm.group.scale.setScalar(slmOn ? 1 : 0.75);
+    this.parts.aod.group.scale.setScalar(slmOn ? 0.75 : 1);
     // AOD tones: columns as vertical bars along the top, rows as bars along the left.
     const cols = Math.min(state.array.cols, 24);
     const rows = Math.min(state.array.rows, 24);

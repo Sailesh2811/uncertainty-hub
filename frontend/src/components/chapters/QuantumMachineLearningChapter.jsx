@@ -15,6 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -212,6 +213,7 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
         title="A kernel is an inner product between encoded states, and nothing more mysterious"
         lede="A quantum kernel skips the trainable circuit entirely and asks a narrower question: how much do two encoded inputs overlap. Built and measured on ordinary data, it is not automatically better than a classical kernel on the same data."
       >
+        <Split lean>
         <Prose>
           <p>
             A kernel method never has to see a feature vector directly; it
@@ -244,6 +246,34 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <RealWorld title="Why the honest result still matters">
+            <p>
+              A quantum feature map is not a special object just because its
+              Hilbert space is exponentially large. A kernel computed from it
+              is only as good as the geometry that particular map happens to
+              place the data in, exactly the way a classical kernel is only as
+              good as the distance function it happens to use. Building one
+              and measuring it, as this figure does, is the only way to find
+              out which case a given problem is.
+            </p>
+          </RealWorld>
+
+          <Trap
+            claim="Because a quantum feature map lives in an exponentially large Hilbert space, its kernel is automatically richer and better than a classical one."
+            truth="An exponentially large space is available to the map; nothing guarantees the map actually places a given dataset's structure usefully inside it. This chapter's own Gram matrix, on ordinary data, is measurably worse separated than a plain classical kernel's. A provable, robust separation exists, but on a dataset purpose-built for it, not on an arbitrary problem."
+          />
+
+          <Takeaway>
+            A quantum kernel is an inner product between encoded states,
+            computed the same way every other quantity in this course is
+            computed. On an ordinary dataset with no special structure, this
+            chapter's own feature map does not automatically beat a plain
+            classical kernel, and on the dataset measured here it does worse.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="kernel"
           label="An actual Gram matrix, quantum and classical"
@@ -252,33 +282,6 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
         >
           <QmlKernelGram />
         </Figure>
-
-        <RealWorld title="Why the honest result still matters">
-          <p>
-            A quantum feature map is not a special object just because its
-            Hilbert space is exponentially large. A kernel computed from it
-            is only as good as the geometry that particular map happens to
-            place the data in, exactly the way a classical kernel is only as
-            good as the distance function it happens to use. Building one
-            and measuring it, as this figure does, is the only way to find
-            out which case a given problem is.
-          </p>
-        </RealWorld>
-
-        <Row>
-        <Takeaway>
-          A quantum kernel is an inner product between encoded states,
-          computed the same way every other quantity in this course is
-          computed. On an ordinary dataset with no special structure, this
-          chapter's own feature map does not automatically beat a plain
-          classical kernel, and on the dataset measured here it does worse.
-        </Takeaway>
-
-        <Trap
-          claim="Because a quantum feature map lives in an exponentially large Hilbert space, its kernel is automatically richer and better than a classical one."
-          truth="An exponentially large space is available to the map; nothing guarantees the map actually places a given dataset's structure usefully inside it. This chapter's own Gram matrix, on ordinary data, is measurably worse separated than a plain classical kernel's. A provable, robust separation exists, but on a dataset purpose-built for it, not on an arbitrary problem."
-        />
-        </Row>
 
         <SelfCheck
           question="The Provable QML research studio elsewhere in this course shows a quantum kernel dramatically outperforming a classical one. Why does that not contradict this chapter's figure, which shows the opposite?"
@@ -296,6 +299,7 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
         title="The same depth that widens the spectrum narrows the gradient"
         lede="The VQE and VQA chapters both found that an ansatz's reach and its trainability pull against each other. The same trade shows up in the encoding step itself, measured directly rather than assumed to carry over."
       >
+        <Split>
         <Prose>
           <p>
             Part one's figure showed that more re-uploading layers buy a
@@ -327,28 +331,29 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="plateau"
-          label="Trainability, against the same axis part one measures"
-          caption="The ratio of a local readout's gradient variance to a global readout's, at a fixed four-qubit width, against re-uploading depth. A ratio near the dashed line means little local advantage is left."
-        >
-          <QmlPlateauDepth />
-        </Figure>
+        <Rail>
+          <Figure
+            id="plateau"
+            label="Trainability, against the same axis part one measures"
+            caption="The ratio of a local readout's gradient variance to a global readout's, at a fixed four-qubit width, against re-uploading depth. A ratio near the dashed line means little local advantage is left."
+          >
+            <QmlPlateauDepth />
+          </Figure>
 
-        <Row>
-        <Takeaway>
-          Re-uploading depth is not a free knob. The identical depth that
-          widens a model's accessible frequency spectrum, part one's claim,
-          also drives its gradient variance down, this part's claim, and the
-          two figures use the same axis on purpose so the trade can be read
-          directly.
-        </Takeaway>
+          <Trap
+            claim="Data re-uploading is a strictly better encoding, since it only ever adds expressive power."
+            truth="It adds expressive power and it costs trainability, in the same measured direction the VQA chapter's ansatz-expressibility and barren-plateau figures already found for a generic ansatz. A model with a spectrum too narrow to fit its target is useless; a model too deep to train past a plateau is equally useless. The right depth depends on the target function's own frequency content, not on adding layers until the plateau appears."
+          />
 
-        <Trap
-          claim="Data re-uploading is a strictly better encoding, since it only ever adds expressive power."
-          truth="It adds expressive power and it costs trainability, in the same measured direction the VQA chapter's ansatz-expressibility and barren-plateau figures already found for a generic ansatz. A model with a spectrum too narrow to fit its target is useless; a model too deep to train past a plateau is equally useless. The right depth depends on the target function's own frequency content, not on adding layers until the plateau appears."
-        />
-        </Row>
+          <Takeaway>
+            Re-uploading depth is not a free knob. The identical depth that
+            widens a model's accessible frequency spectrum, part one's claim,
+            also drives its gradient variance down, this part's claim, and the
+            two figures use the same axis on purpose so the trade can be read
+            directly.
+          </Takeaway>
+        </Rail>
+        </Split>
 
         <SelfCheck
           question="A dataset genuinely needs a frequency-6 component to be fit well. What does this chapter's own evidence say about the trainability cost of getting there?"
@@ -393,25 +398,27 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="align"
-          label="How well each kernel already agrees with the labels"
-          caption="Kernel-target alignment for the quantum feature map and the classical RBF kernel, on the same toy dataset the kernel figure builds."
-        >
-          <QmlAlignmentChart />
-        </Figure>
-        </Split>
+        <Rail>
+          <Figure
+            id="align"
+            label="How well each kernel already agrees with the labels"
+            caption="Kernel-target alignment for the quantum feature map and the classical RBF kernel, on the same toy dataset the kernel figure builds."
+          >
+            <QmlAlignmentChart />
+          </Figure>
 
-        <RealWorld title="Where this check actually gets used">
-          <p>
-            A practitioner choosing between several candidate feature maps
-            for a new problem can compute this score for each candidate
-            before training any of them, and rule out the ones with low
-            alignment cheaply. It is a filter on the front of the pipeline,
-            not a substitute for measuring test accuracy once a candidate
-            has actually been trained.
-          </p>
-        </RealWorld>
+          <RealWorld title="Where this check actually gets used">
+            <p>
+              A practitioner choosing between several candidate feature maps
+              for a new problem can compute this score for each candidate
+              before training any of them, and rule out the ones with low
+              alignment cheaply. It is a filter on the front of the pipeline,
+              not a substitute for measuring test accuracy once a candidate
+              has actually been trained.
+            </p>
+          </RealWorld>
+        </Rail>
+        </Split>
 
         <Row>
         <Takeaway>
@@ -445,6 +452,7 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
         title="Every claim, and what it rests on"
         lede="A recap of the chapter in one table. Each row is something the chapter said about quantum machine learning, next to the bound, figure or citation that supports it."
       >
+        <Split lean>
         <Figure
           id="claims"
           label="The chapter's claims, and their support"
@@ -454,19 +462,22 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
           <VariationalRecap rows={RECAP} />
         </Figure>
 
-        <Takeaway>
-          A QML pipeline runs the variational loop with an encoding step in
-          front of it. The number of uploads bounds how rich a function of the
-          input the model can represent, and the same depth narrows the
-          trainable gradient. A quantum kernel is an inner product between
-          encoded states, and it is not automatically better than a classical
-          one. Kernel-target alignment is a cheap check, not a guarantee.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            A QML pipeline runs the variational loop with an encoding step in
+            front of it. The number of uploads bounds how rich a function of the
+            input the model can represent, and the same depth narrows the
+            trainable gradient. A quantum kernel is an inner product between
+            encoded states, and it is not automatically better than a classical
+            one. Kernel-target alignment is a cheap check, not a guarantee.
+          </Takeaway>
 
-        <SelfCheck
-          question="One sentence: what does this chapter add that the VQA chapter does not already say?"
-          answer="That the extra step in front of the VQA loop, encoding, has its own measurable trade between expressive power and trainability, exactly parallel to the ansatz's own trade that chapter already found, and that the field's kernel methods carry a second, separate limit: a provable quantum advantage exists but needs a dataset built for it, not an arbitrary quantum feature map on arbitrary data."
-        />
+          <SelfCheck
+            question="One sentence: what does this chapter add that the VQA chapter does not already say?"
+            answer="That the extra step in front of the VQA loop, encoding, has its own measurable trade between expressive power and trainability, exactly parallel to the ansatz's own trade that chapter already found, and that the field's kernel methods carry a second, separate limit: a provable quantum advantage exists but needs a dataset built for it, not an arbitrary quantum feature map on arbitrary data."
+          />
+        </Rail>
+        </Split>
       </Part>
       )}
 

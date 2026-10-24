@@ -15,6 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -298,6 +299,7 @@ export default function MultiQubitSystem({ page = 0 }) {
         title="One qubit gates stay cheap, however big the register"
         lede="Written honestly, an H on wire 2 of a 30 qubit register is a matrix with a billion billion entries. Nobody ever builds it, and here is why they do not have to."
       >
+        <Split lean>
         <Prose>
           <p>
             A gate on an n qubit register is a 2ⁿ by 2ⁿ matrix. That statement
@@ -332,6 +334,15 @@ export default function MultiQubitSystem({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Takeaway>
+            A gate is cheap in the number of amplitudes and the number of
+            amplitudes is what is expensive. Part 06 is about the second half of
+            that sentence.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="wire"
           label="Which amplitudes a gate can mix"
@@ -341,7 +352,6 @@ export default function MultiQubitSystem({ page = 0 }) {
           <GateOnWire />
         </Figure>
 
-        <Row>
         <Worked
           title="Counting the work for H on 20 qubits"
           question={<span>How many arithmetic operations does one Hadamard on a 20 qubit register take?</span>}
@@ -371,13 +381,6 @@ export default function MultiQubitSystem({ page = 0 }) {
             </span>
           }
         />
-
-        <Takeaway>
-          A gate is cheap in the number of amplitudes and the number of
-          amplitudes is what is expensive. Part 06 is about the second half of
-          that sentence.
-        </Takeaway>
-        </Row>
 
         <SelfCheck
           question="Why can a one qubit gate never entangle anything, in terms of the pairing above?"
@@ -438,7 +441,6 @@ export default function MultiQubitSystem({ page = 0 }) {
         </Figure>
         </Split>
 
-        <Row>
         <Worked
           title="CNOT and CZ on a control in superposition, amplitude by amplitude"
           question={<span>The register is 0.6|00⟩ + 0.8|01⟩: q1 is 0 and q0, the rightmost digit, is in a superposition. Apply CNOT with q0 as control and q1 as target. What comes out, and what would CZ have done instead?</span>}
@@ -475,12 +477,7 @@ export default function MultiQubitSystem({ page = 0 }) {
           }
         />
 
-        <Takeaway>
-          Ask what a controlled gate does to the amplitudes, not which qubit is
-          giving instructions. For CZ the second question has no answer.
-        </Takeaway>
-        </Row>
-
+        <Row>
         <RealWorld title="Some hardware only has CZ">
           <p>
             On several superconducting platforms the native two qubit
@@ -490,6 +487,12 @@ export default function MultiQubitSystem({ page = 0 }) {
             one the hardware performs.
           </p>
         </RealWorld>
+
+        <Takeaway>
+          Ask what a controlled gate does to the amplitudes, not which qubit is
+          giving instructions. For CZ the second question has no answer.
+        </Takeaway>
+        </Row>
 
         <SelfCheck
           question="Is SWAP a controlled gate?"
@@ -507,6 +510,7 @@ export default function MultiQubitSystem({ page = 0 }) {
         title="Real machines cannot connect everything to everything"
         lede="Every circuit in this course so far assumed any qubit can talk to any other. Almost no hardware works that way, and the fix is expensive."
       >
+        <Split lean>
         <Prose>
           <p>
             On a superconducting chip each qubit is physically coupled to two or
@@ -538,6 +542,20 @@ export default function MultiQubitSystem({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="SWAP is a fundamental gate, like CNOT."
+            truth="It is a convenience built from three CNOTs, and hardware rarely has it natively. It is also the one two qubit gate in the chapter that never creates entanglement, which the table in part 10 makes explicit."
+          />
+
+          <Takeaway>
+            Connectivity is part of the machine, and routing is part of the cost.
+            A circuit diagram with a long CNOT in it is a request, not a
+            description of what will happen.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="routing"
           label="The gate you wrote, and the gates that run"
@@ -546,19 +564,6 @@ export default function MultiQubitSystem({ page = 0 }) {
         >
           <Routing />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          Connectivity is part of the machine, and routing is part of the cost.
-          A circuit diagram with a long CNOT in it is a request, not a
-          description of what will happen.
-        </Takeaway>
-
-        <Trap
-          claim="SWAP is a fundamental gate, like CNOT."
-          truth="It is a convenience built from three CNOTs, and hardware rarely has it natively. It is also the one two qubit gate in the chapter that never creates entanglement, which the table in part 10 makes explicit."
-        />
-        </Row>
 
         <SelfCheck
           question="Two algorithms need the same number of gates, but one uses only neighbouring pairs. Which runs better?"
@@ -728,6 +733,7 @@ export default function MultiQubitSystem({ page = 0 }) {
         title="Two kinds of entanglement, told apart by breaking them"
         lede="GHZ and W are both entangled on every qubit. Lose one qubit and only one of them keeps any entanglement."
       >
+        <Split lean>
         <Prose>
           <p>
             On two qubits, entanglement is one number and there is nothing more
@@ -773,6 +779,25 @@ export default function MultiQubitSystem({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <RealWorld title="GHZ states are how machines are graded">
+            <p>
+              Preparing a large GHZ state and confirming it is genuinely entangled
+              across all its qubits is a standard benchmark, precisely because it
+              is so fragile: a single failure anywhere destroys it, so success
+              says something about the whole device rather than about its best
+              pair. Published records are in the tens of qubits.
+            </p>
+          </RealWorld>
+
+          <Takeaway>
+            Entangled is not one property. GHZ shares one correlation among all
+            its qubits and breaks completely when one is lost. W spreads it
+            across pairs and keeps a Bell pair two times in three.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="ghzw"
           label="Measure one qubit, and see what is left"
@@ -781,24 +806,6 @@ export default function MultiQubitSystem({ page = 0 }) {
         >
           <GhzVsW />
         </Figure>
-
-        <Row>
-        <RealWorld title="GHZ states are how machines are graded">
-          <p>
-            Preparing a large GHZ state and confirming it is genuinely entangled
-            across all its qubits is a standard benchmark, precisely because it
-            is so fragile: a single failure anywhere destroys it, so success
-            says something about the whole device rather than about its best
-            pair. Published records are in the tens of qubits.
-          </p>
-        </RealWorld>
-
-        <Takeaway>
-          Entangled is not one property. GHZ shares one correlation among all
-          its qubits and breaks completely when one is lost. W spreads it
-          across pairs and keeps a Bell pair two times in three.
-        </Takeaway>
-        </Row>
 
         <SelfCheck
           question="A three qubit state shows a bar of two thirds on every qubit. Is it a W state?"
@@ -816,6 +823,7 @@ export default function MultiQubitSystem({ page = 0 }) {
         title="Hardware has one and two qubit gates, and that is enough"
         lede="A three qubit gate is not a thing a machine can do. Here is what happens to it on the way to the chip."
       >
+        <Split lean>
         <Prose>
           <p>
             The Toffoli gate flips its target when both of its controls are 1.
@@ -852,6 +860,20 @@ export default function MultiQubitSystem({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="A three qubit gate is three times the work of a one qubit gate."
+            truth="It is fifteen gates. Six are CNOTs, the gate with the worst error rate on today's chips, and seven are T or T†, the gate that is costly under error correction. Costs do not add up the way the diagram suggests, which is why circuit depth after compilation is often many times the depth you wrote."
+          />
+
+          <Takeaway>
+            Any gate can be built from a small set, and the building costs depth
+            and T gates. That is why compilers exist and why gate counts in papers
+            are so much larger than the algorithms that produced them.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="toffoli"
           label="One gate becomes fifteen"
@@ -860,19 +882,6 @@ export default function MultiQubitSystem({ page = 0 }) {
         >
           <ToffoliBuild />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          Any gate can be built from a small set, and the building costs depth
-          and T gates. That is why compilers exist and why gate counts in papers
-          are so much larger than the algorithms that produced them.
-        </Takeaway>
-
-        <Trap
-          claim="A three qubit gate is three times the work of a one qubit gate."
-          truth="It is fifteen gates. Six are CNOTs, the gate with the worst error rate on today's chips, and seven are T or T†, the gate that is costly under error correction. Costs do not add up the way the diagram suggests, which is why circuit depth after compilation is often many times the depth you wrote."
-        />
-        </Row>
 
         <SelfCheck
           question="Why does adding T to the gate set matter, when H and CNOT already do a lot?"
@@ -899,21 +908,26 @@ export default function MultiQubitSystem({ page = 0 }) {
           <MultiGateTable />
         </Figure>
 
+        <Split>
         <ProtocolRecap
           caption="The claims of this chapter, in part order."
           rows={RECAP}
         />
 
-        <Takeaway>
-          A register is an address space, a circuit is a grid with a width and a
-          depth, gates are cheap and amplitudes are not, and entanglement on
-          many qubits has a structure that no single number captures.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            A register is an address space, a circuit is a grid with a width and a
+            depth, gates are cheap and amplitudes are not, and entanglement on
+            many qubits has a structure that no single number captures.
+          </Takeaway>
 
-        <SelfCheck
-          question="Which idea in this chapter is the one the rest of the curriculum leans on hardest?"
-          answer="That |x⟩ is an address. Every algorithm ahead computes a function of the register read as a number: the Fourier transform transforms the index, Grover marks an index, and Shor computes a modular power of it. The rest of the chapter is about what it costs to do that on a real machine."
-        />
+          <SelfCheck
+            question="Which idea in this chapter is the one the rest of the curriculum leans on hardest?"
+            answer="That |x⟩ is an address. Every algorithm ahead computes a function of the register read as a number: the Fourier transform transforms the index, Grover marks an index, and Shor computes a modular power of it. The rest of the chapter is about what it costs to do that on a real machine."
+          />
+        </Rail>
+        </Split>
+
       </Part>
       )}
 

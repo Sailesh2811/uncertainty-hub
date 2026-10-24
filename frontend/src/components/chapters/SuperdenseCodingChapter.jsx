@@ -15,6 +15,7 @@ import {
   SelfCheck,
   ChapterExit,
   Split,
+  Rail,
   Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
@@ -250,16 +251,23 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="encode"
-          label="One gate, four destinations"
-          caption="Pick a message and watch the amplitudes. The two bars underneath are how much of a state each qubit has on its own, and they stay empty for every choice, before and after Alice acts. Nothing she does is visible where she does it."
-        >
-          <EncodeGates />
-        </Figure>
+        <Rail>
+          <Figure
+            id="encode"
+            label="One gate, four destinations"
+            caption="Pick a message and watch the amplitudes. The two bars underneath are how much of a state each qubit has on its own, and they stay empty for every choice, before and after Alice acts. Nothing she does is visible where she does it."
+          >
+            <EncodeGates />
+          </Figure>
+
+          <Takeaway>
+            A local gate on half of an entangled pair can move the pair between
+            globally distinguishable states while changing nothing locally
+            observable. That sentence is the entire encoding step.
+          </Takeaway>
+        </Rail>
         </Split>
 
-        <Row>
         <Worked
           title="Why Z on one qubit changes the pair"
           question={<span>Z leaves probabilities alone, so how can it encode anything?</span>}
@@ -290,13 +298,6 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
           }
         />
 
-        <Takeaway>
-          A local gate on half of an entangled pair can move the pair between
-          globally distinguishable states while changing nothing locally
-          observable. That sentence is the entire encoding step.
-        </Takeaway>
-        </Row>
-
         <SelfCheck
           question="Could Alice encode her two bits with gates on Bob's qubit instead?"
           answer="Yes, by symmetry, and it would be equally useless: she does not have Bob's qubit. The whole design is that she is limited to the half she holds, and the surprise is that this limitation costs her nothing."
@@ -313,6 +314,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
         title="Bob runs the entangling circuit backwards"
         lede="A joint measurement on two qubits sounds like new machinery. It is a CNOT, a Hadamard, and two ordinary readouts."
       >
+        <Split lean>
         <Prose>
           <p>
             <LessonLink id="entanglement" /> said Bob can distinguish the four Bell states because they
@@ -348,6 +350,26 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <RealWorld title="This is the hard step in a real experiment">
+            <p>
+              With photons, a complete Bell measurement cannot be done with beam
+              splitters and detectors alone. Linear optics can tell only two of
+              the four Bell states apart reliably, which caps the achievable rate
+              below two bits per qubit. Experiments have reported around 1.66
+              bits, and reaching the full two needs either nonlinear optics or a
+              different physical platform such as trapped ions.
+            </p>
+          </RealWorld>
+
+          <Takeaway>
+            The decoder is the preparation circuit reversed. That is why it works,
+            why it needs no new gates, and why it has to happen where both halves
+            are.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="decode"
           label="Unbuilding the pair, one gate at a time"
@@ -356,25 +378,6 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
         >
           <BellDecoder />
         </Figure>
-
-        <Row>
-        <RealWorld title="This is the hard step in a real experiment">
-          <p>
-            With photons, a complete Bell measurement cannot be done with beam
-            splitters and detectors alone. Linear optics can tell only two of
-            the four Bell states apart reliably, which caps the achievable rate
-            below two bits per qubit. Experiments have reported around 1.66
-            bits, and reaching the full two needs either nonlinear optics or a
-            different physical platform such as trapped ions.
-          </p>
-        </RealWorld>
-
-        <Takeaway>
-          The decoder is the preparation circuit reversed. That is why it works,
-          why it needs no new gates, and why it has to happen where both halves
-          are.
-        </Takeaway>
-        </Row>
 
         <SelfCheck
           question="Why can Bob not start decoding before Alice's qubit arrives?"
@@ -392,6 +395,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
         title="The whole protocol, run for real"
         lede="Four stages, one qubit in transit, and a result that is certain rather than likely."
       >
+        <Split lean>
         <Prose>
           <p>
             Putting the pieces together gives a circuit short enough to hold in
@@ -418,6 +422,19 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <Trap
+            claim="Like everything quantum, this needs many repetitions to be reliable."
+            truth="Not this one. Perfect entanglement gives a perfect channel, shot by shot. Repetitions become necessary only once the pair is imperfect, which is part 08."
+          />
+
+          <Takeaway>
+            Four stages, one qubit sent, two bits delivered with certainty. If
+            your implementation is right some of the time, it is wrong.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="full"
           label="Distribute, encode, send, decode"
@@ -426,18 +443,6 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
         >
           <FullProtocol />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          Four stages, one qubit sent, two bits delivered with certainty. If
-          your implementation is right some of the time, it is wrong.
-        </Takeaway>
-
-        <Trap
-          claim="Like everything quantum, this needs many repetitions to be reliable."
-          truth="Not this one. Perfect entanglement gives a perfect channel, shot by shot. Repetitions become necessary only once the pair is imperfect, which is part 08."
-        />
-        </Row>
 
         <SelfCheck
           question="Bob's decoder ends in an ordinary measurement. Where did the randomness go?"
@@ -636,16 +641,22 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="capacity"
-          label="What one qubit can carry"
-          caption="Three situations against the same scale. The dashed line is the ceiling and it does not move. The third bar is drawn past it to make clear what is being ruled out: no protocol reaches there, however much entanglement is shared beforehand."
-        >
-          <CapacityBars />
-        </Figure>
+        <Rail>
+          <Figure
+            id="capacity"
+            label="What one qubit can carry"
+            caption="Three situations against the same scale. The dashed line is the ceiling and it does not move. The third bar is drawn past it to make clear what is being ruled out: no protocol reaches there, however much entanglement is shared beforehand."
+          >
+            <CapacityBars />
+          </Figure>
+
+          <Takeaway>
+            One qubit alone carries one bit. One qubit plus half a shared pair
+            carries two. There is no third rung on that ladder.
+          </Takeaway>
+        </Rail>
         </Split>
 
-        <Row>
         <Worked
           title="Counting the resources honestly"
           question={<span>Two bits arrived and one qubit was sent. Where did the second bit come from?</span>}
@@ -675,12 +686,6 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
             </span>
           }
         />
-
-        <Takeaway>
-          One qubit alone carries one bit. One qubit plus half a shared pair
-          carries two. There is no third rung on that ladder.
-        </Takeaway>
-        </Row>
 
         <SelfCheck
           question="Alice and Bob share ten Bell pairs. How many classical bits can Alice send using one qubit?"
@@ -768,6 +773,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
         title="Superdense coding and teleportation are the same trade, reversed"
         lede="One spends a qubit to move classical bits. The other spends classical bits to move a qubit. Both spend a pair."
       >
+        <Split lean>
         <Prose>
           <p>
             Superdense coding takes one shared pair and one qubit sent, and
@@ -800,6 +806,25 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
+          <RealWorld title="Both are needed in a quantum network">
+            <p>
+              A quantum internet would distribute entanglement as its basic
+              service, then spend it in whichever direction a task needs.
+              Teleportation moves fragile quantum states between nodes without
+              sending them down a fibre, and superdense coding raises the
+              classical throughput of a link that is already carrying qubits.
+            </p>
+          </RealWorld>
+
+          <Takeaway>
+            A shared pair converts one qubit into two classical bits, or two
+            classical bits into one qubit. Which direction you want depends on
+            which resource is scarce.
+          </Takeaway>
+        </Rail>
+        </Split>
+
         <Figure
           id="duality"
           label="The same trade, both ways round"
@@ -808,24 +833,6 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
         >
           <ResourceDuality />
         </Figure>
-
-        <Row>
-        <Takeaway>
-          A shared pair converts one qubit into two classical bits, or two
-          classical bits into one qubit. Which direction you want depends on
-          which resource is scarce.
-        </Takeaway>
-
-        <RealWorld title="Both are needed in a quantum network">
-          <p>
-            A quantum internet would distribute entanglement as its basic
-            service, then spend it in whichever direction a task needs.
-            Teleportation moves fragile quantum states between nodes without
-            sending them down a fibre, and superdense coding raises the
-            classical throughput of a link that is already carrying qubits.
-          </p>
-        </RealWorld>
-        </Row>
 
         <SelfCheck
           question="Why is the original qubit destroyed in teleportation but Alice keeps her bits in superdense coding?"
@@ -852,21 +859,25 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
           <SuperdenseTable />
         </Figure>
 
+        <Split>
         <ProtocolRecap
           caption="The claims of this chapter, in part order."
           rows={RECAP}
         />
 
-        <Takeaway>
-          A pair shared in advance, one local gate, one qubit sent, and a
-          decoder that unbuilds the pair. Two bits arrive with certainty, and
-          the resource accounting is honest at every step.
-        </Takeaway>
+        <Rail>
+          <Takeaway>
+            A pair shared in advance, one local gate, one qubit sent, and a
+            decoder that unbuilds the pair. Two bits arrive with certainty, and
+            the resource accounting is honest at every step.
+          </Takeaway>
 
-        <SelfCheck
-          question="Which single fact explains the security property, the no faster than light result, and why Bob needs both halves?"
-          answer="That each half on its own is maximally mixed, so nothing local depends on the message. Eve learns nothing from the half she steals, Bob learns nothing until the second half arrives, and there is no moment at which information appears anywhere without something having travelled."
-        />
+          <SelfCheck
+            question="Which single fact explains the security property, the no faster than light result, and why Bob needs both halves?"
+            answer="That each half on its own is maximally mixed, so nothing local depends on the message. Eve learns nothing from the half she steals, Bob learns nothing until the second half arrives, and there is no moment at which information appears anywhere without something having travelled."
+          />
+        </Rail>
+        </Split>
       </Part>
       )}
 

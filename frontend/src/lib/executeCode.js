@@ -69,9 +69,10 @@ export function describeExecuteError(err) {
  * project's code track and an assessment's code question against the larger
  * coursework-run allowance. Every run is metered; the surface only picks which.
  */
-export async function executeCode(code, { surface = 'compiler' } = {}) {
+export async function executeCode(code, { surface = 'compiler', runId = null, signal } = {}) {
   try {
-    const { data } = await axios.post('/api/execute', { code, surface }, { headers: await authHeaders() })
+    const body = runId ? { code, surface, run_id: runId } : { code, surface }
+    const { data } = await axios.post('/api/execute', body, { headers: await authHeaders(), signal })
     const ok = Boolean(data?.success)
     return {
       ok,
@@ -80,16 +81,75 @@ export async function executeCode(code, { surface = 'compiler' } = {}) {
       stderr: data?.stderr || (ok ? '' : 'Execution failed'),
       images: data?.images || [],
       durationMs: typeof data?.duration_ms === 'number' ? data.duration_ms : null,
+      queuedMs: typeof data?.queued_ms === 'number' ? data.queued_ms : 0,
+      // show_counts() calls, in order: [{ title, counts }].
+      counts: Array.isArray(data?.counts) ? data.counts : [],
+      // OpenQASM 2 of the last small QuantumCircuit, for "Open in Sandbox".
+      circuitQasm: data?.circuit_qasm || null,
+      // 'timeout' | 'cancelled' when the run was stopped; stdout is then what
+      // it printed before that.
+      stopped: data?.stopped || null,
+      partial: Boolean(data?.partial),
     }
   } catch (err) {
     return {
       ok: false,
       failed: true,
       stdout: '',
-      stderr: describeExecuteError(err),
+      stderr: axios.isCancel?.(err) || err?.name === 'CanceledError'
+        ? 'You stopped this run before the server answered.'
+        : describeExecuteError(err),
       images: [],
       durationMs: null,
+      queuedMs: 0,
+      counts: [],
+      circuitQasm: null,
+      stopped: null,
+      partial: false,
       status: err?.response?.status ?? null,
     }
+  }
+}
+
+/** A run id the server can be asked to stop. */
+export function newRunId() {
+  const rand = globalThis.crypto?.randomUUID?.()
+  return rand || `run-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+}
+
+/**
+ * Ask the server to stop a run. Best effort: a run that already finished, or
+ * a request that does not arrive, leaves the result to the run itself.
+ */
+export async function cancelRun(runId) {
+  if (!runId) return false
+  try {
+    const { data } = await axios.post('/api/execute/cancel', { run_id: runId }, { headers: await authHeaders() })
+    return Boolean(data?.stopped)
+  } catch {
+    return false
+  }
+}
+
+/** What the Runtime panel shows before /api/execute/limits answers, or if it never does. */
+export const EXECUTE_LIMITS_FALLBACK = {
+  timeout_seconds: 30,
+  max_concurrent: 2,
+  rate_limit: 30,
+  rate_window_seconds: 60,
+  max_output_bytes: 50_000,
+  max_code_bytes: 100_000,
+  allowed_imports: [],
+  blocked_builtins: [],
+  helpers: ['show_counts'],
+}
+
+/** The limits the server enforces, for the Runtime panel. Null on failure. */
+export async function fetchExecuteLimits() {
+  try {
+    const { data } = await axios.get('/api/execute/limits')
+    return data || null
+  } catch {
+    return null
   }
 }
