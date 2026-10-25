@@ -1087,9 +1087,13 @@ body {
 }
 
 .app-topbar-brand-logo {
+  /* One lockup, two sizes. The sub is derived from the lead rather than set
+     again, so the ratio below survives every breakpoint override of the lead. */
+  --brand-lead: 1.75rem;
+  --brand-ratio: 0.72;
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 14px;
   min-width: 0;
   background: none;
   border: none;
@@ -1100,9 +1104,16 @@ body {
   white-space: nowrap;
 }
 
-.app-topbar-brand-name {
+/* The platform is billed, the company is the credit beside it: the product
+   takes the headline size and the brand sits at --brand-ratio of it. The ratio
+   is 0.72 and the band it has to stay in is 0.6 to 0.8. Closer than 0.8 and the
+   first fixation reads the two as one phrase, so the platform stops being the
+   name; further than 0.6 and the brand reads as a caption and is skipped on the
+   way into the page. At 0.72 the eye lands on the product, places the company
+   in the same glance, and moves on to the nav. */
+.app-topbar-brand-product {
   font-family: var(--font-bill);
-  font-size: 1.75rem;
+  font-size: var(--brand-lead);
   font-weight: 800;
   line-height: 1;
   letter-spacing: var(--bill-tracking);
@@ -1110,17 +1121,18 @@ body {
   color: var(--tb-ink);
 }
 
-.app-topbar-brand-product {
+.app-topbar-brand-name {
   font-family: var(--font-bill);
-  font-size: 1rem;
+  font-size: calc(var(--brand-lead) * var(--brand-ratio));
   font-weight: 600;
+  line-height: 1;
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--tb-ink-2);
 }
 
 @media (max-width: 1023px) {
-  .app-topbar-brand-product {
+  .app-topbar-brand-name {
     display: none;
   }
 }
@@ -1275,8 +1287,8 @@ body {
   .app-topbar {
     gap: var(--space-sm);
   }
-  .app-topbar-brand-name {
-    font-size: 1.5rem;
+  .app-topbar-brand-logo {
+    --brand-lead: 1.5rem;
   }
   .app-topbar-nav {
     justify-content: flex-end;

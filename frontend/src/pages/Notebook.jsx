@@ -6,6 +6,7 @@ import {
   Notebook as NotebookIcon, Plus, Search, Type, Code2, Cpu, X,
   Star, Folder, Copy, Clock3, FileText, Filter, Command, Download, Upload, AlertTriangle,
   MoreHorizontal, Lightbulb, Trash2, CloudOff, SlidersHorizontal, LayoutGrid, Rows3,
+  Undo2,
   BarChart3, PenTool,
 } from 'lucide-react'
 import {
@@ -15,7 +16,7 @@ import {
 } from '../lib/notebook/notebookStore.js'
 import SyncStatus from '../components/notebook/SyncStatus.jsx'
 import { migrateEmbeddedImages } from '../lib/notebook/assetMigration.js'
-import { purgeExpiredTombstones } from '../lib/notebook/retention.js'
+import { purgeExpiredTombstones, TOMBSTONE_RETENTION_DAYS } from '../lib/notebook/retention.js'
 import { attachmentTargets } from '../lib/notebook/attachments.js'
 import { useSyncStatus } from '../lib/notebook/useSyncStatus.js'
 import { useSessionUser } from '../lib/useSessionUser.js'
@@ -26,7 +27,9 @@ import { atNoteLimit } from '../lib/notebook/noteAllowance.js'
 import CommandPalette from '../components/notebook/CommandPalette.jsx'
 import FilterPanel from '../components/notebook/FilterPanel.jsx'
 import NotebookEmpty from '../components/notebook/NotebookEmpty.jsx'
+import TrashPanel from '../components/notebook/TrashPanel.jsx'
 import { NO_FILTERS, activeFilterCount, describeFilters, filterNotes } from '../lib/notebook/filters.js'
+import { matchExcerpt, whereLabel } from '../lib/notebook/searchExcerpt.js'
 import ToastHost from '../components/notebook/ui/ToastHost.jsx'
 import { useConfirm } from '../components/notebook/ui/useConfirm.jsx'
 import { toast, toastSuccess, toastError } from '../components/notebook/ui/toast.js'
@@ -167,6 +170,7 @@ export default function Notebook() {
   const [picking, setPicking] = useState(false)
   const [cmdOpen, setCmdOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
+  const [trashOpen, setTrashOpen] = useState(false)
   const [guideDismissed, setGuideDismissed] = useState(
     () => localStorage.getItem(GUIDE_DISMISSED_KEY) === '1',
   )
@@ -394,7 +398,11 @@ export default function Notebook() {
   async function handleDelete(note) {
     const ok = await confirm({
       title: `Delete "${note.title || 'Untitled note'}"?`,
-      message: 'The note and all its blocks will be removed. You can undo this from the notification.',
+      // Signed in there are two ways back and the reader should know about the
+      // slow one before they commit, not after the toast has gone.
+      message: signedIn
+        ? `The note and all its blocks will be removed. You can undo this from the notification, or restore it from Recently deleted for ${TOMBSTONE_RETENTION_DAYS} days.`
+        : 'The note and all its blocks will be removed. You can undo this from the notification, which is the only way back while you are signed out.',
       confirmLabel: 'Delete note',
       danger: true,
     })
@@ -479,6 +487,12 @@ export default function Notebook() {
                 </button>
                 <button type="button" onClick={() => { importRef.current?.click(); setMoreOpen(false) }}>
                   <Upload size={15} aria-hidden="true" /> Import backup
+                </button>
+                {/* The undo on a delete lasts eight seconds; the note lasts
+                    thirty days. This is the door to the days. */}
+                <div className="nb-more-sep" />
+                <button type="button" onClick={() => { setMoreOpen(false); setTrashOpen(true) }}>
+                  <Undo2 size={15} aria-hidden="true" /> Recently deleted
                 </button>
               </div>
             )}
@@ -712,6 +726,12 @@ export default function Notebook() {
         <div className={`nb-grid nb-grid-pro nb-view-${viewMode}`}>
           {visible.map((note) => {
             const counts = blockCounts(note)
+            // Search reads the whole note, so a card can match on a line of
+            // code or on what a cell printed. When it did, the snippet becomes
+            // that passage: a result whose reason you cannot see reads as a
+            // broken search. Null means the match is in the title, folder or a
+            // tag, all of which the card already draws and highlights.
+            const hit = matchExcerpt(note, query)
             return (
               // The card used to be a <button> wrapping the pin/duplicate
               // buttons — invalid HTML, and neither keyboard nor screen readers
@@ -757,7 +777,14 @@ export default function Notebook() {
                     {highlightMatch(note.title || 'Untitled note', query)}
                   </Link>
                 </h3>
-                <p className="nb-card-snippet">{highlightMatch(snippet(note), query) || 'Empty note, open it and start writing.'}</p>
+                {hit ? (
+                  <p className="nb-card-snippet nb-card-snippet-hit" data-where={hit.where}>
+                    <span className="nb-card-where">{whereLabel(hit.where)}</span>
+                    {highlightMatch(hit.text, query)}
+                  </p>
+                ) : (
+                  <p className="nb-card-snippet">{highlightMatch(snippet(note), query) || 'Empty note, open it and start writing.'}</p>
+                )}
                 <div className="nb-card-badges">
                   {/* The icon says the block kind to the eye; the hidden word
                       says it to a screen reader, which hears the number alone
@@ -785,6 +812,9 @@ export default function Notebook() {
       )}
 
       {picking && <TemplatePicker onPick={handlePick} onClose={closePicker} />}
+      {trashOpen && (
+        <TrashPanel onClose={() => setTrashOpen(false)} onRestored={refreshNotes} />
+      )}
       <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} items={commandItems} />
       {confirmEl}
       <ToastHost />
