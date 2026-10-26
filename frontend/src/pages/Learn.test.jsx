@@ -54,6 +54,8 @@ const next = (c) => ({
 const panelTitle = () => document.querySelector('[role="dialog"] .learn-panel-title')?.textContent ?? null
 const dialog = () => document.querySelector('[role="dialog"]')
 
+// Course 1. COURSES[0] is the toolkit (Course 0), which is read on demand.
+const FOUNDATIONS = COURSES.find((c) => c.key === 'foundations')
 describe('Learn', () => {
   it('shows no count to a signed-in reader until the server has answered', () => {
     state.user = { id: 'u1' }
@@ -109,8 +111,8 @@ describe('Learn', () => {
   it('offers a signed-out reader the same next lesson as a member', async () => {
     // Every lesson is free, so signing out changes what is saved, not what
     // can be opened. The page must not send a reader to /login for content.
-    const { container } = await draw({ completed: [COURSES[0].lessons[0]], user: null })
-    expect(next(container).href).toBe(`/lesson/${COURSES[0].lessons[1]}`)
+    const { container } = await draw({ completed: [FOUNDATIONS.lessons[0]], user: null })
+    expect(next(container).href).toBe(`/lesson/${FOUNDATIONS.lessons[1]}`)
     expect(container.textContent).toContain('Sign in to save your progress')
   })
 
@@ -152,7 +154,7 @@ describe('Learn', () => {
     await draw({ url: '/learn?course=foundations' })
     const buttons = [...document.querySelectorAll('.learn-dialog-nav button')]
     fireEvent.click(buttons[buttons.length - 1])
-    expect(panelTitle()).toBe(COURSES[1].title)
+    expect(panelTitle()).toBe(COURSES[COURSES.indexOf(FOUNDATIONS) + 1].title)
   })
 
   it('offers every course as a card, and each one states its level span', async () => {
@@ -174,9 +176,9 @@ describe('Learn', () => {
   })
 
   it('marks each lesson row as complete or up next', async () => {
-    await draw({ completed: [COURSES[0].lessons[0]], user: null, url: '/learn?course=foundations' })
+    await draw({ completed: [FOUNDATIONS.lessons[0]], user: null, url: '/learn?course=foundations' })
     const rows = [...document.querySelectorAll('.learn-lesson')]
-    expect(rows).toHaveLength(COURSES[0].lessons.length)
+    expect(rows).toHaveLength(FOUNDATIONS.lessons.length)
     expect(rows[0].className).toContain('is-done')
     expect(rows[1].className).toContain('is-next')
   })
@@ -207,7 +209,7 @@ describe('Learn', () => {
   it('ends a course on its capstone project', async () => {
     await draw({ url: '/learn?course=foundations' })
     const foot = document.querySelector('.learn-panel-foot a')
-    expect(foot.getAttribute('href')).toBe(`/projects/${COURSES[0].capstone}`)
+    expect(foot.getAttribute('href')).toBe(`/projects/${FOUNDATIONS.capstone}`)
   })
 
   it('resolves every lesson in every course to a real row', async () => {

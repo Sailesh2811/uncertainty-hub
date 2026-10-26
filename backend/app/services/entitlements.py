@@ -43,16 +43,25 @@ from app.services.project_index import PROJECT_SLUGS
 
 # The first two lessons of the curriculum, in teaching order: the opening of
 # the Foundations course.
-FREE_LESSONS = ("qubits_states", "single_gates")
+FREE_LESSONS = (
+    "qubits_states", "single_gates",
+    # The Mathematical Toolkit, Course 0, is free: it is the maths the rest
+    # assumes, and a paywall in front of it would gate the prerequisites.
+    "complex_numbers",
+    "vectors_and_kets",
+    "matrices_and_operators",
+    "tensor_products",
+    "probability_for_quantum",
+)
 
 # The project roster in its four stages, as the Projects page lays it out:
 # (stage, size, how many free). Stages were six each until course capstones
 # began to land in them, so the sizes are written down rather than assumed,
 # and a new project goes at the end of its stage so the free ones stay put.
 _STAGE_SIZES = (
-    ("beginner", 6, 2),
-    ("intermediate", 7, 2),
-    ("advanced", 6, 2),
+    ("beginner", 7, 2),
+    ("intermediate", 8, 2),
+    ("advanced", 8, 2),
     ("research", 6, 1),
 )
 

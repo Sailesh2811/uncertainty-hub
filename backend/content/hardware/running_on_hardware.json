@@ -1,0 +1,195 @@
+{
+  "id": "running_on_hardware",
+  "title": "Shots, Readout Mitigation, a Real Run",
+  "level": "hardware",
+  "chapter": "Rendered by src/components/chapters/RunningOnHardwareChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/quantum/readoutMitigation.js on the trimmed calibration snapshot in src/lib/quantum/deviceSnapshot.js, which is held equal to content/devices/snapshot.json by its test. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "real_run_lab",
+    "section_title": "Run bench",
+    "section_subtitle": "Run a small circuit on a snapshot device's noise, read its confusion matrix, and compare raw and mitigated counts with the ideal.",
+    "try_this": [
+      "Quadruple the shots and watch every error bar halve.",
+      "Find the device whose chain holds the poorest reader, and see how much mitigation recovers there.",
+      "Run a one-qubit rotation on a good qubit and see that mitigation cannot beat shot noise."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "run_exp_1",
+      "title": "Four times the shots",
+      "goal": "See the error bar on a measured probability halve when the shots are multiplied by four.",
+      "predict": {
+        "question": "A Bell pair run with 1,024 shots has an error bar of about ±0.0156 on P(00). What is it at 4,096 shots?",
+        "options": [
+          "About ±0.0078",
+          "About ±0.0039",
+          "About ±0.0156, the same"
+        ],
+        "answer": "About ±0.0078",
+        "explanation": "The standard error is √(p(1 − p)/N). Four times N divides it by √4 = 2, so ±0.0156 becomes ±0.0078. Dividing by 4 would need sixteen times the shots."
+      },
+      "steps": [
+        "Choose the Bell pair, ibm_torino and 1,024 shots.",
+        "Read run 1: 492 shots of 00, a raw P(00) of 0.4805, and an error bar on 00 of ±0.0156.",
+        "Set the shots to 4,096.",
+        "Read the error bar on 00 again: ±0.0078, half as large."
+      ]
+    },
+    {
+      "id": "run_exp_2",
+      "title": "A poor reader in the chain",
+      "goal": "Compare raw and mitigated counts on a chain that includes a qubit with a high readout error.",
+      "predict": {
+        "question": "On ibm_fez the Bell pair sits on q95 and q96, and q96 misreads 2.71% of the time. Run 1 of 1,024 shots is 0.0283 from ideal. What does readout mitigation do to that distance?",
+        "options": [
+          "It falls well below the shot-noise level of about 0.0125",
+          "It stays near 0.0283, because mitigation only adds noise",
+          "It falls to exactly 0"
+        ],
+        "answer": "It falls well below the shot-noise level of about 0.0125",
+        "explanation": "Most of this run's error is readout, which M⁻¹ removes, and on this run the remaining shot noise happens to land close to ideal: 0.0046. It cannot reach exactly 0, because gate errors and shot noise remain."
+      },
+      "steps": [
+        "Choose the Bell pair, ibm_fez and 1,024 shots.",
+        "Read the confusion matrices: qubit 1 sits on q96 with readout 2.71%.",
+        "Read the distances to ideal: 0.0283 raw and 0.0046 mitigated, against 0.0125 from shot noise alone.",
+        "Switch to ibm_torino and read 0.0195 raw and 0.0117 mitigated: a smaller readout error leaves less to remove."
+      ]
+    },
+    {
+      "id": "run_exp_3",
+      "title": "When shot noise is the larger error",
+      "goal": "See that mitigation cannot help when the readout error is smaller than the shot noise.",
+      "predict": {
+        "question": "An RY(π/3) rotation runs on ibm_torino's q15, whose readout error is 0.29%, with 1,024 shots. Raw, run 1 is 0.0098 from ideal. After mitigation?",
+        "options": [
+          "About the same, near the shot-noise level of 0.0108",
+          "Much smaller, under 0.002",
+          "Much larger, over 0.05"
+        ],
+        "answer": "About the same, near the shot-noise level of 0.0108",
+        "explanation": "A 0.29% readout error moves P(0) by about 0.0015, while 1,024 shots wander by about 0.013. Mitigation removes the small bias and leaves the large random error, so the distance stays near 0.01 (here 0.0113). Only more shots bring it down."
+      },
+      "steps": [
+        "Choose RY(π/3) on one qubit, ibm_torino and 1,024 shots.",
+        "Read the distances to ideal: 0.0098 raw and 0.0113 mitigated, against 0.0108 from shot noise alone.",
+        "Set the shots to 4,096 and read 0.0042 raw and 0.0027 mitigated, against 0.0054.",
+        "Press Run again a few times and notice the mitigated distance staying near the shot-noise level."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A circuit is run with 1,000 shots and an outcome has probability 0.5. What is the standard error of its estimated probability?",
+      "options": [
+        "About 0.016",
+        "About 0.00025",
+        "About 0.032",
+        "About 0.25"
+      ],
+      "answer": "About 0.016",
+      "explanation": "The standard error is √(p(1 − p)/N) = √(0.25/1,000) = 0.0158. Forgetting the square root gives 0.00025, and 0.032 is the error on ⟨Z⟩, which is twice as large.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute √(p(1 − p)/N) for p = 0.5 and N = 1,000, to four decimal places.",
+        "answer": 0.0158,
+        "tolerance": 0.0005,
+        "explanation": "√(0.25/1,000) = √0.00025 = 0.0158."
+      }
+    },
+    {
+      "question": "Your estimate of a probability has a standard error of 0.02. How many times more shots do you need to bring it to 0.01?",
+      "options": [
+        "4 times",
+        "2 times",
+        "√2 times",
+        "10 times"
+      ],
+      "answer": "4 times",
+      "explanation": "The error falls as 1/√N. Halving it means √N doubles, so N grows by four. Doubling the shots only divides the error by √2.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "How many shots give a standard error of 0.01 for an outcome with p = 0.5? Use N = p(1 − p)/σ².",
+        "answer": 2500,
+        "tolerance": 1,
+        "explanation": "N = 0.25/0.0001 = 2,500."
+      }
+    },
+    {
+      "question": "One qubit returns 0 on 880 shots and 1 on 120 shots. What is ⟨Z⟩?",
+      "options": [
+        "0.76",
+        "0.88",
+        "−0.76",
+        "0.12"
+      ],
+      "answer": "0.76",
+      "explanation": "⟨Z⟩ = (N0 − N1)/N = (880 − 120)/1,000 = 0.76. The outcome 0 counts +1, so the sign is positive; 0.88 is P(0), not ⟨Z⟩.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Counts are 0: 880 and 1: 120. Compute ⟨Z⟩ = (N0 − N1)/N.",
+        "answer": 0.76,
+        "tolerance": 0.005,
+        "explanation": "(880 − 120)/1,000 = 0.76."
+      }
+    },
+    {
+      "question": "A qubit has P(1|0) = 0.02 and P(0|1) = 0.05. A run reads 0 on 60% of its shots. What is the readout-mitigated P(0)?",
+      "options": [
+        "About 0.591",
+        "0.600",
+        "About 0.632",
+        "About 0.570"
+      ],
+      "answer": "About 0.591",
+      "explanation": "Invert the confusion matrix: p0 = (0.60 − P(0|1)) / (1 − P(1|0) − P(0|1)) = 0.55/0.93 = 0.591. Subtracting P(0|1) without dividing by 0.93 gives 0.55; ignoring the correction leaves 0.600.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "With P(1|0) = 0.02 and P(0|1) = 0.05, compute (0.60 − 0.05)/(1 − 0.02 − 0.05).",
+        "answer": 0.5914,
+        "tolerance": 0.002,
+        "explanation": "0.55/0.93 = 0.5914."
+      }
+    },
+    {
+      "question": "Applying M⁻¹ to a measured distribution gives (1.005, −0.005). What is the usual fix?",
+      "options": [
+        "Replace it by the nearest probability vector, here (1, 0)",
+        "Report the negative value: it measures the readout error",
+        "Use the raw counts instead, since mitigation failed",
+        "Take absolute values, giving (1.005, 0.005)"
+      ],
+      "answer": "Replace it by the nearest probability vector, here (1, 0)",
+      "explanation": "Shot noise in the counts can push M⁻¹ outside the probabilities. The least squares fix is the nearest vector with nonnegative entries summing to 1. Absolute values do not sum to 1, and dropping mitigation keeps the readout bias."
+    },
+    {
+      "question": "A Bell pair is predicted on ibm_torino's best pair. The prediction is 0.0189 from ideal, and 0.0008 after readout mitigation. What does the remaining 0.0008 come from?",
+      "options": [
+        "Gate errors, which readout mitigation cannot remove",
+        "Shot noise in the prediction",
+        "An error in the confusion matrix",
+        "T1 decay during the gates"
+      ],
+      "answer": "Gate errors, which readout mitigation cannot remove",
+      "explanation": "The prediction is exact, so there is no shot noise in it, and the app's model does not simulate T1. M describes only the readout, so M⁻¹ removes the readout flips and leaves the depolarizing errors of the H gate and the two-qubit gate."
+    },
+    {
+      "question": "An ideal Bell pair is (0.5, 0, 0, 0.5) on 00, 01, 10, 11. A run gives (0.48, 0.014, 0.006, 0.50). What is the total variation distance?",
+      "options": [
+        "0.02",
+        "0.04",
+        "0.01",
+        "0.20"
+      ],
+      "answer": "0.02",
+      "explanation": "TVD is half the sum of absolute differences: ½(0.02 + 0.014 + 0.006 + 0) = 0.02. Forgetting the half gives 0.04.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute ½(|0.5 − 0.48| + |0 − 0.014| + |0 − 0.006| + |0.5 − 0.50|).",
+        "answer": 0.02,
+        "tolerance": 0.0005,
+        "explanation": "½ × 0.04 = 0.02."
+      }
+    }
+  ]
+}

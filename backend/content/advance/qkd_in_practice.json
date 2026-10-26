@@ -1,0 +1,195 @@
+{
+  "id": "qkd_in_practice",
+  "title": "From Raw Bits to a Secret Key",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/QkdInPracticeChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/quantum/qkdPipeline.js: a real seeded Cascade, Toeplitz hashing, the finite-key length, Poisson pulses and the decoy and GLLP rates of Lo, Ma and Chen 2005. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "key_pipeline_lab",
+    "section_title": "Key pipeline bench",
+    "section_subtitle": "Run Cascade on a block of sifted bits, hash it to its final length, then send weak pulses down a fibre with and without decoys.",
+    "try_this": [
+      "Run Cascade on 10,000 bits at 3% and compare the parities it reveals with the Shannon limit.",
+      "Raise the error rate until the final key length reaches 0.",
+      "Switch to The link and find how far each kind of link reaches."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "kp_exp_1",
+      "title": "What error correction costs",
+      "goal": "Count the parities Cascade reveals on a 10,000-bit block and compare them with the Shannon limit.",
+      "predict": {
+        "question": "A 10,000-bit block has 300 errors (Q = 3%). About how many parities does Cascade announce to find them all?",
+        "options": [
+          "About 300, one per error",
+          "About 2,200",
+          "About 10,000, one per bit"
+        ],
+        "answer": "About 2,200",
+        "explanation": "Each error costs a binary search of about log2 of the block size, plus every block parity in four passes. The run gives 2,239, which is 1.15 times the Shannon limit n h(Q) = 1,944. One parity per error is impossible, because a parity cannot say which bit is wrong."
+      },
+      "steps": [
+        "Choose One block, set n to 10,000 and Q to 3.0%.",
+        "Read the pass table: pass 1 uses blocks of 24 and leaves 136 errors.",
+        "Read Parities revealed: 2,239, against a Shannon limit of 1,944.",
+        "Read Efficiency f: 1.152, and Errors left at the end: 0."
+      ]
+    },
+    {
+      "id": "kp_exp_2",
+      "title": "Where the key runs out",
+      "goal": "Raise the error rate and find where a 10,000-bit block stops giving any key.",
+      "predict": {
+        "question": "The BB84 lesson put the threshold near 11%. At Q = 8%, does this 10,000-bit block still give a key?",
+        "options": [
+          "Yes, about a third of the block",
+          "No, the final length is 0",
+          "Yes, exactly 1 − 2h(0.08) of it"
+        ],
+        "answer": "No, the final length is 0",
+        "explanation": "The 11% threshold assumes f = 1 and an error rate known exactly. Here Cascade leaks about 1.2 times the limit, the phase error is bounded at Q plus a margin of 3.4 points from the sample, and about 100 bits go to the check and the hash. Together they use up the block before 8%."
+      },
+      "steps": [
+        "Choose One block with n = 10,000 and Q = 3.0%. Read Final key length: 4,232.",
+        "Set Q to 7.5%. Read Final key length: 331.",
+        "Set Q to 8.0%. Read Final key length: 0.",
+        "Compare the subtractions at 7.5%: the phase term and the leak are now both large."
+      ]
+    },
+    {
+      "id": "kp_exp_3",
+      "title": "Decoys at 50 km",
+      "goal": "Compare the best key rate of a 50 km link with and without decoy states.",
+      "predict": {
+        "question": "At 50 km of fibre, without decoy states, what is the best key rate over every choice of μ?",
+        "options": [
+          "No key at any μ",
+          "About half the decoy rate",
+          "The same as with decoys"
+        ],
+        "answer": "No key at any μ",
+        "explanation": "Without decoys every multi-photon pulse must be assumed detected and known to Eve. At 50 km the gain is so small that even the best μ leaves nothing safe: the no-decoy range is 40.2 km. With decoys the single-photon part is measured and the link reaches 142.2 km."
+      },
+      "steps": [
+        "Choose The link, set the distance to 50 km and Decoys to On.",
+        "Press Use the best μ. Read Best μ here: 0.479, and Rate at the best μ: 2.23 × 10⁻⁴.",
+        "Set Decoys to Off. Read Rate at the best μ: no key.",
+        "Read Range with decoys off (40.2 km) and on (142.2 km)."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is the binary entropy h(Q) at Q = 3%, the fewest bits per key bit that error correction must reveal?",
+      "options": [
+        "About 0.194",
+        "0.03",
+        "About 0.06",
+        "About 0.5"
+      ],
+      "answer": "About 0.194",
+      "explanation": "h(0.03) = −0.03 log2 0.03 − 0.97 log2 0.97 = 0.152 + 0.043 = 0.194. It is much larger than Q itself because Bob must learn where the errors are, not just how many there are.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute h(0.03) = −0.03 log2 0.03 − 0.97 log2 0.97.",
+        "answer": 0.194,
+        "tolerance": 0.002,
+        "explanation": "0.03 × 5.06 = 0.152 and 0.97 × 0.044 = 0.043, so h(0.03) = 0.194."
+      }
+    },
+    {
+      "question": "Why does Cascade shuffle the key and double the block size after the first pass?",
+      "options": [
+        "Two errors in one block leave its parity unchanged, and a shuffle usually separates them",
+        "To hide the key from Eve",
+        "Because the first pass reveals too many parities",
+        "To make the final key longer"
+      ],
+      "answer": "Two errors in one block leave its parity unchanged, and a shuffle usually separates them",
+      "explanation": "A block parity sees only an odd number of errors. After pass 1 the remaining errors sit in pairs, and a public shuffle splits most pairs. The shuffle is announced, so it hides nothing from Eve; every fix it enables also reopens a block of the earlier pass."
+    },
+    {
+      "question": "Reconciliation with efficiency f = 1.2 runs on 10,000 sifted bits at Q = 3%. How many bits does it leak to Eve?",
+      "options": [
+        "About 2,333",
+        "About 1,944",
+        "360",
+        "About 1,200"
+      ],
+      "answer": "About 2,333",
+      "explanation": "The leak is f n h(Q) = 1.2 × 10,000 × 0.194 = 2,333. 1,944 is the Shannon limit at f = 1, and 360 is 1.2 times the number of errors, which forgets that finding an error costs several parities.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute the leaked bits f n h(Q) for f = 1.2, n = 10,000 and Q = 3% (h(0.03) = 0.1944).",
+        "answer": 2333,
+        "tolerance": 5,
+        "explanation": "1.2 × 10,000 × 0.1944 = 2,333."
+      }
+    },
+    {
+      "question": "Eve's min-entropy about a reconciled key is 5,000 bits, and Alice and Bob accept ε = 10^−10. How long can the hashed key be?",
+      "options": [
+        "4,933 bits",
+        "5,000 bits",
+        "4,967 bits",
+        "2,500 bits"
+      ],
+      "answer": "4,933 bits",
+      "explanation": "The leftover hash lemma gives H_min − 2 log2(1/ε) = 5,000 − 66.4, rounded down to 4,933. Subtracting log2(1/ε) only once gives 4,967, which is not ε close to uniform.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute the final key length H_min − 2 log2(1/ε), rounded down, for H_min = 5,000 and ε = 10^−10.",
+        "answer": 4933,
+        "tolerance": 1,
+        "explanation": "2 log2(10^10) = 66.4, and 5,000 − 66.4 = 4,933.6, rounded down to 4,933."
+      }
+    },
+    {
+      "question": "What is the asymptotic secret fraction 1 − h(Q) − f h(Q) at Q = 5% with f = 1.2?",
+      "options": [
+        "About 0.370",
+        "About 0.427",
+        "About 0.940",
+        "0"
+      ],
+      "answer": "About 0.370",
+      "explanation": "h(0.05) = 0.286, so the fraction is 1 − 2.2 × 0.286 = 0.370. 0.427 is the f = 1 value 1 − 2h(Q); the extra 20% of leakage costs about six points.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute 1 − h(Q) − f h(Q) for Q = 5% and f = 1.2 (h(0.05) = 0.2864).",
+        "answer": 0.37,
+        "tolerance": 0.003,
+        "explanation": "1 − 2.2 × 0.2864 = 1 − 0.630 = 0.370."
+      }
+    },
+    {
+      "question": "A laser pulse has a Poisson photon number with mean μ = 0.2. What is the chance it holds two or more photons?",
+      "options": [
+        "About 0.0175",
+        "About 0.164",
+        "0.04",
+        "About 0.181"
+      ],
+      "answer": "About 0.0175",
+      "explanation": "P(n ≥ 2) = 1 − P(0) − P(1) = 1 − e^−0.2 (1 + 0.2) = 1 − 0.819 × 1.2 = 0.0175. 0.164 is P(1), and 0.181 is the chance of any photon at all.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute P(n ≥ 2) = 1 − e^−μ (1 + μ) for μ = 0.2.",
+        "answer": 0.0175,
+        "tolerance": 0.0003,
+        "explanation": "e^−0.2 = 0.8187, times 1.2 is 0.9825, so P(n ≥ 2) = 0.0175."
+      }
+    },
+    {
+      "question": "Why do decoy states let a weak-pulse system use μ around 0.5 and reach much further?",
+      "options": [
+        "Pulses of different intensity with the same photon number look identical to Eve, so the gains at several intensities reveal the single-photon yield",
+        "Decoy pulses carry extra key bits",
+        "Decoy pulses remove multi-photon pulses from the laser",
+        "Decoy pulses lower the error rate of the optics"
+      ],
+      "answer": "Pulses of different intensity with the same photon number look identical to Eve, so the gains at several intensities reveal the single-photon yield",
+      "explanation": "Eve can act only on photon number, so Y_n and e_n are the same for every intensity. Measuring the gain at several intensities fixes Y_1 and e_1, and key is drawn from single-photon detections without assuming every multi-photon pulse was detected. The laser still emits multi-photon pulses; they are simply no longer a blind spot."
+    }
+  ]
+}

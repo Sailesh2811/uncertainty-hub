@@ -296,7 +296,155 @@ function Information() {
   )
 }
 
+function Crypto() {
+  // Four photons in the two BB84 bases ride the fibre; the same key appears at
+  // each end.
+  const photons = [
+    { x: 78, a: 90 },
+    { x: 104, a: 45 },
+    { x: 130, a: 0 },
+    { x: 156, a: -45 },
+  ]
+  const key = ['1', '0', '1', '1', '0']
+  return (
+    <Frame title="Two parties joined by a fibre, photons in two bases between them, the same key at each end">
+      <rect className="ca-card ca-line" x="14" y="44" width="38" height="34" rx="3" />
+      <rect className="ca-card ca-line" x="188" y="44" width="38" height="34" rx="3" />
+      <text className="ca-label ca-mid" x="33" y="65">A</text>
+      <text className="ca-label ca-mid" x="207" y="65">B</text>
+      <line className="ca-faint ca-dash" x1="52" y1="61" x2="188" y2="61" />
+      {photons.map((p) => (
+        <g key={p.x} transform={`translate(${p.x} 61) rotate(${-p.a})`}>
+          <circle className="ca-accent-soft ca-line" r="9" />
+          <line className="ca-accent ca-thick" x1="-6" y1="0" x2="6" y2="0" />
+        </g>
+      ))}
+      {key.map((b, i) => (
+        <g key={i}>
+          <text className="ca-label ca-mid ca-muted" x={21 + i * 6} y="100">{b}</text>
+          <text className="ca-label ca-mid ca-muted" x={195 + i * 6} y="100">{b}</text>
+        </g>
+      ))}
+      <text className="ca-label ca-mid" x="120" y="32">Z and X</text>
+    </Frame>
+  )
+}
+
+function Compiling() {
+  // A two-qubit circuit on the left is mapped onto a patch of heavy hex: qubits
+  // on the vertices, bridge qubits on the edges, the used pair in accent.
+  const nodes = [
+    [150, 40], [190, 40], [210, 66], [190, 92], [150, 92], [130, 66],
+  ]
+  const bridges = nodes.map(([x, y], i) => {
+    const [x2, y2] = nodes[(i + 1) % nodes.length]
+    return [(x + x2) / 2, (y + y2) / 2]
+  })
+  return (
+    <Frame title="A small circuit mapped onto a heavy hex chip">
+      <line className="ca-line" x1="16" y1="50" x2="86" y2="50" />
+      <line className="ca-line" x1="16" y1="82" x2="86" y2="82" />
+      <rect className="ca-card ca-line" x="24" y="40" width="20" height="20" rx="2" />
+      <text className="ca-label ca-mid" x="34" y="54">H</text>
+      <line className="ca-accent ca-thick" x1="62" y1="50" x2="62" y2="82" />
+      <circle className="ca-accent-fill" cx="62" cy="50" r="3.5" />
+      <circle className="ca-accent-soft ca-line" cx="62" cy="82" r="7" />
+      <line className="ca-faint ca-dash" x1="96" y1="66" x2="120" y2="66" />
+      <polygon className="ca-faint" points={nodes.map((p) => p.join(',')).join(' ')} fill="none" />
+      {bridges.map(([x, y]) => <circle key={`${x}-${y}`} className="ca-ink-fill" cx={x} cy={y} r="2" />)}
+      {nodes.map(([x, y], i) => (
+        <circle key={i} className={i < 2 ? 'ca-accent-fill' : 'ca-card ca-line'} cx={x} cy={y} r="5" />
+      ))}
+    </Frame>
+  )
+}
+
+function Sensing() {
+  // A Ramsey fringe that shrinks with wait time, the steepest point marked.
+  const pts = []
+  for (let i = 0; i <= 80; i += 1) {
+    const x = 20 + i * 2.5
+    const t = i / 80
+    const p = 0.5 + 0.5 * Math.exp(-t * 1.6) * Math.cos(t * 6 * Math.PI)
+    pts.push(`${x.toFixed(1)},${(104 - p * 72).toFixed(1)}`)
+  }
+  return (
+    <Frame title="A Ramsey fringe that fades with wait time, its steepest point marked">
+      <line className="ca-line" x1="20" y1="104" x2="222" y2="104" />
+      <line className="ca-line" x1="20" y1="28" x2="20" y2="104" />
+      <line className="ca-faint ca-dash" x1="20" y1="68" x2="222" y2="68" />
+      <polyline className="ca-accent ca-thick" points={pts.join(' ')} fill="none" />
+      <circle className="ca-accent-fill" cx="33.3" cy="68" r="4" />
+      <text className="ca-label" x="26" y="22">P</text>
+      <text className="ca-label ca-end" x="222" y="120">wait time</text>
+    </Frame>
+  )
+}
+
+function Toolkit() {
+  // A complex amplitude as an arrow on the plane, and its squared length as a
+  // probability bar beside it.
+  const r = 46
+  const a = Math.PI / 3.4
+  const x = 70 + r * Math.cos(a)
+  const y = 70 - r * Math.sin(a)
+  return (
+    <Frame title="A complex amplitude as an arrow on the plane, its squared length a probability">
+      <line className="ca-faint" x1="18" y1="70" x2="126" y2="70" />
+      <line className="ca-faint" x1="70" y1="16" x2="70" y2="122" />
+      <circle className="ca-faint ca-dash" cx="70" cy="70" r={r} fill="none" />
+      <line className="ca-accent ca-thick" x1="70" y1="70" x2={x} y2={y} />
+      <circle className="ca-accent-fill" cx={x} cy={y} r="4" />
+      <text className="ca-label" x="128" y="74">Re</text>
+      <text className="ca-label" x="74" y="18">Im</text>
+      <text className="ca-label" x={x + 6} y={y - 4}>α</text>
+      <line className="ca-faint ca-dash" x1="146" y1="70" x2="166" y2="70" />
+      <rect className="ca-card ca-line" x="178" y="34" width="22" height="70" rx="2" />
+      <rect className="ca-accent-fill" x="178" y="62" width="22" height="42" rx="2" />
+      <text className="ca-label ca-mid" x="189" y="120">|α|²</text>
+    </Frame>
+  )
+}
+
+function Complexity() {
+  // Nested classes: P inside BQP inside PSPACE, with NP overlapping BQP.
+  return (
+    <Frame title="A map of complexity classes, with BQP between P and PSPACE">
+      <ellipse className="ca-faint ca-line" cx="120" cy="68" rx="104" ry="54" fill="none" />
+      <ellipse className="ca-accent-soft ca-line" cx="98" cy="72" rx="58" ry="36" />
+      <ellipse className="ca-faint ca-dash" cx="146" cy="72" rx="54" ry="34" fill="none" />
+      <ellipse className="ca-card ca-line" cx="98" cy="78" rx="22" ry="16" />
+      <text className="ca-label ca-mid" x="98" y="82">P</text>
+      <text className="ca-label ca-mid" x="70" y="56">BQP</text>
+      <text className="ca-label ca-mid" x="172" y="60">NP</text>
+      <text className="ca-label ca-mid" x="120" y="28">PSPACE</text>
+    </Frame>
+  )
+}
+
+function Models() {
+  // A 3 by 4 cluster state: qubits on a grid, CZ bonds, the first column measured.
+  const cols = [40, 90, 140, 190]
+  const rows = [36, 68, 100]
+  return (
+    <Frame title="A small cluster state: qubits on a grid joined by CZ bonds, measured column by column">
+      {rows.map((y) => <line key={`h${y}`} className="ca-line" x1={cols[0]} y1={y} x2={cols[3]} y2={y} />)}
+      {cols.map((x) => <line key={`v${x}`} className="ca-line" x1={x} y1={rows[0]} x2={x} y2={rows[2]} />)}
+      {rows.flatMap((y) => cols.map((x, i) => (
+        <circle key={`${x}-${y}`} className={i === 0 ? 'ca-accent-fill' : 'ca-card ca-line'} cx={x} cy={y} r="7" />
+      )))}
+      <text className="ca-label ca-mid" x="40" y="124">measured</text>
+    </Frame>
+  )
+}
+
 const ART = {
+  complexity: Complexity,
+  models: Models,
+  toolkit: Toolkit,
+  sensing: Sensing,
+  compiling: Compiling,
+  crypto: Crypto,
   foundations: Foundations,
   protocols: Protocols,
   search: Search,

@@ -1,0 +1,216 @@
+{
+  "id": "dequantization",
+  "title": "Dequantization and Honest Baselines",
+  "short_title": "Dequantization",
+  "category": "quantum_computing",
+  "subcategory": "quantum_complexity",
+  "level": "research",
+  "difficulty": "advanced",
+  "estimated_read_time_minutes": 30,
+  "version": "1.0.0",
+  "chapter": "Rendered by src/components/chapters/DequantizationChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/quantum/dequantization.js, which holds length-squared sampling, the row-space approximation, the toy recommender and the published cost formulas. The simulation, guided experiments and open questions here are the source of truth for the practice page. See chapterRegistry.js.",
+  "tags": [
+    "dequantization",
+    "quantum-inspired algorithms",
+    "recommendation systems",
+    "length-squared sampling",
+    "low-rank approximation",
+    "sample and query access",
+    "quantum machine learning",
+    "classical baselines",
+    "singular value transformation"
+  ],
+  "learning_objectives": [
+    {
+      "id": "objective_1",
+      "description": "State what the quantum recommendation algorithm of Kerenidis and Prakash computes, and the data structure it assumes."
+    },
+    {
+      "id": "objective_2",
+      "description": "Explain what Tang's classical algorithm matches, and what it pays in rank and precision."
+    },
+    {
+      "id": "objective_3",
+      "description": "Perform length-squared sampling by hand and relate it to measuring a prepared row state."
+    },
+    {
+      "id": "objective_4",
+      "description": "Explain why a few length-squared sampled rows approximate a low-rank matrix, and why this fails at full rank."
+    },
+    {
+      "id": "objective_5",
+      "description": "Name speedups that dequantization reaches and speedups it does not, with the conditions attached."
+    },
+    {
+      "id": "objective_6",
+      "description": "Write an honest classical baseline: same input model, best known classical algorithm, same output, end-to-end cost."
+    }
+  ],
+  "header_intro": "In 2017 a quantum algorithm for recommendation systems was reported to be exponentially faster than any known classical method, given a data structure that prepares rows of the preference matrix as quantum states. In 2018 Ewin Tang gave a classical algorithm with the same dependence on the size of the matrix, given classical sampling access to the same data. This chapter explains length-squared sampling, why low rank makes it work, which quantum speedups it removes and which it does not, and how to set an honest classical baseline.",
+  "simulation": {
+    "type": "dequantization_lab",
+    "section_title": "Dequantization Lab",
+    "section_subtitle": "Sample rows by their length and measure how much of a matrix they capture, recommend items from sampled rows, and compare the published costs."
+  },
+  "guided_experiments": [
+    {
+      "id": "deq_exp_1",
+      "title": "Rows Drawn by Length Capture a Low-Rank Matrix",
+      "goal": "Compare length-squared and uniform row sampling on a low-rank matrix, then on a full-rank one.",
+      "predict": {
+        "question": "A 200 by 60 matrix has rank close to 5. One of its five tastes belongs to only 6 heavy users. You sample 10 rows. Which sampling leaves less of the matrix outside the span of the sampled rows?",
+        "options": [
+          "Uniform sampling, because it treats every user fairly",
+          "Length-squared sampling, because it draws heavy rows more often",
+          "They leave the same amount, because both draw 10 rows"
+        ],
+        "answer": "Length-squared sampling, because it draws heavy rows more often",
+        "explanation": "Each taste carries about a fifth of the squared size of the matrix, but the rarest taste has only 6 of 200 users. Uniform sampling draws it with probability 0.03 per row and usually misses it; length-squared sampling draws it by its share, about 0.2. In the lab, 10 rows leave 0.124 by length and 0.313 uniformly."
+      },
+      "steps": [
+        "Choose Sampling. Keep Low rank, 200 users, rank r = 5 and set k to 10.",
+        "Read the length-squared error 0.124 and the uniform error 0.313.",
+        "Read the best rank-5 error, 0.043, and the FKV bound, 0.543. The bound holds and is loose.",
+        "Set k to 30: 0.027 against 0.096.",
+        "Switch to Full rank. At k = 30 the errors are 0.410 and 0.454, and the best rank-5 error is 0.727: a few rows cannot stand for a full-rank matrix."
+      ]
+    },
+    {
+      "id": "deq_exp_2",
+      "title": "Recommending From Sampled Rows",
+      "goal": "Recommend items to every user from 20 sampled rows, and see what the sampling scheme and the observed fraction change.",
+      "predict": {
+        "question": "Half of all ratings are observed. Each user's top five items are recommended from 20 rows drawn by length-squared sampling. Compared with ranking each user's own observed ratings, how many of the five liked items do the recommendations find on average?",
+        "options": [
+          "Fewer, because 20 rows out of 200 is too little data",
+          "About the same, because the sampled rows are other users",
+          "More: about 4.5 of 5 against about 2.7"
+        ],
+        "answer": "More: about 4.5 of 5 against about 2.7",
+        "explanation": "A user's own ratings show only about half of the five liked items. The sampled rows reveal the five taste directions, and projecting the user's observed row onto them fills in the liked items the user has not rated. The lab gives 4.46 hits per user against 2.65 from the user's own ratings."
+      },
+      "steps": [
+        "Choose Recommend. Keep Observed 50%, Length-squared and k = 20.",
+        "Read hits per user 4.46 of 5, own ratings only 2.65, and tastes in the sample 5 of 5.",
+        "Switch to Uniform. Hits fall to 3.87 and only 3 of the 5 tastes are in the sample.",
+        "Switch back to Length-squared and set Observed to 30%. Hits fall to 2.27: with fewer ratings the sampled rows are noisier than the taste structure.",
+        "Set Observed to 70%: 4.96 hits per user."
+      ]
+    },
+    {
+      "id": "deq_exp_3",
+      "title": "Polynomially Slower Can Still Be Very Slow",
+      "goal": "Compare the published costs of the quantum and the dequantized classical algorithms, and find when Tang's algorithm beats reading the matrix.",
+      "predict": {
+        "question": "For a million by million matrix (10^12 entries), rank k = 10 and precision ε = 0.1, how does Tang's classical cost k^12 ε^−12 log2(mn) compare with reading every entry once?",
+        "options": [
+          "Far smaller, because it is polylogarithmic in the size",
+          "Far larger, about 10^25.6 against 10^12",
+          "About equal"
+        ],
+        "answer": "Far larger, about 10^25.6 against 10^12",
+        "explanation": "k^12 ε^−12 is 10^12 × 10^12 = 10^24, and log2(10^12) is about 40, giving about 10^25.6. Polylogarithmic in size says how the cost grows, not how large it is: at these parameters reading the matrix is cheaper until it has about 10^25.9 entries."
+      },
+      "steps": [
+        "Choose Costs. Keep m = n = 10^6, k = 10, ε = 0.1 and d = 10.",
+        "Read every entry: 10^12.0. Tang 2019: 10^25.6. Tang beats reading above 10^25.9 entries.",
+        "Read the quantum recommendation stand-in, 10^4.2, and note it is labelled a stand-in.",
+        "Set k to 2. Tang falls to 10^17.2 and the crossover to 10^17.4. Now set ε to 0.5: Tang is 10^8.8, below reading the matrix.",
+        "Set k back to 10 and ε to 0.1. Compare quantum SVT 10^2.5 with Bakshi and Tang 2024, 10^15.0, and the previous classical bound, 10^31.0."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "kerenidis_prakash_2017",
+      "title": "Quantum Recommendation Systems",
+      "authors": ["Iordanis Kerenidis", "Anupam Prakash"],
+      "year": 2017,
+      "type": "research_paper",
+      "importance": "The quantum algorithm of part 01: a sample from a low-rank approximation in time poly(k) polylog(mn), given a quantum-accessible data structure."
+    },
+    {
+      "id": "tang_2019",
+      "title": "A Quantum-Inspired Classical Algorithm for Recommendation Systems",
+      "authors": ["Ewin Tang"],
+      "year": 2019,
+      "type": "research_paper",
+      "importance": "The classical algorithm of part 02 and the cost quoted from its Section 1.3."
+    },
+    {
+      "id": "fkv_2004",
+      "title": "Fast Monte-Carlo Algorithms for Finding Low-Rank Approximations",
+      "authors": ["Alan Frieze", "Ravi Kannan", "Santosh Vempala"],
+      "year": 2004,
+      "type": "research_paper",
+      "importance": "The length-squared sampling bound of part 04."
+    },
+    {
+      "id": "gilyen_lloyd_tang_2018",
+      "title": "Quantum-Inspired Low-Rank Stochastic Regression with Logarithmic Dependence on the Dimension",
+      "authors": ["András Gilyén", "Seth Lloyd", "Ewin Tang"],
+      "year": 2018,
+      "type": "research_paper",
+      "importance": "Dequantized low-rank regression, part 05."
+    },
+    {
+      "id": "chia_et_al_2020",
+      "title": "Sampling-Based Sublinear Low-Rank Matrix Arithmetic Framework for Dequantizing Quantum Machine Learning",
+      "authors": ["Nai-Hui Chia", "András Gilyén", "Tongyang Li", "Han-Hsuan Lin", "Ewin Tang", "Chunhao Wang"],
+      "year": 2020,
+      "type": "research_paper",
+      "importance": "The general framework of part 05: classical singular value transformation for low-rank matrices with sample and query access."
+    },
+    {
+      "id": "bakshi_tang_2024",
+      "title": "An Improved Classical Singular Value Transformation for Quantum Machine Learning",
+      "authors": ["Ainesh Bakshi", "Ewin Tang"],
+      "year": 2024,
+      "type": "research_paper",
+      "importance": "The exponents in Fig. 5: d^11 k^2/ε^2 classically against d√k/ε for the quantum transformation."
+    },
+    {
+      "id": "hhl_2009",
+      "title": "Quantum Algorithm for Linear Systems of Equations",
+      "authors": ["Aram Harrow", "Avinatan Hassidim", "Seth Lloyd"],
+      "year": 2009,
+      "type": "research_paper",
+      "importance": "Sparse matrix inversion is BQP-complete, which is why part 05 places it outside the reach of dequantization."
+    },
+    {
+      "id": "huang_kueng_preskill_2021",
+      "title": "Information-Theoretic Bounds on Quantum Advantage in Machine Learning",
+      "authors": ["Hsin-Yuan Huang", "Richard Kueng", "John Preskill"],
+      "year": 2021,
+      "type": "research_paper",
+      "importance": "An example of a proved exponential separation when learning from quantum data, part 05."
+    }
+  ],
+  "open_questions": [
+    {
+      "question": "Which machine learning tasks on classical data keep an exponential quantum speedup?",
+      "importance": "Low-rank tasks with sample and query access were dequantized, and sparse high-rank linear algebra was not. Most practical data is classical and must be loaded, which costs time linear in its size. Whether any learning task that people actually need sits on the quantum side of the line, after loading and readout are counted, is not settled."
+    },
+    {
+      "question": "Are the polynomial gaps between quantum and dequantized algorithms tight?",
+      "importance": "Classical exponents have fallen fast: Bakshi and Tang (2024) brought singular value transformation from the previous d^22 k^3/ε^6 to d^11 k^2/ε^2. Lower bounds for classical algorithms with sampling access exist only in some settings. Until the gaps are pinned down, a quantum advantage on low-rank problems is a statement about current algorithms, not about the problem."
+    },
+    {
+      "question": "What is a fair input model when comparing quantum and classical algorithms?",
+      "importance": "The recommendation speedup disappeared once the classical algorithm got the same kind of access as the quantum one. Quantum random access memory that loads data in superposition has not been built at scale, and its cost and error tolerance are debated. Results change with the model, so the model must be stated and justified for each claim."
+    },
+    {
+      "question": "How large are the separations for learning from quantum data in practice?",
+      "importance": "When the input is a quantum state from an experiment, exponential separations in the number of experiments are proved. How these translate into advantages on real sensors and simulators, with noise and limited quantum memory, and which scientific tasks benefit, is an active research question."
+    },
+    {
+      "question": "Can quantum-inspired classical algorithms be made fast in practice?",
+      "importance": "Their asymptotic costs are polylogarithmic in size but carry large powers of rank and precision, so at today's sizes standard numerical methods are often faster. Better constants, better sampling schemes and careful benchmarks would show where they are useful, and give quantum proposals sharper baselines."
+    }
+  ],
+  "summary": {
+    "id": "summary",
+    "title": "Lesson Summary",
+    "content": "Kerenidis and Prakash (2017) gave a quantum algorithm that samples a recommendation for a user from a low-rank approximation of a preference matrix in time poly(k) polylog(mn), given a data structure that prepares rows of the matrix as quantum states. Classical algorithms known then read the whole matrix, so the speedup looked exponential.\n\nTang (2019) gave a classical algorithm with the same log(mn) dependence on size, given sample and query access: reading any entry and drawing rows and entries by length-squared sampling. Its cost is about k^12 ε^−12 log(mn), polynomially worse in rank and precision. The exponential separation came from the input model.\n\nLength-squared sampling draws row i with probability ‖A_i‖²/‖A‖_F², then entry j with probability A_ij²/‖A_i‖². Measuring a prepared row state gives the same distribution, and a tree of partial sums gives it classically. Frieze, Kannan and Vempala (2004) showed that k such rows span a rank-r approximation with error at most the best rank-r error plus r/k, independent of the size; at full rank this fails.\n\nThe technique dequantized many low-rank quantum machine learning algorithms (Gilyén, Lloyd and Tang 2018; Chia et al. 2020), but polynomial gaps remain and can be large (Bakshi and Tang 2024). Sparse high-rank linear algebra, Hamiltonian simulation and learning from quantum data are not dequantized. An honest baseline uses the same input model, the best classical algorithm, the same output and the end-to-end cost including loading and readout, at realistic sizes."
+  }
+}

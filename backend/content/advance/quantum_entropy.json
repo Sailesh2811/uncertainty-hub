@@ -1,0 +1,174 @@
+{
+  "id": "quantum_entropy",
+  "title": "Quantum Entropy",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/QuantumEntropyChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/quantum/densityMatrix.js, the module the whole Quantum Information Theory course shares. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "entropy_lab",
+    "section_title": "Entropy bench",
+    "section_subtitle": "Measure the entropy of a pair and its halves as you add entanglement and noise, then send bits through a qubit and count what arrives.",
+    "try_this": [
+      "Slide θ from 0° to 90° and watch S(A|B) fall from 0 to −1.",
+      "Add noise to Φ+ and find where S(A|B) turns positive while the pair is still entangled.",
+      "Send |0⟩ or |+⟩ and compare the Holevo ceiling with what 1,000 sends deliver."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "ent_exp_1",
+      "title": "Less entropy in the whole than in a part",
+      "goal": "Watch the conditional entropy of a pure pair fall below zero as it becomes entangled.",
+      "predict": {
+        "question": "At θ = 90° with no noise the pair is Φ+. What is the conditional entropy S(A|B)?",
+        "options": [
+          "0.000",
+          "1.000",
+          "Minus 1.000"
+        ],
+        "answer": "Minus 1.000",
+        "explanation": "Φ+ is pure, so S(AB) = 0, and each half is I/2, so S(B) = 1. Then S(A|B) = 0 minus 1 = minus 1. A pair of classical bits can never have a negative conditional entropy."
+      },
+      "steps": [
+        "In A pair mode, set the noise q to 0 and θ to 0°. Read S(AB), S(A) and S(A|B): all 0.000.",
+        "Slide θ up to 90° slowly. Notice that S(AB) stays at 0.000 while S(A) and S(B) rise together.",
+        "At θ = 90° read S(A) = 1.000, S(A|B) = minus 1.000 and I(A:B) = 2.000.",
+        "Set θ to 60° and read S(A): 0.811, the entropy of the eigenvalues 0.75 and 0.25."
+      ]
+    },
+    {
+      "id": "ent_exp_2",
+      "title": "A positive sign does not mean no entanglement",
+      "goal": "Find the noise at which S(A|B) turns positive, and check that the pair is still entangled there.",
+      "predict": {
+        "question": "Mix Φ+ with white noise until S(A|B) is just above zero, near q = 0.26. Is the pair still entangled?",
+        "options": [
+          "Yes, it stays entangled until q = 2/3",
+          "No, a positive conditional entropy means no entanglement",
+          "It is entangled only while S(A|B) is exactly minus 1"
+        ],
+        "answer": "Yes, it stays entangled until q = 2/3",
+        "explanation": "A negative S(A|B) proves entanglement, but a positive one does not rule it out. The partial transpose test from the channels lesson shows the noisy Φ+ is entangled for every q below 2/3."
+      },
+      "steps": [
+        "In A pair mode, set θ to 90° and q to 0. Read S(A|B) = minus 1.000 and Entangled? Yes.",
+        "Raise q in small steps. Find where S(A|B) crosses zero, between q = 0.25 and q = 0.26.",
+        "At q = 0.30 read S(A|B), now positive, and Entangled?, still Yes.",
+        "Raise q to 0.66 and then 0.67. Notice that Entangled? turns to No between them."
+      ]
+    },
+    {
+      "id": "ent_exp_3",
+      "title": "The ceiling and what arrives",
+      "goal": "Compare the Holevo quantity with what a measurement learns about one bit sent through a qubit.",
+      "predict": {
+        "question": "Alice sends |0⟩ or |+⟩ by a fair coin, so Δ = 90°. About how many bits does Bob's best measurement learn per send?",
+        "options": [
+          "1.000",
+          "0.601",
+          "0.399"
+        ],
+        "answer": "0.399",
+        "explanation": "The Holevo quantity is 0.601, the ceiling. The best measurement errs 14.6% of the time and learns 1 minus h(0.146) = 0.399 bits. Only orthogonal states deliver the whole bit."
+      },
+      "steps": [
+        "Choose Sending bits through a qubit and set Δ to 90°.",
+        "Read Holevo χ = 0.601 and Best measurement learns = 0.399.",
+        "Press Send 1,000 times and compare the learned bits with 0.399.",
+        "Set Δ to 180° and read both numbers: 1.000, because |0⟩ and |1⟩ are orthogonal."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Outcomes a, b, c, d have probabilities 1/2, 1/4, 1/8, 1/8. What is the Shannon entropy?",
+      "options": [
+        "1.75 bits",
+        "2 bits",
+        "1.5 bits",
+        "4 bits"
+      ],
+      "answer": "1.75 bits",
+      "explanation": "H = ½ × 1 + ¼ × 2 + ⅛ × 3 + ⅛ × 3 = 1.75 bits, the average number of questions the best yes or no tree asks. 2 bits is the entropy of four equally likely outcomes, the most four outcomes can have.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute the Shannon entropy, in bits, of the probabilities 1/2, 1/4, 1/8, 1/8.",
+        "answer": 1.75,
+        "tolerance": 0.005,
+        "explanation": "½ × 1 + ¼ × 2 + ⅛ × 3 + ⅛ × 3 = 1.75."
+      }
+    },
+    {
+      "question": "What is the von Neumann entropy of |+⟩⟨+|, whose diagonal is 1/2 and 1/2?",
+      "options": [
+        "0, because it is a pure state",
+        "1 bit, the entropy of its diagonal",
+        "0.5 bits",
+        "It is undefined for a superposition"
+      ],
+      "answer": "0, because it is a pure state",
+      "explanation": "S is the Shannon entropy of the eigenvalues, and a pure state has eigenvalues 1 and 0. The diagonal 1/2, 1/2 gives the entropy of a Z measurement of |+⟩, which is 1 bit, but that is not the entropy of the state."
+    },
+    {
+      "question": "A qubit has Bloch length |r| = 0.6. What is its von Neumann entropy?",
+      "options": [
+        "About 0.722 bits",
+        "0.4 bits",
+        "0.68 bits",
+        "1 bit"
+      ],
+      "answer": "About 0.722 bits",
+      "explanation": "The eigenvalues are (1 ± 0.6)/2 = 0.8 and 0.2, and S = h(0.8) ≈ 0.722 bits. 0.68 is the purity of the same state, a different measure of mixedness.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A qubit has Bloch length 0.6. Compute its von Neumann entropy in bits.",
+        "answer": 0.722,
+        "tolerance": 0.005,
+        "explanation": "Eigenvalues 0.8 and 0.2, so S = −0.8 log₂ 0.8 − 0.2 log₂ 0.2 ≈ 0.722."
+      }
+    },
+    {
+      "question": "A machine prepares |0⟩ or |+⟩ by a fair coin. How does the entropy of the qubits compare with the entropy of the coin?",
+      "options": [
+        "Less: about 0.601 bits against 1 bit",
+        "Equal: 1 bit each",
+        "More: the qubits carry the coin plus the overlap",
+        "The qubits have zero entropy, because each is pure"
+      ],
+      "answer": "Less: about 0.601 bits against 1 bit",
+      "explanation": "S(ρ) ≤ H(p), with equality only for orthogonal states. Here ρ has eigenvalues 0.854 and 0.146, so S = 0.601. Each qubit is pure, but not knowing which one you got makes ρ mixed."
+    },
+    {
+      "question": "For Φ+, what is the conditional entropy S(A|B) = S(AB) − S(B)?",
+      "options": [
+        "Minus 1 bit",
+        "0",
+        "1 bit",
+        "2 bits"
+      ],
+      "answer": "Minus 1 bit",
+      "explanation": "Φ+ is pure, so S(AB) = 0, and each half is I/2, so S(B) = 1. The pair is known exactly while each half is a fair coin, so S(A|B) = −1. Two bits is the mutual information I(A:B), a different quantity."
+    },
+    {
+      "question": "Alice sends one of the four states |0⟩, |1⟩, |+⟩, |−⟩ with equal odds. What is the most Bob can learn from one qubit?",
+      "options": [
+        "At most 1 bit",
+        "2 bits, one per choice of basis and value",
+        "Exactly 0.5 bits, always",
+        "Nothing, since the average state is I/2"
+      ],
+      "answer": "At most 1 bit",
+      "explanation": "The choice is 2 bits, but χ = S(I/2) = 1 bit, and the Holevo bound caps what any measurement learns at χ. The average state being I/2 does not make it zero: χ subtracts the average entropy of the states, which is 0 for pure states."
+    },
+    {
+      "question": "Which step in the proof of the Holevo bound is cited rather than proved in the chapter?",
+      "options": [
+        "That mutual information cannot grow when a channel acts on one side",
+        "That I(X:Q) equals χ for the classical-quantum state",
+        "That S(ρ̄) is at most log₂ d",
+        "That after measuring, the mutual information is classical"
+      ],
+      "answer": "That mutual information cannot grow when a channel acts on one side",
+      "explanation": "The data processing inequality follows from strong subadditivity, a hard theorem of Lieb and Ruskai that the chapter cites. The other steps are direct: I(X:Q) = χ by computing three entropies, and S(ρ̄) ≤ log₂ d because d eigenvalues give at most log₂ d bits."
+    }
+  ]
+}

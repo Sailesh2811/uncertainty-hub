@@ -1521,6 +1521,1387 @@ const CRYO_PAGES = [
 
 // Quantum Information Theory, Course 8. Appended after the original seven
 // courses; the reorder pass after the course expansion may move it.
+const BELL_INEQUALITIES_PAGES = [
+  {
+    slug: 'the-inequality',
+    label: 'The inequality',
+    title: 'Every prepared list gives |S| ≤ 2',
+    lede: 'Correlators, a local model with a hidden direction, and the CHSH inequality proved from the sixteen lists of answers.',
+    parts: [
+      { id: 'part-correlator', label: 'Correlators' },
+      { id: 'part-inequality', label: 'The inequality' },
+    ],
+  },
+  {
+    slug: 'quantum-ceiling',
+    label: 'Quantum ceiling',
+    title: 'The right angles reach 2√2, and nothing quantum goes further',
+    lede: 'The four angles that reach 2√2, Tsirelson’s bound from the square of the CHSH operator, and the hypothetical PR box.',
+    parts: [
+      { id: 'part-angles', label: 'The angles' },
+      { id: 'part-tsirelson', label: 'Tsirelson’s bound' },
+    ],
+  },
+  {
+    slug: 'noise-and-ghz',
+    label: 'Noise and GHZ',
+    title: 'How much noise a violation survives, and a test with no statistics',
+    lede: 'Visibility and the 0.707 threshold, entangled states that do not violate, and the three-qubit GHZ argument.',
+    parts: [
+      { id: 'part-noise', label: 'Noise' },
+      { id: 'part-ghz', label: 'GHZ' },
+    ],
+  },
+  {
+    slug: 'loopholes',
+    label: 'Loopholes',
+    title: 'What an experiment must rule out',
+    lede: 'The locality and detection loopholes, the 2015 tests, and the chapter on one page.',
+    parts: [
+      { id: 'part-loopholes', label: 'Loopholes' },
+      { id: 'part-claims', label: 'The chapter on one page' },
+    ],
+  },
+]
+
+// Quantum Cryptography and Communication (Course 9).
+const QUANTUM_KEY_DISTRIBUTION_PAGES = [
+  {
+    slug: 'the-key-problem',
+    label: 'The key problem',
+    title: 'A shared random key is the whole problem, and four states can carry it',
+    lede: 'The one-time pad and why its key must be shared in secret, then the four BB84 states and what a measurement in the wrong basis returns.',
+    parts: [
+      { id: 'part-pad', label: 'One-time pad' },
+      { id: 'part-states', label: 'Four states' },
+    ],
+  },
+  {
+    slug: 'sifting-and-eve',
+    label: 'Sifting and Eve',
+    title: 'Half the bits survive, and an eavesdropper leaves a quarter of them wrong',
+    lede: 'Sifting by comparing bases in public, then the intercept and resend attack and the 25% error rate it leaves on the sifted key.',
+    parts: [
+      { id: 'part-sift', label: 'Sifting' },
+      { id: 'part-intercept', label: 'Intercept and resend' },
+    ],
+  },
+  {
+    slug: 'catching-eve',
+    label: 'Catching Eve',
+    title: 'A sample of the key reveals the attack, and no attack learns without disturbing',
+    lede: 'How many sifted bits to reveal to catch an eavesdropper, and why every strategy that gains information raises the error rate.',
+    parts: [
+      { id: 'part-sample', label: 'Sampling' },
+      { id: 'part-tradeoff', label: 'Information against disturbance' },
+    ],
+  },
+  {
+    slug: 'noise-and-limits',
+    label: 'Noise and limits',
+    title: 'Noise looks like Eve, and the error rate sets how much key survives',
+    lede: 'Every error is blamed on an eavesdropper, the threshold where no key is left, and the chapter on one page.',
+    parts: [
+      { id: 'part-threshold', label: 'Noise looks like Eve' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const ENTANGLEMENT_BASED_QKD_PAGES = [
+  {
+    slug: 'keys-from-pairs',
+    label: 'Keys from pairs',
+    title: 'A Bell pair gives both ends the same random bit',
+    lede: 'The BBM92 protocol, and why measuring half of a pair is the same as Alice preparing a BB84 state.',
+    parts: [
+      { id: 'part-bbm92', label: 'Pairs instead of photons' },
+      { id: 'part-equivalence', label: 'Same statistics as BB84' },
+    ],
+  },
+  {
+    slug: 'untrusted-source',
+    label: 'Untrusted source',
+    title: 'The source can belong to the eavesdropper, and the pair still tells',
+    lede: 'Why the source can sit in the middle of the link under Eve’s control, and monogamy: a maximally entangled pair has nothing left to share.',
+    parts: [
+      { id: 'part-source', label: 'An untrusted source' },
+      { id: 'part-monogamy', label: 'Monogamy' },
+    ],
+  },
+  {
+    slug: 'device-independence',
+    label: 'Device independence',
+    title: 'Security from the CHSH value alone',
+    lede: 'E91 uses the CHSH test as the security check, and a key rate that needs only S and the error rate, not a model of the devices.',
+    parts: [
+      { id: 'part-e91', label: 'E91' },
+      { id: 'part-di-rate', label: 'Key from S' },
+    ],
+  },
+  {
+    slug: 'in-the-lab',
+    label: 'In the lab',
+    title: 'What device independence costs, and the chapter on one page',
+    lede: 'Detector efficiency, rates and the 2022 experiments, then a recap.',
+    parts: [
+      { id: 'part-di-loopholes', label: 'What it costs' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const QKD_IN_PRACTICE_PAGES = [
+  {
+    slug: 'reconciliation',
+    label: 'Reconciliation',
+    title: 'Finding the errors costs bits Eve can read',
+    lede: 'Cascade’s parity checks and binary search, and the leakage f·h(Q) that error correction hands an eavesdropper.',
+    parts: [
+      { id: 'part-cascade', label: 'Parity checks' },
+      { id: 'part-leakage', label: 'Leakage' },
+    ],
+  },
+  {
+    slug: 'privacy-amplification',
+    label: 'Privacy amplification',
+    title: 'Hashing shortens the key until Eve knows nothing',
+    lede: 'Random hashing and the leftover hash lemma, then what a finite number of pulses costs.',
+    parts: [
+      { id: 'part-hashing', label: 'Hashing' },
+      { id: 'part-finite', label: 'Finite keys' },
+    ],
+  },
+  {
+    slug: 'real-photons',
+    label: 'Real photons',
+    title: 'Weak laser pulses leak, and decoy pulses catch it',
+    lede: 'Poisson photon numbers, the photon-number-splitting attack, and decoy states that bound what single photons carry.',
+    parts: [
+      { id: 'part-pns', label: 'Photon splitting' },
+      { id: 'part-decoy', label: 'Decoy states' },
+    ],
+  },
+  {
+    slug: 'the-whole-link',
+    label: 'The whole link',
+    title: 'Key rate against distance, and the chapter on one page',
+    lede: 'The full pipeline as one rate formula, plotted against distance with and without decoys, then a recap.',
+    parts: [
+      { id: 'part-rate', label: 'Key rate' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const QUANTUM_REPEATERS_PAGES = [
+  {
+    slug: 'swapping',
+    label: 'Swapping',
+    title: 'A Bell measurement in the middle joins two pairs into one',
+    lede: 'Entanglement swapping from the Bell basis identity, the four corrections, and what it does to noisy pairs.',
+    parts: [
+      { id: 'part-swap-algebra', label: 'Swapping, gate by gate' },
+      { id: 'part-swap-noise', label: 'Noisy pairs' },
+    ],
+  },
+  {
+    slug: 'purification',
+    label: 'Purification',
+    title: 'Two noisy pairs in, one better pair out, sometimes',
+    lede: 'The BBPSSW map derived from the CNOT table, its success probability, and DEJMPS on Bell-diagonal pairs.',
+    parts: [
+      { id: 'part-bbpssw', label: 'BBPSSW' },
+      { id: 'part-dejmps', label: 'DEJMPS' },
+    ],
+  },
+  {
+    slug: 'nesting',
+    label: 'Nesting',
+    title: 'Heralded links, waiting time, and a repeater built in levels',
+    lede: 'How long a heralded link takes, why a memory has to wait, and nested swapping and purification.',
+    parts: [
+      { id: 'part-heralding', label: 'Heralded links' },
+      { id: 'part-nested', label: 'Nested repeaters' },
+    ],
+  },
+  {
+    slug: 'generations',
+    label: 'Generations',
+    title: 'Three generations of repeater, and the chapter on one page',
+    lede: 'From two-way purification to encoded and one-way repeaters, then a recap.',
+    parts: [
+      { id: 'part-generations', label: 'Generations' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const POST_QUANTUM_CRYPTOGRAPHY_PAGES = [
+  {
+    slug: 'what-shor-breaks',
+    label: 'What Shor breaks',
+    title: 'Public-key cryptography rests on two problems, and Shor solves both',
+    lede: 'Key exchange and signatures in one page, then what Shor’s algorithm does to RSA and elliptic curves.',
+    parts: [
+      { id: 'part-public-key', label: 'Public keys' },
+      { id: 'part-shor-break', label: 'What Shor breaks' },
+    ],
+  },
+  {
+    slug: 'when-to-move',
+    label: 'When to move',
+    title: 'Data recorded today can be read later, so the deadline is earlier than it looks',
+    lede: 'Harvest now and decrypt later, Mosca’s inequality, and why symmetric keys only need to double.',
+    parts: [
+      { id: 'part-mosca', label: 'Harvest now' },
+      { id: 'part-symmetric', label: 'Symmetric keys' },
+    ],
+  },
+  {
+    slug: 'lattices',
+    label: 'Lattices',
+    title: 'Learning with errors, and the schemes built on it',
+    lede: 'A toy LWE encryption with the noise that makes it hard, then ML-KEM, ML-DSA and SLH-DSA.',
+    parts: [
+      { id: 'part-lwe', label: 'Learning with errors' },
+      { id: 'part-mlkem', label: 'The new standards' },
+    ],
+  },
+  {
+    slug: 'migration',
+    label: 'Migration',
+    title: 'Hybrid deployment, QKD compared, and the chapter on one page',
+    lede: 'Running classical and post-quantum key exchange together, where QKD fits, then a recap.',
+    parts: [
+      { id: 'part-hybrid', label: 'Hybrid migration' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// Compiling and Running on Real Hardware (Course 10).
+const GATE_DECOMPOSITION_PAGES = [
+  {
+    slug: 'one-qubit-gates',
+    label: 'One-qubit gates',
+    title: 'Any one-qubit gate is three rotations, and a machine offers only a few',
+    lede: 'Euler angles: any single-qubit unitary as Rz Ry Rz, then the native gate sets of real machines and why a Z rotation can cost nothing.',
+    parts: [
+      { id: 'part-euler', label: 'Euler angles' },
+      { id: 'part-native', label: 'Native gates' },
+    ],
+  },
+  {
+    slug: 'two-qubit-gates',
+    label: 'Two-qubit gates',
+    title: 'Three CNOTs make any two-qubit gate',
+    lede: 'CZ, SWAP and controlled gates from CNOTs, then the decomposition that shows three CNOTs always suffice and sometimes are needed.',
+    parts: [
+      { id: 'part-cnot-count', label: 'Counting CNOTs' },
+      { id: 'part-kak', label: 'Three CNOTs suffice' },
+    ],
+  },
+  {
+    slug: 'many-qubits',
+    label: 'Many qubits',
+    title: 'The Toffoli costs six CNOTs, and most unitaries cost exponentially many',
+    lede: 'The Toffoli and its T count, then a counting argument that almost every unitary needs an exponential number of gates.',
+    parts: [
+      { id: 'part-toffoli', label: 'The Toffoli' },
+      { id: 'part-counting', label: 'Counting gates' },
+    ],
+  },
+  {
+    slug: 'finite-gate-sets',
+    label: 'Finite gate sets',
+    title: 'A finite gate set approximates every gate, and the chapter on one page',
+    lede: 'Clifford plus T, approximating a rotation from a finite set, and the Solovay-Kitaev theorem, then a recap.',
+    parts: [
+      { id: 'part-solovay', label: 'Clifford plus T' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const TRANSPILATION_AND_ROUTING_PAGES = [
+  {
+    slug: 'the-coupling-map',
+    label: 'The coupling map',
+    title: 'A chip is a graph, and a gate between distant qubits costs SWAPs',
+    lede: 'The coupling map as a graph of allowed two-qubit gates, and the SWAP built from three CNOTs that moves a qubit along it.',
+    parts: [
+      { id: 'part-coupling', label: 'Coupling maps' },
+      { id: 'part-swap-cost', label: 'The cost of a SWAP' },
+    ],
+  },
+  {
+    slug: 'layout-and-routing',
+    label: 'Layout and routing',
+    title: 'Where each qubit starts, and how the SWAPs are chosen',
+    lede: 'Choosing an initial layout, then routing as a search problem: a greedy router and the SABRE heuristic.',
+    parts: [
+      { id: 'part-layout', label: 'Layout' },
+      { id: 'part-routing', label: 'Routing' },
+    ],
+  },
+  {
+    slug: 'heavy-hex',
+    label: 'Heavy hex',
+    title: 'Fewer neighbours mean more SWAPs, and more SWAPs mean more error',
+    lede: 'Routing on the heavy hex lattice against a square grid, and how depth and two-qubit count turn into the probability a run succeeds.',
+    parts: [
+      { id: 'part-heavy-hex', label: 'Routing on heavy hex' },
+      { id: 'part-depth', label: 'Depth and error' },
+    ],
+  },
+  {
+    slug: 'the-whole-pass',
+    label: 'The whole pass',
+    title: 'A transpiler is a list of passes, and the chapter on one page',
+    lede: 'Unrolling, layout, routing, cancellation and resynthesis in order, then a recap.',
+    parts: [
+      { id: 'part-passes', label: 'Passes' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const RUNNING_ON_HARDWARE_PAGES = [
+  {
+    slug: 'shots',
+    label: 'Shots',
+    title: 'A run returns a histogram, and its error shrinks as one over the square root of the shots',
+    lede: 'Shots and the binomial error of a measured probability, then expectation values from counts with their error bars.',
+    parts: [
+      { id: 'part-shots', label: 'Shot noise' },
+      { id: 'part-estimators', label: 'Error bars' },
+    ],
+  },
+  {
+    slug: 'readout',
+    label: 'Readout',
+    title: 'Readout errors are a matrix, and inverting it undoes most of them',
+    lede: 'The confusion matrix measured from prepared states, inverting it, and why the result can contain negative probabilities.',
+    parts: [
+      { id: 'part-readout-errors', label: 'The confusion matrix' },
+      { id: 'part-mitigation', label: 'Mitigation' },
+    ],
+  },
+  {
+    slug: 'the-device',
+    label: 'The device',
+    title: 'A calibration names the best qubits and predicts the result',
+    lede: 'Reading a device calibration, choosing qubits from it, and predicting a run’s histogram from gate and readout errors.',
+    parts: [
+      { id: 'part-calibration', label: 'Calibration' },
+      { id: 'part-prediction', label: 'Prediction' },
+    ],
+  },
+  {
+    slug: 'a-real-run',
+    label: 'A real run',
+    title: 'What a job goes through, and the chapter on one page',
+    lede: 'Queue, transpilation, execution and the comparison of predicted against measured counts, then a recap.',
+    parts: [
+      { id: 'part-real-run', label: 'A real run' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const PULSE_LEVEL_CONTROL_PAGES = [
+  {
+    slug: 'a-drive',
+    label: 'A drive',
+    title: 'A resonant drive rotates the qubit, and detuning tilts the rotation',
+    lede: 'The drive in the rotating frame, Rabi oscillation, and the Rabi formula for a detuned drive.',
+    parts: [
+      { id: 'part-rotating-frame', label: 'The rotating frame' },
+      { id: 'part-detuning', label: 'Detuning' },
+    ],
+  },
+  {
+    slug: 'shaping',
+    label: 'Shaping',
+    title: 'The pulse area sets the angle, and calibration finds it',
+    lede: 'Gaussian envelopes and pulse area, then the Rabi amplitude sweep and the Ramsey fringe that calibrate a gate.',
+    parts: [
+      { id: 'part-envelopes', label: 'Envelopes' },
+      { id: 'part-calibration', label: 'Calibration' },
+    ],
+  },
+  {
+    slug: 'leakage',
+    label: 'Leakage',
+    title: 'A fast pulse reaches the third level, and DRAG cancels it',
+    lede: 'The transmon’s second excited state, leakage against gate time, and the DRAG correction derived.',
+    parts: [
+      { id: 'part-third-level', label: 'The third level' },
+      { id: 'part-drag', label: 'DRAG' },
+    ],
+  },
+  {
+    slug: 'two-qubits',
+    label: 'Two qubits',
+    title: 'Two-qubit gates from pulses, and the chapter on one page',
+    lede: 'Cross-resonance and the virtual Z gate, then a recap.',
+    parts: [
+      { id: 'part-cross-resonance', label: 'Cross-resonance' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const BENCHMARKING_PAGES = [
+  {
+    slug: 'why-benchmark',
+    label: 'Why benchmark',
+    title: 'One gate’s error hides under preparation and readout errors',
+    lede: 'Why a direct fidelity measurement fails, and how averaging over random gates turns any error into depolarising noise.',
+    parts: [
+      { id: 'part-spam', label: 'Preparation and readout' },
+      { id: 'part-twirl', label: 'Twirling' },
+    ],
+  },
+  {
+    slug: 'rb',
+    label: 'Randomised benchmarking',
+    title: 'A decay in sequence length gives the error per gate',
+    lede: 'Randomised benchmarking and its fit A p^m + B, then interleaved RB for one named gate.',
+    parts: [
+      { id: 'part-rb', label: 'The RB decay' },
+      { id: 'part-interleaved', label: 'Interleaved RB' },
+    ],
+  },
+  {
+    slug: 'xeb',
+    label: 'Cross-entropy',
+    title: 'Random circuits and their output probabilities score a whole chip',
+    lede: 'Cross-entropy benchmarking, and how gate errors combine into a circuit fidelity and a layer fidelity.',
+    parts: [
+      { id: 'part-xeb', label: 'Cross-entropy' },
+      { id: 'part-layer-fidelity', label: 'Layer fidelity' },
+    ],
+  },
+  {
+    slug: 'quantum-volume',
+    label: 'Quantum volume',
+    title: 'One number for a whole machine, and the chapter on one page',
+    lede: 'Quantum volume: square circuits, heavy outputs and the two-thirds test, then a recap.',
+    parts: [
+      { id: 'part-qv', label: 'Quantum volume' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// Quantum Sensing and Metrology (Course 11).
+const RAMSEY_INTERFEROMETRY_PAGES = [
+  {
+    slug: 'phase-to-probability',
+    label: 'Phase to probability',
+    title: 'A field turns into a phase, and two pulses turn the phase into a probability',
+    lede: 'Precession at a rate set by the field, then the π/2, wait, π/2 sequence and the probability it returns.',
+    parts: [
+      { id: 'part-phase', label: 'A field is a phase' },
+      { id: 'part-interferometer', label: 'The interferometer' },
+    ],
+  },
+  {
+    slug: 'fringes',
+    label: 'Fringes',
+    title: 'The fringe’s steepest point sets how small a field one shot can see',
+    lede: 'Fringes against wait time and detuning, the slope that converts probability error into phase error, and precision from N repetitions.',
+    parts: [
+      { id: 'part-fringes', label: 'Fringes' },
+      { id: 'part-sensitivity', label: 'Precision' },
+    ],
+  },
+  {
+    slug: 'dephasing',
+    label: 'Dephasing',
+    title: 'Dephasing shrinks the fringes, and an echo brings them back',
+    lede: 'T2* as an average over a spread of frequencies, then the spin echo that refocuses static spread and turns the sensor to oscillating fields.',
+    parts: [
+      { id: 'part-t2star', label: 'T2*' },
+      { id: 'part-echo', label: 'Spin echo' },
+    ],
+  },
+  {
+    slug: 'best-time',
+    label: 'Best time',
+    title: 'Waiting longer gains phase and loses contrast, and the chapter on one page',
+    lede: 'The wait time that minimises the field uncertainty for a given T2*, then a recap.',
+    parts: [
+      { id: 'part-optimal-time', label: 'The best wait' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const QUANTUM_LIMITS_PAGES = [
+  {
+    slug: 'estimation',
+    label: 'Estimation',
+    title: 'An estimate has an error, and Fisher information says how small it can be',
+    lede: 'Estimating a parameter from outcomes: bias and variance, then the Fisher information of a measurement.',
+    parts: [
+      { id: 'part-estimators', label: 'Estimators' },
+      { id: 'part-fisher', label: 'Fisher information' },
+    ],
+  },
+  {
+    slug: 'cramer-rao',
+    label: 'Cramér-Rao',
+    title: 'No unbiased estimator beats one over the Fisher information',
+    lede: 'The Cramér-Rao bound and the maximum likelihood estimator that reaches it, then the quantum Fisher information, the best over all measurements.',
+    parts: [
+      { id: 'part-crb', label: 'The Cramér-Rao bound' },
+      { id: 'part-qfi', label: 'Quantum Fisher information' },
+    ],
+  },
+  {
+    slug: 'two-limits',
+    label: 'Two limits',
+    title: 'Independent probes gain as the square root, entangled ones as the number',
+    lede: 'The standard quantum limit for N independent probes and the Heisenberg limit for N entangled ones.',
+    parts: [
+      { id: 'part-sql', label: 'The standard quantum limit' },
+      { id: 'part-heisenberg', label: 'The Heisenberg limit' },
+    ],
+  },
+  {
+    slug: 'with-noise',
+    label: 'With noise',
+    title: 'Noise takes most of the advantage back, and the chapter on one page',
+    lede: 'Dephasing turns the Heisenberg scaling into a constant factor over the standard limit, then a recap.',
+    parts: [
+      { id: 'part-noise-limits', label: 'Noise' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const ENTANGLED_PROBES_PAGES = [
+  {
+    slug: 'ghz',
+    label: 'GHZ probes',
+    title: 'A GHZ state gathers N times the phase, and parity reads it',
+    lede: 'How a GHZ state accumulates N times the phase of one qubit, and the parity measurement that reads it, with its ambiguity.',
+    parts: [
+      { id: 'part-ghz-phase', label: 'N times the phase' },
+      { id: 'part-ghz-readout', label: 'Reading the parity' },
+    ],
+  },
+  {
+    slug: 'fragility',
+    label: 'Fragility',
+    title: 'Dephasing hits a GHZ state N times as hard',
+    lede: 'Why independent dephasing cancels the GHZ gain, and how a ladder of GHZ sizes resolves the phase ambiguity.',
+    parts: [
+      { id: 'part-ghz-dephasing', label: 'GHZ under noise' },
+      { id: 'part-adaptive', label: 'Resolving the ambiguity' },
+    ],
+  },
+  {
+    slug: 'squeezing',
+    label: 'Squeezing',
+    title: 'Squeezing moves uncertainty out of the direction that matters',
+    lede: 'The collective spin of N qubits and its uncertainty, then one-axis twisting and the Wineland parameter.',
+    parts: [
+      { id: 'part-collective-spin', label: 'The collective spin' },
+      { id: 'part-squeezing', label: 'Spin squeezing' },
+    ],
+  },
+  {
+    slug: 'in-experiments',
+    label: 'In experiments',
+    title: 'Squeezed clocks, squeezed light, and the chapter on one page',
+    lede: 'Where entangled probes are used today, then a recap.',
+    parts: [
+      { id: 'part-experiments', label: 'In experiments' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const SENSORS_IN_THE_FIELD_PAGES = [
+  {
+    slug: 'magnetometers',
+    label: 'Magnetometers',
+    title: 'A diamond spin measures fields by Ramsey and echo',
+    lede: 'NV magnetometry with the sequences of this course, then ensembles against SQUIDs and atomic vapour magnetometers.',
+    parts: [
+      { id: 'part-nv-ramsey', label: 'NV by Ramsey' },
+      { id: 'part-ensembles', label: 'Ensembles and rivals' },
+    ],
+  },
+  {
+    slug: 'clocks',
+    label: 'Clocks',
+    title: 'An atomic clock is a Ramsey sequence that steers a laser',
+    lede: 'How a clock locks an oscillator to an atomic transition, and the Allan deviation that rates it.',
+    parts: [
+      { id: 'part-clocks', label: 'Atomic clocks' },
+      { id: 'part-allan', label: 'Allan deviation' },
+    ],
+  },
+  {
+    slug: 'gravimeters',
+    label: 'Gravimeters',
+    title: 'Falling atoms measure gravity through a phase k g T²',
+    lede: 'The light-pulse atom interferometer and its phase, then the sensitivity of real instruments.',
+    parts: [
+      { id: 'part-atom-interferometer', label: 'Atom interferometers' },
+      { id: 'part-gravimeter-numbers', label: 'Sensitivity' },
+    ],
+  },
+  {
+    slug: 'what-wins',
+    label: 'What wins',
+    title: 'Where quantum sensors beat classical ones today, and the chapter on one page',
+    lede: 'Which quantum sensors are already the best instrument for the job and which are not, then a recap.',
+    parts: [
+      { id: 'part-quantum-advantage', label: 'Where they win' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// Mathematical Toolkit (Course 0).
+const COMPLEX_NUMBERS_PAGES = [
+  {
+    slug: 'numbers-on-a-plane',
+    label: 'On a plane',
+    title: 'A complex number is a point on a plane, and i turns it a quarter turn',
+    lede: 'The imaginary unit, the complex plane, and adding and multiplying complex numbers.',
+    parts: [
+      { id: 'part-plane', label: 'The complex plane' },
+      { id: 'part-arithmetic', label: 'Arithmetic' },
+    ],
+  },
+  {
+    slug: 'polar-form',
+    label: 'Polar form',
+    title: 'Every complex number is a length and an angle',
+    lede: 'Magnitude and angle, and Euler’s formula e^iθ = cos θ + i sin θ, which makes multiplication a turn and a stretch.',
+    parts: [
+      { id: 'part-polar', label: 'Length and angle' },
+      { id: 'part-euler', label: 'Euler’s formula' },
+    ],
+  },
+  {
+    slug: 'conjugates',
+    label: 'Conjugates',
+    title: 'The conjugate turns the other way, and z times its conjugate is |z|²',
+    lede: 'The complex conjugate, the squared magnitude, and the difference between a global and a relative phase.',
+    parts: [
+      { id: 'part-conjugate', label: 'The conjugate' },
+      { id: 'part-phase', label: 'Phase' },
+    ],
+  },
+  {
+    slug: 'amplitudes',
+    label: 'Amplitudes',
+    title: 'Complex amplitudes add like arrows, and the chapter on one page',
+    lede: 'Why adding complex numbers can cancel, which is what interference is, then a recap.',
+    parts: [
+      { id: 'part-amplitudes', label: 'Adding amplitudes' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const VECTORS_AND_KETS_PAGES = [
+  {
+    slug: 'vectors',
+    label: 'Vectors',
+    title: 'A state is a list of complex numbers, written as a ket',
+    lede: 'Vectors as lists and arrows, then the ket notation |ψ⟩ for a column of amplitudes.',
+    parts: [
+      { id: 'part-vectors', label: 'Vectors' },
+      { id: 'part-kets', label: 'Kets' },
+    ],
+  },
+  {
+    slug: 'inner-products',
+    label: 'Inner products',
+    title: 'The inner product measures overlap, and it needs a conjugate',
+    lede: 'The bra, the inner product ⟨φ|ψ⟩, and the length of a vector and normalisation.',
+    parts: [
+      { id: 'part-inner', label: 'The inner product' },
+      { id: 'part-norm', label: 'Length' },
+    ],
+  },
+  {
+    slug: 'bases',
+    label: 'Bases',
+    title: 'The same state has different coordinates in different bases',
+    lede: 'Orthonormal bases and coordinates, then the Z and X bases and moving between them.',
+    parts: [
+      { id: 'part-basis', label: 'Bases' },
+      { id: 'part-change-basis', label: 'Changing basis' },
+    ],
+  },
+  {
+    slug: 'projection',
+    label: 'Projection',
+    title: 'A squared overlap is a probability, and the chapter on one page',
+    lede: 'Projecting onto a basis vector and the Born rule as a squared inner product, then a recap.',
+    parts: [
+      { id: 'part-projection', label: 'Projection' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const MATRICES_AND_OPERATORS_PAGES = [
+  {
+    slug: 'matrices',
+    label: 'Matrices',
+    title: 'A matrix turns one vector into another, and order matters',
+    lede: 'A matrix acting on a vector row by row, then multiplying matrices and why AB is not BA.',
+    parts: [
+      { id: 'part-matrix-vector', label: 'Matrix on a vector' },
+      { id: 'part-matrix-product', label: 'Matrix products' },
+    ],
+  },
+  {
+    slug: 'special-matrices',
+    label: 'Special matrices',
+    title: 'Hermitian matrices are observables, unitary matrices are gates',
+    lede: 'The conjugate transpose, Hermitian matrices, and unitary matrices that keep every length.',
+    parts: [
+      { id: 'part-adjoint', label: 'The adjoint' },
+      { id: 'part-unitary', label: 'Unitaries' },
+    ],
+  },
+  {
+    slug: 'eigen',
+    label: 'Eigenvalues',
+    title: 'Some vectors only get scaled, and their scales are what a measurement reads',
+    lede: 'Eigenvectors and eigenvalues, then the spectral decomposition and the expectation value of an observable.',
+    parts: [
+      { id: 'part-eigen', label: 'Eigenvectors' },
+      { id: 'part-spectral', label: 'Observables' },
+    ],
+  },
+  {
+    slug: 'commutators',
+    label: 'Commutators',
+    title: 'Whether two matrices commute decides what can be known together',
+    lede: 'The commutator, the Pauli products, then a recap.',
+    parts: [
+      { id: 'part-commutator', label: 'Commutators' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const TENSOR_PRODUCTS_PAGES = [
+  {
+    slug: 'combining',
+    label: 'Combining',
+    title: 'Two vectors make one longer vector, and dimensions multiply',
+    lede: 'The tensor product of two vectors entry by entry, and why n qubits need 2^n amplitudes.',
+    parts: [
+      { id: 'part-kron-vectors', label: 'States' },
+      { id: 'part-dimension', label: 'Dimensions' },
+    ],
+  },
+  {
+    slug: 'operators',
+    label: 'Operators',
+    title: 'A gate on one qubit of many is a tensor product with identities',
+    lede: 'The tensor product of matrices, and the rule that lets gates on separate qubits be applied one at a time.',
+    parts: [
+      { id: 'part-kron-matrices', label: 'Gates' },
+      { id: 'part-mixed-product', label: 'The product rule' },
+    ],
+  },
+  {
+    slug: 'entangled',
+    label: 'Entangled',
+    title: 'Most states of two qubits do not factor',
+    lede: 'Product states, and a determinant test that says whether a two-qubit state factors.',
+    parts: [
+      { id: 'part-product-states', label: 'Product states' },
+      { id: 'part-schmidt-test', label: 'The factor test' },
+    ],
+  },
+  {
+    slug: 'ordering',
+    label: 'Ordering',
+    title: 'Which qubit is written first, and the chapter on one page',
+    lede: 'Qubit ordering conventions and why a simulator and a textbook can disagree, then a recap.',
+    parts: [
+      { id: 'part-ordering', label: 'Ordering' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const PROBABILITY_FOR_QUANTUM_PAGES = [
+  {
+    slug: 'distributions',
+    label: 'Distributions',
+    title: 'A distribution lists outcomes and their chances, and has a mean',
+    lede: 'Probability distributions and normalisation, then the mean and variance.',
+    parts: [
+      { id: 'part-distributions', label: 'Distributions' },
+      { id: 'part-expectation', label: 'Mean and variance' },
+    ],
+  },
+  {
+    slug: 'sampling',
+    label: 'Sampling',
+    title: 'Frequencies approach probabilities, with an error of one over root N',
+    lede: 'Sampling and the law of large numbers, then the binomial error bar on a measured frequency.',
+    parts: [
+      { id: 'part-sampling', label: 'Sampling' },
+      { id: 'part-binomial', label: 'Error bars' },
+    ],
+  },
+  {
+    slug: 'joint',
+    label: 'Joint',
+    title: 'Two outcomes at once, and what one tells you about the other',
+    lede: 'Joint and marginal distributions, then conditional probability and Bayes’ rule.',
+    parts: [
+      { id: 'part-joint', label: 'Joint and marginal' },
+      { id: 'part-conditional', label: 'Conditional' },
+    ],
+  },
+  {
+    slug: 'from-amplitudes',
+    label: 'From amplitudes',
+    title: 'Amplitudes square into probabilities, and the chapter on one page',
+    lede: 'What the Born rule adds to ordinary probability, then a recap.',
+    parts: [
+      { id: 'part-born', label: 'From amplitudes' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// Quantum Complexity (Course 12) and Alternative Models (Course 13).
+const QUERY_COMPLEXITY_PAGES = [
+  {
+    slug: 'the-query-model',
+    label: 'The query model',
+    title: 'Count the questions, not the steps',
+    lede: 'The black-box model, where cost is the number of oracle calls, and the classical bounds for the problems in this chapter.',
+    parts: [
+      { id: 'part-oracle-model', label: 'The query model' },
+      { id: 'part-classical-bounds', label: 'Classical bounds' },
+    ],
+  },
+  {
+    slug: 'bernstein-vazirani',
+    label: 'Bernstein-Vazirani',
+    title: 'One quantum query reads a hidden string that costs n classical ones',
+    lede: 'Bernstein-Vazirani worked through, and the phase oracle that every query algorithm here relies on.',
+    parts: [
+      { id: 'part-bv', label: 'Bernstein-Vazirani' },
+      { id: 'part-phase-oracle', label: 'Phase oracles' },
+    ],
+  },
+  {
+    slug: 'simon',
+    label: 'Simon',
+    title: 'A hidden period found in about n queries, against 2^(n/2) classically',
+    lede: 'Simon’s problem and its quantum algorithm, then the birthday argument that sets the classical cost.',
+    parts: [
+      { id: 'part-simon', label: 'Simon’s algorithm' },
+      { id: 'part-simon-classical', label: 'The classical cost' },
+    ],
+  },
+  {
+    slug: 'what-it-shows',
+    label: 'What it shows',
+    title: 'A separation in queries is not a separation in time, and the chapter on one page',
+    lede: 'What exponential query separations prove and what they leave open, then a recap.',
+    parts: [
+      { id: 'part-separations', label: 'Separations' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const OPTIMALITY_OF_GROVER_PAGES = [
+  {
+    slug: 'the-claim',
+    label: 'The claim',
+    title: 'Search needs about √N queries, and one query can only move a state so far',
+    lede: 'The statement of the lower bound, and the first step of the hybrid argument: how much one query can change a state.',
+    parts: [
+      { id: 'part-search-bound', label: 'The statement' },
+      { id: 'part-hybrid', label: 'One query' },
+    ],
+  },
+  {
+    slug: 'hybrid-proof',
+    label: 'The proof',
+    title: 'Summed over every marked item, the changes are too small to tell them apart',
+    lede: 'Adding the per-query changes over all possible marked items, and turning a distance into a success probability.',
+    parts: [
+      { id: 'part-hybrid-sum', label: 'Summing' },
+      { id: 'part-success', label: 'Success probability' },
+    ],
+  },
+  {
+    slug: 'polynomials',
+    label: 'Polynomials',
+    title: 'After T queries every amplitude is a polynomial of degree T',
+    lede: 'The polynomial method of Beals, Buhrman, Cleve, Mosca and de Wolf, and the bounds it gives for parity and OR.',
+    parts: [
+      { id: 'part-polynomial', label: 'The polynomial method' },
+      { id: 'part-parity', label: 'Parity and OR' },
+    ],
+  },
+  {
+    slug: 'consequences',
+    label: 'Consequences',
+    title: 'No quantum brute force for NP, and the chapter on one page',
+    lede: 'What the lower bounds imply for search problems, collision finding and element distinctness, then a recap.',
+    parts: [
+      { id: 'part-consequences', label: 'Consequences' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const COMPLEXITY_CLASSES_PAGES = [
+  {
+    slug: 'classes',
+    label: 'Classes',
+    title: 'A complexity class is a set of problems with a resource bound',
+    lede: 'P, NP and reductions, then BPP and BQP and why bounded error is the right model.',
+    parts: [
+      { id: 'part-p-np', label: 'P and NP' },
+      { id: 'part-bpp-bqp', label: 'BPP and BQP' },
+    ],
+  },
+  {
+    slug: 'where-bqp-sits',
+    label: 'Where BQP sits',
+    title: 'A classical computer can simulate any quantum one in polynomial space',
+    lede: 'The chain BPP ⊆ BQP ⊆ PP ⊆ PSPACE, then factoring in BQP and what is believed about NP.',
+    parts: [
+      { id: 'part-containment', label: 'Containments' },
+      { id: 'part-factoring', label: 'Factoring and NP' },
+    ],
+  },
+  {
+    slug: 'sampling',
+    label: 'Sampling',
+    title: 'Sampling exactly would collapse the polynomial hierarchy',
+    lede: 'Sampling tasks, postselection, and the arguments behind random circuit sampling and boson sampling.',
+    parts: [
+      { id: 'part-sampling-hardness', label: 'Sampling hardness' },
+      { id: 'part-anticoncentration', label: 'Approximate sampling' },
+    ],
+  },
+  {
+    slug: 'evidence',
+    label: 'Evidence',
+    title: 'What is proved, what is believed, and the chapter on one page',
+    lede: 'Oracle separations and conjectures kept apart from theorems, then a recap.',
+    parts: [
+      { id: 'part-evidence', label: 'Evidence' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const HHL_ALGORITHM_PAGES = [
+  {
+    slug: 'the-problem',
+    label: 'The problem',
+    title: 'The quantum version returns a state, not the vector x',
+    lede: 'Linear systems Ax = b, the quantum problem statement, and amplitude encoding of b and of the answer.',
+    parts: [
+      { id: 'part-linear-systems', label: 'Linear systems' },
+      { id: 'part-encoding', label: 'Encoding' },
+    ],
+  },
+  {
+    slug: 'the-algorithm',
+    label: 'The algorithm',
+    title: 'Phase estimation finds the eigenvalues, and a rotation divides by them',
+    lede: 'Phase estimation on e^iAt, the controlled rotation by C/λ, and uncomputing the eigenvalue register.',
+    parts: [
+      { id: 'part-qpe-step', label: 'Phase estimation' },
+      { id: 'part-inversion', label: 'Inversion' },
+    ],
+  },
+  {
+    slug: 'the-cost',
+    label: 'The cost',
+    title: 'The condition number sets the cost and the success probability',
+    lede: 'How κ and the precision enter the run time, and what later algorithms improved.',
+    parts: [
+      { id: 'part-condition-number', label: 'Condition number' },
+      { id: 'part-improvements', label: 'Improvements' },
+    ],
+  },
+  {
+    slug: 'fine-print',
+    label: 'Fine print',
+    title: 'Four conditions decide whether the speedup is real, and the chapter on one page',
+    lede: 'Loading b, sparsity, the condition number and reading the output, then a recap.',
+    parts: [
+      { id: 'part-fine-print', label: 'The fine print' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const DEQUANTIZATION_PAGES = [
+  {
+    slug: 'the-recommendation-claim',
+    label: 'The recommendation claim',
+    title: 'An exponential speedup, then a classical algorithm that matched it',
+    lede: 'The quantum recommendation algorithm, and Tang’s classical algorithm that removed its exponential advantage.',
+    parts: [
+      { id: 'part-recommendation', label: 'The quantum claim' },
+      { id: 'part-tang', label: 'The classical answer' },
+    ],
+  },
+  {
+    slug: 'sampling-access',
+    label: 'Sampling access',
+    title: 'Fair comparison gives the classical side the same kind of input',
+    lede: 'Length-squared sampling as the classical counterpart of state preparation, and why low rank is what makes it work.',
+    parts: [
+      { id: 'part-sq-access', label: 'Sampling access' },
+      { id: 'part-low-rank', label: 'Low rank' },
+    ],
+  },
+  {
+    slug: 'what-survives',
+    label: 'What survives',
+    title: 'Some speedups survive, and baselines decide which',
+    lede: 'Speedups that dequantization does not reach, and how to set an honest classical baseline.',
+    parts: [
+      { id: 'part-what-survives', label: 'What survives' },
+      { id: 'part-baselines', label: 'Baselines' },
+    ],
+  },
+  {
+    slug: 'open',
+    label: 'Open',
+    title: 'Where the line is drawn today, and the chapter on one page',
+    lede: 'The current state of the question, then a recap.',
+    parts: [
+      { id: 'part-open-field', label: 'The open field' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const MEASUREMENT_BASED_COMPUTING_PAGES = [
+  {
+    slug: 'cluster-states',
+    label: 'Cluster states',
+    title: 'A graph of CZ gates makes the whole resource',
+    lede: 'Graph states built from |+⟩ and CZ gates, and the stabilizers that describe them.',
+    parts: [
+      { id: 'part-graph-states', label: 'Graph states' },
+      { id: 'part-stabilizers', label: 'Stabilizers' },
+    ],
+  },
+  {
+    slug: 'one-bit-teleportation',
+    label: 'One-bit teleportation',
+    title: 'Measuring one qubit moves a rotated state to its neighbour',
+    lede: 'The one-bit teleportation step, and the Pauli byproduct that makes later angles depend on earlier results.',
+    parts: [
+      { id: 'part-one-bit', label: 'One step' },
+      { id: 'part-byproducts', label: 'Byproducts' },
+    ],
+  },
+  {
+    slug: 'computing',
+    label: 'Computing',
+    title: 'A line of qubits applies a sequence of rotations',
+    lede: 'Any one-qubit gate from a wire of measurements, then two-qubit gates from a two-dimensional cluster.',
+    parts: [
+      { id: 'part-wire', label: 'A wire' },
+      { id: 'part-two-qubit', label: 'Two qubits' },
+    ],
+  },
+  {
+    slug: 'why-it-matters',
+    label: 'Why it matters',
+    title: 'Machines that cannot wait use it, and the chapter on one page',
+    lede: 'Why photonic and fusion-based machines compute by measurement, then a recap.',
+    parts: [
+      { id: 'part-why-mbqc', label: 'Why MBQC' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const ADIABATIC_COMPUTING_PAGES = [
+  {
+    slug: 'the-idea',
+    label: 'The idea',
+    title: 'A slow enough change keeps a system in its ground state',
+    lede: 'The adiabatic theorem, and the path from an easy Hamiltonian to one whose ground state is the answer.',
+    parts: [
+      { id: 'part-adiabatic-theorem', label: 'The adiabatic theorem' },
+      { id: 'part-interpolation', label: 'The path' },
+    ],
+  },
+  {
+    slug: 'the-gap',
+    label: 'The gap',
+    title: 'The smallest gap along the path sets the run time',
+    lede: 'Why the run time scales with one over the minimum gap squared, and adiabatic search with a local schedule.',
+    parts: [
+      { id: 'part-gap', label: 'The gap' },
+      { id: 'part-search', label: 'Adiabatic search' },
+    ],
+  },
+  {
+    slug: 'annealing',
+    label: 'Annealing',
+    title: 'Annealers run the idea at a temperature, on Ising problems',
+    lede: 'Quantum annealing hardware and its limits, then encoding a problem as a QUBO.',
+    parts: [
+      { id: 'part-annealing', label: 'Annealing' },
+      { id: 'part-qubo', label: 'QUBO' },
+    ],
+  },
+  {
+    slug: 'equivalence',
+    label: 'Equivalence',
+    title: 'Adiabatic and circuit computing are equivalent, and the chapter on one page',
+    lede: 'The polynomial equivalence with circuits and QAOA as a discretised schedule, then a recap.',
+    parts: [
+      { id: 'part-equivalence', label: 'Equivalence' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const PHOTONIC_COMPUTING_PAGES = [
+  {
+    slug: 'linear-optics',
+    label: 'Linear optics',
+    title: 'A beam splitter is a unitary on modes, and two photons bunch',
+    lede: 'Photons in modes, beam splitters and phase shifters, and Hong-Ou-Mandel interference.',
+    parts: [
+      { id: 'part-modes', label: 'Modes' },
+      { id: 'part-hom', label: 'Two-photon interference' },
+    ],
+  },
+  {
+    slug: 'gates',
+    label: 'Gates',
+    title: 'One-qubit gates are easy, two-qubit gates need measurement',
+    lede: 'Dual-rail qubits and their one-qubit gates, then the probabilistic two-qubit gates of the KLM scheme.',
+    parts: [
+      { id: 'part-dual-rail', label: 'Dual rail' },
+      { id: 'part-klm', label: 'KLM' },
+    ],
+  },
+  {
+    slug: 'boson-sampling',
+    label: 'Boson sampling',
+    title: 'Output probabilities are permanents, which are hard to compute',
+    lede: 'Permanents of submatrices, and boson sampling with its experiments.',
+    parts: [
+      { id: 'part-permanents', label: 'Permanents' },
+      { id: 'part-boson-sampling', label: 'Boson sampling' },
+    ],
+  },
+  {
+    slug: 'fusion',
+    label: 'Fusion',
+    title: 'Small entangled states fused into a large one, and the chapter on one page',
+    lede: 'Fusion-based computing and the photon loss it must tolerate, then a recap.',
+    parts: [
+      { id: 'part-fusion', label: 'Fusion' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const BOSONIC_CODES_PAGES = [
+  {
+    slug: 'oscillators',
+    label: 'Oscillators',
+    title: 'One oscillator has room for a protected qubit',
+    lede: 'Fock and coherent states of an oscillator, and photon loss as the main error.',
+    parts: [
+      { id: 'part-oscillator', label: 'The oscillator' },
+      { id: 'part-loss', label: 'Loss' },
+    ],
+  },
+  {
+    slug: 'cat-codes',
+    label: 'Cat codes',
+    title: 'Two coherent states far apart make bit flips exponentially rare',
+    lede: 'Cat codes as superpositions of coherent states, and the biased noise they produce.',
+    parts: [
+      { id: 'part-cat', label: 'Cat codes' },
+      { id: 'part-bias', label: 'Biased noise' },
+    ],
+  },
+  {
+    slug: 'gkp',
+    label: 'GKP codes',
+    title: 'A grid in phase space turns small shifts into correctable errors',
+    lede: 'The GKP code of Gottesman, Kitaev and Preskill, and how a shift is measured and undone.',
+    parts: [
+      { id: 'part-gkp', label: 'The grid' },
+      { id: 'part-gkp-errors', label: 'Correcting shifts' },
+    ],
+  },
+  {
+    slug: 'outlook',
+    label: 'Outlook',
+    title: 'Experiments and concatenation, and the chapter on one page',
+    lede: 'Bosonic code experiments and how they feed an outer code, then a recap.',
+    parts: [
+      { id: 'part-outlook', label: 'Outlook' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+const QUANTUM_ENTROPY_PAGES = [
+  {
+    slug: 'counting-uncertainty',
+    label: 'Entropy',
+    title: 'Entropy counts the questions you must ask',
+    lede: 'Shannon entropy in bits, then the von Neumann entropy of a density matrix as the entropy of its eigenvalues.',
+    parts: [
+      { id: 'part-shannon', label: 'Shannon entropy' },
+      { id: 'part-vn', label: 'von Neumann entropy' },
+    ],
+  },
+  {
+    slug: 'recipes-and-pairs',
+    label: 'Recipes and pairs',
+    title: 'A mixture holds less than its recipe',
+    lede: 'Why overlapping states lose entropy, and the Schmidt form that gives both halves of a pure pair one spectrum.',
+    parts: [
+      { id: 'part-recipe', label: 'Recipe against state' },
+      { id: 'part-schmidt', label: 'Schmidt form' },
+    ],
+  },
+  {
+    slug: 'entanglement-in-bits',
+    label: 'Entanglement',
+    title: 'The whole can be less uncertain than its part',
+    lede: 'Entanglement entropy, a conditional entropy that goes negative, and the Holevo quantity that caps what a measurement learns.',
+    parts: [
+      { id: 'part-conditional', label: 'Conditional entropy' },
+      { id: 'part-holevo', label: 'Holevo quantity' },
+    ],
+  },
+  {
+    slug: 'one-bit-per-qubit',
+    label: 'The bound',
+    title: 'Why one qubit never carries more than one bit',
+    lede: 'The Holevo bound from data processing, and the chapter on one page.',
+    parts: [
+      { id: 'part-proof', label: 'The bound, proved' },
+      { id: 'part-claims', label: 'The chapter on one page' },
+    ],
+  },
+]
+
+const DISTANCE_MEASURES_PAGES = [
+  {
+    slug: 'the-guessing-game',
+    label: 'Trace distance',
+    title: 'How well can one measurement tell two states apart?',
+    lede: 'The guessing game, the best possible guess ½(1 + D), and the trace distance as the largest gap any outcome can show.',
+    parts: [
+      { id: 'part-game', label: 'The guessing game' },
+      { id: 'part-trace', label: 'Trace distance' },
+    ],
+  },
+  {
+    slug: 'fidelity',
+    label: 'Fidelity',
+    title: 'The chance that one state passes a test for the other',
+    lede: 'Fidelity for pure, one-pure and mixed pairs, and the corridor 1 − √F ≤ D ≤ √(1 − F).',
+    parts: [
+      { id: 'part-fidelity', label: 'Fidelity' },
+      { id: 'part-bounds', label: 'The bounds' },
+    ],
+  },
+  {
+    slug: 'noise-and-copies',
+    label: 'Noise and copies',
+    title: 'Noise blurs, copies sharpen',
+    lede: 'Why no channel brings two states further apart, and how n copies of two pure states separate as √(1 − Fⁿ).',
+    parts: [
+      { id: 'part-contract', label: 'Contractivity' },
+      { id: 'part-copies', label: 'More copies' },
+    ],
+  },
+  {
+    slug: 'gate-fidelity',
+    label: 'Gate fidelity',
+    title: 'How good is a gate?',
+    lede: 'Average gate fidelity over every input, exact from six states, and the chapter on one page.',
+    parts: [
+      { id: 'part-gate', label: 'Gate fidelity' },
+      { id: 'part-claims', label: 'The chapter on one page' },
+    ],
+  },
+]
+
+const QUANTUM_CHANNELS_PAGES = [
+  {
+    slug: 'a-map-on-rho',
+    label: 'Kraus form',
+    title: 'A channel maps one density matrix to another',
+    lede: 'The Kraus form ρ → Σ K ρ K† with Σ K†K = I, and the ellipsoid every qubit channel makes of the Bloch ball.',
+    parts: [
+      { id: 'part-kraus', label: 'Kraus form' },
+      { id: 'part-ellipsoid', label: 'Ellipsoid' },
+    ],
+  },
+  {
+    slug: 'environment',
+    label: 'Environment',
+    title: 'Noise is a unitary on a larger system',
+    lede: 'A unitary on the qubit and its environment, then a partial trace, and why different Kraus sets can be one channel.',
+    parts: [
+      { id: 'part-environment', label: 'Environment' },
+      { id: 'part-freedom', label: 'Many stories' },
+    ],
+  },
+  {
+    slug: 'what-a-channel-must-do',
+    label: 'Rules',
+    title: 'What makes a map a channel',
+    lede: 'Complete positivity tested on half of Φ+, and what happens when channels run in sequence.',
+    parts: [
+      { id: 'part-cp', label: 'Complete positivity' },
+      { id: 'part-compose', label: 'Composition' },
+    ],
+  },
+  {
+    slug: 'no-cloning',
+    label: 'No cloning',
+    title: 'No channel copies an unknown state',
+    lede: 'No-cloning from linearity, the score of the best a CNOT can copy, and the chapter on one page.',
+    parts: [
+      { id: 'part-cloning', label: 'No cloning' },
+      { id: 'part-claims', label: 'The chapter on one page' },
+    ],
+  },
+]
+
 const DENSITY_MATRICES_PAGES = [
   {
     slug: 'why-a-matrix',
@@ -1597,6 +2978,38 @@ const CHAPTER_PAGES = {
   diamond_and_spin_qubits: DIAMOND_PAGES,
   cryogenics_and_control: CRYO_PAGES,
   density_matrices: DENSITY_MATRICES_PAGES,
+  quantum_channels: QUANTUM_CHANNELS_PAGES,
+  distance_measures: DISTANCE_MEASURES_PAGES,
+  quantum_entropy: QUANTUM_ENTROPY_PAGES,
+  bell_inequalities: BELL_INEQUALITIES_PAGES,
+  quantum_key_distribution: QUANTUM_KEY_DISTRIBUTION_PAGES,
+  entanglement_based_qkd: ENTANGLEMENT_BASED_QKD_PAGES,
+  qkd_in_practice: QKD_IN_PRACTICE_PAGES,
+  quantum_repeaters: QUANTUM_REPEATERS_PAGES,
+  post_quantum_cryptography: POST_QUANTUM_CRYPTOGRAPHY_PAGES,
+  gate_decomposition: GATE_DECOMPOSITION_PAGES,
+  transpilation_and_routing: TRANSPILATION_AND_ROUTING_PAGES,
+  running_on_hardware: RUNNING_ON_HARDWARE_PAGES,
+  pulse_level_control: PULSE_LEVEL_CONTROL_PAGES,
+  benchmarking: BENCHMARKING_PAGES,
+  ramsey_interferometry: RAMSEY_INTERFEROMETRY_PAGES,
+  quantum_limits: QUANTUM_LIMITS_PAGES,
+  entangled_probes: ENTANGLED_PROBES_PAGES,
+  sensors_in_the_field: SENSORS_IN_THE_FIELD_PAGES,
+  complex_numbers: COMPLEX_NUMBERS_PAGES,
+  vectors_and_kets: VECTORS_AND_KETS_PAGES,
+  matrices_and_operators: MATRICES_AND_OPERATORS_PAGES,
+  tensor_products: TENSOR_PRODUCTS_PAGES,
+  probability_for_quantum: PROBABILITY_FOR_QUANTUM_PAGES,
+  query_complexity: QUERY_COMPLEXITY_PAGES,
+  optimality_of_grover: OPTIMALITY_OF_GROVER_PAGES,
+  complexity_classes: COMPLEXITY_CLASSES_PAGES,
+  hhl_algorithm: HHL_ALGORITHM_PAGES,
+  dequantization: DEQUANTIZATION_PAGES,
+  measurement_based_computing: MEASUREMENT_BASED_COMPUTING_PAGES,
+  adiabatic_computing: ADIABATIC_COMPUTING_PAGES,
+  photonic_computing: PHOTONIC_COMPUTING_PAGES,
+  bosonic_codes: BOSONIC_CODES_PAGES,
 }
 
 /* The research track completes on reading and asks open questions instead of
@@ -1611,6 +3024,9 @@ export const RESEARCH_CHAPTER_IDS = new Set([
   'quantum_chemistry',
   'fault_tolerant_quantum_computing',
   'quantum_networking',
+  'post_quantum_cryptography',
+  'dequantization',
+  'bosonic_codes',
 ])
 
 export const PRACTICE_SLUG = 'practice'

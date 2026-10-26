@@ -1,0 +1,195 @@
+{
+  "id": "photonic_computing",
+  "title": "Linear Optics, KLM and Boson Sampling",
+  "level": "hardware",
+  "chapter": "Rendered by src/components/chapters/PhotonicComputingChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/quantum/photonics.js (mode unitaries, permanents by Ryser's formula, Hong-Ou-Mandel, the post-selected CZ, a seeded boson sampler). The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "photonic_lab",
+    "section_title": "Linear optics bench",
+    "section_subtitle": "Interfere two photons on a beam splitter, run a small boson sampler with exact permanents, and build a one-qubit gate from splitters and a phase.",
+    "try_this": [
+      "Make two photons partly distinguishable and watch the Hong-Ou-Mandel dip fill in.",
+      "Compare identical and distinguishable photons in the same random interferometer.",
+      "Turn the phase of a Mach-Zehnder and follow the Bloch vector."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "photonic_exp_1",
+      "title": "The Hong-Ou-Mandel dip",
+      "goal": "See two identical photons leave a 50:50 splitter together, and see how distinguishability and an unbalanced splitter spoil it.",
+      "predict": {
+        "question": "Two identical photons enter a 50:50 beam splitter, one in each input. What is the chance of one photon in each output?",
+        "options": [
+          "0",
+          "0.25",
+          "0.5"
+        ],
+        "answer": "0",
+        "explanation": "The two ways to get one photon in each output, both transmitted (amplitude T) and both crossed (amplitude −R), cancel when T = R = ½: the permanent is T − R = 0. The answer 0.5 is what distinguishable photons give, because then the probabilities add instead of the amplitudes."
+      },
+      "steps": [
+        "Choose Beam splitter. Set R to 0.50 and the overlap x to 1.00. Read P(one in each output) = 0.000 and P(both in a) = 0.500.",
+        "Set x to 0.00. Read P(one in each output) = 0.500, equal to the distinguishable photons figure.",
+        "Set x to 0.80. Read P(one in each output) = 0.100: the dip is 80 percent deep.",
+        "Set x back to 1.00 and R to 0.30. Read Perm (T − R) = 0.400 and P(one in each output) = 0.160. Notice that identical fermions read 1.000 at every setting."
+      ]
+    },
+    {
+      "id": "photonic_exp_2",
+      "title": "Identical photons bunch",
+      "goal": "Compute output probabilities from permanents and compare identical photons with distinguishable ones.",
+      "predict": {
+        "question": "Three photons go through the same random six-mode interferometer. Which photons end up with no two in the same output mode more often?",
+        "options": [
+          "Distinguishable photons",
+          "Identical photons",
+          "Both equally often"
+        ],
+        "answer": "Distinguishable photons",
+        "explanation": "Identical photons interfere so that patterns with shared modes gain probability, as in the Hong-Ou-Mandel effect. Here no shared mode has probability 0.314 for identical photons against 0.581 for distinguishable ones. Both equally often would hold only if the photons did not interfere."
+      },
+      "steps": [
+        "Choose Boson sampler and Fourier. Set m = 3 and n = 3. Read No shared mode, identical = 0.333 and distinguishable = 0.222, with 6 suppressed patterns of 10.",
+        "Choose Random, set m = 6, n = 3 and seed 1. Read 56 patterns, 20 of them collision free.",
+        "Read No shared mode: 0.314 for identical photons and 0.581 for distinguishable ones, and a distance between them of 0.364.",
+        "Press Sample 1,000 runs. Read Sampled, no shared mode: 310 of 1,000, close to the exact 0.314."
+      ]
+    },
+    {
+      "id": "photonic_exp_3",
+      "title": "A Mach-Zehnder is a qubit rotation",
+      "goal": "Build one-qubit gates on a dual-rail photon from two splitters and a phase.",
+      "predict": {
+        "question": "A Mach-Zehnder with two 50:50 splitters and phase φ = 0. A photon enters mode 0. Where does it leave?",
+        "options": [
+          "Always in mode 1",
+          "Always in mode 0",
+          "In either mode, half the time each"
+        ],
+        "answer": "Always in mode 1",
+        "explanation": "Two 50:50 splitters with no phase between them make B(45°) twice, which is B(90°): the photon moves fully from mode 0 to mode 1. Half and half is what one splitter alone gives; the second splitter makes the two paths interfere."
+      },
+      "steps": [
+        "Choose Dual-rail gate, input |0⟩, and press Set Mach-Zehnder. Set φ to 0°. Read P(mode 0) = 0.000 and Bloch z = −1.000.",
+        "Set φ to 90°. Read P(mode 0) = 0.500 and Bloch y = 1.000: an equal superposition with a relative phase.",
+        "Set φ to 180°. Read P(mode 0) = 1.000: the phase alone has sent the photon to the other output.",
+        "Set θ2 to 0°, φ to 0° and θ1 to 30°. Read P(mode 0) = 0.750 and Bloch x = 0.866: one splitter is a rotation about y by 2θ1."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Two photons with overlap x = 0.8 enter a 50:50 splitter, one in each input. What is the chance of one photon in each output?",
+      "options": [
+        "0.1",
+        "0",
+        "0.4",
+        "0.5"
+      ],
+      "answer": "0.1",
+      "explanation": "P_c = T² + R² − 2TRx = 0.5 − 0.5 × 0.8 = 0.1. Zero is the answer only for perfectly identical photons, and 0.5 only for fully distinguishable ones; 0.4 subtracts x from the wrong term.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "50:50 splitter, overlap x = 0.8. Compute P_c = T² + R² − 2TRx.",
+        "answer": 0.1,
+        "tolerance": 0.005,
+        "explanation": "0.25 + 0.25 − 2 × 0.25 × 0.8 = 0.1."
+      }
+    },
+    {
+      "question": "What is the permanent of the matrix [[1, 2], [3, 4]]?",
+      "options": [
+        "10",
+        "−2",
+        "24",
+        "5"
+      ],
+      "answer": "10",
+      "explanation": "The permanent is the determinant formula with every sign positive: 1·4 + 2·3 = 10. The determinant, 1·4 − 2·3 = −2, is the fermion version; 24 multiplies all four entries, which is not a sum over pairings.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute Perm [[1, 2], [3, 4]].",
+        "answer": 10,
+        "tolerance": 0.01,
+        "explanation": "1·4 + 2·3 = 10."
+      }
+    },
+    {
+      "question": "How many output patterns are there for 3 photons in 5 modes, counting patterns where photons share a mode?",
+      "options": [
+        "35",
+        "10",
+        "125",
+        "15"
+      ],
+      "answer": "35",
+      "explanation": "Photons are identical, so a pattern is a list of occupation numbers summing to 3: C(m + n − 1, n) = C(7, 3) = 35. 10 = C(5, 3) counts only patterns with no shared mode; 125 = 5³ treats the photons as labelled.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Count the occupation patterns of 3 photons in 5 modes, C(m + n − 1, n).",
+        "answer": 35,
+        "tolerance": 0.01,
+        "explanation": "C(7, 3) = 35."
+      }
+    },
+    {
+      "question": "What is the success probability of the post-selected linear-optics CZ of Ralph and coauthors and Hofmann and Takeuchi (2002)?",
+      "options": [
+        "1/9",
+        "1/4",
+        "1/16",
+        "1/2"
+      ],
+      "answer": "1/9",
+      "explanation": "Every input passes with amplitude 1/3, and |11⟩ picks up −1/3 from a permanent, so the gate works with (1/3)² = 1/9. 1/4 is the KLM sign gate and 1/16 the basic KLM CZ built from two of them.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Each input of the post-selected CZ survives with amplitude 1/3. Give the success probability as a decimal.",
+        "answer": 0.111,
+        "tolerance": 0.002,
+        "explanation": "(1/3)² = 1/9 ≈ 0.111."
+      }
+    },
+    {
+      "question": "Why does a photonic two-qubit gate need ancilla photons and detectors?",
+      "options": [
+        "Photons do not interact, and a linear network routes each photon by the same matrix whatever the other does, so the needed dependence must come from measurement",
+        "Beam splitters are too lossy to act on two photons at once",
+        "Photons decohere quickly, and measurement refreshes them",
+        "A CZ needs a phase shift larger than any phase shifter can give"
+      ],
+      "answer": "Photons do not interact, and a linear network routes each photon by the same matrix whatever the other does, so the needed dependence must come from measurement",
+      "explanation": "A CZ makes one qubit's phase depend on the other's state, which needs an effective interaction. Linear optics offers none, so KLM gets it from measuring ancillas. Photons barely decohere, and phase shifters can give any phase; loss matters, but it is not the reason."
+    },
+    {
+      "question": "How many beam splitters does the Reck or Clements decomposition use for a general six-mode interferometer?",
+      "options": [
+        "15",
+        "6",
+        "36",
+        "30"
+      ],
+      "answer": "15",
+      "explanation": "m(m − 1)/2 = 6 × 5 / 2 = 15: one splitter for each entry below the diagonal of U. Six is the depth of the Clements layout, not the count; 36 is the number of entries of U.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute m(m − 1)/2 for m = 6 modes.",
+        "answer": 15,
+        "tolerance": 0.01,
+        "explanation": "6 × 5 / 2 = 15."
+      }
+    },
+    {
+      "question": "In fusion-based quantum computing, why is photon loss easier to deal with than many other errors?",
+      "options": [
+        "A lost photon is heralded: a detector that should click stays silent, so the error's location is known",
+        "Lost photons are replaced automatically by the interferometer",
+        "Loss only affects one-qubit gates",
+        "Loss is impossible on a photonic chip"
+      ],
+      "answer": "A lost photon is heralded: a detector that should click stays silent, so the error's location is known",
+      "explanation": "An error whose position is known, an erasure, is easier to correct than a hidden one, and fusion networks are designed to treat failed fusions and losses as such errors. Loss is still the main error in photonic hardware; it is not avoided, only made visible."
+    }
+  ]
+}

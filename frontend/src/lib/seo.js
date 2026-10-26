@@ -102,6 +102,11 @@ export const LESSON_SEO = {
     title: 'Density Matrices: Mixed States and the Partial Trace',
     description: 'Learn the density matrix: pure and mixed states, populations and coherences, the Bloch ball, eigenvalues as probabilities, and the partial trace of an entangled pair.',
   },
+  quantum_channels: {
+    name: 'Quantum Channels',
+    title: 'Quantum Channels: Kraus Operators and No-Cloning',
+    description: 'Learn quantum channels: the Kraus form, the Bloch ellipsoid, noise as a unitary on the qubit and its environment, complete positivity, and no-cloning from linearity.',
+  },
   noise_model: {
     name: 'Noise Models',
     title: 'Quantum Noise Models: Why Real Qubits Make Errors',
@@ -132,6 +137,161 @@ export const LESSON_SEO = {
     name: 'Quantum Walks',
     title: 'Quantum Walks Explained: Coins, Spread and Search',
     description: 'Understand quantum walks: coin and shift operators, interference that spreads faster than a random walk, and walks that search for a marked node.',
+  },
+  quantum_key_distribution: {
+    name: 'BB84 and Catching an Eavesdropper',
+    title: 'Quantum Key Distribution: BB84 Step by Step',
+    description: 'Learn BB84 quantum key distribution: the one-time pad, four states in two bases, sifting, the 25% error an intercept-and-resend attack leaves, and how sampling catches it.',
+  },
+  entanglement_based_qkd: {
+    name: 'E91 and Device Independence',
+    title: 'Entanglement-Based QKD: BBM92, E91 and Device Independence',
+    description: 'Learn entanglement-based key distribution: BBM92 and its equivalence to BB84, untrusted sources, monogamy of entanglement, E91 with the CHSH test, and device-independent key rates.',
+  },
+  qkd_in_practice: {
+    name: 'From Raw Bits to a Secret Key',
+    title: 'QKD in Practice: Error Correction and Decoy States',
+    description: 'Learn how a real QKD link makes its key: Cascade error correction and its leakage, privacy amplification by hashing, finite-key effects, the photon-number-splitting attack and decoy states.',
+  },
+  quantum_repeaters: {
+    name: 'Entanglement Swapping and Purification',
+    title: 'Quantum Repeaters: Swapping, Purification and Nesting',
+    description: 'Learn how quantum repeaters work: entanglement swapping derived gate by gate, the BBPSSW and DEJMPS purification maps, heralded links and waiting time, nested repeaters and the three generations.',
+  },
+  post_quantum_cryptography: {
+    name: 'Post-Quantum Cryptography',
+    title: 'Post-Quantum Cryptography: Why Shor Forces It',
+    description: 'Learn why Shor’s algorithm breaks RSA and elliptic curves, what Grover does to symmetric keys, harvest now and decrypt later, learning with errors, ML-KEM and the NIST standards, and hybrid migration.',
+  },
+  gate_decomposition: {
+    name: 'Gate Sets and Decomposition',
+    title: 'Gate Decomposition: ZYZ, CNOT Counts and Solovay-Kitaev',
+    description: 'Learn how any quantum gate is built from a machine’s native gates: ZYZ Euler angles, virtual Z, three CNOTs for any two-qubit gate, the Toffoli, gate counting, and Clifford plus T with Solovay-Kitaev.',
+  },
+  transpilation_and_routing: {
+    name: 'Coupling Maps, SWAPs and Heavy Hex',
+    title: 'Transpilation and Routing: Coupling Maps and SWAPs',
+    description: 'Learn how a transpiler fits a circuit to a real chip: coupling maps, SWAPs as three CNOTs, initial layout, routing by search and SABRE, heavy hex lattices, and the optimisation passes that follow.',
+  },
+  running_on_hardware: {
+    name: 'Shots, Readout Mitigation, a Real Run',
+    title: 'Running on Quantum Hardware: Shots and Readout Errors',
+    description: 'Learn what happens when a circuit runs on a real quantum computer: shots and shot noise, error bars on expectation values, the readout confusion matrix and its inversion, reading a calibration, and a real run.',
+  },
+  pulse_level_control: {
+    name: 'Pulses and DRAG',
+    title: 'Pulse-Level Control: Rabi, Leakage and DRAG Explained',
+    description: 'Learn how a gate becomes a microwave pulse: the rotating frame, Rabi oscillations and detuning, pulse envelopes and calibration, leakage to the transmon’s third level, DRAG derived, and cross-resonance gates.',
+  },
+  benchmarking: {
+    name: 'RB, XEB and Quantum Volume',
+    title: 'Quantum Benchmarking: RB, XEB and Quantum Volume',
+    description: 'Learn how quantum computers are benchmarked: why state preparation and measurement errors hide gate errors, twirling, randomised benchmarking and its decay, interleaved RB, cross-entropy benchmarking and quantum volume.',
+  },
+  ramsey_interferometry: {
+    name: 'Ramsey Interferometry',
+    title: 'Ramsey Interferometry: How a Qubit Measures a Field',
+    description: 'Learn Ramsey interferometry: a field as a precession phase, two π/2 pulses that turn phase into probability, fringes, shot-noise precision, T2* dephasing, spin echo for AC fields and the best wait time.',
+  },
+  quantum_limits: {
+    name: 'The Limits of Measurement',
+    title: 'Quantum Metrology: Fisher Information and the Heisenberg Limit',
+    description: 'Learn the limits of quantum measurement: estimators, classical Fisher information, the Cramér-Rao bound, quantum Fisher information, the standard quantum limit, the Heisenberg limit and what noise does to both.',
+  },
+  entangled_probes: {
+    name: 'GHZ Probes and Spin Squeezing',
+    title: 'Entangled Sensors: GHZ States and Spin Squeezing',
+    description: 'Learn how entanglement improves sensing: GHZ states that gather N times the phase, parity readout and its ambiguity, why dephasing removes the gain, collective spins, one-axis twisting and the Wineland squeezing parameter.',
+  },
+  sensors_in_the_field: {
+    name: 'Sensors in the Field',
+    title: 'Quantum Sensors: NV Magnetometers, Clocks and Gravimeters',
+    description: 'Learn how quantum sensors work in practice: NV magnetometry by Ramsey and echo, ensembles against SQUIDs, atomic clocks and the Allan deviation, atom-interferometer gravimeters, and where quantum sensing wins today.',
+  },
+  complex_numbers: {
+    name: 'Complex Numbers',
+    title: 'Complex Numbers for Quantum Computing',
+    description: 'Learn the complex numbers quantum computing uses: the complex plane, adding and multiplying, magnitude and angle, Euler’s formula, conjugates and |z|², global and relative phase, and why amplitudes interfere.',
+  },
+  vectors_and_kets: {
+    name: 'Vectors and Kets',
+    title: 'Vectors and Dirac Notation: Kets, Bras and Bases',
+    description: 'Learn the vectors behind quantum states: kets as columns, the inner product with its conjugate, length and normalisation, bases and coordinates, changing basis, and projection as the source of the Born rule.',
+  },
+  matrices_and_operators: {
+    name: 'Matrices and Operators',
+    title: 'Matrices for Quantum Computing: Unitaries and Eigenvalues',
+    description: 'Learn the matrices behind quantum gates and observables: a matrix acting on a vector, matrix products and order, the conjugate transpose, Hermitian and unitary matrices, eigenvalues and eigenvectors, and commutators.',
+  },
+  tensor_products: {
+    name: 'Tensor Products',
+    title: 'Tensor Products for Quantum Computing',
+    description: 'Learn how qubits combine: the tensor product of vectors and matrices, why dimensions multiply, applying a gate to one qubit of many, the mixed product rule, product against entangled states, and qubit ordering.',
+  },
+  probability_for_quantum: {
+    name: 'Probability for Quantum',
+    title: 'Probability for Quantum Computing: Shots and Error Bars',
+    description: 'Learn the probability quantum computing needs: distributions, mean and variance, sampling and the law of large numbers, binomial error bars, joint, marginal and conditional probability, and how amplitudes become probabilities.',
+  },
+  query_complexity: {
+    name: 'Query Complexity',
+    title: 'Query Complexity: Bernstein-Vazirani and Simon’s Algorithm',
+    description: 'Learn query complexity: the black-box model, classical deterministic and randomised bounds, Bernstein-Vazirani, phase oracles, Simon’s algorithm and its exponential separation, and what such separations do and do not show.',
+  },
+  optimality_of_grover: {
+    name: 'Lower Bounds and Why Grover Is Optimal',
+    title: 'Why Grover Is Optimal: Quantum Query Lower Bounds',
+    description: 'Learn why no quantum algorithm searches faster than Grover: the hybrid argument of Bennett, Bernstein, Brassard and Vazirani, the polynomial method, parity needing N/2 queries, and what lower bounds say about NP.',
+  },
+  complexity_classes: {
+    name: 'BQP, NP and Sampling Hardness',
+    title: 'Quantum Complexity Classes: BQP, NP and Sampling',
+    description: 'Learn quantum complexity theory: P, NP and reductions, BPP and BQP, why BQP sits inside PSPACE, factoring and NP, postselection, the hardness of sampling from random circuits and boson sampling, and what is proved.',
+  },
+  hhl_algorithm: {
+    name: 'HHL and Its Fine Print',
+    title: 'The HHL Algorithm and Its Fine Print',
+    description: 'Learn the HHL quantum linear systems algorithm: amplitude encoding, phase estimation on e^iAt, the controlled rotation that inverts eigenvalues, condition number and success probability, later improvements, and the fine print.',
+  },
+  dequantization: {
+    name: 'Dequantization and Honest Baselines',
+    title: 'Dequantization: When Quantum Speedups Disappear',
+    description: 'Learn how claimed quantum machine learning speedups were dequantized: the recommendation system algorithm, Tang’s classical algorithm, length-squared sampling access, why low rank matters, which speedups survive, and honest baselines.',
+  },
+  measurement_based_computing: {
+    name: 'Cluster States and MBQC',
+    title: 'Measurement-Based Quantum Computing: Cluster States',
+    description: 'Learn measurement-based quantum computing: graph and cluster states, their stabilizers, one-bit teleportation, Pauli byproducts and adaptive measurement angles, rotations along a wire, two-qubit gates, and why photonic machines use it.',
+  },
+  adiabatic_computing: {
+    name: 'Adiabatic Computing and Annealing',
+    title: 'Adiabatic Quantum Computing and Quantum Annealing',
+    description: 'Learn adiabatic quantum computing: the adiabatic theorem, interpolating Hamiltonians, the minimum gap and the run time it sets, adiabatic search, quantum annealing hardware, QUBO and Ising encodings, and equivalence with circuits.',
+  },
+  photonic_computing: {
+    name: 'Linear Optics, KLM and Boson Sampling',
+    title: 'Photonic Quantum Computing: Linear Optics and Boson Sampling',
+    description: 'Learn photonic quantum computing: modes, beam splitters and phase shifters, Hong-Ou-Mandel interference, dual-rail qubits, probabilistic KLM gates, permanents and boson sampling, and fusion-based architectures.',
+  },
+  bosonic_codes: {
+    name: 'Cat and GKP Codes',
+    title: 'Bosonic Codes: Cat Qubits and GKP Codes',
+    description: 'Learn bosonic quantum error correction: a qubit in an oscillator, photon loss, cat codes and their exponentially biased noise, GKP grid codes and correcting small shifts, experiments, and concatenation with outer codes.',
+  },
+  bell_inequalities: {
+    name: 'Beyond the CHSH Game',
+    title: 'Bell Inequalities: CHSH, Tsirelson and GHZ',
+    description: 'Learn Bell inequalities: the CHSH bound proved, the angles that reach 2√2, Tsirelson’s bound, noise thresholds, the GHZ argument and the loopholes the 2015 tests closed.',
+  },
+  quantum_entropy: {
+    name: 'Quantum Entropy',
+    title: 'Quantum Entropy and the Holevo Bound',
+    description: 'Learn von Neumann entropy: Shannon entropy of eigenvalues, the Schmidt form, entanglement entropy, negative conditional entropy, and a proof that one qubit carries one bit.',
+  },
+  distance_measures: {
+    name: 'Telling States Apart',
+    title: 'Trace Distance and Fidelity: Telling States Apart',
+    description: 'Learn trace distance and fidelity: the best measurement for telling two quantum states apart, the bounds between the two measures, why noise only blurs, and gate fidelity.',
   },
   surface_code: {
     name: 'Surface Codes',
@@ -245,6 +405,22 @@ export const PROJECT_SEO = {
   'portfolio-optimization-quantum-finance': {
     title: 'Quantum Portfolio Optimization with QAOA and VQE',
     description: 'Formulate portfolio optimization as a quantum problem and solve it with QAOA and VQE. Hands-on quantum finance project.',
+  },
+  'transpile-and-run-on-ibm': {
+    title: 'Transpile and Run on IBM Quantum Hardware',
+    description: 'Decompose a circuit into native gates, route it onto a heavy hex chip, predict its result from the calibration, mitigate readout errors and compare with a real run.',
+  },
+  'ramsey-magnetometer': {
+    title: 'Build a Ramsey Magnetometer from a Diamond Spin',
+    description: 'Simulate a nitrogen vacancy magnetometer: Ramsey fringes, dephasing, the best wait time, a spin echo for AC fields, fitting a field from counts and its sensitivity.',
+  },
+  'statevector-simulator-from-scratch': {
+    title: 'Build a Statevector Simulator from Scratch',
+    description: 'Write a quantum computer simulator in a few dozen lines of numpy: complex state vectors, gates as matrices, tensor products, applying a gate to one qubit, measurement and sampling.',
+  },
+  'cluster-state-mbqc': {
+    title: 'Compute by Measurement on a Cluster State',
+    description: 'Build a cluster state from CZ gates, check its stabilizers, teleport a rotated qubit along a wire by measurement, track the Pauli byproducts, and run a small algorithm with adaptive measurement angles.',
   },
   'quantum-state-tomography': {
     title: 'Quantum State Tomography Project: Rebuild a Density Matrix',

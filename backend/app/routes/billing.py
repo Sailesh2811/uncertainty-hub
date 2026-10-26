@@ -88,7 +88,10 @@ def catalogue():
         # What credits unlock one at a time, and what is free (0017).
         "unlocks": unlocks,
         "free": {
-            "lessons": len(entitlements.FREE_LESSONS),
+            # The head of Course 1, counted apart from the Mathematical Toolkit
+            # (Course 0), which is free whole and named separately on the page.
+            "lessons": sum(1 for l in entitlements.FREE_LESSONS if entitlements.COURSE_OF.get(l) != "toolkit"),
+            "toolkit": True,
             "projects": len(entitlements.FREE_PROJECTS),
             "notes": 5,
             "notes_pro": 10,

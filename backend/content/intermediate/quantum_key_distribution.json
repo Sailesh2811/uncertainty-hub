@@ -1,0 +1,195 @@
+{
+  "id": "quantum_key_distribution",
+  "title": "BB84 and Catching an Eavesdropper",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/QuantumKeyDistributionChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/quantum/qkdAttacks.js, which builds on src/lib/quantum/bb84.js, the same protocol code the BB84 project uses. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "qkd_lab",
+    "section_title": "BB84 link bench",
+    "section_subtitle": "Send qubits from Alice to Bob, let Eve intercept a fraction of them, add channel noise, then sift, sample and decide whether to keep the key.",
+    "try_this": [
+      "Run an honest link and count how many rounds survive sifting.",
+      "Let Eve intercept every qubit and read the error rate she leaves.",
+      "Add channel noise and find how large an attack hides under it."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "qkd_exp_1",
+      "title": "An honest link",
+      "goal": "See that sifting keeps about half the rounds and that a link with no Eve and no noise has no errors.",
+      "predict": {
+        "question": "Alice sends 1,000 qubits and nobody interferes. About how many bits survive sifting?",
+        "options": [
+          "About 1,000",
+          "About 500",
+          "About 250"
+        ],
+        "answer": "About 500",
+        "explanation": "Bob guesses Alice's basis right with probability 1/2 on each round, so about n/2 = 500 rounds are kept, give or take √n/2 ≈ 16."
+      },
+      "steps": [
+        "Press Reset to run 1: 1000 rounds, Eve 0.00, noise 0.00, sample 0.20.",
+        "Read the table: the faded rows are the ones where Alice's and Bob's bases differ.",
+        "Read the sifted length: 502, within one spread of 500.",
+        "Read the sampled error rate 0.0% and the decision Keep, with secret fraction 1.000."
+      ]
+    },
+    {
+      "id": "qkd_exp_2",
+      "title": "Eve on every qubit",
+      "goal": "Measure the error rate an intercept and resend attack leaves, and watch the check abort.",
+      "predict": {
+        "question": "Eve measures and resends every qubit in a random basis. What error rate does she leave on the sifted key?",
+        "options": [
+          "About 0%",
+          "About 25%",
+          "About 50%"
+        ],
+        "answer": "About 25%",
+        "explanation": "She picks the wrong basis half the time, and then Bob's result is a fair coin, so 1/2 × 1/2 = 1/4 of sifted bits are wrong."
+      },
+      "steps": [
+        "Press Reset to run 1, then set Eve intercepts f to 1.00.",
+        "Read the predicted error rate: 25.0%.",
+        "Read the sampled error rate: 30.0% (30 errors in 100 sampled bits), and the decision Abort.",
+        "Read the error rate on every sifted bit. Press New run a few times and notice the sampled rate scatter around 25%."
+      ]
+    },
+    {
+      "id": "qkd_exp_3",
+      "title": "An attack hidden in noise",
+      "goal": "See that a partial attack under channel noise can pass the check, and that the secret fraction pays for it.",
+      "predict": {
+        "question": "Channel noise is 5% and Eve intercepts 20% of the qubits. Do Alice and Bob abort?",
+        "options": [
+          "Yes: any attack pushes the error rate over the threshold",
+          "No: the expected error rate is about 9.5%, under 11%, but less of the key is secret",
+          "No: noise cancels Eve's errors"
+        ],
+        "answer": "No: the expected error rate is about 9.5%, under 11%, but less of the key is secret",
+        "explanation": "Eve adds f/4 = 5% on top of 5% noise, and two flips on the same bit cancel, so Q = 0.05 + 0.05 − 2 × 0.05 × 0.05 = 9.5%. That is under the 11.0% threshold, so the key is kept, but the secret fraction 1 − 2h(Q) is small, because every error is blamed on Eve."
+      },
+      "steps": [
+        "Press Reset to run 1, set Rounds sent to 2000 and Channel noise p to 0.05.",
+        "Read the predicted error rate 5.0%, the sampled rate 3.4%, Keep, and secret fraction 0.575.",
+        "Set Eve intercepts f to 0.20. Read the predicted rate 9.5%, the sampled rate 7.4%, Keep, and secret fraction 0.242.",
+        "Set f to 0.40. Read the predicted rate 14.0%, the sampled rate 14.4%, and the decision Abort."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Why can a one-time pad key not be used for two messages?",
+      "options": [
+        "XOR of the two ciphertexts equals XOR of the two messages, which leaks information",
+        "The key wears out after one use",
+        "XOR is not reversible the second time",
+        "The second ciphertext would be the same as the first"
+      ],
+      "answer": "XOR of the two ciphertexts equals XOR of the two messages, which leaks information",
+      "explanation": "c1 ⊕ c2 = (m1 ⊕ k) ⊕ (m2 ⊕ k) = m1 ⊕ m2, because the key cancels. Anyone holding both ciphertexts learns where the two messages differ. Nothing about XOR or the key changes with use; the leak comes from the key cancelling."
+    },
+    {
+      "question": "Alice sends |+⟩ and Bob measures in the Z basis. What does he get?",
+      "options": [
+        "0 or 1, each with probability 1/2",
+        "0 for certain",
+        "1 for certain",
+        "+ for certain"
+      ],
+      "answer": "0 or 1, each with probability 1/2",
+      "explanation": "|+⟩ = (|0⟩ + |1⟩)/√2, so a Z measurement gives each outcome with probability |1/√2|² = 1/2. Only a measurement in the basis the state was prepared in returns its bit with certainty."
+    },
+    {
+      "question": "Alice sends 1,600 qubits. About how many bits survive sifting?",
+      "options": [
+        "800, give or take about 20",
+        "1,600",
+        "400, give or take about 10",
+        "Exactly 800"
+      ],
+      "answer": "800, give or take about 20",
+      "explanation": "Each round is kept when Bob's basis matches Alice's, with probability 1/2, so the mean is n/2 = 800 and the spread is √n/2 = 20. It is not exactly 800, because each basis guess is random.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Alice sends n = 1,600 qubits. Compute the spread √n/2 of the sifted length.",
+        "answer": 20,
+        "tolerance": 0.5,
+        "explanation": "√1600 = 40, and 40/2 = 20. The sifted length is 800 ± 20."
+      }
+    },
+    {
+      "question": "Eve intercepts and resends a fraction f = 0.6 of the qubits, each in a random basis. What error rate does she leave on the sifted key?",
+      "options": [
+        "15%",
+        "30%",
+        "60%",
+        "25%"
+      ],
+      "answer": "15%",
+      "explanation": "On a qubit she touches, she picks the wrong basis with probability 1/2, and then Bob is wrong with probability 1/2, so 1/4 of touched sifted bits are wrong. f/4 = 0.6/4 = 0.15. 25% is the rate only when she touches every qubit.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Eve intercepts a fraction f = 0.6 of the qubits. Compute the sifted error rate f/4.",
+        "answer": 0.15,
+        "tolerance": 0.005,
+        "explanation": "0.6/4 = 0.15: wrong basis 1/2, then Bob wrong 1/2, on the 60% she touches."
+      }
+    },
+    {
+      "question": "Eve intercepts every qubit. Alice and Bob compare 20 sifted bits. What is the chance all 20 agree?",
+      "options": [
+        "(3/4)^20, about 0.003",
+        "1/4",
+        "(1/4)^20",
+        "3/4"
+      ],
+      "answer": "(3/4)^20, about 0.003",
+      "explanation": "Each sampled bit agrees with probability 1 − 1/4 = 3/4, independently, so all 20 agree with probability (3/4)^20 ≈ 0.0032. (1/4)^20 would be the chance that all 20 disagree.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Eve intercepts every qubit. Compute the chance (3/4)^10 that 10 sampled sifted bits all agree.",
+        "answer": 0.0563,
+        "tolerance": 0.001,
+        "explanation": "(3/4)^10 = 0.0563: about one attack in eighteen would pass a check of 10 bits."
+      }
+    },
+    {
+      "question": "Under the optimal individual attack, Eve's chance of guessing a sifted bit at disturbance D is 1/2 + √(D(1 − D)). What is it at D = 0.1?",
+      "options": [
+        "0.8",
+        "0.6",
+        "0.9",
+        "0.5"
+      ],
+      "answer": "0.8",
+      "explanation": "√(0.1 × 0.9) = √0.09 = 0.3, so P_guess = 0.5 + 0.3 = 0.8. At D = 0 the formula gives 0.5, a pure guess: no disturbance, no information.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute Eve's optimal guessing probability 1/2 + √(D(1 − D)) at disturbance D = 0.25.",
+        "answer": 0.933,
+        "tolerance": 0.005,
+        "explanation": "√(0.25 × 0.75) = √0.1875 = 0.433, so P_guess = 0.933. Intercept and resend at the same 25% guesses only 0.75."
+      }
+    },
+    {
+      "question": "Why do Alice and Bob blame every error on Eve, even when they know their fibre is noisy?",
+      "options": [
+        "They cannot tell an error caused by noise from one caused by Eve, so assuming the worst is the only safe choice",
+        "Noise never causes errors in BB84",
+        "Eve always adds exactly the noise level",
+        "Blaming noise would make the key longer, which is not allowed"
+      ],
+      "answer": "They cannot tell an error caused by noise from one caused by Eve, so assuming the worst is the only safe choice",
+      "explanation": "A flipped bit looks the same whatever flipped it. Eve could replace a noisy fibre with a perfect one and use the spare error budget to attack. So the error rate is spent on Eve, and the key is abandoned when it passes about 11%, where 1 − 2h(Q) reaches zero.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Channel noise is p = 0.05 and Eve intercepts f = 0.2. Compute Q = e + p − 2ep with e = f/4.",
+        "answer": 0.095,
+        "tolerance": 0.002,
+        "explanation": "e = 0.05, so Q = 0.05 + 0.05 − 2 × 0.05 × 0.05 = 0.095, under the 11.0% threshold."
+      }
+    }
+  ]
+}

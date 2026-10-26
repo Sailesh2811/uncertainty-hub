@@ -10755,3 +10755,58 @@ svg.fig-grv-amps {
   flex-direction: column;
   gap: 0.7rem;
 }
+
+/* Quantum Channels: a small plotted curve (the copy score against θ). */
+.chapter-figure svg.fig-qc-curve { max-width: 22rem; margin-inline: auto; }
+
+/* Bell inequalities: the S gauge from −4 to 4, and the GHZ check table. */
+.fig-bell-gauge {
+  position: relative;
+  height: 2.6rem;
+  margin: 0.4rem 0.6rem 0;
+  border-bottom: 2px solid var(--meter-track);
+}
+
+.fig-bell-gauge-mark {
+  position: absolute;
+  bottom: 0.35rem;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  border-left: 1px solid var(--border-strong);
+  padding-left: 0.2rem;
+}
+
+.fig-bell-gauge-mark.is-q { color: var(--ch-accent-text); }
+
+.fig-bell-gauge-dot {
+  position: absolute;
+  bottom: -0.45rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: var(--text-secondary);
+}
+
+.fig-bell-gauge-dot.is-over { background: var(--ch-accent); }
+
+.fig-bell-table {
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  width: 100%;
+  max-width: 28rem;
+}
+
+.fig-bell-table th,
+.fig-bell-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+  font-weight: 400;
+}
+
+.fig-bell-table thead th { color: var(--text-muted); }
+.fig-bell-table td.is-bad { color: var(--danger); }

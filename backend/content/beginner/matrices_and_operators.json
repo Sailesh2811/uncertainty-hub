@@ -1,0 +1,210 @@
+{
+  "id": "matrices_and_operators",
+  "title": "Matrices and Operators",
+  "level": "beginner",
+  "chapter": "Rendered by src/components/chapters/MatricesAndOperatorsChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/toolkit/matricesAndOperators.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "matrix_lab",
+    "section_title": "Matrix bench",
+    "section_subtitle": "Choose or type a 2 × 2 matrix and a state. Read the product, the adjoint tests, the eigenvalues, the expectation value, and the product with a second matrix in both orders.",
+    "try_this": [
+      "Set A to X and B to Z and compare AB with BA.",
+      "Find a matrix that is unitary but not Hermitian, and one that is both.",
+      "Set A to Z and move the state from |0⟩ to |+⟩ to 0.6|0⟩ + 0.8|1⟩, reading ⟨ψ|A|ψ⟩ each time."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "matrix_exp_1",
+      "title": "The order of a product",
+      "goal": "See that XZ and ZX are different matrices, and find a pair whose order does not matter.",
+      "predict": {
+        "question": "With A = X and B = Z, what is the top right entry of AB = XZ?",
+        "options": [
+          "−1.000",
+          "1.000",
+          "0.000"
+        ],
+        "answer": "−1.000",
+        "explanation": "Row 1 of X is (0, 1), so row 1 of XZ is row 2 of Z, which is (0, −1). The top right entry is −1. In the other order, ZX, the top right entry is +1."
+      },
+      "steps": [
+        "Set matrix A to X and matrix B to Z.",
+        "Read AB top right: −1.000. Read BA top right: 1.000.",
+        "Check the verdict AB = BA? reads No. Compare the two grids: every entry of BA is minus the entry of AB.",
+        "Set B to X. AB is now X times X, the identity, and AB = BA? reads Yes.",
+        "Set A to Z and B to S. Both are diagonal, and AB = BA? reads Yes."
+      ]
+    },
+    {
+      "id": "matrix_exp_2",
+      "title": "Hermitian, unitary, or both",
+      "goal": "Tell the two properties apart, and read the eigenvalues that go with each.",
+      "predict": {
+        "question": "S has rows (1, 0) and (0, i). It is unitary. Is it Hermitian?",
+        "options": [
+          "Yes",
+          "No"
+        ],
+        "answer": "No",
+        "explanation": "S† has rows (1, 0) and (0, −i), which is not S. Its eigenvalues are 1 and i, and a Hermitian matrix can only have real eigenvalues."
+      },
+      "steps": [
+        "Set matrix A to S. Read Hermitian No, Unitary Yes, and eigenvalues 1.000 and 1.000i.",
+        "Set A to X. Read Hermitian Yes, Unitary Yes, and eigenvalues 1.000 and −1.000 with eigenvectors (0.707, 0.707) and (0.707, −0.707).",
+        "Set A to R(θ) and drag θ to 90°. Read Unitary Yes, Hermitian No, and eigenvalues 1.000i and −1.000i.",
+        "Choose Custom and type rows (2, 1) and (1, 2). Read Hermitian Yes, Unitary No, trace 4.000, determinant 3.000, eigenvalues 3.000 and 1.000."
+      ]
+    },
+    {
+      "id": "matrix_exp_3",
+      "title": "The expectation value",
+      "goal": "Read ⟨ψ|A|ψ⟩ for Z and X on several states and match it with the weighted average of the readings.",
+      "predict": {
+        "question": "With A = Z and the state |+⟩, what is ⟨ψ|A|ψ⟩?",
+        "options": [
+          "0.000",
+          "1.000",
+          "0.500"
+        ],
+        "answer": "0.000",
+        "explanation": "|+⟩ gives the reading +1 and the reading −1 with probability 0.5 each, so the average is 0.5 − 0.5 = 0. With the matrix: Z|+⟩ = |−⟩, and ⟨+|−⟩ = 0."
+      },
+      "steps": [
+        "Set matrix A to Z and the state to |+⟩. Read ⟨ψ|A|ψ⟩ = 0.000.",
+        "Set the state to |0⟩. Read ⟨ψ|A|ψ⟩ = 1.000: |0⟩ is an eigenvector of Z with eigenvalue 1.",
+        "Choose Custom for the state and type α = 0.6, β = 0.8. Read ⟨ψ|A|ψ⟩ = −0.280, which is 0.36 − 0.64.",
+        "Keep that state and set A to X. Read ⟨ψ|A|ψ⟩ = 0.960 and A|ψ⟩ = (0.800, 0.600).",
+        "Set A to S. Read Hermitian No and notice ⟨ψ|A|ψ⟩ = 0.360 + 0.640i is not a real number: S is not an observable."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "X has rows (0, 1) and (1, 0). What does X do to the column (α, β)?",
+      "options": [
+        "It swaps the entries: (β, α)",
+        "It flips the sign of β: (α, −β)",
+        "It leaves the column unchanged",
+        "It flips both signs: (−α, −β)"
+      ],
+      "answer": "It swaps the entries: (β, α)",
+      "explanation": "Row 1 of X is (0, 1), so the top entry of the answer is 0·α + 1·β = β. Row 2 gives α. Flipping the sign of β is what Z does, not X.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Apply X to the column (0.6, 0.8). What is the second entry of the answer?",
+        "answer": 0.6,
+        "tolerance": 0.005,
+        "explanation": "Row 2 of X is (1, 0), so the second entry is 1·0.6 + 0·0.8 = 0.6. X swaps the entries: (0.8, 0.6)."
+      }
+    },
+    {
+      "question": "A circuit applies Z first and then H. Which matrix describes the whole circuit?",
+      "options": [
+        "HZ",
+        "ZH",
+        "H + Z",
+        "Either, since the order does not matter"
+      ],
+      "answer": "HZ",
+      "explanation": "In a product the rightmost matrix acts first, because it stands next to the ket. The circuit is read left to right and the product right to left, so Z then H is HZ. Writing the gates in the order they appear gives ZH, a different matrix.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "H has rows (1/√2, 1/√2) and (1/√2, −1/√2), Z has rows (1, 0) and (0, −1). What is the top right entry of HZ, to three decimals?",
+        "answer": -0.707,
+        "tolerance": 0.005,
+        "explanation": "Row 1 of H times column 2 of Z: (1/√2)(0) + (1/√2)(−1) = −1/√2 = −0.707."
+      }
+    },
+    {
+      "question": "Which of these matrices is Hermitian?",
+      "options": [
+        "Y, with rows (0, −i) and (i, 0)",
+        "S, with rows (1, 0) and (0, i)",
+        "T, with rows (1, 0) and (0, e^{iπ/4})",
+        "The turn by 90°, with rows (0, −1) and (1, 0)"
+      ],
+      "answer": "Y, with rows (0, −i) and (i, 0)",
+      "explanation": "Hermitian means A† = A. For Y, transposing gives rows (0, i) and (−i, 0), and conjugating gives back (0, −i) and (i, 0). S and T have a complex number on the diagonal, which a Hermitian matrix cannot. The turn by 90° is real but its off-diagonal entries are not conjugates of each other. Having imaginary entries does not stop a matrix being Hermitian.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "S has rows (1, 0) and (0, i). What is the imaginary part of the bottom right entry of S†?",
+        "answer": -1,
+        "tolerance": 0.005,
+        "explanation": "S† conjugates every entry of the transpose. The bottom right entry i becomes −i, whose imaginary part is −1. Since −i ≠ i, S is not Hermitian."
+      }
+    },
+    {
+      "question": "Why must every quantum gate be a unitary matrix, with U†U = I?",
+      "options": [
+        "Because a unitary keeps the length of every ket, so the probabilities still add to 1",
+        "Because a unitary has real eigenvalues",
+        "Because a unitary equals its own adjoint",
+        "Because a unitary has only real entries"
+      ],
+      "answer": "Because a unitary keeps the length of every ket, so the probabilities still add to 1",
+      "explanation": "The squared length of U|ψ⟩ is ⟨ψ|U†U|ψ⟩ = ⟨ψ|ψ⟩ = 1. The other options describe Hermitian or real matrices: S is unitary, with eigenvalues 1 and i, and is not its own adjoint.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "H has rows (1/√2, 1/√2) and (1/√2, −1/√2). Compute its determinant ad − bc.",
+        "answer": -1,
+        "tolerance": 0.005,
+        "explanation": "ad − bc = (1/√2)(−1/√2) − (1/√2)(1/√2) = −1/2 − 1/2 = −1. A unitary always has a determinant of size 1."
+      }
+    },
+    {
+      "question": "What are the eigenvalues of X?",
+      "options": [
+        "+1 and −1, with eigenvectors |+⟩ and |−⟩",
+        "0 and 1, with eigenvectors |0⟩ and |1⟩",
+        "i and −i",
+        "1 only"
+      ],
+      "answer": "+1 and −1, with eigenvectors |+⟩ and |−⟩",
+      "explanation": "X has trace 0 and determinant −1, so λ² − 1 = 0 and λ = ±1. X|+⟩ = |+⟩ and X|−⟩ = −|−⟩. |0⟩ and |1⟩ are not eigenvectors of X: X swaps them.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "The matrix with rows (2, 1) and (1, 2) has trace 4 and determinant 3. What is its larger eigenvalue?",
+        "answer": 3,
+        "tolerance": 0.005,
+        "explanation": "λ² − 4λ + 3 = 0 factors as (λ − 3)(λ − 1) = 0, so the eigenvalues are 3 and 1. The eigenvector for 3 is (1, 1)/√2."
+      }
+    },
+    {
+      "question": "What is ⟨+|Z|+⟩?",
+      "options": [
+        "0",
+        "1",
+        "0.5",
+        "−1"
+      ],
+      "answer": "0",
+      "explanation": "|+⟩ gives the reading +1 with probability 0.5 and −1 with probability 0.5, so the average Σ λ p is 0. A single measurement never reads 0: the expectation value is an average, not a possible reading.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute ⟨ψ|Z|ψ⟩ for |ψ⟩ = 0.6|0⟩ + 0.8|1⟩.",
+        "answer": -0.28,
+        "tolerance": 0.005,
+        "explanation": "The readings are +1 with probability 0.36 and −1 with probability 0.64, so the average is 0.36 − 0.64 = −0.28. With the matrix: Z|ψ⟩ = (0.6, −0.8) and 0.6·0.6 + 0.8·(−0.8) = −0.28."
+      }
+    },
+    {
+      "question": "XY = iZ. What is YX?",
+      "options": [
+        "−iZ",
+        "iZ",
+        "I",
+        "Z"
+      ],
+      "answer": "−iZ",
+      "explanation": "Different Pauli matrices anticommute: swapping the order flips the sign. So YX = −iZ, and the commutator [X, Y] = XY − YX = 2iZ is not zero. Assuming YX = XY is the usual slip, since numbers commute but matrices need not.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "XZ has rows (0, −1) and (1, 0), and ZX has rows (0, 1) and (−1, 0). What is the top right entry of the commutator [Z, X] = ZX − XZ?",
+        "answer": 2,
+        "tolerance": 0.005,
+        "explanation": "Top right of ZX is 1 and of XZ is −1, so ZX − XZ has 1 − (−1) = 2 there. In full, [Z, X] = 2iY."
+      }
+    }
+  ]
+}

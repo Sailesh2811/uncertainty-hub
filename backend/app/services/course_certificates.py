@@ -24,6 +24,10 @@ import hashlib
 from datetime import datetime
 
 COURSES = (
+    ("toolkit", "Mathematical Toolkit", (
+        "complex_numbers", "vectors_and_kets", "matrices_and_operators",
+        "tensor_products", "probability_for_quantum",
+    )),
     ("foundations", "Quantum Foundations", (
         "qubits_states", "single_gates", "superposition", "measurement", "entanglement",
     )),
@@ -49,7 +53,28 @@ COURSES = (
         "diamond_and_spin_qubits", "cryogenics_and_control",
     )),
     ("information", "Quantum Information Theory", (
-        "density_matrices",
+        "density_matrices", "quantum_channels", "distance_measures",
+        "quantum_entropy", "bell_inequalities",
+    )),
+    ("crypto", "Quantum Cryptography and Communication", (
+        "quantum_key_distribution", "entanglement_based_qkd", "qkd_in_practice",
+        "quantum_repeaters", "post_quantum_cryptography",
+    )),
+    ("compiling", "Compiling and Running on Real Hardware", (
+        "gate_decomposition", "transpilation_and_routing", "running_on_hardware",
+        "pulse_level_control", "benchmarking",
+    )),
+    ("sensing", "Quantum Sensing and Metrology", (
+        "ramsey_interferometry", "quantum_limits", "entangled_probes",
+        "sensors_in_the_field",
+    )),
+    ("complexity", "Quantum Complexity and Algorithms Theory", (
+        "query_complexity", "optimality_of_grover", "complexity_classes",
+        "hhl_algorithm", "dequantization",
+    )),
+    ("models", "Alternative Models of Computation", (
+        "measurement_based_computing", "adiabatic_computing", "photonic_computing",
+        "bosonic_codes",
     )),
 )
 
@@ -63,7 +88,9 @@ def _day(iso):
 SERIAL_CODES = {
     "foundations": "FND", "protocols": "PRO", "search": "SRC", "fourier": "FOU",
     "applied": "APP", "faulttolerance": "FTQ", "hardware": "HWR",
-    "information": "INF",
+    "information": "INF", "crypto": "CRY",
+    "compiling": "CMP", "sensing": "SNS",
+    "toolkit": "MTH", "complexity": "CPX", "models": "ALT",
 }
 
 

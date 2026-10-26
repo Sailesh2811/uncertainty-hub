@@ -1,0 +1,202 @@
+{
+  "id": "benchmarking",
+  "title": "RB, XEB and Quantum Volume",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/BenchmarkingChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/quantum/benchmarking.js, which is built on the Clifford group and RB fit of lib/research/pulseControl.js and the random circuits and XEB of lib/research/rcsXeb.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "benchmark_lab",
+    "section_title": "Benchmark bench",
+    "section_subtitle": "Run randomised benchmarking on one qubit, cross-entropy benchmarking on random circuits, and the quantum volume test, each with its own error dials.",
+    "try_this": [
+      "Add preparation and readout error to an RB run and watch which fitted number moves.",
+      "Double the CZ error in an XEB run and compare F_XEB with the product of gate fidelities.",
+      "Find the largest width that passes the quantum volume test at a given CNOT error."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "bench_exp_1",
+      "title": "Where preparation and readout errors go",
+      "goal": "See that SPAM error lowers the RB amplitude A and leaves the fitted error per Clifford r alone, as long as the lengths are long enough.",
+      "predict": {
+        "question": "An RB run with true r = 0.002. You add a SPAM error of 0.03. What happens to the fitted r?",
+        "options": [
+          "It stays near 0.002, and A drops",
+          "It rises to about 0.03",
+          "It rises to about 0.032"
+        ],
+        "answer": "It stays near 0.002, and A drops",
+        "explanation": "SPAM happens once per sequence, at the start and at the end, whatever the length m. So it scales the whole curve, which is A, and cannot change how fast the curve decays with m, which is p. The fitted r comes from p alone."
+      },
+      "steps": [
+        "Choose Randomised benchmarking. Set the depolarising error r to 0.0020, the over-rotation to 0.00 and the SPAM error to 0.000, with Long lengths.",
+        "Read the fitted r = 0.00205 against the true 0.00200, and A = 0.499.",
+        "Set the SPAM error to 0.030. Read the fitted r = 0.00201 and A = 0.445: A fell, r did not.",
+        "Switch the lengths to Short (to 200). Read the fitted r = 0.00130: the curve never reaches its floor B, so the fit trades B against p and the error comes out a third too low."
+      ]
+    },
+    {
+      "id": "bench_exp_2",
+      "title": "F_XEB against the product of gate fidelities",
+      "goal": "Check that cross-entropy benchmarking measures the circuit fidelity that the digital error model predicts.",
+      "predict": {
+        "question": "Six qubits, depth 8: 54 one-qubit gates at error 0.001 and 20 CZs. The CZ error goes from 0.01 to 0.02. What does the product of (1 − e) predict?",
+        "options": [
+          "From about 0.77 to about 0.63",
+          "From about 0.77 to about 0.39",
+          "It stays at about 0.77"
+        ],
+        "answer": "From about 0.77 to about 0.63",
+        "explanation": "0.999^54 × 0.99^20 = 0.775 and 0.999^54 × 0.98^20 = 0.632. Doubling a small error roughly squares the CZ factor (0.818 to 0.668); it does not square the whole fidelity."
+      },
+      "steps": [
+        "Choose Cross-entropy. Set 6 qubits, depth 8 and CZ error 0.010.",
+        "Read F_XEB = 0.808 with a standard error of 0.030, and the prediction 0.775. They agree within two standard errors.",
+        "Set the CZ error to 0.020. Read F_XEB = 0.682 and the prediction 0.632.",
+        "Compare F_XEB with the true fidelity in each case: XEB is an estimate of it, read from samples alone."
+      ]
+    },
+    {
+      "id": "bench_exp_3",
+      "title": "The largest width that passes",
+      "goal": "Find how the quantum volume depends on the two-qubit error.",
+      "predict": {
+        "question": "At CNOT error 0.010, what is the largest width from 2 to 6 that passes the quantum volume test in this model?",
+        "options": [
+          "5",
+          "6",
+          "3"
+        ],
+        "answer": "5",
+        "explanation": "Width 5 uses 30 CNOTs, so f = 0.99^30 = 0.740 and h = 0.758; with 100 circuits 2σ = 0.086 and h − 2σ = 0.672, just above 2/3. Width 6 uses 54 CNOTs, f = 0.581 and h − 2σ = 0.611, which fails."
+      },
+      "steps": [
+        "Choose Quantum volume. Set the CNOT error to 0.010.",
+        "Set width 5. Read h = 0.758 and h − 2σ = 0.672: Pass.",
+        "Set width 6. Read h − 2σ = 0.611: Fail. Read the quantum volume: 32.",
+        "Set the CNOT error to 0.020. Read the largest passing width 3 and the quantum volume 8."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A one-qubit RB fit gives a decay rate p = 0.996. What is the error per Clifford r?",
+      "options": [
+        "0.002",
+        "0.004",
+        "0.996",
+        "0.001"
+      ],
+      "answer": "0.002",
+      "explanation": "r = (d − 1)(1 − p)/d with d = 2, so r = (1 − 0.996)/2 = 0.002. Reading 1 − p = 0.004 as the error forgets that a depolarised qubit still lands on the right answer half the time.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "One qubit (d = 2), RB decay p = 0.996. Compute r = (d − 1)(1 − p)/d.",
+        "answer": 0.002,
+        "tolerance": 0.0002,
+        "explanation": "r = (1 − 0.996)/2 = 0.004/2 = 0.002."
+      }
+    },
+    {
+      "question": "In an RB experiment the readout error doubles. Which fitted parameter changes?",
+      "options": [
+        "A (and possibly B), not p",
+        "p, so the reported gate error rises",
+        "Only the number of sequences needed",
+        "None: RB ignores readout entirely"
+      ],
+      "answer": "A (and possibly B), not p",
+      "explanation": "Preparation and readout happen once per sequence, whatever its length, so they scale the curve A p^m + B without changing how fast it decays. That is why RB separates gate error from SPAM. RB does see readout error: it lands in A and B."
+    },
+    {
+      "question": "A gate over-rotates by θ = 0.1 rad about x every time. After twirling over the Clifford group, what is its error per gate r = (1 − cos θ)/3?",
+      "options": [
+        "About 0.0017",
+        "0.1",
+        "About 0.005",
+        "0, because twirling removes the error"
+      ],
+      "answer": "About 0.0017",
+      "explanation": "Twirling turns the over-rotation into a depolarising channel with the same average gate fidelity, (2 + cos θ)/3, so r = (1 − cos 0.1)/3 = 0.00167. It changes the kind of error, not its average size; 0.1 is the angle, not an error rate.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute r = (1 − cos θ)/3 for θ = 0.1 rad.",
+        "answer": 0.00167,
+        "tolerance": 0.0001,
+        "explanation": "cos 0.1 = 0.995004, so r = 0.004996/3 = 0.00167."
+      }
+    },
+    {
+      "question": "Interleaved RB on one qubit gives p = 0.996 for the reference and p_int = 0.994 with the target gate interleaved. What is the estimated gate error?",
+      "options": [
+        "About 0.0010",
+        "About 0.0020",
+        "About 0.0030",
+        "About 0.0050"
+      ],
+      "answer": "About 0.0010",
+      "explanation": "r_gate ≈ (1 − p_int/p)/2 = (1 − 0.994/0.996)/2 = 0.0010. Subtracting the two error rates per Clifford directly gives the same here; using p_int alone, 0.003, would charge the gate for the Clifford errors too.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute r_gate = (1 − p_int/p)/2 for p = 0.996 and p_int = 0.994.",
+        "answer": 0.001,
+        "tolerance": 0.0001,
+        "explanation": "0.994/0.996 = 0.997992, so r_gate = 0.002008/2 = 0.0010."
+      }
+    },
+    {
+      "question": "A random circuit has 54 one-qubit gates with error 0.001 and 20 CZ gates with error 0.01. What F_XEB does the digital error model predict?",
+      "options": [
+        "About 0.775",
+        "About 0.74",
+        "About 0.95",
+        "About 0.20"
+      ],
+      "answer": "About 0.775",
+      "explanation": "Each gate survives independently, so F = 0.999^54 × 0.99^20 = 0.947 × 0.818 = 0.775. Adding the error rates (0.054 + 0.2 = 0.254) and subtracting from 1 gives 0.746, which overcounts the cases where two errors happen.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute F = 0.999^54 × 0.99^20.",
+        "answer": 0.775,
+        "tolerance": 0.005,
+        "explanation": "0.999^54 = 0.947 and 0.99^20 = 0.818; their product is 0.775."
+      }
+    },
+    {
+      "question": "Ideal model circuits have heavy-output probability 0.85. Under global depolarising noise h = f × 0.85 + (1 − f)/2. Above which circuit fidelity f does h exceed 2/3?",
+      "options": [
+        "About 0.476",
+        "About 0.667",
+        "About 0.85",
+        "About 0.333"
+      ],
+      "answer": "About 0.476",
+      "explanation": "Set f × 0.85 + (1 − f)/2 = 2/3: f(0.85 − 0.5) = 2/3 − 1/2, so f = (1/6)/0.35 = 0.476. Reading 2/3 itself as the required fidelity forgets that a random bitstring is heavy half the time.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Solve f × 0.85 + (1 − f)/2 = 2/3 for f.",
+        "answer": 0.476,
+        "tolerance": 0.005,
+        "explanation": "f = (2/3 − 1/2)/(0.85 − 1/2) = 0.1667/0.35 = 0.476."
+      }
+    },
+    {
+      "question": "A device passes the quantum volume test at widths 2 to 5 and fails at 6. What is its quantum volume?",
+      "options": [
+        "32",
+        "5",
+        "64",
+        "25"
+      ],
+      "answer": "32",
+      "explanation": "QV = 2^n for the largest width n that passes, here 2^5 = 32. The width itself, 5, is log2 of the volume, and 64 would need width 6 to pass.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "The largest passing width is n = 5. Compute QV = 2^n.",
+        "answer": 32,
+        "tolerance": 0.5,
+        "explanation": "2^5 = 32."
+      }
+    }
+  ]
+}

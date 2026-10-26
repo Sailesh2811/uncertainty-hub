@@ -29,6 +29,7 @@ PROJECT_SLUGS = (
     "deutsch-jozsa-bernstein-vazirani",
     "quantum-teleportation-protocol",
     "bb84-quantum-key-distribution",
+    "statevector-simulator-from-scratch",
     # Intermediate
     "qaoa-maxcut-network-partitioning",
     "vqe-ground-state-chemistry",
@@ -37,6 +38,7 @@ PROJECT_SLUGS = (
     "quantum-phase-estimation-chemistry",
     "portfolio-optimization-quantum-finance",
     "quantum-state-tomography",
+    "ramsey-magnetometer",
     # Advanced
     "surface-code-logical-qubit",
     "error-mitigation-zne-pec",
@@ -44,6 +46,8 @@ PROJECT_SLUGS = (
     "hhl-linear-systems",
     "barren-plateaus-trainability",
     "qaoa-logistics-scheduling",
+    "transpile-and-run-on-ibm",
+    "cluster-state-mbqc",
     # Research studios
     "fault-tolerant-surface-code-lattice-surgery",
     "random-circuit-sampling-xeb",

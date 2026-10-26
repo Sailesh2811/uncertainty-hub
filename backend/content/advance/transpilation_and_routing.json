@@ -1,0 +1,196 @@
+{
+  "id": "transpilation_and_routing",
+  "title": "Coupling Maps, SWAPs and Heavy Hex",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/TranspilationChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/quantum/routing.js: coupling maps, a greedy router, SABRE with its reverse-pass layout, peephole passes and the success estimate. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "routing_lab",
+    "section_title": "Routing bench",
+    "section_subtitle": "Place a circuit on a 27-qubit chip, route it with a greedy router or SABRE, step through the SWAPs, and turn the counts into a success estimate.",
+    "try_this": [
+      "Route GHZ on heavy hex from the trivial layout, then let SABRE choose the layout.",
+      "Route the six-qubit QFT on every chip and rank them by SWAPs.",
+      "Change the two-qubit error and watch the success estimate move."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "routing_exp_1",
+      "title": "The layout decides",
+      "goal": "Route a six-qubit GHZ circuit on heavy hex three ways and see where its SWAPs come from.",
+      "predict": {
+        "question": "With SABRE's reverse-pass layout, how many SWAPs does the six-qubit GHZ circuit need on heavy hex?",
+        "options": [
+          "0",
+          "3",
+          "5"
+        ],
+        "answer": "0",
+        "explanation": "The CNOTs of GHZ form a chain, a path of six qubits, and the heavy hex map contains paths of six. A layout along such a path puts every CNOT on an edge, so no SWAP is needed. The trivial layout is not such a path, which is where the SWAPs come from."
+      },
+      "steps": [
+        "Choose Circuit GHZ, set n to 6, Chip Heavy hex, Layout Trivial and Router Greedy.",
+        "Read SWAPs = 5. Drag SWAP shown to watch the logical qubits move along the chip.",
+        "Change Router to SABRE. Read SWAPs = 3.",
+        "Change Layout to SABRE reverse pass. Read SWAPs = 0 and CNOTs = 5: the starting layout is a path of the chip."
+      ]
+    },
+    {
+      "id": "routing_exp_2",
+      "title": "One circuit, four chips",
+      "goal": "Route the six-qubit QFT on four chips and rank them by SWAPs.",
+      "predict": {
+        "question": "For the six-qubit QFT, which needs fewer SWAPs: heavy hex or the square grid?",
+        "options": [
+          "Heavy hex",
+          "The square grid",
+          "They need the same"
+        ],
+        "answer": "The square grid",
+        "explanation": "The QFT couples every pair of qubits. The square grid gives qubits up to four neighbours, heavy hex at most three, so pairs are closer on the grid: 5 SWAPs against 8. Heavy hex accepts the extra SWAPs to have fewer frequency collisions and less crosstalk."
+      },
+      "steps": [
+        "Choose Circuit QFT, set n to 6, Layout SABRE reverse pass and Router SABRE.",
+        "Choose Chip Line. Read SWAPs = 11 and CNOTs = 63.",
+        "Choose Chip Heavy hex. Read SWAPs = 8 and CNOTs = 54.",
+        "Choose Chip Square grid. Read SWAPs = 5 and CNOTs = 45.",
+        "Choose Chip All to all. Read SWAPs = 0 and CNOTs = 30, the QFT's own count."
+      ]
+    },
+    {
+      "id": "routing_exp_3",
+      "title": "From counts to success",
+      "goal": "Turn the routed QFT's counts into a success estimate, then change the error rate and the router.",
+      "predict": {
+        "question": "The six-qubit QFT on heavy hex has a success estimate of 0.610 at e2 = 0.5%. What happens when e2 doubles to 1%?",
+        "options": [
+          "It falls to about 0.47",
+          "It halves to about 0.31",
+          "It stays near 0.61"
+        ],
+        "answer": "It falls to about 0.47",
+        "explanation": "The 54 CNOTs contribute 0.995 to the 54th power, 0.763, at 0.5%, and 0.99 to the 54th power, 0.581, at 1%. The one-qubit and decoherence factors do not change, so the estimate falls from 0.610 to 0.465. Doubling an error rate does not halve the success; it squares the CNOT factor, roughly."
+      },
+      "steps": [
+        "Choose Circuit QFT, set n to 6, Chip Heavy hex, Layout SABRE reverse pass and Router SABRE.",
+        "Keep e2 at 0.5%, e1 at 0.03% and T at 200 µs. Read Gate factor 0.749, Decoherence factor 0.815 and Success estimate 0.610.",
+        "Set e2 to 1.0%. Read Success estimate 0.465.",
+        "Set e2 back to 0.5%. Change Layout to Trivial and Router to Greedy. Read CNOTs = 87, Depth 78 and Success estimate 0.502."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "On a coupling map, what is the diameter?",
+      "options": [
+        "The largest distance between any two qubits, counted in edges along the shortest path",
+        "The largest number of neighbours any qubit has",
+        "The number of qubits on the chip",
+        "The number of couplers on the chip"
+      ],
+      "answer": "The largest distance between any two qubits, counted in edges along the shortest path",
+      "explanation": "The distance between two qubits is the number of edges on the shortest path between them, and the diameter is the largest such distance. The largest number of neighbours is the degree, a different number: heavy hex has degree at most 3 and, on 27 qubits, diameter 12.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "What is the diameter of a line of 27 qubits?",
+        "answer": 26,
+        "tolerance": 0.01,
+        "explanation": "The two end qubits are 26 edges apart, and no pair is farther."
+      }
+    },
+    {
+      "question": "Two logical qubits sit 6 edges apart on the coupling map. How many SWAPs does the router need before a CNOT between them can run?",
+      "options": [
+        "5",
+        "6",
+        "3",
+        "18"
+      ],
+      "answer": "5",
+      "explanation": "Each SWAP moves one qubit one step closer. After d − 1 = 5 SWAPs they are neighbours. Six would overshoot: at distance 1 the CNOT already runs. 18 is not a SWAP count but roughly the CNOTs those SWAPs cost.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Two qubits are 6 edges apart. How many SWAPs bring them together?",
+        "answer": 5,
+        "tolerance": 0.01,
+        "explanation": "d − 1 = 6 − 1 = 5."
+      }
+    },
+    {
+      "question": "A CNOT between qubits 4 edges apart on a line is routed with SWAPs. How many CNOTs does it cost in all?",
+      "options": [
+        "10",
+        "4",
+        "9",
+        "12"
+      ],
+      "answer": "10",
+      "explanation": "d − 1 = 3 SWAPs, each three CNOTs, gives 9, plus the CNOT itself: 10. Forgetting the CNOT itself gives 9, and counting d SWAPs instead of d − 1 gives 12 or more.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "How many CNOTs are in 4 SWAP gates?",
+        "answer": 12,
+        "tolerance": 0.01,
+        "explanation": "Each SWAP is three CNOTs: 4 × 3 = 12."
+      }
+    },
+    {
+      "question": "A compiled circuit has 20 CNOTs, each failing with probability 0.5%, and nothing else fails. What is the chance that no CNOT fails?",
+      "options": [
+        "About 0.905",
+        "About 0.900",
+        "About 0.995",
+        "About 0.100"
+      ],
+      "answer": "About 0.905",
+      "explanation": "Each CNOT succeeds with probability 0.995, and with independent failures the chance all 20 succeed is 0.995 to the 20th power, 0.905. Subtracting 20 × 0.5% = 10% from 1 gives 0.900, a first-order approximation that is slightly too low.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute 0.995 to the power 20, the chance that none of 20 CNOTs fails at 0.5% each.",
+        "answer": 0.905,
+        "tolerance": 0.003,
+        "explanation": "0.995^20 = exp(20 × ln 0.995) = exp(−0.100) = 0.905."
+      }
+    },
+    {
+      "question": "When can a circuit run on a chip with no SWAPs at all?",
+      "options": [
+        "When its interaction graph fits inside the coupling map, so some layout puts every two-qubit gate on an edge",
+        "When it has fewer qubits than the chip",
+        "When the router is SABRE",
+        "Never, every circuit needs at least one SWAP"
+      ],
+      "answer": "When its interaction graph fits inside the coupling map, so some layout puts every two-qubit gate on an edge",
+      "explanation": "Draw the circuit's qubit pairs as a graph. If that graph sits inside the coupling map edge for edge, the layout along it needs no SWAP. A GHZ chain fits inside heavy hex; a QFT, which couples every pair, does not. Having spare qubits or a good router does not change this, and deciding whether a graph fits is the hard subgraph isomorphism problem.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "On a line of five, the trivial layout needs 7 SWAPs for the CNOTs (q0, q2), (q2, q4), (q4, q1), (q1, q3). How many does a layout along their path need?",
+        "answer": 0,
+        "tolerance": 0.01,
+        "explanation": "Placing q0, q2, q4, q1, q3 on physical 0 to 4 puts every pair on an edge, so no SWAP is needed."
+      }
+    },
+    {
+      "question": "What does SABRE's reverse pass produce?",
+      "options": [
+        "A starting layout, found by routing the circuit forward and then the reversed circuit back",
+        "A shorter circuit with the SWAPs removed",
+        "The inverse of the circuit, to undo errors",
+        "A schedule of when each gate runs"
+      ],
+      "answer": "A starting layout, found by routing the circuit forward and then the reversed circuit back",
+      "explanation": "The reversed circuit ends with the original's first gates, so routing it moves the qubits into a layout that suits those gates. The real routing starts there. It does not invert the circuit or remove SWAPs; on the six-qubit QFT on heavy hex it cuts the SWAPs from 14 to 8."
+    },
+    {
+      "question": "Heavy hex needs more SWAPs than a square grid for the same circuit. Why does IBM use it?",
+      "options": [
+        "Fewer neighbours mean fewer pairs that can collide in frequency and less crosstalk, so more chips work and gates are cleaner",
+        "Heavy hex has a smaller diameter than a square grid",
+        "SWAPs are free on heavy hex",
+        "A square grid cannot be built with superconducting qubits"
+      ],
+      "answer": "Fewer neighbours mean fewer pairs that can collide in frequency and less crosstalk, so more chips work and gates are cleaner",
+      "explanation": "Fixed-frequency transmons fail when neighbours sit too close in frequency, and every coupler is a pair that can collide or carry crosstalk. Heavy hex keeps degree at 2 or 3 and pays in SWAPs: 8 against 5 for the six-qubit QFT. Its diameter is larger, not smaller, and SWAPs cost three CNOTs everywhere."
+    }
+  ]
+}

@@ -1,6 +1,12 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { metaForPath, SITE_NAME } from '../lib/seo.js'
+
+// lib/seo.js holds the copy for every lesson and project, and it grows with
+// every course, so it is fetched after first paint rather than shipped in the
+// eager payload (check:bundle). One cached promise; the head is written as soon
+// as it lands, and on every navigation after that.
+let seoModule = null
+const loadSeo = () => (seoModule ??= import('../lib/seo.js'))
 
 /**
  * Keeps the document head in step with the route: title, description,
@@ -31,27 +37,34 @@ function setMeta(attr, key, content) {
   }).setAttribute('content', content)
 }
 
+function applyMeta(meta, SITE_NAME) {
+  document.title = meta.title
+
+  setMeta('name', 'description', meta.description)
+  setMeta('name', 'robots', meta.index ? 'index, follow' : 'noindex, nofollow')
+  setMeta('property', 'og:title', meta.title)
+  setMeta('property', 'og:description', meta.description)
+  setMeta('property', 'og:url', meta.canonical)
+  setMeta('property', 'og:site_name', SITE_NAME)
+  setMeta('name', 'twitter:title', meta.title)
+  setMeta('name', 'twitter:description', meta.description)
+
+  upsert('link[rel="canonical"]', () => {
+    const el = document.createElement('link')
+    el.setAttribute('rel', 'canonical')
+    return el
+  }).setAttribute('href', meta.canonical)
+}
+
 export default function RouteMeta() {
   const { pathname } = useLocation()
 
   useEffect(() => {
-    const meta = metaForPath(pathname)
-    document.title = meta.title
-
-    setMeta('name', 'description', meta.description)
-    setMeta('name', 'robots', meta.index ? 'index, follow' : 'noindex, nofollow')
-    setMeta('property', 'og:title', meta.title)
-    setMeta('property', 'og:description', meta.description)
-    setMeta('property', 'og:url', meta.canonical)
-    setMeta('property', 'og:site_name', SITE_NAME)
-    setMeta('name', 'twitter:title', meta.title)
-    setMeta('name', 'twitter:description', meta.description)
-
-    upsert('link[rel="canonical"]', () => {
-      const el = document.createElement('link')
-      el.setAttribute('rel', 'canonical')
-      return el
-    }).setAttribute('href', meta.canonical)
+    let live = true
+    loadSeo().then(({ metaForPath, SITE_NAME }) => {
+      if (live) applyMeta(metaForPath(pathname), SITE_NAME)
+    })
+    return () => { live = false }
   }, [pathname])
 
   return null

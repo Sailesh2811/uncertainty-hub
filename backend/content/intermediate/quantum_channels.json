@@ -1,0 +1,183 @@
+{
+  "id": "quantum_channels",
+  "title": "Quantum Channels",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/QuantumChannelsChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/quantum/densityMatrix.js, the module the whole Quantum Information Theory course shares. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "channel_lab",
+    "section_title": "Channel bench",
+    "section_subtitle": "Run a qubit through channels in a row and read its purity, then test a map on half of an entangled pair.",
+    "try_this": [
+      "Start from I/2 and apply amplitude damping with growing strength. Watch the purity rise.",
+      "Apply depolarizing at 0.20 twice to |+⟩, then once at 0.36, and compare the outputs.",
+      "In pair mode, compare depolarizing at full strength with the transpose."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "qc_exp_1",
+      "title": "A channel that makes a state purer",
+      "goal": "See that amplitude damping can raise purity while depolarizing cannot.",
+      "predict": {
+        "question": "Start from I/2, the most mixed qubit, and apply amplitude damping with p = 1.00. What is the purity of the output?",
+        "options": [
+          "0.500, since noise cannot make a state purer",
+          "0.750",
+          "1.000"
+        ],
+        "answer": "1.000",
+        "explanation": "Damping at p = 1 sends every state to |0⟩, a pure state, so the purity is 1.000. Damping is not unital: it pulls toward |0⟩ rather than toward the centre, so it can raise purity."
+      },
+      "steps": [
+        "In One qubit mode, choose the start I/2, set Channel 1 to Depolarizing and Channel 2 to None.",
+        "Move Strength 1 from 0 to 1. Notice that the purity stays at 0.500.",
+        "Change Channel 1 to Amplitude damping and move Strength 1 from 0 to 1 again.",
+        "Read the purity after 1 at strength 0.50: 0.625. At strength 1.00 it is 1.000.",
+        "Compare the Bloch vector out at strength 1.00 with |0⟩: (0.000, 0.000, 1.000)."
+      ]
+    },
+    {
+      "id": "qc_exp_2",
+      "title": "Two small steps or one big one",
+      "goal": "Check that depolarizing shrinks multiply when two channels run in a row.",
+      "predict": {
+        "question": "Depolarizing at 0.20 twice in a row does the same as depolarizing once at which strength?",
+        "options": [
+          "0.40",
+          "0.36",
+          "0.20"
+        ],
+        "answer": "0.36",
+        "explanation": "Each step multiplies the Bloch vector by 0.8, so two steps multiply it by 0.64. One step does that when 1 minus p is 0.64, so p = 0.36. Adding the strengths to get 0.40 is the common slip."
+      },
+      "steps": [
+        "In One qubit mode, choose the start |+⟩.",
+        "Set Channel 1 and Channel 2 to Depolarizing, both at strength 0.20.",
+        "Read the Bloch vector out: x = 0.640.",
+        "Set Channel 2 to None and Strength 1 to 0.36. Read x again.",
+        "Notice that the two outputs are equal, and that strength 0.40 would give x = 0.600."
+      ]
+    },
+    {
+      "id": "qc_exp_3",
+      "title": "The test a channel must pass",
+      "goal": "See that every channel keeps half of an entangled pair a state, and that the transpose does not.",
+      "predict": {
+        "question": "Apply the transpose to qubit A of Φ+. What is the lowest eigenvalue of the result?",
+        "options": [
+          "0.000",
+          "0.250",
+          "Minus 0.500"
+        ],
+        "answer": "Minus 0.500",
+        "explanation": "The transpose swaps entries of Φ+ between |01⟩ and |10⟩, which leaves a block with eigenvalues plus and minus one half. A negative eigenvalue is a negative probability, so the transpose is not a channel, even though it turns every one-qubit state into a state."
+      },
+      "steps": [
+        "Choose Half of a pair mode and the map Do nothing. Read the eigenvalues: 1 and three zeros.",
+        "Choose Depolarizing and move the strength to 1.00. Read the eigenvalues: four of 0.250.",
+        "Try Amplitude damping and the two flips at several strengths. Notice that no eigenvalue goes below zero.",
+        "Choose Transpose. Read the lowest eigenvalue: minus 0.500, and the verdict Not a state."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A set of Kraus operators must satisfy Σ K†K = I. What does this condition guarantee?",
+      "options": [
+        "The output density matrix still has trace 1",
+        "The channel is a unitary gate",
+        "The output state is pure",
+        "The channel leaves I/2 unchanged"
+      ],
+      "answer": "The output density matrix still has trace 1",
+      "explanation": "Completeness makes Tr Σ K ρ K† equal Tr ρ, so the output probabilities still add to 1. It does not make the channel unitary (the bit flip has two Kraus operators and satisfies it), and it says nothing about purity. Leaving I/2 unchanged is a different property, called unital, which amplitude damping lacks."
+    },
+    {
+      "question": "Apply the phase flip with p = 0.1 to |+⟩⟨+|, whose entries are all 1/2. What is the corner entry of the output?",
+      "options": [
+        "0.40",
+        "0.45",
+        "0.50",
+        "0.05"
+      ],
+      "answer": "0.40",
+      "explanation": "The output is 0.9 ρ + 0.1 ZρZ. ZρZ flips the sign of the corners, so the corner is 0.9 × 0.5 minus 0.1 × 0.5 = 0.4, a factor of 1 minus 2p. A common slip is to multiply by 1 minus p and get 0.45.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Apply the phase flip with p = 0.1 to |+⟩⟨+|. Compute the corner entry of the output.",
+        "answer": 0.4,
+        "tolerance": 0.005,
+        "explanation": "0.9 × 0.5 + 0.1 × (−0.5) = 0.4. The coherence is multiplied by 1 − 2p."
+      }
+    },
+    {
+      "question": "Amplitude damping with p = 0.36 acts on |1⟩. What is the z component of the output Bloch vector?",
+      "options": [
+        "Minus 0.28",
+        "Minus 0.64",
+        "0.36",
+        "0"
+      ],
+      "answer": "Minus 0.28",
+      "explanation": "Damping sends z to (1 minus p) z + p = 0.64 × (minus 1) + 0.36 = minus 0.28. Equivalently, |1⟩ survives with probability 0.64, so z = P(0) minus P(1) = 0.36 minus 0.64. Minus 0.64 forgets the shift toward |0⟩.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Amplitude damping with p = 0.36 acts on |1⟩, whose Bloch z component is −1. Compute the output z component.",
+        "answer": -0.28,
+        "tolerance": 0.005,
+        "explanation": "z → (1 − p) z + p = 0.64 × (−1) + 0.36 = −0.28."
+      }
+    },
+    {
+      "question": "The transpose turns every one-qubit state into a state. Why is it still not a channel?",
+      "options": [
+        "Applied to one half of an entangled pair, it gives a matrix with a negative eigenvalue",
+        "It changes the trace of ρ",
+        "It cannot be written as a matrix",
+        "It moves states outside the Bloch ball"
+      ],
+      "answer": "Applied to one half of an entangled pair, it gives a matrix with a negative eigenvalue",
+      "explanation": "A channel must be completely positive: it must keep states states even when it acts on part of a larger system. The transpose on half of Φ+ gives an eigenvalue of minus 1/2. On a single qubit it is only a mirror of the ball (y to minus y), which keeps the trace and stays inside the ball, so the one-qubit test misses the problem."
+    },
+    {
+      "question": "Story 1: a Z error happens with probability 1/2. Story 2: the environment measures Z and nobody reads the result. What can an experiment on the qubit tell you?",
+      "options": [
+        "Nothing: both stories are the same channel",
+        "Story 2 leaves the qubit in |0⟩ or |1⟩, which a Z measurement can detect",
+        "Story 1 keeps the coherence, which an X measurement can detect",
+        "Only a measurement on the environment can tell, and it always can"
+      ],
+      "answer": "Nothing: both stories are the same channel",
+      "explanation": "Both stories keep the diagonal of ρ and erase the corners, for every input. Equal outputs for every input means the same channel, so no measurement on the qubit can tell them apart. Neither story keeps the coherence, and the populations are the same under both."
+    },
+    {
+      "question": "A CNOT from an unknown qubit onto a blank |0⟩ copies |0⟩ and |1⟩ perfectly. What does it produce from |+⟩?",
+      "options": [
+        "The entangled pair Φ+, whose halves are each I/2",
+        "Two copies, |+⟩|+⟩",
+        "|+⟩|0⟩, leaving the blank unchanged",
+        "|0⟩|0⟩ or |1⟩|1⟩, each half the time, with a definite record"
+      ],
+      "answer": "The entangled pair Φ+, whose halves are each I/2",
+      "explanation": "The CNOT is linear, so it maps (|0⟩ + |1⟩)|0⟩/√2 to (|00⟩ + |11⟩)/√2, which is Φ+. Each half is I/2, so the copy passes a test for |+⟩ only half the time. Two copies |+⟩|+⟩ would need a nonlinear map, which no channel is: that is the no-cloning theorem."
+    },
+    {
+      "question": "Depolarizing with p = 0.2 is applied twice in a row. Which single depolarizing channel does the same?",
+      "options": [
+        "p = 0.36",
+        "p = 0.40",
+        "p = 0.20",
+        "p = 0.04"
+      ],
+      "answer": "p = 0.36",
+      "explanation": "Each step multiplies the Bloch vector by 1 minus p = 0.8, so two steps multiply it by 0.64, and 1 minus p = 0.64 gives p = 0.36. Adding the strengths to 0.40 counts the runs with two errors twice.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Depolarizing with p = 0.2 is applied twice. Compute the strength p of the single depolarizing channel that does the same.",
+        "answer": 0.36,
+        "tolerance": 0.005,
+        "explanation": "(1 − 0.2)² = 0.64 = 1 − p, so p = 0.36."
+      }
+    }
+  ]
+}

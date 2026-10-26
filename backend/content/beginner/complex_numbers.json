@@ -1,0 +1,163 @@
+{
+  "id": "complex_numbers",
+  "title": "Complex Numbers",
+  "level": "beginner",
+  "chapter": "Rendered by src/components/chapters/ComplexNumbersChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/toolkit/complexNumbers.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "complex_lab",
+    "section_title": "Complex number bench",
+    "section_subtitle": "Set two complex numbers by length and angle, read their sum, product, conjugate and squared lengths, then turn one by e^iφ again and again.",
+    "try_this": [
+      "Point two arrows of length 1 in opposite directions and read |z₁ + z₂|².",
+      "Multiply a length 2 arrow at 30° by a length 3 arrow at 60° and read the length and angle of the product.",
+      "In turn mode, multiply 1 by e^i45° eight times and watch it go round the circle."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "complex_exp_1",
+      "title": "Opposite arrows cancel",
+      "goal": "See that the squared length of a sum depends on the angle between the two numbers, from 4 down to 0.",
+      "predict": {
+        "question": "z₁ = 1 and z₂ = −1, both of length 1. What is |z₁ + z₂|²?",
+        "options": ["0", "1", "2", "4"],
+        "answer": "0",
+        "explanation": "1 + (−1) = 0, and the squared length of 0 is 0. The two arrows have the same length and point opposite ways, so they cancel completely. Adding the squared lengths, 1 + 1 = 2, is the common wrong move: squared lengths do not add when the arrows are not at right angles."
+      },
+      "steps": [
+        "Choose Two numbers. Set z₁ to length 1.0 and angle 0°.",
+        "Set z₂ to length 1.0 and angle 180°. Read |z₁ + z₂|² = 0.000.",
+        "Move the angle of z₂ to 90°. Read |z₁ + z₂|² = 2.000, which equals |z₁|² + |z₂|².",
+        "Move the angle of z₂ to 0°. Read |z₁ + z₂|² = 4.000, the largest value."
+      ]
+    },
+    {
+      "id": "complex_exp_2",
+      "title": "Multiplying adds angles",
+      "goal": "Check that a product multiplies the lengths and adds the angles, and read the conjugate.",
+      "predict": {
+        "question": "z₁ has length 2 and angle 30°. z₂ has length 3 and angle 60°. What is the product z₁ z₂?",
+        "options": ["Length 6, angle 90°", "Length 5, angle 90°", "Length 6, angle 1800°", "Length 5, angle 30°"],
+        "answer": "Length 6, angle 90°",
+        "explanation": "Lengths multiply, 2 × 3 = 6, and angles add, 30° + 60° = 90°. Adding the lengths or multiplying the angles mixes up the two rules. Length 6 at 90° is the number 6i."
+      },
+      "steps": [
+        "Set z₁ to length 2.0 and angle 30°.",
+        "Set z₂ to length 3.0 and angle 60°.",
+        "Read z₁ z₂ = 0.000 + 6.000i, with |z₁ z₂| = 6.000 and angle 90.0°.",
+        "Read the conjugate z̄₁ = 1.732 − 1.000i and |z₁|² = 4.000, the square of the length 2."
+      ]
+    },
+    {
+      "id": "complex_exp_3",
+      "title": "Turning without stretching",
+      "goal": "Multiply 1 by e^i45° repeatedly and see e^i180° = −1.",
+      "predict": {
+        "question": "Start from z₁ = 1 and multiply by e^i45° four times. Where does it land?",
+        "options": ["−1", "i", "1", "4"],
+        "answer": "−1",
+        "explanation": "Each multiplication turns the arrow by 45° and keeps its length 1. Four turns make 180°, and e^i180° = −1. Multiplying by e^iθ never stretches, so the answer cannot be 4."
+      },
+      "steps": [
+        "Choose Turn mode. Set z₁ to length 1.0 and angle 0°, and the turn angle φ to 45°.",
+        "Press Multiply by e^iφ four times. Read w = −1.000 + 0.000i and |w| = 1.000.",
+        "Press four more times. Read w = 1.000 + 0.000i: eight turns of 45° make a full circle.",
+        "Set z₁ to length 2.0, press Reset turns, and press twice. Read w = 0.000 + 2.000i: the length stays 2.000."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is the length |3 + 4i|?",
+      "options": ["5", "7", "25", "1"],
+      "answer": "5",
+      "explanation": "|a + bi| = √(a² + b²) = √(9 + 16) = √25 = 5. Adding the parts gives 7, which is not a length; 25 is the squared length |z|², before the square root.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute |3 + 4i| = √(3² + 4²).",
+        "answer": 5,
+        "tolerance": 0.01,
+        "explanation": "√(9 + 16) = √25 = 5."
+      }
+    },
+    {
+      "question": "What is the real part of (1 + 2i)(3 − i)?",
+      "options": ["5", "3", "1", "−2"],
+      "answer": "5",
+      "explanation": "FOIL gives 3 − i + 6i − 2i². Since i² = −1, the last term is +2, so the product is 5 + 5i and its real part is 5. Multiplying only the real parts, 1 × 3, gives 3 and misses the +2 that comes from i².",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute the real part of (1 + 2i)(3 − i).",
+        "answer": 5,
+        "tolerance": 0.01,
+        "explanation": "(1 + 2i)(3 − i) = 3 − i + 6i − 2i² = 5 + 5i, so the real part is 5."
+      }
+    },
+    {
+      "question": "What is the angle (argument) of i, in degrees?",
+      "options": ["90°", "0°", "180°", "45°"],
+      "answer": "90°",
+      "explanation": "i is the point (0, 1), straight up the imaginary axis, a quarter turn from the positive real axis. Its length is 1, so i = e^i90°. 45° would be the direction of 1 + i.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Give the angle of the complex number i, in degrees.",
+        "answer": 90,
+        "unit": "degrees",
+        "tolerance": 0.5,
+        "explanation": "i is the point (0, 1), a quarter turn counterclockwise from the positive real axis: 90°."
+      }
+    },
+    {
+      "question": "What is |e^iθ| for θ = 1 radian?",
+      "options": ["1", "e", "cos 1", "It depends on θ"],
+      "answer": "1",
+      "explanation": "e^iθ = cos θ + i sin θ has length √(cos²θ + sin²θ) = 1 for every real θ: it lies on the unit circle. e^iθ is not e raised to a real power, so it does not grow like e.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute |e^iθ| at θ = 1 radian.",
+        "answer": 1,
+        "tolerance": 0.01,
+        "explanation": "|cos 1 + i sin 1| = √(cos²1 + sin²1) = 1."
+      }
+    },
+    {
+      "question": "What is |1 + i|²?",
+      "options": ["2", "√2", "4", "0"],
+      "answer": "2",
+      "explanation": "|1 + i|² = (1 + i)(1 − i) = 1 + 1 = 2, the squared length a² + b². √2 is the length itself, before squaring. Squaring 1 + i instead gives 2i, which is not a squared length.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute |1 + i|² = (1 + i)(1 − i).",
+        "answer": 2,
+        "tolerance": 0.01,
+        "explanation": "(1 + i)(1 − i) = 1 − i + i − i² = 1 + 1 = 2."
+      }
+    },
+    {
+      "question": "z₁ and z₂ both have length 1 and point in opposite directions. What is |z₁ + z₂|²?",
+      "options": ["0", "2", "4", "1"],
+      "answer": "0",
+      "explanation": "Opposite arrows of equal length cancel: z₂ = −z₁, so z₁ + z₂ = 0. With the formula 2r²(1 + cos Δ) at Δ = 180°: 2 × (1 − 1) = 0. Answering 2 adds the squared lengths, which is right only at 90°.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "z₁ = 1 and z₂ = e^i180°. Compute |z₁ + z₂|².",
+        "answer": 0,
+        "tolerance": 0.01,
+        "explanation": "e^i180° = −1, so z₁ + z₂ = 1 − 1 = 0 and its squared length is 0."
+      }
+    },
+    {
+      "question": "A state has amplitudes α = 0.6 and β = 0.8i. Both are multiplied by e^i40°. What is the probability |α|² afterwards?",
+      "options": ["0.36", "0.6", "0.36 × cos 40°", "0.64"],
+      "answer": "0.36",
+      "explanation": "Multiplying every amplitude by the same e^iθ is a global phase. |e^i40°| = 1, so |e^i40° α|² = |α|² = 0.36. The phase turns the arrow and does not shrink it, so no cos 40° appears; 0.6 is the length, not the probability.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "α = 0.6 is multiplied by e^i40°. Compute |e^i40° × 0.6|².",
+        "answer": 0.36,
+        "tolerance": 0.005,
+        "explanation": "Lengths multiply: |e^i40°| × 0.6 = 0.6, and 0.6² = 0.36."
+      }
+    }
+  ]
+}

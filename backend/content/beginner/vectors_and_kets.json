@@ -1,0 +1,212 @@
+{
+  "id": "vectors_and_kets",
+  "title": "Vectors and Kets",
+  "level": "beginner",
+  "chapter": "Rendered by src/components/chapters/VectorsAndKetsChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/toolkit/vectorsAndKets.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "ket_lab",
+    "section_title": "Ket bench",
+    "section_subtitle": "Set a qubit state by its amplitudes or its angles, choose a basis, and read its coordinates, its length, its outcome probabilities and its overlap with another state.",
+    "try_this": [
+      "Set both amplitudes to 1, read the length, then press Normalise.",
+      "Keep the state |0⟩ and switch between the Z and X bases.",
+      "Find a basis in which a given state gives one outcome with certainty."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "ket_exp_1",
+      "title": "Normalise a column",
+      "goal": "See that (1, 1) is not a state until it is divided by its length.",
+      "predict": {
+        "question": "The column (1, 1): what is its length?",
+        "options": [
+          "1.000",
+          "1.414",
+          "2.000"
+        ],
+        "answer": "1.414",
+        "explanation": "The length is √(1² + 1²) = √2 ≈ 1.414. The squared entries add to 2, not 1, so (1, 1) is not a state. Dividing by √2 gives (0.707, 0.707), which is |+⟩."
+      },
+      "steps": [
+        "Choose Set by Amplitudes and the Z basis.",
+        "Set the α real part to 1.00 and the β real part to 1.00, with both imaginary parts at 0.00.",
+        "Read Length 1.414, Sum of P 2.000 and State? No, normalise it.",
+        "Press Normalise. Read α = 0.707, β = 0.707 and Length 1.000.",
+        "Read P(0) = 0.500 and P(1) = 0.500. They now add to 1."
+      ]
+    },
+    {
+      "id": "ket_exp_2",
+      "title": "One state, three bases",
+      "goal": "See the coordinates of |0⟩ change with the basis while its length stays 1.",
+      "predict": {
+        "question": "The state is |0⟩. In the X basis, what is P(+)?",
+        "options": [
+          "1.000",
+          "0.500",
+          "0.000"
+        ],
+        "answer": "0.500",
+        "explanation": "⟨+|0⟩ = 1/√2 ≈ 0.707, and its square is 0.5. |0⟩ = (|+⟩ + |−⟩)/√2, so it is certain in the Z basis and an even split in the X basis."
+      },
+      "steps": [
+        "Choose Set by Amplitudes and set α real part 1.00 with every other part 0.00. This is |0⟩.",
+        "Choose the Z basis. Read ⟨0|ψ⟩ = 1.000, ⟨1|ψ⟩ = 0.000 and P(0) = 1.000.",
+        "Choose the X basis. Read ⟨+|ψ⟩ = 0.707, ⟨−|ψ⟩ = 0.707 and P(+) = 0.500.",
+        "Choose Turned by t and set t to 30°. Read ⟨b0|ψ⟩ = 0.866, ⟨b1|ψ⟩ = −0.500 and P(b0) = 0.750.",
+        "Choose the other state φ = |+⟩ and read ⟨φ|ψ⟩ = 0.707. The Length stays 1.000 throughout."
+      ]
+    },
+    {
+      "id": "ket_exp_3",
+      "title": "A squared overlap, and a phase",
+      "goal": "Find a basis where a state is certain, then see that a phase changes the X probabilities but not the Z ones.",
+      "predict": {
+        "question": "The state has θ = 60° and φ = 0°, so it is (0.866, 0.500). In the basis turned by t, which t makes P(b0) = 1.000?",
+        "options": [
+          "30°",
+          "60°",
+          "90°"
+        ],
+        "answer": "30°",
+        "explanation": "The state (cos 30°, sin 30°) is a real arrow at 30° in the plane, so b0 = (cos 30°, sin 30°) is the state itself and ⟨b0|ψ⟩ = 1. The angle θ of the state is twice the arrow's angle: cos(θ/2) and sin(θ/2) are its entries."
+      },
+      "steps": [
+        "Choose Set by Angles and set θ to 60° and φ to 0°. Read α = 0.866 and β = 0.500.",
+        "Choose the Z basis. Read P(0) = 0.750 and P(1) = 0.250.",
+        "Choose the X basis. Read P(+) = 0.933 and P(−) = 0.067.",
+        "Choose Turned by t and set t to 30°. Read P(b0) = 1.000.",
+        "Set φ to 90°. Read β = 0.500i. In the X basis P(+) is now 0.500, while in the Z basis P(0) is still 0.750."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is the length of the vector (3, 4)?",
+      "options": [
+        "5",
+        "7",
+        "25",
+        "12"
+      ],
+      "answer": "5",
+      "explanation": "The length is √(3² + 4²) = √(9 + 16) = √25 = 5. Adding the entries gives 7, and 25 is the squared length before the square root is taken.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute the length √(a² + b²) of the vector (3, 4).",
+        "answer": 5,
+        "tolerance": 0.005,
+        "explanation": "√(9 + 16) = √25 = 5."
+      }
+    },
+    {
+      "question": "Which column is the ket 0.6|0⟩ + 0.8i|1⟩?",
+      "options": [
+        "(0.6, 0.8i), with 0.6 on top",
+        "(0.8i, 0.6), with 0.8i on top",
+        "(0.6, 0.8), the i is dropped",
+        "(1, 0) + (0, 1)"
+      ],
+      "answer": "(0.6, 0.8i), with 0.6 on top",
+      "explanation": "|0⟩ = (1, 0) and |1⟩ = (0, 1), so α|0⟩ + β|1⟩ = (α, β): the amplitude of |0⟩ goes on top. The i belongs to the amplitude of |1⟩ and cannot be dropped, although it does not change |β|² = 0.64.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "For the state 0.6|0⟩ + 0.8i|1⟩, compute the probability of outcome 1 in the Z basis, |β|².",
+        "answer": 0.64,
+        "tolerance": 0.005,
+        "explanation": "|0.8i|² = 0.8² × |i|² = 0.64 × 1 = 0.64."
+      }
+    },
+    {
+      "question": "Why does the bra ⟨φ| conjugate the entries of φ?",
+      "options": [
+        "So that ⟨ψ|ψ⟩ is real and never negative, and can be a squared length",
+        "So that the inner product is always 0",
+        "Because complex numbers cannot be multiplied otherwise",
+        "So that ⟨φ|ψ⟩ = ⟨ψ|φ⟩ for every pair"
+      ],
+      "answer": "So that ⟨ψ|ψ⟩ is real and never negative, and can be a squared length",
+      "explanation": "With the conjugate each term of ⟨ψ|ψ⟩ is conj(z) z = |z|², never negative. Without it, ψ = (1, i) would give 1 + i² = 0, a zero length for a nonzero vector. Swapping the two vectors conjugates the answer, so ⟨φ|ψ⟩ and ⟨ψ|φ⟩ are usually not equal.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "For φ = ψ = (1, i), compute ⟨φ|ψ⟩ = conj(φ₀)ψ₀ + conj(φ₁)ψ₁.",
+        "answer": 2,
+        "tolerance": 0.005,
+        "explanation": "The bra is (1, −i). Then 1 × 1 + (−i) × i = 1 + 1 = 2. Forgetting the conjugate gives 1 + i × i = 0."
+      }
+    },
+    {
+      "question": "The vector (1, 1) is not a state. What do you multiply it by to normalise it?",
+      "options": [
+        "1/√2, about 0.707",
+        "1/2",
+        "√2",
+        "Nothing: (1, 1) already has length 1"
+      ],
+      "answer": "1/√2, about 0.707",
+      "explanation": "Its length is √(1 + 1) = √2, so divide by √2, which is multiplying by 1/√2 ≈ 0.707. The result (0.707, 0.707) is |+⟩. Dividing by 2 gives (0.5, 0.5), whose squares add to 0.5, not 1.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute the normalising factor 1/‖v‖ for v = (1, 1).",
+        "answer": 0.707,
+        "tolerance": 0.005,
+        "explanation": "‖v‖ = √2 ≈ 1.414, and 1/1.414 ≈ 0.707."
+      }
+    },
+    {
+      "question": "Which pair is an orthonormal basis?",
+      "options": [
+        "(1, 1)/√2 and (1, −1)/√2",
+        "(1, 1) and (1, −1)",
+        "(1, 0) and (1, 1)/√2",
+        "(1, 0) and (2, 0)"
+      ],
+      "answer": "(1, 1)/√2 and (1, −1)/√2",
+      "explanation": "|+⟩ and |−⟩ each have length 1 and their inner product is ½ − ½ = 0. (1, 1) and (1, −1) are orthogonal but have length √2. (1, 0) and (1, 1)/√2 have length 1 but overlap by 0.707. (1, 0) and (2, 0) point along the same line.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute the inner product ⟨+|−⟩ for |+⟩ = (1, 1)/√2 and |−⟩ = (1, −1)/√2.",
+        "answer": 0,
+        "tolerance": 0.005,
+        "explanation": "(1 × 1 + 1 × (−1))/2 = 0/2 = 0: the two vectors are orthogonal."
+      }
+    },
+    {
+      "question": "How is |0⟩ written in the X basis?",
+      "options": [
+        "(|+⟩ + |−⟩)/√2",
+        "|+⟩",
+        "(|+⟩ − |−⟩)/√2",
+        "It cannot be written in the X basis"
+      ],
+      "answer": "(|+⟩ + |−⟩)/√2",
+      "explanation": "The X coordinates of |0⟩ are ⟨+|0⟩ = 1/√2 and ⟨−|0⟩ = 1/√2, so |0⟩ = (|+⟩ + |−⟩)/√2. Every state can be written in every basis. (|+⟩ − |−⟩)/√2 is |1⟩.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute the X coordinate ⟨+|0⟩, with |+⟩ = (1, 1)/√2 and |0⟩ = (1, 0).",
+        "answer": 0.707,
+        "tolerance": 0.005,
+        "explanation": "(1/√2) × 1 + (1/√2) × 0 = 1/√2 ≈ 0.707."
+      }
+    },
+    {
+      "question": "The state ψ = 0.6|0⟩ + 0.8|1⟩ is measured in the X basis. What is the probability of the outcome +?",
+      "options": [
+        "|⟨+|ψ⟩|² = 0.98",
+        "⟨+|ψ⟩ = 0.99",
+        "0.6² = 0.36",
+        "0.5, because the X basis always splits evenly"
+      ],
+      "answer": "|⟨+|ψ⟩|² = 0.98",
+      "explanation": "⟨+|ψ⟩ = (0.6 + 0.8)/√2 ≈ 0.990, and the probability is its square, 0.98. The overlap itself is not the probability, 0.36 is P(0) in the Z basis, and only some states, such as |0⟩, split evenly in X.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "For ψ = (0.6, 0.8), compute |⟨+|ψ⟩|², with |+⟩ = (1, 1)/√2.",
+        "answer": 0.98,
+        "tolerance": 0.005,
+        "explanation": "⟨+|ψ⟩ = 1.4/√2, and (1.4)²/2 = 1.96/2 = 0.98."
+      }
+    }
+  ]
+}

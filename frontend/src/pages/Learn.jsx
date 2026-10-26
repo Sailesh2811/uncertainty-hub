@@ -108,7 +108,7 @@ function spanLabel(course) {
 
 /** The course a stale `?level=` link should open: the first one teaching it. */
 function courseForLevel(levelKey) {
-  return COURSES.find((c) => courseSpan(c).includes(levelKey)) ?? null
+  return COURSES.find((c) => !c.prelude && courseSpan(c).includes(levelKey)) ?? null
 }
 
 const EMPTY = new Set()

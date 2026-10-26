@@ -1,0 +1,196 @@
+{
+  "id": "optimality_of_grover",
+  "title": "Lower Bounds and Why Grover Is Optimal",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/OptimalityOfGroverChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/quantum/lowerBounds.js, which simulates Grover's algorithm on real state vectors and computes the hybrid bound, the success ceiling and the polynomials of the polynomial method. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "lower_bound_lab",
+    "section_title": "Lower bound bench",
+    "section_subtitle": "Run Grover with every item marked and add the distances against 2T√N, plot success against the ceiling every algorithm obeys, then try parity with too few queries.",
+    "try_this": [
+      "At N = 16, compare the summed distance with 2T√N for T = 1 and T = 3.",
+      "At N = 256, find the smallest T at which the bound allows success 2/3, and where Grover first reaches it.",
+      "Compute the parity of 4 bits with 1 query and then with 2."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "lower_bound_exp_1",
+      "title": "Add up the distances",
+      "goal": "Check that the distances between the unmarked run and every marked run add to at most 2T√N.",
+      "predict": {
+        "question": "At N = 16 with one query, how does the summed distance compare with the bound 2T√N = 8?",
+        "options": [
+          "It equals 8",
+          "It is well below 8",
+          "It is above 8"
+        ],
+        "answer": "It equals 8",
+        "explanation": "Before the first query the unmarked run puts amplitude 1/√16 = 0.25 on every item, so each marked run moves by exactly 2 × 0.25 = 0.5, and sixteen of them add to 8. With one query neither the triangle inequality nor Cauchy-Schwarz loses anything. No algorithm can ever exceed the bound."
+      },
+      "steps": [
+        "Choose Distance sum. Set Items N to 16 and Queries T to 1.",
+        "Read Each distance 0.500, Summed distance 8.000 and Bound 2T√N 8.000.",
+        "Read Needed for 2/3: 9.667. The sum is short of it, so one query cannot find every item with probability 2/3.",
+        "Set Queries T to 3. Read Summed distance 22.000 against Bound 24.000, and Success probability 0.961."
+      ]
+    },
+    {
+      "id": "lower_bound_exp_2",
+      "title": "Where the bound forbids success",
+      "goal": "Find the fewest queries the bound allows for N = 256 and compare it with Grover.",
+      "predict": {
+        "question": "For N = 256, what is the smallest T at which the hybrid bound allows success 2/3?",
+        "options": [
+          "3",
+          "6",
+          "12",
+          "16"
+        ],
+        "answer": "6",
+        "explanation": "T ≥ (2N/3 − 1)/(2√N) = (170.67 − 1)/32 = 5.30, so 6 is the first whole number allowed. Grover runs 12 iterations to reach its peak, and 16 is √N."
+      },
+      "steps": [
+        "Choose Success curve. Set Items N to 256.",
+        "Read Forbidden below T: 6, Grover first reaches 2/3: 8, and Grover iterations: 12 with Peak success 0.9999.",
+        "Set Queries T to 6. Read Success at T 0.528 and Ceiling at T 0.754: Grover is below the ceiling.",
+        "Set Queries T to 5. Read Ceiling at T 0.629, below 2/3: no algorithm finds every item with 5 queries."
+      ]
+    },
+    {
+      "id": "lower_bound_exp_3",
+      "title": "Parity with too few queries",
+      "goal": "See that fewer than N/2 queries leave the parity a coin flip on every input.",
+      "predict": {
+        "question": "Four bits and one query, using Deutsch's algorithm on one pair. What is the probability of the right parity on the worst input?",
+        "options": [
+          "1/2",
+          "3/4",
+          "1"
+        ],
+        "answer": "1/2",
+        "explanation": "One query gives the parity of one pair exactly, but the other pair is unread, so its parity is a coin flip and so is the total. The polynomial method shows no 1-query algorithm does better on average either: parity needs N/2 = 2 queries."
+      },
+      "steps": [
+        "Choose Parity and N = 4. Set Queries T to 0. Read Worst input 0.500 and Average 0.500.",
+        "Set Queries T to 1. Read Worst input 0.500 and Average 0.500: still a coin flip on all 16 inputs.",
+        "Set Queries T to 2. Read Worst input 1.000: both pairs are known.",
+        "Choose N = 2 and set Queries T to 1. Read Worst input 1.000 and Queries needed 1: Deutsch's algorithm."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "How many iterations does Grover's algorithm run on N = 1024 items, using ⌊(π/4)√N⌋?",
+      "options": [
+        "25",
+        "32",
+        "512",
+        "10"
+      ],
+      "answer": "25",
+      "explanation": "√1024 = 32 and (π/4) × 32 = 25.1, so 25 iterations. 32 is √N without the π/4 factor, and 512 is the average classical cost.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute ⌊(π/4)√N⌋ for N = 1024.",
+        "answer": 25,
+        "tolerance": 0.5,
+        "explanation": "√1024 = 32, and 0.785 × 32 = 25.1, rounded down to 25."
+      }
+    },
+    {
+      "question": "In the hybrid argument, why does one query change the state by at most 2|α_x|?",
+      "options": [
+        "The oracle only flips the sign of the amplitude on |x⟩, and the unitaries between queries keep distances",
+        "Because every amplitude is at most 1/√N",
+        "Because the oracle is applied to the marked run only after measurement",
+        "Because the diffusion operator shrinks every difference by a factor of 2"
+      ],
+      "answer": "The oracle only flips the sign of the amplitude on |x⟩, and the unitaries between queries keep distances",
+      "explanation": "O_x ψ − ψ = −2α_x|x⟩, whose length is 2|α_x|. A unitary keeps the distance between two states, so nothing between queries can enlarge it. The amplitudes need not be 1/√N for a general algorithm, and no unitary shrinks distances."
+    },
+    {
+      "question": "For N = 64 and T = 3, what is the largest possible value of Σ_x ‖ψ_T − ψ_T^x‖?",
+      "options": [
+        "48",
+        "24",
+        "192",
+        "6"
+      ],
+      "answer": "48",
+      "explanation": "The bound is 2T√N = 2 × 3 × 8 = 48. It comes from Σ_x |α_x| ≤ √N at each query; using N instead of √N gives the wrong 192.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute the bound 2T√N on the summed distance for N = 64 and T = 3.",
+        "answer": 48,
+        "tolerance": 0.5,
+        "explanation": "2 × 3 × √64 = 2 × 3 × 8 = 48. Grover's runs give 47.0, just under it."
+      }
+    },
+    {
+      "question": "Using T ≥ (2N/3 − 1)/(2√N), what is the query lower bound for N = 256?",
+      "options": [
+        "About 5.30, so at least 6 queries",
+        "About 12.57",
+        "16",
+        "About 85.3"
+      ],
+      "answer": "About 5.30, so at least 6 queries",
+      "explanation": "(2 × 256/3 − 1)/(2 × 16) = 169.67/32 = 5.30. 12.57 is (π/4)√N, what Grover uses, which is above the bound as it must be.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute (2N/3 − 1)/(2√N) for N = 256, to two decimals.",
+        "answer": 5.3,
+        "tolerance": 0.01,
+        "explanation": "2 × 256/3 = 170.67; minus 1 is 169.67; divided by 2 × 16 = 32 gives 5.30."
+      }
+    },
+    {
+      "question": "After T queries, what is the largest degree the acceptance probability can have as a polynomial in the input bits?",
+      "options": [
+        "2T",
+        "T",
+        "N",
+        "2^T"
+      ],
+      "answer": "2T",
+      "explanation": "Each query raises an amplitude's degree by at most 1, so amplitudes have degree at most T. A probability is a sum of squared amplitudes, which doubles the degree. T is the amplitude degree, not the probability's."
+    },
+    {
+      "question": "How many queries does a quantum algorithm need to compute the parity of 16 bits with error at most 1/3?",
+      "options": [
+        "8",
+        "4",
+        "16",
+        "1"
+      ],
+      "answer": "8",
+      "explanation": "Parity has degree N = 16, so 2T ≥ 16 and T ≥ 8. Pairing the bits and running Deutsch's algorithm on each pair reaches 8. Four is √N, the search answer, which does not apply to parity.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "How many queries does the parity of N = 16 bits need on a quantum computer?",
+        "answer": 8,
+        "tolerance": 0.5,
+        "explanation": "N/2 = 8: the lower bound from degree N and the pairing algorithm agree."
+      }
+    },
+    {
+      "question": "Brute-force search over every 40-bit witness, with Grover, needs about 2^k checks. What is k?",
+      "options": [
+        "20",
+        "40",
+        "10",
+        "13"
+      ],
+      "answer": "20",
+      "explanation": "There are 2^40 candidates, and √(2^40) = 2^20. The search lower bound says no algorithm that only calls the checker does better, so the exponent is halved, not removed.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Grover over 2^40 witnesses needs about 2^k checks. Give k.",
+        "answer": 20,
+        "tolerance": 0.5,
+        "explanation": "√(2^40) = 2^20, so k = 20."
+      }
+    }
+  ]
+}

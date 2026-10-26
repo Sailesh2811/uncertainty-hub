@@ -1,0 +1,212 @@
+{
+  "id": "probability_for_quantum",
+  "title": "Probability for Quantum",
+  "level": "beginner",
+  "chapter": "Rendered by src/components/chapters/ProbabilityChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/toolkit/probability.js, which draws its shots from the seeded generator in lib/quantum/densityMatrix.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "probability_lab",
+    "section_title": "Probability bench",
+    "section_subtitle": "Choose a distribution over two bits, sample shots with error bars, test independence, judge a noisy readout, and add two amplitudes.",
+    "try_this": [
+      "Sample the uniform distribution at 100 shots and at 10,000 shots and compare the error bars.",
+      "Choose the Bell-like distribution and test whether its two bits are independent.",
+      "Switch to Two paths and find the phase that makes the outcome impossible."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "prob_exp_1",
+      "title": "Error bars shrink as one over root N",
+      "goal": "See how much closer frequencies get to probabilities when the shots grow a hundred times.",
+      "predict": {
+        "question": "You go from 100 shots to 10,000 shots, a hundred times more. How much smaller does the standard error get?",
+        "options": [
+          "About 10 times smaller",
+          "About 100 times smaller",
+          "About 2 times smaller"
+        ],
+        "answer": "About 10 times smaller",
+        "explanation": "The standard error is √(p(1 − p)/N), so it falls as one over √N. A hundred times the shots divides it by √100 = 10."
+      },
+      "steps": [
+        "Choose Uniform and keep seed 1.",
+        "Set the shots to 100. Read the row for 00: frequency 0.280, standard error 0.045.",
+        "Check that 0.25 lies inside the 95% band 0.280 ± 0.090.",
+        "Set the shots to 10,000. Read the row for 00: frequency 0.254, standard error 0.004.",
+        "Compare the two standard errors: 0.045 against 0.004, about ten times smaller."
+      ]
+    },
+    {
+      "id": "prob_exp_2",
+      "title": "Correlated bits and a noisy readout",
+      "goal": "Test independence on two distributions with the same kind of marginals, then use Bayes' rule on a readout.",
+      "predict": {
+        "question": "For the Bell-like distribution, what is p(a = 1 | b = 1)?",
+        "options": [
+          "1",
+          "0.5",
+          "0.25"
+        ],
+        "answer": "1",
+        "explanation": "The Bell-like table has p(11) = 0.5 and p(b = 1) = 0.5, so p(a = 1 | b = 1) = 0.5 / 0.5 = 1. The marginal p(a = 1) is 0.5, but once b is known, a is certain."
+      },
+      "steps": [
+        "Choose Bell-like. Read p(a = 1) = 0.500 and p(b = 1) = 0.500.",
+        "Read the largest gap from independence: 0.250, and the verdict Not independent.",
+        "Read p(a = 1 | b = 1) = 1.000.",
+        "Choose Biased. Read the gap 0.000, the verdict Independent, and p(a = 1 | b = 1) = 0.400, the same as p(a = 1).",
+        "In the readout panel, keep the prior at 0.50 and read p(in 1 | read 1) = 0.978.",
+        "Set the prior to 0.10 and read p(in 1 | read 1) = 0.833."
+      ]
+    },
+    {
+      "id": "prob_exp_3",
+      "title": "Two paths that cancel",
+      "goal": "Compare adding amplitudes with adding probabilities for two paths of size one half.",
+      "predict": {
+        "question": "Two paths of amplitude size 0.5 meet with relative phase 180°. What is the probability of the outcome?",
+        "options": [
+          "0",
+          "0.5",
+          "1"
+        ],
+        "answer": "0",
+        "explanation": "At 180° the second amplitude is −0.5, so the sum is 0.5 − 0.5 = 0 and its square is 0. Adding probabilities would give 0.25 + 0.25 = 0.5, which is the classical answer, not the quantum one."
+      },
+      "steps": [
+        "Switch to Two paths. Set both sizes to 0.50 and the phase to 0°.",
+        "Read the quantum probability 1.000 and the classical sum 0.500.",
+        "Set the phase to 90°. Read 0.500 for both.",
+        "Set the phase to 180°. Read the quantum probability 0.000, while the classical sum stays 0.500."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A two-qubit measurement gives 00 with probability 0.45, 01 with 0.05 and 10 with 0.05. What is p(11)?",
+      "options": [
+        "0.45",
+        "0.55",
+        "0.05",
+        "0.25"
+      ],
+      "answer": "0.45",
+      "explanation": "The four probabilities of a distribution add to 1, so p(11) = 1 − 0.45 − 0.05 − 0.05 = 0.45. Answering 0.25 assumes the outcomes are equally likely, which nothing here says.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "p(00) = 0.45, p(01) = 0.05, p(10) = 0.05. Compute p(11).",
+        "answer": 0.45,
+        "tolerance": 0.005,
+        "explanation": "p(11) = 1 − 0.45 − 0.05 − 0.05 = 0.45, because the probabilities add to 1."
+      }
+    },
+    {
+      "question": "An outcome is +1 with probability 0.9 and −1 with probability 0.1. What is its mean?",
+      "options": [
+        "0.8",
+        "0.9",
+        "1",
+        "0.5"
+      ],
+      "answer": "0.8",
+      "explanation": "The mean is Σ x p(x) = (+1)(0.9) + (−1)(0.1) = 0.8, which for a ±1 outcome is p(+1) − p(−1). 0.9 is p(+1) itself, not the mean.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "p(+1) = 0.9 and p(−1) = 0.1. Compute the mean of the ±1 outcome.",
+        "answer": 0.8,
+        "tolerance": 0.005,
+        "explanation": "mean = p(+1) − p(−1) = 0.9 − 0.1 = 0.8."
+      }
+    },
+    {
+      "question": "A qubit gives 1 with probability 0.5. Measured 1,000 times, what is the standard error of the frequency of 1?",
+      "options": [
+        "About 0.016",
+        "About 0.5",
+        "About 0.0005",
+        "About 0.25"
+      ],
+      "answer": "About 0.016",
+      "explanation": "SE = √(p(1 − p)/N) = √(0.25/1000) = 0.0158. A common slip is to forget the square root, which gives 0.00025, far too small.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute the standard error √(p(1 − p)/N) for p = 0.5 and N = 1000. Give four decimal places.",
+        "answer": 0.0158,
+        "tolerance": 0.0005,
+        "explanation": "√(0.5 × 0.5 / 1000) = √0.00025 = 0.0158."
+      }
+    },
+    {
+      "question": "At p = 0.5, how many shots make the standard error 0.01?",
+      "options": [
+        "2,500",
+        "100",
+        "1,000",
+        "10,000"
+      ],
+      "answer": "2,500",
+      "explanation": "Solve √(p(1 − p)/N) = 0.01: N = 0.25 / 0.0001 = 2,500. Halving the error needs four times the shots, so 10,000 gives 0.005, not 0.01.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "How many shots N make √(0.5 × 0.5 / N) equal to 0.01?",
+        "answer": 2500,
+        "tolerance": 1,
+        "explanation": "N = p(1 − p)/SE² = 0.25 / 0.0001 = 2,500."
+      }
+    },
+    {
+      "question": "The joint distribution is p(00) = 0.4, p(01) = 0.1, p(10) = 0.2, p(11) = 0.3, with the left bit a and the right bit b. What is the marginal p(b = 1)?",
+      "options": [
+        "0.4",
+        "0.5",
+        "0.3",
+        "0.6"
+      ],
+      "answer": "0.4",
+      "explanation": "Add over the bit you ignore: p(b = 1) = p(01) + p(11) = 0.1 + 0.3 = 0.4. 0.5 is p(a = 1), the row sum, not the column sum.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "p(00) = 0.4, p(01) = 0.1, p(10) = 0.2, p(11) = 0.3. Compute p(b = 1), where b is the right bit.",
+        "answer": 0.4,
+        "tolerance": 0.005,
+        "explanation": "p(b = 1) = p(01) + p(11) = 0.1 + 0.3 = 0.4."
+      }
+    },
+    {
+      "question": "A qubit in 1 reads 1 with probability 0.9; a qubit in 0 reads 1 with probability 0.02. The qubit is in 1 with prior probability 0.5. Given a reading of 1, how likely is it that the qubit was in 1?",
+      "options": [
+        "About 0.978",
+        "0.9",
+        "0.5",
+        "0.98 exactly, since 1 − 0.02"
+      ],
+      "answer": "About 0.978",
+      "explanation": "Bayes' rule: p(in 1 | read 1) = 0.5 × 0.9 / (0.5 × 0.9 + 0.5 × 0.02) = 0.45 / 0.46 = 0.978. The common wrong move is to answer 0.9, which is p(read 1 | in 1), the condition the other way round.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Prior p(in 1) = 0.5, p(read 1 | in 1) = 0.9, p(read 1 | in 0) = 0.02. Compute p(in 1 | read 1) to three decimal places.",
+        "answer": 0.978,
+        "tolerance": 0.002,
+        "explanation": "0.45 / (0.45 + 0.01) = 0.45 / 0.46 = 0.978."
+      }
+    },
+    {
+      "question": "An outcome is reached by two paths with amplitudes 0.6 and 0.3, in phase. What is its probability?",
+      "options": [
+        "0.81",
+        "0.45",
+        "0.9",
+        "0.09"
+      ],
+      "answer": "0.81",
+      "explanation": "Amplitudes add before squaring: |0.6 + 0.3|² = 0.9² = 0.81. 0.45 is 0.6² + 0.3², the classical sum of probabilities, which leaves out the interference term 2 × 0.6 × 0.3 = 0.36. 0.9 forgets to square.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Two paths with amplitudes 0.6 and 0.3 in phase reach the same outcome. Compute |0.6 + 0.3|².",
+        "answer": 0.81,
+        "tolerance": 0.005,
+        "explanation": "Add the amplitudes, 0.6 + 0.3 = 0.9, then square: 0.81."
+      }
+    }
+  ]
+}
