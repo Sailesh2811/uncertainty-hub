@@ -66,7 +66,7 @@ export default function MbqcOneBit() {
       <p className="fig-dm-readout">
         <span>P(m = {m}): <b>{fmt(r.prob)}</b></span>
         <span>Qubit 2: <b>{v(out)}</b></span>
-        <span>Fidelity with X^m H Rz(θ)|ψ⟩: <b>{fmt(f)}</b></span>
+        <span>Fidelity with X<sup>m</sup> H Rz(θ)|ψ⟩: <b>{fmt(f)}</b></span>
       </p>
       <SettledReadout text={`Outcome ${m} has probability ${fmt(r.prob)}. Qubit 2 has Bloch vector ${v(out)}, fidelity ${fmt(f)} with the prediction.`} />
     </div>

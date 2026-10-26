@@ -36,9 +36,11 @@ import './chapters.css'
  * The cryogenics chapter (part 05) states that a gate is a pulse with
  * θ = 2π f t, that leakage grows as (Ω/α)² and that DRAG cuts it about a
  * hundredfold. This chapter derives those statements and checks the last one
- * with the three-level propagator: shaping and DRAG together cut the leakage
- * of a 20 ns π pulse about 720-fold against a square pulse, while DRAG on its
- * own cuts the Gaussian's gate error 230-fold and its leakage only fourfold.
+ * with the three-level propagator (20 ns π pulse, α = −250 MHz): shaping
+ * alone cuts leakage 178-fold against a square pulse, shaping and DRAG
+ * (β = −1/2) together 719-fold, while DRAG on its own cuts the Gaussian's
+ * gate error 231-fold and its leakage only 4.0-fold. At 10 ns the same
+ * factors are 65, 188, 55 and 2.9.
  *
  * Eight parts on four pages:
  *
@@ -66,12 +68,12 @@ const RECORD = [
 ]
 
 const RECAP = [
-  { claim: 'In the frame rotating with the drive, a resonant drive is the Hamiltonian (Ω/2)(cos φ X + sin φ Y): a rotation about an axis in the equator.', rests: 'The rotating-wave approximation drops terms at 2ω_d. Starting in |0⟩, P1 = sin²(Ωt/2); f = Ω/2π = 25 MHz gives a π pulse in 20 ns (Fig. 1).' },
+  { claim: 'In the frame rotating with the drive, a resonant drive is the Hamiltonian (Ω/2)(cos φ X + sin φ Y): a rotation about an axis in the equator.', rests: <>The rotating-wave approximation drops terms at 2ω<sub>d</sub>. Starting in |0⟩, P1 = sin²(Ωt/2); f = Ω/2π = 25 MHz gives a π pulse in 20 ns (Fig. 1).</> },
   { claim: 'A detuned drive oscillates faster and never fully inverts.', rests: 'Generalised Rabi frequency √(Ω² + Δ²), top Ω²/(Ω² + Δ²): 26.9 MHz and 0.862 at 25 and 10 MHz (Fig. 2).' },
-  { claim: 'The rotation angle is the pulse area, θ = ∫Ω(t) dt, whatever the shape.', rests: 'A 20 ns Gaussian has area 10.70 ns per unit peak, so its π pulse peaks at 46.7 MHz. Its spectrum at 250 MHz is 18 times weaker than a square pulse at 10 ns (Fig. 3).' },
+  { claim: 'The rotation angle is the pulse area, θ = ∫Ω(t) dt, whatever the shape.', rests: 'A 20 ns Gaussian has area 10.70 ns per unit peak, so its π pulse peaks at 46.7 MHz. At 10 ns its spectral weight 250 MHz from the carrier is 18 times below that of a square pulse (Fig. 3).' },
   { claim: 'Calibration measures what the model cannot know: the frequency by Ramsey, the amplitude by a Rabi sweep.', rests: 'A 0.5 MHz detuning gives a 2 µs fringe; the fits recover 0.500 MHz and 46.68 MHz from 400 shots a point (Fig. 4).' },
   { claim: 'A transmon has a third level α away, and a short pulse reaches it.', rests: 'At 20 ns and α = −250 MHz a square π pulse leaks 0.49%, the Gaussian 2.7 × 10⁻⁵ (Fig. 5).' },
-  { claim: 'DRAG adds β Ω′(t)/α on the other phase. β = −1 cancels leakage to first order; β = −1/2 cancels the phase error, which dominates.', rests: 'At 20 ns: error 4.34 × 10⁻³ to 1.88 × 10⁻⁵ (230 times), leakage 2.7 × 10⁻⁵ to 6.8 × 10⁻⁶ (4 times) (Fig. 6).' },
+  { claim: 'DRAG adds Q = β I′(t)/α on the other phase. β = −1 cancels leakage to first order; β = −1/2 cancels the phase error, which dominates.', rests: 'At 20 ns, Gaussian to Gaussian with β = −1/2: error 4.34 × 10⁻³ to 1.88 × 10⁻⁵ (230 times), leakage 2.7 × 10⁻⁵ to 6.8 × 10⁻⁶ (4 times). Against a square pulse, shaping and DRAG together cut leakage 720 times (Fig. 6).' },
   { claim: 'A two-qubit gate is a cross-resonance drive, echoed; a Z gate is a change of frame.', rests: 'With illustrative error terms the echo lifts the fidelity to ZX90 from 0.856 to 0.99983 (Fig. 7).' },
 ]
 
@@ -120,24 +122,24 @@ export default function PulseLevelControlChapter({ page = 0 }) {
             A Hamiltonian is the matrix that sets how a state changes in time:
             the state obeys i d|ψ⟩/dt = H|ψ⟩, with ħ = 1, so energies are
             written as angular frequencies. A qubit on its own, with
-            transition frequency ω_q, has
+            transition frequency ω<sub>q</sub>, has
           </p>
           <MathText value="H_0 \;=\; -\tfrac{\omega_q}{2}\, Z" display />
           <p>
             Left alone, the state precesses about the Z axis of the Bloch
-            sphere at ω_q, about 5 GHz times 2π for a transmon. A microwave
-            drive at frequency ω_d, amplitude Ω and phase φ adds a term
-            Ω cos(ω_d t − φ) X. The X couples |0⟩ and |1⟩, so the drive can
+            sphere at ω<sub>q</sub>, about 5 GHz times 2π for a transmon. A microwave
+            drive at frequency ω<sub>d</sub>, amplitude Ω and phase φ adds a term
+            Ω cos(ω<sub>d</sub>t − φ) X. The X couples |0⟩ and |1⟩, so the drive can
             move population between them.
           </p>
           <p>
             Now change frame. Describe the state as seen by an observer who
-            also turns about Z at ω_d. In that frame the qubit's own term
-            becomes −(ω_q − ω_d) Z/2, and the drive term splits into a slow
-            part and a part that oscillates at 2ω_d. The rotating-wave
+            also turns about Z at ω<sub>d</sub>. In that frame the qubit's own term
+            becomes −(ω<sub>q</sub> − ω<sub>d</sub>) Z/2, and the drive term splits into a slow
+            part and a part that oscillates at 2ω<sub>d</sub>. The rotating-wave
             approximation keeps the slow part and drops the fast one. It is
-            accurate when Ω is small next to ω_d: tens of megahertz against
-            gigahertz. What is left, with the detuning Δ = ω_q − ω_d, is
+            accurate when Ω is small next to ω<sub>d</sub>: tens of megahertz against
+            gigahertz. What is left, with the detuning Δ = ω<sub>q</sub> − ω<sub>d</sub>, is
           </p>
           <MathText value="H \;=\; -\tfrac{\Delta}{2}\, Z \;+\; \tfrac{\Omega}{2}\,\big(\cos\varphi\, X + \sin\varphi\, Y\big)" display />
           <p>
@@ -171,8 +173,8 @@ export default function PulseLevelControlChapter({ page = 0 }) {
           question="A resonant drive has f = Ω/2π = 25 MHz. How long are an X gate (θ = π) and a √X gate (θ = π/2), and what is P1 after the second from |0⟩?"
           steps={[
             { do: 'Ω = 2π × 25 MHz = 0.157 rad/ns.', why: 'Convert the ordinary frequency to an angular one.' },
-            { do: 't_π = π/Ω = 1/(2f) = 20 ns.', why: 'θ = Ωt = π.' },
-            { do: 't_π/2 = 10 ns.', why: 'Half the angle at the same rate.' },
+            { do: <>t<sub>π</sub> = π/Ω = 1/(2f) = 20 ns.</>, why: 'θ = Ωt = π.' },
+            { do: <>t<sub>π/2</sub> = 10 ns.</>, why: 'Half the angle at the same rate.' },
             { do: 'P1 = sin²(π/4) = 0.5.', why: 'P1 = sin²(θ/2).' },
           ]}
           answer={<p>20 ns for X and 10 ns for √X, which leaves |0⟩ as an equal superposition with P1 = 0.5. A π pulse takes 500 ns divided by f in MHz.</p>}
@@ -253,7 +255,7 @@ export default function PulseLevelControlChapter({ page = 0 }) {
           steps={[
             { do: 'W/2π = √(25² + 10²) = 26.9 MHz.', why: 'The two rates add as the sides of a right triangle.' },
             { do: 'Top = 25²/(25² + 10²) = 625/725 = 0.862.', why: 'Ω²/(Ω² + Δ²).' },
-            { do: 'P1(20 ns) = 0.862 × sin²(π × 26.9 MHz × 20 ns) = 0.850.', why: 'Wt/2 = π f_W t.' },
+            { do: 'P1(20 ns) = 0.862 × sin²(π × 26.9 MHz × 20 ns) = 0.850.', why: 'Wt/2 = π × (W/2π) × t, with W/2π = 26.9 MHz.' },
           ]}
           answer={<p>The pulse turns at 26.9 MHz and can never pass P1 = 0.862; after 20 ns it reaches 0.850. A 10 MHz frequency error spoils an X gate by fifteen percent, so the frequency must be known far better than this.</p>}
         />
@@ -292,14 +294,14 @@ export default function PulseLevelControlChapter({ page = 0 }) {
           </p>
           <MathText value="\theta \;=\; \int_0^{t_g} \Omega(t)\, dt" display />
           <p>
-            where t_g is the gate time. A square pulse of height Ω has area
-            Ω t_g, which is the θ = Ωt of part 01. Any other shape with the
+            where t<sub>g</sub> is the gate time. A square pulse of height Ω has area
+            Ωt<sub>g</sub>, which is the θ = Ωt of part 01. Any other shape with the
             same area gives the same rotation, as long as only two levels are
             involved.
           </p>
           <p>
             The envelope used here, and in the research studio that shares its
-            code, is a Gaussian of width σ = t_g/4, centred in the pulse, with
+            code, is a Gaussian of width σ = t<sub>g</sub>/4, centred in the pulse, with
             its value at the two ends subtracted so that it starts and ends at
             exactly zero. That subtraction is called lifting, and it stops the
             pulse from switching on with a jump. For a 20 ns pulse the area per
@@ -318,7 +320,7 @@ export default function PulseLevelControlChapter({ page = 0 }) {
         <Figure
           id="envelope"
           label="Same area, different spectrum"
-          caption="Set the pulse length. Top: a square and a lifted Gaussian π pulse of that length; the Gaussian's peak is higher so that the two areas agree. Bottom: how much of each pulse sits at a given offset from the carrier, on a log scale, with 250 MHz marked. At 10 ns the square keeps 0.127 of its weight there and the Gaussian 0.0070. The square's spectrum has zeros at multiples of 1/t_g, but between them it stays high."
+          caption={<>Set the pulse length. Top: a square and a lifted Gaussian π pulse of that length; the Gaussian's peak is higher so that the two areas agree. Bottom: how much of each pulse sits at a given offset from the carrier, on a log scale, with 250 MHz marked. At 10 ns the square keeps 0.127 of its weight there and the Gaussian 0.0070, 18 times less. The square's spectrum has zeros at multiples of 1/t<sub>g</sub>, but between them it stays high.</>}
         >
           <PulseEnvelope />
         </Figure>
@@ -329,8 +331,8 @@ export default function PulseLevelControlChapter({ page = 0 }) {
           title="Size a Gaussian π pulse"
           question="A lifted Gaussian of length 20 ns has area 10.70 ns per unit peak. What peak Rabi frequency makes it a π pulse, and how does that compare with a square pulse of the same length?"
           steps={[
-            { do: 'Need Ω_peak × 10.70 ns = π.', why: 'θ = area.' },
-            { do: 'Ω_peak = π/10.70 ns = 0.293 rad/ns, so f_peak = 46.7 MHz.', why: 'Divide by 2π for the ordinary frequency.' },
+            { do: <>Need Ω<sub>peak</sub> × 10.70 ns = π.</>, why: 'θ = area.' },
+            { do: <>Ω<sub>peak</sub> = π/10.70 ns = 0.293 rad/ns, so f<sub>peak</sub> = 46.7 MHz.</>, why: 'Divide by 2π for the ordinary frequency.' },
             { do: 'A square 20 ns π pulse needs 25 MHz.', why: 'Area 20 ns.' },
           ]}
           answer={<p>The Gaussian peaks at 46.7 MHz, 1.87 times the square pulse's 25 MHz. A smooth pulse of the same length costs more peak power, and buys a narrower spectrum.</p>}
@@ -402,7 +404,7 @@ export default function PulseLevelControlChapter({ page = 0 }) {
         <Figure
           id="calibration"
           label="Two calibrations, fitted"
-          caption="Simulated data, 400 shots a point, with the fit drawn through it. Rabi: a 20 ns Gaussian on a three-level transmon; the fit sin²(πa/2a_π) gives a_π = 46.68 MHz against a true 46.69. Ramsey: drag the detuning; the fringes keep their shape and change their period, 2 µs at 0.5 MHz, and the fit reads the detuning back. New shots redraws the noise and moves the fits only slightly."
+          caption={<>Simulated data, 400 shots a point, with the fit drawn through it. Rabi: a 20 ns Gaussian on a three-level transmon, peak amplitude a on the axis; the fit sin²(πa/2a<sub>π</sub>) gives the π amplitude a<sub>π</sub> = 46.68 MHz against a true 46.69. Ramsey: drag the detuning; the fringes keep their shape and change their period, 2 µs at 0.5 MHz, and the fit reads the detuning back. New shots redraws the noise and moves the fits only slightly.</>}
         >
           <PulseCalibration />
         </Figure>
@@ -541,26 +543,31 @@ export default function PulseLevelControlChapter({ page = 0 }) {
           </p>
           <MathText value="Q(t) \;=\; \beta\, \frac{I'(t)}{\alpha}" display />
           <p>
-            Here β is a dimensionless coefficient and α the anharmonicity, so Q
-            is the same size whatever α is. Q integrates to zero, because I
-            starts and ends at zero, so it adds no rotation of its own about Y.
+            Here β is a pure number and α the anharmonicity. Dividing by α is
+            what makes β a pure number: the same β means the same correction on
+            a device with a different α. Q integrates to zero, because I starts
+            and ends at zero, so it adds no rotation of its own about Y.
           </p>
           <p>
             Leakage first. To first order, the amplitude that reaches |2⟩ from
             |1⟩ is proportional to the drive's spectrum at the 1 to 2
-            transition, ∫(I + iQ) e^(iαt) dt. Integrating the derivative by
-            parts turns iQ into −β times I, so the integral is (1 + β) times
-            the plain pulse's. At β = −1 the drive has a zero exactly on that
+            transition, ∫(I + iQ) e<sup>iαt</sup> dt. Integrating the
+            derivative by parts turns the iQ term into β times the I term, so
+            the integral is (1 + β) times the plain pulse's. At β = −1 the drive has a zero exactly on that
             transition, and leakage vanishes to first order.
           </p>
           <p>
             The phase error second. Even with no population left in |2⟩, the
             nearby level pushes |1⟩ during the pulse (a light shift of order
             Ω²/α), so the qubit picks up an unwanted Z rotation. Motzoi and
-            co-authors showed that the quadrature at β = −1/2 cancels this to
-            first order, with a small shift of the drive frequency added.
-            Gambetta, Motzoi, Merkel and Wilhelm (2011) showed that leakage and
-            phase error want different β when only one coefficient is used.
+            co-authors' first-order pulse is a quadrature
+            −I′(t)/(2α), which is β = −1/2 in this chapter's convention,
+            together with a small shift of the drive frequency. Gambetta,
+            Motzoi, Merkel and Wilhelm (2011) showed that with one quadrature
+            coefficient the two errors want different values: β = −1/2
+            cancels the phase error to first order and β = −1 cancels the
+            leakage. The figures here keep the drive frequency fixed and leave
+            the shift out.
           </p>
           <p>
             Which matters more? Fig. 6 answers with the propagator. For a
@@ -586,9 +593,9 @@ export default function PulseLevelControlChapter({ page = 0 }) {
             { do: 'Gaussian, β = 0: error 4.34 × 10⁻³, leakage 2.75 × 10⁻⁵.', why: 'Part 05.' },
             { do: 'β = −1/2: error 1.88 × 10⁻⁵, leakage 6.79 × 10⁻⁶.', why: 'The propagator.' },
             { do: 'Error falls 230-fold, leakage 4-fold. The best β for the error is −0.497, next to −1/2.', why: 'The phase error dominates.' },
-            { do: 'Against the square pulse (leakage 4.88 × 10⁻³, error 6.52 × 10⁻³): leakage falls 720-fold and error 347-fold.', why: 'Shaping and DRAG together.' },
+            { do: 'Against the square pulse (leakage 4.88 × 10⁻³, error 6.52 × 10⁻³): leakage falls 720-fold and error 346-fold.', why: 'Shaping and DRAG together. Shaping alone gave 180-fold in leakage.' },
           ]}
-          answer={<p>A hundredfold is the right order for what shaping and DRAG together do to a square pulse, and for what DRAG does to the gate error. DRAG at β = −1/2 does much less to a Gaussian's leakage, fourfold, because it is tuned to the phase error.</p>}
+          answer={<p>Against a square pulse, shaping and DRAG together cut the leakage 720-fold: 180-fold from the shaping, then a further fourfold from DRAG. DRAG at β = −1/2 cuts a Gaussian's gate error 230-fold but its leakage only fourfold, because it is tuned to the phase error. So a hundredfold is the right order only for shaping and DRAG together, and the factor depends on gate time: at 10 ns it is about 190-fold.</p>}
         />
 
         <Rail>
@@ -608,7 +615,7 @@ export default function PulseLevelControlChapter({ page = 0 }) {
 
         <SelfCheck
           question="The quadrature Q is proportional to I′. Why does adding it not change the rotation angle about Y?"
-          answer="The angle from Q is ∫Q dt = (β/α)∫I′ dt = (β/α)(I(t_g) − I(0)) = 0, because the lifted envelope starts and ends at zero. Q changes the path, not the net Y rotation."
+          answer="The angle from Q is ∫Q dt = (β/α)∫I′ dt = (β/α)(I(tg) − I(0)) = 0, because the lifted envelope starts and ends at zero. Q changes the path, not the net Y rotation."
         />
       </Part>
       )}
@@ -652,8 +659,8 @@ export default function PulseLevelControlChapter({ page = 0 }) {
           </p>
           <p>
             Z rotations need no pulse at all. Z(θ) followed by a pulse at phase
-            φ is the same as a pulse at phase φ + θ followed by Z(θ). So a Z gate
-            is implemented by adding θ to the phase of every later pulse on that
+            φ is the same as a pulse at phase φ − θ followed by Z(θ). So a Z gate
+            is implemented by subtracting θ from the phase of every later pulse on that
             qubit, a change of frame in the control software. A final Z before a
             measurement in the Z basis changes nothing. This virtual Z takes no
             time and has no error.

@@ -6,9 +6,9 @@ import SettledReadout from './SettledReadout'
  * Fig. - one query at a time.
  *
  * Two real Grover runs on N items: one with no marked item, one with item 0
- * marked. The dots are the measured distance ‖ψ_t − ψ_t^x‖ after t queries;
- * the line is the hybrid bound, which adds 2|α_x| = 2/√N per query (the
- * unmarked run stays at |s⟩, so α_x never changes). The dots never cross the
+ * marked. The dots are the measured distance ‖ψ_t − ψ_t^w‖ after t queries;
+ * the line is the hybrid bound, which adds 2|α_w| = 2/√N per query (the
+ * unmarked run stays at |s⟩, so α_w never changes). The dots never cross the
  * line, and they meet it after the first query.
  */
 
@@ -47,11 +47,11 @@ export default function LbOneQuery() {
           <text key={r.t} x={sx(r.t)} y={H - P + 12} fontSize="9" textAnchor="middle" fill="var(--text-muted)">{r.t}</text>
         ))}
         <text x={W / 2} y={H - 4} fontSize="10" textAnchor="middle" fill="var(--text-secondary)">queries t</text>
-        <text x={P + 4} y={P - 6} fontSize="9" fill="var(--ch-accent)">bound Σ 2|α_x|</text>
-        <text x={P + 90} y={P - 6} fontSize="9" fill="var(--signal)">measured ‖ψ_t − ψ_t^x‖</text>
+        <text x={P + 4} y={P - 18} fontSize="9" fill="var(--ch-accent)">bound Σ 2|α<tspan baselineShift="sub" fontSize="7">w</tspan>|</text>
+        <text x={P + 90} y={P - 18} fontSize="9" fill="var(--signal)">measured ‖ψ<tspan baselineShift="sub" fontSize="7">t</tspan> − ψ<tspan baselineShift="sub" fontSize="7">t</tspan><tspan baselineShift="super" fontSize="7">w</tspan>‖</text>
       </svg>
       <p className="fig-dm-readout">
-        <span>α_x = 1/√N = <b>{rows[0].alpha.toFixed(4)}</b></span>
+        <span>α<sub>w</sub> = 1/√N = <b>{rows[0].alpha.toFixed(4)}</b></span>
         <span>after {last.t}: distance <b>{last.dist.toFixed(3)}</b>, bound <b>{last.bound.toFixed(3)}</b></span>
       </p>
       <SettledReadout text={`N ${N}: after ${last.t} queries the distance is ${last.dist.toFixed(3)}, the bound ${last.bound.toFixed(3)}.`} />

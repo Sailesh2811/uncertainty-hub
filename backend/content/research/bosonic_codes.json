@@ -36,7 +36,7 @@
     },
     {
       "id": "objective_4",
-      "description": "Say why a cat qubit has biased noise: bit flips scale as e^(−2|α|²) and phase flips grow with |α|²."
+      "description": "Say why a cat qubit has biased noise: bit flips scale as exp(−2|α|²) and phase flips grow with |α|²."
     },
     {
       "id": "objective_5",
@@ -81,14 +81,14 @@
       "title": "Bigger Cats Trade Bit Flips for Phase Flips",
       "goal": "Measure how the two error scales of a cat qubit change with its mean photon number.",
       "predict": {
-        "question": "At κt = 0.01, you raise |α|² from 2 to 8. What happens to the phase-flip probability and to the bit-flip scale e^(−2|α|²)?",
+        "question": "At κt = 0.01, you raise |α|² from 2 to 8. What happens to the phase-flip probability and to the bit-flip scale $e^{-2|\\alpha|^2}$?",
         "options": [
           "Both fall, because a bigger cat is a better qubit",
           "Phase flips grow about fourfold; the bit-flip scale falls by more than five orders of magnitude",
           "Phase flips fall; the bit-flip scale grows"
         ],
         "answer": "Phase flips grow about fourfold; the bit-flip scale falls by more than five orders of magnitude",
-        "explanation": "Phase flips come from lost photons, about |α|²κt, so four times the photons gives about four times the flips: 0.0188 to 0.0736. Bit flips need a jump between |α⟩ and |−α⟩, whose overlap e^(−2|α|²) goes from 0.0183 to 1.13e−7. That gap is the biased noise an outer repetition code can exploit."
+        "explanation": "Phase flips come from lost photons, about |α|²κt, so four times the photons gives about four times the flips: 0.0188 to 0.0736. Bit flips need a jump between |α⟩ and |−α⟩, whose overlap $e^{-2|\\alpha|^2}$ goes from 0.0183 to 1.13e−7. That gap is the biased noise an outer repetition code can exploit."
       },
       "steps": [
         "Choose Cat qubit. Set κt to 0.01 and |α|² to 2. Read P(phase flip): 0.0188, and the bit-flip scale: 0.0183.",
@@ -112,7 +112,7 @@
         "explanation": "A shift is corrected only if it is within √π/2 = 0.886 of the right peak. The error probability is a Gaussian tail, which grows much faster than the width: the effective width goes from 0.300 to 0.458 and the count from 30 to 522."
       },
       "steps": [
-        "Choose GKP. Set the squeezing to 10 dB and the noise width σ to 0.2. Read σ_eff: 0.300, and the logical errors in 5,000: 30 (the formula expects 31).",
+        "Choose GKP. Set the squeezing to 10 dB and the noise width σ to 0.2. Read the effective width $\\sigma_{\\text{eff}}$: 0.300, and the logical errors in 5,000: 30 (the formula expects 31).",
         "Set σ to 0.3: 181 errors. Set σ to 0.4: 522.",
         "Set σ back to 0.3 and lower the squeezing to 6 dB: 551 errors.",
         "Raise the squeezing to 15 dB: 60 errors. Better squeezing narrows every peak, which acts like less noise."
@@ -145,12 +145,28 @@
       "importance": "Stabilises cat states with two-photon processes, the basis of the cat qubit of part 04."
     },
     {
-      "id": "ofek_2016",
-      "title": "Extending the Lifetime of a Quantum Bit with Error Correction in Superconducting Circuits",
-      "authors": ["Nissim Ofek", "and colleagues"],
+      "id": "michael_2016",
+      "title": "New Class of Quantum Error-Correcting Codes for a Bosonic Mode",
+      "authors": ["Marios H. Michael", "et al."],
       "year": 2016,
       "type": "research_paper",
-      "importance": "Runs the cat code with repeated parity measurements and reaches about break-even."
+      "importance": "Introduces the binomial codes named in part 07."
+    },
+    {
+      "id": "ofek_2016",
+      "title": "Extending the Lifetime of a Quantum Bit with Error Correction in Superconducting Circuits",
+      "authors": ["Nissim Ofek", "et al."],
+      "year": 2016,
+      "type": "research_paper",
+      "importance": "Runs the four-component cat code with repeated parity measurements and reaches the break-even point (Nature, 2016)."
+    },
+    {
+      "id": "fluhmann_2019",
+      "title": "Encoding a Qubit in a Trapped-Ion Mechanical Oscillator",
+      "authors": ["Christa Flühmann", "et al."],
+      "year": 2019,
+      "type": "research_paper",
+      "importance": "Prepares GKP states in the motion of a trapped ion (Nature, 2019)."
     },
     {
       "id": "guillaud_mirrahimi_2019",
@@ -161,9 +177,17 @@
       "importance": "Concatenates biased cat qubits with a repetition code, the idea behind Fig. 8."
     },
     {
+      "id": "grimm_2020",
+      "title": "Stabilization and Operation of a Kerr-Cat Qubit",
+      "authors": ["Alexander Grimm", "et al."],
+      "year": 2020,
+      "type": "research_paper",
+      "importance": "Stabilises a cat with a Kerr nonlinearity and a two-photon drive, and reads it out and runs gates while it stays stabilised (Nature, 2020)."
+    },
+    {
       "id": "lescanne_2020",
       "title": "Exponential Suppression of Bit-Flips in a Qubit Encoded in an Oscillator",
-      "authors": ["Raphaël Lescanne", "and colleagues"],
+      "authors": ["Raphaël Lescanne", "Marius Villiers", "Théau Peronnin", "Alain Sarlette", "Matthieu Delbecq", "Benjamin Huard", "Takis Kontos", "Mazyar Mirrahimi", "Zaki Leghtas"],
       "year": 2020,
       "type": "research_paper",
       "importance": "Observes bit-flip times growing exponentially with photon number in a stabilised cat."
@@ -171,45 +195,61 @@
     {
       "id": "campagne_ibarcq_2020",
       "title": "Quantum Error Correction of a Qubit Encoded in Grid States of an Oscillator",
-      "authors": ["Philippe Campagne-Ibarcq", "and colleagues"],
+      "authors": ["Philippe Campagne-Ibarcq", "et al."],
       "year": 2020,
       "type": "research_paper",
-      "importance": "Stabilises a GKP qubit in a superconducting cavity."
+      "importance": "Stabilises and corrects a GKP qubit in a superconducting cavity with repeated measurements of both quadratures, without post-selection (Nature, 2020)."
+    },
+    {
+      "id": "puri_2020",
+      "title": "Bias-Preserving Gates with Stabilized Cat Qubits",
+      "authors": ["Shruti Puri", "et al."],
+      "year": 2020,
+      "type": "research_paper",
+      "importance": "Shows a CNOT between stabilised cats that keeps the noise biased, which part 04 relies on."
     },
     {
       "id": "sivak_2023",
       "title": "Real-Time Quantum Error Correction Beyond Break-Even",
-      "authors": ["Volodymyr Sivak", "and colleagues"],
+      "authors": ["Volodymyr V. Sivak", "et al."],
       "year": 2023,
       "type": "research_paper",
-      "importance": "GKP error correction whose corrected qubit outlives the best uncorrected encoding in the device."
+      "importance": "Real-time GKP error correction whose corrected qubit lasts about 2.3 times longer than the best uncorrected encoding in the device (Nature, 2023)."
+    },
+    {
+      "id": "putterman_2025",
+      "title": "Hardware-Efficient Quantum Error Correction via Concatenated Bosonic Qubits",
+      "authors": ["Harald Putterman", "et al."],
+      "year": 2025,
+      "type": "research_paper",
+      "importance": "The Ocelot chip: stabilised cat qubits in a repetition code of distance 3 and 5, with the logical phase-flip error falling as the distance grows (Nature, 2025)."
     }
   ],
   "open_questions": [
     {
       "question": "Which outer code makes the best use of the biased noise of cat qubits?",
-      "importance": "A repetition code is enough only while bit flips stay negligible across a whole computation. Codes tailored to biased noise, such as variants of the surface code, protect against both error types with less overhead than an unbiased code. Which one wins depends on how well the bias survives real gates, measurements and leakage, which is still being measured."
+      "importance": "A repetition code is enough only while bit flips stay negligible across a whole computation. Codes tailored to biased noise, such as variants of the surface code, protect against both error types with less overhead than an unbiased code. As of October 2026, which one wins depends on how well the bias survives real gates, measurements and leakage, which is still being measured."
     },
     {
       "question": "Can GKP states be prepared quickly, reliably and with enough squeezing at scale?",
-      "importance": "A GKP qubit is only as good as its squeezing: Fig. 7 shows the logical error rising steeply as the peaks widen. Preparation today uses many controlled steps through a nonlinear ancilla, whose own errors limit the result, and optical GKP sources for photonic machines face the same question with different hardware."
+      "importance": "A GKP qubit is only as good as its squeezing: Fig. 7 shows the logical error rising steeply as the peaks widen. Preparation in microwave cavities uses many controlled steps through a nonlinear ancilla, whose own errors limit the result. Optical GKP states for photonic machines have been made, but as of October 2026 they remain far from the squeezing and rate a fault-tolerant machine needs."
     },
     {
       "question": "Which bosonic code performs best under realistic noise, not just photon loss?",
-      "importance": "Cat, GKP and binomial codes are each designed for a simple model. Real cavities also see dephasing, heating, Kerr nonlinearity and errors spreading from the transmon that controls them. Comparisons under full noise models, with realistic correction circuits, give different rankings than comparisons under loss alone."
+      "importance": "Cat, GKP and binomial codes are each designed for a simple model. Real cavities also see dephasing, heating, Kerr nonlinearity and errors spreading from the transmon that controls them. Comparisons under full noise models, with realistic correction circuits, give different rankings than comparisons under loss alone, and as of October 2026 no code is a clear winner."
     },
     {
       "question": "How many oscillators and ancillas does one logical qubit need at a useful error rate?",
-      "importance": "Bosonic codes promise lower overhead because each physical element already corrects some errors. Whether that holds depends on the outer code distance needed, the ancilla circuits per cycle, and the wiring and cryogenic cost of each cavity. Estimates differ widely between architectures and are still being refined as devices grow."
+      "importance": "Bosonic codes promise lower overhead because each physical element already corrects some errors. Whether that holds depends on the outer code distance needed, the ancilla circuits per cycle, and the wiring and cryogenic cost of each cavity. As of October 2026 the largest bosonic demonstrations protect a single logical qubit, and estimates for a useful machine differ widely between architectures."
     },
     {
       "question": "Can the analog information from a GKP measurement be fully exploited by an outer decoder?",
-      "importance": "Each GKP correction returns a remainder that says how confident the correction is, not just a bit. Decoders that weight surface-code syndromes by those remainders can tolerate more noise, but they are slower and harder to run in real time, and how much of the gain survives in hardware is open."
+      "importance": "Each GKP correction returns a remainder that says how confident the correction is, not just a bit. Decoders that weight surface-code syndromes by those remainders can tolerate more noise, but they are slower and harder to run in real time. As of October 2026, how much of the gain survives in hardware is open."
     }
   ],
   "summary": {
     "id": "summary",
     "title": "Lesson Summary",
-    "content": "A harmonic oscillator has Fock states |n⟩ with n photons. A coherent state |α⟩ has a Poisson photon number with mean |α|² and spread |α|. Its infinitely many levels leave room to store a qubit in one device, protected against the dominant error, photon loss at rate κ. Each photon survives a time t with probability e^(−κt), so a Fock state keeps fidelity e^(−nκt); for one photon, loss is the amplitude damping channel.\n\nCat states |C±⟩ ∝ |α⟩ ± |−α⟩ contain only even or only odd photon numbers. A lost photon maps |C+⟩ to |C−⟩ and flips the parity, which can be measured without learning the stored state; the four-component cat code uses this to detect losses (Leghtas and colleagues, 2013; Ofek and colleagues, 2016, about break-even). With |α⟩ and |−α⟩ as computational states, bit flips scale as the overlap ⟨α|−α⟩ = e^(−2|α|²), while phase flips grow as about |α|²κt. That biased noise lets a repetition code against phase flips act as the outer code (Guillaud and Mirrahimi, 2019), and stabilised cats show bit-flip times growing exponentially with photon number (Lescanne and colleagues, 2020).\n\nGKP code words (Gottesman, Kitaev and Preskill, 2001) are combs of position peaks spaced 2√π, with |1⟩ offset by √π. Finite squeezing gives each peak a width Δ/√2. A shift is measured modulo √π and undone, which succeeds when it is smaller than √π/2; for Gaussian shifts of width 0.3 the logical error is 0.63%. GKP correction has passed break-even in a superconducting cavity (Sivak and colleagues, 2023). Both codes serve as inner codes beneath an outer qubit code."
+    "content": "A harmonic oscillator has Fock states |n⟩ with n photons. A coherent state |α⟩ has a Poisson photon number with mean |α|² and spread |α|. Its infinitely many levels leave room to store a qubit in one device, protected against the dominant error, photon loss at rate κ. Each photon survives a time t with probability exp(−κt), so a Fock state keeps fidelity exp(−nκt); for one photon, loss is the amplitude damping channel.\n\nCat states |C±⟩ ∝ |α⟩ ± |−α⟩ contain only even or only odd photon numbers. A lost photon maps |C+⟩ to |C−⟩ and flips the parity, which can be measured without learning the stored state; the four-component cat code uses this to detect losses (Leghtas and colleagues, 2013; Ofek and colleagues, 2016, at break-even). With |α⟩ and |−α⟩ as computational states, bit flips scale as the overlap ⟨α|−α⟩ = exp(−2|α|²), while phase flips grow as about |α|²κt. That biased noise lets a repetition code against phase flips act as the outer code (Guillaud and Mirrahimi, 2019), and stabilised cats show bit-flip times growing exponentially with photon number (Lescanne and colleagues, 2020).\n\nGKP code words (Gottesman, Kitaev and Preskill, 2001) are combs of position peaks spaced 2√π, with |1⟩ offset by √π. Finite squeezing gives each peak a width Δ/√2. A shift is measured modulo √π and undone, which succeeds when it is smaller than √π/2; for Gaussian shifts of width 0.3 the logical error is 0.63%. GKP correction has passed break-even in a superconducting cavity (Sivak and colleagues, 2023). Both codes serve as inner codes beneath an outer qubit code; the Ocelot chip runs cat qubits under a repetition code (Putterman and colleagues, 2025)."
   }
 }

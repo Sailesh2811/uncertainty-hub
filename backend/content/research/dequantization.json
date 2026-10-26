@@ -46,7 +46,7 @@
       "description": "Write an honest classical baseline: same input model, best known classical algorithm, same output, end-to-end cost."
     }
   ],
-  "header_intro": "In 2017 a quantum algorithm for recommendation systems was reported to be exponentially faster than any known classical method, given a data structure that prepares rows of the preference matrix as quantum states. In 2018 Ewin Tang gave a classical algorithm with the same dependence on the size of the matrix, given classical sampling access to the same data. This chapter explains length-squared sampling, why low rank makes it work, which quantum speedups it removes and which it does not, and how to set an honest classical baseline.",
+  "header_intro": "In 2017 a quantum algorithm for recommendation systems was reported to be exponentially faster than any known classical method, given a data structure that prepares rows of the preference matrix as quantum states. In 2018 Ewin Tang gave a classical algorithm with the same dependence on the size of the matrix, given classical sampling access to the same data. This lesson explains length-squared sampling, why low rank makes it work, which quantum speedups it removes and which it does not, and how to set an honest classical baseline.",
   "simulation": {
     "type": "dequantization_lab",
     "section_title": "Dequantization Lab",
@@ -93,7 +93,7 @@
         "Choose Recommend. Keep Observed 50%, Length-squared and k = 20.",
         "Read hits per user 4.46 of 5, own ratings only 2.65, and tastes in the sample 5 of 5.",
         "Switch to Uniform. Hits fall to 3.87 and only 3 of the 5 tastes are in the sample.",
-        "Switch back to Length-squared and set Observed to 30%. Hits fall to 2.27: with fewer ratings the sampled rows are noisier than the taste structure.",
+        "Switch back to Length-squared and set Observed to 30%. Hits fall to 2.27 and only 4 of the 5 tastes are in the sample: with fewer ratings the sampled rows are too noisy to show the tastes.",
         "Set Observed to 70%: 4.96 hits per user."
       ]
     },
@@ -102,21 +102,21 @@
       "title": "Polynomially Slower Can Still Be Very Slow",
       "goal": "Compare the published costs of the quantum and the dequantized classical algorithms, and find when Tang's algorithm beats reading the matrix.",
       "predict": {
-        "question": "For a million by million matrix (10^12 entries), rank k = 10 and precision ε = 0.1, how does Tang's classical cost k^12 ε^−12 log2(mn) compare with reading every entry once?",
+        "question": "For a million by million matrix ($10^{12}$ entries), rank k = 10 and precision ε = 0.1, how does Tang's classical cost $k^{12}\\varepsilon^{-12}\\log_2(mn)$ compare with reading every entry once?",
         "options": [
           "Far smaller, because it is polylogarithmic in the size",
-          "Far larger, about 10^25.6 against 10^12",
+          "Far larger, about $10^{25.6}$ against $10^{12}$",
           "About equal"
         ],
-        "answer": "Far larger, about 10^25.6 against 10^12",
-        "explanation": "k^12 ε^−12 is 10^12 × 10^12 = 10^24, and log2(10^12) is about 40, giving about 10^25.6. Polylogarithmic in size says how the cost grows, not how large it is: at these parameters reading the matrix is cheaper until it has about 10^25.9 entries."
+        "answer": "Far larger, about $10^{25.6}$ against $10^{12}$",
+        "explanation": "$k^{12}\\varepsilon^{-12}$ is $10^{12} \\times 10^{12} = 10^{24}$, and $\\log_2(10^{12})$ is about 40, giving about $10^{25.6}$. Polylogarithmic in size says how the cost grows, not how large it is: at these parameters reading the matrix is cheaper until it has about $10^{25.9}$ entries."
       },
       "steps": [
-        "Choose Costs. Keep m = n = 10^6, k = 10, ε = 0.1 and d = 10.",
-        "Read every entry: 10^12.0. Tang 2019: 10^25.6. Tang beats reading above 10^25.9 entries.",
-        "Read the quantum recommendation stand-in, 10^4.2, and note it is labelled a stand-in.",
-        "Set k to 2. Tang falls to 10^17.2 and the crossover to 10^17.4. Now set ε to 0.5: Tang is 10^8.8, below reading the matrix.",
-        "Set k back to 10 and ε to 0.1. Compare quantum SVT 10^2.5 with Bakshi and Tang 2024, 10^15.0, and the previous classical bound, 10^31.0."
+        "Choose Costs. Keep m = n = $10^{6}$, k = 10, ε = 0.1 and d = 10.",
+        "Read every entry: $10^{12.0}$. Tang 2019: $10^{25.6}$. Tang beats reading above $10^{25.9}$ entries.",
+        "Read the quantum recommendation stand-in, $10^{4.2}$. It is a stand-in, because the paper states only poly(k) polylog(mn).",
+        "Set k to 2. Tang falls to $10^{17.2}$ and the crossover to $10^{17.4}$. Now set ε to 0.5: Tang is $10^{8.8}$, below reading the matrix.",
+        "Set k back to 10 and ε to 0.1. Compare quantum SVT $10^{2.5}$ with Bakshi and Tang 2024, $10^{15.0}$, and the previous classical bound, $10^{31.0}$."
       ]
     }
   ],
@@ -127,7 +127,7 @@
       "authors": ["Iordanis Kerenidis", "Anupam Prakash"],
       "year": 2017,
       "type": "research_paper",
-      "importance": "The quantum algorithm of part 01: a sample from a low-rank approximation in time poly(k) polylog(mn), given a quantum-accessible data structure."
+      "importance": "The quantum algorithm of part 01: a sample from a low-rank approximation in time poly(k) polylog(mn), given a quantum-accessible data structure. Posted in 2016, published at ITCS 2017."
     },
     {
       "id": "tang_2019",
@@ -135,7 +135,7 @@
       "authors": ["Ewin Tang"],
       "year": 2019,
       "type": "research_paper",
-      "importance": "The classical algorithm of part 02 and the cost quoted from its Section 1.3."
+      "importance": "The classical algorithm of part 02 and the cost quoted from its Section 1.3. Posted in 2018, published at STOC 2019."
     },
     {
       "id": "fkv_2004",
@@ -159,7 +159,7 @@
       "authors": ["Nai-Hui Chia", "András Gilyén", "Tongyang Li", "Han-Hsuan Lin", "Ewin Tang", "Chunhao Wang"],
       "year": 2020,
       "type": "research_paper",
-      "importance": "The general framework of part 05: classical singular value transformation for low-rank matrices with sample and query access."
+      "importance": "The general framework of part 05: classical singular value transformation for low-rank matrices with sample and query access, and the previous bound d²²k³/ε⁶ in Fig. 5. Published at STOC 2020."
     },
     {
       "id": "bakshi_tang_2024",
@@ -167,7 +167,7 @@
       "authors": ["Ainesh Bakshi", "Ewin Tang"],
       "year": 2024,
       "type": "research_paper",
-      "importance": "The exponents in Fig. 5: d^11 k^2/ε^2 classically against d√k/ε for the quantum transformation."
+      "importance": "The exponents in Fig. 5: d¹¹k²/ε² classically against d√k/ε for the quantum transformation, with k the stable rank. Published at SODA 2024."
     },
     {
       "id": "hhl_2009",
@@ -183,7 +183,7 @@
       "authors": ["Hsin-Yuan Huang", "Richard Kueng", "John Preskill"],
       "year": 2021,
       "type": "research_paper",
-      "importance": "An example of a proved exponential separation when learning from quantum data, part 05."
+      "importance": "An example of a proved exponential separation when learning from quantum data, part 05: predicting every Pauli expectation value of an n-qubit state takes exponentially many copies without quantum memory and O(n) with it."
     }
   ],
   "open_questions": [
@@ -193,7 +193,7 @@
     },
     {
       "question": "Are the polynomial gaps between quantum and dequantized algorithms tight?",
-      "importance": "Classical exponents have fallen fast: Bakshi and Tang (2024) brought singular value transformation from the previous d^22 k^3/ε^6 to d^11 k^2/ε^2. Lower bounds for classical algorithms with sampling access exist only in some settings. Until the gaps are pinned down, a quantum advantage on low-rank problems is a statement about current algorithms, not about the problem."
+      "importance": "Classical exponents have fallen fast: Bakshi and Tang (2024) brought singular value transformation from the previous d²²k³/ε⁶ to d¹¹k²/ε². Lower bounds for classical algorithms with sampling access exist only in some settings. Until the gaps are pinned down, a quantum advantage on low-rank problems is a statement about current algorithms, not about the problem."
     },
     {
       "question": "What is a fair input model when comparing quantum and classical algorithms?",
@@ -211,6 +211,6 @@
   "summary": {
     "id": "summary",
     "title": "Lesson Summary",
-    "content": "Kerenidis and Prakash (2017) gave a quantum algorithm that samples a recommendation for a user from a low-rank approximation of a preference matrix in time poly(k) polylog(mn), given a data structure that prepares rows of the matrix as quantum states. Classical algorithms known then read the whole matrix, so the speedup looked exponential.\n\nTang (2019) gave a classical algorithm with the same log(mn) dependence on size, given sample and query access: reading any entry and drawing rows and entries by length-squared sampling. Its cost is about k^12 ε^−12 log(mn), polynomially worse in rank and precision. The exponential separation came from the input model.\n\nLength-squared sampling draws row i with probability ‖A_i‖²/‖A‖_F², then entry j with probability A_ij²/‖A_i‖². Measuring a prepared row state gives the same distribution, and a tree of partial sums gives it classically. Frieze, Kannan and Vempala (2004) showed that k such rows span a rank-r approximation with error at most the best rank-r error plus r/k, independent of the size; at full rank this fails.\n\nThe technique dequantized many low-rank quantum machine learning algorithms (Gilyén, Lloyd and Tang 2018; Chia et al. 2020), but polynomial gaps remain and can be large (Bakshi and Tang 2024). Sparse high-rank linear algebra, Hamiltonian simulation and learning from quantum data are not dequantized. An honest baseline uses the same input model, the best classical algorithm, the same output and the end-to-end cost including loading and readout, at realistic sizes."
+    "content": "Kerenidis and Prakash (2017) gave a quantum algorithm that samples a recommendation for a user from a low-rank approximation of a preference matrix in time poly(k) polylog(mn), given a data structure that prepares rows of the matrix as quantum states. Classical algorithms known then read the whole matrix, so the speedup looked exponential.\n\nTang (2019) gave a classical algorithm with the same log(mn) dependence on size, given sample and query access: reading any entry and drawing rows and entries by length-squared sampling. Its cost is about k¹² ε⁻¹² log(mn), a polynomial of degree 12 in the rank and 12 in 1/ε, so polynomially worse in rank and precision. The exponential separation came from the input model.\n\nLength-squared sampling draws row i with probability ‖Aᵢ‖² divided by the sum of all squared entries, then entry j with probability Aᵢⱼ²/‖Aᵢ‖². Measuring a prepared row state gives the same distribution, and a tree of partial sums gives it classically. Frieze, Kannan and Vempala (2004) showed that k such rows span a rank-r approximation with error at most the best rank-r error plus r/k, independent of the size; at full rank this fails.\n\nThe technique dequantized many low-rank quantum machine learning algorithms (Gilyén, Lloyd and Tang 2018; Chia et al. 2020), but polynomial gaps remain and can be large (Bakshi and Tang 2024). Sparse high-rank linear algebra, Hamiltonian simulation, factoring and learning from quantum data are not dequantized. An honest baseline uses the same input model, the best classical algorithm, the same output and the end-to-end cost including loading and readout, at realistic sizes."
   }
 }

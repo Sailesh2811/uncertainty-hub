@@ -148,7 +148,7 @@ export default function MatrixLab({ lesson }) {
       <div className="soft-panel p-4 md:p-5" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <MatrixPicker name="A" m={a} />
         <div role="group" aria-label="State" style={row}>
-          <span className="section-eyebrow" style={{ minWidth: 80 }}>State ψ</span>
+          <span className="section-eyebrow" style={{ minWidth: 80 }}>State <span style={{ textTransform: 'none' }}>ψ</span></span>
           {STATE_PRESETS.map((s) => (
             <button key={s} type="button" aria-pressed={statePreset === s} onClick={() => setStatePreset(s)} style={pill(statePreset === s)}>{s}</button>
           ))}

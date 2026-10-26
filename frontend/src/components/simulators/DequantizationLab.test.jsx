@@ -16,7 +16,12 @@ const lesson = JSON.parse(readFileSync(join(
   '..', '..', '..', '..', 'backend', 'content', 'research', 'dequantization.json',
 ), 'utf8'))
 
-const read = (label) => screen.getByText(label).nextElementSibling.textContent
+// A power of ten renders as 10<sup>x</sup>; read it back as 10^x.
+const read = (label) => {
+  const dd = screen.getByText(label).nextElementSibling.cloneNode(true)
+  dd.querySelectorAll('sup').forEach((s) => s.replaceWith(`^${s.textContent}`))
+  return dd.textContent
+}
 const set = (label, value) => fireEvent.change(document.querySelector(`input[aria-label="${label}"]`), { target: { value: String(value) } })
 const mode = (label) => fireEvent.click(within(document.querySelector('[aria-label="Lab mode"]')).getByText(label))
 const choose = (group, label) => fireEvent.click(within(document.querySelector(`[aria-label="${group}"]`)).getByText(label))
@@ -61,22 +66,22 @@ describe('DequantizationLab', () => {
     render(<DequantizationLab lesson={lesson} />)
     mode('Costs')
     expect(read('Read every entry, mn')).toBe('10^12.0')
-    expect(read('Tang 2019, k¹²ε⁻¹²log2(mn)')).toBe('10^25.6')
+    expect(read('Tang 2019, k¹²ε⁻¹²log₂(mn)')).toBe('10^25.6')
     expect(read('Tang beats reading above')).toBe('10^25.9 entries')
-    expect(read('Quantum recommendation (stand-in k·log2(mn)²)')).toBe('10^4.2')
+    expect(read('Quantum recommendation (stand-in k·log₂(mn)²)')).toBe('10^4.2')
     expect(read('Quantum SVT, d√k/ε')).toBe('10^2.5')
     expect(read('Bakshi and Tang 2024, d¹¹k²/ε²')).toBe('10^15.0')
     expect(read('Previous classical, d²²k³/ε⁶')).toBe('10^31.0')
     set('Rank k', 2)
-    expect(read('Tang 2019, k¹²ε⁻¹²log2(mn)')).toBe('10^17.2')
+    expect(read('Tang 2019, k¹²ε⁻¹²log₂(mn)')).toBe('10^17.2')
     expect(read('Tang beats reading above')).toBe('10^17.4 entries')
     choose('Precision', 'ε = 0.5')
-    expect(read('Tang 2019, k¹²ε⁻¹²log2(mn)')).toBe('10^8.8')
+    expect(read('Tang 2019, k¹²ε⁻¹²log₂(mn)')).toBe('10^8.8')
   })
 
   it('the guided experiments quote the numbers the lab shows', () => {
     const text = JSON.stringify(lesson.guided_experiments)
-    for (const n of ['0.124', '0.313', '0.543', '0.027', '0.096', '0.410', '0.454', '0.727', '4.46', '2.65', '3.87', '2.27', '4.96', '10^25.6', '10^25.9', '10^17.2', '10^17.4', '10^8.8', '10^2.5', '10^15.0', '10^31.0']) {
+    for (const n of ['0.124', '0.313', '0.543', '0.027', '0.096', '0.410', '0.454', '0.727', '4.46', '2.65', '3.87', '2.27', '4.96', '10^{25.6}', '10^{25.9}', '10^{17.2}', '10^{17.4}', '10^{8.8}', '10^{2.5}', '10^{15.0}', '10^{31.0}']) {
       expect(text).toContain(n)
     }
   })

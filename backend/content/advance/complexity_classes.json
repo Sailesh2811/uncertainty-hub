@@ -39,7 +39,7 @@
     {
       "id": "complexity_exp_2",
       "title": "Count the paths",
-      "goal": "See that a path sum visits 2^h paths for h Hadamards while holding only one path in memory.",
+      "goal": "See that a path sum visits 2ʰ paths for h Hadamards while holding only one path in memory.",
       "predict": {
         "question": "The seed 5 circuit on 4 qubits at depth 6 has 11 Hadamards. How many paths does the path sum visit?",
         "options": [
@@ -48,7 +48,7 @@
           "2048"
         ],
         "answer": "2048",
-        "explanation": "Only H branches, into two paths, so 11 Hadamards give 2^11 = 2048 paths. The other gates send each basis state to one basis state with a phase and add no paths."
+        "explanation": "Only H branches, into two paths, so 11 Hadamards give 2¹¹ = 2048 paths. The other gates send each basis state to one basis state with a phase and add no paths."
       },
       "steps": [
         "Choose Path sum. Set Qubits n to 4, Seed to 5 and Output y to |0000⟩.",
@@ -63,20 +63,20 @@
       "title": "Watch Porter-Thomas appear",
       "goal": "Compare a shallow and a deep random circuit on 12 qubits with the exponential law.",
       "predict": {
-        "question": "For a deep random circuit on 12 qubits, what fraction of the outputs have 2^n p above 1?",
+        "question": "For a deep random circuit on 12 qubits, what fraction of the outputs have 2ⁿ p above 1?",
         "options": [
           "About 0.37",
           "About 0.5",
           "Almost none"
         ],
         "answer": "About 0.37",
-        "explanation": "Under Porter-Thomas, Pr[2^n p > 1] = e^(−1) = 0.368. The rescaled probabilities have mean 1 but are skewed: most outputs lie below the mean and a few lie well above it, so fewer than half exceed 1."
+        "explanation": "Under Porter-Thomas, Pr[2ⁿ p > 1] = e⁻¹ = 0.368. The rescaled probabilities have mean 1 but are skewed: most outputs lie below the mean and a few lie well above it, so fewer than half exceed 1."
       },
       "steps": [
         "Choose Porter-Thomas and set n = 12.",
-        "Set Depth to 1. Read Fraction 2^n p > 1, 0.197, and the second moment, 9.110.",
-        "Set Depth to 20. Read Fraction 2^n p > 1, 0.354, against the law 0.368.",
-        "Read Fraction 2^n p > 2, 0.134, against 0.135, and the second moment, 2.152, against 2."
+        "Set Depth to 1. Read Fraction 2ⁿ p > 1, 0.197, and the second moment, 9.110.",
+        "Set Depth to 20. Read Fraction 2ⁿ p > 1, 0.354, against the law 0.368.",
+        "Read Fraction 2ⁿ p > 2, 0.134, against 0.135, and the second moment, 2.152, against 2."
       ]
     }
   ],
@@ -96,7 +96,7 @@
         "prompt": "Brute force for SAT tries every assignment of n variables. How many assignments are there for n = 20?",
         "answer": 1048576,
         "tolerance": 0.5,
-        "explanation": "2^20 = 1,048,576. Checking one certificate needs only one pass over the clauses."
+        "explanation": "2²⁰ = 1,048,576. Checking one certificate needs only one pass over the clauses."
       }
     },
     {
@@ -126,17 +126,17 @@
         "It only works for circuits without Hadamard gates"
       ],
       "answer": "It computes an amplitude by visiting the paths one at a time, holding one path in memory, though it takes exponential time",
-      "explanation": "PSPACE limits memory, not time. The depth-first sum needs memory proportional to the number of gates and time proportional to 2^h. It does not show BQP ⊆ P, which would need polynomial time.",
+      "explanation": "PSPACE limits memory, not time. The depth-first sum holds one path, about n bits at each of the g gates, so its memory is polynomial, while its time grows as 2ʰ. It does not show BQP ⊆ P, which would need polynomial time.",
       "drill": {
         "type": "numeric",
         "prompt": "A circuit of H, T, X, Z and CNOT gates contains 10 Hadamards. How many paths does its path sum have from one input?",
         "answer": 1024,
         "tolerance": 0.5,
-        "explanation": "Only H branches into two, so the count is 2^10 = 1024."
+        "explanation": "Only H branches into two, so the count is 2¹⁰ = 1024."
       }
     },
     {
-      "question": "A statevector of 50 qubits stores 2^50 complex amplitudes at 16 bytes each. Roughly how much memory is that?",
+      "question": "A statevector of 50 qubits stores 2⁵⁰ complex amplitudes at 16 bytes each. Roughly how much memory is that?",
       "options": [
         "About 18 petabytes",
         "About 800 bytes",
@@ -144,18 +144,18 @@
         "About 18 terabytes"
       ],
       "answer": "About 18 petabytes",
-      "explanation": "2^50 × 16 = 2^54 ≈ 1.8 × 10^16 bytes, which is 18 petabytes. 800 bytes would be 50 amplitudes, a common slip that forgets the amplitudes are indexed by bitstrings.",
+      "explanation": "2⁵⁰ × 16 = 2⁵⁴ ≈ 1.8 × 10¹⁶ bytes, which is 18 petabytes. 800 bytes would be 50 amplitudes, a common slip that forgets the amplitudes are indexed by bitstrings.",
       "drill": {
         "type": "numeric",
-        "prompt": "Compute 2^50 × 16 bytes in petabytes (1 petabyte = 10^15 bytes).",
+        "prompt": "Compute 2⁵⁰ × 16 bytes in petabytes (1 petabyte = 10¹⁵ bytes).",
         "answer": 18.0,
         "tolerance": 0.2,
         "unit": "petabytes",
-        "explanation": "2^54 = 1.80 × 10^16 bytes = 18.0 petabytes."
+        "explanation": "2⁵⁴ = 1.80 × 10¹⁶ bytes = 18.0 petabytes."
       }
     },
     {
-      "question": "Why is factoring believed not to be NP-complete?",
+      "question": "Factoring is not known to be NP-hard. Why is it believed not to be NP-complete?",
       "options": [
         "It is in NP ∩ coNP, and an NP-complete problem in coNP would force NP = coNP",
         "Because Shor's algorithm solves it in polynomial time",
@@ -174,24 +174,24 @@
         "Nothing, since sampling is not a decision problem"
       ],
       "answer": "The polynomial hierarchy would collapse to its third level",
-      "explanation": "Postselecting the classical sampler would give PostBPP = PostBQP = PP, and with Toda's theorem PH ⊆ P^PP ⊆ Σ3 (Bremner, Jozsa and Shepherd 2011). It does not imply P = NP or anything about factoring; the hardness is about sampling, made rigorous through postselection."
+      "explanation": "Postselecting the classical sampler would give PostBPP = PostBQP = PP, and with Toda's theorem PH ⊆ $P^{PP}$ = $P^{PostBPP}$ ⊆ Σ3 (Bremner, Jozsa and Shepherd 2011). It does not imply P = NP or anything about factoring; the hardness is about sampling, made rigorous through postselection."
     },
     {
-      "question": "Under the Porter-Thomas law, what fraction of the outputs of a deep random circuit have 2^n p > 2?",
+      "question": "Under the Porter-Thomas law, what fraction of the outputs of a deep random circuit have 2ⁿ p > 2?",
       "options": [
-        "e^(−2), about 0.135",
+        "e⁻², about 0.135",
         "1/2",
         "1/4",
-        "2^(−n)"
+        "2⁻ⁿ"
       ],
-      "answer": "e^(−2), about 0.135",
-      "explanation": "The rescaled probability y = 2^n p is exponential with mean 1, so Pr[y > t] = e^(−t). A half would hold for a symmetric distribution, but this one is skewed: most outputs are light and a few are heavy.",
+      "answer": "e⁻², about 0.135",
+      "explanation": "The rescaled probability y = 2ⁿ p is exponential with mean 1, so Pr[y > t] = e⁻ᵗ. A half would hold for a symmetric distribution, but this one is skewed: most outputs are light and a few are heavy.",
       "drill": {
         "type": "numeric",
-        "prompt": "Compute Pr[2^n p > 2] = e^(−2) under the Porter-Thomas law.",
+        "prompt": "Compute Pr[2ⁿ p > 2] = e⁻² under the Porter-Thomas law.",
         "answer": 0.135,
         "tolerance": 0.003,
-        "explanation": "e^(−2) ≈ 0.1353."
+        "explanation": "e⁻² ≈ 0.1353."
       }
     }
   ]

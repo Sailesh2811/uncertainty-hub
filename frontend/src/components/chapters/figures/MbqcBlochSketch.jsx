@@ -23,6 +23,12 @@ const AXES = [
   { r: { x: 0, y: 0, z: 1 }, t: 'z' },
 ]
 
+// How many earlier labelled points sit within a few units of point i.
+function stackIndex(points, i) {
+  const p = points[i]
+  return points.slice(0, i).filter((q) => q.label && Math.hypot(sx(q.r) - sx(p.r), sy(q.r) - sy(p.r)) < 8).length
+}
+
 export default function MbqcBlochSketch({ points = [], label, maxWidth = 220 }) {
   return (
     <svg viewBox="0 0 200 200" role="img" aria-label={label}
@@ -41,7 +47,14 @@ export default function MbqcBlochSketch({ points = [], label, maxWidth = 220 }) 
           {!p.hollow && <line x1={C} y1={C} x2={sx(p.r)} y2={sy(p.r)} stroke="var(--ch-accent)" strokeWidth="2" />}
           <circle cx={sx(p.r)} cy={sy(p.r)} r={p.hollow ? 7 : 4.5}
             fill={p.hollow ? 'none' : 'var(--ch-accent)'} stroke={p.hollow ? 'var(--signal)' : 'var(--ch-accent)'} strokeWidth="2" />
-          {p.label && <text x={sx(p.r) + 9} y={sy(p.r) - 7} fontSize="10" fill="var(--text-secondary)">{p.label}</text>}
+          {p.label && (
+            // Points that coincide (the usual case: output on its prediction)
+            // stack their labels instead of printing one over the other, and
+            // a label right of centre is anchored at its end so it stays in
+            // the viewBox.
+            <text x={sx(p.r) + (sx(p.r) > C ? -9 : 9)} y={sy(p.r) - 7 + 12 * stackIndex(points, i)}
+              textAnchor={sx(p.r) > C ? 'end' : 'start'} fontSize="10" fill="var(--text-secondary)">{p.label}</text>
+          )}
         </g>
       ))}
     </svg>

@@ -22,7 +22,8 @@ import { CHAPTER_LESSON_IDS } from './chapterRegistry.js'
 import {
   rabiP1, maxP1, generalizedRabiMHz, piPulseNs, rabiAngleDeg, ramseyP1, ramseyPeriodNs, gaussianEnvelope,
   amplitudeForAngleMHz, spectrumAt, squareEnvelope, rabiSweep, fitRabi, ramseyData, fitRamsey, findPiAmplitude,
-  squareAtTime, gaussianAtTime, dragReport, crGate, crTimeNs, cryoLeakage,
+  squareAtTime, gaussianAtTime, dragReport, crGate, crTimeNs, cryoLeakage, dragSpectrumAt,
+  axisRotation, rz, matMul, gateFidelity,
 } from '../../lib/quantum/pulses.js'
 
 vi.setConfig({ testTimeout: 60000 })
@@ -168,7 +169,7 @@ describe('the numbers the chapter quotes', () => {
     expect(gaussianAtTime({ alphaMHz: -250, tg: 10 }).leakage).toBeCloseTo(3.1e-4, 5)
   })
 
-  it('part 06: 230-fold error, 4-fold leakage; best β −0.497; 720-fold and 347-fold against square', () => {
+  it('part 06: 230-fold error, 4-fold leakage; best β −0.497; 720-fold and 346-fold against square; 190-fold at 10 ns', () => {
     const d = dragReport({ alphaMHz: -250, tg: 20 })
     const sq = squareAtTime({ alphaMHz: -250, tg: 20 })
     expect(d.gaussian.error).toBeCloseTo(4.34e-3, 5)
@@ -181,7 +182,23 @@ describe('the numbers the chapter quotes', () => {
     expect(d.minLeak.leakage).toBeLessThan(1e-9)
     expect(sq.error).toBeCloseTo(6.52e-3, 5)
     expect(sq.leakage / d.firstOrder.leakage).toBeCloseTo(720, -1)
-    expect(sq.error / d.firstOrder.error).toBeCloseTo(347, -1)
+    expect(Math.round(sq.error / d.firstOrder.error)).toBe(346)
+    expect(sq.leakage / d.gaussian.leakage).toBeCloseTo(180, -1)
+    const at10 = dragReport({ alphaMHz: -250, tg: 10 })
+    expect(squareAtTime({ alphaMHz: -250, tg: 10 }).leakage / at10.firstOrder.leakage).toBeCloseTo(190, -1)
+  })
+
+  it('part 06: the (1 + β) factor puts a spectral zero on the 1 to 2 transition at β = −1', () => {
+    const at = (beta) => dragSpectrumAt({ tg: 20, alphaMHz: -250, beta, fMHz: -250 })
+    expect(at(-0.5) / at(0)).toBeCloseTo(0.5, 2)
+    expect(at(-1) / at(0)).toBeLessThan(1e-3)
+  })
+
+  it('part 07: Z(θ) then a pulse at φ equals a pulse at φ − θ then Z(θ)', () => {
+    const th = 0.7, ph = 0.3, ang = Math.PI / 2
+    const lhs = matMul(axisRotation(ph, ang), rz(th))
+    expect(gateFidelity(lhs, matMul(rz(th), axisRotation(ph - th, ang)))).toBeCloseTo(1, 9)
+    expect(gateFidelity(lhs, matMul(rz(th), axisRotation(ph + th, ang)))).toBeLessThan(0.9)
   })
 
   it('part 07: 125 ns, plain 0.856, echoed 0.99983; IX 2 MHz gives 0.584', () => {

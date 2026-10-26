@@ -61,7 +61,7 @@ export default function BosonBias() {
         <line x1={sx(nbar)} y1={T} x2={sx(nbar)} y2={H - B} stroke="var(--border-strong)" />
         <circle cx={sx(nbar)} cy={sy(bx)} r="3.5" fill="var(--ch-accent)" />
         <circle cx={sx(nbar)} cy={sy(here)} r="3.5" fill="var(--warning)" />
-        <text x={sx(3.2)} y={sy(bitFlipScale(3)) + 4} fontSize="8" fill="var(--ch-accent-text)">bit flips, e^(−2|α|²)</text>
+        <text x={sx(5)} y={sy(bitFlipScale(5)) - 6} fontSize="8" fill="var(--ch-accent-text)">bit flips, e<tspan dy="-3" fontSize="6">−2|α|²</tspan></text>
         <text x={W - R} y={sy(pz[pz.length - 1]) + 12} fontSize="8" textAnchor="end" fill="var(--text-secondary)">phase flips</text>
         <text x={(L + W) / 2} y={H - 4} fontSize="9" textAnchor="middle" fill="var(--text-secondary)">mean photon number |α|²</text>
       </svg>

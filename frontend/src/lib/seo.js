@@ -408,7 +408,7 @@ export const PROJECT_SEO = {
   },
   'transpile-and-run-on-ibm': {
     title: 'Transpile and Run on IBM Quantum Hardware',
-    description: 'Decompose a circuit into native gates, route it onto a heavy hex chip, predict its result from the calibration, mitigate readout errors and compare with a real run.',
+    description: 'Decompose a circuit into native gates, route it onto a heavy hex chip, predict its result from the calibration, mitigate readout errors and check the prediction against Qiskit and Aer.',
   },
   'ramsey-magnetometer': {
     title: 'Build a Ramsey Magnetometer from a Diamond Spin',

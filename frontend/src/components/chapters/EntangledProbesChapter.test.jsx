@@ -23,7 +23,7 @@ import { CHAPTER_LESSON_IDS } from './chapterRegistry.js'
 import {
   ghzCircuitState, parityOfState, decodeProbability, fringePeriod, ghzDeltaPhi, productDeltaPhi,
   ghzVisibility, qubitCoherence, optimalRunTime, bestFrequencyError, crossoverTime, ladderEstimate,
-  seededRng, twistedMoments, principalVariances, winelandXi2, toDb, optimalTwist, squeezingSlope,
+  seededRng, circDist, twistedMoments, principalVariances, winelandXi2, toDb, optimalTwist, squeezingSlope,
 } from '../../lib/quantum/entangledProbes.js'
 
 const render = (ui) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>)
@@ -166,6 +166,8 @@ describe('the numbers the chapter quotes', () => {
     expect(L.map((s) => s.estimate.toFixed(3))).toEqual(['1.837', '1.963', '1.963', '1.974'])
     expect(L[1].theta).toBeCloseTo(3.927, 3)
     expect(L[1].candidates.map((c) => c.toFixed(3))).toEqual(['1.963', '5.105'])
+    expect(circDist(L[1].candidates[0], L[0].estimate)).toBeCloseTo(0.13, 2)
+    expect(circDist(L[1].candidates[1], L[0].estimate)).toBeCloseTo(3.02, 2)
     expect(L[3].error).toBeCloseTo(0.026, 3)
     expect(L[3].uses).toBe(720)
   })

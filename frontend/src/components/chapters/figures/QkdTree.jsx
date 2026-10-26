@@ -47,7 +47,7 @@ export default function QkdTree() {
         </label>
       </div>
 
-      <svg viewBox={`0 0 ${W + 40} ${H + 10}`} className="fig-qc-curve" style={{ maxWidth: '24rem', display: 'block', marginInline: 'auto' }} role="img"
+      <svg viewBox={`0 0 ${W + 60} ${H + 10}`} className="fig-qc-curve" style={{ maxWidth: '24rem', display: 'block', marginInline: 'auto' }} role="img"
         aria-label={`Probability tree for intercept and resend at f ${f.toFixed(2)}. Error leaf probability ${e.toFixed(3)}.`}>
         {edge(nodes.root, nodes.left, `1 − f`, 'a')}
         {edge(nodes.root, nodes.eve, 'f', 'b')}

@@ -5,7 +5,7 @@ import SettledReadout from './SettledReadout'
 /**
  * Fig. - three cost formulas side by side, constants dropped.
  *
- * HHL 2009: log₂N · s² · κ² / ε. The near-optimal quantum solvers (Costa et
+ * HHL 2009: log₂N · s² · κ² / ε. The optimal quantum solver (Costa et
  * al. 2022): log₂N · s · κ · ln(1/ε). Classical conjugate gradient for a
  * positive definite A: N · s · √κ · ln(1/ε). Sparsity s = 4, precision
  * ε = 0.01. The bars are on a log scale. Constants are dropped, so only the
@@ -22,7 +22,7 @@ const EPS = 0.01
 
 const ROWS = [
   { k: 'HHL 2009', f: hhlCost, color: 'var(--ch-accent)' },
-  { k: 'Near-optimal', f: optimalCost, color: 'var(--signal)' },
+  { k: 'Optimal 2022', f: optimalCost, color: 'var(--signal)' },
   { k: 'Conjugate gradient', f: conjugateGradientCost, color: 'var(--text-muted)' },
 ]
 
@@ -43,13 +43,13 @@ export default function HhlCost() {
     <div className="fig-dm-panel">
       <div className="fig-dm-controls">
         <label className="fig-dm-slider">
-          <span>N = 2^</span>
+          <span>log₂ N</span>
           <input type="range" min="10" max="40" step="1" value={logN} onChange={(e) => setLogN(Number(e.target.value))}
             aria-label="Size N, power of two" aria-valuetext={`2 to the ${logN}`} />
           <b>{logN}</b>
         </label>
         <label className="fig-dm-slider">
-          <span>κ = 10^</span>
+          <span>log₁₀ κ</span>
           <input type="range" min="0" max="4" step="0.5" value={lk} onChange={(e) => setLk(Number(e.target.value))}
             aria-label="Condition number, power of ten" aria-valuetext={`kappa ${kappa.toFixed(0)}`} />
           <b>{lk}</b>

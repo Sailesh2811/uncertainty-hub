@@ -6,7 +6,7 @@ import SettledReadout from './SettledReadout'
  * Fig. - a ladder of probe sizes 1, 2, 4, 8 pins down φ.
  *
  * Each stage reads a probe that gathers Mφ with the cos and the sin setting,
- * 24 shots each, and gets θ = Mφ mod 2π. That leaves M candidates for φ, 2π/M
+ * 24 shots each, and gets β = Mφ mod 2π. That leaves M candidates for φ, 2π/M
  * apart; the previous stage's estimate picks one. Seeded, so the same seed
  * draws the same table.
  */
@@ -35,7 +35,7 @@ export default function ProbeLadder() {
         <thead>
           <tr>
             <th scope="col">Probe M</th>
-            <th scope="col">θ = Mφ mod 2π</th>
+            <th scope="col">β = Mφ mod 2π</th>
             <th scope="col">Candidates</th>
             <th scope="col">Estimate</th>
             <th scope="col">Error</th>

@@ -116,7 +116,7 @@ function Paths() {
         <dl style={facts}>
           <Fact label="Gates">{circuit.length}</Fact>
           <Fact label="Hadamards h">{r.h}</Fact>
-          <Fact label="Paths 2^h">{r.paths}</Fact>
+          <Fact label="Paths 2ʰ">{r.paths}</Fact>
           <Fact label="Paths ending on y">{r.tooMany ? 'not run' : r.ending}</Fact>
           <Fact label="Amplitude by path sum">{r.tooMany ? 'not run' : cplx(r.re, r.im)}</Fact>
           <Fact label="Amplitude by statevector">{cplx(sv.re[yy], sv.im[yy])}</Fact>
@@ -161,11 +161,11 @@ function Porter() {
           {[0, 2, 4, 6].map((t) => <text key={t} x={sx(t)} y={H - 2} fontSize="9" textAnchor="middle" fill="var(--text-muted)">{t}</text>)}
         </svg>
         <dl style={facts}>
-          <Fact label="Fraction 2^n p > 1">{r.above1.toFixed(3)}</Fact>
-          <Fact label="Law e^(−1)">{porterThomasTail(1).toFixed(3)}</Fact>
-          <Fact label="Fraction 2^n p > 2">{r.above2.toFixed(3)}</Fact>
-          <Fact label="Law e^(−2)">{porterThomasTail(2).toFixed(3)}</Fact>
-          <Fact label="Second moment 2^n Σp²">{r.Z.toFixed(3)}</Fact>
+          <Fact label="Fraction 2ⁿ p > 1">{r.above1.toFixed(3)}</Fact>
+          <Fact label="Law e⁻¹">{porterThomasTail(1).toFixed(3)}</Fact>
+          <Fact label="Fraction 2ⁿ p > 2">{r.above2.toFixed(3)}</Fact>
+          <Fact label="Law e⁻²">{porterThomasTail(2).toFixed(3)}</Fact>
+          <Fact label="Second moment 2ⁿ Σp²">{r.Z.toFixed(3)}</Fact>
           <Fact label="Outputs">{2 ** n}</Fact>
         </dl>
         <SettledReadout text={`${n} qubits, depth ${depth}: ${r.above1.toFixed(3)} of outputs above 1, ${r.above2.toFixed(3)} above 2, second moment ${r.Z.toFixed(3)}.`} />

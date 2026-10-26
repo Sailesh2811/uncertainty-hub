@@ -26,7 +26,7 @@
           "They are equal, because Q is the same"
         ],
         "answer": "BB84's: about 0.43 against 0.23",
-        "explanation": "BB84 pays only for error correction and for what Eve learns from Q: 1 − 2h(0.05) = 0.427. The device-independent rate bounds Eve from S instead, h((1 + √((S/2)² − 1))/2) = 0.489, which costs more: 1 − 0.286 − 0.489 = 0.225. Assuming less about the devices costs key."
+        "explanation": "BB84 pays only for error correction and for what Eve learns from Q: 1 − 2h(0.05) = 0.427. The device-independent rate bounds Eve from S instead, $h\\big((1 + \\sqrt{(S/2)^2 - 1})/2\\big)$ = 0.489, which costs more: 1 − 0.286 − 0.489 = 0.225. Assuming less about the devices costs key."
       },
       "steps": [
         "Press Set 0°, 90°, 45°, −45°, and set the visibility and the detector efficiency to 1.00.",
@@ -72,7 +72,7 @@
           "Yes: detector efficiency does not change the key error"
         ],
         "answer": "No: the key error is 9% and the rate is zero",
-        "explanation": "A silent detector answers +1, so a key round is wrong when exactly one side misses: Q = η(1 − η) = 0.09. With S = 2.311 the Eve term is 0.742, and 1 − h(0.09) − 0.742 is below zero. The simple rate needs η above about 0.923."
+        "explanation": "A silent detector answers +1, so a key round is wrong when exactly one side misses: $Q = \\eta(1 - \\eta) = 0.09$. With S = 2.311 the Eve term is 0.742, and 1 − h(0.09) − 0.742 is below zero. The simple rate needs η above about 0.923."
       },
       "steps": [
         "Press Set 0°, 90°, 45°, −45° and set the visibility to 1.00.",
@@ -96,7 +96,7 @@
       "explanation": "With equal measurement angles the correlator is cos 0 = 1, so the outcomes always agree, in Z and in X. A classical bit sent to both would agree in Z but fail in X, and no signal passes between the two sides: each bit on its own is a fair coin."
     },
     {
-      "question": "A source makes Werner pairs v·Φ+ + (1 − v)·I/4 with v = 0.94. What sifted error rate Q do Alice and Bob see?",
+      "question": "A source makes Werner pairs $v\\,\\Phi^+ + (1 - v)\\,I/4$ with v = 0.94. What sifted error rate Q do Alice and Bob see?",
       "options": [
         "3%",
         "6%",
@@ -132,7 +132,7 @@
       }
     },
     {
-      "question": "Alice and Bob measure S_AB = 2.6. By the monogamy bound S_AB² + S_AC² ≤ 8, what is the largest CHSH value Alice could share with Eve?",
+      "question": "Alice and Bob measure $S_{AB} = 2.6$. By the monogamy bound $S_{AB}^2 + S_{AC}^2 \\le 8$, what is the largest CHSH value Alice could share with Eve?",
       "options": [
         "About 1.11",
         "About 2.6",
@@ -140,13 +140,13 @@
         "About 1.24"
       ],
       "answer": "About 1.11",
-      "explanation": "S_AC² ≤ 8 − 6.76 = 1.24, so S_AC ≤ √1.24 ≈ 1.11, below the local limit 2. 1.24 is S_AC², not S_AC; 2.6 ignores monogamy.",
+      "explanation": "$S_{AC}^2 \\le 8 - 6.76 = 1.24$, so $S_{AC} \\le \\sqrt{1.24} \\approx 1.11$, below the local limit 2. The tempting 1.24 is $S_{AC}^2$, not $S_{AC}$; 2.6 ignores monogamy.",
       "drill": {
         "type": "numeric",
-        "prompt": "Compute the largest S_AC allowed by S_AB² + S_AC² ≤ 8 when S_AB = 2.6.",
+        "prompt": "Compute the largest $S_{AC}$ allowed by $S_{AB}^2 + S_{AC}^2 \\le 8$ when $S_{AB} = 2.6$.",
         "answer": 1.114,
         "tolerance": 0.01,
-        "explanation": "√(8 − 2.6²) = √1.24 ≈ 1.114."
+        "explanation": "$\\sqrt{8 - 2.6^2} = \\sqrt{1.24} \\approx 1.114$."
       }
     },
     {
@@ -161,7 +161,7 @@
       "explanation": "Equal angles give E = 1, so the bits agree and form the key. The rounds with Bob at ±45° are the four CHSH settings; their outcomes are made public to estimate S. Alice at 90° with Bob at 0° gives E = 0 and is discarded."
     },
     {
-      "question": "With black-box devices the key rate is r ≥ 1 − h(Q) − h((1 + √((S/2)² − 1))/2). What is r for S = 2.7 and Q = 3%?",
+      "question": "With black-box devices the key rate is $r \\ge 1 - h(Q) - h\\big((1 + \\sqrt{(S/2)^2 - 1})/2\\big)$. What is r for S = 2.7 and Q = 3%?",
       "options": [
         "About 0.53",
         "About 0.81",
@@ -172,7 +172,7 @@
       "explanation": "h(0.03) = 0.194. (S/2)² − 1 = 0.8225, its root is 0.907, and h((1 + 0.907)/2) = h(0.953) = 0.272. So r = 1 − 0.194 − 0.272 = 0.534. 0.81 forgets Eve's term; the rate is lower than BB84's 0.611 at the same Q because it assumes nothing about the devices.",
       "drill": {
         "type": "numeric",
-        "prompt": "Compute r = 1 − h(Q) − h((1 + √((S/2)² − 1))/2) for S = 2.7 and Q = 0.03.",
+        "prompt": "Compute $r = 1 - h(Q) - h\\big((1 + \\sqrt{(S/2)^2 - 1})/2\\big)$ for S = 2.7 and Q = 0.03.",
         "answer": 0.534,
         "tolerance": 0.005,
         "explanation": "h(0.03) = 0.194 and h(0.953) = 0.272, so r = 0.534."

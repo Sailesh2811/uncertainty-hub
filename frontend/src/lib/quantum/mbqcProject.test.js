@@ -4,8 +4,10 @@ import { describe, expect, it } from 'vitest'
 import {
   clusterAmplitudes, negativeCount, stabilizerExpectations, teleport, wireFidelity, allPatterns,
   patternSummary, runWire, wireFrame, flipBit, runPair, pairCorrection, purityA, resources, bloch,
-  DEFAULT_ANGLES, INPUT_PSI, linearCluster, expectation,
+  DEFAULT_ANGLES, INPUT_PSI, linearCluster, expectation, fidelity, bondProbability, percolate,
+  spanningFraction, seededRng,
 } from './mbqcProject.js'
+import * as lesson from './mbqc.js'
 
 const bitsOf = (s) => s.split('').map(Number)
 
@@ -102,6 +104,62 @@ describe('two wires and a rung (code step 6)', () => {
     const r = runPair({ outcomes: [0, 0, 0, 0] })
     expect(purityA(r.target)).toBeCloseTo(0.8545, 4)
     expect(runPair({ outcomes: [0, 0, 0, 0], rung: false }).fidelity).toBeCloseTo(0.8912, 4)
+  })
+})
+
+describe('the lesson and the project share one angle convention', () => {
+  it('gives the same one-bit teleport output as mbqc.js for both outcomes and both signs', () => {
+    for (const theta of [0.7, -1.3]) {
+      for (const m of [0, 1]) {
+        const mine = teleport(theta, m).output
+        const theirs = lesson.oneBit(INPUT_PSI, theta, m).out
+        expect(fidelity(mine, theirs)).toBeCloseTo(1, 10)
+        expect(lesson.oneBit(INPUT_PSI, theta, m).prob).toBeCloseTo(0.5, 10)
+      }
+    }
+  })
+
+  it('agrees with the lesson wire on every outcome pattern, adapted or not', () => {
+    const angles = [0, DEFAULT_ANGLES.alpha, DEFAULT_ANGLES.beta, DEFAULT_ANGLES.gamma]
+    for (const adapt of [true, false]) {
+      for (const row of allPatterns(adapt)) {
+        const theirs = lesson.runWire({ input: INPUT_PSI, angles, pick: row.outcomes, adapt })
+        expect(row.fidelity).toBeCloseTo(theirs.fidelity, 10)
+      }
+    }
+  })
+})
+
+describe('loss and percolation (code step 7)', () => {
+  it('multiplies fusion success by the survival of both photons', () => {
+    expect(bondProbability(0.5, 1)).toBe(0.5)
+    expect(bondProbability(0.5, 0.95)).toBeCloseTo(0.45125, 12)
+    expect(bondProbability(0.75, 0.95)).toBeCloseTo(0.676875, 12)
+    expect(bondProbability(0.75, 0.8)).toBeCloseTo(0.48, 12)
+  })
+
+  it('spans at p = 1, never at p = 0, and finds the spanning cluster', () => {
+    const rng = seededRng(3)
+    const full = percolate(6, 1, rng)
+    expect(full.spans).toBe(true)
+    expect(full.bonds).toHaveLength(2 * 6 * 5)
+    expect(full.spanning.size).toBe(36)
+    const none = percolate(6, 0, rng)
+    expect(none.spans).toBe(false)
+    expect(none.bonds).toHaveLength(0)
+    expect(none.spanning.size).toBe(0)
+  })
+
+  it('sharpens around the square-lattice threshold 1/2 as the grid grows', () => {
+    // 400 trials: one standard error is at most 0.025.
+    const f = (L, p) => spanningFraction(L, p, 400, 11)
+    expect(f(32, 0.4)).toBeLessThan(0.1)
+    expect(f(32, 0.6)).toBeGreaterThan(0.9)
+    expect(f(8, 0.4)).toBeGreaterThan(f(32, 0.4))
+    expect(f(32, 0.6)).toBeGreaterThan(f(8, 0.6))
+    const half = f(32, 0.5)
+    expect(half).toBeGreaterThan(0.35)
+    expect(half).toBeLessThan(0.65)
   })
 })
 

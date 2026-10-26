@@ -69,7 +69,7 @@ const RECAP = [
   { claim: 'N shots at the steepest point give δφ = 1/(C√N) and δB = δφ/(2πγτ); the sensitivity is η = δB√T.', rests: 'The binomial error 1/(2√N) divided by the slope C/2 (Fig. 4).' },
   { claim: 'A Gaussian spread of detunings makes the contrast fall as exp(−(τ/T2*)²).', rests: 'The average of cos(2πδτ) over a spread σ = 1/(√2 π T2*), matched by a seeded ensemble (Fig. 5).' },
   { claim: 'A Hahn echo cancels static fields and static spread; it detects a field oscillating at 1/τ, collecting 4γbτ.', rests: 'The π pulse reverses the sign of the phase collected after it (Fig. 6).' },
-  { claim: 'At fixed total time, the best Ramsey wait is T2*/2 with no dead time, and moves towards T2*/√2 as dead time grows.', rests: 'δB ∝ exp((τ/T2*)²) √(τ + t_dead)/τ (Fig. 7).' },
+  { claim: 'At fixed total time, the best Ramsey wait is T2*/2 with no dead time, and moves towards T2*/√2 as dead time grows.', rests: <>δB ∝ exp((τ/T2*)²) √(τ + t<sub>dead</sub>)/τ (Fig. 7).</> },
 ]
 
 export default function RamseyInterferometryChapter({ page = 0 }) {
@@ -144,7 +144,7 @@ export default function RamseyInterferometryChapter({ page = 0 }) {
         <Figure
           id="precession"
           label="A field turns the arrow"
-          caption="The Bloch sphere's equator, seen from above |0⟩. The arrow is the state |0⟩ + e^{iφ}|1⟩, starting on x. Set the field B and the wait τ: the arrow turns by φ = 2πγBτ. At 10 µT and 1 µs it has turned 1.761 rad, a little more than a quarter turn. Double either B or τ and the angle doubles."
+          caption={<>The Bloch sphere's equator, seen from above |0⟩. The arrow is the state |0⟩ + e<sup>iφ</sup>|1⟩, starting on x. Set the field B and the wait τ: the arrow turns by φ = 2πγBτ. At 10 µT and 1 µs it has turned 1.761 rad, a little more than a quarter turn. Double either B or τ and the angle doubles.</>}
         >
           <RamseyPrecession />
         </Figure>
@@ -200,14 +200,20 @@ export default function RamseyInterferometryChapter({ page = 0 }) {
           </p>
           <p>
             A π/2 pulse is a quarter turn of the Bloch sphere about an axis in
-            the equator. The sequence has four steps:
+            the equator. The sequence starts in |0⟩, the north pole (step 0
+            of Fig. 2), and has three steps:
           </p>
-          <ol>
-            <li>Start in |0⟩, the north pole.</li>
-            <li>A π/2 pulse about y lays the arrow on +x: the state (|0⟩ + |1⟩)/√2.</li>
-            <li>Wait τ. The arrow turns by φ around the equator.</li>
-            <li>A π/2 pulse about −y undoes step 2 if φ = 0. Then measure.</li>
-          </ol>
+          <p>
+            <b>Step 1.</b> A π/2 pulse about y lays the arrow on +x: the state
+            (|0⟩ + |1⟩)/√2.
+          </p>
+          <p>
+            <b>Step 2.</b> Wait τ. The arrow turns by φ around the equator.
+          </p>
+          <p>
+            <b>Step 3.</b> A π/2 pulse about −y undoes step 1 if φ = 0. Then
+            measure.
+          </p>
           <p>
             After the last pulse the Bloch vector is (0, sin φ, cos φ). Its z
             component is cos φ, and the probability of reading 1 is (1 − z)/2:
@@ -216,11 +222,22 @@ export default function RamseyInterferometryChapter({ page = 0 }) {
           <p>
             In circuit form the same steps are H, Rz(φ), H on |0⟩. H takes |0⟩
             to |+⟩ like the first pulse, and the second H undoes the first when
-            φ = 0. On hardware the pulses are microwave bursts; the{' '}
+            φ = 0. H is not quite the same rotation as the second pulse: it
+            leaves −sin φ on y instead of +sin φ. The z component, and so P(1),
+            is the same.
+          </p>
+          <p>
+            This circuit is also the one-counting-qubit case of{' '}
+            <LessonLink id="phase_estimation" />. That lesson writes the phase
+            in turns, e<sup>2πiφ</sup>, so its φ is our φ divided by 2π.
+          </p>
+          <p>
+            On hardware the pulses are microwave bursts; the{' '}
             <LessonLink id="pulse_level_control" /> lesson shows how they are
             shaped and uses this same experiment to calibrate a qubit's
-            frequency. It chooses the second pulse in the same direction as the
-            first, which swaps the outcomes: (1 + cos φ)/2 there. We keep
+            frequency. It writes the detuning as an angular frequency Δ = 2πδ
+            and turns the second pulse the same way as the first, which swaps
+            the outcomes: P(1) = (1 + cos Δτ)/2 there. We keep
             (1 − cos φ)/2 throughout this chapter.
           </p>
         </Prose>
@@ -228,7 +245,7 @@ export default function RamseyInterferometryChapter({ page = 0 }) {
         <Figure
           id="sequence"
           label="The sequence on the Bloch sphere"
-          caption="Step through the sequence and set the phase φ that the wait adds. Step 1 puts the arrow on x; step 2 turns it by φ; step 3 tips the x part back to the pole and leaves sin φ along y. The last readout is P(1) = (1 − cos φ)/2: 0 at φ = 0, ½ at 90°, 1 at 180°."
+          caption="Step through the sequence and set the phase φ that the wait adds. Step 0 is |0⟩ at the pole; step 1 puts the arrow on x; step 2 turns it by φ; step 3 tips the x part back to the pole and leaves sin φ along y. After step 3, P(1) = (1 − cos φ)/2: 0 at φ = 0, ½ at 90°, 1 at 180°."
         >
           <RamseySequence />
         </Figure>
@@ -241,7 +258,7 @@ export default function RamseyInterferometryChapter({ page = 0 }) {
           steps={[
             { do: 'cos 1.761 = −0.189.', why: 'φ is a little past a quarter turn, so the cosine is slightly negative.' },
             { do: 'P(1) = (1 − (−0.189))/2 = 0.594.', why: 'The Ramsey formula.' },
-            { do: 'H|0⟩ = (|0⟩ + |1⟩)/√2; Rz(φ) gives (e^{−iφ/2}|0⟩ + e^{iφ/2}|1⟩)/√2; the second H makes the |1⟩ amplitude (e^{−iφ/2} − e^{iφ/2})/2 = −i sin(φ/2).', why: 'Multiply out the three matrices.' },
+            { do: <>H|0⟩ = (|0⟩ + |1⟩)/√2; Rz(φ) gives (e<sup>−iφ/2</sup>|0⟩ + e<sup>iφ/2</sup>|1⟩)/√2; the second H makes the |1⟩ amplitude (e<sup>−iφ/2</sup> − e<sup>iφ/2</sup>)/2 = −i sin(φ/2).</>, why: 'Multiply out the three matrices.' },
             { do: 'P(1) = sin²(φ/2) = (1 − cos φ)/2 = 0.594.', why: 'A half-angle identity.' },
           ]}
           answer={<p>P(1) = 0.594 both ways. A field of 10 µT is now a probability a measurement can estimate.</p>}
@@ -475,7 +492,7 @@ export default function RamseyInterferometryChapter({ page = 0 }) {
             { do: 'At τ = 1 µs, C = exp(−0.25) = 0.779.', why: '(τ/T2*)² = ¼.' },
             { do: 'At τ = 2 µs, C = exp(−1) = 0.368.', why: 'τ = T2*.' },
           ]}
-          answer={<p>A spread of about 110 kHz, a few microtesla of random field, halves the usable contrast within 2 µs. That is why waits much longer than T2* gain nothing in part 07.</p>}
+          answer={<p>A spread of 112.5 kHz, which is a random field of about 4 µT, leaves only 0.368 of the contrast after 2 µs. That is why, in part 07, waits much longer than T2* gain nothing.</p>}
         />
 
         <Rail>
@@ -532,8 +549,8 @@ export default function RamseyInterferometryChapter({ page = 0 }) {
             At f = 1/τ the field is positive in the first half and negative in
             the second, so the flip makes both halves add. Plain Ramsey over the
             same wait collects nothing from it, because one full cycle averages
-            to zero. For a field of known frequency f, the wait τ = 1/f gives
-            the most phase. The echo has turned the sensor into a detector for
+            to zero. For a field of known frequency f, the shortest wait that
+            collects the most phase is τ = 1/f. The echo has turned the sensor into a detector for
             oscillating fields, a lock-in amplifier made of one spin.
           </p>
         </Prose>
@@ -566,8 +583,8 @@ export default function RamseyInterferometryChapter({ page = 0 }) {
             included. It detects a field at f = 1/τ, collecting 4γbτ.
           </Takeaway>
           <RealWorld title="How much longer is T2?">
-            In NV centres the echo extends coherence from microseconds to
-            hundreds of microseconds at room temperature, and more pulses stretch
+            In NV centres at room temperature the echo extends coherence from
+            a few microseconds to tens or hundreds of microseconds, and more pulses stretch
             it further. The <LessonLink id="diamond_and_spin_qubits" /> lesson
             gives the model this chapter's lab uses: T2 about thirty times T2*,
             capped by T1.
@@ -576,8 +593,8 @@ export default function RamseyInterferometryChapter({ page = 0 }) {
         </Split>
 
         <SelfCheck
-          question="A field oscillates at 125 kHz. Which echo wait collects the most phase from it, ignoring decay?"
-          answer="τ = 1/f = 8 µs: then the field is positive through the first half and negative through the second, and the π pulse makes the two halves add."
+          question="A field oscillates at 125 kHz. What is the shortest echo wait that collects the most phase from it, ignoring decay?"
+          answer="τ = 1/f = 8 µs: then the field is positive through the first half and negative through the second, and the π pulse makes the two halves add. Odd multiples such as 24 µs collect the same phase, no more, and lose more coherence."
         />
       </Part>
       )}
@@ -594,8 +611,9 @@ export default function RamseyInterferometryChapter({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            Fix the total time T. Each shot takes τ plus a dead time t_dead for
-            preparation and readout, so there are N = T/(τ + t_dead) shots. The
+            Fix the total time T. Each shot takes τ plus a dead time
+            t<sub>dead</sub> for preparation and readout, so there are
+            N = T/(τ + t<sub>dead</sub>) shots. The
             contrast at the wait τ is C0 exp(−(τ/T2*)²). Put both into the field
             error of part 04:
           </p>
@@ -609,8 +627,8 @@ export default function RamseyInterferometryChapter({ page = 0 }) {
             Shorter waits waste shots on too little phase; longer ones lose
             contrast faster than they gain phase. With dead time, a shot costs
             more than its wait, so a longer wait is cheaper per unit of phase:
-            the condition becomes 2τ/T2*² + 1/(2(τ + t_dead)) = 1/τ, and the
-            best wait moves up towards T2*/√2 as t_dead grows.
+            the condition becomes 2τ/T2*² + 1/(2(τ + t<sub>dead</sub>)) = 1/τ,
+            and the best wait moves up towards T2*/√2 as t<sub>dead</sub> grows.
           </p>
         </Prose>
 
@@ -628,7 +646,7 @@ export default function RamseyInterferometryChapter({ page = 0 }) {
           title="One second of NV magnetometry"
           question="T2* = 2 µs, C0 = 0.5, a total of 1 s and no dead time. Compare the field error at τ = 0.5, 1 and 2 µs."
           steps={[
-            { do: 'τ = 1 µs: N = 10⁶ shots, C = 0.5 e^{−0.25} = 0.389, δB = 1/(2πγ τ C √N) = 14.6 nT.', why: 'The best wait, T2*/2.' },
+            { do: 'τ = 1 µs: N = 10⁶ shots, C = 0.5 × exp(−0.25) = 0.389, δB = 1/(2πγ τ C √N) = 14.6 nT.', why: 'The best wait, T2*/2.' },
             { do: 'τ = 0.5 µs: N = 2 × 10⁶, C = 0.470, δB = 17.1 nT.', why: 'Twice the shots, but half the phase per shot.' },
             { do: 'τ = 2 µs: N = 5 × 10⁵, C = 0.184, δB = 21.8 nT.', why: 'More phase per shot, but most of the contrast is gone.' },
           ]}

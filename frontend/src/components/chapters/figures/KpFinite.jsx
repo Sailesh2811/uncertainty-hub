@@ -10,6 +10,7 @@ import SettledReadout from './SettledReadout'
  * the asymptotic 1 − h(Q) − f h(Q). Small blocks give nothing at all.
  */
 
+const SUP = { 2: '²', 4: '⁴', 6: '⁶', 8: '⁸' }
 const W = 300
 const H = 170
 const PAD = 32
@@ -44,7 +45,7 @@ export default function KpFinite() {
           <span>Block n</span>
           <input type="range" min={LMIN} max={LMAX} step="0.5" value={lg} onChange={(e) => setLg(Number(e.target.value))}
             aria-label="Block size, log base 10" aria-valuetext={`${n} bits`} />
-          <b>10^{lg}</b>
+          <b>10<sup>{lg}</sup></b>
         </label>
       </div>
 
@@ -56,7 +57,7 @@ export default function KpFinite() {
           <text key={y} x={PAD - 4} y={sy(y) + 3} fontSize="9" textAnchor="end" fill="var(--text-muted)">{y}</text>
         ))}
         {[2, 4, 6, 8].map((l) => (
-          <text key={l} x={sx(l)} y={H - PAD + 13} fontSize="9" textAnchor="middle" fill="var(--text-muted)">10^{l}</text>
+          <text key={l} x={sx(l)} y={H - PAD + 13} fontSize="9" textAnchor="middle" fill="var(--text-muted)">10{SUP[l]}</text>
         ))}
         <text x={W / 2} y={H - 4} fontSize="10" textAnchor="middle" fill="var(--text-secondary)">block size n (bits)</text>
         <line x1={PAD} y1={sy(asym)} x2={W - PAD} y2={sy(asym)} stroke="var(--border-strong)" strokeDasharray="4 3" />

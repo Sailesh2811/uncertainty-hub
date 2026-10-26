@@ -120,13 +120,13 @@ describe('DequantizationChapter', () => {
 })
 
 describe('the numbers the chapter quotes', () => {
-  it('part 01 and 02: 39.86, 15,891, 10^25.6 and the crossover 25.9', () => {
-    expect(source).toContain('log2(10^12) = 39.86')
+  it('part 01 and 02: 39.86, 15,891, 10 to the 25.6 and the crossover 25.9', () => {
+    expect(source).toContain('log₂(<Ten e={12} />) = 39.86')
     expect(source).toContain('15,891')
     const c = { m: 1e6, n: 1e6, k: 10, eps: 0.1 }
     expect(costTang(c).toFixed(1)).toBe('25.6')
     expect(tangCrossover(10, 0.1).toFixed(1)).toBe('25.9')
-    expect(source).toContain('10^25.6')
+    expect(source).toContain('<Ten e={25.6} />')
     expect(source).toContain('x = 25.9')
   })
 
@@ -151,7 +151,7 @@ describe('the numbers the chapter quotes', () => {
     expect(bestRankTail(F, 5).toFixed(3)).toBe('0.727')
   })
 
-  it('part 05: 316 against 10^15, a gap of 12.5 powers of ten', () => {
+  it('part 05: 316 against 10 to the 15, a gap of 12.5 powers of ten', () => {
     const p = { d: 10, k: 10, eps: 0.1 }
     expect(Math.round(10 ** costQsvt(p))).toBe(316)
     expect((costBakshiTang(p) - costQsvt(p)).toFixed(1)).toBe('12.5')

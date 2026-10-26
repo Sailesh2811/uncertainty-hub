@@ -8,7 +8,7 @@
  */
 
 import React from 'react'
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import TranspileRunLab from './TranspileRunLab.jsx'
 
@@ -52,6 +52,17 @@ describe('TranspileRunLab', () => {
     expect(container.textContent).toMatch(/0\.8947/)
     await click(coachButton('Use hub at 7'))
     expect(readout()).toBe('0.8985')
+  })
+
+  it('searches every layout from the coach and uses the best one', async () => {
+    const { container } = render(<TranspileRunLab />)
+    await openModule('Predict')
+    await click(coachButton('Use hub at 7'))
+    await click(coachButton('Search every layout'))
+    await waitFor(() => expect(container.textContent).toMatch(/12, 15, 7, 10: 1 SWAP, ESP 0\.9086/), { timeout: 10000 })
+    expect(container.textContent).toMatch(/0\.9197/)
+    await click(screen.getByRole('button', { name: 'Use the layout 12, 15, 7, 10' }))
+    expect(readout()).toBe('0.9197')
   })
 
   it('runs the example device, judges it, and mitigates the readout', async () => {

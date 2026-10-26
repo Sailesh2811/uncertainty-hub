@@ -64,11 +64,11 @@ const RECORD = [
 ]
 
 const RECAP = [
-  { claim: 'A linear optical network is an m by m unitary U on modes; a photon entering k leaves in j with amplitude U_jk.', rests: 'B(θ) has reflectivity R = sin²θ; any U is m(m − 1)/2 beam splitters with phases (Reck 1994, Clements 2016). Figs. 1 and 2.' },
+  { claim: <>A linear optical network is an m by m unitary U on modes; a photon entering k leaves in j with amplitude U<sub>jk</sub>.</>, rests: 'B(θ) has reflectivity R = sin²θ; any U is m(m − 1)/2 beam splitters with phases (Reck 1994, Clements 2016). Figs. 1 and 2.' },
   { claim: 'Two identical photons on a 50:50 splitter always leave together.', rests: 'The coincidence amplitude is Perm(B) = T − R = 0. With overlap x the coincidence probability is T² + R² − 2TRx (Fig. 3).' },
-  { claim: 'A dual-rail qubit is one photon in two modes, and one-qubit gates are splitters and phases.', rests: 'B(θ) = R_y(2θ), P(φ) = R_z(φ) up to a phase. A Mach-Zehnder sends |0⟩ to (0, sin φ, −cos φ) (Fig. 4).' },
+  { claim: 'A dual-rail qubit is one photon in two modes, and one-qubit gates are splitters and phases.', rests: <>B(θ) = R<sub>y</sub>(2θ), P(φ) = R<sub>z</sub>(φ) up to a phase. A Mach-Zehnder sends |0⟩ to the Bloch vector (0, sin φ, −cos φ) (Fig. 4).</> },
   { claim: 'Two-qubit gates need extra photons and measurement.', rests: 'KLM (2001): sign gate 1/4, CZ 1/16, raised towards 1 by teleportation with n/(n + 1). The post-selected CZ succeeds with 1/9 (Fig. 5).' },
-  { claim: 'The probability of an output pattern is |Perm(U_{T,S})|²/(Π s_i! Π t_j!).', rests: 'Permanents are #P-hard (Valiant 1979); Ryser needs about n2ⁿ steps against n³ for a determinant (Fig. 6).' },
+  { claim: <>The probability of an output pattern is |Perm U<sub>T,S</sub>|²/(Π s<sub>k</sub>! Π t<sub>j</sub>!).</>, rests: 'Permanents are #P-hard (Valiant 1979); Ryser needs about n·2ⁿ steps against n³ for a determinant (Fig. 6).' },
   { claim: 'Boson sampling is a sampling task believed hard for classical computers.', rests: 'Aaronson and Arkhipov (2011). Six modes, three photons: 56 patterns; identical and distinguishable photons differ by 0.364 in total variation (Fig. 7).' },
   { claim: 'Fusion-based computing joins small entangled states with probabilistic Bell measurements.', rests: 'A linear-optics Bell measurement succeeds with 1/2, 3/4 with ancillas. Loss is heralded, and η = 0.9 gives 0.405 per plain fusion (Fig. 8).' },
 ]
@@ -126,8 +126,8 @@ export default function PhotonicComputingChapter({ page = 0 }) {
             amplitude among modes. For m modes, a linear optical network is
             described completely by an m by m unitary matrix U. The rule is
             simple to state: a photon that enters mode k leaves in mode j with
-            amplitude U_jk. So column k of U lists where a photon entering k can
-            go.
+            amplitude U<sub>jk</sub>, the entry in row j and column k. So column
+            k of U lists where a photon entering k can go.
           </p>
           <p>
             A beam splitter acts on two modes, a and b. In this chapter it is
@@ -144,8 +144,8 @@ export default function PhotonicComputingChapter({ page = 0 }) {
           </p>
           <p>
             A phase shifter acts on one mode. It delays the light by a fixed
-            amount and multiplies that mode's amplitude by e^(iφ). On two modes
-            with the shift on b it is P(φ) = diag(1, e^(iφ)). A phase on its own
+            amount and multiplies that mode's amplitude by e<sup>iφ</sup>. On two
+            modes with the shift on b it is P(φ) = diag(1, e<sup>iφ</sup>). A phase on its own
             changes no detection probability. It matters only when the mode is
             later mixed with another at a splitter.
           </p>
@@ -189,7 +189,7 @@ export default function PhotonicComputingChapter({ page = 0 }) {
         <Figure
           id="mesh"
           label="Any interferometer is a mesh of splitters"
-          caption="Left: the m modes as horizontal lines, and the two-mode cells that clear U, numbered in the order they act. Right: |U_jk|², the probability that a photon entering column k leaves in row j. Change m: the number of cells is always m(m − 1)/2. Press New unitary: the cells change, the count does not, and the rebuilt matrix still matches."
+          caption={<>Left: the m modes as horizontal lines, and the two-mode cells that clear U, numbered in the order the decomposition finds them. Right: |U<sub>jk</sub>|², the probability that a photon entering column k leaves in row j, darker for larger. Change m: the number of cells is always m(m − 1)/2. Press New unitary: the cells change, the count does not, and the rebuilt matrix still matches.</>}
         >
           <PhotMesh />
         </Figure>
@@ -211,7 +211,7 @@ export default function PhotonicComputingChapter({ page = 0 }) {
         <Rail>
           <Takeaway>
             A linear network on m modes is an m by m unitary U: a photon entering
-            k leaves in j with amplitude U_jk. B(θ) has R = sin²θ. Any U needs
+            k leaves in j with amplitude U<sub>jk</sub>. B(θ) has R = sin²θ. Any U needs
             m(m − 1)/2 splitters plus phases.
           </Takeaway>
 
@@ -224,7 +224,7 @@ export default function PhotonicComputingChapter({ page = 0 }) {
 
         <SelfCheck
           question="A network only moves photons between modes. Why does that mean an m-mode network is fully described by an m by m matrix, however many photons enter?"
-          answer="Each photon is routed by the same amplitudes U_jk whatever the other photons do, because linear optics has no photon-photon interaction. The many-photon behaviour follows from U, as part 05 shows; it needs no extra parameters."
+          answer={<>Each photon is routed by the same amplitudes U<sub>jk</sub> whatever the other photons do, because linear optics has no photon-photon interaction. The many-photon behaviour follows from U, as part 05 shows; it needs no extra parameters.</>}
         />
       </Part>
       )}
@@ -244,8 +244,10 @@ export default function PhotonicComputingChapter({ page = 0 }) {
             Put one photon in a and one in b, and ask for the chance of one
             photon in each output, called a coincidence. There are two ways to
             get it. Both photons stay in their own mode, with amplitude
-            B_aa B_bb = cos θ · cos θ = T. Or both cross over, with amplitude
-            B_ab B_ba = (−sin θ)(sin θ) = −R.
+            B<sub>aa</sub>B<sub>bb</sub> = cos θ · cos θ = T. Or both cross
+            over, with amplitude B<sub>ab</sub>B<sub>ba</sub> = (−sin θ)(sin θ)
+            = −R. Here B<sub>ba</sub> is the amplitude to go from a to b, by the
+            row and column rule above.
           </p>
           <p>
             For identical photons the two histories end in the same final state,
@@ -273,17 +275,18 @@ export default function PhotonicComputingChapter({ page = 0 }) {
           <MathText value="P_{\text{c}} \;=\; T^2 + R^2 - 2TR\,x" display />
           <p>
             Delaying one photon by δ lowers x. For photons with a Gaussian time
-            profile x = e^(−(δ/τc)²), where τc, the coherence time, measures
-            the photon's duration. Plotting P_c against δ gives a dip, the
-            Hong-Ou-Mandel dip. Its depth measures how identical the photons
-            are, which is how photon sources are tested.
+            profile, x = e<sup>−(δ/τ<sub>c</sub>)²</sup>, where τ<sub>c</sub>,
+            the coherence time, is set by the length of the photon. Plotting
+            P<sub>c</sub> against δ gives a dip, the Hong-Ou-Mandel dip. Its
+            depth measures how identical the photons are, which is how photon
+            sources are tested.
           </p>
         </Prose>
 
         <Figure
           id="hom"
           label="The Hong-Ou-Mandel dip"
-          caption="The curve is the chance of one photon in each output against the delay δ between them, in coherence times. Far from δ = 0 the photons are distinguishable and P_c = T² + R². At δ = 0 and R = 0.5 it falls to zero. Move R away from 0.5: the dip no longer reaches zero, because T − R is no longer zero."
+          caption={<>The curve is P<sub>c</sub>, the chance of one photon in each output, against the delay δ between the photons, in coherence times. Far from δ = 0 the photons are distinguishable and P<sub>c</sub> = T² + R². At δ = 0 and R = 0.5 it falls to zero. Move R away from 0.5: the dip no longer reaches zero, because T − R is no longer zero.</>}
         >
           <PhotHom />
         </Figure>
@@ -292,11 +295,11 @@ export default function PhotonicComputingChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="Coincidences at three settings"
-          question="Find P_c for (a) a 50:50 splitter and identical photons, (b) 50:50 with overlap x = 0.8, (c) R = 0.3 with identical photons, and the dip visibility at R = 0.3."
+          question={<>Find P<sub>c</sub> for (a) a 50:50 splitter and identical photons, (b) 50:50 with overlap x = 0.8, (c) R = 0.3 with identical photons, and the dip visibility at R = 0.3.</>}
           steps={[
-            { do: '(a) Perm = T − R = 0, so P_c = 0.', why: 'The two histories cancel.' },
-            { do: '(b) At 50:50, T² + R² = 0.5 and 2TR = 0.5, so P_c = 0.5 − 0.5 × 0.8 = 0.1.', why: 'P_c = T² + R² − 2TRx.' },
-            { do: '(c) Perm = 0.7 − 0.3 = 0.4, so P_c = 0.16. Far from the dip it is 0.49 + 0.09 = 0.58.', why: 'Identical and distinguishable.' },
+            { do: <>(a) Perm = T − R = 0, so P<sub>c</sub> = 0.</>, why: 'The two histories cancel.' },
+            { do: <>(b) At 50:50, T² + R² = 0.5 and 2TR = 0.5, so P<sub>c</sub> = 0.5 − 0.5 × 0.8 = 0.1.</>, why: <>P<sub>c</sub> = T² + R² − 2TRx.</> },
+            { do: <>(c) Perm = 0.7 − 0.3 = 0.4, so P<sub>c</sub> = 0.4² = 0.16. Far from the dip, T² + R² = 0.49 + 0.09 = 0.58.</>, why: 'Identical photons at the dip, distinguishable ones far from it.' },
             { do: 'Visibility (0.58 − 0.16)/0.58 = 0.724.', why: 'The relative depth of the dip.' },
           ]}
           answer={<p>0, 0.1 and 0.16. Only a balanced splitter gives a dip that reaches zero; at R = 0.3 the dip has visibility 0.724 even for perfect photons.</p>}
@@ -305,8 +308,8 @@ export default function PhotonicComputingChapter({ page = 0 }) {
         <Rail>
           <Takeaway>
             Coincidence amplitude = Perm of the 2 by 2 = T − R. At 50:50 it is
-            zero. With overlap x, P_c = T² + R² − 2TRx: 0 for identical photons,
-            ½ for distinguishable ones.
+            zero. With overlap x, P<sub>c</sub> = T² + R² − 2TRx: 0 for identical
+            photons, ½ for distinguishable ones.
           </Takeaway>
 
           <Trap
@@ -348,8 +351,8 @@ export default function PhotonicComputingChapter({ page = 0 }) {
             the two optical elements are qubit gates:
           </p>
           <ul>
-            <li>B(θ) is exactly R_y(2θ), a rotation by 2θ about the y axis of the Bloch sphere.</li>
-            <li>P(φ) is R_z(φ) up to a global phase, a rotation by φ about z.</li>
+            <li>B(θ) is exactly R<sub>y</sub>(2θ), a rotation by 2θ about the y axis of the Bloch sphere.</li>
+            <li>P(φ) is R<sub>z</sub>(φ) up to a global phase, a rotation by φ about z.</li>
           </ul>
           <p>
             Rotations about y and z make every one-qubit gate, by the Euler
@@ -380,7 +383,7 @@ export default function PhotonicComputingChapter({ page = 0 }) {
           title="Reading gates off the optics"
           question="(a) A single splitter with θ = 30° acts on |0⟩. Find P(|0⟩) and the Bloch vector. (b) A Mach-Zehnder has φ = 90°. Find the Bloch vector and P(mode 0)."
           steps={[
-            { do: '(a) B(30°) = R_y(60°). |0⟩ becomes cos 30°|0⟩ + sin 30°|1⟩.', why: 'B(θ) = R_y(2θ).' },
+            { do: <>(a) B(30°) = R<sub>y</sub>(60°). |0⟩ becomes cos 30°|0⟩ + sin 30°|1⟩.</>, why: <>B(θ) = R<sub>y</sub>(2θ).</> },
             { do: 'P(|0⟩) = cos²30° = 0.75; Bloch (sin 60°, 0, cos 60°) = (0.866, 0, 0.5).', why: 'A y rotation tilts towards +x.' },
             { do: '(b) (0, sin 90°, −cos 90°) = (0, 1, 0).', why: 'The Mach-Zehnder formula.' },
             { do: 'P(mode 0) = sin²45° = 0.5.', why: 'P = (1 + z)/2.' },
@@ -390,9 +393,9 @@ export default function PhotonicComputingChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            Dual rail: one photon in two modes. B(θ) = R_y(2θ) and P(φ) = R_z(φ),
-            so every one-qubit gate is splitters and phases. A Mach-Zehnder sends
-            |0⟩ to (0, sin φ, −cos φ).
+            Dual rail: one photon in two modes. B(θ) = R<sub>y</sub>(2θ) and
+            P(φ) = R<sub>z</sub>(φ), so every one-qubit gate is splitters and
+            phases. A Mach-Zehnder sends |0⟩ to the Bloch vector (0, sin φ, −cos φ).
           </Takeaway>
 
           <RealWorld title="Polarisation is dual rail too">
@@ -456,9 +459,10 @@ export default function PhotonicComputingChapter({ page = 0 }) {
             be made as reliable as needed, at a large cost in photons.
           </p>
           <p>
-            A simpler scheme is used in experiments. Ralph, Langford, Bell,
-            White and Pryde, and independently Hofmann and Takeuchi, proposed
-            in 2002 a CZ made of three splitters. The two 1 modes meet at a
+            A simpler scheme is used in experiments. Ralph, Langford, Bell and
+            White, and independently Hofmann and Takeuchi, proposed a CZ made
+            of three splitters (both papers were posted in 2001 and published
+            in 2002). The two 1 modes meet at a
             splitter that keeps each photon in its own rail with probability
             1/3. The two 0 modes each pass a splitter of the same kind into an
             empty mode, so every path is weakened equally. Keep only the runs
@@ -507,7 +511,7 @@ export default function PhotonicComputingChapter({ page = 0 }) {
 
         <SelfCheck
           question="Why is post-selection not enough for a large computation?"
-          answer="Post-selection keeps the runs where every gate worked. With g gates each at 1/9 the kept fraction is (1/9)^g, which vanishes for a long circuit. Heralded gates, teleportation and fusion turn failure into something a computation can recover from."
+          answer={<>Post-selection keeps the runs where every gate worked, and it can only check that by detecting the photons at the end. With g gates each at 1/9 the kept fraction is (1/9)<sup>g</sup>, which vanishes for a long circuit. Heralded gates, teleportation and fusion turn failure into something a computation can recover from.</>}
         />
       </Part>
       )}
@@ -524,10 +528,11 @@ export default function PhotonicComputingChapter({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            Describe the input by its occupation pattern S = (s₁, …, s_m), the
-            number of photons in each input mode, and the output by
-            T = (t₁, …, t_m). Build the n by n matrix U_(T,S) by taking row j of
-            U t_j times and column k of U s_k times. Then
+            Describe the input by its occupation pattern
+            S = (s<sub>1</sub>, …, s<sub>m</sub>), the number of photons in each
+            input mode, and the output by T = (t<sub>1</sub>, …, t<sub>m</sub>).
+            Build the n by n matrix U<sub>T,S</sub> by taking row j of U
+            t<sub>j</sub> times and column k of U s<sub>k</sub> times. Then
           </p>
           <MathText value="P(T \mid S) \;=\; \frac{\bigl|\operatorname{Perm} U_{T,S}\bigr|^2}{\prod_k s_k!\,\prod_j t_j!}" display />
           <p>
@@ -540,9 +545,10 @@ export default function PhotonicComputingChapter({ page = 0 }) {
           </p>
           <p>
             Distinguishable photons do not interfere, so their probability is
-            Perm(|U_(T,S)|²)/Π t_j!, a permanent of non-negative numbers. For
+            Perm(|U<sub>T,S</sub>|²)/Π t<sub>j</sub>!, where the squares are
+            taken entry by entry: a permanent of non-negative numbers. For
             identical fermions the signs alternate, and the amplitude is
-            det U_(T,S).
+            det U<sub>T,S</sub>.
           </p>
           <p>
             The difference in sign is a difference in cost. A determinant takes
@@ -552,10 +558,15 @@ export default function PhotonicComputingChapter({ page = 0 }) {
             fastest general exact method is still close to Ryser's formula of
             1963:
           </p>
-          <MathText value="\operatorname{Perm} A \;=\; (-1)^n \sum_{S \subseteq \{1..n\}} (-1)^{|S|} \prod_{i=1}^{n} \sum_{j \in S} a_{ij}" display />
+          <MathText value="\operatorname{Perm} A = (-1)^n \sum_{S} (-1)^{|S|} \prod_{i=1}^{n} \sum_{j \in S} a_{ij}" display />
           <p>
-            It sums over the 2ⁿ subsets of columns instead of the n! pairings,
-            about n·2ⁿ steps. At n = 30 that is 3.2 × 10¹⁰ steps; at n = 50,
+            Here S runs over every subset of the columns 1 to n (it is not the
+            input pattern above), |S| is the number of columns in it, and
+            a<sub>ij</sub> is the entry of A in row i and column j.
+ The formula
+            sums over the 2ⁿ subsets of columns instead of the n! pairings.
+            Visiting the subsets in an order where each differs from the last by
+            one column, it takes about n·2ⁿ steps. At n = 30 that is 3.2 × 10¹⁰ steps; at n = 50,
             5.6 × 10¹⁶. A determinant of size 50 takes about 125,000.
           </p>
         </Prose>
@@ -572,20 +583,20 @@ export default function PhotonicComputingChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="Two permanents by hand"
-          question="(a) Find Perm and det of [[1, 2], [3, 4]]. (b) Three photons enter a three-mode Fourier network F, F_jk = ω^(jk)/√3 with ω = e^(2πi/3). Perm F = −1/√3. Find the chance of one photon in each output, for identical and distinguishable photons."
+          question={<>(a) Find Perm and det of [[1, 2], [3, 4]]. (b) Three photons enter a three-mode Fourier network F, with F<sub>jk</sub> = ω<sup>jk</sup>/√3 and ω = e<sup>2πi/3</sup>. Perm F = −1/√3. Find the chance of one photon in each output, for identical and distinguishable photons.</>}
           steps={[
             { do: '(a) Perm = 1·4 + 2·3 = 10; det = 1·4 − 2·3 = −2.', why: 'Same products, different signs.' },
-            { do: '(b) Identical: |Perm F|² = 1/3.', why: 'All s_k and t_j are 1, so no factorials.' },
-            { do: 'Distinguishable: every |F_jk|² = 1/3, so Perm(|F|²) = 3! × (1/3)³ = 2/9.', why: 'Six pairings, each of weight 1/27.' },
+            { do: '(b) Identical: |Perm F|² = 1/3.', why: <>All s<sub>k</sub> and t<sub>j</sub> are 1, so no factorials.</> },
+            { do: <>Distinguishable: every |F<sub>jk</sub>|² = 1/3, so Perm(|F|²) = 3! × (1/3)³ = 2/9.</>, why: 'Six pairings, each of weight 1/27.' },
           ]}
           answer={<p>10 and −2; then 1/3 ≈ 0.333 for identical photons against 2/9 ≈ 0.222 for distinguishable ones. The Fourier network also forbids 6 of its 10 output patterns outright for identical photons, which distinguishable ones reach freely.</p>}
         />
 
         <Rail>
           <Takeaway>
-            P(T | S) = |Perm U_(T,S)|²/(Π s_k! Π t_j!). Permanents are #P-hard
-            (Valiant 1979); Ryser takes about n·2ⁿ steps. Fermions use the
-            determinant, which takes about n³.
+            P(T | S) = |Perm U<sub>T,S</sub>|²/(Π s<sub>k</sub>! Π t<sub>j</sub>!).
+            Permanents are #P-hard (Valiant 1979); Ryser takes about n·2ⁿ
+            steps. Fermions use the determinant, which takes about n³.
           </Takeaway>
 
           <Trap
@@ -617,15 +628,17 @@ export default function PhotonicComputingChapter({ page = 0 }) {
             Boson sampling was proposed by Aaronson and Arkhipov in 2011. Put
             one photon in each of the first n modes of an m-mode interferometer,
             with U chosen at random, and count photons at the outputs. Each run
-            gives one output pattern T, drawn with probability |Perm U_(T,S)|².
+            gives one output pattern T, drawn with probability
+            |Perm U<sub>T,S</sub>|², divided by Π t<sub>j</sub>! when photons
+            share a mode.
             The task is to produce such samples.
           </p>
           <p>
             The number of possible patterns grows fast. n photons in m modes can
             be arranged in C(m + n − 1, n) ways: 56 for three photons in six
-            modes, 330 for four in eight. The theory uses m much larger than n²,
-            so most patterns have at most one photon per mode; there are C(m, n)
-            of those.
+            modes, 330 for four in eight. The theory takes m much larger than
+            n², and then most runs put at most one photon in each mode. There
+            are C(m, n) such collision-free patterns.
           </p>
           <p>
             Aaronson and Arkhipov proved that an efficient classical algorithm
@@ -665,12 +678,13 @@ export default function PhotonicComputingChapter({ page = 0 }) {
           </p>
           <p>
             Zhong and coauthors (2020) reported Jiuzhang, a Gaussian boson
-            sampler with a fixed interferometer of about a hundred modes and
-            tens of detected photons per run. Madsen and coauthors (2022)
-            reported Borealis, which encodes its modes in time bins and mixes
-            them with programmable fibre loops. Both groups argued that
-            classical simulation of their samples would take an impractically
-            long time.
+            sampler with a fixed interferometer of 100 modes and up to 76
+            detected photons in a run. Madsen and coauthors (2022) reported
+            Borealis, which encodes 216 modes in time bins and mixes them with
+            programmable loops of fibre delay. Both groups estimated that a
+            classical supercomputer would need an impractically long time to
+            produce samples like theirs, and both claimed a quantum
+            computational advantage.
           </p>
           <p>
             Those claims have been debated. The main weakness is photon loss:
@@ -686,7 +700,8 @@ export default function PhotonicComputingChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            Boson sampling draws patterns with probability |Perm U_(T,S)|².
+            Boson sampling draws patterns with probabilities given by
+            |Perm U<sub>T,S</sub>|².
             Exact classical sampling would collapse the polynomial hierarchy
             (Aaronson and Arkhipov 2011). Experiments use Gaussian inputs; loss
             is the opening classical spoofers use.
@@ -755,8 +770,11 @@ export default function PhotonicComputingChapter({ page = 0 }) {
             2011).
           </p>
           <p>
-            Fusion-based quantum computing (Bartolucci and coauthors, 2023)
-            builds a computer from this. Small resource states of a few photons
+            Fusion-based quantum computing builds a computer from this. It was
+            set out by Bartolucci et al., Nature Communications 2023 (arXiv
+            2101.09310).
+
+ Small resource states of a few photons
             are made over and over. Fusions join them into a large network whose
             structure is chosen so that failed fusions and lost photons act like
             errors of a topological error-correcting code, and are corrected.
@@ -835,8 +853,8 @@ export default function PhotonicComputingChapter({ page = 0 }) {
               </tr>
             </thead>
             <tbody>
-              {RECAP.map((r) => (
-                <tr key={r.claim}>
+              {RECAP.map((r, i) => (
+                <tr key={i}>
                   <th scope="row">{r.claim}</th>
                   <td>{r.rests}</td>
                 </tr>

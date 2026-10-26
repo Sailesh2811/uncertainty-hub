@@ -74,7 +74,7 @@
         "Keep T2* = 2.0 µs, set τ max = 4.0 µs and B = 10.0 µT, and choose Hahn echo with f = 0 kHz.",
         "Read the phase at τ max: 0.000 rad. Press Run scan: the fit says no information.",
         "Set B = 1.0 µT and f = 250 kHz, so that τ max = 1/f. Read the phase at τ max: 0.448 rad, which is 4γBτ.",
-        "Press Run scan. On a fresh lab the fit reads 0.996 ± 0.073 µT. Compare the echo T2, 60 µs, with T2* = 2 µs."
+        "Press Run scan. The fit reads about 1.0 ± 0.07 µT (0.996 ± 0.073 µT on a fresh lab). Compare the echo T2, 60 µs, with T2* = 2 µs: the echo could wait thirty times longer before its contrast fades."
       ]
     }
   ],

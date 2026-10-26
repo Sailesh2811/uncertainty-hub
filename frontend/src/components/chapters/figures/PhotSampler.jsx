@@ -25,11 +25,17 @@ export default function PhotSampler() {
     const d = bosonDistribution(haarUnitary(m, seed), nn)
     return { dist: d, counts: samplePatterns(d, SHOTS, seed) }
   }, [m, nn, seed])
-  const order = dist.map((d, i) => ({ ...d, freq: counts[i] / SHOTS })).sort((a, b) => b.p - a.p).slice(0, 12)
-  const top = Math.max(...order.map((d) => Math.max(d.p, d.pDist, d.freq)), 0.01)
-  const tvd = totalVariation(dist.map((d) => d.p), dist.map((d) => d.pDist))
-  const cf = collisionFreeProbability(dist)
-  const cfd = collisionFreeProbability(dist, 'pDist')
+  const { order, top, tvd, cf, cfd } = useMemo(() => {
+    const o = dist.map((d, i) => ({ ...d, freq: counts[i] / SHOTS })).sort((a, b) => b.p - a.p).slice(0, 12)
+    return {
+      order: o,
+      top: Math.max(...o.map((d) => Math.max(d.p, d.pDist, d.freq)), 0.01),
+      tvd: totalVariation(dist.map((d) => d.p), dist.map((d) => d.pDist)),
+      cf: collisionFreeProbability(dist),
+      cfd: collisionFreeProbability(dist, 'pDist'),
+    }
+  }, [dist, counts])
+
   const W = 320
   const H = 150
   const bw = (W - 20) / 12

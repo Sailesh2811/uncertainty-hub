@@ -60,7 +60,7 @@ export default function PulseLadder() {
           aria-label={`Leakage of a pi pulse against length at alpha ${alpha} MHz. At 20 ns: square ${at20.sq.toExponential(1)}, Gaussian ${at20.ga.toExponential(1)}.`}>
           <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke="var(--border)" />
           <line x1={PAD} y1={12} x2={PAD} y2={H - PAD} stroke="var(--border)" />
-          {[0, -2, -4, -6].map((l) => <text key={l} x={PAD - 3} y={ly(10 ** l) + 3} fontSize="8" textAnchor="end" fill="var(--text-muted)">{l === 0 ? '1' : `1e${l}`}</text>)}
+          {[0, -2, -4, -6].map((l) => <text key={l} x={PAD - 3} y={ly(10 ** l) + 3} fontSize="8" textAnchor="end" fill="var(--text-muted)">{l === 0 ? '1' : <>10<tspan dy="-3" fontSize="6">{`−${-l}`}</tspan></>}</text>)}
           {[10, 20, 30, 40].map((t) => <text key={t} x={sx(t)} y={H - PAD + 11} fontSize="8" textAnchor="middle" fill="var(--text-muted)">{t}</text>)}
           <text x={W / 2} y={H - 3} fontSize="9" textAnchor="middle" fill="var(--text-secondary)">gate time (ns)</text>
           <polyline points={line('sq')} fill="none" stroke="var(--text-muted)" strokeWidth="1.6" />

@@ -68,7 +68,7 @@ const RECORD = [
 const RECAP = [
   { claim: 'Cascade finds errors by comparing block parities in public, then halving any block whose parities differ.', rests: 'An odd number of errors flips a block parity; BINARY finds one in ⌈log2 k⌉ more parities. Even numbers hide until a shuffled pass splits them (Fig. 1).' },
   { claim: 'Every announced parity is a bit of information about the key, so error correction leaks at least n h(Q) bits.', rests: 'Shannon\'s limit. Our Cascade leaks f ≈ 1.16 times it at Q = 3% (Fig. 2).' },
-  { claim: 'A random Toeplitz hash turns a key Eve partly knows into a shorter one she knows almost nothing about.', rests: 'The family is universal, and the leftover hash lemma gives H_min − 2 log2(1/ε) bits (Fig. 3).' },
+  { claim: 'A random Toeplitz hash turns a key Eve partly knows into a shorter one she knows almost nothing about.', rests: 'The family is universal, and the leftover hash lemma gives Hmin − 2 log2(1/ε) bits, Hmin being what Eve does not know (Fig. 3).' },
   { claim: 'Asymptotically the secret fraction is 1 − h(Q) − f h(Q), which is 1 − 2h(Q) at f = 1.', rests: 'h(Q) for the phase errors Eve could cause, f h(Q) for the parities.' },
   { claim: 'A finite block pays a statistical margin, and blocks below about 700 bits give no key at Q = 3%.', rests: 'The phase error is bounded at Q + √(ln(1/ε)/(2k)), a simplified Hoeffding bound (Fig. 4).' },
   { claim: 'A weak laser pulse sometimes holds two photons, and the photon-number-splitting attack reads those without causing errors.', rests: 'Poisson: at μ = 0.1, 4.9% of non-empty pulses carry two or more (Fig. 5).' },
@@ -293,24 +293,27 @@ export default function QkdInPracticeChapter({ page = 0 }) {
             picks those bits at random and announces them. The family of
             Toeplitz matrices is universal: for any two different keys, the
             chance over the random matrix that they hash to the same y is
-            exactly 2^−ℓ. Fig. 3 lets you check what one matrix does.
+            exactly 2<sup>−ℓ</sup>. Fig. 3 lets you check what one matrix does.
           </p>
           <p>
-            How long may y be? Eve's knowledge is measured by the min-entropy
-            H_min: minus log2 of her best chance of guessing the whole key. The
+            How long may y be? What Eve does not know is measured by the
+            min-entropy H<sub>min</sub> of the key given everything she holds:
+            minus log2 of her best chance of guessing the whole key. The
             leftover hash lemma says a universal hash to
           </p>
           <MathText value="\ell \;=\; H_{\min} - 2 \log_2(1/\varepsilon)" display />
           <p>
             bits gives a key that is ε close to uniform and independent of
             everything Eve holds. ε is the failure probability Alice and Bob
-            accept, often 10^−10.
+            accept, often 10<sup>−10</sup>.
           </p>
           <p>
             For BB84 the security proof of Shor and Preskill bounds Eve's
-            information from the photons by h of the phase error rate, and in
-            BB84 the phase error rate equals the bit error rate Q. Add the
-            reconciliation leak and, for long keys, the fraction left is
+            information from the photons by h of the phase error rate: the
+            error rate the key bits would show if they had been measured in
+            the other basis. Because BB84 uses both bases at random, that rate
+            is estimated by the bit error rate Q, and for long keys the two
+            are equal. Add the reconciliation leak and the fraction left is
           </p>
           <MathText value="r \;=\; 1 - h(Q) - f\,h(Q)" display />
           <p>
@@ -332,9 +335,9 @@ export default function QkdInPracticeChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="Two ways to count the cost"
-          question="Eve's min-entropy about a key is 1,000 bits and ε = 10^−10. How long can the final key be? Then find the asymptotic fraction at Q = 3% for f = 1 and f = 1.16."
+          question="Eve's min-entropy about a key is 1,000 bits and ε = 10⁻¹⁰. How long can the final key be? Then find the asymptotic fraction at Q = 3% for f = 1 and f = 1.16."
           steps={[
-            { do: '2 log2(10^10) = 2 × 33.2 = 66.4 bits.', why: 'The price of being ε close to uniform.' },
+            { do: '2 log2(10¹⁰) = 2 × 33.2 = 66.4 bits.', why: 'The price of being ε close to uniform.' },
             { do: 'ℓ = 1,000 − 66.4, rounded down: 933 bits.', why: 'The leftover hash lemma.' },
             { do: 'At f = 1: r = 1 − 2 × 0.194 = 0.611.', why: 'r = 1 − h(Q) − f h(Q).' },
             { do: 'At f = 1.16: r = 1 − 0.194 − 0.225 = 0.580.', why: 'The extra 16% of leakage costs three points.' },
@@ -344,8 +347,8 @@ export default function QkdInPracticeChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            A random Toeplitz matrix hashes the key to ℓ = H_min − 2 log2(1/ε)
-            bits. For long keys the secret fraction is 1 − h(Q) − f h(Q).
+            A random Toeplitz matrix hashes the key to
+            ℓ = H<sub>min</sub> − 2 log2(1/ε) bits. For long keys the secret fraction is 1 − h(Q) − f h(Q).
           </Takeaway>
 
           <Trap
@@ -357,7 +360,7 @@ export default function QkdInPracticeChapter({ page = 0 }) {
 
         <SelfCheck
           question="For a universal family hashing to ℓ = 20 bits, what is the chance that two different keys collide?"
-          answer="2^−20, about one in a million, whatever the two keys are. That guarantee, over the random choice of matrix, is what the leftover hash lemma uses."
+          answer="2⁻²⁰, about one in a million, whatever the two keys are. That guarantee, over the random choice of matrix, is what the leftover hash lemma uses."
         />
       </Part>
       )}
@@ -398,7 +401,7 @@ export default function QkdInPracticeChapter({ page = 0 }) {
           <p>
             The third term pays for the hash that checks the keys agree after
             Cascade, and the last for privacy amplification. In Fig. 4 the test
-            sample has as many bits as the key, ε = 10^−10 and f = 1.16. Small
+            sample has as many bits as the key, ε = 10<sup>−10</sup> and f = 1.16. Small
             blocks give no key at all: at Q = 3% the block must hold at least
             696 bits.
           </p>
@@ -407,7 +410,7 @@ export default function QkdInPracticeChapter({ page = 0 }) {
         <Figure
           id="finite"
           label="Key fraction against block size"
-          caption="The curve is ℓ/n for a block of n bits, with n test bits, ε = 10^−10 and f = 1.16. The dashed line is the long-key limit 1 − h(Q) − f h(Q). At Q = 3% no key comes out below 696 bits; at 10,000 bits the fraction is 0.42 against a limit of 0.58. Raise Q and the smallest useful block grows."
+          caption="The curve is ℓ/n for a block of n bits, with n test bits, ε = 10⁻¹⁰ and f = 1.16. The dashed line is the long-key limit 1 − h(Q) − f h(Q). At Q = 3% no key comes out below 696 bits; at 10,000 bits the fraction is 0.42 against a limit of 0.58. Raise Q and the smallest useful block grows."
         >
           <KpFinite />
         </Figure>
@@ -416,11 +419,11 @@ export default function QkdInPracticeChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="The 10,000-bit block, to the last bit"
-          question="Find the final key length of the block of part 01: n = 10,000, Q = 3%, 10,000 test bits, leak 2,239, ε = 10^−10."
+          question="Find the final key length of the block of part 01: n = 10,000, Q = 3%, 10,000 test bits, leak 2,239, ε = 10⁻¹⁰."
           steps={[
-            { do: 'δ = √(ln(10^10)/20,000) = √(23.03/20,000) = 0.0339, so Q + δ = 0.0639.', why: 'Hoeffding margin.' },
+            { do: 'δ = √(ln(10¹⁰)/20,000) = √(23.03/20,000) = 0.0339, so Q + δ = 0.0639.', why: 'Hoeffding margin.' },
             { do: 'Phase term: 10,000 × h(0.0639) = 10,000 × 0.343 = 3,429 bits.', why: 'Eve\'s information from the photons, at the worst rate.' },
-            { do: 'Leak 2,239; check hash 33.2; privacy amplification 66.4.', why: 'log2(10^10) = 33.2.' },
+            { do: 'Leak 2,239; check hash 33.2; privacy amplification 66.4.', why: 'log2(10¹⁰) = 33.2.' },
             { do: 'ℓ = 10,000 − 3,429 − 2,239 − 33.2 − 66.4 = 4,232 bits.', why: 'Rounded down.' },
           ]}
           answer={<p>4,232 secret bits. Without the finite terms the same block would give 10,000 − 1,944 − 2,239 = 5,817: the statistics cost about a quarter of the key.</p>}
@@ -481,8 +484,8 @@ export default function QkdInPracticeChapter({ page = 0 }) {
             2004) showed how to get a secure key anyway: assume the worst, that
             every multi-photon pulse was detected and is known to Eve, and
             extract key only from the remaining fraction 1 − Δ of detections,
-            where Δ = P(n ≥ 2)/Q_μ and Q_μ is the fraction of pulses Bob
-            detects (the gain). The price is a small μ, and a short range.
+            where Δ = P(n ≥ 2)/Q<sub>μ</sub> and Q<sub>μ</sub> is the fraction
+            of pulses Bob detects (the gain). The price is a small μ, and a short range.
           </p>
         </Prose>
 
@@ -498,10 +501,10 @@ export default function QkdInPracticeChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="μ = 0.1 over 25 km of fibre"
-          question="Find P(1) and P(n ≥ 2) at μ = 0.1. Bob detects a fraction Q_μ = 1.34 × 10⁻³ of pulses at 25 km. Can multi-photon pulses explain all his clicks?"
+          question={<>Find P(1) and P(n ≥ 2) at μ = 0.1. Bob detects a fraction Q<sub>μ</sub> = 1.34 × 10⁻³ of pulses at 25 km. Can multi-photon pulses explain all his clicks?</>}
           steps={[
-            { do: 'P(0) = e^−0.1 = 0.905 and P(1) = 0.1 × 0.905 = 0.0905.', why: 'Poisson.' },
-            { do: 'P(n ≥ 2) = 1 − 0.905 × 1.1 = 0.00468.', why: '1 − P(0) − P(1).' },
+            { do: <>P(0) = e<sup>−0.1</sup> = 0.905 and P(1) = 0.1 × 0.905 = 0.0905.</>, why: 'Poisson.' },
+            { do: 'P(n ≥ 2) = 1 − 0.90484 × 1.1 = 0.00468.', why: '1 − P(0) − P(1), with P(0) kept to five figures.' },
             { do: 'Δ = 0.00468/0.00134 = 3.48.', why: 'More multi-photon pulses than clicks.' },
           ]}
           answer={<p>Yes: Eve could block every single photon and still supply all of Bob's clicks from multi-photon pulses, so without new tools no key is safe at μ = 0.1 and 25 km. With this system's 4.5% detectors the same holds even at 0 km.</p>}
@@ -544,38 +547,43 @@ export default function QkdInPracticeChapter({ page = 0 }) {
             by Lo, Ma and Chen and by Wang in 2005. Alice sends most pulses at
             a signal intensity μ and some at other intensities, the decoys. A
             pulse that holds n photons is the same physical object whatever
-            intensity it came from. So the yield Y_n, the chance that an
-            n-photon pulse makes Bob click, and its error rate e_n do not
-            depend on the intensity.
+            intensity it came from. So the yield Y<sub>n</sub>, the chance
+            that an n-photon pulse makes Bob click, and its error rate
+            e<sub>n</sub> do not depend on the intensity.
           </p>
           <p>
             Bob's gain at intensity μ is then a sum over photon numbers,
-            Q_μ = Σ Y_n P(n). Measuring the gain at several intensities gives
-            several equations in the same unknowns Y_n. If Eve blocks single
-            photons, Y_1 drops and the gains at different intensities stop
-            fitting a normal channel, so she is caught. With enough decoys the
-            equations fix Y_1 and e_1.
+            Q<sub>μ</sub> = Σ Y<sub>n</sub> P(n). Measuring the gain at
+            several intensities gives several equations in the same unknowns
+            Y<sub>n</sub>. If Eve blocks single photons, Y<sub>1</sub> drops
+            and the gains at different intensities stop fitting a normal
+            channel, so she is caught. With enough decoys the equations fix
+            Y<sub>1</sub> and e<sub>1</sub>.
           </p>
           <p>
-            We use the model of Lo, Ma and Chen with infinitely many decoys.
-            The channel transmittance is η = 10^(−αL/10) η_Bob, with fibre loss
-            α = 0.21 dB/km and detector efficiency η_Bob = 0.045, as in the GYS
-            experiment (Gobby, Yuan and Shields 2004). Dark counts give
-            Y_0 = 1.7 × 10⁻⁶ with error 1/2, and the optics flip a bit with
-            probability e_d = 3.3%. Then
+            We use the model of Lo, Ma and Chen with infinitely many decoys
+            and the parameters they took from the GYS experiment (Gobby, Yuan
+            and Shields 2004). The channel transmittance is
+            η = 10<sup>−αL/10</sup> η<sub>Bob</sub> for L km of fibre, with
+            fibre loss α = 0.21 dB/km and detector efficiency
+            η<sub>Bob</sub> = 4.5%. Dark counts give a click on an empty pulse
+            with probability Y<sub>0</sub> = 1.7 × 10⁻⁶, right or wrong at
+            random, so with error ½. The optics flip a bit with probability
+            e<sub>d</sub> = 3.3%, and reconciliation runs at f = 1.22. Then
           </p>
           <MathText value="Q_\mu = Y_0 + 1 - e^{-\eta\mu}, \qquad E_\mu Q_\mu = \tfrac12 Y_0 + e_d\,(1 - e^{-\eta\mu})" display />
           <MathText value="Y_1 \approx Y_0 + \eta, \qquad e_1 = \frac{\tfrac12 Y_0 + e_d\,\eta}{Y_1}, \qquad Q_1 = Y_1\,\mu\,e^{-\mu}" display />
           <p>
-            Key is extracted from the single-photon detections Q_1, while
-            reconciliation pays for every detection Q_μ at error rate E_μ.
+            Key is extracted from the single-photon detections
+            Q<sub>1</sub>, while reconciliation pays for every detection
+            Q<sub>μ</sub> at error rate E<sub>μ</sub>.
           </p>
         </Prose>
 
         <Figure
           id="decoy"
           label="Which detections can be trusted"
-          caption="Set the distance and μ. The top bar is every detection. The middle bar is the share from single-photon pulses, which the decoy method measures: about 62% at μ = 0.48. The bottom bar is what GLLP may trust without decoys, all detections minus every multi-photon pulse. At μ = 0.5 it is empty at every distance."
+          caption="Set the distance and μ. The top bar is every detection. The middle bar is the share from single-photon pulses, which the decoy method measures: about 61% at μ = 0.5, at any distance. The bottom bar is what GLLP may trust without decoys, all detections minus every multi-photon pulse. At μ = 0.5 it is empty at every distance."
         >
           <KpDecoy />
         </Figure>
@@ -584,11 +592,11 @@ export default function QkdInPracticeChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="50 km at μ = 0.479"
-          question="With the GYS parameters at 50 km and μ = 0.479 (the best μ there), find η, Q_μ, E_μ, Y_1, e_1, Q_1 and the rate R = ½{−Q_μ f h(E_μ) + Q_1[1 − h(e_1)]} with f = 1.22."
+          question={<>With the GYS parameters at 50 km and μ = 0.479 (the best μ there), find η, Q<sub>μ</sub>, E<sub>μ</sub>, Y<sub>1</sub>, e<sub>1</sub>, Q<sub>1</sub> and the rate R = ½{'{'}−Q<sub>μ</sub> f h(E<sub>μ</sub>) + Q<sub>1</sub>[1 − h(e<sub>1</sub>)]{'}'} with f = 1.22.</>}
           steps={[
-            { do: 'η = 10^(−0.21 × 50/10) × 0.045 = 0.0891 × 0.045 = 4.01 × 10⁻³.', why: '10.5 dB of fibre loss.' },
-            { do: 'Q_μ = 1.7 × 10⁻⁶ + 1 − e^(−0.00192) = 1.92 × 10⁻³, and E_μ = 3.34%.', why: 'Detections are mostly signal; dark counts add a little error.' },
-            { do: 'Y_1 = 4.01 × 10⁻³, e_1 = 3.32%, Q_1 = Y_1 × 0.479 × e^−0.479 = 1.19 × 10⁻³.', why: '62% of the detections came from single photons.' },
+            { do: <>η = 10<sup>−0.21 × 50/10</sup> × 0.045 = 0.0891 × 0.045 = 4.01 × 10⁻³.</>, why: '10.5 dB of fibre loss.' },
+            { do: <>Q<sub>μ</sub> = 1.7 × 10⁻⁶ + 1 − e<sup>−0.00192</sup> = 1.92 × 10⁻³, and E<sub>μ</sub> = 3.34%.</>, why: 'Detections are mostly signal; dark counts add a little error.' },
+            { do: <>Y<sub>1</sub> = 4.01 × 10⁻³, e<sub>1</sub> = 3.32%, Q<sub>1</sub> = Y<sub>1</sub> × 0.479 × e<sup>−0.479</sup> = 1.19 × 10⁻³.</>, why: '62% of the detections came from single photons.' },
             { do: 'Reconciliation: 1.92 × 10⁻³ × 1.22 × h(0.0334) = 4.95 × 10⁻⁴.', why: 'h(0.0334) = 0.211.' },
             { do: 'Single photons: 1.19 × 10⁻³ × (1 − 0.210) = 9.40 × 10⁻⁴.', why: 'h(0.0332) = 0.210.' },
           ]}
@@ -597,15 +605,16 @@ export default function QkdInPracticeChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            Decoy pulses share Y_n and e_n with the signal, so the gains at
-            several intensities reveal Y_1 and e_1. Key comes from Q_1[1 − h(e_1)],
+            Decoy pulses share Y<sub>n</sub> and e<sub>n</sub> with the
+            signal, so the gains at several intensities reveal Y<sub>1</sub>{' '}
+            and e<sub>1</sub>. Key comes from Q<sub>1</sub>[1 − h(e<sub>1</sub>)],
             and μ can be about 0.5.
           </Takeaway>
 
           <RealWorld title="Two decoys are enough">
             Real systems use a signal and one or two decoys, often a weak pulse
-            and the vacuum. Bounds on Y_1 and e_1 from so few intensities come
-            close to the infinite-decoy rate used here.
+            and the vacuum. Bounds on Y<sub>1</sub> and e<sub>1</sub> from so
+            few intensities come close to the infinite-decoy rate used here.
           </RealWorld>
         </Rail>
         </Split>
@@ -634,23 +643,29 @@ export default function QkdInPracticeChapter({ page = 0 }) {
           <MathText value="R \;=\; q\,\big\{ -\,Q_\mu\, f\, h(E_\mu) \;+\; Q_1\,[1 - h(e_1)] \big\}" display />
           <p>
             q = ½ is sifting: half the pulses are measured in the wrong basis.
-            Q_μ f h(E_μ) is the leakage of reconciliation, paid on every
-            detection. Q_1[1 − h(e_1)] is what privacy amplification can keep
-            from the single-photon detections. R counts secret bits per pulse
+            Q<sub>μ</sub> f h(E<sub>μ</sub>) is the leakage of reconciliation,
+            paid on every detection. Q<sub>1</sub>[1 − h(e<sub>1</sub>)] is
+            what privacy amplification can keep from the single-photon
+            detections. R counts secret bits per pulse
             sent. The finite-key terms of part 04 are left out here, so this is
             the rate of a very long run.
           </p>
           <p>
-            With the GYS parameters and the best μ at each distance, the decoy
-            rate is 2.55 × 10⁻³ bits per pulse at 0 km, with μ = 0.49. It falls
-            in a straight line on the log scale of Fig. 7, the fibre's
-            exponential loss, until dark counts dominate and E_μ climbs towards
+            With the GYS parameters of part 06 (0.21 dB/km, 4.5% detector
+            efficiency, Y<sub>0</sub> = 1.7 × 10⁻⁶, e<sub>d</sub> = 3.3%,
+            f = 1.22) and the best μ at each distance, the decoy rate is
+            2.55 × 10⁻³ bits per pulse at 0 km, with μ = 0.49. It falls in a
+            straight line on the log scale of Fig. 7, the fibre's exponential
+            loss, until dark counts dominate and E<sub>μ</sub> climbs towards
             ½. The key ends at 142 km. Without decoys the best μ is 0.026 at
             0 km, the rate is 1.5 × 10⁻⁴, and the key ends at 40 km.
           </p>
           <p>
-            Even the decoy curve falls as the transmittance η. The{' '}
-            <LessonLink id="quantum_networking" /> lesson shows that no
+            These ranges belong to the 2004 detectors. Where the key ends is
+            set mostly by the dark count rate, so today's detectors, with far
+            fewer dark counts, run the same calculation out to a few hundred
+            kilometres. Even then the decoy curve falls as the transmittance
+            η. The <LessonLink id="quantum_networking" /> lesson shows that no
             point-to-point protocol can beat a bound of that shape, and why
             repeaters are needed beyond it.
           </p>
@@ -659,7 +674,7 @@ export default function QkdInPracticeChapter({ page = 0 }) {
         <Figure
           id="rate"
           label="Key rate against distance"
-          caption="Secret bits per pulse on a log scale, with the best μ at each distance. Solid: decoy states, from 2.55 × 10⁻³ at 0 km to zero at 142 km. Dashed: no decoys (GLLP), from 1.5 × 10⁻⁴ to zero at 40 km. Drag the distance to read both rates and the best μ."
+          caption="Secret bits per pulse on a log scale, with the best μ at each distance, for the GYS link: 0.21 dB/km, 4.5% detector efficiency, dark counts 1.7 × 10⁻⁶ per pulse, 3.3% optical error, f = 1.22. Solid: decoy states, from 2.55 × 10⁻³ at 0 km to zero at 142 km. Dashed: no decoys (GLLP), from 1.5 × 10⁻⁴ to zero at 40 km. Drag the distance to read both rates and the best μ."
         >
           <KpRate />
         </Figure>
@@ -668,7 +683,7 @@ export default function QkdInPracticeChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="Ranges and best intensities"
-          question="Using the module's optimiser, compare decoy and no-decoy links at 0 km and find where each ends."
+          question="With the GYS parameters (0.21 dB/km, 4.5% detectors, dark counts 1.7 × 10⁻⁶, 3.3% optical error, f = 1.22) and the best μ at each distance, compare decoy and no-decoy links at 0 km and find where each ends."
           steps={[
             { do: 'Decoy, 0 km: best μ = 0.486, R = 2.55 × 10⁻³.', why: 'μ near 0.5 balances more single photons against more multi-photon pulses.' },
             { do: 'No decoys, 0 km: best μ = 0.026, R = 1.53 × 10⁻⁴.', why: 'Δ < 1 forces P(n ≥ 2) below the gain.' },
@@ -679,8 +694,9 @@ export default function QkdInPracticeChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            R = q{'{'}−Q_μ f h(E_μ) + Q_1[1 − h(e_1)]{'}'}. With the GYS
-            parameters decoy states reach 142 km against 40 km without.
+            R = q{'{'}−Q<sub>μ</sub> f h(E<sub>μ</sub>) + Q<sub>1</sub>[1 − h(e<sub>1</sub>)]{'}'}.
+            With the GYS parameters decoy states reach 142 km against 40 km
+            without.
           </Takeaway>
 
           <RealWorld title="Where real systems are">
@@ -697,7 +713,7 @@ export default function QkdInPracticeChapter({ page = 0 }) {
 
         <SelfCheck
           question="Why does the decoy rate end at a finite distance, if the single-photon part never reaches zero?"
-          answer="As η falls, dark counts become a larger share of detections. E_μ and e_1 rise towards ½, and the leakage term Q_μ f h(E_μ) overtakes the single-photon term. With these parameters that happens at 142 km."
+          answer={<>As η falls, dark counts become a larger share of detections. E<sub>μ</sub> and e<sub>1</sub> rise towards ½, and the leakage term Q<sub>μ</sub> f h(E<sub>μ</sub>) overtakes the single-photon term. With these parameters that happens at 142 km.</>}
         />
       </Part>
       )}
@@ -762,7 +778,7 @@ export default function QkdInPracticeChapter({ page = 0 }) {
         deferred={[
           {
             k: 'Tight finite-key proofs',
-            v: 'Tomamichel, Lim, Gisin and Renner (2012) and later work give much tighter bounds than the Hoeffding margin here, with a finite number of decoys.',
+            v: 'Tomamichel, Lim, Gisin and Renner (2012) give a much tighter bound than the Hoeffding margin here, and later work extends that kind of analysis to systems with a few decoy intensities.',
           },
           {
             k: 'Modern error correction',

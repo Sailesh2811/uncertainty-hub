@@ -127,7 +127,7 @@
       }
     },
     {
-      "question": "Eve's min-entropy about a reconciled key is 5,000 bits, and Alice and Bob accept ε = 10^−10. How long can the hashed key be?",
+      "question": "Eve's min-entropy about a reconciled key is 5,000 bits, and Alice and Bob accept ε = 10⁻¹⁰. How long can the hashed key be?",
       "options": [
         "4,933 bits",
         "5,000 bits",
@@ -135,13 +135,13 @@
         "2,500 bits"
       ],
       "answer": "4,933 bits",
-      "explanation": "The leftover hash lemma gives H_min − 2 log2(1/ε) = 5,000 − 66.4, rounded down to 4,933. Subtracting log2(1/ε) only once gives 4,967, which is not ε close to uniform.",
+      "explanation": "The leftover hash lemma gives Hmin − 2 log2(1/ε) = 5,000 − 66.4, rounded down to 4,933. Subtracting log2(1/ε) only once gives 4,967, which is not ε close to uniform.",
       "drill": {
         "type": "numeric",
-        "prompt": "Compute the final key length H_min − 2 log2(1/ε), rounded down, for H_min = 5,000 and ε = 10^−10.",
+        "prompt": "Compute the final key length Hmin − 2 log2(1/ε), rounded down, for a min-entropy Hmin = 5,000 and ε = 10⁻¹⁰.",
         "answer": 4933,
         "tolerance": 1,
-        "explanation": "2 log2(10^10) = 66.4, and 5,000 − 66.4 = 4,933.6, rounded down to 4,933."
+        "explanation": "2 log2(10¹⁰) = 66.4, and 5,000 − 66.4 = 4,933.6, rounded down to 4,933."
       }
     },
     {
@@ -171,13 +171,13 @@
         "About 0.181"
       ],
       "answer": "About 0.0175",
-      "explanation": "P(n ≥ 2) = 1 − P(0) − P(1) = 1 − e^−0.2 (1 + 0.2) = 1 − 0.819 × 1.2 = 0.0175. 0.164 is P(1), and 0.181 is the chance of any photon at all.",
+      "explanation": "P(n ≥ 2) = 1 − P(0) − P(1) = 1 − exp(−0.2) × (1 + 0.2) = 1 − 0.819 × 1.2 = 0.0175. 0.164 is P(1), and 0.181 is the chance of any photon at all.",
       "drill": {
         "type": "numeric",
-        "prompt": "Compute P(n ≥ 2) = 1 − e^−μ (1 + μ) for μ = 0.2.",
+        "prompt": "Compute P(n ≥ 2) = 1 − exp(−μ) × (1 + μ) for μ = 0.2.",
         "answer": 0.0175,
         "tolerance": 0.0003,
-        "explanation": "e^−0.2 = 0.8187, times 1.2 is 0.9825, so P(n ≥ 2) = 0.0175."
+        "explanation": "exp(−0.2) = 0.8187, times 1.2 is 0.9825, so P(n ≥ 2) = 0.0175."
       }
     },
     {

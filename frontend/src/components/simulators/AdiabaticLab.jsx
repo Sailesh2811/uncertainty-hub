@@ -168,7 +168,7 @@ export default function AdiabaticLab({ lesson }) {
           <Fact label="Minimum gap">{sp.minGap.toFixed(4)}</Fact>
           <Fact label="Gap is smallest at s">{sp.sAtMin.toFixed(3)}</Fact>
           <Fact label="Time scale">{scale.toFixed(1)}</Fact>
-          {lzFormula !== null && <Fact label="Landau-Zener formula">{lzFormula.toFixed(3)}</Fact>}
+          {lzFormula !== null && <Fact label="Landau-Zener, 1 − P">{lzFormula.toFixed(3)}</Fact>}
           {problemId === 'search' && <Fact label="1/√N">{(1 / Math.sqrt(N)).toFixed(4)}</Fact>}
         </dl>
         <SettledReadout text={`${PROBLEMS.find((p) => p.id === problemId).label}, T ${T}, ${schedule} schedule: success ${result.success.toFixed(3)}, minimum gap ${sp.minGap.toFixed(4)}.`} />

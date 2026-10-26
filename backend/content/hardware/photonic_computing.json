@@ -88,10 +88,11 @@
         "0.5"
       ],
       "answer": "0.1",
-      "explanation": "P_c = T² + R² − 2TRx = 0.5 − 0.5 × 0.8 = 0.1. Zero is the answer only for perfectly identical photons, and 0.5 only for fully distinguishable ones; 0.4 subtracts x from the wrong term.",
+      "explanation": "$P_{\text{c}}$ = T² + R² − 2TRx = 0.5 − 0.5 × 0.8 = 0.1. Zero is the answer only for perfectly identical photons, and 0.5 only for fully distinguishable ones. 0.4 is the interference term 2TRx on its own, not what is left after subtracting it from 0.5.",
       "drill": {
         "type": "numeric",
-        "prompt": "50:50 splitter, overlap x = 0.8. Compute P_c = T² + R² − 2TRx.",
+        "prompt": "50:50 splitter, overlap x = 0.8. Compute the coincidence probability $P_{\text{c}}$ = T² + R² − 2TRx.",
+
         "answer": 0.1,
         "tolerance": 0.005,
         "explanation": "0.25 + 0.25 − 2 × 0.25 × 0.8 = 0.1."

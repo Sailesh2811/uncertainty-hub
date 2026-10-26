@@ -35,13 +35,13 @@ export default function HhlKappa() {
     <div className="fig-dm-panel">
       <div className="fig-dm-controls">
         <label className="fig-dm-slider">
-          <span>κ = 10^</span>
+          <span>Condition number κ</span>
           <input type="range" min="0" max="3" step="0.25" value={lk} onChange={(e) => setLk(Number(e.target.value))}
             aria-label="Condition number, power of ten" aria-valuetext={`kappa ${kappa.toFixed(1)}`} />
           <b>{kappa < 100 ? kappa.toFixed(1) : kappa.toFixed(0)}</b>
         </label>
         <label className="fig-dm-slider">
-          <span>Weight on λ_min</span>
+          <span>Weight w on 1/κ</span>
           <input type="range" min="0" max="1" step="0.05" value={w} onChange={(e) => setW(Number(e.target.value))}
             aria-label="Weight of b on the smallest eigenvalue" aria-valuetext={w.toFixed(2)} />
           <b>{w.toFixed(2)}</b>

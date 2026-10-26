@@ -53,20 +53,20 @@ import './chapters.css'
 const FIGURES = ['ghz-phase', 'parity', 'dephasing', 'ladder', 'sphere', 'twist', 'scaling']
 
 const RECORD = [
-  { k: 'Assumes', v: <><LessonLink id="ramsey_interferometry" /> and <LessonLink id="quantum_limits" />: Ramsey fringes, Fisher information F_Q, the limits 1/√N and 1/N.</> },
+  { k: 'Assumes', v: <><LessonLink id="ramsey_interferometry" /> and <LessonLink id="quantum_limits" />: Ramsey fringes, the quantum Fisher information F<sub>Q</sub>, the limits 1/√N and 1/N.</> },
   { k: 'Figures', v: '7, each computed from the state it shows' },
   { k: 'Practice', v: 'Seven worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 const RECAP = [
-  { claim: 'A GHZ state of N qubits, with phase φ on each qubit, gathers the relative phase Nφ.', rests: 'Only |0…0⟩ and |1…1⟩ appear, and |1…1⟩ collects e^(iφ) from every qubit (Fig. 1).' },
+  { claim: 'A GHZ state of N qubits, with phase φ on each qubit, gathers the relative phase Nφ.', rests: <>Only |0…0⟩ and |1…1⟩ appear, and |1…1⟩ collects e<sup>iφ</sup> from every qubit (Fig. 1).</> },
   { claim: 'Its parity of X on all qubits has mean cos Nφ, so one shot gives δφ = 1/N at a fringe midpoint.', rests: 'The fringe is N times steeper; it also repeats every 2π/N, so φ is known only modulo 2π/N (Fig. 2).' },
-  { claim: 'Under independent dephasing at rate γ the GHZ coherence decays as e^(−Nγt), and at the best run time it ties with N separate qubits.', rests: 'Information per unit time N²t e^(−2Nγt) and N t e^(−2γt) have the same peak, N/(2eγ) (Fig. 3).' },
+  { claim: <>Under independent dephasing at rate γ the GHZ coherence decays as e<sup>−Nγt</sup>, and at the best run time it ties with N separate qubits.</>, rests: <>Information per unit time, N²t e<sup>−2Nγt</sup> and N t e<sup>−2γt</sup>, has the same peak, N/(2eγ), for both (Fig. 3).</> },
   { claim: 'A ladder of probe sizes 1, 2, 4, … resolves the ambiguity.', rests: 'Each stage halves the spacing of the candidates; the previous stage picks one (Fig. 4).' },
   { claim: 'N spin-½ along x form a collective spin of length N/2 with Var(Jy) = Var(Jz) = N/4.', rests: 'Independent spins add their variances, ¼ each; the angle 1/√N is the standard quantum limit (Fig. 5).' },
-  { claim: 'One-axis twisting squeezes the disc, and ξ² = N Var(J⊥,min)/⟨Jx⟩² below 1 is a gain of 1/ξ² in variance.', rests: 'Kitagawa and Ueda 1993; Wineland et al. 1992 and 1994; ξ² < 1 also certifies entanglement (Fig. 6).' },
-  { claim: 'The best twisting gives ξ² that falls roughly as N^(−2/3): 0.063 at N = 100.', rests: 'Optimised for each N; slopes −0.69 from 10 to 100 and −0.72 from 100 to 1000 (Fig. 7).' },
+  { claim: <>One-axis twisting squeezes the disc, and ξ² = N Var(J<sub>⊥,min</sub>)/⟨Jx⟩² below 1 is a gain of 1/ξ² in variance.</>, rests: 'Kitagawa and Ueda 1993; Wineland et al. 1992 and 1994; Sørensen et al. 2001 showed ξ² < 1 also certifies entanglement (Fig. 6).' },
+  { claim: <>The best twisting gives ξ² that falls roughly as N<sup>−2/3</sup>: 0.063 at N = 100.</>, rests: 'Optimised for each N; slopes −0.69 from 10 to 100 and −0.72 from 100 to 1000, tending to −2/3 only for much larger N (Fig. 7).' },
 ]
 
 export default function EntangledProbesChapter({ page = 0 }) {
@@ -155,7 +155,7 @@ export default function EntangledProbesChapter({ page = 0 }) {
           title="Four qubits, φ = 0.2"
           question="A GHZ state of N = 4 qubits sees φ = 0.2 rad on each qubit. Find the relative phase it gathers and the mean of its parity."
           steps={[
-            { do: 'Relative phase Nφ = 4 × 0.2 = 0.8 rad.', why: '|1111⟩ collects e^(iφ) once per qubit.' },
+            { do: 'Relative phase Nφ = 4 × 0.2 = 0.8 rad.', why: '|1111⟩ collects the phase φ once per qubit.' },
             { do: 'Parity mean cos Nφ = cos 0.8 = 0.697.', why: 'Part 02 shows the parity of X on all qubits reads cos Nφ.' },
             { do: 'One qubit with the same φ would read cos 0.2 = 0.980.', why: 'Its fringe has moved only a little from 1.' },
           ]}
@@ -176,7 +176,7 @@ export default function EntangledProbesChapter({ page = 0 }) {
 
         <SelfCheck
           question="A GHZ state of N = 5 sees φ = 0.1 rad per qubit. What relative phase does it gather?"
-          answer="Nφ = 5 × 0.1 = 0.5 rad. The state is (|00000⟩ + e^(0.5i)|11111⟩)/√2."
+          answer={<>Nφ = 5 × 0.1 = 0.5 rad. The state is (|00000⟩ + e<sup>0.5i</sup>|11111⟩)/√2.</>}
         />
       </Part>
       )}
@@ -210,9 +210,9 @@ export default function EntangledProbesChapter({ page = 0 }) {
           </p>
           <p>
             A single ±1 shot with mean cos Nφ carries Fisher information
-            N² sin²Nφ / (1 − cos²Nφ) = N² about φ. So one shot gives
+            F = N² sin²Nφ / (1 − cos²Nφ) = N² about φ. So one shot gives
             δφ = 1/√F = 1/N. The quantum Fisher information of the GHZ state
-            is also F_Q = N², so parity is the best possible measurement, and
+            is also F<sub>Q</sub> = N², so parity is the best possible measurement, and
             it reaches the Heisenberg limit of the{' '}
             <LessonLink id="quantum_limits" /> lesson.
           </p>
@@ -319,7 +319,7 @@ export default function EntangledProbesChapter({ page = 0 }) {
         <Figure
           id="dephasing"
           label="Information per second against run time"
-          caption="Dephasing rate γ = 10 per second. Set N. The dashed curve is N separate qubits, the solid curve a GHZ state, both as Fisher information about the frequency per second of total time. The GHZ curve peaks N times earlier but at the same height, N/(2eγ). At N = 10 the best runs are 5.0 ms and 50 ms, and both reach δω = 2.332 rad/s after 1 s."
+          caption="Dephasing rate γ = 10 per second. Set N. The dashed curve is N separate qubits, the solid curve a GHZ state, both as Fisher information about the frequency per second of total time. The GHZ curve peaks N times earlier but at the same height, N/(2eγ). At N = 10 the best run is 5.0 ms for the GHZ state and 50 ms for separate qubits, and both reach δω = 2.332 rad/s after 1 s."
         >
           <ProbeDephasing />
         </Figure>
@@ -330,9 +330,9 @@ export default function EntangledProbesChapter({ page = 0 }) {
           title="Ten qubits for one second"
           question="Ten qubits dephase at γ = 10 per second. You have T = 1 s. Find the best run time and δω for separate qubits and for a GHZ state."
           steps={[
-            { do: 'Separate: t = 1/(2γ) = 50 ms, so 20 runs fit in 1 s.', why: 'Maximise N t e^(−2γt).' },
-            { do: 'GHZ: t = 1/(2Nγ) = 5 ms, so 200 runs fit.', why: 'Maximise N² t e^(−2Nγt).' },
-            { do: 'Visibility at the best time: e^(−1/2) = 0.607 in both cases.', why: 'γt = 1/2 for one qubit, Nγt = 1/2 for the GHZ state.' },
+            { do: 'Separate: t = 1/(2γ) = 50 ms, so 20 runs fit in 1 s.', why: 'Maximise N t exp(−2γt).' },
+            { do: 'GHZ: t = 1/(2Nγ) = 5 ms, so 200 runs fit.', why: 'Maximise N² t exp(−2Nγt).' },
+            { do: <>Visibility at the best time: e<sup>−1/2</sup> = 0.607 in both cases.</>, why: 'γt = 1/2 for one qubit, Nγt = 1/2 for the GHZ state.' },
             { do: 'δω = √(2eγ/(NT)) = √(2 × 2.718 × 10/10) = 2.332 rad/s for both.', why: 'One over the square root of the peak rate times T.' },
           ]}
           answer={<p>Both strategies reach δω = 2.332 rad/s. The GHZ probe runs ten times shorter and ten times more often, and ends up exactly where the separate qubits are.</p>}
@@ -346,14 +346,14 @@ export default function EntangledProbesChapter({ page = 0 }) {
           </Takeaway>
           <Trap
             claim="A GHZ probe is always better because 1/N is smaller than 1/√N."
-            truth="1/N is the error per shot with no noise. With dephasing the GHZ run must be N times shorter, so it gathers N times less phase per run, and that cancels the gain exactly at the optimum."
+            truth="1/N is the error per shot with no noise. With dephasing the GHZ run must be N times shorter to keep its visibility. A shorter run carries less information about the frequency, and at the best run time that loss cancels the gain exactly."
           />
         </Rail>
         </Split>
 
         <SelfCheck
           question="Eight qubits dephase at γ = 0.1 per ms, and the run time is fixed. Below what run time does a GHZ shot beat eight separate qubits read once?"
-          answer="GHZ wins while 8 e^(−8γt) > √8 e^(−γt), that is while t < ln √8 / (7γ) = 1.040/0.7 = 1.485 ms. At t = 1 ms the GHZ error is 0.278 against 0.391; at t = 3 ms it is 1.378 against 0.477."
+          answer={<>The GHZ error is 1/(8e<sup>−8γt</sup>) and the separate error is 1/(√8 e<sup>−γt</sup>). GHZ wins while 8e<sup>−8γt</sup> &gt; √8 e<sup>−γt</sup>, that is while t &lt; ln √8 / (7γ) = 1.040/0.7 = 1.485 ms. At t = 1 ms the GHZ error is 0.278 against 0.391; at t = 3 ms it is 1.378 against 0.477.</>}
         />
       </Part>
       )}
@@ -370,13 +370,13 @@ export default function EntangledProbesChapter({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            A probe that gathers Mφ, read with the parity, reports θ = Mφ
-            modulo 2π. To read θ in the full circle it needs two settings: the
+            A probe that gathers Mφ, read with the parity, reports β = Mφ
+            modulo 2π. To read β in the full circle it needs two settings: the
             plain parity gives cos Mφ, and the same parity after an extra phase
-            of −π/2 on one qubit gives sin Mφ. Together they fix θ.
+            of −π/2 on one qubit gives sin Mφ. Together they fix β.
           </p>
           <p>
-            From θ there are M candidates for φ, namely (θ + 2πj)/M for
+            From β there are M candidates for φ, namely (β + 2πj)/M for
             j = 0, …, M − 1, spaced 2π/M apart. The probe cannot choose between
             them. A smaller probe can, provided its own error is well below
             half the spacing.
@@ -403,7 +403,7 @@ export default function EntangledProbesChapter({ page = 0 }) {
         <Figure
           id="ladder"
           label="A ladder of probe sizes"
-          caption="The true phase is φ = 2.00. Each row is a stage with a probe of size M = 1, 2, 4, 8, read 24 times with the cos setting and 24 with the sin setting. θ is what that stage measures; the estimate is the candidate nearest the stage above. With seed 1 the estimates are 1.837, 1.963, 1.963 and 1.974, an error of 0.026. Press New shots to draw again."
+          caption="The true phase is φ = 2.00. Each row is a stage with a probe of size M = 1, 2, 4, 8, read 24 times with the cos setting and 24 with the sin setting. β is what that stage measures; the estimate is the candidate nearest the stage above. With seed 1 the estimates are 1.837, 1.963, 1.963 and 1.974, an error of 0.026. Press New shots to draw again."
         >
           <ProbeLadder />
         </Figure>
@@ -412,11 +412,11 @@ export default function EntangledProbesChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="Reading the ladder for seed 1"
-          question="The ladder with φ = 2.00 measures θ = 1.837 at M = 1 and θ = 3.927 at M = 2. Which candidate does stage 2 keep?"
+          question="The ladder with φ = 2.00 measures β = 1.837 at M = 1 and β = 3.927 at M = 2. Which candidate does stage 2 keep?"
           steps={[
             { do: 'Stage 1: one candidate, 1.837.', why: 'M = 1 is unambiguous.' },
-            { do: 'Stage 2 candidates: 3.927/2 = 1.963 and (3.927 + 2π)/2 = 5.105.', why: '(θ + 2πj)/M for j = 0, 1.' },
-            { do: 'Keep 1.963, which is 0.13 from 1.837; 5.105 is 2.98 away.', why: 'The nearer candidate to the previous estimate.' },
+            { do: 'Stage 2 candidates: 3.927/2 = 1.963 and (3.927 + 2π)/2 = 5.105.', why: '(β + 2πj)/M for j = 0, 1.' },
+            { do: 'Keep 1.963, which is 0.13 from 1.837; 5.105 is 3.02 away around the circle.', why: 'The nearer candidate to the previous estimate.' },
             { do: 'Stages 3 and 4 refine it to 1.963 and 1.974.', why: 'Error 0.026 after 720 phase uses.' },
           ]}
           answer={<p>Stage 2 keeps 1.963. The final estimate is 1.974, error 0.026. The probe sizes used were 1, 2, 4 and 8, and the 2π/8 ambiguity of the last stage never appeared.</p>}
@@ -555,16 +555,17 @@ export default function EntangledProbesChapter({ page = 0 }) {
           <p>
             In a Ramsey sequence the signal tilts the spin toward one axis and
             the readout measures that component. Call the readout component
-            J_θ, at angle θ from Jz in the plane of Jy and Jz. A rotation about
+            J<sub>θ</sub>, at angle θ from Jz in the plane of Jy and Jz. A rotation about
             x before the signal turns the ellipse so that its short axis is the
-            read one. Then the error is δφ = ΔJ_θ/⟨Jx⟩, and David Wineland and
+            read one. Then the error is δφ = ΔJ<sub>θ</sub>/⟨Jx⟩, and David Wineland and
             colleagues (1992, 1994) compared it with the standard limit through
           </p>
           <MathText value="\xi^2 \;=\; \frac{N\,\mathrm{Var}(J_{\perp,\min})}{\langle J_x\rangle^2}, \qquad \delta\varphi \;=\; \frac{\xi}{\sqrt N}" display />
           <p>
             For the coherent spin state ξ² = N(N/4)/(N/2)² = 1. Below 1, the
             state beats the standard limit, and the gain in variance is 1/ξ²,
-            usually quoted in decibels, 10 log₁₀ ξ². The numerator rewards a
+            usually quoted in decibels, 10 log₁₀ ξ², where a negative number
+            is a gain. The numerator rewards a
             narrow ellipse; the denominator punishes a shorter spin, because
             twisting also spreads the state around the sphere and shortens
             ⟨Jx⟩. Twist too far and ξ² climbs back above 1.
@@ -603,12 +604,12 @@ export default function EntangledProbesChapter({ page = 0 }) {
           <Figure
             id="scaling"
             label="The best squeezing against N"
-            caption="For each N the twist μ is chosen to minimise ξ². On log axes the points lie close to the dashed line of slope −2/3. At N = 100 the best is ξ² = 0.063 at μ = 0.101; at N = 1000 it is 0.012, about −19.2 dB."
+            caption="For each N the twist μ is chosen to minimise ξ². On log axes the points lie close to the dashed line of slope −2/3, slightly steeper at these sizes (−0.69 from 10 to 100, −0.72 from 100 to 1000). At N = 100 the best is ξ² = 0.063 at μ = 0.101; at N = 1000 it is 0.012, about −19.2 dB."
           >
             <ProbeXiScaling />
           </Figure>
           <Takeaway>
-            ξ² = N Var(J⊥,min)/⟨Jx⟩². Below 1 it is a gain of 1/ξ² in variance
+            ξ² = N Var(J<sub>⊥,min</sub>)/⟨Jx⟩². Below 1 it is a gain of 1/ξ² in variance
             and proof of entanglement. One-axis twisting reaches roughly
             N<sup>−2/3</sup>, short of the Heisenberg 1/N.
           </Takeaway>
@@ -640,8 +641,9 @@ export default function EntangledProbesChapter({ page = 0 }) {
             atomic clocks. In optical lattice clocks, groups have shown
             squeezing of a few decibels on the clock transition itself and
             compared two squeezed ensembles directly. The gains are modest
-            because, as part 03 warned, noise that acts on each atom grows
-            with the number of atoms and eats into the advantage.
+            because, as part 03 warned, the harm done by noise acting on each
+            atom grows with the number of entangled atoms and eats into the
+            advantage.
           </p>
           <p>
             Squeezed light. The same idea applies to the quadratures of a
@@ -649,9 +651,8 @@ export default function EntangledProbesChapter({ page = 0 }) {
             vacuum into the unused port of their interferometers, the dark
             port, and have done so in every observing run since 2019. It
             lowers the photon shot noise that limits them at high frequencies,
-            which raises the rate of detected events. Each detection is a
-            measurement made below the standard quantum limit for its laser
-            power.
+            which raises the rate of detected events. At those frequencies each
+            detector measures below the shot-noise limit for its laser power.
           </p>
           <p>
             GHZ states of trapped ions. Dietrich Leibfried and colleagues at
@@ -674,11 +675,11 @@ export default function EntangledProbesChapter({ page = 0 }) {
             title="What a few decibels buys"
             question="A clock reports 3 dB of metrological squeezing. What is ξ², and how many times as many unsqueezed atoms would match it?"
             steps={[
-              { do: 'ξ² = 10^(−3/10) = 0.501.', why: 'Undo 10 log₁₀ ξ² = −3.' },
+              { do: <>ξ² = 10<sup>−3/10</sup> = 0.501.</>, why: 'Undo 10 log₁₀ ξ² = −3.' },
               { do: 'The variance gain is 1/ξ² = 2.0.', why: 'Variance scales as 1/N for unsqueezed atoms.' },
               { do: 'δφ improves by √2.0 = 1.41.', why: 'Square root of the variance gain.' },
             ]}
-            answer={<p>3 dB of squeezing is worth doubling the atom number. That is useful, but far from the factor of 1/ξ² that twisting promises in theory for large N.</p>}
+            answer={<p>3 dB of squeezing is worth doubling the atom number. That is useful, but far from the factor of about 16 that ideal twisting gives at N = 100 (Fig. 6), and further still from what it gives for larger N.</p>}
           />
           <Takeaway>
             Squeezed atoms in clocks and interferometers, squeezed light in
@@ -719,8 +720,8 @@ export default function EntangledProbesChapter({ page = 0 }) {
               </tr>
             </thead>
             <tbody>
-              {RECAP.map((r) => (
-                <tr key={r.claim}>
+              {RECAP.map((r, i) => (
+                <tr key={i}>
                   <th scope="row">{r.claim}</th>
                   <td>{r.rests}</td>
                 </tr>

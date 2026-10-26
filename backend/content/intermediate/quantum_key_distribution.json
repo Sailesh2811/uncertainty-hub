@@ -29,7 +29,7 @@
         "explanation": "Bob guesses Alice's basis right with probability 1/2 on each round, so about n/2 = 500 rounds are kept, give or take √n/2 ≈ 16."
       },
       "steps": [
-        "Press Reset to run 1: 1000 rounds, Eve 0.00, noise 0.00, sample 0.20.",
+        "Press Reset to run 1: 1000 rounds, Eve 0.00, noise 0.00, sifted bits sampled 0.20.",
         "Read the table: the faded rows are the ones where Alice's and Bob's bases differ.",
         "Read the sifted length: 502, within one spread of 500.",
         "Read the sampled error rate 0.0% and the decision Keep, with secret fraction 1.000."
@@ -53,7 +53,7 @@
         "Press Reset to run 1, then set Eve intercepts f to 1.00.",
         "Read the predicted error rate: 25.0%.",
         "Read the sampled error rate: 30.0% (30 errors in 100 sampled bits), and the decision Abort.",
-        "Read the error rate on every sifted bit. Press New run a few times and notice the sampled rate scatter around 25%."
+        "Read the error rate on every sifted bit, 22.7%: the sample happened to land high. Press New run a few times and notice the sampled rate scatter around 25%."
       ]
     },
     {
@@ -73,7 +73,7 @@
       "steps": [
         "Press Reset to run 1, set Rounds sent to 2000 and Channel noise p to 0.05.",
         "Read the predicted error rate 5.0%, the sampled rate 3.4%, Keep, and secret fraction 0.575.",
-        "Set Eve intercepts f to 0.20. Read the predicted rate 9.5%, the sampled rate 7.4%, Keep, and secret fraction 0.242.",
+        "Set Eve intercepts f to 0.20. Read the predicted rate 9.5%, the sampled rate 7.4%, Keep, and secret fraction 0.242. The fraction is set from the sampled rate, the only one Alice and Bob see; at the predicted 9.5% it would be 0.094.",
         "Set f to 0.40. Read the predicted rate 14.0%, the sampled rate 14.4%, and the decision Abort."
       ]
     }
@@ -140,19 +140,19 @@
     {
       "question": "Eve intercepts every qubit. Alice and Bob compare 20 sifted bits. What is the chance all 20 agree?",
       "options": [
-        "(3/4)^20, about 0.003",
+        "(3/4)^{20}, about 0.003",
         "1/4",
-        "(1/4)^20",
+        "(1/4)^{20}",
         "3/4"
       ],
-      "answer": "(3/4)^20, about 0.003",
-      "explanation": "Each sampled bit agrees with probability 1 − 1/4 = 3/4, independently, so all 20 agree with probability (3/4)^20 ≈ 0.0032. (1/4)^20 would be the chance that all 20 disagree.",
+      "answer": "(3/4)^{20}, about 0.003",
+      "explanation": "Each sampled bit agrees with probability 1 − 1/4 = 3/4, independently, so all 20 agree with probability (3/4)^{20} ≈ 0.0032. (1/4)^{20} would be the chance that all 20 disagree.",
       "drill": {
         "type": "numeric",
-        "prompt": "Eve intercepts every qubit. Compute the chance (3/4)^10 that 10 sampled sifted bits all agree.",
+        "prompt": "Eve intercepts every qubit. Compute the chance (3/4)^{10} that 10 sampled sifted bits all agree.",
         "answer": 0.0563,
         "tolerance": 0.001,
-        "explanation": "(3/4)^10 = 0.0563: about one attack in eighteen would pass a check of 10 bits."
+        "explanation": "(3/4)^{10} = 0.0563: about one attack in eighteen would pass a check of 10 bits."
       }
     },
     {
@@ -164,13 +164,13 @@
         "0.5"
       ],
       "answer": "0.8",
-      "explanation": "√(0.1 × 0.9) = √0.09 = 0.3, so P_guess = 0.5 + 0.3 = 0.8. At D = 0 the formula gives 0.5, a pure guess: no disturbance, no information.",
+      "explanation": "√(0.1 × 0.9) = √0.09 = 0.3, so her guessing probability is 0.5 + 0.3 = 0.8. At D = 0 the formula gives 0.5, a pure guess: no disturbance, no information.",
       "drill": {
         "type": "numeric",
         "prompt": "Compute Eve's optimal guessing probability 1/2 + √(D(1 − D)) at disturbance D = 0.25.",
         "answer": 0.933,
         "tolerance": 0.005,
-        "explanation": "√(0.25 × 0.75) = √0.1875 = 0.433, so P_guess = 0.933. Intercept and resend at the same 25% guesses only 0.75."
+        "explanation": "√(0.25 × 0.75) = √0.1875 = 0.433, so her guessing probability is 0.933. Intercept and resend at the same 25% guesses only 0.75."
       }
     },
     {

@@ -708,7 +708,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
         ]}
         deferred={[
           {
-            k: 'How ρ changes',
+            k: 'How the state changes',
             v: 'This chapter only described states. Gates act as UρU†, and noise acts as a sum of such terms, called a channel. That is the next lesson.',
           },
           {
@@ -716,7 +716,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
             v: <>Two density matrices can be compared with a number that says how well any experiment could tell them apart. That number is the trace distance, in <LessonLink id="distance_measures" />.</>,
           },
           {
-            k: 'Measuring ρ',
+            k: 'Measuring the state',
             v: <>A density matrix can be rebuilt from measurement counts. The <Link to="/projects/quantum-state-tomography" className="lesson-link">state tomography project</Link> does exactly that, from one qubit to a Bell pair on a noisy device.</>,
           },
         ]}

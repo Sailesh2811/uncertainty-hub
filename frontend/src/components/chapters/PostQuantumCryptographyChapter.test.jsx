@@ -152,6 +152,8 @@ describe('the numbers the chapter quotes', () => {
     expect(b).toEqual([23, 56, 28, 37])
     expect(solveMod(A.slice(0, 2), b.slice(0, 2), q)).toEqual([94, 13])
     expect(dot(A[2], [94, 13], q)).toBe(36)
+    expect(4 * 10 + 9 * 20 + 2).toBe(222)
+    expect(mod(222, q)).toBe(28)
     const ct = encryptWith({ A, b, q }, bit, rows)
     expect(ct).toEqual({ rows: [0, 2], u: [11, 22], v: 2 })
     expect(23 + 28 + 48).toBe(99)

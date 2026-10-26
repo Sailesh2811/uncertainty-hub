@@ -51,7 +51,7 @@ export default function LbParity() {
         <span>worst <b>{table.worst}</b></span>
         <span>average <b>{table.average}</b></span>
         <span>
-          Σ C(N,k)(−1)^k k^j for j = 0..{N}: <b>{Array.from({ length: N + 1 }, (_, j) => alternatingSum(N, j)).join(', ')}</b>
+          Σ<sub>k</sub> C(N, k)(−1)<sup>k</sup>k<sup>j</sup> for j = 0 to {N}: <b>{Array.from({ length: N + 1 }, (_, j) => alternatingSum(N, j)).join(', ')}</b>
         </span>
       </p>
       <SettledReadout text={`N ${N}, ${t} queries: worst ${table.worst}, average ${table.average}.`} />

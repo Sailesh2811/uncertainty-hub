@@ -30,7 +30,7 @@
       },
       "steps": [
         "Choose Distance sum. Set Items N to 16 and Queries T to 1.",
-        "Read Each distance 0.500, Summed distance 8.000 and Bound 2T√N 8.000.",
+        "Read Each distance: 0.500, Summed distance: 8.000 and Bound 2T√N: 8.000.",
         "Read Needed for 2/3: 9.667. The sum is short of it, so one query cannot find every item with probability 2/3.",
         "Set Queries T to 3. Read Summed distance 22.000 against Bound 24.000, and Success probability 0.961."
       ]
@@ -99,18 +99,18 @@
       }
     },
     {
-      "question": "In the hybrid argument, why does one query change the state by at most 2|α_x|?",
+      "question": "In the hybrid argument, why does one query change the state by at most $2|\\alpha_w|$, where $\\alpha_w$ is the amplitude on the marked item w just before it?",
       "options": [
-        "The oracle only flips the sign of the amplitude on |x⟩, and the unitaries between queries keep distances",
+        "The oracle only flips the sign of the amplitude on |w⟩, and the unitaries between queries keep distances",
         "Because every amplitude is at most 1/√N",
         "Because the oracle is applied to the marked run only after measurement",
         "Because the diffusion operator shrinks every difference by a factor of 2"
       ],
-      "answer": "The oracle only flips the sign of the amplitude on |x⟩, and the unitaries between queries keep distances",
-      "explanation": "O_x ψ − ψ = −2α_x|x⟩, whose length is 2|α_x|. A unitary keeps the distance between two states, so nothing between queries can enlarge it. The amplitudes need not be 1/√N for a general algorithm, and no unitary shrinks distances."
+      "answer": "The oracle only flips the sign of the amplitude on |w⟩, and the unitaries between queries keep distances",
+      "explanation": "$O_w\\psi - \\psi = -2\\alpha_w|w\\rangle$, whose length is $2|\\alpha_w|$. A unitary keeps the distance between two states, so nothing between queries can enlarge it. The amplitudes need not be 1/√N for a general algorithm, and no unitary shrinks distances."
     },
     {
-      "question": "For N = 64 and T = 3, what is the largest possible value of Σ_x ‖ψ_T − ψ_T^x‖?",
+      "question": "For N = 64 and T = 3, what is the largest possible value of $\\sum_w \\|\\psi_T - \\psi_T^w\\|$, the distance between the unmarked and marked runs summed over every marked item w?",
       "options": [
         "48",
         "24",
@@ -118,7 +118,7 @@
         "6"
       ],
       "answer": "48",
-      "explanation": "The bound is 2T√N = 2 × 3 × 8 = 48. It comes from Σ_x |α_x| ≤ √N at each query; using N instead of √N gives the wrong 192.",
+      "explanation": "The bound is 2T√N = 2 × 3 × 8 = 48. It comes from $\\sum_w |\\alpha_w| \\le \\sqrt{N}$ at each query; using N instead of √N gives the wrong 192.",
       "drill": {
         "type": "numeric",
         "prompt": "Compute the bound 2T√N on the summed distance for N = 64 and T = 3.",
@@ -151,7 +151,7 @@
         "2T",
         "T",
         "N",
-        "2^T"
+        "$2^T$"
       ],
       "answer": "2T",
       "explanation": "Each query raises an amplitude's degree by at most 1, so amplitudes have degree at most T. A probability is a sum of squared amplitudes, which doubles the degree. T is the amplitude degree, not the probability's."
@@ -175,7 +175,7 @@
       }
     },
     {
-      "question": "Brute-force search over every 40-bit witness, with Grover, needs about 2^k checks. What is k?",
+      "question": "Brute-force search over every 40-bit witness, with Grover, needs about $2^k$ checks. What is k?",
       "options": [
         "20",
         "40",
@@ -183,13 +183,13 @@
         "13"
       ],
       "answer": "20",
-      "explanation": "There are 2^40 candidates, and √(2^40) = 2^20. The search lower bound says no algorithm that only calls the checker does better, so the exponent is halved, not removed.",
+      "explanation": "There are $2^{40}$ candidates, and $\\sqrt{2^{40}} = 2^{20}$. The search lower bound says no algorithm that only calls the checker does better, so the exponent is halved, not removed.",
       "drill": {
         "type": "numeric",
-        "prompt": "Grover over 2^40 witnesses needs about 2^k checks. Give k.",
+        "prompt": "Grover over $2^{40}$ witnesses needs about $2^k$ checks. Give k.",
         "answer": 20,
         "tolerance": 0.5,
-        "explanation": "√(2^40) = 2^20, so k = 20."
+        "explanation": "$\\sqrt{2^{40}} = 2^{20}$, so k = 20."
       }
     }
   ]

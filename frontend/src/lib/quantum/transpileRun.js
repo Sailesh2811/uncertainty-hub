@@ -141,8 +141,20 @@ for (const [a, b] of COUPLING) { NEIGHBOURS[a].push(b); NEIGHBOURS[b].push(a) }
 for (const n of NEIGHBOURS) n.sort((x, y) => x - y)
 export const neighbours = (q) => NEIGHBOURS[q]
 
-/** Breadth-first shortest path, neighbours tried in increasing order (as the Python does). */
+const PATHS = new Map()
+
+/**
+ * Breadth-first shortest path, neighbours tried in increasing order (as the
+ * Python does). Paths are cached: the chip never changes, and the layout
+ * search below routes tens of thousands of placements.
+ */
 export function shortestPath(a, b) {
+  const key = a * N_PHYSICAL + b
+  if (!PATHS.has(key)) PATHS.set(key, bfsPath(a, b))
+  return [...PATHS.get(key)]
+}
+
+function bfsPath(a, b) {
   const prev = new Map([[a, null]])
   const queue = [a]
   while (queue.length) {
@@ -186,6 +198,37 @@ export function route(gates, layout) {
     push(['cx', where[a], where[b]])
   }
   return { gates: out, final: where, trace }
+}
+
+/**
+ * Every placement with q0 on physical qubit `q0` (the lab searches one q0 per
+ * tick so the page stays responsive), scored by ESP. Returns
+ * [{ layout, esp, swaps, cnots }], unsorted.
+ */
+export function scoreLayoutsFrom(q0) {
+  const basis = toBasis()
+  const out = []
+  for (let a = 0; a < N_PHYSICAL; a++) {
+    if (a === q0) continue
+    for (let b = 0; b < N_PHYSICAL; b++) {
+      if (b === q0 || b === a) continue
+      for (let c = 0; c < N_PHYSICAL; c++) {
+        if (c === q0 || c === a || c === b) continue
+        const layout = [q0, a, b, c]
+        const r = route(basis, layout)
+        const counts = gateCounts(r.gates)
+        out.push({ layout, esp: esp(r.gates, r.final), swaps: counts.swap, cnots: cnotTotal(r.gates) })
+      }
+    }
+  }
+  return out
+}
+
+/** The best `k` placements by ESP over all 43,680, best first. */
+export function bestLayouts(k = 5) {
+  const all = []
+  for (let q0 = 0; q0 < N_PHYSICAL; q0++) all.push(...scoreLayoutsFrom(q0))
+  return all.sort((x, y) => y.esp - x.esp).slice(0, k)
 }
 
 /** CNOTs the chip runs: each SWAP is three. */

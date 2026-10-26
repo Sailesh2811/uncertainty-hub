@@ -13,6 +13,8 @@ import {
  *  - Cat qubit: an even cat |C+⟩ with mean photon number |α|², stored for κt
  *    under the exact loss channel. Shows the photon-number bars, parity,
  *    phase-flip probability, the bit-flip scale e^{−2|α|²} and fidelities.
+ *    Fact labels with exponents or subscripts are JSX (<sup>, <sub>): a
+ *    plain string would print the caret or underscore raw.
  *  - GKP: 5,000 seeded shift pairs of width σ, widened by finite squeezing,
  *    decoded modulo √π; counts logical errors against the formula.
  *  - Wigner: the Wigner function of a coherent state, both cats and GKP |0⟩.
@@ -58,9 +60,9 @@ const fmt = (v, d) => minus(v.toFixed(d))
 function Dial({ label, value, min, max, step, onChange, aria, digits = 2 }) {
   return (
     <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
-      <span style={{ minWidth: 150 }}>{label}</span>
+      <span style={{ flex: '0 1 150px' }}>{label}</span>
       <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))}
-        aria-label={aria} aria-valuetext={value.toFixed(digits)} style={{ flex: 1, accentColor: 'var(--accent)' }} />
+        aria-label={aria} aria-valuetext={value.toFixed(digits)} style={{ flex: 1, minWidth: 0, accentColor: 'var(--accent)' }} />
       <span className="font-mono" style={{ minWidth: 36, textAlign: 'right' }}>{value.toFixed(digits)}</span>
     </label>
   )
@@ -114,8 +116,8 @@ function CatMode() {
         <dl style={facts}>
           <Fact label="Mean photon number">{r.mean.toFixed(2)}</Fact>
           <Fact label="Parity ⟨Π⟩">{fmt(r.par, 3)}</Fact>
-          <Fact label="P(phase flip)">{r.pZ.toFixed(4)}</Fact>
-          <Fact label="Bit-flip scale e^(−2|α|²)">{small(bx)}</Fact>
+          <Fact label="P(phase flip)">{Math.max(0, r.pZ).toFixed(4)}</Fact>
+          <Fact label={<>Bit-flip scale e<sup>−2|α|²</sup></>}>{small(bx)}</Fact>
           <Fact label="Fidelity of the cat">{r.fCat.toFixed(3)}</Fact>
           <Fact label="Fidelity of |α⟩ alone">{fCoh.toFixed(3)}</Fact>
         </dl>
@@ -139,7 +141,7 @@ function GkpMode() {
       <div className="soft-panel p-4 md:p-5">
         <dl style={facts}>
           <Fact label="Δ">{delta.toFixed(3)}</Fact>
-          <Fact label="σ_eff">{r.sigmaEff.toFixed(3)}</Fact>
+          <Fact label={<>Effective width σ<sub>eff</sub></>}>{r.sigmaEff.toFixed(3)}</Fact>
           <Fact label="Correctable shift">below √π/2 = {(SQRT_PI / 2).toFixed(3)}</Fact>
           <Fact label="Logical errors in 5,000">{r.errors}</Fact>
           <Fact label="Formula expects">{(r.exact * r.trials).toFixed(0)}</Fact>

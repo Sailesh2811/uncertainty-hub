@@ -42,12 +42,12 @@
       "predict": {
         "question": "On ibm_fez the Bell pair sits on q95 and q96, and q96 misreads 2.71% of the time. Run 1 of 1,024 shots is 0.0283 from ideal. What does readout mitigation do to that distance?",
         "options": [
-          "It falls well below the shot-noise level of about 0.0125",
+          "It falls to about the shot-noise level of 0.0125, or below",
           "It stays near 0.0283, because mitigation only adds noise",
           "It falls to exactly 0"
         ],
-        "answer": "It falls well below the shot-noise level of about 0.0125",
-        "explanation": "Most of this run's error is readout, which M⁻¹ removes, and on this run the remaining shot noise happens to land close to ideal: 0.0046. It cannot reach exactly 0, because gate errors and shot noise remain."
+        "answer": "It falls to about the shot-noise level of 0.0125, or below",
+        "explanation": "Most of this run's error is readout bias, which M⁻¹ removes. What is left is mostly shot noise, so the distance lands near the shot-noise level; on run 1 it happens to land at 0.0046. It cannot reach exactly 0, because gate errors and shot noise remain."
       },
       "steps": [
         "Choose the Bell pair, ibm_fez and 1,024 shots.",

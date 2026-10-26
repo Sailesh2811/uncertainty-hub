@@ -224,12 +224,15 @@ function Clock() {
         <AllanPlot curve={curve} />
         <dl style={{ ...facts, marginTop: 12 }}>
           <Fact label="Frequency ν">{nu.toLocaleString('en-US')} Hz</Fact>
-          <Fact label="Cycle time T_c">{Tc.toFixed(1)} s</Fact>
+          <Fact label={<>Cycle time T<sub>c</sub></>}>{Tc.toFixed(1)} s</Fact>
           <Fact label="Projection limit at 1 s">{sci(limit)}</Fact>
           <Fact label="Per cycle (record)">{sci(white)}</Fact>
           <Fact label="Short-τ slope">{slope.toFixed(2)}</Fact>
-          <Fact label="Lowest σ_y">{`${sci(lowest.sigma)} at ${lowest.tau.toFixed(0)} s`}</Fact>
+          <Fact label={<>Lowest σ<sub>y</sub></>}>{`${sci(lowest.sigma)} at ${lowest.tau.toFixed(0)} s`}</Fact>
         </dl>
+        <p style={{ margin: '12px 0 0', fontSize: 13, color: 'var(--text-muted)' }}>
+          Projection noise only, with contrast C = 1 and T<sub>c</sub> = Ramsey time + dead time. The 1 s figure is the τ<sup>−½</sup> line read at 1 s. The record adds the oscillator floor when it is on.
+        </p>
         <SettledReadout text={`${ATOMS[atom].label}: projection limit ${sci(limit)} at one second, lowest ${sci(lowest.sigma)} at ${lowest.tau.toFixed(0)} seconds.`} />
       </div>
     </>
@@ -266,7 +269,7 @@ function Gravimeter() {
           <Fact label="δg after an hour">{hour.toPrecision(3)} µGal</Fact>
         </dl>
         <p style={{ margin: '12px 0 0', fontSize: 13, color: 'var(--text-muted)' }}>
-          Shot noise limit for rubidium, k_eff = 4π/780 nm. Real instruments are limited by vibration well above it.
+          Shot noise limit for rubidium, k<sub>eff</sub> = 4π/780 nm. Real instruments are limited by vibration well above it.
         </p>
         <SettledReadout text={`T ${T.toFixed(2)} seconds: phase ${sci(phi)} radians, ${shot.toPrecision(3)} microgal per shot, ${hour.toPrecision(3)} after an hour.`} />
       </div>

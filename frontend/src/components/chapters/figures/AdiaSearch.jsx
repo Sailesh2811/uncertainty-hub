@@ -32,13 +32,13 @@ export default function AdiaSearch() {
         ))}
       </div>
 
-      <AdiaFrame H={130} x={[0, 1]} y={[0, 1]} xticks={[0, 0.5, 1]} yticks={[0, 1]} xlabel="path s" ylabel="gap g(s)"
+      <AdiaFrame H={130} x={[0, 1]} y={[0, 1.2]} xticks={[0, 0.5, 1]} yticks={[0, 1]} xlabel="path s" ylabel="gap g(s)"
         label={`The search gap against s for N ${N}. Its minimum is 1 over root N, ${(1 / Math.sqrt(N)).toFixed(4)}, at s one half.`}>
         {(sx, sy) => (
           <>
             <path d={pathOf(grid.map((s) => [s, searchGap(N, s)]), sx, sy)} fill="none" stroke="var(--ch-accent)" strokeWidth="2" />
             <circle cx={sx(0.5)} cy={sy(1 / Math.sqrt(N))} r="3.5" fill="var(--signal)" />
-            <text x={sx(0.5) + 6} y={sy(1 / Math.sqrt(N)) - 4} fontSize="9" fill="var(--signal)">1/√N</text>
+            <text x={sx(0.5)} y={sy(1 / Math.sqrt(N)) - 8} fontSize="9" textAnchor="middle" fill="var(--signal)">1/√N</text>
           </>
         )}
       </AdiaFrame>

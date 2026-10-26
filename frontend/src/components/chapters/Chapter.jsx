@@ -401,7 +401,7 @@ export function Worked({ title, question, steps = [], answer }) {
             const body = typeof step === 'string' ? step : step.do
             const why = typeof step === 'string' ? null : step.why
             return (
-              <li key={why ?? i}>
+              <li key={typeof why === 'string' ? why : i}>
                 <span className="chapter-worked-step-num">{i + 1}</span>
                 <div>
                   <div className="chapter-worked-do">{body}</div>

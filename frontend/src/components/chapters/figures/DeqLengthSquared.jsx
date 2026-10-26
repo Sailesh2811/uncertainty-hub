@@ -33,8 +33,8 @@ export default function DeqLengthSquared() {
           <thead>
             <tr>
               <th scope="col">Row</th>
-              <th scope="col">‖A_i‖²</th>
-              <th scope="col">p_i</th>
+              <th scope="col">‖A<sub>i</sub>‖²</th>
+              <th scope="col">p<sub>i</sub></th>
               {A[0].map((_, j) => <th key={j} scope="col">col {j + 1}</th>)}
               <th scope="col">Rows drawn</th>
             </tr>
@@ -60,7 +60,7 @@ export default function DeqLengthSquared() {
         </table>
       </div>
       <p className="fig-dm-readout">
-        <span>‖A‖_F² = <b>{F}</b></span>
+        <span>‖A‖<sub>F</sub>² = <b>{F}</b></span>
         <span>Row 1 drawn <b>{rowTotals[0]}</b> times, predicted <b>{((1000 * norms[0]) / F).toFixed(0)}</b></span>
         <span>Entry (1, 2) drawn <b>{counts[0][1]}</b> times, predicted <b>250</b></span>
       </p>

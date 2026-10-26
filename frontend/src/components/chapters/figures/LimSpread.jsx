@@ -49,7 +49,7 @@ export default function LimSpread() {
       </div>
 
       <svg viewBox={`0 0 ${W} ${H}`} className="fig-qc-curve" role="img" style={{ maxWidth: 360, display: 'block', margin: '0 auto' }}
-        aria-label={`Distribution of J_z for ${N} qubits in the ${kind === 'ghz' ? 'GHZ' : 'product'} state. Variance ${v.toFixed(2)}.`}>
+        aria-label={`Distribution of Jz for ${N} qubits in the ${kind === 'ghz' ? 'GHZ' : 'product'} state. Variance ${v.toFixed(2)}.`}>
         <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke="var(--border)" />
         {dist.map((d) => (
           <rect key={d.m} x={sx(d.m) - bw / 2} y={sy(d.p)} width={bw} height={H - PAD - sy(d.p)} fill="var(--ch-accent)" opacity="0.8" />
@@ -57,12 +57,12 @@ export default function LimSpread() {
         <text x={sx(-N / 2)} y={H - PAD + 13} fontSize="9" textAnchor="middle" fill="var(--text-muted)">−N/2</text>
         <text x={sx(0)} y={H - PAD + 13} fontSize="9" textAnchor="middle" fill="var(--text-muted)">0</text>
         <text x={sx(N / 2)} y={H - PAD + 13} fontSize="9" textAnchor="middle" fill="var(--text-muted)">N/2</text>
-        <text x={W / 2} y={H - 3} fontSize="10" textAnchor="middle" fill="var(--text-secondary)">eigenvalue m of J_z</text>
+        <text x={W / 2} y={H - 3} fontSize="10" textAnchor="middle" fill="var(--text-secondary)">eigenvalue m of J<tspan baselineShift="sub" fontSize="8">z</tspan></text>
       </svg>
 
       <p className="fig-dm-readout">
-        <span>Var(J_z): <b>{v.toFixed(2)}</b></span>
-        <span>F_Q = 4 Var: <b>{(4 * v).toFixed(1)}</b></span>
+        <span>Var(J<sub>z</sub>): <b>{v.toFixed(2)}</b></span>
+        <span>F<sub>Q</sub> = 4 Var: <b>{(4 * v).toFixed(1)}</b></span>
         <span>δφ ≥ <b>{(1 / Math.sqrt(4 * v)).toFixed(3)}</b></span>
       </p>
       <SettledReadout text={`${N} qubits, ${kind === 'ghz' ? 'GHZ' : 'product'} state: quantum Fisher information ${(4 * v).toFixed(1)}, error at least ${(1 / Math.sqrt(4 * v)).toFixed(3)} radians.`} />

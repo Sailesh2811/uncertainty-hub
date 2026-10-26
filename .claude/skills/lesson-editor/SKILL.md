@@ -150,6 +150,20 @@ A lesson is many files. They must agree.
   string props (`Takeaway`, table cells, JSON) write `EJ`, `EC`, not `E_J`,
   because `RichMathText` turns underscores into broken fractions in a `Split`
   or grid cell (see CLAUDE.md).
+- **Maths in JSX is not typeset.** `2^n`, `e^(iθ)`, `p_k` or `k_eff` written
+  in JSX text, a string prop or SVG `<text>` prints with a literal caret or
+  underscore. Write `<sup>`/`<sub>` in JSX, Unicode (`2ⁿ`, `10⁻⁶`, `pₖ`) or
+  words in string props, a `<tspan>` in SVG, `$…$` in JSON strings that go
+  through MathContent, or a `<MathText>`. `chapterLayout.test.jsx` fails on any
+  such text in a chapter that is not on its `RAW_MATH_DEBT` list (older
+  chapters, 2026-10); take a chapter off that list when you clean it. A
+  `Worked` step's `why` stays a plain string (it is the list key). Uppercased
+  labels capitalise Greek letters (ρ prints as Ρ), so keep Greek out of
+  `section-eyebrow` text or wrap it in `textTransform: 'none'`.
+- **Display equations.** `<MathText value="…" display />` is a centred display
+  equation (it rendered inline at text size until 2026-10, when `display`
+  became an alias of `block`). At 390 px a long one scrolls inside its box:
+  split it with `\begin{gathered}` or shorten it rather than letting it scroll.
 - **Units and precision agree.** If the chapter cites MHz once, do not switch
   to GHz in the next figure. Numbers in prose match the number a figure or
   worked example computes, to the same rounding.
@@ -236,7 +250,10 @@ npm run lint
 ```
 
 If a figure's placement changed, look at the page in the browser and check that
-figures stay centred at their intended size. A stretched SVG is the most common
+figures stay centred at their intended size. Lessons sit behind sign-in, so use
+`.claude/skills/project-editor/scripts/shot-signed-in.mjs` (see project-editor
+section 7) with `PAGE=lesson/<id>` or `PAGE=lesson/<id>/practice`, at 1440 and
+390 px, in light and dark. A stretched SVG is the most common
 regression in this format.
 
 ---

@@ -63,14 +63,14 @@ const RECORD = [
 ]
 
 const RECAP = [
-  { claim: 'A Bell measurement on qubits 2 and 3 of two Φ+ pairs leaves qubits 1 and 4 in one of four Bell states, each with probability 1/4.', rests: 'The identity |Φ+⟩₁₂|Φ+⟩₃₄ = ½ Σ_k |B_k⟩₁₄|B_k⟩₂₃. The correction on qubit 4 is I, X, Z, or X then Z (Fig. 1).' },
-  { claim: 'Swapping two Bell-diagonal pairs convolves their weights: r_k = Σ p_i q_j over i ⊕ j = k.', rests: 'Each pair is Φ+ with a random Pauli on one end; the two Paulis ride through the swap and multiply (Fig. 2).' },
+  { claim: 'A Bell measurement on qubits 2 and 3 of two Φ+ pairs leaves qubits 1 and 4 in one of four Bell states, each with probability 1/4.', rests: <>The identity |Φ+⟩₁₂|Φ+⟩₃₄ = ½ Σ<sub>k</sub> |B<sub>k</sub>⟩₁₄|B<sub>k</sub>⟩₂₃. The correction on qubit 4 is I, X, Z, or X then Z (Fig. 1).</> },
+  { claim: <>Swapping two Bell-diagonal pairs convolves their weights: r<sub>k</sub> = Σ p<sub>i</sub>q<sub>j</sub> over i ⊕ j = k.</>, rests: 'Each pair is Φ+ with a random Pauli on one end; the two Paulis pass through the swap and multiply (Fig. 2).' },
   { claim: 'For Werner pairs this is F = F1F2 + (1 − F1)(1 − F2)/3; the Werner parameter (4F − 1)/3 multiplies.', rests: 'Only i = j gives k = 0: one term F1F2 and three terms of size (1 − F1)(1 − F2)/9.' },
   { claim: 'A bilateral CNOT keeps a round when the two bit-flip labels agree and sends the target\'s phase flip back to the control.', rests: 'The sixteen-cell table, computed on the 16 by 16 density matrix (Fig. 3).' },
   { claim: 'BBPSSW: F\' = (F² + ((1 − F)/3)²)/N with N = F² + 2F(1 − F)/3 + 5((1 − F)/3)²; fixed point 1/2.', rests: 'Add up the kept cells for Werner inputs; twirl back to Werner (Fig. 4).' },
   { claim: 'DEJMPS rotates before the CNOTs and keeps the four weights, and from 0.8 reaches 0.99 in 4 rounds against BBPSSW\'s 10.', rests: 'The rotation exchanges the Φ− and Ψ− weights, so the phase error left by one round is caught by the next (Fig. 5).' },
   { claim: 'A heralded link takes 1/p attempts on average; two take (3 − 2p)/(p(2 − p)), and the first one waits in memory meanwhile.', rests: 'Geometric waiting times; the minimum of two is geometric with success p(2 − p) (Fig. 6).' },
-  { claim: 'A nested repeater with a fixed amount of purification per level costs a power of the distance, not an exponential.', rests: 'Each level multiplies the pair count by a constant c; with 2ⁿ segments that is L^(log₂ c) (Fig. 7).' },
+  { claim: 'A nested repeater with a fixed amount of purification per level costs a power of the distance, not an exponential.', rests: <>Each level multiplies the pair count by a constant c; with 2ⁿ segments that grows as L<sup>log₂ c</sup> (Fig. 7). Without nodes, no protocol beats −log₂(1 − η) per channel use (Pirandola et al. 2017).</> },
 ]
 
 export default function QuantumRepeatersChapter({ page = 0 }) {
@@ -170,7 +170,7 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
           </Takeaway>
           <Trap
             claim="Swapping sends something faster than light, since 1 and 4 become entangled at once."
-            truth="Until Bob hears the two-bit outcome, his qubit is an equal mixture of four Bell halves, which is I/2. Nothing he can measure has changed. The link is usable only after a classical message arrives."
+            truth="Until Bob hears the two-bit outcome, qubits 1 and 4 are an equal mixture of the four Bell states, and his qubit on its own is I/2, exactly as before the swap. Nothing he can measure has changed. The link is usable only after a classical message arrives."
           />
         </Rail>
         </Split>
@@ -195,43 +195,47 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
         <Prose>
           <p>
             A Bell-diagonal state is a mixture of the four Bell states,
-            ρ = Σ p_k |B_k⟩⟨B_k|, with weights p_k that add to 1. Its fidelity
-            with Φ+ is the weight p₀. A Werner state is the special case where
+            ρ = Σ p<sub>k</sub> |B<sub>k</sub>⟩⟨B<sub>k</sub>|, with weights
+            p<sub>k</sub> that add to 1. Its fidelity F = ⟨Φ+|ρ|Φ+⟩ is the
+            weight p₀. A Werner state is the special case where
             the three wrong Bell states share the error equally:
             weights (F, (1 − F)/3, (1 − F)/3, (1 − F)/3). See{' '}
             <LessonLink id="density_matrices" /> for ρ and fidelity.
           </p>
           <p>
-            Label the Bell states by two bits: x says the two qubits disagree in
-            Z (a bit flip), z says there is a phase flip. Φ+ is (0, 0), Ψ+ is
-            (1, 0), Φ− is (0, 1), Ψ− is (1, 1). In this chapter the index is
-            k = x + 2z, so the order is Φ+, Ψ+, Φ−, Ψ−. Pair (1, 2) in B_i is
-            Φ+ with the Pauli P_i on one end, and that Pauli can be moved onto
-            qubit 1. Pair (3, 4) in B_j is Φ+ with P_j on qubit 4.
+            Label the Bell states by two bits. The bit x is 1 when the two
+            qubits disagree in Z (a bit flip); the bit z is 1 when there is a
+            phase flip. Φ+ is (0, 0), Ψ+ is (1, 0), Φ− is (0, 1), Ψ− is (1, 1).
+            In this chapter the index is k = x + 2z, so the order is Φ+, Ψ+,
+            Φ−, Ψ−. Pair (1, 2) in B<sub>i</sub> is Φ+ with the Pauli
+            P<sub>i</sub> on one end, and that Pauli can be moved onto qubit 1.
+            Pair (3, 4) in B<sub>j</sub> is Φ+ with P<sub>j</sub> on qubit 4.
           </p>
           <p>
             Paulis on qubits 1 and 4 are not touched by the swap, which acts
             on 2 and 3. So after the swap and correction, qubits 1 and 4 hold
             Φ+ with both Paulis on them, which is the Bell state whose label is
-            the bitwise XOR i ⊕ j. Averaging over the noise:
+            the bitwise XOR i ⊕ j. Averaging over the noise, with weights
+            p<sub>i</sub> for pair (1, 2) and q<sub>j</sub> for pair (3, 4):
           </p>
           <MathText value="r_k \;=\; \sum_{i \oplus j = k} p_i\, q_j" display />
           <p>
-            For Werner inputs only i = j gives k = 0. One term is F1F2, and the
-            three others are each (1 − F1)(1 − F2)/9:
+            For Werner inputs only i = j gives k = 0. One term is
+            F<sub>1</sub>F<sub>2</sub>, and the three others are each
+            (1 − F<sub>1</sub>)(1 − F<sub>2</sub>)/9:
           </p>
           <MathText value="F \;=\; F_1F_2 + \tfrac13 (1 - F_1)(1 - F_2)" display />
           <p>
             This is the formula <LessonLink id="quantum_networking" /> stated.
             A shorter way to use it: the Werner parameter w = (4F − 1)/3
-            simply multiplies, w = w1 w2.
+            simply multiplies, w = w<sub>1</sub>w<sub>2</sub>.
           </p>
         </Prose>
 
         <Figure
           id="convolve"
           label="Swapping as a convolution"
-          caption="Set the fidelities F1 and F2 of two Werner pairs. Each cell of the grid is one product p_i q_j, coloured by the Bell state i ⊕ j it feeds; the four diagonal cells feed Φ+. The bars are the output weights. The readout prints the Φ+ weight from the convolution, from the Werner formula, and from an explicit 16 by 16 density matrix swap. At 0.90 and 0.80 all three give 0.7267."
+          caption={<>Set the fidelities F1 and F2 of two Werner pairs. Each cell of the grid is one product p<sub>i</sub>q<sub>j</sub>, coloured by the Bell state i ⊕ j it feeds; the four diagonal cells feed Φ+. The bars are the output weights. The readout prints the Φ+ weight from the convolution, from the Werner formula, and from an explicit 16 by 16 density matrix swap. At 0.90 and 0.80 all three give 0.7267.</>}
         >
           <RepConvolution />
         </Figure>
@@ -290,9 +294,10 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
           <p>
             Fig. 3 runs this on every combination of two Bell states. Two
             rules come out. The round is kept exactly when the two pairs have
-            the same bit-flip label x: a CNOT copies the bit-flip of pair 1 onto
-            pair 2, so the measured parity is x1 ⊕ x2. And the phase label of
-            pair 2 moves back to pair 1: the kept pair has labels (x1, z1 ⊕ z2).
+            the same bit-flip label x: a CNOT copies the bit flip of pair 1 onto
+            pair 2, so the measured parity is x<sub>1</sub> ⊕ x<sub>2</sub>.
+            And the phase label of pair 2 moves back to pair 1: the kept pair
+            has labels (x<sub>1</sub>, z<sub>1</sub> ⊕ z<sub>2</sub>).
           </p>
           <p>
             So a bit flip on one pair only is caught, but a phase flip passes
@@ -322,10 +327,11 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
           <MathText value="N = F^2 + \tfrac23 F(1-F) + 5\Big(\tfrac{1-F}{3}\Big)^2, \qquad F' = \frac{F^2 + \big(\tfrac{1-F}{3}\big)^2}{N}" display />
           <p>
             The kept pair is not a Werner state, because its errors are not
-            equal. BBPSSW then twirls it: both ends apply the same random
-            rotation from a fixed set, and forget which. Twirling keeps F and
-            spreads the error evenly, so the next round sees a Werner state
-            again.
+            equal. BBPSSW then twirls it: Alice and Bob apply a matched pair of
+            random rotations, chosen together from a fixed set, and forget
+            which. Twirling keeps F and spreads the error evenly, so the next
+            round sees a Werner state again. (The 1996 paper wrote everything
+            for the singlet Ψ− rather than Φ+; that only relabels the states.)
           </p>
           <p>
             At F = ½, e = 1/6, N = 5/9 and F' = ½: a fixed point. Above ½ every
@@ -370,7 +376,7 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
 
         <SelfCheck
           question="Why does purification have a threshold, when a swap does not?"
-          answer="A round keeps the pair when two errors cancel as well as when there are none. Below F = ½ the error terms are large enough that the kept pairs are worse on average than the inputs. At ½ exactly the two effects balance: N = 5/9 and F' = ½."
+          answer="A swap never chooses which pairs to keep; it always lowers F. Purification keeps a pair whenever the parity check passes, and the check also passes for some error combinations, such as two bit flips or any phase flip. Above F = ½ the good pairs dominate what is kept, so F rises. Below ½ the errors dominate, so F falls. At ½ exactly the two balance: N = 5/9 and F' = ½."
         />
       </Part>
       )}
@@ -446,7 +452,7 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
         </Split>
 
         <SelfCheck
-          question="Why must each round of DEJMPS be followed by the same rotation again, rather than run once?"
+          question="Why does every DEJMPS round start with the rotation, not only the first round?"
           answer="Each round leaves new phase errors on Φ−. The next rotation turns them into bit flips that the next CNOT check catches. Without it, phase errors would build up unseen, as they do in a single BBPSSW round."
         />
       </Part>
@@ -467,14 +473,14 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
             A heralded link is one where the nodes learn that an attempt
             worked, from a detector click that is reported back to them. In
             this chapter's model the attempt succeeds with probability
-            p = 10^(−0.02 L), the transmission of L km of fibre at 0.2 dB per
-            km, with every other efficiency set to 1. Each attempt waits a round
+            p = 10<sup>−0.02 L</sup>, the transmission of a segment of L km of
+            fibre at 0.2 dB per km, with every other efficiency set to 1. Each attempt waits a round
             trip τ = 2L/c for the herald, with light in fibre at about
             2 × 10⁵ km/s.
           </p>
           <p>
             The number of attempts until the first success is geometric:
-            P(T = t) = p(1 − p)^(t − 1), with mean 1/p. A swap needs two
+            P(T = t) = p(1 − p)<sup>t − 1</sup>, with mean 1/p. A swap needs two
             neighbouring links at once. The time until both are ready is the
             larger of two geometric times. The smaller one is geometric too,
             with success probability 1 − (1 − p)² = p(2 − p), because it ends
@@ -485,10 +491,11 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
           <p>
             Meanwhile the link that finished first sits in a memory. A memory
             with coherence time T turns a stored Werner pair towards the fully
-            mixed state: w → w e^(−t/T). The idle time W = |T₁ − T₂| has mean
-            2(1 − p)/(p(2 − p)) attempts, and the average factor the stored
-            pair keeps works out to E[xᵂ] = (p/(2 − p))(1 + qx)/(1 − qx),
-            with q = 1 − p and x = e^(−τ/T).
+            mixed state: w → w e<sup>−t/T</sup>. The idle time
+            W = |T₁ − T₂| has mean 2(1 − p)/(p(2 − p)) attempts, and the
+            average factor the stored pair keeps works out to
+            E[x<sup>W</sup>] = (p/(2 − p))(1 + qx)/(1 − qx), with q = 1 − p
+            and x = e<sup>−τ/T</sup>, the factor kept per attempt.
           </p>
         </Prose>
 
@@ -506,9 +513,9 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
           title="Two 50 km links"
           question="Two neighbouring 50 km links, memory time 10 ms, fresh pairs at F = 0.95. Find the mean time until both are ready and the expected swapped fidelity."
           steps={[
-            { do: 'p = 10^(−1) = 0.1 and τ = 100/(2 × 10⁵) s = 0.5 ms.', why: '0.2 dB/km × 50 km = 10 dB.' },
+            { do: 'p = 10⁻¹ = 0.1 and τ = 100/(2 × 10⁵) s = 0.5 ms.', why: '0.2 dB/km × 50 km = 10 dB.' },
             { do: 'Both ready: (3 − 0.2)/(0.1 × 1.9) = 14.74 attempts, so 7.37 ms.', why: 'The formula above; a seeded simulation gives 14.62.' },
-            { do: 'x = e^(−0.5/10) = 0.951; the stored pair keeps 0.679 of w, so its F is 0.25 + 0.70 × 0.679 = 0.725.', why: 'E[xᵂ] with q = 0.9.' },
+            { do: <>x = e<sup>−0.5/10</sup> = 0.951; the stored pair keeps 0.679 of w = 0.933, so its F is 0.25 + 0.75 × 0.933 × 0.679 = 0.725.</>, why: 'E[xᵂ] with q = 0.9, then F = (3w + 1)/4.' },
             { do: 'Swap 0.95 with 0.725: F = 0.694.', why: 'The Werner formula of part 02.' },
           ]}
           answer={<p>The pair arrives at 0.694, just above 2/3. Without the wait the swap would give 0.903: at this length the memory, not the swap, costs most of the fidelity.</p>}
@@ -558,12 +565,25 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
             round uses two pairs of the same level and succeeds with probability
             N, so it costs 2/N of them on average. If one level, swap and
             purification together, multiplies the count by a factor c, then n
-            levels cost cⁿ raw pairs. With L = 2ⁿ segments that is
+            levels cost cⁿ raw pairs. Write L₀ for the segment length (the L of
+            part 05) and L = 2ⁿL₀ for the whole distance, so n = log₂(L/L₀):
           </p>
-          <MathText value="c^{\,n} \;=\; c^{\log_2 L} \;=\; L^{\log_2 c}" display />
+          <MathText value="c^{\,n} \;=\; c^{\log_2 (L/L_0)} \;=\; \Big(\frac{L}{L_0}\Big)^{\log_2 c}" display />
           <p>
-            a power of the distance. Sending photons straight down the fibre
-            instead needs 1/η attempts with η = 10^(−0.02 L km): an exponential.
+            That is a power of the distance. Sending photons straight down the
+            fibre instead succeeds with probability η = 10<sup>−0.02 L</sup>
+            for L in km, so it needs 1/η attempts: an exponential.
+          </p>
+          <p>
+            No cleverer scheme on a single fibre escapes that exponential.
+            Pirandola, Laurenza, Ottaviani and Banchi (2017) proved that no
+            protocol over one lossy channel of transmission η, with any
+            amount of classical communication, can deliver more than
+            −log₂(1 − η) ≈ 1.44 η entangled pairs or secret bits per use. This
+            is the repeaterless bound that <LessonLink id="quantum_networking" />{' '}
+            draws; only nodes in the middle get past it.
+          </p>
+          <p>
             The model here is the simplest bookkeeping: swaps always work,
             only level 1 waits in memory, and purification at higher levels
             does not wait.
@@ -586,8 +606,8 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
           steps={[
             { do: 'Level 1: swap to 0.903, two rounds back to 0.949, costing 10.0 raw pairs.', why: 'Two pairs per swap, 2/N per round.' },
             { do: 'Each further level multiplies the count by about 10.1, so five levels cost about 104,000 raw pairs, and F ends at 0.945.', why: 'c⁵ with c ≈ 10.1.' },
-            { do: 'Cost exponent: log₂ 10.1 ≈ 3.3, so raw pairs grow as about L³·³.', why: 'c^n = L^(log₂ c).' },
-            { do: 'Bare fibre over 800 km: 160 dB, so 10¹⁶ attempts per photon.', why: 'η = 10^(−16).' },
+            { do: <>Cost exponent: log₂ 10.1 ≈ 3.3, so raw pairs grow as about L<sup>3.3</sup>.</>, why: 'cⁿ = (L/L₀) to the power log₂ c.' },
+            { do: 'Bare fibre over 800 km: 160 dB, so 10¹⁶ attempts per photon.', why: 'η = 10⁻¹⁶.' },
           ]}
           answer={<p>About 10⁵ raw pairs, each needing about 3 attempts over 25 km, against 10¹⁶ attempts directly. Doubling the distance multiplies the repeater's cost by about 10 and the fibre's by 10¹⁶.</p>}
         />
@@ -595,8 +615,9 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
         <Rail>
           <Takeaway>
             A nested repeater with m purification rounds per level costs cⁿ raw
-            pairs for 2ⁿ segments, which is L^(log₂ c): polynomial in distance,
-            where bare fibre is exponential.
+            pairs for 2ⁿ segments, which grows as L<sup>log₂ c</sup>: polynomial
+            in distance. Bare fibre is exponential, and the repeaterless bound
+            says no single-channel protocol can do better.
           </Takeaway>
           <Trap
             claim="Purifying only once, at the far end, is just as good and cheaper."
@@ -607,7 +628,7 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
 
         <SelfCheck
           question="If one level costs c = 4 raw pairs, how does the cost grow when the distance doubles?"
-          answer="Doubling L adds one level, which multiplies the cost by 4. As a power law that is L^(log₂ 4) = L²."
+          answer={<>Doubling L adds one level, which multiplies the cost by 4. As a power law that is L<sup>log₂ 4</sup> = L².</>}
         />
       </Part>
       )}
@@ -619,7 +640,7 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
         index={7}
         eyebrow="Three generations"
         title="From two-way purification to one-way encoded repeaters"
-        lede="Muralidharan, Li, Lütkenhaus, Lukin and Jiang (2016) sorted repeater designs by how they deal with loss and with operation errors."
+        lede="Muralidharan, Li, Kim, Lütkenhaus, Lukin and Jiang (2016) sorted repeater designs by how they deal with loss and with operation errors."
       >
         <Split>
         <Prose>
@@ -718,8 +739,8 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
               </tr>
             </thead>
             <tbody>
-              {RECAP.map((r) => (
-                <tr key={r.claim}>
+              {RECAP.map((r, i) => (
+                <tr key={i}>
                   <th scope="row">{r.claim}</th>
                   <td>{r.rests}</td>
                 </tr>

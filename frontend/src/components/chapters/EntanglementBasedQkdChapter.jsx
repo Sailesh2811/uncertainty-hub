@@ -62,11 +62,11 @@ const RECORD = [
 
 const RECAP = [
   { claim: 'BBM92: a source of Φ+ pairs, random Z or X on each side, keep the rounds with matching bases. The kept bits agree.', rests: 'For Φ+, E(a, b) = cos(a − b), so equal angles give E = 1 (Fig. 1).' },
-  { claim: 'Alice measuring her half in basis b with result x leaves Bob in the BB84 state for (x, b). A Werner pair of visibility v gives Q = (1 − v)/2.', rests: 'Bob\'s conditional state Tr_A[(P ⊗ I)ρ(P ⊗ I)]/p, computed with ρ (Fig. 2).' },
+  { claim: 'Alice measuring her half in basis b with result x leaves Bob in the BB84 state for (x, b). A Werner pair of visibility v gives Q = (1 − v)/2.', rests: <>Bob's conditional state Tr<sub>A</sub>[(P ⊗ I)ρ(P ⊗ I)]/p, computed with ρ (Fig. 2).</> },
   { claim: 'The source can be in Eve\'s hands. A source of |00⟩ or |11⟩ at random has no Z error and 50% X error, so testing both bases catches it.', rests: 'Its correlators are cos a cos b, which gives E = 0 in X and S = √2 (Fig. 3).' },
-  { claim: 'CHSH violations are monogamous: S_AB² + S_AC² ≤ 8. S_AB = 2.5 leaves Eve at most 1.32.', rests: 'Toner and Verstraete (2006) (Fig. 4).' },
+  { claim: <>CHSH violations are monogamous: S<sub>AB</sub>² + S<sub>AC</sub>² ≤ 8. S<sub>AB</sub> = 2.5 leaves Eve at most 1.32.</>, rests: 'Toner and Verstraete (2006) (Fig. 4).' },
   { claim: 'E91 uses the CHSH value as the security test: key rounds at Alice 0°, Bob 0°; test rounds at 0°, 90° against 45°, −45°.', rests: 'Ekert (1991); the round types of Fig. 5.' },
-  { claim: 'With black-box devices the key rate is r ≥ 1 − h(Q) − h((1 + √((S/2)² − 1))/2). For Werner noise it reaches 0 at Q = 7.1%, against 11.0% for BB84.', rests: 'Acín, Brunner, Gisin, Massar, Pironio and Scarani (2007) (Fig. 6).' },
+  { claim: 'With black-box devices the key rate is r ≥ 1 − h(Q) − h((1 + √((S/2)² − 1))/2). For Werner noise it reaches 0 at Q = 7.1%, against 11.0% for BB84.', rests: 'Acín, Brunner, Gisin, Massar, Pironio and Scarani (2007), with the full proof by Pironio and colleagues (2009) (Fig. 6).' },
   { claim: 'If silent detectors are counted as +1, the simple DI rate is zero below detector efficiency η ≈ 0.923, although S passes 2 already at 0.828.', rests: 'S = 2√2 η² + 2(1 − η)² and Q = η(1 − η) (Fig. 7).' },
 ]
 
@@ -148,7 +148,7 @@ export default function EntanglementBasedQkdChapter({ page = 0 }) {
         <Figure
           id="pairs"
           label="Twelve pairs, then sifting"
-          caption="Each row is one pair. Alice and Bob each pick Z or X at random and record a bit. Rows with different bases are faded: their bits are unrelated. Press Sift to keep only the matching rows. Every kept row has equal bits, because Φ+ measured at equal angles gives E = 1. Draw new pairs to see that about half the rows survive."
+          caption="Each row is one pair. Alice and Bob each pick Z or X at random and record a bit. Rows with different bases are faded: their bits are unrelated. Press Sift to keep only the matching rows. Every kept row has equal bits, because Φ+ measured at equal angles gives E = 1. Press New 12 pairs a few times to see that about half the rows survive."
         >
           <E91Pairs />
         </Figure>
@@ -200,7 +200,7 @@ export default function EntanglementBasedQkdChapter({ page = 0 }) {
           </p>
           <MathText value="\rho_B^{(x,b)} \;=\; \frac{\mathrm{Tr}_A\big[(P \otimes I)\,\rho\,(P \otimes I)\big]}{p(x)}" display />
           <p>
-            where p(x) is the probability of her outcome and Tr_A is the
+            where p(x) is the probability of her outcome and Tr<sub>A</sub> is the
             partial trace over Alice's qubit, from the{' '}
             <LessonLink id="density_matrices" /> lesson. This is called Bob's
             conditional state.
@@ -322,8 +322,8 @@ export default function EntanglementBasedQkdChapter({ page = 0 }) {
           title="Catching the classical source"
           question="Eve's source sends |00⟩ or |11⟩ with probability ½ each. Find the sifted error in Z, in X, and on average when half the kept rounds are each basis."
           steps={[
-            { do: 'In Z both qubits are |0⟩ or both |1⟩: the bits always agree, Q_Z = 0.', why: 'The source writes the same bit on both.' },
-            { do: 'In X each qubit gives + or − with probability ½, independently: Q_X = ½.', why: 'E(90°, 90°) = cos 90° cos 90° = 0.' },
+            { do: <>In Z both qubits are |0⟩ or both |1⟩: the bits always agree, so Q<sub>Z</sub> = 0.</>, why: 'The source writes the same bit on both.' },
+            { do: <>In X each qubit gives + or − with probability ½, independently, so Q<sub>X</sub> = ½.</>, why: 'E(90°, 90°) = cos 90° cos 90° = 0.' },
             { do: 'Average: (0 + 0.5)/2 = 0.25.', why: 'Half the sifted rounds are X.' },
           ]}
           answer={<p>25% error, far above the 11% threshold, so Alice and Bob abort. A source can fake perfect correlations in one basis, but not in two at once without entanglement.</p>}
@@ -345,7 +345,7 @@ export default function EntanglementBasedQkdChapter({ page = 0 }) {
 
         <SelfCheck
           question="Eve's source always sends |00⟩. What do Alice and Bob see in Z and in X?"
-          answer="In Z both always get 0, so Q_Z = 0 (and the key would be all zeros, which a randomness check also catches). In X the two outcomes are independent fair coins, so Q_X = ½. Testing X catches it."
+          answer={<>In Z both always get 0, so Q<sub>Z</sub> = 0 (and the key would be all zeros, which a randomness check also catches). In X the two outcomes are independent fair coins, so Q<sub>X</sub> = ½. Testing X catches it.</>}
         />
       </Part>
       )}
@@ -364,21 +364,21 @@ export default function EntanglementBasedQkdChapter({ page = 0 }) {
           <p>
             Let Eve hold a third system C, and let A and B be Alice's and Bob's
             qubits. If A and B together are in the pure state Φ+, the joint state
-            of all three must be Φ+ ⊗ ρ_C: a pure state of AB cannot be
+            of all three must be Φ+ ⊗ ρ<sub>C</sub>: a pure state of AB cannot be
             correlated with anything else. Eve's system then tells her nothing
             about the bits. This is called monogamy of entanglement.
           </p>
           <p>
-            Monogamy also holds in a graded form for CHSH. Write S_AB for the
-            CHSH value Alice and Bob would measure and S_AC for the one Alice and
+            Monogamy also holds in a graded form for CHSH. Write S<sub>AB</sub> for the
+            CHSH value Alice and Bob would measure and S<sub>AC</sub> for the one Alice and
             Eve would measure with Alice's same two settings. Toner and
             Verstraete proved in 2006 that
           </p>
           <MathText value="S_{AB}^2 + S_{AC}^2 \;\le\; 8" display />
           <p>
             The bound makes the trade-off a number. If Alice and Bob see the
-            maximum S_AB = 2√2, then S_AC² ≤ 8 − 8 = 0, so S_AC = 0. If they see
-            S_AB = 2.5, Eve is left with S_AC ≤ √(8 − 6.25) ≈ 1.32, well inside
+            maximum S<sub>AB</sub> = 2√2, then S<sub>AC</sub>² ≤ 8 − 8 = 0, so S<sub>AC</sub> = 0. If they see
+            S<sub>AB</sub> = 2.5, Eve is left with S<sub>AC</sub> ≤ √(8 − 6.25) ≈ 1.32, well inside
             the local limit 2. Any violation between Alice and Bob forces Eve
             below 2.
           </p>
@@ -392,7 +392,7 @@ export default function EntanglementBasedQkdChapter({ page = 0 }) {
         <Figure
           id="monogamy"
           label="The two CHSH values share a budget of 8"
-          caption="Drag S between Alice and Bob. The dot sits on the quarter circle S_AB² + S_AC² = 8 at the largest S between Alice and Eve. At S_AB = 2.5 it is 1.32. Past S_AB = 2 the dot is always below the dashed local limit, and at 2√2 it reaches 0."
+          caption={<>Drag S between A and B (Alice and Bob). The dot sits on the quarter circle S<sub>AB</sub>² + S<sub>AC</sub>² = 8, at the largest S between A and C (Alice and Eve). At S<sub>AB</sub> = 2.5 it is 1.32. Past S<sub>AB</sub> = 2 the dot is always below the dashed local limit, and at 2√2 it reaches 0.</>}
         >
           <E91Monogamy />
         </Figure>
@@ -400,20 +400,21 @@ export default function EntanglementBasedQkdChapter({ page = 0 }) {
 
         <Split lean>
         <Worked
-          title="What S_AB = 2.5 leaves for Eve"
-          question="Alice and Bob measure S_AB = 2.5. What is the largest CHSH value Alice and Eve could reach?"
+          title={<>What S<sub>AB</sub> = 2.5 leaves for Eve</>}
+          question={<>Alice and Bob measure S<sub>AB</sub> = 2.5. What is the largest CHSH value Alice and Eve could reach?</>}
           steps={[
-            { do: 'S_AB² = 6.25.', why: 'Square the measured value.' },
-            { do: 'S_AC² ≤ 8 − 6.25 = 1.75.', why: 'Toner and Verstraete.' },
-            { do: 'S_AC ≤ √1.75 ≈ 1.32.', why: 'Take the square root.' },
+            { do: <>S<sub>AB</sub>² = 6.25.</>, why: 'Square the measured value.' },
+            { do: <>S<sub>AC</sub>² ≤ 8 − 6.25 = 1.75.</>, why: 'Toner and Verstraete.' },
+            { do: <>S<sub>AC</sub> ≤ √1.75 ≈ 1.32.</>, why: 'Take the square root.' },
           ]}
-          answer={<p>At most 1.32, below the local limit 2. Eve's correlations with Alice can be explained by a list of pre-agreed answers, which is why a violation between Alice and Bob limits her.</p>}
+          answer={<p>At most 1.32, below the local limit 2. Whatever Eve builds, her correlations with Alice cannot violate CHSH. That is how a violation between Alice and Bob limits her.</p>}
         />
 
         <Rail>
           <Takeaway>
-            Monogamy: S_AB² + S_AC² ≤ 8. S_AB = 2√2 forces S_AC = 0, and any
-            S_AB above 2 forces S_AC below 2.
+            Monogamy: S<sub>AB</sub>² + S<sub>AC</sub>² ≤ 8. S<sub>AB</sub> = 2√2
+            forces S<sub>AC</sub> = 0, and any S<sub>AB</sub> above 2 forces
+            S<sub>AC</sub> below 2.
           </Takeaway>
 
           <RealWorld title="Monogamy in entropies">
@@ -426,8 +427,8 @@ export default function EntanglementBasedQkdChapter({ page = 0 }) {
         </Split>
 
         <SelfCheck
-          question="Alice and Bob measure S_AB = 2. What does monogamy say about Eve?"
-          answer="S_AC² ≤ 8 − 4 = 4, so S_AC ≤ 2. Eve could match Alice and Bob exactly. With no violation there is no guarantee at all, which is why S must exceed 2 before any key can be certified."
+          question={<>Alice and Bob measure S<sub>AB</sub> = 2. What does monogamy say about Eve?</>}
+          answer={<>S<sub>AC</sub>² ≤ 8 − 4 = 4, so S<sub>AC</sub> ≤ 2. Eve could match Alice and Bob exactly. With no violation there is no guarantee at all, which is why S must exceed 2 before any key can be certified.</>}
         />
       </Part>
       )}
@@ -446,9 +447,10 @@ export default function EntanglementBasedQkdChapter({ page = 0 }) {
           <p>
             In BBM92 the security check is the error rate in two bases. In
             E91 the check is the CHSH value S. Ekert's 1991 paper gave each
-            side three settings; this chapter uses the closely related
-            arrangement of the device-independent analyses, which gives Alice
-            two settings and Bob three. In Bloch angles:
+            side three settings. This chapter uses the arrangement of the
+            device-independent analyses below: one side has the two CHSH
+            settings, the other has those two plus an extra key setting. Here
+            the extra setting is Bob's. In Bloch angles:
           </p>
           <ul>
             <li>Alice measures at a0 = 0° or a1 = 90°.</li>
@@ -535,9 +537,11 @@ export default function EntanglementBasedQkdChapter({ page = 0 }) {
           </p>
           <p>
             What remains is the statistics. Acín, Brunner, Gisin, Massar,
-            Pironio and Scarani proved in 2007 that against collective attacks,
-            where Eve attacks each pair in the same way, the key rate per key
-            round is at least
+            Pironio and Scarani proved in 2007, with the full proof given by
+            Pironio and colleagues in 2009, a bound for collective attacks. In
+            a collective attack Eve treats every pair the same way and
+            independently of the others. Against such attacks the key rate per
+            key round is at least
           </p>
           <MathText value="r \;\ge\; 1 - h(Q) - h\!\left(\frac{1 + \sqrt{(S/2)^2 - 1}}{2}\right)" display />
           <p>
@@ -621,6 +625,14 @@ export default function EntanglementBasedQkdChapter({ page = 0 }) {
             So every round is kept, and a silent detector outputs +1.
           </p>
           <p>
+            The locality loophole is handled differently. The 2015 Bell tests
+            of Hensen, Giustina, Shalm and their colleagues closed it by
+            placing the two sides far apart. A key link instead assumes that
+            each lab is sealed and leaks nothing out, an assumption a key
+            distribution scheme needs anyway, so the detection loophole is the
+            one that remains to be closed in the experiment.
+          </p>
+          <p>
             Take a perfect Φ+ and detectors that each click with probability η,
             the detector efficiency. The Bell lesson found the CHSH value
           </p>
@@ -644,13 +656,15 @@ export default function EntanglementBasedQkdChapter({ page = 0 }) {
             For this reason the first DIQKD experiments used atoms, whose state
             can be read out nearly perfectly, not photons. In 2022 Nadlinger
             and colleagues (Nature) distributed a key between two trapped ions
-            about 2 m apart, and Zhang and colleagues (Nature) showed the
-            conditions for a key between two neutral atoms 400 m apart. In both,
+            about 2 m apart, and Zhang and colleagues (Nature) showed that two neutral atoms in
+            labs 400 m apart can supply one. In both,
             each atom emits a photon entangled with it, and the two photons
             meet at a middle station that heralds an entangled pair of atoms.
-            Pairs arrive slowly, so these links are far slower than a fibre
-            BB84 system; they show that the method works, not that it is ready
-            for use.
+            Pairs arrive slowly: the ion experiment made 95,628 key bits in
+            about eight hours, and the atom experiment reported a positive rate
+            only in the limit of many rounds. These links are far slower than a
+            fibre BB84 system. They show that the method works, not that it is
+            ready for use.
           </p>
         </Prose>
 
@@ -718,8 +732,8 @@ export default function EntanglementBasedQkdChapter({ page = 0 }) {
               </tr>
             </thead>
             <tbody>
-              {RECAP.map((r) => (
-                <tr key={r.claim}>
+              {RECAP.map((r, i) => (
+                <tr key={i}>
                   <th scope="row">{r.claim}</th>
                   <td>{r.rests}</td>
                 </tr>
@@ -753,7 +767,7 @@ export default function EntanglementBasedQkdChapter({ page = 0 }) {
           'Run BBM92 and show it gives BB84\'s statistics.',
           'Compute Bob\'s conditional state and Q = (1 − v)/2.',
           'Catch a classical source by testing both bases.',
-          'Use S_AB² + S_AC² ≤ 8 to bound Eve.',
+          <>Use S<sub>AB</sub>² + S<sub>AC</sub>² ≤ 8 to bound Eve.</>,
           'Compute the DI rate from S and Q, and its 7.1% and 92.3% thresholds.',
         ]}
         deferred={[

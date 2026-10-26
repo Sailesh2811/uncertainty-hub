@@ -54,10 +54,16 @@ import './chapters.css'
  * pins the worked examples against it.
  */
 
+// Inline maths that recurs. JSX text is not typeset, so powers are <sup>.
+const SIGN_SX = <>(−1)<sup>s·x</sup></>
+const SIGN_F = <>(−1)<sup>f(x)</sup></>
+const ROOT_N = <>2<sup>n/2</sup></>
+const BIRTHDAY = <>k²/2<sup>n+1</sup></>
+
 const FIGURES = ['oracle', 'bv', 'phase', 'simon-dist', 'solver', 'birthday', 'scaling']
 
 const RECORD = [
-  { k: 'Assumes', v: 'Courses 2 and 3: H, CNOT, measurement, and the Deutsch-Jozsa lesson’s oracle and phase kickback. Big-O notation is defined here.' },
+  { k: 'Assumes', v: <><LessonLink id="deutsch_jozsa" /> for the oracle and phase kickback, and <LessonLink id="grovers_algorithm" /> for search in about √N queries. Big-O notation is defined here.</> },
   { k: 'Figures', v: '7, each computed from the query counts it shows' },
   { k: 'Practice', v: 'Seven worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
@@ -65,11 +71,11 @@ const RECORD = [
 
 const RECAP = [
   { claim: 'In the query model the input is a black box Uf|x⟩|y⟩ = |x⟩|y ⊕ f(x)⟩, and the cost is the number of calls.', rests: 'All other work is free, so a lower bound only has to count what the box revealed (Fig. 1).' },
-  { claim: 'OR of N bits needs N queries deterministically and at least 2N/3 randomised for error 1/3.', rests: 'An adversary answers 0 until the last bit; a random single 1 is found with chance k/N after k reads.' },
-  { claim: 'Bernstein-Vazirani reads an n-bit s with one query; classically it takes n.', rests: 'H, the phase (−1)^(s·x), H again puts amplitude 1 on s. Each classical answer is one bit (Fig. 2).' },
-  { claim: 'A bit oracle with its target in |−⟩ acts as the phase oracle (−1)^f(x).', rests: '|0 ⊕ f⟩ − |1 ⊕ f⟩ = (−1)^f (|0⟩ − |1⟩) (Fig. 3).' },
-  { claim: 'Each run of Simon’s circuit returns a uniform z with z·s = 0, and about n runs pin down s.', rests: 'The collapsed pair |x0⟩ + |x0 ⊕ s⟩ interferes away every z with z·s = 1; Gaussian elimination over GF(2) solves the equations. Expected runs are below n + 0.61 (Figs. 4, 5).' },
-  { claim: 'A classical algorithm needs about 2^(n/2) queries.', rests: 'k queries hold about k²/2 pairs, each a collision with chance about 2^(−n), so the chance is about k²/2^(n+1) (Fig. 6).' },
+  { claim: 'OR of N bits needs N queries deterministically and Θ(N) randomised for error 1/3.', rests: 'An adversary answers 0 until the last bit. A random single 1 is found with chance k/N after k reads, so 2N/3 reads if the algorithm must find it, and at least N/3 even if it may guess.' },
+  { claim: 'Bernstein-Vazirani reads an n-bit s with one query; classically it takes n.', rests: <>H, the phase {SIGN_SX}, H again puts amplitude 1 on s. Each classical answer is one bit (Fig. 2).</> },
+  { claim: <>A bit oracle with its target in |−⟩ acts as the phase oracle {SIGN_F}.</>, rests: <>|0 ⊕ f⟩ − |1 ⊕ f⟩ = (−1)<sup>f</sup>(|0⟩ − |1⟩) (Fig. 3).</> },
+  { claim: 'Each run of Simon’s circuit returns a uniform z with z·s = 0, and about n runs pin down s.', rests: 'The collapsed pair |x₀⟩ + |x₀ ⊕ s⟩ interferes away every z with z·s = 1; Gaussian elimination over GF(2) solves the equations. Expected runs are below n + 0.61 (Figs. 4, 5).' },
+  { claim: <>A classical algorithm needs about {ROOT_N} = √(2ⁿ) queries.</>, rests: <>k queries hold about k²/2 pairs, each a collision with chance about 2<sup>−n</sup>, so the chance is about {BIRTHDAY} (Fig. 6).</> },
   { claim: 'This is an exponential separation relative to an oracle, not a proof that BQP ≠ BPP.', rests: 'Oracle results can point both ways (Baker, Gill and Solovay, 1975). Simon’s idea, with the Fourier transform, became Shor’s algorithm (Fig. 7).' },
 ]
 
@@ -218,9 +224,17 @@ export default function QueryComplexityChapter({ page = 0 }) {
           </p>
           <p>
             Randomness does not help much. Put a single 1 at a uniformly random
-            place. Any algorithm that reads k bits finds it with probability at
-            most k/N, so for error at most 1/3 it needs k ≥ 2N/3 reads. OR costs
-            Θ(N) queries either way, where Θ means both O and Ω. Grover’s
+            place. An algorithm that reads k bits finds it with probability at
+            most k/N. If it answers 1 only after it has seen a 1, error at most
+            1/3 needs k ≥ 2N/3 reads.
+          </p>
+          <p>
+            An algorithm that may also guess does a little better, but not
+            much. On the all-zero input it must answer 0 with probability at
+            least 2/3. On an input with one 1, it behaves exactly as on the
+            all-zero input until it reads that bit. So it must read each place
+            with probability at least 1/3, which needs k ≥ N/3. OR costs Θ(N)
+            randomised queries either way, where Θ means both O and Ω. Grover’s
             algorithm does it with about √N quantum queries, and the next
             lesson, <LessonLink id="optimality_of_grover" />, proves that no
             quantum algorithm does better.
@@ -231,15 +245,15 @@ export default function QueryComplexityChapter({ page = 0 }) {
             to find the hidden n-bit string s. Querying the unit string e<sub>i</sub>,
             which has a single 1 in place i, returns bit i of s, so n queries
             suffice. They are also necessary: each answer is one bit, s has
-            2^n possible values, and k one-bit answers can tell apart at most
-            2^k of them.
+            2<sup>n</sup> possible values, and k one-bit answers can tell apart
+            at most 2<sup>k</sup> of them.
           </p>
         </Prose>
 
         <Rail>
           <Takeaway>
-            OR of N bits: N deterministic queries, at least 2N/3 randomised
-            ones. Bernstein-Vazirani: n classical queries, because each answer
+            OR of N bits: N deterministic queries, and Θ(N) randomised ones
+            (2N/3 if the algorithm must find the 1). Bernstein-Vazirani: n classical queries, because each answer
             is one bit and s has n.
           </Takeaway>
           <Trap
@@ -251,7 +265,7 @@ export default function QueryComplexityChapter({ page = 0 }) {
 
         <Worked
           title="OR on sixteen bits, and a four-bit string"
-          question="How many reads does a randomised OR algorithm need on N = 16 bits for error at most 1/3? How many classical queries find a 4-bit s in Bernstein-Vazirani?"
+          question="A randomised OR algorithm answers 1 only after it has seen a 1. How many reads does it need on N = 16 bits for error at most 1/3? How many classical queries find a 4-bit s in Bernstein-Vazirani?"
           steps={[
             { do: 'Success with k reads is at most k/16. We need k/16 ≥ 2/3, so k ≥ 10.67.', why: 'Error 1/3 means success 2/3.' },
             { do: 'So k = 11 reads, which succeed with chance 11/16 = 0.6875.', why: 'Round up.' },
@@ -274,41 +288,43 @@ export default function QueryComplexityChapter({ page = 0 }) {
         index={3}
         eyebrow="Bernstein-Vazirani"
         title="One query reads the whole string"
-        lede="Spread the input over all strings, query once so each picks up the sign (−1)^(s·x), then undo the spread. Only s is left."
+        lede={<>Spread the input over all strings, query once so each picks up the sign {SIGN_SX}, then undo the spread. Only s is left.</>}
       >
         <Split>
         <Prose>
           <p>
             Ethan Bernstein and Umesh Vazirani gave this algorithm in 1993. The{' '}
-            <LessonLink id="deutsch_jozsa" /> lesson met it as Deutsch-Jozsa
-            with nothing added. Here is the count of amplitudes, step by step.
+            <LessonLink id="deutsch_jozsa" /> lesson met it as the Deutsch-Jozsa
+            circuit read for the whole register, with the hidden string called
+            a. Here it is called s, and we follow the amplitudes step by step.
           </p>
           <p>
             Start with n qubits in |0…0⟩ and the target in |−⟩. Apply H to
             every input qubit. The input becomes the equal superposition of all
-            N = 2^n strings, each with amplitude 1/√N.
+            N = 2<sup>n</sup> strings, each with amplitude 1/√N.
           </p>
           <p>
             Query once. With the target in |−⟩ the oracle multiplies each |x⟩
-            by (−1)^f(x) = (−1)^(s·x) and leaves the target alone (part 04
+            by {SIGN_F} = {SIGN_SX} and leaves the target alone (part 04
             shows why). The amplitudes keep their size and change sign.
           </p>
           <p>
             Apply H to every input qubit again. H on n qubits sends |x⟩ to the
-            sum over z of (−1)^(x·z)|z⟩/√N, so the amplitude of an outcome z is
+            sum over z of (−1)<sup>x·z</sup>|z⟩/√N, so the amplitude of an
+            outcome z is
           </p>
           <MathText value="a_z \;=\; \frac{1}{N}\sum_{x} (-1)^{s\cdot x}\,(-1)^{x\cdot z} \;=\; \frac{1}{N}\sum_x (-1)^{(s \oplus z)\cdot x}" display />
           <p>
-            When z = s every term is +1 and a_z = 1. When z ≠ s, the string
-            s ⊕ z has a 1 somewhere, and half of all x give each sign, so
-            a_z = 0. Measuring gives s with certainty, after one query.
+            When z = s every term is +1 and a<sub>z</sub> = 1. When z ≠ s, the
+            string s ⊕ z has a 1 somewhere, and half of all x give each sign,
+            so a<sub>z</sub> = 0. Measuring gives s with certainty, after one query.
           </p>
         </Prose>
 
         <Figure
           id="bv"
           label="Three stages of Bernstein-Vazirani"
-          caption="Three qubits and a hidden s you set. After H every amplitude is 1/√8 ≈ 0.354. After the one query the sizes are unchanged and the signs are (−1)^(s·x). After the second H all eight amplitudes but one cancel, and the bar left standing is s. Change s and watch the sign pattern change."
+          caption={<>Three qubits and a hidden s you set. After H every amplitude is 1/√8 ≈ 0.354. After the one query the sizes are unchanged and the signs are {SIGN_SX}. After the second H all eight amplitudes but one cancel, and the bar left standing is s. Change s and watch the sign pattern change.</>}
         >
           <QueryBv />
         </Figure>
@@ -329,7 +345,7 @@ export default function QueryComplexityChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            Bernstein-Vazirani: H on all, one phase query (−1)^(s·x), H on all,
+            Bernstein-Vazirani: H on all, one phase query {SIGN_SX}, H on all,
             measure s. One query against n classical ones.
           </Takeaway>
           <RealWorld title="Small, but proved">
@@ -354,12 +370,12 @@ export default function QueryComplexityChapter({ page = 0 }) {
         index={4}
         eyebrow="Phase oracles"
         title="The target in |−⟩ turns an answer into a sign"
-        lede="The bit oracle writes f(x) into a qubit. Put that qubit in |−⟩ and the answer comes back as a factor (−1)^f(x) on the input instead."
+        lede={<>The bit oracle writes f(x) into a qubit. Put that qubit in |−⟩ and the answer comes back as a factor {SIGN_F} on the input instead.</>}
       >
         <Split>
         <Prose>
           <p>
-            A phase oracle is the gate O<sub>f</sub>|x⟩ = (−1)^f(x)|x⟩. It changes the
+            A phase oracle is the gate O<sub>f</sub>|x⟩ = {SIGN_F}|x⟩. It changes the
             sign of the amplitude of every x with f(x) = 1, and leaves the
             others. A sign is invisible to one measurement, but after a second
             layer of gates it decides which amplitudes add and which cancel.
@@ -409,7 +425,7 @@ export default function QueryComplexityChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            Uf|x⟩|−⟩ = (−1)^f(x)|x⟩|−⟩. A bit oracle with its target in |−⟩ is
+            U<sub>f</sub>|x⟩|−⟩ = {SIGN_F}|x⟩|−⟩. A bit oracle with its target in |−⟩ is
             a phase oracle, one query for one call.
           </Takeaway>
           <Trap
@@ -451,8 +467,8 @@ export default function QueryComplexityChapter({ page = 0 }) {
           <p>
             One run of the circuit: apply H to n input qubits, query once into
             n target qubits that start in |0…0⟩, and measure the target. The
-            target reads some value f(x0), and the input collapses to the two
-            inputs that give it, (|x0⟩ + |x0 ⊕ s⟩)/√2. Apply H to the input
+            target reads some value f(x<sub>0</sub>), and the input collapses to
+            the two inputs that give it, (|x<sub>0</sub>⟩ + |x<sub>0</sub> ⊕ s⟩)/√2. Apply H to the input
             again. The amplitude of an outcome z is
           </p>
           <MathText value="\frac{1}{\sqrt{2N}}\Big((-1)^{x_0\cdot z} + (-1)^{(x_0\oplus s)\cdot z}\Big) \;=\; \frac{(-1)^{x_0\cdot z}}{\sqrt{2N}}\big(1 + (-1)^{s\cdot z}\big)" display />
@@ -460,7 +476,7 @@ export default function QueryComplexityChapter({ page = 0 }) {
             If z·s = 1 the bracket is 0 and z never appears. If z·s = 0 the
             probability is 4/(2N) = 2/N. Half of all strings satisfy z·s = 0,
             so each run returns one of them, uniformly at random. The value
-            x0 that was seen drops out, and measuring the target first is only
+            x<sub>0</sub> that was seen drops out, and measuring the target first is only
             a convenience: the input’s distribution is the same without it.
           </p>
           <p>
@@ -510,15 +526,18 @@ export default function QueryComplexityChapter({ page = 0 }) {
         <Prose>
           <p>
             How many runs? With r independent equations held, out of the n − 1
-            needed, the 2^(n−1) possible outcomes include 2^r already in their
-            span. A new run adds information with probability 1 − 2^(r−(n−1)).
-            Adding the expected waits for each step,
+            needed, the 2<sup>n−1</sup> possible outcomes include 2<sup>r</sup>{' '}
+            already in their span. A new run adds information with probability
+            1 − 2<sup>r−(n−1)</sup>, so it takes 1/(1 − 2<sup>r−(n−1)</sup>) runs
+            on average. Adding these waits,
           </p>
           <MathText value="E[\text{runs}] \;=\; \sum_{r=0}^{n-2} \frac{1}{1 - 2^{\,r-(n-1)}} \;<\; n + 0.61" display />
           <p>
             which is 2 for n = 2, 3.333 for n = 3, 4.476 for n = 4 and 5.543
-            for n = 5. The extra amount over n − 1 never exceeds 1.607, the sum
-            of 1/(2^k − 1) over k ≥ 1. So Simon’s algorithm uses O(n) queries
+            for n = 5. Written with k = n − 1 − r, the sum is n − 1 plus the
+            sum of 1/(2<sup>k</sup> − 1) for k from 1 to n − 1. That extra
+            amount grows with n but stays below its limit, 1.6067, so the
+            expected count stays below n − 1 + 1.607, which is n + 0.61. So Simon’s algorithm uses O(n) queries
             and, for the elimination, O(n³) further gates.
           </p>
         </Prose>
@@ -550,7 +569,7 @@ export default function QueryComplexityChapter({ page = 0 }) {
         index={6}
         eyebrow="The classical cost"
         title="A classical algorithm waits for a collision"
-        lede="Classically the only way to learn s is to find two inputs with the same value. With random queries that takes about 2^(n/2) of them."
+        lede={<>Classically the only way to learn s is to find two inputs with the same value. With random queries that takes about {ROOT_N} = √(2ⁿ) of them.</>}
       >
         <Split>
         <Prose>
@@ -563,8 +582,8 @@ export default function QueryComplexityChapter({ page = 0 }) {
           <p>
             Ask k distinct random inputs. There are k(k − 1)/2 ≈ k²/2 pairs
             among them. A given pair is a collision when it is {'{'}x, x ⊕ s{'}'},
-            which has chance 1/(N − 1) ≈ 1/2^n. So the chance of a collision is
-            about
+            which has chance 1/(N − 1) ≈ 1/2<sup>n</sup>. So the chance of a
+            collision is about
           </p>
           <MathText value="P(\text{collision after } k) \;\approx\; \frac{k^2}{2^{\,n+1}}" display />
           <p>
@@ -577,9 +596,9 @@ export default function QueryComplexityChapter({ page = 0 }) {
             people.
           </p>
           <p>
-            A constant chance needs k of order 2^(n/2). Simon proved that no
-            classical algorithm, adaptive or randomised, does better than
-            Ω(2^(n/2)) queries: before a collision, each answer is a fresh
+            A constant chance needs k of order {ROOT_N}, the square root of the
+            2<sup>n</sup> inputs. Simon proved that no classical algorithm,
+            adaptive or randomised, does better than Ω({ROOT_N}) queries: before a collision, each answer is a fresh
             value that says nothing about s beyond ruling out a few strings.
           </p>
         </Prose>
@@ -587,7 +606,7 @@ export default function QueryComplexityChapter({ page = 0 }) {
         <Figure
           id="birthday"
           label="The chance of a collision"
-          caption="Set n and the number of queries k. The solid curve is the exact chance that k random distinct queries contain a collision; the dashed one is k²/2^(n+1). They agree while small, then the approximation overshoots. At n = 10 and k = 32 the approximation says 0.5 and the exact chance is 0.393. Half a chance first comes at k = 38."
+          caption={<>Set n and the number of queries k. The solid curve is the exact chance that k random distinct queries contain a collision; the dashed one is {BIRTHDAY}. They agree while small, then the approximation overshoots. At n = 10 and k = 32 the approximation says 0.5 and the exact chance is 0.393. Half a chance first comes at k = 38.</>}
         >
           <QueryBirthday />
         </Figure>
@@ -596,11 +615,11 @@ export default function QueryComplexityChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="Ten bits and twenty bits"
-          question="For n = 10, compare k²/2^(n+1) at k = 32 with the exact chance. How many queries give half a chance at n = 20, and how many does the quantum algorithm expect?"
+          question={<>For n = 10, compare {BIRTHDAY} at k = 32 with the exact chance. How many queries give half a chance at n = 20, and how many does the quantum algorithm expect?</>}
           steps={[
-            { do: 'k²/2^(n+1) = 1024/2048 = 0.5.', why: 'k = 32 = 2^(n/2).' },
-            { do: 'The exact chance is 0.393, close to 1 − e^(−0.5).', why: 'The product formula above.' },
-            { do: 'At n = 10, half a chance first comes at k = 38; at n = 20, at k = 1206.', why: 'About √(2 ln 2 × 2^n) = 1.18 × 2^(n/2).' },
+            { do: <>{BIRTHDAY} = 1024/2048 = 0.5.</>, why: <>k = 32 = {ROOT_N}.</> },
+            { do: <>The exact chance is 0.393, close to 1 − e<sup>−0.5</sup>.</>, why: 'The product formula above.' },
+            { do: 'At n = 10, half a chance first comes at k = 38; at n = 20, at k = 1206.', why: <>About √(2 ln 2 × 2<sup>n</sup>) = 1.18 × {ROOT_N}.</> },
             { do: 'Simon’s algorithm expects 20.607 runs at n = 20.', why: 'The sum of part 05.' },
           ]}
           answer={<p>1206 classical queries for an even chance, against about 21 quantum ones. At n = 10 the counts are 38 against 10.6, and the gap widens exponentially from there.</p>}
@@ -608,20 +627,20 @@ export default function QueryComplexityChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            Classically, Simon’s problem needs about 2^(n/2) queries: k queries
-            find a collision with chance about k²/2^(n+1). Quantumly it needs
-            about n.
+            Classically, Simon’s problem needs about {ROOT_N} = √(2ⁿ) queries: k
+            queries find a collision with chance about {BIRTHDAY}. Quantumly it
+            needs about n.
           </Takeaway>
           <Trap
             claim="A clever classical algorithm could choose its queries to force a collision."
-            truth="Until a collision appears every answer is a new value, which is equally consistent with every s not yet ruled out. Choosing queries cleverly does not change that, and Simon proved the Ω(2^(n/2)) bound for every classical algorithm, adaptive or not."
+            truth={<>Until a collision appears every answer is a new value, which is equally consistent with every s not yet ruled out. Choosing queries cleverly does not change that, and Simon proved the Ω({ROOT_N}) bound for every classical algorithm, adaptive or not.</>}
           />
         </Rail>
         </Split>
 
         <SelfCheck
           question="Five bits. Roughly what chance does a classical search have after 4 queries, and what is the exact value?"
-          answer="k²/2^(n+1) = 16/64 = 0.25. The exact chance is 0.190, lower, mainly because the approximation counts k²/2 = 8 pairs where there are only 6."
+          answer={<>{BIRTHDAY} = 16/64 = 0.25. The exact chance is 0.190, lower, mainly because the approximation counts k²/2 = 8 pairs where there are only 6.</>}
         />
       </Part>
       )}
@@ -661,7 +680,7 @@ export default function QueryComplexityChapter({ page = 0 }) {
             The idea did not stay a toy. Peter Shor read Simon’s paper and
             replaced the group of bit strings under XOR with the integers mod N
             and the Hadamard transform with the quantum Fourier transform. The
-            hidden period became the period of a^x mod N, and that is{' '}
+            hidden period became the period of a<sup>x</sup> mod N, and that is{' '}
             <LessonLink id="shors_algorithm" />. Both are instances of the
             hidden subgroup problem.
           </p>
@@ -676,7 +695,7 @@ export default function QueryComplexityChapter({ page = 0 }) {
         <Figure
           id="scaling"
           label="Quantum and classical query counts"
-          caption="Simon’s problem, n from 2 to 32, on a log scale. The lower line is the exact expected number of quantum runs, always below n + 0.61. The upper line is the number of classical random queries that first gives an even chance of a collision, about 1.18 × 2^(n/2). At n = 20 they are 20.607 and 1206; at n = 32, 32.607 and 77,163."
+          caption={<>Simon’s problem, n from 2 to 32, on a log scale. The lower line is the exact expected number of quantum runs, always below n + 0.61. The upper line is the number of classical random queries that first gives an even chance of a collision, about 1.18 × {ROOT_N}. At n = 20 they are 20.607 and 1206; at n = 32, 32.607 and 77,163.</>}
         >
           <QueryScaling />
         </Figure>
@@ -688,7 +707,7 @@ export default function QueryComplexityChapter({ page = 0 }) {
           question="For n = 40, compare the expected quantum runs with the classical queries for half a chance."
           steps={[
             { do: 'Quantum: the sum of part 05 gives 40.607 expected runs.', why: 'Below n + 0.61.' },
-            { do: 'Classical: the exact product first passes 1/2 at k = 1,234,604.', why: 'About 1.18 × 2^20.' },
+            { do: 'Classical: the exact product first passes 1/2 at k = 1,234,604.', why: <>About 1.18 × 2<sup>20</sup>.</> },
           ]}
           answer={<p>About 41 queries against about 1.2 million. Every extra two bits doubles the classical count and adds about two quantum runs.</p>}
         />
@@ -732,8 +751,8 @@ export default function QueryComplexityChapter({ page = 0 }) {
               </tr>
             </thead>
             <tbody>
-              {RECAP.map((r) => (
-                <tr key={r.claim}>
+              {RECAP.map((r, i) => (
+                <tr key={i}>
                   <th scope="row">{r.claim}</th>
                   <td>{r.rests}</td>
                 </tr>
@@ -745,7 +764,7 @@ export default function QueryComplexityChapter({ page = 0 }) {
         <Rail>
           <Takeaway>
             Count oracle calls and the gaps become provable: n against 1 for
-            Bernstein-Vazirani, about 2^(n/2) against about n for Simon. They
+            Bernstein-Vazirani, about {ROOT_N} against about n for Simon. They
             are gaps relative to an oracle, not proofs about running time.
           </Takeaway>
 

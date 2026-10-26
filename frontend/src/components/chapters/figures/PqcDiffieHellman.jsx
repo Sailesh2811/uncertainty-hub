@@ -61,15 +61,15 @@ export default function PqcDiffieHellman() {
 
       <svg viewBox={`0 0 ${W} ${H}`} role="img" style={{ maxWidth: '26rem', width: '100%', display: 'block', marginInline: 'auto' }}
         aria-label={`The powers of 5 mod 23. Alice's cell k = ${a} holds A = ${r.A}; Bob's cell k = ${b} holds B = ${r.B}.`}>
-        <text x="10" y="11" fontSize="9" fill="var(--text-secondary)">5^k mod 23, for k = 0 to 21. The row then repeats.</text>
+        <text x="10" y="11" fontSize="9" fill="var(--text-secondary)">5<tspan dy="-3" fontSize="6.5">k</tspan><tspan dy="3"> mod 23, for k = 0 to 21. The row then repeats.</tspan></text>
         {CELLS.map((_, k) => cell(k))}
       </svg>
 
       <p className="fig-dm-readout">
-        <span>A = 5^{a} mod 23 = <b>{r.A}</b></span>
-        <span>B = 5^{b} mod 23 = <b>{r.B}</b></span>
-        <span>Alice: B^a = <b>{r.sharedAlice}</b></span>
-        <span>Bob: A^b = <b>{r.sharedBob}</b></span>
+        <span>A = 5<sup>{a}</sup> mod 23 = <b>{r.A}</b></span>
+        <span>B = 5<sup>{b}</sup> mod 23 = <b>{r.B}</b></span>
+        <span>Alice: B<sup>a</sup> = <b>{r.sharedAlice}</b></span>
+        <span>Bob: A<sup>b</sup> = <b>{r.sharedBob}</b></span>
       </p>
       <SettledReadout text={`a ${a}, b ${b}: A is ${r.A}, B is ${r.B}, and both compute the shared secret ${r.sharedAlice}.`} />
     </div>

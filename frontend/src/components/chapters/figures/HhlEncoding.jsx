@@ -43,7 +43,7 @@ export default function HhlEncoding() {
 
       <div className="fig-dm-controls">
         <label className="fig-dm-slider">
-          <span>N = 2^k, k</span>
+          <span>Exponent k, N = 2ᵏ</span>
           <input type="range" min="1" max="40" step="1" value={k} onChange={(e) => setK(Number(e.target.value))}
             aria-label="Exponent k of the vector size" aria-valuetext={`${k}`} />
           <b>{k}</b>

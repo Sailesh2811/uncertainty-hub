@@ -545,12 +545,39 @@ export const rossSelingerT = (eps) => 3 * Math.log2(1 / eps)
  * that reaches it, its T count, and how many words were tried.
  * A word is written in the order applied, left to right.
  */
-export function searchHT(target, maxLen) {
-  const best = Array.from({ length: maxLen + 1 }, () => ({ err: Infinity, word: '', tried: 0 }))
+//
+// The words and their matrices do not depend on the target, so they are
+// enumerated once (depth first, in the order the search always visited them)
+// and kept; a search then only measures distances. The order matters: among
+// words of one length with the same error the first one visited wins, and a
+// depth-first visit restricted to lengths ≤ L is the same visit at any cap.
+let wordCache = { maxLen: -1, words: [] }
+
+/**
+ * matMul for 2×2, with the same products, sums, order and zero skipping, so
+ * every entry is the same double matMul would give.
+ */
+function mul2(A, B) {
+  const out = [[[0, 0], [0, 0]], [[0, 0], [0, 0]]]
+  for (let i = 0; i < 2; i++) {
+    for (let k = 0; k < 2; k++) {
+      const a = A[i][k]
+      if (a[0] === 0 && a[1] === 0) continue
+      for (let j = 0; j < 2; j++) {
+        const b = B[k][j]
+        const o = out[i][j]
+        out[i][j] = [o[0] + (a[0] * b[0] - a[1] * b[1]), o[1] + (a[0] * b[1] + a[1] * b[0])]
+      }
+    }
+  }
+  return out
+}
+
+function htWords(maxLen) {
+  if (wordCache.maxLen >= maxLen) return wordCache.words
   const H = GATES.H
   const T = GATES.T
-  const id0 = phaseDistance(target, identity(2))
-  best[0] = { err: id0, word: '', tried: 1 }
+  const words = []
   const stack = [{ M: identity(2), word: '', tRun: 0 }]
   while (stack.length) {
     const { M, word, tRun } = stack.pop()
@@ -558,21 +585,57 @@ export function searchHT(target, maxLen) {
     if (L === maxLen) continue
     const last = word[L - 1]
     if (last !== 'H') {
-      const M2 = matMul(H, M)
-      const w = `${word}H`
-      const e = phaseDistance(target, M2)
-      best[L + 1].tried += 1
-      if (e < best[L + 1].err - 1e-12) best[L + 1] = { ...best[L + 1], err: e, word: w }
-      stack.push({ M: M2, word: w, tRun: 0 })
+      const node = { M: mul2(H, M), word: `${word}H`, tRun: 0 }
+      words.push(node)
+      stack.push(node)
     }
     if (tRun < 7) {
-      const M2 = matMul(T, M)
-      const w = `${word}T`
-      const e = phaseDistance(target, M2)
-      best[L + 1].tried += 1
-      if (e < best[L + 1].err - 1e-12) best[L + 1] = { ...best[L + 1], err: e, word: w }
-      stack.push({ M: M2, word: w, tRun: tRun + 1 })
+      const node = { M: mul2(T, M), word: `${word}T`, tRun: tRun + 1 }
+      words.push(node)
+      stack.push(node)
     }
+  }
+  wordCache = { maxLen, words }
+  return words
+}
+
+/**
+ * phaseDistance(target, ·) with U† taken once: the same products and sums in
+ * the same order as matMul(dagger(U), V), so the result is the same double,
+ * without allocating two matrices per word.
+ */
+function distanceTo(target) {
+  const D = dagger(target)
+  const diag = (i, V) => {
+    let re = 0
+    let im = 0
+    for (let k = 0; k < 2; k++) {
+      const a = D[i][k]
+      if (a[0] === 0 && a[1] === 0) continue
+      const b = V[k][i]
+      re += a[0] * b[0] - a[1] * b[1]
+      im += a[0] * b[1] + a[1] * b[0]
+    }
+    return [re, im]
+  }
+  return (V) => {
+    const w0 = diag(0, V)
+    const w1 = diag(1, V)
+    return Math.sqrt(Math.max(0, 2 - Math.hypot(w0[0] + w1[0], w0[1] + w1[1])))
+  }
+}
+
+export function searchHT(target, maxLen) {
+  const best = Array.from({ length: maxLen + 1 }, () => ({ err: Infinity, word: '', tried: 0 }))
+  const id0 = phaseDistance(target, identity(2))
+  best[0] = { err: id0, word: '', tried: 1 }
+  const dist = distanceTo(target)
+  for (const { M, word } of htWords(maxLen)) {
+    const L = word.length
+    if (L > maxLen) continue
+    const e = dist(M)
+    best[L].tried += 1
+    if (e < best[L].err - 1e-12) best[L] = { ...best[L], err: e, word }
   }
   // Best over all words of length at most L.
   const out = []

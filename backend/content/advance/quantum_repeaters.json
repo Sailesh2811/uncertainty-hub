@@ -91,7 +91,7 @@
         "It depends on the state of qubits 1 and 4"
       ],
       "answer": "1/4 each",
-      "explanation": "The joint state is ½ Σ_k |B_k⟩₁₄|B_k⟩₂₃: each Bell outcome on 2, 3 has amplitude ½, so probability ¼, and leaves the same Bell state on 1, 4. Φ+ is not favoured; the other outcomes are fixed by a Pauli on qubit 4.",
+      "explanation": "Written in the Bell basis, the joint state is a sum of four terms |B⟩₁₄|B⟩₂₃, one for each Bell state B, each with amplitude ½. So each outcome on 2, 3 has probability ¼ and leaves the same Bell state on 1, 4. Φ+ is not favoured; the other outcomes are fixed by a Pauli on qubit 4.",
       "drill": {
         "type": "numeric",
         "prompt": "Swapping two Φ+ pairs: what is the probability that the Bell measurement on qubits 2 and 3 gives Ψ−?",

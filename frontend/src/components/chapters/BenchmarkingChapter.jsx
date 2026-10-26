@@ -28,6 +28,16 @@ import BenchLayer from './figures/BenchLayer.jsx'
 import BenchQv from './figures/BenchQv.jsx'
 import './chapters.css'
 
+// Subscripted symbols, written once. Worked steps, traps, self checks and the
+// recap table render strings as they are, so a bare F_XEB would show its
+// underscore; these keep the notation identical on every surface.
+const FXEB = <>F<sub>XEB</sub></>
+const FAVG = <>F<sub>avg</sub></>
+const FE = <>F<sub>e</sub></>
+const PINT = <>p<sub>int</sub></>
+const RG = <>r<sub>G</sub></>
+const PIDEAL = <>p<sub>ideal</sub></>
+
 /**
  * RB, XEB and Quantum Volume, the last chapter of the Compiling and Running
  * on Real Hardware course.
@@ -65,11 +75,11 @@ const RECORD = [
 const RECAP = [
   { claim: 'A single gate read directly mixes its error with preparation and readout (SPAM) errors, which are often ten times larger.', rests: 'One X gate with r = 0.001 and ε = 0.02 shows an error of 0.040 (Fig. 1).' },
   { claim: 'Averaging any error over random Cliffords gives a depolarising channel with the same average gate fidelity.', rests: 'An over-rotation by 0.1 rad twirls to p = 0.99667, r = (1 − cos θ)/3 = 0.00167 (Fig. 2).' },
-  { claim: 'RB fits survival to A p^m + B and reports r = (d − 1)(1 − p)/d. SPAM changes A and B, not p.', rests: 'The simulated fit gives r = 0.00201 for a true 0.002 with SPAM 0.03 (Fig. 3).' },
-  { claim: 'Interleaved RB estimates one gate: r ≈ (d − 1)(1 − p_int/p)/d, inside a guaranteed but wide range.', rests: 'p = 0.996, p_int = 0.994 give 0.0010, guaranteed between 0 and 0.0040 (Fig. 4).' },
-  { claim: 'XEB scores samples from a random circuit by their ideal probabilities: F_XEB = 2^n ⟨p_ideal(x)⟩ − 1, which tracks the circuit fidelity.', rests: 'Six qubits, depth 8: F_XEB = 0.81 ± 0.03 against the predicted 0.775 (Fig. 5).' },
+  { claim: 'RB fits survival to A pᵐ + B and reports r = (d − 1)(1 − p)/d. SPAM changes A and B, not p.', rests: 'The simulated fit gives r = 0.00201 for a true 0.002 with SPAM 0.03 (Fig. 3).' },
+  { claim: <>Interleaved RB estimates one gate: {RG} ≈ (d − 1)(1 − {PINT}/p)/d, inside a guaranteed but wide range.</>, rests: <>p = 0.996 and {PINT} = 0.994 give 0.0010, guaranteed between 0 and 0.0040.</> },
+  { claim: <>XEB scores samples from a random circuit by their ideal probabilities: {FXEB} = 2ⁿ ⟨{PIDEAL}(x)⟩ − 1, an estimate of the circuit fidelity.</>, rests: <>Six qubits, depth 8, 400 runs in the lab: {FXEB} = 0.81 ± 0.03, against the predicted 0.775 and the true 0.791.</> },
   { claim: 'Circuit fidelity is close to the product of (1 − e) over every gate; layer fidelity measures that product for real simultaneous layers.', rests: 'A 100-qubit chain at 0.5% per two-qubit gate has LF = 0.609 and EPLG = 0.005 (Fig. 6).' },
-  { claim: 'Quantum volume is 2^n for the largest square circuit whose heavy-output probability beats 2/3 with two-sigma confidence.', rests: 'At 1% CNOT error, width 5 passes (0.672) and width 6 fails (0.611): QV = 32 in this model (Fig. 7).' },
+  { claim: 'Quantum volume is 2ⁿ for the largest square circuit whose heavy-output probability beats 2/3 with two-sigma confidence.', rests: 'At 1% CNOT error, width 5 passes (0.672) and width 6 fails (0.611): QV = 32 in this model (Fig. 7).' },
 ]
 
 export default function BenchmarkingChapter({ page = 0 }) {
@@ -95,7 +105,7 @@ export default function BenchmarkingChapter({ page = 0 }) {
             <li>Explain twirling and why it makes any error look depolarising.</li>
             <li>Fit a randomised benchmarking decay and turn p into an error per gate.</li>
             <li>Estimate one gate's error with interleaved RB, and give its guaranteed range.</li>
-            <li>Compute F_XEB from samples and compare it with the product of gate fidelities.</li>
+            <li>Compute {FXEB} from samples and compare it with the product of gate fidelities.</li>
             <li>Run the quantum volume test and say what it rewards.</li>
           </ul>
         </div>
@@ -149,7 +159,7 @@ export default function BenchmarkingChapter({ page = 0 }) {
         <Figure
           id="spam"
           label="One gate read directly, and a decay"
-          caption="Set the gate error r and the SPAM error ε. The readout gives the error one X gate shows when read directly: with r = 0.001 and ε = 0.02 it is 0.040, forty times r. The curves show survival after m gates for ε = 0 (dashed) and for your ε (solid). SPAM lowers the start of the curve but not how fast it falls."
+          caption="Set the gate error r and the SPAM error ε. The readout gives the error one X gate shows when read directly: with r = 0.001 and ε = 0.02 it is 0.040, forty times r. The curves show the average survival after m gates, the decay part 03 fits, for ε = 0 (dashed) and for your ε (solid). SPAM lowers the start of the curve but not how fast it falls."
         >
           <BenchSpam />
         </Figure>
@@ -219,11 +229,11 @@ export default function BenchmarkingChapter({ page = 0 }) {
             all those directions has none.
           </p>
           <p>
-            What survives is the size. The average gate fidelity F_avg, the
-            mean over pure inputs of how well each survives (defined in the{' '}
-            <LessonLink id="distance_measures" /> lesson), is the same before
-            and after twirling. For a depolarising channel it is
-            F_avg = p + (1 − p)/d, so the error per gate is
+            What survives is the size. The average gate fidelity F<sub>avg</sub>,
+            the mean over pure inputs of how well each survives (defined in
+            the <LessonLink id="distance_measures" /> lesson), is the same
+            before and after twirling. For a depolarising channel it is
+            F<sub>avg</sub> = p + (1 − p)/d, so the error per gate is
           </p>
           <MathText value="r \;=\; 1 - F_{\text{avg}} \;=\; \frac{(d-1)(1-p)}{d}, \qquad d = 2^n" display />
           <p>
@@ -248,7 +258,7 @@ export default function BenchmarkingChapter({ page = 0 }) {
           steps={[
             { do: 'The rotation matrix has diagonal 1, cos θ, cos θ, with cos 0.1 = 0.99500.', why: 'An x rotation leaves x alone and turns y and z.' },
             { do: 'p = (1 + 2 × 0.99500)/3 = 0.99667.', why: 'The twirl keeps the average of the diagonal.' },
-            { do: 'F_avg = (1 + p)/2 = 0.99833, and r = (1 − p)/2 = 0.00167.', why: 'F_avg = p + (1 − p)/2 for one qubit.' },
+            { do: <>{FAVG} = (1 + p)/2 = 0.99833, and r = (1 − p)/2 = 0.00167.</>, why: <>{FAVG} = p + (1 − p)/2 for one qubit.</> },
           ]}
           answer={<p>The twirled channel is depolarising with p = 0.99667 and r = 0.00167, the same average fidelity as the over-rotation. Fig. 2 at θ = 0.10 shows these numbers.</p>}
         />
@@ -262,7 +272,7 @@ export default function BenchmarkingChapter({ page = 0 }) {
 
           <Trap
             claim="Twirling removes the error."
-            truth="It changes the error's kind, not its average size. The coherent over-rotation becomes a random one with the same F_avg. On hardware, randomised compiling uses the same idea to stop coherent errors from adding up in a long circuit."
+            truth={<>It changes the error&apos;s kind, not its average size. The coherent over-rotation becomes a random one with the same {FAVG}. On hardware, randomised compiling uses the same idea to stop coherent errors from adding up in a long circuit.</>}
           />
         </Rail>
         </Split>
@@ -316,17 +326,18 @@ export default function BenchmarkingChapter({ page = 0 }) {
           <p>
             The result is an error per Clifford, averaged over the group. A
             Clifford is compiled from native gates, as in the{' '}
-            <LessonLink id="gate_decomposition" /> lesson: written as virtual Z
-            rotations around two X90 pulses, every one-qubit Clifford costs two
-            pulses, so the error per pulse is about half the error per
-            Clifford.
+            <LessonLink id="gate_decomposition" /> lesson. Written as virtual Z
+            rotations around two X90 pulses, a one-qubit Clifford costs at most
+            two pulses, and the Z rotations cost none. If every Clifford is
+            compiled to two pulses, the error per pulse is about half the error
+            per Clifford.
           </p>
         </Prose>
 
         <Figure
           id="rb"
           label="A simulated RB experiment"
-          caption="Thirty random Clifford sequences at each length, 100 shots each, with depolarising error r after every Clifford and SPAM error ε. Faint dots are single sequences, solid dots their averages, the line the fit A p^m + B. At the start (r = 0.002, ε = 0.03) the fit gives r = 0.00201 and A = 0.445. Move ε and watch A change while the fitted r stays near the true value."
+          caption="Thirty random Clifford sequences at each length, 100 shots each, with depolarising error r after every Clifford and SPAM error ε. Faint dots are single sequences, solid dots their averages, the line the fit A pᵐ + B. At the start (r = 0.002, ε = 0.03) the fit gives r = 0.00201 and A = 0.445. Move ε and watch A change while the fitted r stays near the true value."
         >
           <BenchRb />
         </Figure>
@@ -413,21 +424,21 @@ export default function BenchmarkingChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="Interleaved RB on one qubit"
-          question="The reference decay is p = 0.996 and the interleaved decay is p_int = 0.994. Estimate the gate error and its guaranteed range."
+          question={<>The reference decay is p = 0.996 and the interleaved decay is {PINT} = 0.994. Estimate the gate error and its guaranteed range.</>}
           steps={[
-            { do: 'p_int/p = 0.994/0.996 = 0.997992.', why: 'The ratio removes the Clifford errors.' },
-            { do: 'r_G = (1 − 0.997992)/2 = 0.0010.', why: 'd = 2.' },
+            { do: <>{PINT}/p = 0.994/0.996 = 0.997992.</>, why: 'The ratio removes the Clifford errors.' },
+            { do: <>{RG} = (1 − 0.997992)/2 = 0.0010.</>, why: 'd = 2.' },
             { do: 'E = ½(|0.996 − 0.997992| + 0.004) = ½(0.001992 + 0.004) = 0.0030.', why: 'The first bound; the second is far larger here.' },
             { do: 'The range is 0.0010 ± 0.0030, cut off at 0: from 0 to 0.0040.', why: 'An error cannot be negative.' },
           ]}
-          answer={<p>The estimate is r_G = 0.0010, and the data guarantee only that it lies between 0 and 0.0040. With better reference Cliffords the range would close in.</p>}
+          answer={<p>The estimate is r<sub>G</sub> = 0.0010, and the data guarantee only that it lies between 0 and 0.0040. With better reference Cliffords the range would close in.</p>}
         />
 
         <Rail>
           <Takeaway>
             Interleaved RB estimates one Clifford gate's error from two decays:
-            r_G ≈ (d − 1)(1 − p_int/p)/d, with a guaranteed range that can be
-            wide.
+            r<sub>G</sub> ≈ (d − 1)(1 − p<sub>int</sub>/p)/d, with a guaranteed
+            range that can be wide.
           </Takeaway>
 
           <Trap
@@ -438,8 +449,8 @@ export default function BenchmarkingChapter({ page = 0 }) {
         </Split>
 
         <SelfCheck
-          question="If p_int = p, what does interleaved RB say about the gate?"
-          answer="r_G = (d − 1)(1 − 1)/d = 0: adding the gate made the decay no faster, so the estimate is that it adds no error. The guaranteed range does not shrink to zero, though: the first bound gives E = 2(d − 1)(1 − p)/d, because the reference itself is imperfect."
+          question={<>If {PINT} = p, what does interleaved RB say about the gate?</>}
+          answer={<>{RG} = (d − 1)(1 − 1)/d = 0: adding the gate made the decay no faster, so the estimate is that it adds no error. The guaranteed range does not shrink to zero, though: the first bound gives E = 2(d − 1)(1 − p)/d, because the reference itself is imperfect.</>}
         />
       </Part>
       )}
@@ -472,11 +483,20 @@ export default function BenchmarkingChapter({ page = 0 }) {
             Why this works. The outputs of a deep random circuit follow the
             Porter-Thomas distribution: a few strings are much more likely than
             average and many are much less. A perfect device lands on the likely
-            ones and scores F_XEB = 1. A device that returns uniform random
+            ones and scores F<sub>XEB</sub> = 1. A device that returns uniform random
             strings scores exactly 0, because the average of p<sub>ideal</sub>{' '}
             over all strings is 1/2<sup>n</sup>. If the device runs the circuit
             correctly with probability f and returns noise otherwise, then
-            F_XEB = f: XEB measures the circuit fidelity.
+            F<sub>XEB</sub> = f.
+          </p>
+          <p>
+            That last model, called global depolarising noise, is an
+            idealisation. A real error hits one or two qubits partway through
+            the circuit, and F<sub>XEB</sub> is then an estimate of the
+            fidelity, not an exact measurement of it. It is a good estimate
+            when the circuit is deep enough to spread each error over all the
+            qubits. In shallow circuits, and in wider circuits at low
+            fidelity, it can read above the true fidelity.
           </p>
           <p>
             The lab and Fig. 5 use the normalised form, which divides by
@@ -487,8 +507,8 @@ export default function BenchmarkingChapter({ page = 0 }) {
 
         <Figure
           id="xeb"
-          label="F_XEB against depth"
-          caption="Six qubits, random circuits of growing depth, with random Pauli errors inside the circuit: 0.1% after each one-qubit gate and e2 after each CZ. Dots are F_XEB from 200 noisy runs with two standard errors; the dashed line is the product of (1 − e) over every gate. Raise e2 and both fall together."
+          label="XEB fidelity against depth"
+          caption={<>Six qubits, random circuits of growing depth, with random Pauli errors inside the circuit: 0.1% after each one-qubit gate and e2 after each CZ. Dots are {FXEB} from 200 noisy runs with two standard errors; the dashed line is the product of (1 − e) over every gate. Raise e2 and both fall together. At the shallowest depths the circuit has not yet spread its errors over all six qubits, and the dots can sit above the line.</>}
         >
           <BenchXeb />
         </Figure>
@@ -497,25 +517,25 @@ export default function BenchmarkingChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="Six qubits, depth 8"
-          question="A random circuit on 6 qubits at depth 8 has 54 one-qubit gates at error 0.001 and 20 CZ gates at error 0.01. Predict F_XEB, and compare with the simulated value."
+          question={<>A random circuit on 6 qubits at depth 8 has 54 one-qubit gates at error 0.001 and 20 CZ gates at error 0.01. Predict {FXEB}, and compare with the simulated value.</>}
           steps={[
-            { do: '0.999^54 = 0.947 and 0.99^20 = 0.818.', why: 'Each gate survives with probability 1 − e.' },
+            { do: '0.999⁵⁴ = 0.947 and 0.99²⁰ = 0.818.', why: 'Each gate survives with probability 1 − e.' },
             { do: 'F = 0.947 × 0.818 = 0.775.', why: 'Independent gates multiply.' },
-            { do: 'The lab, with 400 noisy runs, measures F_XEB = 0.808 ± 0.030.', why: 'Errors inserted at random inside the circuit.' },
+            { do: <>The lab, with 400 noisy runs, measures {FXEB} = 0.808 ± 0.030. The simulation&apos;s true fidelity is 0.791.</>, why: 'Errors inserted at random inside the circuit.' },
           ]}
-          answer={<p>The prediction 0.775 and the measurement 0.808 agree within about one standard error. XEB recovered the circuit fidelity from samples and ideal probabilities alone.</p>}
+          answer={<p>The prediction 0.775, the true fidelity 0.791 and the XEB value 0.808 agree within about one standard error. XEB estimated the circuit fidelity from samples and ideal probabilities alone.</p>}
         />
 
         <Rail>
           <Takeaway>
-            F_XEB = 2ⁿ ⟨p_ideal(x)⟩ − 1 over the device's samples. It is 1 for
-            a perfect device, 0 for uniform noise, and close to the circuit
-            fidelity in between.
+            F<sub>XEB</sub> = 2ⁿ ⟨p<sub>ideal</sub>(x)⟩ − 1 over the device&apos;s
+            samples. It is 1 for a perfect device, 0 for uniform noise, and an
+            estimate of the circuit fidelity in between.
           </Takeaway>
 
           <RealWorld title="Sycamore, 2019">
             Arute and colleagues ran random circuits on 53 qubits for 20
-            cycles and measured F_XEB of about 0.2%, close to what their gate
+            cycles and measured F<sub>XEB</sub> of about 0.2%, close to what their gate
             errors predicted. Computing p<sub>ideal</sub> for the largest
             circuits was the hard part, which is what made the experiment a
             claim of quantum advantage.
@@ -524,8 +544,8 @@ export default function BenchmarkingChapter({ page = 0 }) {
         </Split>
 
         <SelfCheck
-          question="A device returns uniformly random bitstrings. Why is its F_XEB zero, whatever the circuit?"
-          answer="Each returned string is any of the 2^n strings with equal chance, so the average of p_ideal over its samples tends to the average over all strings, which is 1/2^n because the probabilities sum to 1. Then 2^n × 1/2^n − 1 = 0."
+          question={<>A device returns uniformly random bitstrings. Why is its {FXEB} zero, whatever the circuit?</>}
+          answer={<>Each returned string is any of the 2ⁿ strings with equal chance, so the average of {PIDEAL} over its samples tends to the average over all strings, which is 1/2ⁿ because the probabilities sum to 1. Then 2ⁿ × 1/2ⁿ − 1 = 0.</>}
         />
       </Part>
       )}
@@ -548,7 +568,8 @@ export default function BenchmarkingChapter({ page = 0 }) {
           </p>
           <MathText value="F_{\text{circuit}} \;\approx\; \prod_{\text{gates}} (1 - e_g) \times \prod_{\text{qubits}} (1 - e_{\text{readout}})" display />
           <p>
-            Fig. 5 showed that this product matches F_XEB on random circuits.
+            Fig. 5 showed that this product tracks F<sub>XEB</sub> on random
+            circuits.
             It is the quick way to predict whether a circuit is worth running:
             200 CNOTs at 0.5% give 0.995<sup>200</sup> = 0.367.
           </p>
@@ -593,8 +614,8 @@ export default function BenchmarkingChapter({ page = 0 }) {
           question="A chain of 100 qubits has two-qubit gates with process fidelity 0.995 and perfect one-qubit gates. Find LF and EPLG."
           steps={[
             { do: 'The chain has 99 neighbouring pairs.', why: 'N − 1 gates.' },
-            { do: 'LF = 0.995^99 = 0.609.', why: 'Multiply the process fidelities.' },
-            { do: 'EPLG = 1 − 0.609^(1/99) = 0.005.', why: 'Share the loss equally among the 99 gates.' },
+            { do: 'LF = 0.995⁹⁹ = 0.609.', why: 'Multiply the process fidelities.' },
+            { do: <>EPLG = 1 − 0.609<sup>1/99</sup> = 0.005.</>, why: 'Share the loss equally among the 99 gates.' },
           ]}
           answer={<p>LF = 0.609 and EPLG = 0.005. When nothing else contributes, EPLG is the two-qubit process infidelity itself. In a real layer it also carries crosstalk and the one-qubit gates.</p>}
         />
@@ -603,19 +624,19 @@ export default function BenchmarkingChapter({ page = 0 }) {
           <Takeaway>
             Circuit fidelity ≈ ∏(1 − e). Layer fidelity measures that product
             for real simultaneous layers on a chain, and
-            EPLG = 1 − LF^(1/(N − 1)) turns it into one error per gate.
+            EPLG = 1 − LF<sup>1/(N − 1)</sup> turns it into one error per gate.
           </Takeaway>
 
           <Trap
             claim="A two-qubit gate with average gate fidelity 0.992 has process fidelity 0.992."
-            truth="For two qubits d = 4, so F_e = ((d + 1)F_avg − 1)/d = (5 × 0.992 − 1)/4 = 0.99. Process infidelity is (d + 1)/d times the average infidelity, 25% larger for two qubits."
+            truth={<>For two qubits d = 4, so {FE} = ((d + 1){FAVG} − 1)/d = (5 × 0.992 − 1)/4 = 0.99. Process infidelity is (d + 1)/d times the average infidelity, 25% larger for two qubits.</>}
           />
         </Rail>
         </Split>
 
         <SelfCheck
           question="A circuit has 50 CNOTs at 1% error and reads 5 qubits at 2% each. What does the digital error model predict?"
-          answer="0.99^50 × 0.98^5 = 0.605 × 0.904 = 0.547. About half the runs are clean, so the ideal answer should still stand out above the noise."
+          answer="0.99⁵⁰ × 0.98⁵ = 0.605 × 0.904 = 0.547. About half the runs are clean, so the ideal answer should still stand out above the noise."
         />
       </Part>
       )}
@@ -689,7 +710,7 @@ export default function BenchmarkingChapter({ page = 0 }) {
           title="Width 5 at 1% CNOT error"
           question="In the model, width 5 uses 30 CNOTs at error 0.01, and its ideal circuits have h = 0.849 on average over 100 circuits. Does it pass?"
           steps={[
-            { do: 'f = 0.99^30 = 0.740.', why: '3 CNOTs × 5 layers × 2 pairs.' },
+            { do: 'f = 0.99³⁰ = 0.740.', why: '3 CNOTs × 5 layers × 2 pairs.' },
             { do: 'h = 0.740 × 0.849 + 0.260 × 0.5 = 0.758.', why: 'Failed runs are heavy half the time.' },
             { do: 'σ = √(0.758 × 0.242/100) = 0.043, so h − 2σ = 0.672.', why: 'The two-sigma rule with 100 circuits.' },
             { do: '0.672 > 0.667: pass. Width 6 (54 CNOTs) gives f = 0.581 and h − 2σ = 0.611: fail.', why: 'Compare with 2/3.' },
@@ -739,8 +760,8 @@ export default function BenchmarkingChapter({ page = 0 }) {
               </tr>
             </thead>
             <tbody>
-              {RECAP.map((r) => (
-                <tr key={r.claim}>
+              {RECAP.map((r, i) => (
+                <tr key={i}>
                   <th scope="row">{r.claim}</th>
                   <td>{r.rests}</td>
                 </tr>

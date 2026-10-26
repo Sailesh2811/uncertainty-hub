@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   beamSplitter, fourierUnitary, haarUnitary, permanent, determinant, abs2, ryserCost, determinantCost,
 } from '../../../lib/quantum/photonics.js'
@@ -30,11 +30,19 @@ const sci = (v) => {
 
 export default function PhotPermanent() {
   const [id, setId] = useState('f3')
-  const U = PRESETS.find((p) => p.id === id).U()
+  // Memoised on the preset: each permanent was computed four times a render.
+  const { U, perm, boson, fermion, dist } = useMemo(() => {
+    const u = PRESETS.find((p) => p.id === id).U()
+    const pm = permanent(u)
+    return {
+      U: u,
+      perm: pm,
+      boson: abs2(pm),
+      fermion: abs2(determinant(u)),
+      dist: permanent(u.map((r) => r.map((z) => abs2(z))))[0],
+    }
+  }, [id])
   const n = U.length
-  const boson = abs2(permanent(U))
-  const fermion = abs2(determinant(U))
-  const dist = permanent(U.map((r) => r.map((z) => abs2(z))))[0]
   const cell = Math.min(26, 120 / n)
 
   return (
@@ -62,14 +70,15 @@ export default function PhotPermanent() {
         ].map((b, i) => (
           <g key={b.k}>
             <text x="150" y={22 + i * 36} fontSize="9" fill="var(--text-secondary)">{b.k}</text>
-            <rect x="150" y={27 + i * 36} width={130 * Math.min(1, b.v)} height="10" fill="var(--ch-accent)" opacity={i === 0 ? 1 : 0.55} />
-            <text x={154 + 130 * Math.min(1, b.v)} y={36 + i * 36} fontSize="8" fill="var(--text-muted)">{b.v.toFixed(3)}</text>
+            <rect x="150" y={27 + i * 36} width={110 * Math.min(1, b.v)} height="10" fill="var(--ch-accent)" opacity={i === 0 ? 1 : 0.55} />
+            <text x={154 + 110 * Math.min(1, b.v)} y={36 + i * 36} fontSize="8" fill="var(--text-muted)">{b.v.toFixed(3)}</text>
           </g>
         ))}
       </svg>
 
       <p className="fig-dm-readout">
-        <span>Perm U: <b>{permanent(U)[0].toFixed(3)}{Math.abs(permanent(U)[1]) > 5e-4 ? ` ${permanent(U)[1] < 0 ? '−' : '+'} ${Math.abs(permanent(U)[1]).toFixed(3)}i` : ''}</b></span>
+        <span>Perm U: <b>{perm[0].toFixed(3)}{Math.abs(perm[1]) > 5e-4 ? ` ${perm[1] < 0 ? '−' : '+'} ${Math.abs(perm[1]).toFixed(3)}i` : ''}</b></span>
+
         <span>One photon in each output, bosons: <b>{boson.toFixed(3)}</b></span>
         <span>Distinguishable: <b>{dist.toFixed(3)}</b></span>
         <span>Fermions: <b>{fermion.toFixed(3)}</b></span>

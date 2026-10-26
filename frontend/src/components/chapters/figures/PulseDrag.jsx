@@ -34,7 +34,7 @@ export default function PulseDrag() {
       <div className="fig-dm-controls">
         <div className="fig-dm-row" role="group" aria-label="Gate time">
           {[10, 20].map((t) => (
-            <button key={t} type="button" className={`fig-dm-chip${tg === t ? ' is-on' : ''}`} aria-pressed={tg === t} onClick={() => setTg(t)}>t_g = {t} ns</button>
+            <button key={t} type="button" className={`fig-dm-chip${tg === t ? ' is-on' : ''}`} aria-pressed={tg === t} onClick={() => setTg(t)}>t<sub>g</sub> = {t} ns</button>
           ))}
         </div>
         <label className="fig-dm-slider">
@@ -48,7 +48,7 @@ export default function PulseDrag() {
         aria-label={`Gate error and leakage against beta at ${tg} ns. At beta ${beta.toFixed(2)} the error is ${here.error.toExponential(1)} and the leakage ${here.leakage.toExponential(1)}.`}>
         <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke="var(--border)" />
         <line x1={PAD} y1={12} x2={PAD} y2={H - PAD} stroke="var(--border)" />
-        {[-2, -4, -6, -8, -10].map((l) => <text key={l} x={PAD - 3} y={ly(10 ** l) + 3} fontSize="8" textAnchor="end" fill="var(--text-muted)">1e{l}</text>)}
+        {[-2, -4, -6, -8, -10].map((l) => <text key={l} x={PAD - 3} y={ly(10 ** l) + 3} fontSize="8" textAnchor="end" fill="var(--text-muted)">10<tspan dy="-3" fontSize="6">{`−${-l}`}</tspan></text>)}
         {[-1.5, -1, -0.5, 0, 0.5].map((b) => <text key={b} x={sx(b)} y={H - PAD + 11} fontSize="8" textAnchor="middle" fill="var(--text-muted)">{b < 0 ? `−${-b}` : b}</text>)}
         <text x={W / 2} y={H - 3} fontSize="9" textAnchor="middle" fill="var(--text-secondary)">β</text>
         <line x1={sx(FIRST_ORDER_BETA)} y1={12} x2={sx(FIRST_ORDER_BETA)} y2={H - PAD} stroke="var(--border-strong)" strokeDasharray="3 3" />

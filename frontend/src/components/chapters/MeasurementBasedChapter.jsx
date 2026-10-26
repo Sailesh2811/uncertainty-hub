@@ -62,8 +62,8 @@ const RECORD = [
 
 const RECAP = [
   { claim: 'A graph state is |+⟩ on every vertex and one CZ per edge; the order of the CZs does not matter.', rests: 'CZ gates are diagonal, so they commute. A 2 × 3 grid needs 7 CZs, a line of n qubits n − 1 (Fig. 1).' },
-  { claim: 'Each vertex a gives a stabilizer K_a = X_a Π Z_b over its neighbours, and the n stabilizers fix the state.', rests: 'X stabilizes |+⟩, and CZ turns X_a into X_a Z_b. Checked on the six-qubit grid: ⟨K_a⟩ = 1 for every a (Fig. 2).' },
-  { claim: 'Measuring qubit 1 of a two-qubit cluster at angle θ leaves X^m H Rz(θ)|ψ⟩ on qubit 2.', rests: 'Project CZ|ψ⟩|+⟩ onto (|0⟩ ± e^{−iθ}|1⟩)/√2. Each outcome has probability ½ (Fig. 3).' },
+  { key: 'stabilizers', claim: <>Each vertex a gives a stabilizer K<sub>a</sub> = X<sub>a</sub> Π Z<sub>b</sub> over its neighbours b, and the n stabilizers fix the state.</>, rests: <>X stabilizes |+⟩, and CZ turns X<sub>a</sub> into X<sub>a</sub> Z<sub>b</sub>. Checked on the six-qubit grid: ⟨K<sub>a</sub>⟩ = 1 for every a (Fig. 2).</> },
+  { key: 'one-bit', claim: <>Measuring qubit 1 of a two-qubit cluster at angle θ leaves X<sup>m</sup> H Rz(θ)|ψ⟩ on qubit 2.</>, rests: <>Project CZ|ψ⟩|+⟩ onto (|0⟩ ± e<sup>−iθ</sup>|1⟩)/√2. Each outcome has probability ½ (Fig. 3).</> },
   { claim: 'An X byproduct flips the sign of the next angle; the frame updates as x′ = m ⊕ z, z′ = x.', rests: 'Rz(θ) X = X Rz(−θ) up to phase, and H X = Z H (Fig. 4).' },
   { claim: 'A five-qubit wire with angles α, β, γ, 0 applies Rz(γ) Rx(β) Rz(α), every one-qubit gate.', rests: 'H Rz(β) H = Rx(β). All 16 outcome patterns give fidelity 1 with adaptation; without it the Hadamard example averages 0.5 (Fig. 5).' },
   { claim: 'Two wires joined by one bond carry a CZ between the logical qubits.', rests: 'The bond commutes with the measurements on the input qubits; X byproducts pick up Z partners through it (Fig. 6).' },
@@ -90,7 +90,7 @@ export default function MeasurementBasedChapter({ page = 0 }) {
           <p className="chapter-outcomes-label">By the end you can</p>
           <ul>
             <li>Build a graph state from |+⟩ states and CZ gates, and write its stabilizers.</li>
-            <li>Derive the one-bit teleportation step X^m H Rz(θ)|ψ⟩.</li>
+            <li>Derive the one-bit teleportation step X<sup>m</sup> H Rz(θ)|ψ⟩.</li>
             <li>Track Pauli byproducts and adapt each angle to the outcomes before it.</li>
             <li>Choose the angles that make a line of qubits apply any one-qubit gate.</li>
             <li>Explain how a bond between two wires carries a CZ, and why a 2D cluster is universal.</li>
@@ -147,7 +147,7 @@ export default function MeasurementBasedChapter({ page = 0 }) {
         <Figure
           id="graph"
           label="A graph and its CZ gates"
-          caption="Pick a shape. Each edge is one CZ, so the readout's CZ count is the number of lines drawn. Press the shuffle button to apply the same CZs in a random new order: the overlap with the state built in the listed order stays 1.000, because CZ gates commute."
+          caption="Pick a shape. Each edge is one CZ, so the readout's CZ count is the number of lines drawn. Press Apply the CZs in another order to apply the same CZs in a random new order: the overlap with the state built in the listed order stays 1.000, because CZ gates commute."
         >
           <MbqcGraph />
         </Figure>
@@ -167,7 +167,7 @@ export default function MeasurementBasedChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            |G⟩ = Π CZ |+⟩^n, one CZ per edge. CZs commute, so the order does
+            |G⟩ = Π CZ |+⟩<sup>⊗n</sup>, one CZ per edge. CZs commute, so the order does
             not matter. A line gives a linear cluster, a grid a 2D cluster.
           </Takeaway>
 
@@ -207,22 +207,22 @@ export default function MeasurementBasedChapter({ page = 0 }) {
             Now follow X through a CZ. A short calculation gives
             CZ (X ⊗ I) CZ = X ⊗ Z: an X on one end of a bond comes out as an X
             there and a Z on the other end. Each qubit a started stabilized by
-            X_a. After every CZ touching a, that X has collected one Z on each
+            X<sub>a</sub>. After every CZ touching a, that X has collected one Z on each
             neighbour:
           </p>
           <MathText value="K_a \;=\; X_a \prod_{b \in N(a)} Z_b, \qquad K_a\,|G\rangle = |G\rangle" display />
           <p>
-            N(a) is the set of neighbours of a in the graph. There is one K_a
+            N(a) is the set of neighbours of a in the graph. There is one K<sub>a</sub>
             per vertex, so n of them. They commute with each other, and no one
             of them is a product of the others. Together they fix the state:
             |G⟩ is the only state, up to a global phase, that all n leave
-            unchanged. Their products form a group of 2^n operators that all
+            unchanged. Their products form a group of 2<sup>n</sup> operators that all
             stabilize |G⟩.
           </p>
           <p>
             A state described this way is called a stabilizer state. The idea
             of describing a state by the checks it passes, rather than by its
-            2^n amplitudes, is the language of the{' '}
+            2<sup>n</sup> amplitudes, is the language of the{' '}
             <LessonLink id="quantum_error_correction" /> and{' '}
             <LessonLink id="surface_code" /> lessons. Here it gives a short,
             exact description of the resource state, and the figure checks it
@@ -233,7 +233,7 @@ export default function MeasurementBasedChapter({ page = 0 }) {
         <Figure
           id="stabilizer"
           label="The stabilizer of each vertex"
-          caption="Pick a vertex a of the 2 × 3 cluster. The drawing puts X on a and Z on each neighbour: that operator is K_a. The readout computes ⟨G|K_a|G⟩ on the full six-qubit state and finds 1.000 for every vertex. X on a alone averages 0.000: the Z partners are what make it a stabilizer."
+          caption={<>Pick a vertex a of the 2 × 3 cluster. The drawing puts X on a and Z on each neighbour: that operator is K<sub>a</sub>. The readout computes ⟨G|K<sub>a</sub>|G⟩ on the full six-qubit state and finds 1.000 for every vertex. X on a alone averages 0.000: the Z partners are what make it a stabilizer.</>}
         >
           <MbqcStabilizer />
         </Figure>
@@ -253,8 +253,8 @@ export default function MeasurementBasedChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            K_a, an X on a and a Z on each neighbour of a, stabilizes |G⟩. The n stabilizers of an
-            n-qubit graph state fix it completely.
+            K<sub>a</sub>, an X on a and a Z on each neighbour of a, stabilizes |G⟩.
+            The n stabilizers of an n-qubit graph state fix it completely.
           </Takeaway>
         </Rail>
         </Split>
@@ -289,10 +289,10 @@ export default function MeasurementBasedChapter({ page = 0 }) {
           <p>
             Now measure qubit 1 in the basis made of the two states
           </p>
-          <MathText value="|m_\theta\rangle \;=\; \tfrac{1}{\sqrt 2}\big(|0\rangle + (-1)^m e^{-i\theta}|1\rangle\big), \qquad m \in \{0, 1\}" display />
+          <MathText value="|m_\theta\rangle \;=\; \tfrac{1}{\sqrt 2}\big(|0\rangle + (-1)^m e^{-i\theta}|1\rangle\big)" display />
           <p>
-            These lie on the equator of the Bloch sphere at angle θ, and m is
-            the outcome. Projecting onto |m_θ⟩ leaves qubit 2 in
+            Here m, which is 0 or 1, labels the outcome. The two states lie on
+            the equator of the Bloch sphere, opposite each other. Projecting onto |m<sub>θ</sub>⟩ leaves qubit 2 in
             (α|+⟩ + (−1)<sup>m</sup> e<sup>iθ</sup> β|−⟩)/√2. Define Rz(θ) = diag(1, e<sup>iθ</sup>),
             which multiplies |1⟩ by e<sup>iθ</sup>; it differs from the symmetric
             form diag(e<sup>−iθ/2</sup>, e<sup>iθ/2</sup>) only by a global phase. Then
@@ -303,6 +303,11 @@ export default function MeasurementBasedChapter({ page = 0 }) {
             H takes |0⟩ to |+⟩ and |1⟩ to |−⟩, and X leaves |+⟩ alone and flips the
             sign of |−⟩, which is the (−1)<sup>m</sup>. The squared norm of the projected
             state is ½ for both outcomes, whatever |ψ⟩ and θ are.
+          </p>
+          <p>
+            The sign inside the basis is a convention, and papers differ. With
+            e<sup>+iθ</sup> in the basis instead, the same step applies Rz(−θ). This
+            chapter, its lab and the course project all use e<sup>−iθ</sup>.
           </p>
           <p>
             This is one-bit teleportation. The{' '}
@@ -316,7 +321,7 @@ export default function MeasurementBasedChapter({ page = 0 }) {
         <Figure
           id="onebit"
           label="One-bit teleportation"
-          caption="Set the input |ψ⟩ by its Bloch angles a and b, the measurement angle θ and the outcome m. The solid point is qubit 2 after the measurement, computed on the two-qubit state. The ring is the prediction X^m H Rz(θ)|ψ⟩. They coincide for every setting, and the readout gives probability 0.500 for each outcome."
+          caption={<>Set the input |ψ⟩ by its Bloch angles a and b, the measurement angle θ and the outcome m. The solid point is qubit 2 after the measurement, computed on the two-qubit state. The ring is the prediction X<sup>m</sup> H Rz(θ)|ψ⟩. They coincide for every setting, and the readout gives probability 0.500 for each outcome.</>}
         >
           <MbqcOneBit />
         </Figure>
@@ -337,7 +342,7 @@ export default function MeasurementBasedChapter({ page = 0 }) {
         <Rail>
           <Takeaway>
             Measuring qubit 1 of CZ|ψ⟩|+⟩ at angle θ with outcome m leaves
-            X^m H Rz(θ)|ψ⟩ on qubit 2. Each outcome has probability ½.
+            X<sup>m</sup> H Rz(θ)|ψ⟩ on qubit 2. Each outcome has probability ½.
           </Takeaway>
 
           <Trap
@@ -349,7 +354,7 @@ export default function MeasurementBasedChapter({ page = 0 }) {
 
         <SelfCheck
           question="Measure qubit 1 at θ = 0. Which gate reaches qubit 2?"
-          answer="Rz(0) is the identity, so qubit 2 holds X^m H|ψ⟩: a Hadamard, followed by X when the outcome is 1."
+          answer={<>Rz(0) is the identity, so qubit 2 holds X<sup>m</sup> H|ψ⟩: a Hadamard, followed by X when the outcome is 1.</>}
         />
       </Part>
       )}
@@ -375,7 +380,7 @@ export default function MeasurementBasedChapter({ page = 0 }) {
             Two identities move it. A Pauli X passes through a rotation about z
             by reversing the rotation, and through H by becoming Z:
           </p>
-          <MathText value="R_z(\theta)\, X \;\simeq\; X\, R_z(-\theta), \qquad H X = Z H, \qquad H Z = X H" display />
+          <MathText value="\begin{gathered} R_z(\theta)\, X \;\simeq\; X\, R_z(-\theta) \\ H X = Z H, \qquad H Z = X H \end{gathered}" display />
           <p>
             Here ≃ means equal up to a global phase. So measuring qubit 2 at
             −θ2 instead of θ2 gives H Rz(−θ2) X = Z H Rz(θ2): the intended gate,
@@ -408,7 +413,7 @@ export default function MeasurementBasedChapter({ page = 0 }) {
         <Figure
           id="byproduct"
           label="Adapting the second angle"
-          caption="A three-qubit wire. Set θ1, θ2 and both outcomes. With the first outcome 1 and adaptation on, qubit 2 is measured at −θ2 and the fidelity after correction is 1.000. Turn adaptation off with input |0⟩, θ1 = 0° and θ2 = 90°: the fidelity drops to 0.000, because the wrong rotation sends the output to the opposite pole."
+          caption="A three-qubit wire. Set θ1, θ2 and both outcomes. With the first outcome 1 and adaptation on, qubit 2 is measured at −θ2 and the fidelity after correction is 1.000. Keep the first outcome 1, input |0⟩, θ1 = 0° and θ2 = 90°, and turn adaptation off: the fidelity drops to 0.000, because the wrong rotation sends the output to the opposite pole."
         >
           <MbqcByproduct />
         </Figure>
@@ -429,7 +434,7 @@ export default function MeasurementBasedChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            Measure at (−1)^x θ, where x is the X byproduct waiting. The frame
+            Measure at (−1)<sup>x</sup> θ, where x is the X byproduct waiting. The frame
             updates as x′ = m ⊕ z, z′ = x, and the last byproduct is undone at
             the end.
           </Takeaway>
@@ -470,7 +475,7 @@ export default function MeasurementBasedChapter({ page = 0 }) {
             H Rz(β) H = Rx(β), up to a global phase. So a five-qubit wire with
             angles α, β, γ and 0 applies
           </p>
-          <MathText value="H R_z(0)\, H R_z(\gamma)\, H R_z(\beta)\, H R_z(\alpha) \;\simeq\; R_z(\gamma)\, R_x(\beta)\, R_z(\alpha)" display />
+          <MathText value="\begin{gathered} H R_z(0)\, H R_z(\gamma)\, H R_z(\beta)\, H R_z(\alpha) \\ \simeq\; R_z(\gamma)\, R_x(\beta)\, R_z(\alpha) \end{gathered}" display />
           <p>
             Every one-qubit unitary can be written as Rz(γ) Rx(β) Rz(α) for
             some angles, up to a global phase. These are its Euler angles. So
@@ -547,11 +552,11 @@ export default function MeasurementBasedChapter({ page = 0 }) {
             at θ and qubit 3 at φ.
           </p>
           <p>
-            The bond CZ24 acts only on qubits 2 and 4, so it commutes with the
+            The bond CZ<sub>24</sub> acts only on qubits 2 and 4, so it commutes with the
             measurements of qubits 1 and 3. It can be applied after them, and
             then each wire has done its one-bit step first:
           </p>
-          <MathText value="\mathrm{CZ}_{24}\,\big(X^{m_1} H R_z(\theta) \otimes X^{m_3} H R_z(\varphi)\big)\,|\psi_1\rangle|\psi_2\rangle" display />
+          <MathText value="\begin{gathered} \mathrm{CZ}_{24}\,\big(X^{m_1} H R_z(\theta) \\ \otimes\, X^{m_3} H R_z(\varphi)\big)\,|\psi_1\rangle|\psi_2\rangle \end{gathered}" display />
           <p>
             Pushing the byproducts through the CZ uses CZ (X ⊗ I) = (X ⊗ Z) CZ:
             an X on one side of a bond picks up a Z on the other. So qubit 2
@@ -588,7 +593,7 @@ export default function MeasurementBasedChapter({ page = 0 }) {
           steps={[
             { do: 'Each wire applies H Rz(0) = H: |0⟩ becomes |+⟩.', why: 'The one-bit step at θ = 0.' },
             { do: 'The bond applies CZ: CZ|+⟩|+⟩, the two-qubit cluster state.', why: 'Part 01.' },
-            { do: 'Byproducts: qubit 2 gets X^1 Z^0 = X, qubit 4 gets Z^1 X^0 = Z.', why: 'X on wire 1 picks up Z on wire 2 through the bond.' },
+            { do: <>With m1 = 1 and m3 = 0, qubit 2 gets X<sup>m1</sup> Z<sup>m3</sup> = X, qubit 4 gets Z<sup>m1</sup> X<sup>m3</sup> = Z.</>, why: 'X on wire 1 picks up Z on wire 2 through the bond.' },
           ]}
           answer={<p>After applying X to qubit 2 and Z to qubit 4, the outputs hold CZ|+⟩|+⟩ with fidelity 1.000. Its concurrence, a measure of entanglement that is 0 for product states and 1 for Bell states, is 1.000.</p>}
         />
@@ -731,7 +736,7 @@ export default function MeasurementBasedChapter({ page = 0 }) {
             </thead>
             <tbody>
               {RECAP.map((r) => (
-                <tr key={r.claim}>
+                <tr key={r.key ?? r.claim}>
                   <th scope="row">{r.claim}</th>
                   <td>{r.rests}</td>
                 </tr>
@@ -762,7 +767,7 @@ export default function MeasurementBasedChapter({ page = 0 }) {
         lede={<>The lab below builds a linear cluster, measures it one qubit at a time with seeded outcomes, and lets you switch adaptation off to watch the output go wrong. The course capstone, the <Link to="/projects/cluster-state-mbqc" className="lesson-link">cluster-state MBQC project</Link>, runs a full computation by measurement alone.</>}
         settled={[
           'Build a graph state and write its stabilizers.',
-          'Derive X^m H Rz(θ)|ψ⟩ for one measurement.',
+          <>Derive X<sup>m</sup> H Rz(θ)|ψ⟩ for one measurement.</>,
           'Track the Pauli frame and adapt each angle.',
           'Choose wire angles for any one-qubit gate.',
           'Explain the bond that carries a CZ, and why a 2D cluster is universal.',

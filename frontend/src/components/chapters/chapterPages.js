@@ -1615,7 +1615,7 @@ const ENTANGLEMENT_BASED_QKD_PAGES = [
     title: 'A Bell pair gives both ends the same random bit',
     lede: 'The BBM92 protocol, and why measuring half of a pair is the same as Alice preparing a BB84 state.',
     parts: [
-      { id: 'part-bbm92', label: 'Pairs instead of photons' },
+      { id: 'part-bbm92', label: 'Pairs instead of single photons' },
       { id: 'part-equivalence', label: 'Same statistics as BB84' },
     ],
   },
@@ -1752,7 +1752,7 @@ const POST_QUANTUM_CRYPTOGRAPHY_PAGES = [
     slug: 'when-to-move',
     label: 'When to move',
     title: 'Data recorded today can be read later, so the deadline is earlier than it looks',
-    lede: 'Harvest now and decrypt later, Mosca’s inequality, and why symmetric keys only need to double.',
+    lede: 'Harvest now and decrypt later, Mosca’s inequality, and why Grover at best halves a symmetric key.',
     parts: [
       { id: 'part-mosca', label: 'Harvest now' },
       { id: 'part-symmetric', label: 'Symmetric keys' },
@@ -1934,7 +1934,7 @@ const PULSE_LEVEL_CONTROL_PAGES = [
   {
     slug: 'leakage',
     label: 'Leakage',
-    title: 'A fast pulse reaches the third level, and DRAG cancels it',
+    title: 'A fast pulse reaches the third level, and DRAG corrects the pulse',
     lede: 'The transmon’s second excited state, leakage against gate time, and the DRAG correction derived.',
     parts: [
       { id: 'part-third-level', label: 'The third level' },
@@ -1968,7 +1968,7 @@ const BENCHMARKING_PAGES = [
     slug: 'rb',
     label: 'Randomised benchmarking',
     title: 'A decay in sequence length gives the error per gate',
-    lede: 'Randomised benchmarking and its fit A p^m + B, then interleaved RB for one named gate.',
+    lede: 'Randomised benchmarking and its fit A pᵐ + B, then interleaved RB for one named gate.',
     parts: [
       { id: 'part-rb', label: 'The RB decay' },
       { id: 'part-interleaved', label: 'Interleaved RB' },
@@ -2140,7 +2140,7 @@ const SENSORS_IN_THE_FIELD_PAGES = [
   {
     slug: 'clocks',
     label: 'Clocks',
-    title: 'An atomic clock is a Ramsey sequence that steers a laser',
+    title: 'An atomic clock is a Ramsey sequence that steers an oscillator',
     lede: 'How a clock locks an oscillator to an atomic transition, and the Allan deviation that rates it.',
     parts: [
       { id: 'part-clocks', label: 'Atomic clocks' },
@@ -2150,7 +2150,7 @@ const SENSORS_IN_THE_FIELD_PAGES = [
   {
     slug: 'gravimeters',
     label: 'Gravimeters',
-    title: 'Falling atoms measure gravity through a phase k g T²',
+    title: 'Falling atoms measure gravity through a phase that grows as T²',
     lede: 'The light-pulse atom interferometer and its phase, then the sensitivity of real instruments.',
     parts: [
       { id: 'part-atom-interferometer', label: 'Atom interferometers' },
@@ -2410,7 +2410,7 @@ const QUERY_COMPLEXITY_PAGES = [
   {
     slug: 'simon',
     label: 'Simon',
-    title: 'A hidden period found in about n queries, against 2^(n/2) classically',
+    title: 'A hidden period found in about n queries, against about √(2ⁿ) classically',
     lede: 'Simon’s problem and its quantum algorithm, then the birthday argument that sets the classical cost.',
     parts: [
       { id: 'part-simon', label: 'Simon’s algorithm' },
@@ -2530,7 +2530,7 @@ const HHL_ALGORITHM_PAGES = [
     slug: 'the-algorithm',
     label: 'The algorithm',
     title: 'Phase estimation finds the eigenvalues, and a rotation divides by them',
-    lede: 'Phase estimation on e^iAt, the controlled rotation by C/λ, and uncomputing the eigenvalue register.',
+    lede: 'Phase estimation on exp(iAt), the controlled rotation by C/λ, and uncomputing the eigenvalue register.',
     parts: [
       { id: 'part-qpe-step', label: 'Phase estimation' },
       { id: 'part-inversion', label: 'Inversion' },

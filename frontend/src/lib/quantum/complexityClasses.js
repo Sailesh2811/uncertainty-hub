@@ -341,11 +341,11 @@ export const CLAIMS = [
   { s: 'Exact classical sampling of IQP or boson sampling circuits would collapse PH to its third level', status: 'theorem', who: 'Bremner, Jozsa and Shepherd 2011; Aaronson and Arkhipov 2011' },
   { s: 'BQP ⊄ BPP', status: 'oracle', who: 'Simon 1994; Bernstein and Vazirani 1997' },
   { s: 'NP ⊄ BQP', status: 'oracle', who: 'Bennett, Bernstein, Brassard and Vazirani 1997' },
-  { s: 'BQP ⊄ PH', status: 'oracle', who: 'Raz and Tal 2019' },
+  { s: 'BQP ⊄ PH', status: 'oracle', who: 'Raz and Tal 2018; so BQP ⊄ NP relative to the same oracle' },
   { s: 'P ≠ NP', status: 'conjecture', who: 'Open since 1971' },
   { s: 'BPP ≠ BQP', status: 'conjecture', who: 'A proof would also prove P ≠ PSPACE' },
   { s: 'NP ⊄ BQP', status: 'conjecture', who: 'Supported by the oracle result above' },
   { s: 'Factoring is not NP-complete', status: 'conjecture', who: 'Otherwise NP = coNP' },
   { s: 'PH does not collapse', status: 'conjecture', who: 'Generalises P ≠ NP' },
-  { s: 'Approximate sampling of random circuits is classically hard', status: 'conjecture', who: 'Needs anticoncentration and average-case hardness' },
+  { s: 'Approximate sampling of random circuits is classically hard', status: 'conjecture', who: 'Needs PH not to collapse, plus anticoncentration and average-case hardness' },
 ]

@@ -62,9 +62,9 @@ const RECAP = [
   { claim: 'An estimator turns outcomes into a guess φ̂. Its error splits into bias and variance: MSE = Var + bias².', rests: 'For N = 4 shots at φ = 60° the exact numbers are bias −0.164, variance 0.447, MSE 0.473 (Fig. 1).' },
   { claim: 'The Fisher information of the Ramsey readout is F = C² sin²φ/(1 − C² cos²φ) per shot.', rests: 'F = Σ (∂p/∂φ)²/p over the two outcomes. It is 1 at C = 1 for every φ, and C² at best when C < 1 (Fig. 2).' },
   { claim: 'No unbiased estimator has variance below 1/(N F), and the maximum likelihood estimator reaches it as N grows.', rests: 'The Cramér-Rao bound. At C = 0.9, φ = 60°, the MLE variance is 1.231, 1.024 and 1.002 times the bound at N = 10, 100 and 1000 (Fig. 3).' },
-  { claim: 'The best measurement gives the quantum Fisher information, F_Q = 4 Var(H) for a pure state.', rests: 'Braunstein and Caves 1994. For one qubit turning about z, F_Q = (r sin θ)², and the Ramsey readout reaches it (Fig. 4).' },
-  { claim: 'N independent qubits give F_Q = N: the standard quantum limit δφ = 1/√N.', rests: 'F_Q adds over independent probes; Var(J_z) = N/4 for |+⟩ on every qubit (Fig. 5).' },
-  { claim: 'Entangled probes can reach F_Q = N²: the Heisenberg limit δφ = 1/N. One qubit used N times in a row also reaches it, at N times the probe time.', rests: 'GHZ has Var(J_z) = N²/4. A product state has at most N/4 (Fig. 5, Fig. 6).' },
+  { claim: <>The best measurement gives the quantum Fisher information, F<sub>Q</sub> = 4 Var(H) for a pure state.</>, rests: <>Braunstein and Caves 1994. For one qubit turning about z, F<sub>Q</sub> = (r sin θ)², and the Ramsey readout reaches it (Fig. 4).</> },
+  { claim: <>N independent qubits give F<sub>Q</sub> = N: the standard quantum limit δφ = 1/√N.</>, rests: <>F<sub>Q</sub> adds over independent probes; Var(J<sub>z</sub>) = N/4 for |+⟩ on every qubit (Fig. 5).</> },
+  { claim: <>Entangled probes can reach F<sub>Q</sub> = N²: the Heisenberg limit δφ = 1/N. One qubit used N times in a row also reaches it, at N times the probe time.</>, rests: <>GHZ has Var(J<sub>z</sub>) = N²/4. A product state has at most N/4 (Fig. 5, Fig. 6).</> },
   { claim: 'With independent dephasing, entanglement improves δω by a constant factor of at most √e ≈ 1.65, and the scaling returns to 1/√N.', rests: 'Product optimum computed here, √(2eγ/(N T)); the general bound √(2γ/(N T)) quoted from Escher et al. 2011 and Demkowicz-Dobrzański et al. 2012 (Fig. 7).' },
 ]
 
@@ -361,7 +361,7 @@ export default function QuantumLimitsChapter({ page = 0 }) {
           <p>
             Suppose φ enters through a unitary U = exp(−iφH), where H is a
             Hermitian operator called the generator. For the Ramsey probe
-            H = Z/2. The quantum Fisher information F_Q is the maximum of the
+            H = Z/2. The quantum Fisher information F<sub>Q</sub> is the maximum of the
             Fisher information F over all measurements of the state ρ(φ).
             Samuel Braunstein and Carlton Caves showed in 1994 that this
             maximum exists, has a formula, and is reached by some
@@ -375,7 +375,7 @@ export default function QuantumLimitsChapter({ page = 0 }) {
           <MathText value="F_Q \;=\; 4\,\mathrm{Var}(H) \;=\; 4\big(\langle\psi|H^2|\psi\rangle - \langle\psi|H|\psi\rangle^2\big)" display />
           <p>
             For a mixed state, write ρ = Σ λᵢ|i⟩⟨i|. Then
-            F_Q = 2 Σ (λᵢ − λⱼ)²/(λᵢ + λⱼ) |⟨i|H|j⟩|², summed over pairs with
+            F<sub>Q</sub> = 2 Σ (λᵢ − λⱼ)²/(λᵢ + λⱼ) |⟨i|H|j⟩|², summed over pairs with
             λᵢ + λⱼ &gt; 0. This is the expectation of L², where L is the
             symmetric logarithmic derivative, the operator with
             ∂ρ/∂φ = (Lρ + ρL)/2. For a pure state it reduces to 4 Var(H).
@@ -384,14 +384,14 @@ export default function QuantumLimitsChapter({ page = 0 }) {
             For one qubit turning about z there is a shorter route. The phase
             rotates the Bloch vector, and only its part in the equator moves.
             If that part has length r sin θ, where r is the Bloch length and θ
-            the tilt from |0⟩, then F_Q = (r sin θ)².
+            the tilt from |0⟩, then F<sub>Q</sub> = (r sin θ)².
           </p>
         </Prose>
 
         <Figure
           id="qfi"
           label="Only the equatorial part counts"
-          caption="Set the tilt θ and the Bloch length r. The thick segment on the equator is r sin θ, the part of the Bloch vector that the phase moves. F_Q is its square. At θ = 90° and r = 1 (the state |+⟩) F_Q = 1. At θ = 0 (the state |0⟩) the phase does nothing and F_Q = 0."
+          caption={<>Set the tilt θ and the Bloch length r. The thick segment on the equator is r sin θ, the part of the Bloch vector that the phase moves. F<sub>Q</sub> is its square. At θ = 90° and r = 1 (the state |+⟩) F<sub>Q</sub> = 1. At θ = 0 (the state |0⟩) the phase does nothing and F<sub>Q</sub> = 0.</>}
         >
           <LimQfi />
         </Figure>
@@ -400,32 +400,32 @@ export default function QuantumLimitsChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="Three qubits, one formula"
-          question="With H = Z/2, find F_Q for |+⟩, for a pure state tilted θ = 30° from |0⟩, and for a qubit on the equator with Bloch length C."
+          question={<>With H = Z/2, find F<sub>Q</sub> for |+⟩, for a pure state tilted θ = 30° from |0⟩, and for a qubit on the equator with Bloch length C.</>}
           steps={[
-            { do: '|+⟩: ⟨H⟩ = 0 and ⟨H²⟩ = 1/4, since Z² = I. So F_Q = 4 × 1/4 = 1.', why: 'F_Q = 4 Var(H).' },
-            { do: 'Tilted 30°: F_Q = sin² 30° = 0.25.', why: 'Var(Z/2) = sin²θ/4 for a pure state.' },
-            { do: 'Equator, length C: F_Q = C².', why: '(r sin θ)² with r = C and θ = 90°.' },
+            { do: <>|+⟩: ⟨H⟩ = 0 and ⟨H²⟩ = 1/4, since Z² = I. So F<sub>Q</sub> = 4 × 1/4 = 1.</>, why: 'Four times the variance of the generator.' },
+            { do: <>Tilted 30°: F<sub>Q</sub> = sin² 30° = 0.25.</>, why: 'Var(Z/2) = sin²θ/4 for a pure state.' },
+            { do: <>Equator, length C: F<sub>Q</sub> = C².</>, why: '(r sin θ)² with r = C and θ = 90°.' },
           ]}
           answer={<p>1, 0.25 and C². The last one equals the best Ramsey Fisher information of part 02, so for a dephased qubit on the equator, the X readout at the side of the fringe is already the optimal measurement.</p>}
         />
 
         <Rail>
           <Takeaway>
-            F_Q is the largest F over all measurements. Pure state:
-            F_Q = 4 Var(H). One qubit turning about z: F_Q = (r sin θ)². The
-            quantum Cramér-Rao bound is δφ ≥ 1/√(N F_Q).
+            F<sub>Q</sub> is the largest F over all measurements. Pure state:
+            F<sub>Q</sub> = 4 Var(H). One qubit turning about z: F<sub>Q</sub> = (r sin θ)². The
+            quantum Cramér-Rao bound is δφ ≥ 1/√(N F<sub>Q</sub>).
           </Takeaway>
 
           <Trap
             claim="A cleverer measurement on |+⟩ could beat F = 1."
-            truth="F_Q = 4 Var(Z/2) = 1 for |+⟩, and F_Q is the maximum over every measurement. The X readout already reaches it. To do better you must change the state or how the phase enters it, not the measurement."
+            truth={<>F<sub>Q</sub> = 4 Var(Z/2) = 1 for |+⟩, and F<sub>Q</sub> is the maximum over every measurement. The X readout already reaches it. To do better you must change the state or how the phase enters it, not the measurement.</>}
           />
         </Rail>
         </Split>
 
         <SelfCheck
-          question="Dephasing shrinks a qubit's Bloch vector on the equator to length 0.6. What is F_Q, and what is the best δφ in 100 shots?"
-          answer="F_Q = 0.6² = 0.36. δφ ≥ 1/√(100 × 0.36) = 1/6 ≈ 0.167 rad."
+          question={<>Dephasing shrinks a qubit's Bloch vector on the equator to length 0.6. What is F<sub>Q</sub>, and what is the best δφ in 100 shots?</>}
+          answer={<>F<sub>Q</sub> = 0.6² = 0.36. δφ ≥ 1/√(100 × 0.36) = 1/6 ≈ 0.167 rad.</>}
         />
       </Part>
       )}
@@ -442,28 +442,34 @@ export default function QuantumLimitsChapter({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            N qubits each turning by exp(−iφZ/2) together turn by exp(−iφJ_z),
-            where J_z = Σ Zᵢ/2 is the total generator. Its eigenvalues m run
+            From this part on, N counts qubits, not shots. Repetitions of the
+            whole experiment get their own symbol, ν, and the quantum
+            Cramér-Rao bound reads δφ ≥ 1/√(ν F<sub>Q</sub>), with
+            F<sub>Q</sub> the information of one run of all N qubits.
+          </p>
+          <p>
+            N qubits each turning by exp(−iφZ/2) together turn by exp(−iφJ<sub>z</sub>),
+            where J<sub>z</sub> = Σ Zᵢ/2 is the total generator. Its eigenvalues m run
             from −N/2 to N/2 in steps of 1.
           </p>
           <p>
             In a product state, each qubit in its own state with no
             entanglement, the variance of a sum of independent terms is the
-            sum of their variances. So F_Q adds: F_Q = Σ 4 Var(Zᵢ/2). With
+            sum of their variances. So F<sub>Q</sub> adds: F<sub>Q</sub> = Σ 4 Var(Zᵢ/2). With
             every qubit in |+⟩ each term is 1, and
           </p>
-          <MathText value="F_Q = N, \qquad \delta\varphi \;\ge\; \frac{1}{\sqrt{N}}" display />
+          <MathText value="F_Q = N, \qquad \delta\varphi \;\ge\; \frac{1}{\sqrt{\nu N}}" display />
           <p>
             This is the standard quantum limit, also called the shot-noise
-            limit. It is the same 1/√N as N repeated shots of one qubit:
-            independent probes and independent repetitions are
-            interchangeable. With ν repetitions of the whole N-qubit
-            experiment, δφ ≥ 1/√(νN).
+            limit. For one run (ν = 1) it is 1/√N, the same as N repeated
+            shots of one qubit: independent probes and independent
+            repetitions are interchangeable, and only their product νN
+            counts.
           </p>
           <p>
             Every product state is held to it. Each qubit contributes
-            4 Var(Zᵢ/2) = sin²θᵢ at most 1 (part 04), so F_Q ≤ N whatever the
-            tilts. Fig. 5 shows why: for |+⟩ on every qubit, J_z has a
+            4 Var(Zᵢ/2) = sin²θᵢ at most 1 (part 04), so F<sub>Q</sub> ≤ N whatever the
+            tilts. Fig. 5 shows why: for |+⟩ on every qubit, J<sub>z</sub> has a
             binomial distribution whose variance is N/4. The spread grows only
             as √N, because the independent ±½ values mostly cancel.
           </p>
@@ -472,7 +478,7 @@ export default function QuantumLimitsChapter({ page = 0 }) {
         <Figure
           id="spread"
           label="The spread of the total generator"
-          caption="The bars are the distribution of the eigenvalue m of J_z for N qubits. For |+⟩ on every qubit it is binomial: variance N/4, so F_Q = N. Switch to GHZ and all the weight jumps to the two ends, m = ±N/2: variance N²/4, so F_Q = N². Read F_Q and the bound on δφ below."
+          caption={<>The bars are the distribution of the eigenvalue m of J<sub>z</sub> for N qubits. For |+⟩ on every qubit it is binomial: variance N/4, so F<sub>Q</sub> = N. Switch to GHZ and all the weight jumps to the two ends, m = ±N/2: variance N²/4, so F<sub>Q</sub> = N². Read F<sub>Q</sub> and the bound on δφ below.</>}
         >
           <LimSpread />
         </Figure>
@@ -483,7 +489,7 @@ export default function QuantumLimitsChapter({ page = 0 }) {
           title="A hundred qubits in parallel"
           question="100 qubits, each in |+⟩, are used once. What is the best δφ? How many repetitions does a single qubit need for the same?"
           steps={[
-            { do: 'F_Q = 100 × 1 = 100.', why: 'F_Q adds over a product state.' },
+            { do: <>F<sub>Q</sub> = 100 × 1 = 100.</>, why: 'Information adds over independent qubits.' },
             { do: 'δφ ≥ 1/√100 = 0.1 rad.', why: 'Quantum Cramér-Rao.' },
             { do: 'One qubit repeated ν times gives 1/√ν, so ν = 100.', why: 'Shots and qubits count the same way.' },
           ]}
@@ -492,7 +498,7 @@ export default function QuantumLimitsChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            For N independent qubits F_Q = N and δφ ≥ 1/√N: the standard quantum
+            For N independent qubits F<sub>Q</sub> = N and, for one run, δφ ≥ 1/√N: the standard quantum
             limit. No product state does better.
           </Takeaway>
 
@@ -506,8 +512,8 @@ export default function QuantumLimitsChapter({ page = 0 }) {
         </Split>
 
         <SelfCheck
-          question="Two qubits, one in |+⟩ and one in |0⟩. What is F_Q for H = J_z?"
-          answer="F_Q adds: 1 from |+⟩ and 0 from |0⟩, which the phase does not move. F_Q = 1, no better than one qubit."
+          question={<>Two qubits, one in |+⟩ and one in |0⟩. What is F<sub>Q</sub> for H = J<sub>z</sub>?</>}
+          answer={<>F<sub>Q</sub> adds: 1 from |+⟩ and 0 from |0⟩, which the phase does not move. F<sub>Q</sub> = 1, no better than one qubit.</>}
         />
       </Part>
       )}
@@ -519,15 +525,15 @@ export default function QuantumLimitsChapter({ page = 0 }) {
         index={6}
         eyebrow="The Heisenberg limit"
         title="Entangled probes can gain as N"
-        lede="The variance of J_z is at most N²/4. A product state reaches only N/4. An entangled state can reach the top."
+        lede={<>The variance of J<sub>z</sub> is at most N²/4. A product state reaches only N/4. An entangled state can reach the top.</>}
       >
         <Split>
         <Prose>
           <p>
-            The largest eigenvalue of J_z is N/2 and the smallest is −N/2. A
+            The largest eigenvalue of J<sub>z</sub> is N/2 and the smallest is −N/2. A
             quantity that lies between −N/2 and N/2 has variance at most
             (N/2)², reached by putting half the weight on each end. So for any
-            pure N-qubit state, F_Q ≤ 4 × N²/4 = N², and
+            pure N-qubit state, F<sub>Q</sub> ≤ 4 × N²/4 = N², and for one run
           </p>
           <MathText value="\delta\varphi \;\ge\; \frac{1}{N}" display />
           <p>
@@ -546,7 +552,7 @@ export default function QuantumLimitsChapter({ page = 0 }) {
           <p>
             Count the resources before celebrating. Entanglement is not the
             only way to reach 1/N. Send one qubit through the phase N times in
-            a row: it picks up Nφ, so its generator is N Z/2 and F_Q = N². In
+            a row: it picks up Nφ, so its generator is N Z/2 and F<sub>Q</sub> = N². In
             2007 Higgins and colleagues used single photons passed repeatedly
             through a phase to reach Heisenberg scaling without entanglement.
             That costs N times the probe time with one qubit, where GHZ costs
@@ -570,8 +576,8 @@ export default function QuantumLimitsChapter({ page = 0 }) {
           title="A hundred probes, two ways"
           question="Compare the best δφ of 100 qubits in |+⟩ with 100 qubits in a GHZ state, each used once, with no noise."
           steps={[
-            { do: 'Product: F_Q = 100, δφ = 0.1 rad.', why: 'The standard quantum limit.' },
-            { do: 'GHZ: Var(J_z) = 50² = 2500, F_Q = 10,000, δφ = 0.01 rad.', why: 'Half the weight at each of m = ±50.' },
+            { do: <>Product: F<sub>Q</sub> = 100, δφ = 0.1 rad.</>, why: 'The standard quantum limit.' },
+            { do: <>GHZ: Var(J<sub>z</sub>) = 50² = 2500, F<sub>Q</sub> = 10,000, δφ = 0.01 rad.</>, why: 'Half the weight at each of m = ±50.' },
             { do: 'Ratio 0.1/0.01 = 10 = √100.', why: '1/√N against 1/N.' },
           ]}
           answer={<p>The GHZ probe is 10 times more precise, a factor √N. For the product state to match it, it would need 100 times as many repetitions.</p>}
@@ -579,7 +585,7 @@ export default function QuantumLimitsChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            F_Q ≤ N² for N qubits, reached by GHZ: the Heisenberg limit
+            F<sub>Q</sub> ≤ N² for N qubits, reached by GHZ: the Heisenberg limit
             δφ ≥ 1/N. Product states stop at N. Compare at equal total
             uses of the phase.
           </Takeaway>
@@ -604,16 +610,16 @@ export default function QuantumLimitsChapter({ page = 0 }) {
         id="part-noise-limits"
         index={7}
         eyebrow="With noise"
-        title="Dephasing turns 1/N back into 1/√N"
+        title="Dephasing turns 1/N back into 1/⁠√N"
         lede="Real probes dephase. With independent dephasing on each qubit, the best entangled strategy beats the best product strategy by a constant factor, not by a growing one."
       >
         <Split>
         <Prose>
           <p>
             Dephasing at rate γ shrinks a qubit's equatorial Bloch length as
-            e^(−γt) during a probe of time t (the{' '}
+            e<sup>−γt</sup> during a probe of time t (the{' '}
             <LessonLink id="noise_model" /> lesson treats it as a channel).
-            Part 04 then gives, per qubit and per run, F_Q = e^(−2γt) for the
+            Part 04 then gives, per qubit and per run, F<sub>Q</sub> = e<sup>−2γt</sup> for the
             phase φ.
           </p>
           <p>
@@ -625,13 +631,13 @@ export default function QuantumLimitsChapter({ page = 0 }) {
           <MathText value="F_\omega \;=\; \frac{T}{t}\cdot N\,t^2 e^{-2\gamma t} \;=\; N T\, t\, e^{-2\gamma t}" display />
           <p>
             Longer probes gather more phase, but lose coherence. Setting the
-            derivative of t e^(−2γt) to zero gives the best probe time
+            derivative of t e<sup>−2γt</sup> to zero gives the best probe time
             t = 1/(2γ) and the peak 1/(2eγ), so
           </p>
           <MathText value="\delta\omega_{\text{product}} \;=\; \sqrt{\frac{2e\gamma}{N T}}" display />
           <p>
-            A GHZ state dephases N times as fast, e^(−Nγt), while gaining Nφ.
-            The same steps give N t e^(−2Nγt) per qubit per unit time, with the
+            A GHZ state dephases N times as fast, e<sup>−Nγt</sup>, while gaining Nφ.
+            The same steps give N t e<sup>−2Nγt</sup> per qubit per unit time, with the
             same peak 1/(2eγ), at t = 1/(2Nγ). The ideal GHZ state, timed
             optimally, gains nothing at all over the product state. Huelga and
             colleagues found this in 1997.
@@ -648,14 +654,15 @@ export default function QuantumLimitsChapter({ page = 0 }) {
             Turned into frequency over a total time T and minimised over t
             (the minimum is at short t), it reads δω ≥ √(2γ/(N T)). That is
             1/√N again. Against the product optimum it is a factor of
-            √e ≈ 1.65 in δω at most.
+            √e ≈ 1.65 in δω at most. The bound holds for every N, but a
+            state comes close to it only when N is large.
           </p>
         </Prose>
 
         <Figure
           id="dephasing"
           label="Information per unit time under dephasing"
-          caption="The horizontal axis is the probe time t in units of 1/γ, the vertical one the information about ω per qubit per unit total time. The product curve peaks at 0.184 = 1/(2e) at γt = 0.5. Move N: the GHZ curve peaks at the same height, sooner. The dashed curve is the quoted bound for any state, which rises to 0.5 as t shrinks, e times the product peak."
+          caption="The horizontal axis is the probe time t in units of 1/γ, the vertical one the information about ω per qubit per unit total time. The product curve peaks at 0.184 = 1/(2e) at γt = 0.5. Move N: the GHZ curve peaks at the same height, sooner. The dashed curve is the quoted bound for any state, which rises to 0.5 as t shrinks, e times the product peak. No state of a few qubits reaches it; it is approached only as N grows large."
         >
           <LimDephasing />
         </Figure>
@@ -666,7 +673,7 @@ export default function QuantumLimitsChapter({ page = 0 }) {
           title="Ten thousand atoms for one second"
           question="N = 10,000 atoms dephase at γ = 100 per second, and the measurement lasts T = 1 s. Find the best probe time and δω for a product state, and the bound for any state."
           steps={[
-            { do: 'Best probe time t = 1/(2γ) = 5 ms, so 200 runs.', why: 'The peak of t e^(−2γt).' },
+            { do: 'Best probe time t = 1/(2γ) = 5 ms, so 200 runs.', why: 'The best probe time found above.' },
             { do: 'δω = √(2e × 100/(10,000 × 1)) = 0.233 rad/s.', why: 'The product optimum.' },
             { do: 'Bound: √(2 × 100/10,000) = 0.141 rad/s.', why: 'The quoted bound, minimised over t.' },
             { do: 'Ratio 0.233/0.141 = 1.649 = √e.', why: 'The whole entangled advantage.' },
@@ -714,8 +721,8 @@ export default function QuantumLimitsChapter({ page = 0 }) {
               </tr>
             </thead>
             <tbody>
-              {RECAP.map((r) => (
-                <tr key={r.claim}>
+              {RECAP.map((r, i) => (
+                <tr key={i}>
                   <th scope="row">{r.claim}</th>
                   <td>{r.rests}</td>
                 </tr>
@@ -727,14 +734,14 @@ export default function QuantumLimitsChapter({ page = 0 }) {
         <Rail>
           <Takeaway>
             Precision is limited by information: 1/√(N F) for a measurement,
-            1/√(N F_Q) for the best one. Independent probes give 1/√N,
+            1/√(N F<sub>Q</sub>) for the best one. Independent probes give 1/√N,
             entangled ones up to 1/N, and dephasing brings the best back to
             1/√N with a better constant.
           </Takeaway>
 
           <SelfCheck
             question="In one sentence: why can no measurement on N independent qubits beat 1/√N?"
-            answer="Because F_Q adds over independent qubits and each contributes at most 4 Var(Z/2) = 1, so F_Q ≤ N and δφ ≥ 1/√(N) by the quantum Cramér-Rao bound."
+            answer={<>Because F<sub>Q</sub> adds over independent qubits and each contributes at most 4 Var(Z/2) = 1, so F<sub>Q</sub> ≤ N and δφ ≥ 1/√N by the quantum Cramér-Rao bound.</>}
           />
         </Rail>
         </Split>
@@ -748,7 +755,7 @@ export default function QuantumLimitsChapter({ page = 0 }) {
         settled={[
           'Compute the bias, variance and MSE of an estimator.',
           'Compute the Fisher information of a readout and the Cramér-Rao bound for N shots.',
-          'Compute F_Q = 4 Var(H) and (r sin θ)² for a qubit.',
+          <>Compute F<sub>Q</sub> = 4 Var(H) and (r sin θ)² for a qubit.</>,
           'Derive the standard quantum limit and the Heisenberg limit, with their resource counts.',
           'Say how much of the entangled advantage survives dephasing.',
         ]}

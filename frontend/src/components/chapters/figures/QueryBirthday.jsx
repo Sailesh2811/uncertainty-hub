@@ -70,7 +70,7 @@ export default function QueryBirthday() {
 
       <p className="fig-dm-readout">
         <span>Exact: <b>{exact.toFixed(3)}</b></span>
-        <span>k²/2^(n+1): <b>{approx.toFixed(3)}</b></span>
+        <span>k²/2<sup>n+1</sup>: <b>{approx.toFixed(3)}</b></span>
         <span>Half a chance at k = <b>{half}</b></span>
       </p>
       <SettledReadout text={`n ${n}, k ${k}: collision chance ${exact.toFixed(3)}, approximation ${approx.toFixed(3)}. Half a chance needs ${half} queries.`} />

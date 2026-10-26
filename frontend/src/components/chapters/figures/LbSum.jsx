@@ -49,10 +49,10 @@ export default function LbSum() {
         {[0, 5, 10, 15].map((x) => (
           <text key={x} x={P + (x + 0.5) * bw} y={H - P + 12} fontSize="9" textAnchor="middle" fill="var(--text-muted)">{x}</text>
         ))}
-        <text x={W / 2} y={H - 2} fontSize="10" textAnchor="middle" fill="var(--text-secondary)">marked item x</text>
+        <text x={W / 2} y={H - 2} fontSize="10" textAnchor="middle" fill="var(--text-secondary)">marked item w</text>
       </svg>
       <p className="fig-dm-readout">
-        <span>Σ_x ‖ψ_T − ψ_T^x‖ = <b>{sum.toFixed(3)}</b></span>
+        <span>Σ<sub>w</sub> ‖ψ<sub>T</sub> − ψ<sub>T</sub><sup>w</sup>‖ = <b>{sum.toFixed(3)}</b></span>
         <span>2T√N = <b>{bound}</b></span>
         <span>needed <b>{NEED.toFixed(3)}</b></span>
       </p>

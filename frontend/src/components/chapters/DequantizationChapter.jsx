@@ -54,6 +54,13 @@ import './chapters.css'
  * poly(k) polylog(mn), so its curve is a labelled stand-in.
  */
 
+// Notation used across the prose. JSX text is not typeset, so subscripts and
+// powers are written with <sub> and <sup> rather than as A_ij or 10^12.
+const Aij = () => <>A<sub>ij</sub></>
+const Ai = () => <>‖A<sub>i</sub>‖</>
+const AF = () => <>‖A‖<sub>F</sub></>
+const Ten = ({ e }) => <>10<sup>{e}</sup></>
+
 const FIGURES = ['matrix', 'scaling', 'lengthsq', 'rowspace', 'gap', 'endtoend', 'landscape']
 
 const RECORD = [
@@ -65,10 +72,10 @@ const RECORD = [
 
 const RECAP = [
   { part: '01', claim: 'Kerenidis and Prakash sample a good recommendation in time polylogarithmic in the matrix size.', rests: 'A low-rank preference matrix and a data structure that prepares its rows as quantum states (Fig. 1).' },
-  { part: '02', claim: 'Tang\'s classical algorithm has the same polylogarithmic dependence on size.', rests: 'Sample and query access to the same matrix; the price is k¹²ε⁻¹² in rank and precision (Fig. 2).' },
-  { part: '03', claim: 'Length-squared sampling is the classical counterpart of state preparation.', rests: 'Measuring the state of row i returns entry j with probability A_ij²/‖A_i‖² (Fig. 3).' },
-  { part: '04', claim: 'For a low-rank matrix a few sampled rows capture almost all of it; for a full-rank matrix they do not.', rests: 'Frieze, Kannan and Vempala (2004): error at most the best rank-r error plus r/k (Fig. 4).' },
-  { part: '05', claim: 'Low-rank QML was dequantized; sparse high-rank problems, simulation and quantum data were not.', rests: 'The sampling argument needs low rank and classical data. The remaining gaps can be ten orders of magnitude (Fig. 5).' },
+  { part: '02', claim: 'Tang\'s classical algorithm has the same polylogarithmic dependence on size.', rests: 'Sample and query access to the same matrix; the price is a factor of about k¹²ε⁻¹² in rank and precision (Fig. 2).' },
+  { part: '03', claim: 'Length-squared sampling is the classical counterpart of state preparation.', rests: <>Measuring the state of row i returns entry j with probability <Aij />²/<Ai />² (Fig. 3).</> },
+  { part: '04', claim: 'For a low-rank matrix a few sampled rows capture almost all of it; for a full-rank matrix they do not.', rests: 'Frieze, Kannan and Vempala (2004): expected error at most the best rank-r error plus r/k (Fig. 4).' },
+  { part: '05', claim: 'Low-rank QML was dequantized; sparse high-rank problems, simulation, factoring and quantum data were not.', rests: 'The sampling argument needs low rank and classical data. The remaining gaps can be ten or more powers of ten (Fig. 5).' },
   { part: '06', claim: 'A fair baseline uses the same input, the best classical algorithm and the whole cost.', rests: 'Loading and readout can erase a speedup that the solve alone shows (Fig. 6).' },
   { part: '07', claim: 'The line runs between low-rank classical data and everything else, and it is still moving.', rests: 'Each side has open questions (Fig. 7).' },
 ]
@@ -86,7 +93,7 @@ export default function DequantizationChapter({ page = 0 }) {
       <ChapterCover
         lessonId="dequantization"
         title="Dequantization and Honest Baselines"
-        lede="In 2017 a quantum algorithm for recommendation systems was claimed to be exponentially faster than any known classical one. In 2018 a classical algorithm matched its dependence on the size of the data. This chapter explains how, what that did and did not change, and how to compare a quantum algorithm with a classical one fairly."
+        lede="In 2017 a quantum algorithm for recommendation systems was reported to be exponentially faster than any known classical one. In 2018 a classical algorithm matched its dependence on the size of the data. This chapter explains how, what that did and did not change, and how to compare a quantum algorithm with a classical one fairly."
         meta={RECORD}
       >
         <div className="chapter-outcomes">
@@ -116,10 +123,11 @@ export default function DequantizationChapter({ page = 0 }) {
         <Prose>
           <p>
             A recommendation system stores a <b>preference matrix</b> A. Row i
-            is user i, column j is item j, and the entry A_ij says how much user
-            i likes item j. A service with a million users and a million items
-            has a 10^6 × 10^6 matrix: 10^12 entries. Most are unknown, because
-            each user has rated only a few items.
+            is user i, column j is item j, and the entry <Aij /> says how much
+            user i likes item j. A service with a million users and a million
+            items has a <Ten e={6} /> × <Ten e={6} /> matrix: <Ten e={12} />{' '}
+            entries. Most are unknown, because each user has rated only a few
+            items.
           </p>
           <p>
             The working assumption is that A is close to <b>low rank</b>. The
@@ -130,7 +138,8 @@ export default function DequantizationChapter({ page = 0 }) {
             built from 3.
           </p>
           <p>
-            Kerenidis and Prakash (2017) asked for less than a full answer. Given
+            Kerenidis and Prakash (posted 2016, published 2017) asked for less
+            than a full answer. Given
             a user i, return one item j sampled with probability proportional to
             the square of entry (i, j) in a rank-k approximation of A. A sample
             from that row is very likely to be an item the user likes.
@@ -138,9 +147,10 @@ export default function DequantizationChapter({ page = 0 }) {
           <p>
             Their quantum algorithm does this in time
           </p>
-          <MathText value="O\big(\mathrm{poly}(k)\,\mathrm{polylog}(mn)\big)" display />
+          <MathText value="O\big(\mathrm{poly}(k)\,\mathrm{polylog}(mn)\big)" block />
           <p>
-            for an m × n matrix. polylog(mn) means a power of log(mn). The best
+            for an m × n matrix. poly(k) means a power of k, and polylog(mn)
+            means a power of log(mn). The best
             classical algorithms known at the time computed a low-rank
             approximation first, which takes time at least proportional to the
             number of known entries. That gap, a power of a logarithm against
@@ -149,9 +159,9 @@ export default function DequantizationChapter({ page = 0 }) {
           <p>
             The claim has one assumption that matters for the rest of this
             chapter. The algorithm needs a <b>data structure</b> that prepares
-            the quantum state of any row of A quickly: the state with amplitude
-            A_ij/‖A_i‖ on |j⟩. Building that structure touches every known entry
-            once. After that, each query is fast.
+            the quantum state of any row of A quickly: the state with amplitude{' '}
+            <Aij />/<Ai /> on |j⟩. Building that structure touches every known
+            entry once. After that, each query is fast.
           </p>
         </Prose>
 
@@ -167,13 +177,13 @@ export default function DequantizationChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="How big is polylogarithmic?"
-          question="A service has m = n = 10^6. Compare the number of entries with log2(mn) and with k · log2(mn)² for k = 10."
+          question={<>A service has m = n = <Ten e={6} />. Compare the number of entries with log₂(mn) and with k · log₂(mn)² for k = 10.</>}
           steps={[
-            { do: 'mn = 10^12 entries.', why: 'Reading each once costs 10^12 steps.' },
-            { do: 'log2(10^12) = 39.86.', why: '12 × log2(10) = 12 × 3.32.' },
-            { do: 'k · log2(mn)² = 10 × 39.86² = 15,891, about 10^4.2.', why: 'One concrete power of a logarithm, used as a stand-in for polylog in Fig. 2.' },
+            { do: <>mn = <Ten e={12} /> entries.</>, why: <>Reading each once costs <Ten e={12} /> steps.</> },
+            { do: <>log₂(<Ten e={12} />) = 39.86.</>, why: '12 × log₂(10) = 12 × 3.32.' },
+            { do: <>k · log₂(mn)² = 10 × 39.86² = 15,891, about <Ten e={4.2} />.</>, why: 'One concrete power of a logarithm, used as a stand-in for polylog in Fig. 2.' },
           ]}
-          answer={<p>About 10^4 against 10^12. The stand-in is not the paper&apos;s exact bound, which is stated only as poly(k) polylog(mn); the point is the shape. A cost that grows like a power of log(mn) barely moves when the matrix grows a millionfold.</p>}
+          answer={<p>About <Ten e={4} /> against <Ten e={12} />. The stand-in is not the paper&apos;s exact bound, which is stated only as poly(k) polylog(mn); the point is the shape. A cost that grows like a power of log(mn) barely moves when the matrix grows a millionfold.</p>}
         />
 
         <Rail>
@@ -199,16 +209,18 @@ export default function DequantizationChapter({ page = 0 }) {
         index={2}
         eyebrow="The classical answer"
         title="Tang matched the dependence on size"
-        lede="Ewin Tang (2019) gave a classical algorithm that samples the same kind of recommendation in time polylogarithmic in mn, given classical sampling access to A."
+        lede="Ewin Tang (posted 2018, published 2019) gave a classical algorithm that samples the same kind of recommendation in time polylogarithmic in mn, given classical sampling access to A."
       >
         <Split>
         <Prose>
           <p>
-            Tang (2019, posted in 2018) asked what a classical algorithm can do
+            Tang (posted in 2018, published at STOC 2019) asked what a classical
+            algorithm can do
             if it gets an input as strong as the quantum data structure. The
             answer is <b>sample and query access</b>: the classical algorithm
-            can read any entry A_ij, read any row norm ‖A_i‖, and draw a random
-            row or entry with probability proportional to its square. Part 03
+            can read any entry <Aij />, read any row norm <Ai />, and draw a
+            random row or entry with probability proportional to its square
+            (also called ℓ<sub>2</sub>-norm sampling). Part 03
             makes this precise. The same tree of partial sums that the quantum
             data structure is built from gives these samples classically.
           </p>
@@ -216,33 +228,45 @@ export default function DequantizationChapter({ page = 0 }) {
             With that access, Tang&apos;s algorithm outputs a sample from a
             user&apos;s row of a low-rank approximation in time
           </p>
-          <MathText value="\tilde O\!\left(\frac{\|A\|_F^{24}}{\sigma^{24}\,\varepsilon^{12}\,\eta^{6}}\,\log(mn)\right)" display />
+          <MathText value="\tilde O\!\left(\frac{\|A\|_F^{24}}{\sigma^{24}\,\varepsilon^{12}\,\eta^{6}}\cdot\frac{\|A_i\|^2}{\|D_i\|^2}\cdot\log(mn)\right)" block />
           <p>
-            from Section 1.3 of the paper. ε is the precision, σ a threshold on
-            the singular values (for a rank-k matrix about ‖A‖_F/√k), and η a
-            gap parameter held fixed below. The tilde hides logarithmic factors.
-            With σ = ‖A‖_F/√k the first factor is k^12, so the cost is about
-            k^12 ε^−12 log(mn).
+            from Section 1.3 of the paper. <AF /> is the Frobenius norm, the
+            square root of the sum of the squares of all entries. ε is the
+            precision. σ is a threshold on the singular values (the factors by
+            which A stretches its principal directions; directions stretched
+            less than σ are dropped). η is an error parameter that the paper
+            treats as a constant. The tilde hides logarithmic factors.
+            D<sub>i</sub> is user i&apos;s row of the low-rank approximation;
+            the middle fraction is about 1 for a typical user, and it is dropped
+            below.
+          </p>
+          <p>
+            Section 1.3 also says to think of σ as about <AF />/√k for a rank-k
+            approximation. Then the first fraction is k<sup>12</sup>, so the cost
+            is about k<sup>12</sup> ε<sup>−12</sup> log(mn): a polynomial of
+            degree 12 in k and 12 in 1/ε (and 6 in 1/η, held fixed). The abstract
+            states it only as poly(k) log(mn).
           </p>
           <p>
             The dependence on size is log(mn), the same as the quantum
             algorithm. So the <b>exponential</b> separation disappears: with
             the same kind of input, the classical algorithm is only
             polynomially slower. Turning a quantum algorithm into a classical
-            one like this is called <b>dequantization</b>.
+            one like this is called <b>dequantization</b>. Later work, starting
+            with Chia et al. (2020) in part 05, lowered these exponents.
           </p>
           <p>
             Polynomially slower can still be very slow. Fig. 2 plots the three
-            costs. At k = 10 and ε = 0.1, Tang&apos;s algorithm needs about
-            10^25.6 operations, more than reading all 10^12 entries of a
-            million by million matrix.
+            costs. At k = 10 and ε = 0.1, Tang&apos;s algorithm needs about{' '}
+            <Ten e={25.6} /> operations, more than reading all <Ten e={12} />{' '}
+            entries of a million by million matrix.
           </p>
         </Prose>
 
         <Figure
           id="scaling"
           label="Three costs against the size of the matrix"
-          caption="Operations against the number of entries mn, both on powers of ten. Dashed: reading every entry. Cyan: the quantum algorithm, with k · log2(mn)² standing in for its stated poly(k) polylog(mn). Coloured: Tang's k¹² ε⁻¹² log2(mn). Both sampling curves are almost flat in size. Drag k and pick ε: Tang's line moves up or down by powers of ten, and it drops below the dashed line only past the marked crossover."
+          caption="Operations against the number of entries mn, both on powers of ten. Dashed: reading every entry. Cyan: the quantum algorithm, with k · log₂(mn)² standing in for its stated poly(k) polylog(mn). Coloured: Tang's k¹² ε⁻¹² log₂(mn). Both sampling curves are almost flat in size. Drag k and pick ε: Tang's line moves up or down by powers of ten, and it drops below the dashed line only past the marked crossover."
         >
           <DeqScaling />
         </Figure>
@@ -251,13 +275,13 @@ export default function DequantizationChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="When Tang beats reading the matrix"
-          question="At k = 10 and ε = 0.1, compare Tang's cost with reading a 10^6 × 10^6 matrix, then find the size at which the two are equal."
+          question={<>At k = 10 and ε = 0.1, compare Tang&apos;s cost with reading a <Ten e={6} /> × <Ten e={6} /> matrix, then find the size at which the two are equal.</>}
           steps={[
-            { do: 'k^12 ε^−12 = 10^12 × 10^12 = 10^24.', why: 'Twelfth powers of 10 and of 1/0.1.' },
-            { do: 'Times log2(mn) = 39.86 gives about 10^25.6.', why: 'log10(39.86) = 1.6.' },
-            { do: 'Solve x = 24 + log10(x · log2 10) for x = log10(mn): x = 25.9.', why: 'Where 10^x entries cost the same to read.' },
+            { do: <>k<sup>12</sup> ε<sup>−12</sup> = <Ten e={12} /> × <Ten e={12} /> = <Ten e={24} />.</>, why: 'Twelfth powers of 10 and of 1/0.1.' },
+            { do: <>Times log₂(mn) = 39.86 gives about <Ten e={25.6} />.</>, why: 'log₁₀(39.86) = 1.6.' },
+            { do: <>Write x = log₁₀(mn). Reading costs <Ten e="x" />; Tang costs <Ten e={24} /> × 3.32x. They are equal when x = 24 + log₁₀(3.32x), which gives x = 25.9.</>, why: 'log₂(mn) = 3.32x. Try x = 26 on the right, then put the result back in once.' },
           ]}
-          answer={<p>At this rank and precision, Tang&apos;s algorithm is cheaper than reading the matrix only for matrices with more than about 10^25.9 entries. The result is a statement about scaling, and it settled a complexity question; it is not a fast recommender at today&apos;s sizes. Later work lowered the exponents a great deal (part 05).</p>}
+          answer={<p>At this rank and precision, Tang&apos;s algorithm is cheaper than reading the matrix only for matrices with more than about <Ten e={25.9} /> entries. The result is a statement about scaling, and it settled a complexity question; it is not a fast recommender at today&apos;s sizes. Later work lowered the exponents a great deal (part 05).</p>}
         />
 
         <Rail>
@@ -267,15 +291,16 @@ export default function DequantizationChapter({ page = 0 }) {
           />
           <Takeaway>
             With sample and query access to A, Tang&apos;s classical algorithm
-            costs about k^12 ε^−12 log(mn). Same dependence on size as the
-            quantum algorithm, polynomially worse in rank and precision.
+            costs about k<sup>12</sup> ε<sup>−12</sup> log(mn). Same dependence
+            on size as the quantum algorithm, polynomially worse in rank and
+            precision.
           </Takeaway>
         </Rail>
         </Split>
 
         <SelfCheck
           question="Tang's algorithm and the quantum one both scale like log(mn). Does that mean both run in a few microseconds on a large matrix?"
-          answer="No. Both assume a data structure already built, which costs time proportional to the number of entries. And the factors in rank and precision can be enormous: k¹² ε⁻¹² is 10^24 at k = 10 and ε = 0.1. log(mn) describes how the cost grows with size, not how large it is."
+          answer="No. Both assume a data structure already built, which costs time proportional to the number of entries. And the factors in rank and precision can be enormous: k¹² ε⁻¹² is 10²⁴ at k = 10 and ε = 0.1. log(mn) describes how the cost grows with size, not how large it is."
         />
       </Part>
       )}
@@ -292,31 +317,31 @@ export default function DequantizationChapter({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            Write ‖A_i‖² for the squared length of row i, the sum of the
-            squares of its entries, and ‖A‖_F² for the sum over all rows: the
+            Write <Ai />² for the squared length of row i, the sum of the
+            squares of its entries, and <AF />² for the sum over all rows: the
             squared <b>Frobenius norm</b>. <b>Length-squared sampling</b> draws
             row i with probability
           </p>
-          <MathText value="p_i = \frac{\|A_i\|^2}{\|A\|_F^2}" display />
+          <MathText value="p_i = \frac{\|A_i\|^2}{\|A\|_F^2}" block />
           <p>
-            and then, inside that row, draws entry j with probability
-            A_ij²/‖A_i‖². The two steps together draw entry (i, j) with
-            probability A_ij²/‖A‖_F²: each entry by its share of the whole
+            and then, inside that row, draws entry j with probability{' '}
+            <Aij />²/<Ai />². The two steps together draw entry (i, j) with
+            probability <Aij />²/<AF />²: each entry by its share of the whole
             matrix&apos;s squared size.
           </p>
           <p>
             Compare a quantum computer. The data structure of part 01 prepares
-            the state of row i, with amplitude A_ij/‖A_i‖ on |j⟩. Measuring it
-            gives j with probability A_ij²/‖A_i‖² (see{' '}
+            the state of row i, with amplitude <Aij />/<Ai /> on |j⟩. Measuring
+            it gives j with probability <Aij />²/<Ai />² (see{' '}
             <LessonLink id="probability_for_quantum" /> for the Born rule). That
             is exactly the second step. Preparing a superposition over rows
-            weighted by ‖A_i‖/‖A‖_F and measuring gives the first.
+            weighted by <Ai />/<AF /> and measuring gives the first.
           </p>
           <p>
             A classical computer can do both steps fast with a binary tree of
-            partial sums. Each leaf holds A_ij². Each node holds the sum of its
-            children. To sample, start at the root and go left or right in
-            proportion to the two sums, which takes about log2(n) steps. The
+            partial sums. Each leaf holds <Aij />². Each node holds the sum of
+            its children. To sample, start at the root and go left or right in
+            proportion to the two sums, which takes about log₂(n) steps. The
             quantum data structure of Kerenidis and Prakash stores the same
             sums. So the fair classical rival to &quot;the data is already in
             quantum-accessible memory&quot; is &quot;the data is already in this
@@ -327,7 +352,7 @@ export default function DequantizationChapter({ page = 0 }) {
         <Figure
           id="lengthsq"
           label="Length-squared sampling on a 5 by 4 matrix"
-          caption="Each row shows its squared length ‖A_i‖² and its probability out of ‖A‖_F² = 64. Under each entry: how many of 1,000 seeded two-step draws landed there, then the prediction 1,000 · A_ij²/64. Press Draw again for a new seed. The counts scatter around the predictions; a zero entry is never drawn, and row 2, with squared length 1, is expected only about 16 times."
+          caption={<>Each row shows its squared length <Ai />² and its probability out of <AF />² = 64. Under each entry: how many of 1,000 seeded two-step draws landed there, then the prediction 1,000 · <Aij />²/64. Press Draw again for a new seed. The counts scatter around the predictions; a zero entry is never drawn, and row 2, with squared length 1, is expected only about 16 times.</>}
         >
           <DeqLengthSquared />
         </Figure>
@@ -338,12 +363,12 @@ export default function DequantizationChapter({ page = 0 }) {
           title="Sampling by hand"
           question="Rows of A are (3, 4, 0, 0), (1, 0, 0, 0), (0, 2, 1, 2), (2, 2, 1, 0), (0, 0, 4, 2). What is the probability of drawing entry (1, 2)?"
           steps={[
-            { do: 'Squared lengths: 25, 1, 9, 9, 20. Sum ‖A‖_F² = 64.', why: '3² + 4² = 25, and so on.' },
-            { do: 'Row 1 is drawn with probability 25/64 = 0.39.', why: 'p_1 = ‖A_1‖²/‖A‖_F².' },
-            { do: 'Inside row 1, column 2 is drawn with probability 16/25.', why: 'A_12² = 16 out of 25.' },
+            { do: <>Squared lengths: 25, 1, 9, 9, 20. Sum <AF />² = 64.</>, why: '3² + 4² = 25, and so on.' },
+            { do: 'Row 1 is drawn with probability 25/64 = 0.39.', why: <>p<sub>1</sub> = ‖A<sub>1</sub>‖²/<AF />².</> },
+            { do: 'Inside row 1, column 2 is drawn with probability 16/25.', why: <>A<sub>12</sub>² = 16 out of 25.</> },
             { do: '25/64 × 16/25 = 16/64 = 0.25.', why: 'The row length cancels.' },
           ]}
-          answer={<p>A quarter, which is A_12²/‖A‖_F² = 16/64. In Fig. 3 with seed 1, row 1 is drawn 406 times out of 1,000 (predicted 391) and entry (1, 2) 267 times (predicted 250).</p>}
+          answer={<p>A quarter, which is A<sub>12</sub>²/<AF />² = 16/64. In Fig. 3 with seed 1, row 1 is drawn 406 times out of 1,000 (predicted 391) and entry (1, 2) 267 times (predicted 250).</p>}
         />
 
         <Rail>
@@ -352,9 +377,10 @@ export default function DequantizationChapter({ page = 0 }) {
             truth="It is the same assumption. The quantum algorithm needs the partial sums stored so it can prepare row states; the classical algorithm uses the same sums to draw samples. Giving the quantum side the structure and the classical side only entry lookups compares two different inputs."
           />
           <Takeaway>
-            Length-squared sampling draws row i with probability ‖A_i‖²/‖A‖_F²
-            and then entry j with probability A_ij²/‖A_i‖². It is what measuring
-            a prepared row state gives, done classically from a tree of sums.
+            Length-squared sampling draws row i with probability{' '}
+            <Ai />²/<AF />² and then entry j with probability <Aij />²/<Ai />².
+            It is what measuring a prepared row state gives, done classically
+            from a tree of sums.
           </Takeaway>
         </Rail>
         </Split>
@@ -381,7 +407,7 @@ export default function DequantizationChapter({ page = 0 }) {
             Take k rows of A drawn by length-squared sampling. Their{' '}
             <b>span</b> is every combination of those rows. Project each row of
             A onto that span, meaning replace it by its closest point in the
-            span, and measure what is left over: the share of ‖A‖_F² outside
+            span, and measure what is left over: the share of <AF />² outside
             the span. That share is the <b>error</b>. 0 means the k rows
             capture all of A.
           </p>
@@ -390,9 +416,10 @@ export default function DequantizationChapter({ page = 0 }) {
             length-squared rows, the span contains a rank-r matrix whose
             expected error is at most
           </p>
-          <MathText value="\frac{\|A - A_r\|_F^2}{\|A\|_F^2} + \frac{r}{k}" display />
+          <MathText value="\frac{\|A - A_r\|_F^2}{\|A\|_F^2} + \frac{r}{k}" block />
           <p>
-            where A_r is the best rank-r approximation of A. The first term is
+            where A<sub>r</sub> is the best rank-r approximation of A. The
+            first term is
             what no rank-r matrix can capture, small when A is close to rank r.
             The second falls like 1/k and does not depend on the size of A.
             That is why a sample of fixed size works on a matrix of any size.
@@ -402,7 +429,8 @@ export default function DequantizationChapter({ page = 0 }) {
             noise. The tastes differ in popularity: 104, 52, 26, 12 and 6
             users. The rare tastes belong to heavy users with longer rows, so
             each taste carries about a fifth of ‖A‖_F². Length-squared sampling
-            draws each taste by its share; uniform sampling draws by headcount
+            draws each taste by its share. <b>Uniform sampling</b>, which picks
+            every row with the same probability, draws by headcount
             and keeps missing the rare ones.
           </p>
           <p>
@@ -417,7 +445,7 @@ export default function DequantizationChapter({ page = 0 }) {
         <Figure
           id="rowspace"
           label="Share of the matrix missed after sampling k rows"
-          caption="200 users by 60 items. Each curve is the mean over 40 seeded runs of the share of ‖A‖_F² outside the span of k sampled rows. Solid: length-squared sampling. Dashed: uniform sampling. Dotted, on the rank 5 matrix only: the Frieze-Kannan-Vempala bound. Drag k. On the rank 5 matrix the solid curve falls quickly towards the noise; on the full-rank matrix both curves fall only slowly."
+          caption={<>200 users by 60 items. Each curve is the mean over 40 seeded runs of the share of <AF />² outside the span of k sampled rows. Solid: length-squared sampling. Dashed: uniform sampling. Dotted, on the rank 5 matrix only: the Frieze-Kannan-Vempala bound. Drag k. On the rank 5 matrix the solid curve falls quickly towards the noise; on the full-rank matrix both curves fall only slowly.</>}
         >
           <DeqRowSpace />
         </Figure>
@@ -464,7 +492,7 @@ export default function DequantizationChapter({ page = 0 }) {
         index={5}
         eyebrow="What survives"
         title="Low-rank speedups fell; others did not, and gaps remain"
-        lede="The same technique dequantized a family of low-rank quantum machine learning algorithms. It does not reach sparse high-rank problems, simulation or quantum data."
+        lede="The same technique dequantized a family of low-rank quantum machine learning algorithms. It does not reach sparse high-rank problems, simulation, factoring or quantum data."
       >
         <Split>
         <Prose>
@@ -481,28 +509,33 @@ export default function DequantizationChapter({ page = 0 }) {
             algorithms themselves.
           </p>
           <p>
-            Three kinds of speedup are <b>not</b> reached by these methods.
+            Four kinds of speedup are <b>not</b> reached by these methods.
           </p>
           <ul>
-            <li><b>Sparse, high-rank linear algebra.</b> <LessonLink id="hhl_algorithm" /> on a sparse, well-conditioned matrix uses sparsity, not low rank. Matrix inversion in that setting is BQP-complete (Harrow, Hassidim and Lloyd 2009), so a classical algorithm for it would simulate any quantum computation.</li>
+            <li><b>Sparse, high-rank linear algebra.</b> <LessonLink id="hhl_algorithm" /> on a sparse, well-conditioned matrix uses sparsity, not low rank. Matrix inversion in that setting is BQP-complete (Harrow, Hassidim and Lloyd 2009). BQP is the class of problems a quantum computer solves efficiently, and BQP-complete means among the hardest of them, so an efficient classical algorithm for it would simulate any quantum computation efficiently.</li>
             <li><b>Hamiltonian simulation.</b> Simulating the dynamics of a local quantum system is also BQP-complete; see <LessonLink id="hamiltonian_simulation" />.</li>
+            <li><b>Factoring.</b> Shor&apos;s algorithm has no data matrix to sample at all. Its speedup rests on there being no fast classical factoring algorithm, which is widely believed but not proved.</li>
             <li><b>Learning from quantum data.</b> When the input is a quantum state from an experiment, there is no classical tree of sums to sample from. Exponential separations in the number of experiments are proved here (for example Huang, Kueng and Preskill 2021).</li>
           </ul>
           <p>
-            &quot;Not dequantized&quot; is not &quot;proved faster&quot;: the
-            first two rest on the assumption that BQP is larger than BPP. And
+            &quot;Not dequantized&quot; is not &quot;proved faster&quot;. The
+            first two rest on the assumption that BQP is larger than BPP, the
+            class a classical computer with random numbers solves efficiently.
+            Factoring rests on the absence of a fast classical algorithm. And
             for what was dequantized, a polynomial gap remains. Bakshi and Tang
             (2024) give a classical singular value transformation costing about
-            d^11 k^2 / ε^2 for a degree-d polynomial, where the quantum one
-            costs about d√k/ε after loading. Fig. 5 shows how large that gap
-            can be.
+            d<sup>11</sup>k<sup>2</sup>/ε<sup>2</sup> for a degree-d polynomial,
+            where the quantum one costs about d√k/ε after loading. Here k is
+            the <b>stable rank</b> <AF />²/‖A‖², which is at most the rank (‖A‖
+            is the largest singular value). Fig. 5 shows how large that gap can
+            be.
           </p>
         </Prose>
 
         <Figure
           id="gap"
           label="The polynomial gap after dequantization"
-          caption="Operations, as powers of ten with constants and log factors dropped, for applying a degree-d polynomial to a rank-k matrix. Cyan: quantum singular value transformation, d√k/ε, after the data is loaded. Coloured: Bakshi and Tang (2024), d¹¹k²/ε². Grey: the previous classical bound they quote, d²²k³/ε⁶. None depends on the matrix size. Drag d and k and pick ε: the gap is polynomial and can still be many powers of ten."
+          caption="Operations, as powers of ten with constants and log factors dropped, for applying a degree-d polynomial to a rank-k matrix. Cyan: quantum singular value transformation, d√k/ε, after the data is loaded. Coloured: Bakshi and Tang (2024), d¹¹k²/ε². Grey: the previous classical bound they quote, from Chia et al. (2020), d²²k³/ε⁶. None depends on the matrix size. Drag d and k and pick ε: the gap is polynomial and can still be many powers of ten."
         >
           <DeqGap />
         </Figure>
@@ -513,9 +546,9 @@ export default function DequantizationChapter({ page = 0 }) {
           title="How big a polynomial gap is"
           question="Take d = 10, k = 10 and ε = 0.1. Compute the three costs in Fig. 5."
           steps={[
-            { do: 'Quantum: 10 × √10 / 0.1 = 316, about 10^2.5.', why: 'd√k/ε.' },
-            { do: 'Bakshi and Tang: 10^11 × 10^2 / 10^−2 = 10^15.', why: 'd¹¹k²/ε².' },
-            { do: 'Previous bound: 10^22 × 10^3 / 10^−6 = 10^31.', why: 'd²²k³/ε⁶.' },
+            { do: <>Quantum: 10 × √10 / 0.1 = 316, about <Ten e={2.5} />.</>, why: 'd√k/ε.' },
+            { do: <>Bakshi and Tang: <Ten e={11} /> × <Ten e={2} /> / <Ten e="−2" /> = <Ten e={15} />.</>, why: 'd¹¹k²/ε².' },
+            { do: <>Previous bound: <Ten e={22} /> × <Ten e={3} /> / <Ten e="−6" /> = <Ten e={31} />.</>, why: 'd²²k³/ε⁶.' },
           ]}
           answer={<p>The 2024 classical algorithm cut 16 powers of ten from the previous bound, and still sits 12.5 powers of ten above the quantum cost at these parameters. Polynomial, but not small. These are upper bounds with constants dropped, so they compare how costs scale, not measured running times.</p>}
         />
@@ -523,12 +556,12 @@ export default function DequantizationChapter({ page = 0 }) {
         <Rail>
           <Trap
             claim="Dequantization showed that quantum machine learning has no speedups."
-            truth="It removed exponential speedups for low-rank problems on classical data under sample and query access. Polynomial gaps remain there, and sparse high-rank problems, simulation and learning from quantum data are untouched by it."
+            truth="It removed exponential speedups for low-rank problems on classical data under sample and query access. Polynomial gaps remain there, and sparse high-rank problems, simulation, factoring and learning from quantum data are untouched by it."
           />
           <Takeaway>
             Low-rank QML on classical data was dequantized to within a
             polynomial. HHL on sparse well-conditioned matrices, Hamiltonian
-            simulation and learning from quantum data were not. The remaining
+            simulation, factoring and learning from quantum data were not. The remaining
             polynomial gaps can be large.
           </Takeaway>
         </Rail>
@@ -564,18 +597,19 @@ export default function DequantizationChapter({ page = 0 }) {
             <li><b>Realistic sizes and constants.</b> Asymptotic exponents hide constants. Estimate wall-clock time at the sizes where the method would be used.</li>
           </ol>
           <p>
-            Fig. 6 applies items 3 and 4 to a sparse linear system, in a cost
-            model with constants dropped. Classical conjugate gradient costs
+            Fig. 6 applies items 3 and 4 to a sparse linear system. It uses a
+            simple cost model with constants dropped, not a published bound. Classical conjugate gradient costs
             about N s √κ log(1/ε) for an N × N matrix with s nonzeros per row
             and condition number κ (the ratio of largest to smallest singular
-            value). One quantum solve costs about s κ log(N) log(1/ε). Loading
+            value). In the model, one quantum solve costs about s κ log(N)
+            log(1/ε). Loading
             the right-hand side costs about N. Reading out one expectation value
             needs about 1/ε repetitions; reading every entry of the solution
-            needs about N/ε².
+            needs about N/ε<sup>2</sup>.
           </p>
           <p>
-            The result depends on what is read out. One number, at N = 10^6
-            and κ = 100, favours the quantum side. Every entry erases the
+            The result depends on what is read out. One number, at N ={' '}
+            <Ten e={6} /> and κ = 100, favours the quantum side. Every entry erases the
             advantage at any size. <LessonLink id="hhl_algorithm" /> goes
             through these conditions for HHL in detail.
           </p>
@@ -593,12 +627,12 @@ export default function DequantizationChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="One number against every entry"
-          question="N = 10^6, s = 10, κ = 100, ε = 0.01. Compare classical and quantum costs for one expectation value and for every entry."
+          question={<>N = <Ten e={6} />, s = 10, κ = 100, ε = 0.01. Compare classical and quantum costs for one expectation value and for every entry.</>}
           steps={[
-            { do: 'Classical: 10^6 × 10 × 10 × log2(100) = 6.6 × 10^8.', why: 'N s √κ log2(1/ε), with log2(100) = 6.64.' },
-            { do: 'One quantum solve: 10 × 100 × log2(10^6) × 6.64 = 1.3 × 10^5.', why: 's κ log2(N) log2(1/ε).' },
-            { do: 'One number: 10^6 + 1.3 × 10^5 × 100 = 1.4 × 10^7.', why: 'Loading plus 1/ε = 100 repetitions.' },
-            { do: 'Every entry: 1.3 × 10^5 × 10^6 / 10^−4 = 1.3 × 10^15.', why: 'N/ε² = 10^10 repetitions.' },
+            { do: <>Classical: <Ten e={6} /> × 10 × 10 × log₂(100) = 6.6 × <Ten e={8} />.</>, why: 'N s √κ log₂(1/ε), with log₂(100) = 6.64.' },
+            { do: <>One quantum solve: 10 × 100 × 19.9 × 6.64 = 1.3 × <Ten e={5} />.</>, why: 's κ log₂(N) log₂(1/ε), with log₂(10⁶) = 19.9.' },
+            { do: <>One number: <Ten e={6} /> + 1.3 × <Ten e={5} /> × 100 = 1.4 × <Ten e={7} />.</>, why: 'Loading plus 1/ε = 100 repetitions.' },
+            { do: <>Every entry: 1.3 × <Ten e={5} /> × <Ten e={10} /> = 1.3 × <Ten e={15} />, plus loading.</>, why: 'N/ε² = 10¹⁰ repetitions.' },
           ]}
           answer={<p>For one number the quantum model is about 47 times cheaper; for every entry it is about two million times more expensive. Same algorithm, same matrix: the output asked for decides the verdict.</p>}
         />
@@ -658,8 +692,8 @@ export default function DequantizationChapter({ page = 0 }) {
             fair when data really is classical and must be loaded? Are the
             remaining polynomial gaps tight, or can classical algorithms close
             them further? Which learning tasks on classical data keep an
-            exponential speedup? The open questions at the end of the lesson
-            take these up.
+            exponential speedup? The open questions at the end of the lesson,
+            stated as of 2026, take these up.
           </p>
         </Prose>
 
@@ -676,7 +710,7 @@ export default function DequantizationChapter({ page = 0 }) {
         <Rail>
           <Trap
             claim="A problem that has not been dequantized has a proven quantum speedup."
-            truth="Only a few separations are proved outright, mostly for quantum data or in query and oracle models. The rest rest on complexity assumptions such as BQP being larger than BPP, or simply on no classical algorithm having been found yet."
+            truth="Only a few separations are proved outright, mostly for quantum data or in query and oracle models. The others depend on complexity assumptions such as BQP being larger than BPP, or simply on no classical algorithm having been found yet."
           />
         </Rail>
         <Rail>
@@ -691,7 +725,7 @@ export default function DequantizationChapter({ page = 0 }) {
 
         <SelfCheck
           question="A new quantum algorithm works on a dense classical matrix that is close to rank 20 and outputs one sample. What do you expect a classical rival to look like?"
-          answer="A Tang-style algorithm: length-squared sampling from a tree of partial sums, a small sketch of about polynomially many rows in the rank and the precision, and a sample drawn from the reconstructed row. Its cost should be polylogarithmic in the size and polynomially worse in rank and precision."
+          answer="A Tang-style algorithm: length-squared sampling from a tree of partial sums, a small sketch whose number of rows is a polynomial in the rank and in 1/ε, and a sample drawn from the reconstructed row. Its cost should be polylogarithmic in the size and polynomially worse in rank and precision."
         />
       </Part>
       )}
@@ -730,7 +764,7 @@ export default function DequantizationChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The last lesson of this course. The lab below samples rows by length, builds a toy recommender from them and compares the published costs. The course capstone, the <Link to="/projects/hhl-linear-systems" className="lesson-link">HHL linear systems project</Link>, solves a small system and tests every condition its speedup needs.</>}
+        lede={<>The last lesson of this course. The lab below samples rows by length, builds a toy recommender from them and compares the published costs. The course capstone, the <Link to="/projects/hhl-linear-systems" className="lesson-link">HHL linear systems project</Link>, solves a small system and tests every condition its speedup needs. The open questions below are stated as of 2026.</>}
         settled={[
           'State what the quantum recommendation algorithm computes and the data structure it assumes.',
           'Explain what Tang\'s algorithm matches, and its cost in rank and precision.',
@@ -741,7 +775,7 @@ export default function DequantizationChapter({ page = 0 }) {
         deferred={[
           {
             k: 'The singular value transformation framework',
-            v: 'The general classical algorithm of Chia et al. (2020) and its improvement by Bakshi and Tang (2024) were quoted, not derived. Both build on the sampling step of part 03.',
+            v: 'The general classical algorithm of Chia, Gilyén, Li, Lin, Tang and Wang (2020) and its improvement by Bakshi and Tang (2024) were quoted, not derived. Both build on the sampling step of part 03.',
           },
           {
             k: 'Quantum data',

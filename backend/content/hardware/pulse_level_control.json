@@ -48,7 +48,7 @@
           "The area is wrong and must be raised further"
         ],
         "answer": "Level 2 shifts the energy of |1⟩ during the pulse, a phase error that DRAG cancels",
-        "explanation": "Leakage of 2.75e-5 cannot explain an error of 0.0065. The nearby level pushes |1⟩ during the pulse, which acts like a detuning. The quadrature at β = −1/2 cancels that shift to first order, and P1 rises to 1.0000."
+        "explanation": "Leakage of 2.75e-5 cannot explain a P1 that falls 0.0065 short of 1. The nearby level |2⟩ pushes the energy of |1⟩ during the pulse, which acts like a detuning. The quadrature at β = −1/2 cancels that shift to first order, and P1 rises to 1.0000."
       },
       "steps": [
         "Choose Gaussian, α = −250 MHz, length 20 ns, detuning 0, β 0, and press Find π amplitude.",
@@ -184,7 +184,7 @@
         "The two values are the same within the error of the simulation"
       ],
       "answer": "The gate error is mostly phase error from the shifted |1⟩, which β = −1/2 cancels; β = −1 only zeroes the spectrum at the 1 to 2 transition",
-      "explanation": "At 20 ns the Gaussian's leakage is 2.7e-5 but its error is 4.3e-3, nearly all phase error. β = −1/2 cuts the error 230-fold to 1.9e-5. β = −1 cuts the leakage to about 1e-10 and leaves the error near 4.4e-3. Q integrates to zero at any β, so the area is unchanged."
+      "explanation": "At 20 ns the Gaussian's leakage is 2.7 × 10⁻⁵ but its gate error is 4.3 × 10⁻³, so nearly all of the error is phase error. β = −1/2 cuts the error 230-fold to 1.9 × 10⁻⁵ (and the leakage only fourfold). β = −1 cuts the leakage to about 10⁻¹⁰ but leaves the error near 4.4 × 10⁻³. The tempting answer, that the area changes, is wrong: Q integrates to zero at any β."
     },
     {
       "question": "In an echoed cross-resonance gate (CR+, X on the control, CR−, X on the control), which term survives?",

@@ -30,7 +30,7 @@
       },
       "steps": [
         "Set λ₁ to 1.00, λ₂ to 3.00, the angle of b to 0°, the register to 2 qubits and C to 1.00.",
-        "Read κ = 3.000 and the register bars: 0.5 at reading 1 and 0.5 at reading 3.",
+        "Read κ = 3.000. The register shows two equal bars, at readings 1 and 3: each eigenvalue sits on the grid.",
         "Read P(ancilla 1) = 0.556, the output state (0.894, −0.447), the classical |x⟩ (0.894, −0.447) and fidelity 1.000.",
         "Set C to 0.50. Read P(ancilla 1) = 0.139 and fidelity 1.000: a smaller C only costs runs.",
         "Set C to 2.00. Read P(ancilla 1) = 0.722 and fidelity 0.931: a C above the smallest eigenvalue gives a wrong answer."
@@ -52,7 +52,7 @@
       },
       "steps": [
         "Set λ₁ to 1.00, λ₂ to 2.50, the angle of b to 0°, C to 1.00 and the register to 2 qubits.",
-        "Read the register bars: the eigenvalue 2.5 puts 0.213 on each of the readings 2 and 3, and a little on 0 and 1.",
+        "Look at the register bars: the eigenvalue 2.5 now splits between the readings 2 and 3 (0.213 each) and leaks a little onto 0 and 1, so no bar sits at 2.5.",
         "Read P(ancilla 1) = 0.614 and fidelity 0.969.",
         "Set the register to 3 qubits. Read the grid step 0.500, P(ancilla 1) = 0.580 and fidelity 1.000."
       ]
@@ -69,11 +69,11 @@
           "About 0.5"
         ],
         "answer": "About 0.028, that is 1/36",
-        "explanation": "With b on one eigenvector the success probability is (C/λ)² = (0.5/3)² = 1/36. Since C = λ_min, this is 1/κ² with κ = 6. The 1/9 is the same system with λ_min = 1."
+        "explanation": "With b on one eigenvector the success probability is (C/λ)² = (0.5/3)² = 1/36. Since C equals the smaller eigenvalue, this is 1/κ² with κ = 6. The 1/9 is the same system with the smaller eigenvalue at 1."
       },
       "steps": [
         "Set the register to 3 qubits, λ₁ to 1.00, λ₂ to 3.00, the angle of b to 45° and C to 1.00.",
-        "Read β on λ_min = 0.000 and β on λ_max = 1.000: b lies on the large eigenvalue.",
+        "Read β on smaller λ = 0.000 and β on larger λ = 1.000: b lies on the large eigenvalue.",
         "Read κ = 3.000, P(ancilla 1) = 0.111 and 9.0 runs per success.",
         "Set λ₁ to 0.50 and press Set C to the smallest eigenvalue.",
         "Read κ = 6.000, P(ancilla 1) = 0.028 and 36.0 runs per success: doubling κ quadrupled the runs."
@@ -119,7 +119,7 @@
         "16"
       ],
       "answer": "4",
-      "explanation": "κ = |λ|max / |λ|min = 2/0.5 = 4. 16 is κ², the order of the number of runs without amplitude amplification in the worst case.",
+      "explanation": "κ is the largest eigenvalue size over the smallest: 2/0.5 = 4. 16 is κ², the order of the number of runs without amplitude amplification in the worst case.",
       "drill": {
         "type": "numeric",
         "prompt": "A Hermitian matrix has eigenvalues 0.25, 1 and 3. Compute its condition number κ.",

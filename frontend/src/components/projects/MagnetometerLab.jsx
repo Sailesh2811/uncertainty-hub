@@ -15,7 +15,7 @@ import { railKeyDown } from './labRail.js'
 //      fringe scan (P against the wait τ, 30 waits from 0.1 to 3 µs, as code
 //      step 5) and fit the field by a χ² grid search.
 //   2. **Wait time**: sensitivity η against τ with the optimum marked, an
-//      overhead per shot, and a switch for photon-counting readout (σR).
+//      dead time per shot (t_dead in the brief), and a switch for photon-counting readout (σR).
 //   3. **Echo**: a Hahn echo in an AC field b·sin(2πft); the response against
 //      f with its peak at 0.93/τ, and the amplitude recovered from counts.
 //
@@ -39,6 +39,8 @@ const svgStyle = { display: 'block', margin: '0 auto', width: '100%', maxWidth: 
 
 const scaleX = (lo, hi) => (v) => PAD.l + ((v - lo) / (hi - lo)) * (W - PAD.l - PAD.r)
 const scaleY = (lo, hi) => (v) => PAD.t + ((hi - v) / (hi - lo)) * (H - PAD.t - PAD.b)
+/** A sensitivity in T/√Hz as a bare number of nT/√Hz, for the big readout. */
+const nT = (eta) => { const v = eta * 1e9; return v >= 100 ? v.toFixed(0) : v.toFixed(2) }
 const pathOf = (pts, X, Y) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(' ')
 
 /** P against τ: the dephased model dashed, measured points with error bars, the fit solid. */
@@ -151,11 +153,11 @@ export default function MagnetometerLab() {
   const [t2Star, setT2Star] = useState(2)
   const [c0, setC0] = useState(1)
   const [shotIdx, setShotIdx] = useState(3)
-  const [seed, setSeed] = useState(11)
+  const [seed, setSeed] = useState(21)
   const [points, setPoints] = useState(null)
   const [fit, setFit] = useState(null)
   const [tau, setTau] = useState(0.5)
-  const [overhead, setOverhead] = useState(2)
+  const [tDead, setTDead] = useState(2)
   const [photons, setPhotons] = useState(false)
   const [acField, setAcField] = useState(1.2)
   const [acFreq, setAcFreq] = useState(0.05)
@@ -167,6 +169,8 @@ export default function MagnetometerLab() {
   // A new field, coherence, contrast or shot count makes the scan stale.
   function changeFringe(fn) { fn(); setPoints(null); setFit(null) }
   function changeEcho(fn) { fn(); setEchoRun(null) }
+  // T2* sets the echo's T2 (30 T2*) as well, so it makes both results stale.
+  function changeT2Star(v) { setT2Star(v); setPoints(null); setFit(null); setEchoRun(null) }
 
   function measure() {
     const next = seed + 1
@@ -179,7 +183,8 @@ export default function MagnetometerLab() {
   }
 
   const sigmaR = readoutSigmaR(TYPICAL_PHOTONS.a0, TYPICAL_PHOTONS.a1)
-  const waitOpts = useMemo(() => ({ t2Star, overhead, c0, sigmaR: photons ? sigmaR : 1 }), [t2Star, overhead, c0, photons, sigmaR])
+  // magnetometer.js names the dead time `overhead`; the reader sees t_dead, as in the Ramsey lesson.
+  const waitOpts = useMemo(() => ({ t2Star, overhead: tDead, c0, sigmaR: photons ? sigmaR : 1 }), [t2Star, tDead, c0, photons, sigmaR])
   const best = useMemo(() => bestWait(waitOpts), [waitOpts])
   const etaNow = sensitivity(tau, waitOpts)
 
@@ -208,7 +213,7 @@ export default function MagnetometerLab() {
       if (!points) return { text: `Press Measure: 30 waits from 0.1 to 3 µs, ${shots.toLocaleString()} shots each. Each point is the fraction of shots that read 1.`, cta: { label: 'Measure the fringe', do: 'measure' } }
       if (!fit) return { text: 'Each bar is √(p(1 − p)/N). The dashed curve is the truth, which a real experiment never sees. Fit the field from the points alone.', cta: { label: 'Fit the field', do: 'fit' } }
       return {
-        text: `The fit gives ${fit.b.toFixed(3)} ± ${fit.sigma.toFixed(3)} µT against a true ${field.toFixed(1)} µT, ${offBy.toFixed(2)} sigma away. Lower T2* or the shots and watch the uncertainty grow. Next, which single wait is best.`,
+        text: `The fit gives ${fit.b.toFixed(3)} ± ${fit.sigma.toFixed(3)} µT against a true ${field.toFixed(1)} µT, ${offBy.toFixed(2)} sigma away.${offBy > 2 ? ' A miss beyond 2 sigma happens in about 1 run in 20; Measure again to see a fresh scan.' : ''} Lower T2* or the shots and watch the uncertainty grow. Next, which single wait is best.`,
         jump: 'wait',
       }
     }
@@ -272,9 +277,9 @@ export default function MagnetometerLab() {
           <div className="qrng-screen">
             <div className="qrng-readout">
               <span className="qrng-screen-label">Fitted field</span>
-              <span className="qrng-readout-value">{fit ? `${fit.b.toFixed(2)} µT` : '--'}</span>
+              <span className="qrng-readout-value">{fit ? fit.b.toFixed(2) : '--'}</span>
               <span className="qrng-readout-meta">
-                {fit ? <>± {fit.sigma.toFixed(3)} µT · χ² {fit.chi2.toFixed(1)} for 30 points</> : points ? 'Measured, not yet fitted' : 'No scan yet'}
+                {fit ? <>µT, ± {fit.sigma.toFixed(3)} · χ² {fit.chi2.toFixed(1)} for 30 points</> : points ? 'Measured, not yet fitted' : 'No scan yet'}
               </span>
             </div>
             <div className="tomo-sweep-wrap">
@@ -287,12 +292,12 @@ export default function MagnetometerLab() {
         {stage === 'wait' && (
           <div className="qrng-screen">
             <div className="qrng-readout">
-              <span className="qrng-screen-label">Sensitivity at τ</span>
-              <span className="qrng-readout-value">{fmtEta(etaNow)}</span>
-              <span className="qrng-readout-meta">best {fmtEta(best.eta)} at {best.tau.toFixed(3)} µs</span>
+              <span className="qrng-screen-label">Sensitivity at this wait</span>
+              <span className="qrng-readout-value">{nT(etaNow)}</span>
+              <span className="qrng-readout-meta">nT/√Hz; best {fmtEta(best.eta)} at {best.tau.toFixed(3)} µs</span>
             </div>
             <div className="tomo-sweep-wrap">
-              <span className="qrng-screen-label">η against the wait (circle: the best wait)</span>
+              <span className="qrng-screen-label">Sensitivity against the wait (circle: the best wait)</span>
               <WaitChart opts={waitOpts} tau={tau} best={best} />
             </div>
           </div>
@@ -302,9 +307,9 @@ export default function MagnetometerLab() {
           <div className="qrng-screen">
             <div className="qrng-readout">
               <span className="qrng-screen-label">Recovered amplitude</span>
-              <span className="qrng-readout-value">{echoRun && !echoRun.folded ? `${echoRun.bHat.toFixed(3)} µT` : '--'}</span>
+              <span className="qrng-readout-value">{echoRun && !echoRun.folded ? echoRun.bHat.toFixed(3) : '--'}</span>
               <span className="qrng-readout-meta">
-                phase {echoPh.toFixed(3)} rad · peak at {peak.fTimesTau.toFixed(2)}/τ = {peak.f.toFixed(4)} MHz
+                {echoRun && !echoRun.folded ? 'µT · ' : ''}phase {echoPh.toFixed(3)} rad · peak at {peak.fTimesTau.toFixed(2)}/τ = {peak.f.toFixed(4)} MHz
               </span>
             </div>
             <div className="tomo-sweep-wrap">
@@ -411,7 +416,7 @@ export default function MagnetometerLab() {
                 <Slider label="Field B" value={field} shown={`${field.toFixed(1)} µT`} sub="the field the fit must find"
                   min={0} max={40} step={0.1} onChange={(v) => changeFringe(() => setField(v))} valuetext={`${field.toFixed(1)} microtesla`} />
                 <Slider label="T2*" value={t2Star} shown={`${t2Star.toFixed(1)} µs`} sub="dephasing time; natural diamond is about 2"
-                  min={0.5} max={5} step={0.1} onChange={(v) => changeFringe(() => setT2Star(v))} valuetext={`${t2Star.toFixed(1)} microseconds`} />
+                  min={0.5} max={5} step={0.1} onChange={changeT2Star} valuetext={`${t2Star.toFixed(1)} microseconds`} />
                 <Slider label="Contrast c0" value={c0} shown={c0.toFixed(2)} sub="fringe height before dephasing"
                   min={0.3} max={1} step={0.05} onChange={(v) => changeFringe(() => setC0(v))} />
               </div>
@@ -427,21 +432,21 @@ export default function MagnetometerLab() {
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">Shot budget</span>
-                <span className="qrng-stage-note">η = σR √(τ + overhead) / (2πγτC(τ)), the field error after one second.</span>
+                <span className="qrng-stage-note">η = σR √(τ + t<sub>dead</sub>) / (2πγτC(τ)), the field error after one second.</span>
               </header>
               <div className="tomo-device">
-                <Slider label="Overhead per shot" value={overhead} shown={`${overhead.toFixed(1)} µs`} sub="optical pumping and readout"
-                  min={0} max={5} step={0.1} onChange={setOverhead} valuetext={`${overhead.toFixed(1)} microseconds`} />
+                <Slider label="Dead time" value={tDead} shown={`${tDead.toFixed(1)} µs`} sub="per shot: optical pumping and readout"
+                  min={0} max={5} step={0.1} onChange={setTDead} valuetext={`${tDead.toFixed(1)} microseconds of dead time`} />
                 <Slider label="T2*" value={t2Star} shown={`${t2Star.toFixed(1)} µs`} sub="shared with the Fringe module"
-                  min={0.5} max={5} step={0.1} onChange={(v) => changeFringe(() => setT2Star(v))} valuetext={`${t2Star.toFixed(1)} microseconds`} />
+                  min={0.5} max={5} step={0.1} onChange={changeT2Star} valuetext={`${t2Star.toFixed(1)} microseconds`} />
               </div>
               <label className="tomo-switch">
                 <input type="checkbox" checked={photons} onChange={(e) => setPhotons(e.target.checked)} />
                 Count photons: {TYPICAL_PHOTONS.a0} photons per shot from |0⟩ and {TYPICAL_PHOTONS.a1} from |1⟩, typical for one NV, so σR = {sigmaR.toFixed(1)}
               </label>
               <p className="qrng-alpha-note">
-                With no overhead the best wait is exactly T2*/2. Dead time per shot makes a longer wait worth more, so the optimum moves
-                right: {bestWait({ ...waitOpts, overhead: 0 }).tau.toFixed(3)} µs with none, {best.tau.toFixed(3)} µs with {overhead.toFixed(1)} µs.
+                With no dead time the best wait is exactly T2*/2. Dead time per shot makes a longer wait worth more, so the optimum moves
+                right: {bestWait({ ...waitOpts, overhead: 0 }).tau.toFixed(3)} µs with none, {best.tau.toFixed(3)} µs with {tDead.toFixed(1)} µs.
               </p>
             </section>
           )}

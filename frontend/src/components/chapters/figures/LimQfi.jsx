@@ -43,7 +43,7 @@ export default function LimQfi() {
       </div>
 
       <svg viewBox={`0 0 ${S} ${S}`} role="img" style={{ maxWidth: 240, width: '100%', display: 'block', margin: '0 auto' }}
-        aria-label={`Bloch vector at tilt ${thetaDeg} degrees with length ${r.toFixed(2)}. Its equatorial part is ${(r * Math.sin(theta)).toFixed(2)} and F_Q is ${F.toFixed(3)}.`}>
+        aria-label={`Bloch vector at tilt ${thetaDeg} degrees with length ${r.toFixed(2)}. Its equatorial part is ${(r * Math.sin(theta)).toFixed(2)} and the quantum Fisher information is ${F.toFixed(3)}.`}>
         <circle cx={cx} cy={cy} r={R} fill="none" stroke="var(--border)" />
         <line x1={cx - R} y1={cy} x2={cx + R} y2={cy} stroke="var(--border)" strokeDasharray="3 3" />
         <line x1={cx} y1={cy - R} x2={cx} y2={cy + R} stroke="var(--border)" strokeDasharray="3 3" />
@@ -59,7 +59,7 @@ export default function LimQfi() {
 
       <p className="fig-dm-readout">
         <span>r sin θ: <b>{(r * Math.sin(theta)).toFixed(3)}</b></span>
-        <span>F_Q = (r sin θ)²: <b>{F.toFixed(3)}</b></span>
+        <span>F<sub>Q</sub> = (r sin θ)²: <b>{F.toFixed(3)}</b></span>
       </p>
       <SettledReadout text={`Tilt ${thetaDeg} degrees, length ${r.toFixed(2)}: quantum Fisher information ${F.toFixed(3)}.`} />
     </div>

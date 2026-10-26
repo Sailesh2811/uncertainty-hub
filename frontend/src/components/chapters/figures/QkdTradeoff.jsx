@@ -50,7 +50,7 @@ export default function QkdTradeoff() {
         ))}
         <text x={W / 2} y={H - 4} fontSize="10" textAnchor="middle" fill="var(--text-secondary)">disturbance D</text>
         <line x1={sx(0)} y1={sy(1)} x2={sx(0.5)} y2={sy(0.5)} stroke="var(--border-strong)" strokeDasharray="4 3" />
-        <text x={sx(0.02)} y={sy(1) + 12} fontSize="9" fill="var(--text-muted)">1 − D</text>
+        <text x={sx(0.42)} y={sy(0.58) + 14} fontSize="9" textAnchor="middle" fill="var(--text-muted)">1 − D</text>
         <polyline points={pts.join(' ')} fill="none" stroke="var(--ch-accent)" strokeWidth="2" />
         <circle cx={sx(cross)} cy={sy(optimalGuess(cross))} r="3.5" fill="none" stroke="var(--text-secondary)" strokeWidth="1.5" />
         <text x={sx(cross) + 6} y={sy(optimalGuess(cross)) + 14} fontSize="9" fill="var(--text-secondary)">14.6%</text>

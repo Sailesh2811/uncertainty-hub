@@ -16,7 +16,8 @@ const lesson = JSON.parse(readFileSync(join(
   '..', '..', '..', '..', 'backend', 'content', 'hardware', 'sensors_in_the_field.json',
 ), 'utf8'))
 
-const read = (label) => screen.getByText(label, { selector: 'dt' }).nextElementSibling.textContent
+// A label may hold a <sub>, so match on the whole dt text rather than one text node.
+const read = (label) => [...document.querySelectorAll('dt')].find((dt) => dt.textContent === label).nextElementSibling.textContent
 const slider = (label) => document.querySelector(`input[aria-label="${label}"]`)
 const set = (label, value) => fireEvent.change(slider(label), { target: { value: String(value) } })
 const press = (group, name) => fireEvent.click(within(document.querySelector(`[aria-label="${group}"]`)).getByText(name))
@@ -50,9 +51,9 @@ describe('FieldSensorLab', () => {
     expect(Number(read('Short-τ slope'))).toBeCloseTo(-0.49, 2)
     press('Clock atom', 'Strontium')
     expect(read('Projection limit at 1 s')).toBe('2.35 × 10⁻¹⁷')
-    expect(read('Lowest σ_y')).toBe('5.92 × 10⁻¹⁹ at 1024 s')
+    expect(read('Lowest σy')).toBe('5.92 × 10⁻¹⁹ at 1024 s')
     set('Local oscillator flicker floor, power of ten', -17)
-    expect(read('Lowest σ_y')).toBe('7.28 × 10⁻¹⁸ at 256 s')
+    expect(read('Lowest σy')).toBe('7.28 × 10⁻¹⁸ at 256 s')
     for (const n of ['4.24 × 10⁻¹⁴', '0.49', '2.35 × 10⁻¹⁷', '5.92 × 10⁻¹⁹ at 1024 s', '7.28 × 10⁻¹⁸ at 256 s']) expect(steps(1)).toContain(n)
   })
 

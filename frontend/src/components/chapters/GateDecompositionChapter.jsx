@@ -56,19 +56,19 @@ const FIGURES = ['euler', 'native', 'identities', 'cnot-count', 'toffoli', 'coun
 const RECORD = [
   { k: 'Assumes', v: <><LessonLink id="single_gates" /> and <LessonLink id="multi_qubit_system" />: rotations of the Bloch sphere, H, S, T, CNOT and CZ.</> },
   { k: 'Figures', v: '7, each computed by multiplying the matrices it shows' },
-  { k: 'Practice', v: 'Nine worked examples, one self check per part' },
+  { k: 'Practice', v: 'Ten worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 const RECAP = [
-  { claim: 'Every one-qubit unitary is e^{iα} Rz(β) Ry(γ) Rz(δ).', rests: 'γ = 2 atan2(|U10|, |U00|); β ± δ from the phases of the bottom row once the determinant is 1 (Fig. 1).' },
+  { claim: 'Every one-qubit unitary is a global phase times Rz(β) Ry(γ) Rz(δ).', rests: 'γ = 2 atan2(|U10|, |U00|); β ± δ from the phases of the bottom row once the determinant is 1 (Fig. 1).' },
   { claim: 'A global phase changes nothing you can measure.', rests: 'It multiplies every amplitude by the same number, so every probability is the same.' },
-  { claim: 'On IBM hardware any one-qubit gate is rz sx rz sx rz, and H is rz(π/2) sx rz(π/2) up to the phase e^{iπ/4}.', rests: 'sx is Rz(−π/2) Ry(π/2) Rz(π/2) up to phase; an rz is a change of the phase of later pulses and takes no time (Fig. 2).' },
+  { claim: 'On IBM hardware any one-qubit gate is rz sx rz sx rz, and H is rz(π/2) sx rz(π/2) up to a global phase.', rests: 'sx is Rz(−π/2) Ry(π/2) Rz(π/2) up to phase; an rz is a change of the phase of later pulses and takes no time (Fig. 2).' },
   { claim: 'CZ takes one CNOT, SWAP three, and controlled-U at most two.', rests: 'CZ = (I ⊗ H) CNOT (I ⊗ H); the ABC construction of Nielsen and Chuang (Fig. 3).' },
-  { claim: 'Every two-qubit gate takes at most three CNOTs, and SWAP needs all three.', rests: 'Vidal and Dawson; Vatan and Williams (2004). The trace of γ(U) sorts gates into 0, 1, 2 or 3 (Fig. 4).' },
-  { claim: 'The Toffoli takes six CNOTs and seven T or T† gates.', rests: 'Nielsen and Chuang Fig. 4.9, multiplied out exactly (Fig. 5).' },
-  { claim: 'Almost every n-qubit unitary needs on the order of 4^n gates.', rests: 'It has 4^n − 1 parameters and each gate fixes at most 15 (Fig. 6).' },
-  { claim: 'Clifford plus T approximates any gate; an Rz to error ε costs about 3 log2(1/ε) T gates.', rests: 'Solovay-Kitaev; Ross and Selinger (2016). Brute force over H and T words improves only slowly (Fig. 7).' },
+  { claim: 'Every two-qubit gate takes at most three CNOTs, and SWAP needs all three.', rests: 'The KAK decomposition; Vidal and Dawson, Vatan and Williams, and Shende, Markov and Bullock (all 2004). The trace of γ(U) sorts gates into 0, 1, 2 or 3 (Fig. 4).' },
+  { claim: 'The Toffoli takes six CNOTs and seven T or T† gates.', rests: 'Nielsen and Chuang Fig. 4.9, multiplied out exactly (Fig. 5). Six CNOTs is the minimum (Shende and Markov), and so is seven T gates without helper qubits (Gosset and co-authors).' },
+  { claim: 'Almost every n-qubit unitary needs on the order of 4ⁿ gates.', rests: 'It has 4ⁿ − 1 parameters and each gate fixes at most 15 (Fig. 6).' },
+  { claim: 'Clifford plus T approximates any gate; an Rz to error ε costs about 3 log₂(1/ε) T gates.', rests: 'Solovay-Kitaev, length growing like a power (about 3.97) of log(1/ε); Ross and Selinger (2016), linear in log(1/ε). Brute force over H and T words improves only slowly (Fig. 7).' },
 ]
 
 export default function GateDecompositionChapter({ page = 0 }) {
@@ -133,7 +133,7 @@ export default function GateDecompositionChapter({ page = 0 }) {
             z. The three angles are called Euler angles.
           </p>
           <p>
-            The number e^{'{iα}'} is a global phase. It multiplies every amplitude
+            The number e<sup>iα</sup> is a global phase. It multiplies every amplitude
             of every output state by the same complex number of size 1. A
             probability is the squared size of an amplitude, so no probability
             changes, now or after any later gate. Two gates that differ only by
@@ -145,7 +145,7 @@ export default function GateDecompositionChapter({ page = 0 }) {
           </p>
           <MathText value="\gamma = 2\,\mathrm{atan2}\big(|U_{10}|, |U_{00}|\big), \qquad \alpha_0 = \tfrac12 \arg \det U" display />
           <p>
-            Divide U by e^{'{iα₀}'} so that its determinant is 1, and call the
+            Divide U by e<sup>iα₀</sup> so that its determinant is 1, and call the
             result V. Then the phases of its bottom row give the other two:
             β + δ = 2 arg V₁₁ and β − δ = 2 arg V₁₀.
           </p>
@@ -166,16 +166,16 @@ export default function GateDecompositionChapter({ page = 0 }) {
           question="Find α, β, γ and δ for H = (1/√2)[[1, 1], [1, −1]]."
           steps={[
             { do: 'γ = 2 atan2(1/√2, 1/√2) = 2 × 45° = 90°.', why: 'Both entries of the first column have size 1/√2.' },
-            { do: 'det H = −1, so α₀ = ½ arg(−1) = 90°, and V = −iH.', why: 'Dividing by e^{iα₀} = i makes the determinant 1.' },
+            { do: 'det H = −1, so α₀ = ½ arg(−1) = 90°, and V = −iH.', why: 'For a 2×2 matrix, det(H/i) = det H / i² = 1.' },
             { do: 'V₁₁ = i/√2, so β + δ = 2 × 90° = 180°. V₁₀ = −i/√2, so β − δ = 2 × (−90°) = −180°.', why: 'The phases of the bottom row.' },
             { do: 'β = 0 and δ = 180°.', why: 'Add and subtract the two equations.' },
           ]}
-          answer={<p>H = e^{'{iπ/2}'} Ry(π/2) Rz(π): a half turn about z, then a quarter turn about y, with the phase i in front. The phase is 90° and changes nothing you can measure.</p>}
+          answer={<p>H = e<sup>iπ/2</sup> Ry(π/2) Rz(π): a half turn about z, then a quarter turn about y, with the phase i in front. The phase is 90° and changes nothing you can measure.</p>}
         />
 
         <Rail>
           <Takeaway>
-            Every one-qubit gate is e^{'{iα}'} Rz(β) Ry(γ) Rz(δ). γ comes from the
+            Every one-qubit gate is e<sup>iα</sup> Rz(β) Ry(γ) Rz(δ). γ comes from the
             sizes of the first column, β and δ from the phases of the bottom
             row, and the global phase α can be dropped.
           </Takeaway>
@@ -193,15 +193,15 @@ export default function GateDecompositionChapter({ page = 0 }) {
           steps={[
             { do: 'γ = 2 atan2(4/5, 3/5) = 2 × 53.13° = 106.26°.', why: 'The sizes of the first column are 3/5 and 4/5.' },
             { do: 'det U = (9i + 16i)/25 = i, so α₀ = 45°.', why: 'arg i = 90°.' },
-            { do: 'V = e^{−iπ/4} U. V₁₁ = e^{−iπ/4} × 0.6i has phase 45°, and V₁₀ = e^{−iπ/4} × 0.8i also has phase 45°.', why: 'Multiplying by e^{−iπ/4} subtracts 45° from each phase.' },
+            { do: <>V = e<sup>−iπ/4</sup> U. V₁₁ = e<sup>−iπ/4</sup> × 0.6i has phase 90° − 45° = 45°, and V₁₀ = e<sup>−iπ/4</sup> × 0.8i also has phase 45°.</>, why: 'Dividing by the phase factor of α₀ = 45° subtracts 45° from every phase.' },
             { do: 'β + δ = 90° and β − δ = 90°, so β = 90° and δ = 0.', why: 'Twice each phase.' },
           ]}
-          answer={<p>U = e^{'{iπ/4}'} Rz(π/2) Ry(106.26°). The angle γ is not a round number, which is the usual case: a gate chosen at random has three angles that are not round.</p>}
+          answer={<p>U = e<sup>iπ/4</sup> Rz(π/2) Ry(106.26°). The angle γ is not a round number, which is the usual case: a gate chosen at random has three angles that are not round.</p>}
         />
 
         <SelfCheck
-          question="What are the Euler angles of T = diag(1, e^{iπ/4})?"
-          answer="γ = 0, because the bottom-left entry is 0. T = e^{iπ/8} Rz(π/4), so with δ = 0 the angles are β = 45° and α = 22.5°. T is a turn of 45° about z with a phase in front."
+          question={<>What are the Euler angles of T = diag(1, e<sup>iπ/4</sup>)?</>}
+          answer={<>γ = 0, because the bottom-left entry is 0. T = e<sup>iπ/8</sup> Rz(π/4), so with δ = 0 the angles are β = 45° and α = 22.5°. T is a turn of 45° about z with a phase in front.</>}
         />
       </Part>
       )}
@@ -228,9 +228,11 @@ export default function GateDecompositionChapter({ page = 0 }) {
           </p>
           <MathText value="\mathrm{sx} = \tfrac12 \begin{pmatrix} 1+i & 1-i \\ 1-i & 1+i \end{pmatrix}, \qquad \mathrm{sx}^2 = X" display />
           <p>
-            For two qubits they add one entangling gate: the echoed cross
-            resonance gate ecr on the Eagle processors, and cz on the Heron
-            processors. Trapped ion machines use a different set: a pulse
+            For two qubits they add one entangling gate. As of 2025 that was the
+            echoed cross resonance gate ecr on the Eagle processors and cz on
+            the Heron processors. These lists change as the hardware changes,
+            so a compiler reads the native set from the device instead of
+            assuming it. Trapped ion machines use a different set: a pulse
             R(θ, φ) that turns the qubit by θ about an axis in the x-y plane at
             angle φ, and the Mølmer-Sørensen gate MS, which is exp(−iπ/4 X⊗X).
           </p>
@@ -267,18 +269,19 @@ export default function GateDecompositionChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="H in IBM's gates"
-          question="Show that H = e^{iπ/4} rz(π/2) sx rz(π/2), and find the pulse count."
+          question={<>Show that H = e<sup>iπ/4</sup> rz(π/2) sx rz(π/2), and find the pulse count.</>}
           steps={[
             { do: 'H has γ = 90°, so one sx is enough: H ∝ Rz(β + 90°) sx Rz(δ − 90°).', why: 'sx ∝ Rz(−π/2) Ry(π/2) Rz(π/2), so the outer turns shift by 90°.' },
             { do: 'With β = 0 and δ = 180° from part 01, the outer angles are both 90°.', why: '0 + 90° and 180° − 90°.' },
-            { do: 'Multiply rz(π/2) sx rz(π/2) out: it equals e^{−iπ/4} H.', why: 'The module multiplies the three matrices and reads the phase off the largest entry.' },
+            { do: <>Multiply rz(π/2) sx rz(π/2) out: it equals e<sup>−iπ/4</sup> H.</>, why: 'Multiply the three 2×2 matrices and compare any nonzero entry with the same entry of H.' },
           ]}
-          answer={<p>H = e^{'{iπ/4}'} rz(π/2) sx rz(π/2). It costs one sx pulse; the two rz gates are free. The phase e^{'{iπ/4}'} is global and is dropped.</p>}
+          answer={<p>H = e<sup>iπ/4</sup> rz(π/2) sx rz(π/2). It costs one sx pulse; the two rz gates are free. The phase e<sup>iπ/4</sup> is global and is dropped.</p>}
         />
 
         <Rail>
           <Takeaway>
-            IBM: rz, sx, x and ecr or cz. Trapped ions: R(θ, φ) and MS. Any
+            IBM (as of 2025): rz, sx, x and ecr or cz. Trapped ions: R(θ, φ)
+            and MS. Any
             one-qubit gate is rz sx rz sx rz, and every rz is a virtual Z: a
             change of phase for later pulses, with no time and no error.
           </Takeaway>
@@ -304,7 +307,7 @@ export default function GateDecompositionChapter({ page = 0 }) {
 
         <SelfCheck
           question="How many pulses does a T gate cost on an IBM device?"
-          answer="None. T = e^{iπ/8} Rz(π/4), so it is rz(π/4) up to a global phase, which the control software performs by shifting the phase of later pulses."
+          answer={<>None. T = e<sup>iπ/8</sup> Rz(π/4), so it is rz(π/4) up to a global phase, which the control software performs by shifting the phase of later pulses.</>}
         />
       </Part>
       )}
@@ -337,15 +340,15 @@ export default function GateDecompositionChapter({ page = 0 }) {
           <p>
             Any controlled-U, which applies U to the second qubit only when the
             first is |1⟩, takes two CNOTs. Nielsen and Chuang (Corollary 4.2)
-            write U = e^{'{iα}'} A X B X C with ABC = I, using the Euler angles of
+            write U = e<sup>iα</sup> A X B X C with ABC = I, using the Euler angles of
             part 01:
           </p>
           <MathText value="A = R_z(\beta) R_y(\tfrac{\gamma}{2}),\quad B = R_y(-\tfrac{\gamma}{2}) R_z(-\tfrac{\delta + \beta}{2}),\quad C = R_z(\tfrac{\delta - \beta}{2})" display />
           <p>
             Apply C, then CNOT, then B, then CNOT, then A to the target. When the
             control is |0⟩ the target sees ABC = I. When it is |1⟩ each CNOT
-            applies X, and the target sees A X B X C = e^{'{−iα}'} U. A phase gate
-            P(α) = diag(1, e^{'{iα}'}) on the control restores the missing phase.
+            applies X, and the target sees A X B X C = e<sup>−iα</sup> U. A phase gate
+            P(α) = diag(1, e<sup>iα</sup>) on the control restores the missing phase.
           </p>
         </Prose>
 
@@ -388,10 +391,10 @@ export default function GateDecompositionChapter({ page = 0 }) {
           title="Controlled-S by ABC"
           question="Build controlled-S with the ABC construction."
           steps={[
-            { do: 'S = e^{iπ/4} Rz(π/2), so α = 45°, β = 90°, γ = 0, δ = 0.', why: 'S is a quarter turn about z.' },
+            { do: <>S = e<sup>iπ/4</sup> Rz(π/2), so α = 45°, β = 90°, γ = 0, δ = 0.</>, why: 'S is a quarter turn about z.' },
             { do: 'A = Rz(π/2), B = Rz(−π/4), C = Rz(−π/4). ABC = Rz(0) = I.', why: 'Put the angles into the three formulas.' },
-            { do: 'X Rz(θ) X = Rz(−θ), so A X B X C = Rz(π/2) Rz(π/4) Rz(−π/4) = Rz(π/2) = e^{−iπ/4} S.', why: 'X reverses a turn about z.' },
-            { do: 'P(π/4) on the control is a T gate, and supplies the factor e^{iπ/4}.', why: 'P(α) with α = 45°.' },
+            { do: <>X Rz(θ) X = Rz(−θ), so A X B X C = Rz(π/2) Rz(π/4) Rz(−π/4) = Rz(π/2) = e<sup>−iπ/4</sup> S.</>, why: 'X reverses a turn about z.' },
+            { do: <>P(π/4) on the control is a T gate, and supplies the factor e<sup>iπ/4</sup>.</>, why: 'P(α) with α = 45°.' },
           ]}
           answer={<p>Controlled-S is Rz(−π/4) on the target, CNOT, Rz(−π/4), CNOT, Rz(π/2), and T on the control: two CNOTs. Multiplied out, it equals controlled-S exactly.</p>}
         />
@@ -426,11 +429,15 @@ export default function GateDecompositionChapter({ page = 0 }) {
             entangling power of the gate is in the core.
           </p>
           <p>
-            Vidal and Dawson, and separately Vatan and Williams, showed in 2004
-            that three CNOTs and one-qubit gates make any such core, so any
-            two-qubit gate. Some gates need fewer. Shende, Bullock and Markov
-            (2004) gave a test that tells how many. Scale U so that its
-            determinant is 1, and form
+            Three groups showed in 2004, working separately, that three CNOTs
+            and one-qubit gates make any such core, and so any two-qubit gate:
+            Vidal and Dawson, Vatan and Williams, and Shende, Markov and
+            Bullock. Three is also the most any gate needs, because some gates,
+            SWAP among them, cannot be made with two. Many gates need fewer.
+          </p>
+          <p>
+            Shende, Markov and Bullock also gave a test that tells how many.
+            Scale U so that its determinant is 1, and form
           </p>
           <MathText value="\gamma(U) \;=\; U\,(Y \otimes Y)\,U^{T}\,(Y \otimes Y)" display />
           <p>
@@ -464,9 +471,9 @@ export default function GateDecompositionChapter({ page = 0 }) {
           title="SWAP needs three"
           question="Apply the test to SWAP."
           steps={[
-            { do: 'det SWAP = −1. Scale by a fourth root, e^{±iπ/4}, to make it 1.', why: 'SWAP swaps two basis states, an odd permutation.' },
+            { do: <>det SWAP = −1. Multiply SWAP by a number c with c⁴ = −1, such as c = e<sup>±iπ/4</sup>, to make it 1.</>, why: 'SWAP exchanges two basis states, an odd permutation. Scaling a 4×4 matrix by c scales its determinant by c⁴.' },
             { do: 'SWAP is its own transpose and commutes with Y ⊗ Y, so SWAP (Y⊗Y) SWAP (Y⊗Y) = (Y⊗Y)² = I.', why: 'Swapping the qubits of Y ⊗ Y leaves it unchanged.' },
-            { do: 'With the scale factor squared, γ(SWAP) = ±i I, so Tr γ = ±4i.', why: 'e^{±iπ/4} squared is ±i.' },
+            { do: 'γ picks up the scale factor twice, so γ(SWAP) = c² I = ±i I, and Tr γ = ±4i.', why: 'c² = ±i for every c with c⁴ = −1.' },
             { do: '±4i is not real, so SWAP needs three CNOTs.', why: 'The last line of the test.' },
           ]}
           answer={<p>SWAP needs exactly three CNOTs, and part 03 built it with three. Which fourth root you pick changes the sign of the trace, never whether it is real.</p>}
@@ -487,7 +494,7 @@ export default function GateDecompositionChapter({ page = 0 }) {
         </Split>
 
         <SelfCheck
-          question="ECR is IBM's native gate on Eagle processors. How many ECRs does a CNOT cost, and how many does SWAP cost?"
+          question="ECR was IBM's native two-qubit gate on Eagle processors as of 2025. How many ECRs does a CNOT cost, and how many does SWAP cost?"
           answer="ECR passes the one-CNOT test, so ECR and CNOT are the same up to one-qubit gates: one ECR per CNOT, and three ECRs for SWAP. The same holds for CZ on Heron and MS on trapped ions."
         />
       </Part>
@@ -558,10 +565,10 @@ export default function GateDecompositionChapter({ page = 0 }) {
           </Takeaway>
 
           <RealWorld title="Fewer T gates with help">
-            Seven is the fewest T gates for a Toffoli on three qubits alone.
-            With extra helper qubits and a measurement, constructions with fewer
-            T gates per Toffoli exist, which is one reason fault-tolerant
-            compilers use ancillas freely.
+            Seven is the fewest T gates for a Toffoli on three qubits alone
+            (Gosset and co-authors, 2013). With a helper qubit, called an
+            ancilla, and a measurement, Jones (2013) needs only four. That is
+            one reason fault-tolerant compilers use ancillas freely.
           </RealWorld>
         </Rail>
         </Split>
@@ -613,7 +620,8 @@ export default function GateDecompositionChapter({ page = 0 }) {
           <p>
             The circuits used by algorithms are not typical unitaries. The
             quantum Fourier transform of the <LessonLink id="qft" /> lesson uses
-            n(n − 1)/2 two-qubit gates. A useful algorithm is a unitary with
+            n(n − 1)/2 controlled-phase gates, plus SWAPs at the end that can be
+            replaced by relabelling the qubits. A useful algorithm is a unitary with
             structure, and the structure is what makes it cheap.
           </p>
         </Prose>
@@ -621,7 +629,7 @@ export default function GateDecompositionChapter({ page = 0 }) {
         <Figure
           id="counting"
           label="Parameters against gates"
-          caption="Drag the number of qubits n. The vertical scale is logarithmic. The parameters 4ⁿ − 1 and the CNOTs that almost every unitary needs both grow by a factor of 4 per qubit. The two-qubit gates of the QFT grow like n²/2. At 10 qubits the gap is 262,137 against 45."
+          caption="Drag the number of qubits n. The vertical scale is logarithmic. The parameters 4ⁿ − 1 and the CNOTs that almost every unitary needs both grow by a factor of 4 per qubit. The controlled-phase gates of the QFT grow like n²/2. At 10 qubits the gap is 262,137 CNOTs against 45 controlled-phase gates."
         >
           <DecCounting />
         </Figure>
@@ -636,7 +644,7 @@ export default function GateDecompositionChapter({ page = 0 }) {
             { do: '1,048,575 / 15 = 69,905 two-qubit gates at least.', why: 'Each fixes at most 15 parameters.' },
             { do: '(1,048,576 − 30 − 1)/4 = 262,136.25, rounded up to 262,137 CNOTs.', why: 'The bound of Shende, Markov and Bullock.' },
           ]}
-          answer={<p>At least 69,905 two-qubit gates, and at least 262,137 CNOTs. The QFT on 10 qubits needs 45.</p>}
+          answer={<p>At least 69,905 two-qubit gates, and at least 262,137 CNOTs. The QFT on 10 qubits needs 45 controlled-phase gates, which is 90 CNOTs at two each.</p>}
         />
 
         <Rail>
@@ -686,7 +694,7 @@ export default function GateDecompositionChapter({ page = 0 }) {
           </p>
           <p>
             The quality of an approximation W of a gate U is the distance
-            ε = min over φ of ‖U − e^{'{iφ}'} W‖, the largest change W makes to any
+            ε = min over φ of ‖U − e<sup>iφ</sup> W‖, the largest change W makes to any
             state compared with U, ignoring global phase. For one qubit it is
             √(2 − |Tr U†W|).
           </p>
@@ -697,18 +705,25 @@ export default function GateDecompositionChapter({ page = 0 }) {
             falls slowly and in rare steps.
           </p>
           <p>
-            The Solovay-Kitaev theorem gives a far better method. It builds an
-            approximation of length O(log^c(1/ε)), with c = log 5 / log(3/2)
-            ≈ 3.97 in the standard proof (Dawson and Nielsen 2006). For a
-            single Rz the number-theoretic method of Ross and Selinger (2016)
-            does better still: about 3 log₂(1/ε) T gates.
+            The Solovay-Kitaev theorem gives a far better method, for any gate
+            and any universal set. It builds an approximation whose length
+            grows like a power of log(1/ε): O(log<sup>c</sup>(1/ε)), where O
+            hides a constant factor. In the standard algorithm, written out by
+            Dawson and Nielsen (2006), c = log 5 / log(3/2) ≈ 3.97.
+          </p>
+          <p>
+            For a single Rz in Clifford plus T, the number-theoretic method of
+            Ross and Selinger (2016) does better still: about 3 log₂(1/ε) T
+            gates, plus a much smaller term that grows like log log(1/ε). That
+            is linear in log(1/ε), and counting words shows no method can do
+            better than a constant times log(1/ε).
           </p>
         </Prose>
 
         <Figure
           id="search"
           label="Approximating Rz(θ) with H and T"
-          caption="Pick a target angle θ. For each word length the curve shows the smallest error of any H, T word that long or shorter. Dots mark the lengths where a better word appears. For θ = 22.5° no word of length 10 or less beats doing nothing; length 11 brings the error from 0.196 to 0.158 and length 19 to 0.056. About fifteen thousand words of length 20 are tried."
+          caption="Pick a target angle θ. For each word length the curve shows the smallest error of any H, T word that long or shorter. Dots mark the lengths where a better word appears. For θ = 22.5° no word of length 10 or less beats doing nothing; length 11 brings the error from 0.196 to 0.158 and length 19 to 0.056. The readout counts every word tried: 40,764 in all, 15,309 of them of length 20."
         >
           <DecSearch />
         </Figure>
@@ -717,20 +732,20 @@ export default function GateDecompositionChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="Accuracy 10⁻¹⁰"
-          question="A fault-tolerant algorithm needs each Rz to accuracy ε = 10⁻¹⁰. Estimate the T count of one Rz by Ross and Selinger, and compare how log2(1/ε) and its 3.97th power grow."
+          question="A fault-tolerant algorithm needs each Rz to accuracy ε = 10⁻¹⁰. Estimate the T count of one Rz by Ross and Selinger, and compare how log₂(1/ε) and its 3.97th power grow."
           steps={[
             { do: 'log₂(10¹⁰) = 10 × 3.32 = 33.2.', why: 'log₂ 10 ≈ 3.32.' },
-            { do: '3 × 33.2 ≈ 99.7, so about 100 T gates.', why: 'Ross and Selinger.' },
-            { do: '33.2 to the power 3.97 is about 1.1 million.', why: 'The growth of the Solovay-Kitaev bound, without its constant.' },
+            { do: '3 × 33.2 ≈ 99.7, so about 100 T gates.', why: 'Ross and Selinger, ignoring the small log log term.' },
+            { do: '33.2 to the power 3.97 is about 1.1 million.', why: 'The Solovay-Kitaev growth rate, without its unknown constant factor.' },
           ]}
-          answer={<p>About 100 T gates per rotation. Both methods grow slowly with 1/ε, but the exponent matters: the Solovay-Kitaev length grows like a million at this accuracy where the number-theoretic count is a hundred.</p>}
+          answer={<p>About 100 T gates per rotation. The 1.1 million is a growth rate, not a gate count, but it shows why the exponent matters: a power 3.97 of log(1/ε) is far larger than a multiple of log(1/ε) at the accuracies algorithms need.</p>}
         />
 
         <Rail>
           <Takeaway>
             Clifford plus T is a finite universal set. It approximates Rz(θ) to
             error ε with about 3 log₂(1/ε) T gates (Ross and Selinger), and
-            Solovay-Kitaev guarantees length O(log^3.97(1/ε)) for any gate.
+            Solovay-Kitaev guarantees length O(log<sup>3.97</sup>(1/ε)) for any gate.
           </Takeaway>
 
           <Trap
@@ -742,7 +757,7 @@ export default function GateDecompositionChapter({ page = 0 }) {
 
         <SelfCheck
           question="In Fig. 7, why does θ = 45° reach zero error at length 1?"
-          answer="Rz(π/4) equals T up to the global phase e^{−iπ/8}. The one-letter word T is the target, and the phase-free distance ignores the phase."
+          answer={<>Rz(π/4) equals T up to the global phase e<sup>−iπ/8</sup>. The one-letter word T is the target, and the phase-free distance ignores the phase.</>}
         />
       </Part>
       )}

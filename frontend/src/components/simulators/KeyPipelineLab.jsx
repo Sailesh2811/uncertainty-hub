@@ -125,7 +125,7 @@ function OneBlock() {
       </div>
 
       <div className="soft-panel p-4 md:p-5">
-        <p className="section-eyebrow" style={{ marginTop: 0 }}>Privacy amplification, ε = 10⁻¹⁰</p>
+        <p className="section-eyebrow" style={{ marginTop: 0 }}>Privacy amplification, <span style={{ textTransform: 'none' }}>ε</span> = 10⁻¹⁰</p>
         <dl style={facts}>
           <Fact label="Sifted bits">{int(n)}</Fact>
           <Fact label="Phase error bound Q + δ">{(budget.qPhase * 100).toFixed(2)}%</Fact>
@@ -174,13 +174,18 @@ function TheLink() {
       <div className="soft-panel p-4 md:p-5">
         <dl style={facts}>
           <Fact label="Transmittance η">{formatSci(transmittance(L))}</Fact>
-          <Fact label="Gain Q_μ">{formatSci(Q)}</Fact>
-          <Fact label="Error rate E_μ">{(E * 100).toFixed(2)}%</Fact>
+          <Fact label={<>Gain Q<sub>μ</sub></>}>{formatSci(Q)}</Fact>
+          <Fact label={<>Error rate E<sub>μ</sub></>}>{(E * 100).toFixed(2)}%</Fact>
           <Fact label="Rate per pulse">{show(rate)}</Fact>
           <Fact label="Best μ here">{best.rate > 0 ? best.mu.toFixed(3) : 'none'}</Fact>
           <Fact label="Rate at the best μ">{show(best.rate)}</Fact>
           <Fact label="Range">{range.toFixed(1)} km</Fact>
         </dl>
+        <p style={{ fontSize: 13, margin: '12px 0 0', color: 'var(--text-secondary)' }}>
+          The link is the GYS system as modelled by Lo, Ma and Chen (2005): fibre loss 0.21 dB/km, detector
+          efficiency 4.5%, dark counts 1.7 × 10⁻⁶ per pulse, optical error 3.3%, reconciliation f = 1.22, and
+          infinitely many decoys when Decoys is On. The range is the longest distance with any key at the best μ.
+        </p>
         <SettledReadout text={`${decoy ? 'With' : 'Without'} decoys at ${L} km and mu ${mu.toFixed(3)}: rate ${show(rate)} per pulse. Best rate here ${show(best.rate)}.`} />
       </div>
     </>

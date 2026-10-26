@@ -37,7 +37,7 @@ export default function BenchXeb() {
       </div>
 
       <svg viewBox={`0 0 ${W} ${H}`} className="fig-qc-curve" role="img" style={{ maxWidth: 380, display: 'block', margin: '0 auto' }}
-        aria-label={`F_XEB against depth for six qubits. At depth 12, F_XEB is ${last.xeb.toFixed(3)} and the digital model predicts ${last.predicted.toFixed(3)}.`}>
+        aria-label={`XEB fidelity against depth for six qubits. At depth 12, it is ${last.xeb.toFixed(3)} and the digital model predicts ${last.predicted.toFixed(3)}.`}>
         <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke="var(--border)" />
         <line x1={PAD} y1={PAD - 8} x2={PAD} y2={H - PAD} stroke="var(--border)" />
         {DEPTHS.map((d) => (
@@ -58,11 +58,11 @@ export default function BenchXeb() {
       </svg>
 
       <p className="fig-dm-readout">
-        <span>Depth 12: F_XEB <b>{last.xeb.toFixed(3)}</b> ± {last.xebErr.toFixed(3)}</span>
+        <span>Depth 12: F<sub>XEB</sub> <b>{last.xeb.toFixed(3)}</b> ± {last.xebErr.toFixed(3)}</span>
         <span>∏(1 − e): <b>{last.predicted.toFixed(3)}</b></span>
         <span>{last.twoQ} CZs, {last.oneQ} one-qubit gates</span>
       </p>
-      <SettledReadout text={`CZ error ${e2.toFixed(3)}: at depth 12 F_XEB is ${last.xeb.toFixed(3)}, the model predicts ${last.predicted.toFixed(3)}.`} />
+      <SettledReadout text={`CZ error ${e2.toFixed(3)}: at depth 12 the XEB fidelity is ${last.xeb.toFixed(3)}, the model predicts ${last.predicted.toFixed(3)}.`} />
     </div>
   )
 }

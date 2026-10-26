@@ -27,33 +27,36 @@ export default function PhotFusion() {
   const [boosted, setBoosted] = useState(false)
   const pf = boosted ? FUSION_BOOSTED : FUSION_SUCCESS
   const f = fusionWithLoss(eta, pf)
-  const cols = BELL.patterns.map((p, j) => ({ p, j })).filter(({ j }) => NAMES.some((nm) => BELL.table[nm][j] > 1e-12))
+  // One row per detection pattern and one column per Bell state: eight rows
+  // by four columns fits a phone, where eight pattern columns had to scroll.
+  const rows = BELL.patterns.map((p, j) => ({ p, j })).filter(({ j }) => NAMES.some((nm) => BELL.table[nm][j] > 1e-12))
 
   return (
     <div className="fig-dm-panel">
-      <div className="fig-nm-recap" style={{ width: '100%' }}>
+      <div className="fig-nm-recap" style={{ maxWidth: '24rem', marginInline: 'auto', width: '100%' }}>
         <table>
           <thead>
             <tr>
-              <th scope="col">State</th>
-              {cols.map(({ p }) => <th key={label(p)} scope="col">{label(p)}</th>)}
+              <th scope="col">Counts</th>
+              {NAMES.map((nm) => <th key={nm} scope="col">{nm}</th>)}
             </tr>
           </thead>
           <tbody>
-            {NAMES.map((nm) => (
-              <tr key={nm}>
-                <th scope="row">{nm}</th>
-                {cols.map(({ p, j }) => {
+            {rows.map(({ p, j }) => (
+              <tr key={label(p)}>
+                <th scope="row">{label(p)}</th>
+                {NAMES.map((nm) => {
                   const v = BELL.table[nm][j]
                   const unique = BELL.identifies[j] === nm
-                  return <td key={label(p)} style={unique ? { color: 'var(--text-primary)', fontWeight: 600 } : undefined}>{v > 1e-12 ? v.toFixed(2) : '·'}</td>
+                  return <td key={nm} style={unique ? { color: 'var(--text-primary)', fontWeight: 600 } : undefined}>{v > 1e-12 ? v.toFixed(2) : '·'}</td>
                 })}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="fig-dm-note">Columns are photon counts in a0′, a1′, b0′, b1′. Bold entries identify the state. Average success over the four states: <b>{BELL.success.toFixed(2)}</b>.</p>
+      <p className="fig-dm-note">Each row is a pattern of photon counts in a0′, a1′, b0′, b1′, the four outputs. Bold entries identify the state.
+ Average success over the four states: <b>{BELL.success.toFixed(2)}</b>.</p>
 
       <div className="fig-dm-controls">
         <label className="fig-dm-slider">

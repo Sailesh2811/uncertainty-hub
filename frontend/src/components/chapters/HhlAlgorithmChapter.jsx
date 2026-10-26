@@ -44,7 +44,7 @@ import './chapters.css'
  *  - 03 phase estimation writes each eigenvalue into a register.
  *  - 04 the controlled rotation by C/λ, post-selection, uncompute; exact runs.
  *  - 05 the condition number, the success probability, the HHL run time.
- *  - 06 later algorithms: Ambainis, Childs-Kothari-Somma, near-optimal.
+ *  - 06 later algorithms: Ambainis, Childs-Kothari-Somma, Costa et al.
  *  - 07 Aaronson's fine print, and dequantization.
  *  - 08 the chapter on one page.
  *
@@ -66,7 +66,7 @@ const RECAP = [
   { claim: 'N numbers fit in log₂ N qubits as amplitudes, but a general state of that size needs about N gates to prepare.', rests: 'Amplitude encoding divides b by its length; general state preparation has no shortcut (Fig. 2).' },
   { claim: 'Phase estimation on exp(iAt) writes each eigenvalue λⱼ into a register, entangled with its eigenvector.', rests: '|b⟩ = Σ βⱼ|uⱼ⟩, and each |uⱼ⟩ picks up the phase λⱼt; an eigenvalue between grid values spreads (Fig. 3).' },
   { claim: 'A rotation with ancilla amplitude C/λⱼ, post-selected on 1 and followed by uncomputing the register, leaves Σ (βⱼ/λⱼ)|uⱼ⟩, normalised.', rests: 'For A = [[2, 1], [1, 2]] and b = |0⟩: success 0.556, output (0.894, −0.447), fidelity 1 (Fig. 4).' },
-  { claim: 'With C = λ_min the success probability is at least 1/κ², so about κ² runs, or κ with amplitude amplification. HHL runs in Õ(log N s² κ²/ε).', rests: 'C/λⱼ ≥ 1/κ for every eigenvalue (Fig. 5).' },
+  { claim: 'With C equal to the smallest eigenvalue, the success probability is at least 1/κ², so about κ² runs, or κ with amplitude amplification. HHL runs in Õ(log N s² κ²/ε).', rests: 'C/λⱼ ≥ 1/κ for every eigenvalue (Fig. 5).' },
   { claim: 'Later solvers reach O(κ log 1/ε) queries, which is optimal.', rests: 'Ambainis 2012, Childs, Kothari and Somma 2017, Costa et al. 2022 (Fig. 6).' },
   { claim: 'The speedup needs cheap loading of b, sparse or block-encoded A, small κ, and a question about x answered by an expectation value. Low-rank cases can be dequantized.', rests: 'Aaronson 2015; each condition costs about N when it fails (Fig. 7).' },
 ]
@@ -224,7 +224,7 @@ export default function HhlAlgorithmChapter({ page = 0 }) {
         <Figure
           id="encoding"
           label="Amplitude encoding"
-          caption="Top: b = (4, 2, 2, 1) has length 5, so the two-qubit state has amplitudes 0.8, 0.4, 0.4 and 0.2, and measuring gives |00⟩ with probability 0.64. Bottom: slide k, where N = 2^k. The qubits grow as k, but the gates to prepare a general state grow as N, which is the same order as reading b classically."
+          caption="Top: b = (4, 2, 2, 1) has length 5, so the two-qubit state has amplitudes 0.8, 0.4, 0.4 and 0.2, and measuring gives |00⟩ with probability 0.64. Bottom: slide the exponent k, where N = 2ᵏ. The qubits grow as k, but the gates to prepare a general state grow as N, which is the same order as reading b classically."
         >
           <HhlEncoding />
         </Figure>
@@ -297,7 +297,8 @@ export default function HhlAlgorithmChapter({ page = 0 }) {
           <MathText value="\sum_j \beta_j\,|u_j\rangle\,|\tilde\lambda_j\rangle" display />
           <p>
             Each eigenvector is now paired with a register holding its own
-            eigenvalue. When λⱼt/2π is exactly a multiple of 1/2ⁿ the register
+            eigenvalue. This is the eigenvalue register; the capstone project
+            calls it the clock. When λⱼt/2π is exactly a multiple of 1/2ⁿ the register
             reads it exactly. Otherwise the register spreads over the
             neighbouring values, and more register qubits make the grid finer.
           </p>
@@ -341,7 +342,7 @@ export default function HhlAlgorithmChapter({ page = 0 }) {
 
         <SelfCheck
           question="Why must 2π/t be larger than the largest eigenvalue?"
-          answer="The phase λt is only known modulo 2π. If λ_max t reaches 2π, the register value wraps round to a small number, and the algorithm would divide that component by a small eigenvalue instead of a large one."
+          answer="The phase λt is only known modulo 2π. If the largest eigenvalue times t reaches 2π, the register value wraps round to a small number, and the algorithm would divide that component by a small eigenvalue instead of a large one."
         />
       </Part>
       )}
@@ -353,7 +354,7 @@ export default function HhlAlgorithmChapter({ page = 0 }) {
         index={4}
         eyebrow="Inversion"
         title="Rotate an ancilla by C/λ, keep the runs where it reads 1"
-        lede="Division is not a unitary operation, so HHL does it with a probability: an extra qubit is rotated by an amount set by the eigenvalue, and only the runs where it reads 1 are kept."
+        lede="Division is not a unitary operation, so HHL does it with a probability: an extra qubit is rotated by C/λ, only the runs where it reads 1 are kept, and the eigenvalue register is then uncomputed."
       >
         <Split>
         <Prose>
@@ -382,6 +383,13 @@ export default function HhlAlgorithmChapter({ page = 0 }) {
             eigenvalue each component had, and the system alone would be a
             mixture rather than the state |x⟩.
           </p>
+          <p>
+            The uncompute is exact only when every eigenvalue sits on the
+            register grid. When one does not, some kept runs leave the register
+            away from 0. The figures and the lab here count every run with the
+            ancilla at 1; the capstone project also requires the register to
+            read 0, a stricter rule. On the grid the two agree.
+          </p>
         </Prose>
 
         <Figure
@@ -398,7 +406,7 @@ export default function HhlAlgorithmChapter({ page = 0 }) {
           title="The full run on the 2×2 system"
           question="Continue the worked system with C = 1. Find the ancilla amplitudes, the success probability and the output state."
           steps={[
-            { do: 'Ancilla 1-amplitudes: C/λ = 1 for λ = 1 and 1/3 = 0.333 for λ = 3.', why: 'C = λ_min, the largest safe value.' },
+            { do: 'Ancilla 1-amplitudes: C/λ = 1 for λ = 1 and 1/3 = 0.333 for λ = 3.', why: 'C equals the smallest eigenvalue, the largest safe value.' },
             { do: 'Kept amplitudes: 0.707 × 1 = 0.707 on u₁ and 0.707 × 0.333 = 0.236 on u₃.', why: 'Multiply each βⱼ by C/λⱼ.' },
             { do: 'Success probability: 0.707² + 0.236² = 0.5 + 0.056 = 0.556, that is 5/9.', why: 'The squared length of the kept vector.' },
             { do: 'Kept vector: 0.707 u₁ + 0.236 u₃ = (0.667, −0.333). Normalised: (0.894, −0.447).', why: 'Add the eigenvectors, then divide by √0.556.' },
@@ -442,8 +450,8 @@ export default function HhlAlgorithmChapter({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            The condition number of A is κ = |λ|max / |λ|min, the ratio of its
-            largest and smallest eigenvalue sizes. A system with large κ is
+            The condition number of A is κ = |λ|<sub>max</sub> / |λ|<sub>min</sub>,
+            the ratio of its largest and smallest eigenvalue sizes. A system with large κ is
             called ill-conditioned: a small change in b can change x a lot.
           </p>
           <p>
@@ -484,7 +492,7 @@ export default function HhlAlgorithmChapter({ page = 0 }) {
           question="The worked system has eigenvalues 1 and 3. Find κ, the worst-case success probability, and the runs it implies. Repeat for κ = 100."
           steps={[
             { do: 'κ = 3/1 = 3.', why: 'Largest over smallest eigenvalue.' },
-            { do: 'Worst case, b = u₃ only: success (C/λ)² = (1/3)² = 0.111.', why: 'C = λ_min = 1 and the only eigenvalue is 3.' },
+            { do: 'Worst case, b = u₃ only: success (C/λ)² = (1/3)² = 0.111.', why: 'C is the smallest eigenvalue, 1, and b sits only on the eigenvalue 3.' },
             { do: 'Runs per success: 1/0.111 = 9. Amplitude amplification: about 2.3 rounds.', why: 'Rounds are π/(4 arcsin √p).' },
             { do: 'For κ = 100: success 10⁻⁴, so 10,000 runs, or about 79 amplification rounds.', why: 'κ² against κ.' },
           ]}
@@ -493,7 +501,7 @@ export default function HhlAlgorithmChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            κ = λ_max/λ_min. The success probability is at least 1/κ², so about
+            κ is the largest eigenvalue over the smallest. The success probability is at least 1/κ², so about
             κ² runs, or κ with amplitude amplification. HHL runs in
             Õ(log N s² κ²/ε).
           </Takeaway>
@@ -558,7 +566,7 @@ export default function HhlAlgorithmChapter({ page = 0 }) {
         <Figure
           id="cost"
           label="Three cost formulas, constants dropped"
-          caption="Bars on a log scale for sparsity s = 4 and precision ε = 0.01. HHL: log₂N s² κ²/ε. Near-optimal: log₂N s κ ln(1/ε). Conjugate gradient, a classical method for a positive definite A: N s √κ ln(1/ε). At N = 2²⁰ and κ = 100 they are 3.2e8, 3.7e4 and 1.9e8. Constants are dropped, so read the growth, not the exact crossing."
+          caption="Bars on a log scale for sparsity s = 4 and precision ε = 0.01. HHL 2009: log₂N s² κ²/ε. Optimal 2022: log₂N s κ ln(1/ε). Conjugate gradient, a classical method for a positive definite A: N s √κ ln(1/ε). At N = 2²⁰ and κ = 100 they are 3.2e8, 3.7e4 and 1.9e8. Constants are dropped, so read the growth, not the exact crossing."
         >
           <HhlCost />
         </Figure>
@@ -570,10 +578,10 @@ export default function HhlAlgorithmChapter({ page = 0 }) {
           question="Take N = 2²⁰ (about a million), s = 4, κ = 100 and ε = 0.01. Evaluate the three formulas with constants dropped."
           steps={[
             { do: 'HHL: 20 × 16 × 10⁴ / 0.01 = 3.2 × 10⁸.', why: 'log₂ N = 20, s² = 16, κ² = 10⁴.' },
-            { do: 'Near-optimal: 20 × 4 × 100 × ln 100 = 20 × 4 × 100 × 4.61 = 3.7 × 10⁴.', why: 'Linear in s and κ, logarithmic in 1/ε.' },
+            { do: 'Optimal 2022: 20 × 4 × 100 × ln 100 = 20 × 4 × 100 × 4.61 = 3.7 × 10⁴.', why: 'Linear in s and κ, logarithmic in 1/ε.' },
             { do: 'Conjugate gradient: 2²⁰ × 4 × 10 × 4.61 = 1.9 × 10⁸.', why: 'N = 1,048,576 and √κ = 10.' },
           ]}
-          answer={<p>At κ = 100 the original HHL formula is no better than the classical one, while the near-optimal solver is about 9,000 times cheaper than HHL and 5,000 times cheaper than conjugate gradient by this rough count. The κ dependence matters as much as the log N.</p>}
+          answer={<p>At κ = 100 the original HHL formula is no better than the classical one, while the optimal solver is about 8,700 times cheaper than HHL and 5,200 times cheaper than conjugate gradient by this rough count. The κ dependence matters as much as the log N.</p>}
         />
 
         <Rail>
@@ -611,8 +619,9 @@ export default function HhlAlgorithmChapter({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            Aaronson's list has four items. Each one, if it fails, costs about
-            N steps, and N steps is what a classical solver would have paid.
+            Aaronson's list has four items. If any one fails, the run time can
+            grow to about N steps or more, which is what a classical solver
+            pays anyway.
           </p>
           <p>
             1. Loading b. The state |b⟩ must be prepared in time polylogarithmic
@@ -633,8 +642,8 @@ export default function HhlAlgorithmChapter({ page = 0 }) {
             ⟨x|M|x⟩, not the vector x. Writing out x takes about N runs.
           </p>
           <p>
-            There is a fifth question, asked after Aaronson's essay. Even when
-            all four hold, is the classical comparison fair? Ewin Tang (2018)
+            A fifth question goes with the list. Even when all four hold, is
+            the classical comparison fair? Ewin Tang (2018)
             showed that if a classical algorithm is given sampling access to
             the data, the same kind of access the quantum algorithm assumes,
             then problems with low-rank matrices can be solved classically in
@@ -759,7 +768,7 @@ export default function HhlAlgorithmChapter({ page = 0 }) {
           },
           {
             k: 'Hardware',
-            v: 'Small HHL demonstrations on 2×2 and 4×4 systems have run on photonic, NMR and superconducting devices. None is near the size where log N helps.',
+            v: 'Small HHL demonstrations, mostly on 2×2 systems, have run on photonic, NMR and superconducting devices. None is near the size where log N helps.',
           },
         ]}
       />

@@ -69,7 +69,7 @@ const RECORD = [
 const RECAP = [
   { claim: 'A run of N shots estimates each probability p with standard error √(p(1 − p)/N). Halving the error costs four times the shots.', rests: 'Each shot is an independent yes or no with chance p: a binomial count (Fig. 1). At p = 0.5 and N = 1,000 the error is ±0.016.' },
   { claim: '⟨Z⟩ = (N0 − N1)/N, with error √((1 − ⟨Z⟩²)/N). A parity ⟨ZZ⟩ counts even bitstrings as +1 and odd ones as −1.', rests: 'An average of ±1 outcomes has variance 1 − ⟨Z⟩² (Fig. 2).' },
-  { claim: 'Readout errors form a confusion matrix M with p_measured = M p_true. For independent qubits M is a tensor product of 2×2 matrices.', rests: 'Each column is measured by preparing a basis state and counting what is read (Fig. 3).' },
+  { claim: <>Readout errors form a confusion matrix M with p<sub>measured</sub> = M p<sub>true</sub>. For independent qubits M is a tensor product of 2×2 matrices.</>, rests: 'Each column is measured by preparing a basis state and counting what is read (Fig. 3).' },
   { claim: 'Applying M⁻¹ removes the readout bias, enlarges the error bars, and can leave negative entries; the nearest probability vector fixes those.', rests: 'For one qubit, p0 = (p̂0 − P(0|1)) / (1 − P(1|0) − P(0|1)) (Fig. 4).' },
   { claim: 'A calibration lists T1, T2, gate errors and readout error per qubit. Choose qubits along the lowest-error couplers, and check their readout.', rests: 'bestChain on the snapshot can pick a poor reader, as on ibm_fez (Fig. 5).' },
   { claim: 'Gate and readout errors from the calibration predict a run. Readout mitigation removes the readout part only.', rests: 'On ibm_torino the Bell prediction is 0.4905 for 00 and 11, 0.0095 for 01 and 10; mitigation leaves 0.4996 (Fig. 6).' },
@@ -291,9 +291,10 @@ export default function RunningOnHardwareChapter({ page = 0 }) {
           </p>
           <p>
             IBM publishes one readout error per qubit, the average of P(1|0)
-            and P(0|1). The calibration this app keeps is a saved snapshot in
-            realistic ranges, dated 2026-09-19, not a live reading. On it,
-            ibm_torino's median readout error is 1.39%. Its qubit q15, the one
+            and P(0|1). The calibration this app keeps is a snapshot saved on
+            2026-09-19 with numbers in realistic ranges. It is not a live
+            reading of any device, and every figure here labels it as a
+            snapshot. On it, ibm_torino's median readout error is 1.39%. Its qubit q15, the one
             this app picks for a one-qubit circuit, reads wrong 0.29% of the
             time, and its worst qubit 17.44%.
           </p>
@@ -302,7 +303,7 @@ export default function RunningOnHardwareChapter({ page = 0 }) {
         <Figure
           id="confusion"
           label="The confusion matrix"
-          caption="Set P(1|0), P(0|1) and the true chance of 1. The table is M and the bars compare the true distribution with the one the readout reports. With P(1|0) = 0.02 and P(0|1) = 0.05, an even superposition is read as 0: 0.515, 1: 0.485. The device chips load each snapshot device's best single qubit."
+          caption="Set P(1|0), P(0|1) and the true chance of 1. The table is M and the bars compare the true distribution with the one the readout reports. With P(1|0) = 0.02 and P(0|1) = 0.05, an even superposition is read as 0: 0.515, 1: 0.485. Each device chip puts the readout error of that snapshot device's best single qubit into both sliders, since IBM reports one number per qubit."
         >
           <RunConfusion />
         </Figure>
@@ -322,7 +323,7 @@ export default function RunningOnHardwareChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            p_measured = M p_true, with M[read][prepared]. Each column comes from
+            p<sub>measured</sub> = M p<sub>true</sub>, with M[read][prepared]. Each column comes from
             preparing a basis state. Independent qubits give M as a tensor
             product of 2×2 matrices.
           </Takeaway>
@@ -343,14 +344,14 @@ export default function RunningOnHardwareChapter({ page = 0 }) {
         index={4}
         eyebrow="Mitigation"
         title="Inverting the matrix, and what it costs"
-        lede="If p_measured = M p_true, then p_true = M⁻¹ p_measured. That undoes the readout bias, at a price."
+        lede={<>If p<sub>measured</sub> = M p<sub>true</sub>, then p<sub>true</sub> = M⁻¹ p<sub>measured</sub>. That undoes the readout bias, at a price.</>}
       >
         <Split>
         <Prose>
           <p>
             Readout mitigation applies the inverse matrix to the measured
-            distribution. For one qubit the inverse has a closed form, and its
-            determinant is 1 − P(1|0) − P(0|1):
+            distribution. For one qubit the inverse has a closed form. The
+            determinant of M is 1 − P(1|0) − P(0|1), and the mitigated P(0) is
           </p>
           <MathText value="p_0 \;=\; \frac{\hat p_0 - P(0|1)}{1 - P(1|0) - P(0|1)}" display />
           <p>
@@ -383,7 +384,7 @@ export default function RunningOnHardwareChapter({ page = 0 }) {
         <Figure
           id="mitigation"
           label="M⁻¹ applied to counts"
-          caption="With P(1|0) = 0.02 and P(0|1) = 0.05 fixed, choose how many of 1,000 shots read 0. The bars are the raw estimate, M⁻¹ applied to it, and the nearest probability vector, with ±1 standard error. At 600 the mitigated P(0) is 0.5914 with a larger error bar; drag past 950 and M⁻¹ gives P(1) below zero."
+          caption="With P(1|0) = 0.02 and P(0|1) = 0.05 fixed, choose how many of 1,000 shots read 0. The bars are the raw estimate, M⁻¹ applied to it, and the nearest probability vector, with ±1 standard error. At 600 the mitigated P(0) is 0.5914 with a larger error bar. Drag above 980 and M⁻¹ gives P(1) below zero; below 50 it gives P(0) below zero, and the nearest probability vector clips it."
         >
           <RunMitigation />
         </Figure>
@@ -453,12 +454,15 @@ export default function RunningOnHardwareChapter({ page = 0 }) {
           <p>
             The transpiler chooses a layout, as the{' '}
             <LessonLink id="transpilation_and_routing" /> lesson showed. This
-            app's own choice, used by Hardware Weather and the hardware run, is
-            a function called bestChain: start from the coupler with the lowest
-            two-qubit error and grow the chain one neighbour at a time along the
-            next cheapest coupler. It looks only at couplers. On ibm_fez that
-            puts q96 in the three-qubit chain, whose readout error is 2.71%,
-            nearly twice the device median of 1.53%.
+            app makes its own choice for Hardware Weather and for the
+            predictions in this chapter, with a function called bestChain.
+            For two or more qubits it starts from the coupler with the lowest
+            two-qubit error and grows the chain one neighbour at a time along
+            the next cheapest coupler. It looks only at couplers. For one
+            qubit there is no coupler, so it picks the qubit with the lowest
+            readout error plus one-qubit gate error. On ibm_fez the
+            three-qubit chain includes q96, whose readout error is 2.71%,
+            about 1.8 times the device median of 1.53%.
           </p>
         </Prose>
 
@@ -499,8 +503,8 @@ export default function RunningOnHardwareChapter({ page = 0 }) {
         </Split>
 
         <SelfCheck
-          question="Why does bestChain, for a single qubit, use readout error plus one-qubit gate error instead of a coupler?"
-          answer="A one-qubit circuit uses no two-qubit gate, so couplers do not matter. Its errors are the one-qubit gates and the readout, and readout is usually the larger."
+          question="On ibm_torino, a one-qubit circuit goes on q15 (readout 0.29%) while the two-qubit chain is q130 and q131. Why is q15 not in the pair?"
+          answer="The two rules look at different numbers. A one-qubit circuit uses no two-qubit gate, so bestChain ranks single qubits by readout plus one-qubit error, and q15 is best. A pair is chosen by its coupler's error, and the best coupler is between q130 and q131."
         />
       </Part>
       )}
@@ -544,7 +548,7 @@ export default function RunningOnHardwareChapter({ page = 0 }) {
         <Figure
           id="prediction"
           label="Ideal, predicted and mitigated"
-          caption="Choose a circuit and a snapshot device. Outlined bars are the ideal distribution, cyan the prediction from the calibration, and violet the prediction with readout mitigated. For the Bell pair on ibm_torino the TVD to ideal is 0.0189 predicted and 0.0008 mitigated. The GHZ state, with one more gate and one more readout, starts further away."
+          caption="Choose a circuit and a snapshot device. Outlined bars are the ideal distribution, cyan bars the prediction from the calibration, and accent bars the prediction with readout mitigated. For the Bell pair on ibm_torino the TVD to ideal is 0.0189 predicted and 0.0008 mitigated. The GHZ state, with one more gate and one more readout, starts further away."
         >
           <RunPrediction />
         </Figure>
@@ -611,19 +615,23 @@ export default function RunningOnHardwareChapter({ page = 0 }) {
             This app can send a circuit to a real IBM device when the site has
             IBM access configured and you are signed in. In the Sandbox,
             under Hardware Weather, the hardware run panel sends the circuit's
-            OpenQASM to the device you picked. It runs up to five qubits and
-            1,024 shots, freezes the noisy simulation as the prediction at
-            submit time, and when the job returns draws predicted against
-            measured for each bitstring. The first run each day is free.
+            OpenQASM to the device you picked. A run takes up to five qubits
+            and a depth of at most 40 layers, and always uses 1,024 shots. At
+            submit time the panel freezes a noisy simulation of the circuit on
+            that device's calibration as the prediction. When the job returns
+            it draws predicted against measured for each bitstring. The first
+            run each day (UTC) is free; further runs that day cost credits.
             Bitstrings are written with qubit 0 on the right on both sides, so
-            the bars line up without reordering.
+            the bars line up without reordering. One caution: IBM's
+            transpiler picks the physical qubits for the job, and they need
+            not be the chain the prediction assumed.
           </p>
         </Prose>
 
         <Figure
           id="judge"
           label="A run against its prediction"
-          caption="A Bell pair on ibm_torino. Shaded bands are the prediction's two-sigma shot-noise bands; cyan bars are one simulated run with the snapshot's noise. Press Another run: the bars move inside the bands and the TVD to the prediction stays near the shot-noise level. Run 1 of 1,024 shots is 0.0137 from the prediction against a shot-noise level of 0.0149."
+          caption="A Bell pair on ibm_torino, simulated with the snapshot's noise in place of the chip. Outlined bars are the prediction and shaded bands its two-sigma shot-noise bands; cyan bars are one run. Press Another run: the bars move about but usually stay inside the bands, and the TVD to the prediction stays near the shot-noise level. Run 1 of 1,024 shots is 0.0137 from the prediction against a shot-noise level of 0.0149."
         >
           <RunJudge />
         </Figure>
@@ -686,7 +694,7 @@ export default function RunningOnHardwareChapter({ page = 0 }) {
             </thead>
             <tbody>
               {RECAP.map((r) => (
-                <tr key={r.claim}>
+                <tr key={r.rests}>
                   <th scope="row">{r.claim}</th>
                   <td>{r.rests}</td>
                 </tr>
@@ -718,7 +726,7 @@ export default function RunningOnHardwareChapter({ page = 0 }) {
         settled={[
           'The standard error of a probability from N shots is √(p(1 − p)/N): ±0.016 at p = 0.5 and 1,000 shots.',
           'The standard error of ⟨Z⟩ is √((1 − ⟨Z⟩²)/N).',
-          'p_measured = M p_true; one-qubit mitigation is (p̂0 − P(0|1)) / (1 − P(1|0) − P(0|1)).',
+          <>p<sub>measured</sub> = M p<sub>true</sub>; one-qubit mitigation is (p̂0 − P(0|1)) / (1 − P(1|0) − P(0|1)).</>,
           'A calibration predicts a run; mitigation removes only the readout part of its error.',
           'A run is judged by its distance from the prediction against the shot-noise level.',
         ]}

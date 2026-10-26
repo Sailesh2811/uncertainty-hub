@@ -15,7 +15,15 @@ const W = 300
 const H = 130
 const L = 92
 const R = 16
-const fmt = (v) => (v >= 1e4 ? v.toExponential(2).replace('e+', ' × 10^') : v >= 100 ? Math.round(v).toLocaleString('en-GB') : v.toFixed(2))
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' }
+/* A power of ten as text: SVG and aria strings are not typeset, so a caret would show. */
+const pow10 = (e) => `10${String(e).split('').map((c) => SUP[c]).join('')}`
+const fmt = (v) => {
+  if (v < 100) return v.toFixed(2)
+  if (v < 1e4) return Math.round(v).toLocaleString('en-GB')
+  const [m, e] = v.toExponential(2).split('e+')
+  return `${m} × ${pow10(e)}`
+}
 
 export default function LbScaling() {
   const [n, setN] = useState(10)
@@ -32,7 +40,7 @@ export default function LbScaling() {
     <div className="fig-dm-panel">
       <div className="fig-dm-controls">
         <label className="fig-dm-slider">
-          <span>Bits n, N = 2^n</span>
+          <span>Bits n, N = 2<sup>n</sup></span>
           <input type="range" min="2" max="20" step="1" value={n} onChange={(e) => setN(Number(e.target.value))}
             aria-label="Bits n" aria-valuetext={`n ${n}, N ${N}`} />
           <b>{n}</b>
@@ -51,7 +59,7 @@ export default function LbScaling() {
         ))}
         <line x1={L} y1={H - 18} x2={W - R} y2={H - 18} stroke="var(--border)" />
         {[1, 1e2, 1e4, 1e6].map((t) => (
-          <text key={t} x={x(t)} y={H - 6} fontSize="9" textAnchor="middle" fill="var(--text-muted)">{t === 1 ? '1' : `10^${Math.log10(t)}`}</text>
+          <text key={t} x={x(t)} y={H - 6} fontSize="9" textAnchor="middle" fill="var(--text-muted)">{t === 1 ? '1' : pow10(Math.log10(t))}</text>
         ))}
       </svg>
       <p className="fig-dm-readout">

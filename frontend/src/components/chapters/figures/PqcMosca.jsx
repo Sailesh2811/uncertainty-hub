@@ -37,7 +37,7 @@ export default function PqcMosca() {
   const [z, setZ] = useState(12)
   const r = mosca({ x, y, z })
   const verdict = r.late
-    ? `Late by ${-r.margin} year${r.margin === -1 ? '' : 's'}: data sent near the end of the migration is still secret-worthy when the machine arrives.`
+    ? `Late by ${-r.margin} year${r.margin === -1 ? '' : 's'}: data sent near the end of the migration must still be secret when the machine arrives.`
     : `Not late: ${r.margin} year${r.margin === 1 ? '' : 's'} to spare.`
 
   return (

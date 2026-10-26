@@ -13,7 +13,13 @@ import SettledReadout from './SettledReadout'
  * is 1/η, which grows exponentially with distance.
  */
 
-const big = (v) => (v >= 1e5 ? v.toExponential(1).replace('e+', ' × 10^') : v.toFixed(v < 100 ? 1 : 0))
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' }
+// 1.0 × 10¹⁶, with a real superscript: a caret would print as a caret.
+const big = (v) => {
+  if (v < 1e5) return v.toFixed(v < 100 ? 1 : 0)
+  const [m, e] = v.toExponential(1).split('e+')
+  return `${m} × 10${[...e].map((c) => SUP[c]).join('')}`
+}
 
 export default function RepNested() {
   const [levels, setLevels] = useState(3)

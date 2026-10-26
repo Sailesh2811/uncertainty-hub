@@ -58,7 +58,7 @@ const FIGURES = ['dh', 'mosca', 'grover', 'lwe', 'failure', 'sizes', 'hybrid']
 const RECORD = [
   { k: 'Assumes', v: <><LessonLink id="quantum_key_distribution" /> and <LessonLink id="quantum_repeaters" /> from this course. Shor&apos;s and Grover&apos;s algorithms are used as results, not re-derived; modular arithmetic is explained as it comes</> },
   { k: 'Figures', v: '7, each computed from the arithmetic it shows' },
-  { k: 'Practice', v: 'Six worked examples, one self check per part' },
+  { k: 'Practice', v: 'Seven worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and this field\'s open research questions' },
 ]
 
@@ -66,7 +66,7 @@ const RECAP = [
   { part: '01', claim: 'RSA rests on factoring; Diffie-Hellman and elliptic curves rest on discrete logarithms.', rests: 'Recovering a private key from a public one is exactly one of those problems (Fig. 1).' },
   { part: '02', claim: 'Shor\'s algorithm solves both, and the estimated machine needed for RSA-2048 has shrunk.', rests: 'Both reduce to period finding. Gidney and Ekerå (2019): about 20 million noisy qubits; Gidney (2025): under a million.' },
   { part: '03', claim: 'If x + y > z, the migration is already late.', rests: 'Traffic recorded today can be decrypted whenever the machine arrives (Fig. 2).' },
-  { part: '04', claim: 'Symmetric keys survive by doubling: AES-256 is the conservative choice.', rests: 'Grover needs about 2^64 iterations for AES-128, and M machines only gain √M (Fig. 3).' },
+  { part: '04', claim: 'Symmetric keys are not broken: Grover at best halves the bits, and AES-256 is the conservative choice.', rests: <>Grover needs about 2<sup>64</sup> serial AES circuits for AES-128, and M machines only gain √M (Fig. 3).</> },
   { part: '05', claim: 'Learning with errors is hard because of the noise, and the noise is also what limits decryption.', rests: 'Without e, elimination recovers s; with too much, decryption fails (Figs. 4 and 5).' },
   { part: '06', claim: 'ML-KEM, ML-DSA and SLH-DSA are standards since August 2024, and they are larger.', rests: 'FIPS 203, 204 and 205; a key exchange grows 35.5 times (Fig. 6).' },
   { part: '07', claim: 'A hybrid key exchange is secure if either component is.', rests: 'Both secrets go through one key derivation function (Fig. 7).' },
@@ -94,7 +94,7 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
             <li>Say what public-key cryptography does, and which hard problem RSA, Diffie-Hellman and elliptic curves each rest on.</li>
             <li>Explain why Shor&apos;s algorithm breaks all three, and why falling resource estimates matter more than any predicted date.</li>
             <li>Apply Mosca&apos;s inequality to decide whether a system is already late to migrate.</li>
-            <li>Say why Grover only halves the bits of a symmetric key, and why that is cured by doubling the key.</li>
+            <li>Say why Grover at best halves the bits of a symmetric key, and why AES-128 is not simply a 64-bit key.</li>
             <li>Encrypt and decrypt one bit with a toy learning with errors scheme, and say where its security and its failures come from.</li>
             <li>Name the NIST standards, read their sizes, and explain how a hybrid key exchange protects a connection during migration.</li>
           </ul>
@@ -130,8 +130,9 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
             Diffie-Hellman key exchange works with arithmetic mod a prime p.
             Mod p means: keep only the remainder after dividing by p. Everyone
             agrees p and a base g. Alice picks a secret a and publishes
-            A = g^a mod p. Bob picks b and publishes B = g^b mod p. Alice computes
-            B^a and Bob computes A^b. Both equal g^(ab) mod p, the shared
+            A = g<sup>a</sup> mod p. Bob picks b and publishes
+            B = g<sup>b</sup> mod p. Alice computes B<sup>a</sup> and Bob
+            computes A<sup>b</sup>. Both equal g<sup>ab</sup> mod p, the shared
             secret.
           </p>
           <MathText value="B^{a} \equiv (g^{b})^{a} = g^{ab} = (g^{a})^{b} \equiv A^{b} \pmod p" display />
@@ -149,7 +150,7 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
         <Figure
           id="dh"
           label="Diffie-Hellman with p = 23 and g = 5"
-          caption="The 22 cells are 5^k mod 23 for k = 0 to 21. Drag Alice's a and Bob's b: their public numbers are the values in the highlighted cells, and both ends compute the same shared secret. Reading k back from a value is the discrete logarithm. Here you can read it off the row; for a 2048-bit p the row has about 2^2048 cells."
+          caption={<>The 22 cells are 5<sup>k</sup> mod 23 for k = 0 to 21. Drag Alice&apos;s a and Bob&apos;s b: their public numbers are the values in the highlighted cells, and both ends compute the same shared secret. Reading k back from a value is the discrete logarithm. Here you can read it off the row; for a 2048-bit p the row has about 2<sup>2048</sup> cells.</>}
         >
           <PqcDiffieHellman />
         </Figure>
@@ -160,11 +161,11 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
           title="A key exchange you can check by hand"
           question="With p = 23 and g = 5, Alice picks a = 6 and Bob picks b = 15. Find A, B and the shared secret."
           steps={[
-            { do: 'A = 5^6 mod 23. 5^2 = 25 = 2 mod 23, so 5^6 = 2^3 = 8.', why: 'Reduce mod 23 after each step to keep the numbers small.' },
-            { do: 'B = 5^15 mod 23 = 19.', why: 'The same square and multiply steps.' },
-            { do: 'Alice computes 19^6 mod 23 = 2. Bob computes 8^15 mod 23 = 2.', why: 'Both are 5^90 mod 23.' },
+            { do: <>A = 5<sup>6</sup> mod 23. 5<sup>2</sup> = 25 = 2 mod 23, so 5<sup>6</sup> = 2<sup>3</sup> = 8.</>, why: 'Reduce mod 23 after each step to keep the numbers small.' },
+            { do: <>B = 5<sup>15</sup> mod 23 = 19.</>, why: 'The same square and multiply steps.' },
+            { do: <>Alice computes 19<sup>6</sup> mod 23 = 2. Bob computes 8<sup>15</sup> mod 23 = 2.</>, why: 'Both are 5⁹⁰ mod 23.' },
           ]}
-          answer={<p>A = 8, B = 19, shared secret 2. An eavesdropper who tries 5^0, 5^1, ... in turn reaches 8 at the seventh try and learns a = 6. That search is trivial at p = 23 and hopeless at 2048 bits.</p>}
+          answer={<p>A = 8, B = 19, shared secret 2. An eavesdropper who tries 5<sup>0</sup>, 5<sup>1</sup>, ... in turn reaches 8 at the seventh try and learns a = 6. That search is trivial at p = 23 and hopeless at 2048 bits.</p>}
         />
 
         <Rail>
@@ -178,7 +179,7 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
 
         <SelfCheck
           question="In the Diffie-Hellman exchange, which numbers travel over the open line, and which one problem must an eavesdropper solve?"
-          answer="p, g, A and B travel openly. The eavesdropper must recover a from A = g^a mod p (or b from B): the discrete logarithm. With a or b in hand it computes the shared secret exactly as Alice or Bob does."
+          answer={<>p, g, A and B travel openly. The eavesdropper must recover a from A = g<sup>a</sup> mod p (or b from B): the discrete logarithm. With a or b in hand it computes the shared secret exactly as Alice or Bob does.</>}
         />
       </Part>
       )}
@@ -197,20 +198,20 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
           <p>
             <LessonLink id="shors_algorithm" /> finds the period of a function:
             the smallest r with f(x + r) = f(x) for every x. Factoring N reduces
-            to the period of a^x mod N. The discrete logarithm reduces to the
+            to the period of a<sup>x</sup> mod N. The discrete logarithm reduces to the
             period of a function of two variables built from g and A. That
             lesson shows the reduction for factoring; the point here is only
             the consequence. Both problems fall to the same algorithm, so RSA,
             Diffie-Hellman and elliptic-curve cryptography all fall together.
           </p>
           <p>
-            The row in Fig. 1 already shows a period. 5^k mod 23 repeats every
+            The row in Fig. 1 already shows a period. 5<sup>k</sup> mod 23 repeats every
             22 steps. Shor finds such a period for numbers with thousands of
             bits, where writing the row out is impossible.
           </p>
           <p>
             A machine that can do this is called a <b>cryptographically
-            relevant quantum computer</b>. It needs error-corrected qubits
+            relevant quantum computer</b> (CRQC). It needs error-corrected qubits
             built from many noisy physical ones. Two published estimates for
             breaking RSA-2048, a common key size, show how the requirement
             has moved:
@@ -219,6 +220,11 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
             <li>Gidney and Ekerå (2019): about 20 million noisy qubits, running for about 8 hours.</li>
             <li>Gidney (2025): under a million noisy qubits, running for under a week.</li>
           </ul>
+          <p>
+            Both assume a physical error rate of about 0.1% per gate and a
+            surface-code cycle of one microsecond, which no machine yet
+            delivers at that scale.
+          </p>
           <p>
             The second estimate trades time for space: fewer qubits, a longer
             run. The drop came from better algorithms and better
@@ -232,7 +238,7 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
         <Rail>
           <Trap
             claim="Quantum computers today have factored small numbers, so RSA-2048 is next."
-            truth="Demonstrations on small numbers do not scale to 2048 bits; the estimates above need hundreds of thousands to millions of physical qubits running error correction for hours or days. The honest statement is that the target is known, it has shrunk, and no date can be read off it."
+            truth="Demonstrations on small numbers do not scale to 2048 bits; the estimates above need close to a million to tens of millions of physical qubits running error correction for hours to a week. The honest statement is that the target is known, it has shrunk, and no date can be read off it."
           />
 
           <Takeaway>
@@ -249,7 +255,7 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
           question="In Fig. 1, trying k = 0, 1, 2, ... found a = 6 in 7 tries. How many tries could a 2048-bit prime need?"
           steps={[
             { do: 'The powers of g repeat with period 22 here, so at most 22 tries.', why: 'After one period the values repeat.' },
-            { do: 'For a 2048-bit p the period can be about 2^2048.', why: 'The period divides p − 1.' },
+            { do: <>For a 2048-bit p the period can be about 2<sup>2048</sup>.</>, why: 'The period divides p − 1.' },
             { do: 'Better classical algorithms exist, but for well-chosen groups none is fast enough at these sizes.', why: 'That gap is the security.' },
           ]}
           answer={<p>Trying powers in turn is hopeless. Shor&apos;s algorithm does not try them: it reads the period from interference, which is why it alone breaks the scheme.</p>}
@@ -343,8 +349,8 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
         id="part-symmetric"
         index={4}
         eyebrow="Symmetric keys"
-        title="Grover halves the bits of a key, so the key doubles"
-        lede="Symmetric ciphers and hash functions are not broken by Shor. Grover's search speeds up attacks on them by a square root, and that is cured by longer keys."
+        title="Grover at best halves the bits of a key"
+        lede="Symmetric ciphers and hash functions are not broken by Shor. Grover's search speeds up attacks on them by a square root, and a longer key restores the margin."
       >
         <Split>
         <Prose>
@@ -355,30 +361,36 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
             where a classical search needs N/2 tries on average.
           </p>
           <p>
-            A k-bit key has N = 2^k keys, so Grover needs about 2^(k/2)
-            iterations. AES-128 falls to about 2^64 iterations, AES-256 to about
-            2^128. That is why the standard advice is to use 256-bit keys:
-            2^128 steps is far out of reach.
+            A k-bit key has N = 2<sup>k</sup> keys, so Grover needs about
+            2<sup>k/2</sup> iterations. For AES-128 that is about
+            2<sup>64</sup> iterations; for AES-256, about 2<sup>128</sup>.
           </p>
           <p>
-            Two facts make Grover weaker in practice than the count suggests.
-            First, it <b>parallelises badly</b>. Split the key space across M
-            machines and each must search 2^k / M keys, which takes √(2^k / M)
-            iterations. M machines shorten the run by √M, not by M. Second, the
-            iterations are <b>serial</b>: each one evaluates AES inside a
-            quantum circuit, and the next cannot start until it ends.
+            This is often summarised as &ldquo;AES-128 has only 64-bit security
+            against a quantum computer&rdquo;. That is an oversimplification.
+            2<sup>64</sup> classical steps can be done in parallel by ordinary
+            hardware. 2<sup>64</sup> Grover iterations cannot, for two
+            reasons. First, the iterations are <b>serial</b>: each one runs a
+            whole AES circuit on error-corrected qubits, and the next cannot
+            start until it ends. Second, Grover <b>parallelises badly</b>.
+            Split the key space across M machines and each must search
+            2<sup>k</sup>/M keys, which takes √(2<sup>k</sup>/M) iterations.
+            M machines shorten the run by √M, not by M.
           </p>
           <p>
-            Hash functions behave in a similar way. Finding an input with a
-            given n-bit hash (a preimage) takes about 2^(n/2) Grover iterations,
-            so SHA-256 keeps about 128 bits against it.
+            NIST still uses AES-128 key search as the yardstick for its lowest
+            post-quantum security category and does not require replacing
+            AES-128. AES-256 is the conservative choice, and some national
+            guidance, such as the US NSA&apos;s, requires it. Hash functions
+            behave in a similar way: finding an input with a given n-bit hash
+            (a preimage) takes about 2<sup>n/2</sup> Grover iterations.
           </p>
         </Prose>
 
         <Figure
           id="grover"
           label="Classical and Grover key search, in powers of two"
-          caption="Bars are log2 of the steps. Pick a key length and drag the number of machines 2^m. Classical search is 2^(k−1). One Grover machine is about 2^(k/2). With 2^m machines, each runs 2^(k/2 − m/2): adding twenty powers of two of machines removes only ten from each run. The years assume, generously, one microsecond per iteration."
+          caption={<>Bars are log<sub>2</sub> of the steps. Pick a key length and drag m, where the number of machines is 2<sup>m</sup>. Classical search is 2<sup>k−1</sup>. One Grover machine is about 2<sup>k/2</sup>. With 2<sup>m</sup> machines, each runs about 2<sup>(k−m)/2</sup>: adding twenty powers of two of machines removes only ten from each run. The years assume, generously, one microsecond per iteration.</>}
         >
           <PqcGrover />
         </Figure>
@@ -387,24 +399,24 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="A million quantum computers against AES-128"
-          question="Split an AES-128 search across 2^20 (about a million) machines, each running one Grover iteration per microsecond. How long does each machine run?"
+          question={<>Split an AES-128 search across 2<sup>20</sup> (about a million) machines, each running one Grover iteration per microsecond. How long does each machine run?</>}
           steps={[
-            { do: 'One machine: (π/4) · 2^64 = 2^63.65 iterations.', why: 'log2(π/4) = −0.35.' },
-            { do: 'Each of 2^20 machines: 2^63.65 / √(2^20) = 2^53.65 iterations.', why: 'The gain is √M = 2^10, not 2^20.' },
-            { do: '2^53.65 microseconds is about 448 years.', why: 'One machine alone would need about 459,000 years.' },
+            { do: <>One machine: (π/4) · 2<sup>64</sup> = 2<sup>63.65</sup> iterations.</>, why: 'log₂(π/4) = −0.35.' },
+            { do: <>Each of 2<sup>20</sup> machines: 2<sup>63.65</sup> / √(2<sup>20</sup>) = 2<sup>53.65</sup> iterations.</>, why: 'The gain is √M = 1,024, not M = 1,048,576.' },
+            { do: <>2<sup>53.65</sup> microseconds is about 448 years.</>, why: 'One machine alone would need about 459,000 years.' },
           ]}
-          answer={<p>Each machine runs for about 448 years, and the microsecond per iteration is an optimistic assumption. AES-128 is not broken by this; AES-256 is the conservative choice because it keeps a large margin whatever the hardware does.</p>}
+          answer={<p>Each machine runs for about 448 years, and the microsecond per iteration is an optimistic assumption. AES-128 is not broken by this. AES-256 is the conservative choice because it keeps a large margin whatever the hardware does.</p>}
         />
 
         <Rail>
           <Trap
             claim="Quantum computers halve the security of everything."
-            truth="Only symmetric schemes and hashes lose half their bits, to Grover, and doubling the key restores them. Public-key schemes built on factoring and discrete logarithms lose everything, to Shor. The two threats need different responses."
+            truth="Grover at best halves the bits of a symmetric key or hash, and in practice gains less, because its iterations are serial. A longer key restores the margin. Public-key schemes built on factoring and discrete logarithms lose everything, to Shor. The two threats need different responses."
           />
           <Takeaway>
-            Grover turns a 2^k key search into about 2^(k/2) serial iterations,
-            and M machines gain only √M. Use AES-256 and keep using hashes with
-            256-bit outputs.
+            Grover turns a 2<sup>k</sup> key search into about 2<sup>k/2</sup>{' '}
+            serial iterations, and M machines gain only √M. AES-128 is not
+            broken; AES-256 is the conservative choice.
           </Takeaway>
         </Rail>
         </Split>
@@ -472,12 +484,12 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="Without the errors, elimination finds s"
-          question="q = 97, s = (4, 9). The first two rows of A are (1, 2) and (3, 5). Solve for s from b, first without errors, then with e = (1, −1)."
+          question="q = 97, s = (4, 9). The first two rows of A are (1, 2) and (3, 5). Solve for s from b, first without errors, then with e = (1, −1). A third row (10, 20) has error 2, so its b is 4·10 + 9·20 + 2 = 222 = 28 mod 97."
           steps={[
             { do: 'Without errors, b = (22, 57).', why: '1·4 + 2·9 = 22 and 3·4 + 5·9 = 57.' },
-            { do: 'Eliminate: s1 = 22 − 2 s2, then 3(22 − 2 s2) + 5 s2 = 57 gives s2 = 9 and s1 = 4.', why: 'Ordinary elimination, mod 97.' },
+            { do: <>Eliminate: s<sub>1</sub> = 22 − 2s<sub>2</sub>, then 3(22 − 2s<sub>2</sub>) + 5s<sub>2</sub> = 57 gives s<sub>2</sub> = 9 and s<sub>1</sub> = 4.</>, why: 'Ordinary elimination, mod 97.' },
             { do: 'With errors, b = (23, 56). The same steps give s = (94, 13).', why: 'The errors pass through elimination and spread.' },
-            { do: 'Check (94, 13) on the third row (10, 20): it predicts 36, but b3 = 28.', why: 'The wrong s fits no other row.' },
+            { do: 'Check (94, 13) on the third row (10, 20): it predicts 36, but its b is 28.', why: 'The wrong s fits no other row.' },
           ]}
           answer={<p>Two errors of size 1 turned the right answer (4, 9) into (94, 13), and nothing about (94, 13) says how far it is from s. That is the hardness, in miniature.</p>}
         />
@@ -485,7 +497,7 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
         <Rail>
           <Trap
             claim="The toy scheme here is a small version of a secure one."
-            truth="It shows the mechanism only. With n = 4 and q = 97 there are 97^4, under 89 million, possible secrets, and a laptop tries them all in seconds. Real schemes use dimensions in the hundreds with structured matrices, and the parameters are chosen from years of attack analysis."
+            truth={<>It shows the mechanism only, and its parameters are insecure on purpose. With n = 4 and q = 97 there are 97<sup>4</sup>, under 89 million, possible secrets, and a laptop tries them all in seconds. ML-KEM-768 works in dimension 768 (three blocks of 256) with q = 3329, and its parameters are chosen from years of attack analysis.</>}
           />
           <Takeaway>
             Learning with errors: given A and b = A s + e mod q, find s. Without
@@ -505,10 +517,10 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
           </p>
           <p>
             With m = 8 rows and noise width w, N is at most 8w in size. At w = 2
-            that is 16, so no ciphertext can fail. Above that, failures appear.
-            Fig. 5 counts them in 1,000 seeded trials: none at w = 6, 13 at
-            w = 8, 102 at w = 12, and 388 at w = 24, heading for one half, a
-            coin toss.
+            that is 16, so no ciphertext can fail. Above that, failures become
+            possible, though they stay rare at first. Fig. 5 counts them in
+            1,000 seeded trials: none at w = 6, 13 at w = 8, 102 at w = 12, and
+            388 at w = 24, heading for one half, a coin toss.
           </p>
           <p>
             Raising q to 193 brings w = 12 back to zero failures. That is not
@@ -523,7 +535,7 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
         <Figure
           id="failure"
           label="Decryption failures against noise width"
-          caption="Each point is 1,000 seeded trials at n = 4, m = 8: a fresh key, a random bit and a fresh encryption each time. Left of the dashed line the worst-case noise 8w is under q/4, so no ciphertext can fail. Drag w to see the count rise; switch q to 193 and the curve moves right."
+          caption="Each point is 1,000 seeded trials at n = 4, m = 8: a fresh key, a random bit and a fresh encryption each time. Up to the dashed line the worst-case noise 8w is under q/4, so no ciphertext can fail. Drag w to see the count rise; switch q to 193 and the curve moves right."
         >
           <PqcFailure />
         </Figure>
@@ -531,7 +543,7 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
 
         <Worked
           title="Decrypting one bit by hand"
-          question="Add rows (10, 20) and (7, 1) to the two above, with errors 2 and 0, so b = (23, 56, 28, 37). Encrypt the bit 1 with rows 1 and 3, then decrypt with s = (4, 9)."
+          question="Use the key from the elimination example, with a fourth row (7, 1) and error 0, so b = (23, 56, 28, 37). Encrypt the bit 1 with rows 1 and 3, then decrypt with s = (4, 9)."
           steps={[
             { do: 'u = (1, 2) + (10, 20) = (11, 22).', why: 'Sum the chosen rows of A.' },
             { do: 'v = 23 + 28 + 48 = 99 = 2 mod 97.', why: 'Sum their b entries and add ⌊97/2⌋ = 48 for the bit 1.' },
@@ -578,10 +590,12 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
             ML-KEM and ML-DSA rest on module learning with errors, a structured
             version of part 05 that makes keys smaller and arithmetic faster.
             SLH-DSA rests only on the security of hash functions, which is
-            better understood, at the cost of large signatures. FN-DSA, from
-            Falcon, is a further lattice signature standard in preparation. In
+            better understood, at the cost of large signatures. Two more are on
+            the way. FN-DSA, from Falcon, is a lattice signature with smaller
+            signatures; its standard, FIPS 206, was still a draft in mid-2026. In
             March 2025 NIST selected HQC, based on error-correcting codes, as a
-            backup KEM, so that not every key exchange depends on lattices.
+            backup KEM, so that not every key exchange depends on lattices; its
+            final standard is expected around 2027.
           </p>
           <p>
             The cost is size. A classical X25519 key exchange sends a 32-byte
@@ -657,10 +671,11 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
             bytes per exchange against 64.
           </p>
           <p>
-            Governments have set dates. NIST&apos;s transition draft, NIST IR
-            8547 (2024), plans to deprecate RSA and elliptic-curve schemes at
-            the 112-bit security level after 2030 and to disallow them after
-            2035.
+            Governments have proposed dates. NIST&apos;s transition plan, NIST
+            IR 8547, published as an initial public draft in November 2024,
+            proposes to deprecate RSA and elliptic-curve schemes at
+            the 112-bit security level after 2030, and to disallow RSA and
+            elliptic-curve schemes at every security level after 2035.
           </p>
           <p>
             Where does QKD fit? <LessonLink id="quantum_key_distribution" /> and
@@ -747,11 +762,11 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The last lesson of this course. The lab below runs the toy LWE scheme, the Mosca calculator and the size comparison. The course capstone, the <Link to="/projects/bb84-quantum-key-distribution" className="lesson-link">BB84 project</Link>, runs the other answer to Shor end to end.</>}
+        lede={<>The last lesson of this course. The lab below runs the toy LWE scheme, the Mosca calculator and the size comparison. The course capstone, the <Link to="/projects/bb84-quantum-key-distribution" className="lesson-link">BB84 project</Link>, runs the other answer to Shor end to end. The open questions below are as they stood in October 2026.</>}
         settled={[
           'Say which hard problem RSA, Diffie-Hellman and elliptic curves rest on, and why Shor breaks all three.',
           'Apply Mosca\'s inequality to decide whether a migration is already late.',
-          'Explain why Grover only halves the bits of a symmetric key.',
+          'Explain why Grover at best halves the bits of a symmetric key, and why AES-128 still stands.',
           'Encrypt and decrypt a bit with toy LWE, and say where its hardness and its failures come from.',
           'Name the 2024 standards and explain a hybrid key exchange.',
         ]}

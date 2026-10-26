@@ -56,7 +56,13 @@ function Dial({ label, value, min, max, step, onChange, aria, shown }) {
   )
 }
 
-const formatCount = (v) => (v >= 1e5 ? v.toExponential(2).replace('e+', ' × 10^') : v.toFixed(1))
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' }
+// 1.04 × 10⁵, with a real superscript: a caret would print as a caret.
+const formatCount = (v) => {
+  if (v < 1e5) return v.toFixed(1)
+  const [m, e] = v.toExponential(2).split('e+')
+  return `${m} × 10${[...e].map((c) => SUP[c]).join('')}`
+}
 const formatSeconds = (s) => (s < 1 ? `${(s * 1000).toFixed(2)} ms` : `${s.toFixed(2)} s`)
 
 function verdictOf(f) {

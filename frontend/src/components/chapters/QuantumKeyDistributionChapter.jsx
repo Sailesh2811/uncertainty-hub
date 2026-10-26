@@ -67,7 +67,7 @@ const RECAP = [
   { claim: 'BB84 sends one of |0⟩, |1⟩, |+⟩, |−⟩. The matching basis reads the bit for certain; the other basis gives a fair coin.', rests: 'The Born rule: |⟨0|+⟩|² = 1/2 (Fig. 2).' },
   { claim: 'Sifting keeps about n/2 of n rounds, with spread √n/2.', rests: 'Each basis guess matches with probability 1/2, independently (Fig. 3).' },
   { claim: 'Intercept and resend on a fraction f leaves an error rate f/4 on the sifted key, 25% at f = 1.', rests: 'The tree: touched f, wrong basis 1/2, Bob wrong 1/2 (Fig. 4).' },
-  { claim: 'A full attack survives k sampled bits with probability (3/4)^k; 72 bits bring it to about one in a billion.', rests: 'Each sampled bit agrees with probability 1 − f/4, independently (Fig. 5).' },
+  { claim: <>A full attack survives k sampled bits with probability (3/4)<sup>k</sup>; 73 bits bring it below one in a billion. BB84 does not stop Eve; it makes her visible.</>, rests: 'Each sampled bit agrees with probability 1 − f/4, independently (Fig. 5).' },
   { claim: 'No attack learns without disturbing. The best individual attack guesses 1/2 + √(D(1 − D)) at disturbance D.', rests: 'Fuchs, Gisin, Griffiths, Niu and Peres (1997). Every x-z axis leaves 25%; the intermediate axis guesses 0.854 (Fig. 6).' },
   { claim: 'Every error is blamed on Eve. The key survives up to Q ≈ 11.0%, where 1 − 2h(Q) reaches zero.', rests: 'Shor and Preskill (2000), covering every attack, not just individual ones (Fig. 7).' },
 ]
@@ -290,6 +290,14 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
             sifting, and the bits that survive are the sifted key.
           </p>
           <p>
+            &ldquo;Nobody can alter&rdquo; is an assumption, and it has a
+            price. It is met by authentication: each message carries a tag
+            computed from a short secret that Alice and Bob already share, so
+            a forged message is rejected. Without it, Eve could cut the line
+            and play Bob to Alice and Alice to Bob, and no error rate would
+            ever show it.
+          </p>
+          <p>
             Announcing the bases gives nothing away, because each basis carries
             both bit values. Knowing that round 7 used X tells Eve only that
             the bit was sent as |+⟩ or |−⟩.
@@ -445,7 +453,7 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
           </p>
           <MathText value="P(\text{unseen}) \;=\; \big(1 - \tfrac f4\big)^{k}" display />
           <p>
-            For a full attack that is (3/4)^k. Ten bits give 0.0563, about one
+            For a full attack that is (3/4)<sup>k</sup>. Ten bits give 0.0563, about one
             in eighteen. Seventy-two bits give 1.0 × 10⁻⁹, about one in a
             billion. The chance falls exponentially in k, so a modest sample is
             enough to catch a large attack.
@@ -457,12 +465,18 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
             estimate the QBER precisely, since part 07 sets the key length from
             that estimate.
           </p>
+          <p>
+            Notice what the check does and does not do. Nothing in BB84 stops
+            Eve from touching the qubits. The protocol detects her: the attack
+            shows up as errors in the sample before any message is encrypted,
+            and an abort throws away only a key that was never used.
+          </p>
         </Prose>
 
         <Figure
           id="sample"
           label="Bits needed to see an attack"
-          caption="Set Eve's fraction f and the number of sampled bits k. The vertical axis is logarithmic, so (1 − f/4)^k is a straight line. The dashed line is one in a billion, and the short mark is where the line crosses it: 73 bits at f = 1, where 72 bits give 1.01 × 10⁻⁹. Lower f and the line tilts flatter."
+          caption={<>Set Eve&apos;s fraction f and the number of sampled bits k. The vertical axis is logarithmic, so (1 − f/4)<sup>k</sup> is a straight line. The dashed line is one in a billion, and the short mark is where the line crosses it: 73 bits at f = 1, where 72 bits give 1.01 × 10⁻⁹. Lower f and the line tilts flatter.</>}
         >
           <QkdSample />
         </Figure>
@@ -473,7 +487,7 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
           title="One in a billion"
           question="Eve attacks every qubit. How many sampled bits make the chance of missing her at most 10⁻⁹?"
           steps={[
-            { do: 'Solve (3/4)^k ≤ 10⁻⁹: k ≥ ln(10⁻⁹)/ln(3/4) = −20.72/−0.288 = 72.03.', why: 'Take logarithms; dividing by a negative number flips the inequality.' },
+            { do: <>Solve (3/4)<sup>k</sup> ≤ 10⁻⁹: k ≥ ln(10⁻⁹)/ln(3/4) = −20.72/−0.288 = 72.03.</>, why:'Take logarithms; dividing by a negative number flips the inequality.' },
             { do: 'k = 72 gives 1.01 × 10⁻⁹, just above; k = 73 gives 7.6 × 10⁻¹⁰.', why: 'Round up to a whole bit.' },
           ]}
           answer={<p>Seventy-three bits, out of a sifted key of hundreds or thousands, make a full intercept and resend attack fail to show up less than once in a billion runs.</p>}
@@ -481,8 +495,9 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            A full attack passes k sampled bits with probability (3/4)^k: about
-            10⁻⁹ at k = 72. The sample is revealed, so it is discarded.
+            A full attack passes k sampled bits with probability (3/4)<sup>k</sup>:
+            about 10⁻⁹ at k = 72. BB84 detects Eve; it does not stop her. The
+            sample is revealed, so it is discarded.
           </Takeaway>
 
           <Trap
@@ -494,7 +509,7 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
 
         <SelfCheck
           question="Eve intercepts every qubit and Alice and Bob sample 20 bits. What is the chance all 20 agree?"
-          answer="(3/4)^20 = 0.0032, about one in three hundred. Twenty bits would catch this attack almost every time, but not with the margin a key needs."
+          answer="(3/4)²⁰ = 0.0032, about one in three hundred. Twenty bits would catch this attack almost every time, but not with the margin a key needs."
         />
       </Part>
       )}
@@ -540,8 +555,8 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
           <p>
             Information is measured in bits. Bob, with error D, holds 1 − h(D)
             bits per sifted bit, where h is the binary entropy,
-            h(p) = −p log₂ p − (1 − p) log₂(1 − p). Eve holds 1 − h(P_guess).
-            The two are equal where P_guess = 1 − D, which solves to
+            h(p) = −p log₂ p − (1 − p) log₂(1 − p). Eve holds 1 − h(P<sub>guess</sub>).
+            The two are equal where P<sub>guess</sub> = 1 − D, which solves to
           </p>
           <MathText value="D \;=\; \tfrac12\big(1 - \tfrac{1}{\sqrt 2}\big) \;\approx\; 14.6\%" display />
           <p>
@@ -562,12 +577,12 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="The optimal attack at two disturbances"
-          question="Evaluate P_guess = 1/2 + √(D(1 − D)) at D = 0.1 and D = 0.25, and compare with intercept and resend."
+          question={<>Evaluate P<sub>guess</sub> = 1/2 + √(D(1 − D)) at D = 0.1 and D = 0.25, and compare with intercept and resend.</>}
           steps={[
-            { do: 'D = 0.1: √(0.1 × 0.9) = √0.09 = 0.3, so P_guess = 0.8.', why: 'Substitute.' },
-            { do: 'D = 0.25: √(0.25 × 0.75) = √0.1875 = 0.433, so P_guess = 0.933.', why: 'Substitute again.' },
+            { do: <>D = 0.1: √(0.1 × 0.9) = √0.09 = 0.3, so P<sub>guess</sub> = 0.8.</>, why: 'Substitute.' },
+            { do: <>D = 0.25: √(0.25 × 0.75) = √0.1875 = 0.433, so P<sub>guess</sub> = 0.933.</>, why: 'Substitute again.' },
             { do: 'Intercept and resend at D = 0.25 guesses 0.75; the intermediate axis 0.854.', why: 'Part 04 and the Breidbart axis.' },
-            { do: 'At the crossing, D = 0.146, P_guess = 0.854 = 1 − D.', why: '1 − 0.146 = 0.854.' },
+            { do: <>At the crossing, D = 0.146, P<sub>guess</sub> = 0.854 = 1 − D.</>, why: '1 − 0.146 = 0.854.' },
           ]}
           answer={<p>The optimal attack guesses 0.8 at only 10% disturbance. Simple attacks sit well under the curve. At the crossing, Eve&apos;s guess equals cos²(π/8), the Breidbart number, but bought with 14.6% error instead of 25%.</p>}
         />
@@ -608,7 +623,7 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
           <p>
             A real channel has noise: some bits arrive flipped with no
             eavesdropper at all. Call that rate p. With Eve on a fraction f,
-            the total error rate is
+            the total error rate on the sifted key, the QBER, is
           </p>
           <MathText value="Q \;=\; e + p - 2ep, \qquad e = \tfrac f4" display />
           <p>
@@ -699,8 +714,8 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
               </tr>
             </thead>
             <tbody>
-              {RECAP.map((r) => (
-                <tr key={r.claim}>
+              {RECAP.map((r, i) => (
+                <tr key={i}>
                   <th scope="row">{r.claim}</th>
                   <td>{r.rests}</td>
                 </tr>
@@ -713,7 +728,9 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
           <Takeaway>
             BB84 turns the key distribution problem into a measurement: send
             random bits in random bases, keep the matching bases, sample the
-            error rate, and keep a shortened key only below 11%.
+            error rate, and keep a shortened key only below 11%. It detects
+            Eve rather than stopping her, and it needs an authenticated public
+            channel.
           </Takeaway>
 
           <SelfCheck
@@ -733,7 +750,7 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
           'Encrypt with a one-time pad, and say what a reused key leaks.',
           'Run BB84: prepare, measure and sift, with n/2 ± √n/2 bits kept.',
           'Derive f/4 for intercept and resend from a probability tree.',
-          'Size the sample: (1 − f/4)^k.',
+          <>Size the sample: (1 − f/4)<sup>k</sup>.</>,
           'State the information against disturbance trade and the 11% threshold.',
         ]}
         deferred={[
@@ -747,7 +764,7 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
           },
           {
             k: 'Authentication',
-            v: 'The public channel must not be altered, which needs a short shared secret to authenticate messages. BB84 grows a key; it cannot start one from nothing.',
+            v: 'Part 03 assumed an authenticated public channel, which needs a short secret shared in advance. BB84 grows a long key from that seed; it cannot start one from nothing. How the authentication tags are built is outside this course.',
           },
         ]}
       />

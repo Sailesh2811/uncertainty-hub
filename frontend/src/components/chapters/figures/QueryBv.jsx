@@ -76,7 +76,7 @@ export default function QueryBv() {
 
       <p className="fig-dm-readout">
         <span>s = <b>{label}</b></span>
-        <span>{stage === 'final' ? <>Measured: <b>{label}</b> with probability 1</> : stage === 'marked' ? 'Signs are (−1)^(s·x)' : 'All amplitudes 1/√8'}</span>
+        <span>{stage === 'final' ? <>Measured: <b>{label}</b> with probability 1</> : stage === 'marked' ? <>Signs are (−1)<sup>s·x</sup></> : 'All amplitudes 1/√8'}</span>
       </p>
       <SettledReadout text={`s ${label}. ${STAGES.find((x) => x.id === stage).label}: amplitudes ${amps.map((a) => a.toFixed(2)).join(', ')}.`} />
     </div>

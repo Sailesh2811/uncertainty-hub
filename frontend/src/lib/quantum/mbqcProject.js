@@ -7,7 +7,10 @@
 //     leftmost (most significant) bit;
 //   * "measure qubit q at angle θ" is the basis (|0⟩ ± e^(−iθ)|1⟩)/√2, outcome
 //     m = 0 for + and 1 for −. With that sign, one step of the wire applies
-//     X^m H Rz(θ), where Rz(θ) = diag(e^(−iθ/2), e^(iθ/2));
+//     X^m H Rz(θ), where Rz(θ) = diag(e^(−iθ/2), e^(iθ/2)). This is the
+//     lesson's convention (mbqc.js uses the same basis and outcome labels;
+//     its Rz(θ) = diag(1, e^(iθ)) differs only by a global phase), checked in
+//     mbqcProject.test.js;
 //   * the five-qubit wire measures qubits 0 to 3 at (0, α, β, γ) and leaves
 //     Rx(γ) Rz(β) Rx(α) on qubit 4, up to the byproduct X^x Z^z with
 //     x = m1 ⊕ m3 and z = m0 ⊕ m2;
@@ -15,7 +18,9 @@
 //
 // Complex numbers are [re, im] pairs; a state is { n, amp: [[re, im], ...] }.
 
-export { seededRng } from './tomography.js'
+import { seededRng } from './tomography.js'
+
+export { seededRng }
 
 const S2 = Math.SQRT1_2
 
@@ -296,4 +301,56 @@ export function resources(width, depth) {
   let rungs = 0
   for (let layer = 0; layer < depth; layer++) rungs += Math.floor((width - (layer % 2)) / 2)
   return { qubits: width * (perLayer * depth + 1), bonds: width * perLayer * depth + rungs, rungs }
+}
+
+// ── loss and percolation (code step 7, the Fusion lattice module) ──────────
+// The model, stated plainly: every bond of a square grid is made by one
+// fusion. It needs both photons to arrive (each survives with probability
+// eta) and the fusion to succeed (pFusion), independently of every other
+// bond. Failed bonds are simply missing. Loss of the photons that stay in the
+// cluster, Pauli errors and the damage a failed fusion does to its
+// neighbours are left out.
+
+/** Bond percolation threshold of the infinite square lattice (Kesten, 1980). */
+export const SQUARE_BOND_THRESHOLD = 0.5
+
+/** Probability that one fused bond exists: both photons arrive and the fusion succeeds. */
+export const bondProbability = (pFusion, eta) => pFusion * eta * eta
+
+/**
+ * One seeded L x L square grid with each bond kept with probability p.
+ * Bonds are drawn row by row, the right bond then the down bond of each node,
+ * as the code track's spans() does. Returns the kept bonds, whether a cluster
+ * joins the left column to the right one, and the nodes of that cluster.
+ */
+export function percolate(L, p, rng) {
+  const parent = Array.from({ length: L * L }, (_, i) => i)
+  const find = (i) => {
+    while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i] }
+    return i
+  }
+  const bonds = []
+  for (let r = 0; r < L; r++) {
+    for (let c = 0; c < L; c++) {
+      const i = r * L + c
+      const right = rng() < p
+      const down = rng() < p
+      if (c + 1 < L && right) { bonds.push([i, i + 1]); parent[find(i)] = find(i + 1) }
+      if (r + 1 < L && down) { bonds.push([i, i + L]); parent[find(i)] = find(i + L) }
+    }
+  }
+  const left = new Set(Array.from({ length: L }, (_, r) => find(r * L)))
+  const roots = new Set()
+  for (let r = 0; r < L; r++) { const root = find(r * L + L - 1); if (left.has(root)) roots.add(root) }
+  const spanning = new Set()
+  if (roots.size) for (let i = 0; i < L * L; i++) if (roots.has(find(i))) spanning.add(i)
+  return { L, bonds, spans: roots.size > 0, spanning }
+}
+
+/** Fraction of `trials` seeded L x L grids at bond probability p that span left to right. */
+export function spanningFraction(L, p, trials = 200, seed = 1) {
+  const rng = seededRng(seed)
+  let hits = 0
+  for (let t = 0; t < trials; t++) if (percolate(L, p, rng).spans) hits += 1
+  return hits / trials
 }

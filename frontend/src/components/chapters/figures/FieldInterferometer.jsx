@@ -72,7 +72,7 @@ export default function FieldInterferometer() {
       </svg>
 
       <p className="fig-dm-readout">
-        <span>φ = k_eff g T²: <b>{sci(phi)} rad</b></span>
+        <span>φ = k<sub>eff</sub> g T²: <b>{sci(phi)} rad</b></span>
         <span>Fringes: <b>{sci(phi / (2 * Math.PI))}</b></span>
         <span>Per m/s²: <b>{sci(per)} rad</b></span>
         <span>Per µGal: <b>{sci(per * MICROGAL)} rad</b></span>

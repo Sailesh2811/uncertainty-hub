@@ -42,23 +42,23 @@ The user numbers projects in the order of `pages/Projects.jsx`:
 | 4 | deutsch-jozsa-bernstein-vazirani | OracleLab | beginner | done |
 | 5 | quantum-teleportation-protocol | TeleportLab | beginner | done |
 | 6 | bb84-quantum-key-distribution | BB84Lab | beginner | done |
-| 7 | statevector-simulator-from-scratch | SimulatorBuildLab | beginner | built 2026-10-26, editing pass pending |
+| 7 | statevector-simulator-from-scratch | SimulatorBuildLab | beginner | done |
 | 8 | qaoa-maxcut-network-partitioning | QAOALab | intermediate | done (levelled up) |
 | 9 | vqe-ground-state-chemistry | VQELab | intermediate | done (levelled up) |
 | 10 | quantum-kernel-svm | QKernelLab | intermediate | done (levelled up) |
 | 11 | shor-factoring-rsa | ShorLab | intermediate | done (levelled up) |
 | 12 | quantum-phase-estimation-chemistry | QPELab | intermediate | done (levelled up) |
 | 13 | portfolio-optimization-quantum-finance | QPFinanceLab | intermediate | done (levelled up) |
-| 14 | quantum-state-tomography | TomographyLab | intermediate | built 2026-10-23, editing pass pending |
-| 15 | ramsey-magnetometer | MagnetometerLab | intermediate | built 2026-10-26, editing pass pending |
+| 14 | quantum-state-tomography | TomographyLab | intermediate | done (levelled up) |
+| 15 | ramsey-magnetometer | MagnetometerLab | intermediate | done (levelled up) |
 | 16 | surface-code-logical-qubit | SurfaceCodeLab | advanced | done (levelled up) |
 | 17 | error-mitigation-zne-pec | ErrorMitigationLab | advanced | done (levelled up) |
 | 18 | quantum-gan-financial-distributions | QGANLab | advanced | done (levelled up) |
-| 29 | hhl-linear-systems | HHLLab | advanced | done (levelled up) |
-| 25 | barren-plateaus-trainability | BarrenPlateauLab | research | done (levelled up) |
-| 26 | qaoa-logistics-scheduling | QAOALogisticsLab | advanced | done (levelled up) |
-| 27 | transpile-and-run-on-ibm | TranspileRunLab | advanced | built 2026-10-26, editing pass pending |
-| 28 | cluster-state-mbqc | MbqcLab | advanced | built 2026-10-26, editing pass pending |
+| 19 | hhl-linear-systems | HHLLab | advanced | done (levelled up) |
+| 20 | barren-plateaus-trainability | BarrenPlateauLab | research | done (levelled up) |
+| 21 | qaoa-logistics-scheduling | QAOALogisticsLab | advanced | done (levelled up) |
+| 22 | transpile-and-run-on-ibm | TranspileRunLab | advanced | done (levelled up) |
+| 23 | cluster-state-mbqc | MbqcLab | advanced | done (levelled up) |
 
 Cards 24 to 29 are research studios, a different format: see Part B and its
 own status table in section 10.
@@ -266,6 +266,13 @@ const live = (code) => code.split('\n').filter((line) => !line.trim().startsWith
 // validate: ({ code: source, stdout, stderr }) => { ... const code = live(source) ... }
 ```
 
+**A program that only prints the expected lines must fail.** The validators
+receive the code, not just stdout, so every step must also require, in the
+live code, each function it asks the student to write, with a body that is
+not the starter's placeholder. All five capstones built in 2026-10 shipped
+without this, and a `print()` of the expected output passed every step. Test
+it: run a print-only copy of each solution's output through every validator.
+
 For long shared code (a graph, a header reused by later steps), build the
 Python strings from JS constants in the brief so the steps cannot drift apart.
 
@@ -357,17 +364,27 @@ Playwright instead:
    server is still running and serving the same code; use it. The first
    screenshot after a cold start can time out; retake it.
 2. Once per session, in the scratchpad: `npm init -y && npm i playwright-core`,
-   then copy `scripts/shot.mjs` from this skill folder there.
-3. `SLUG=<slug> node shot.mjs <name> <width> <height> "$(cat <name>.js)"`
-   writes `<name>.png`. Write the page script to a file with a small Python
-   generator rather than inline: bash mangles the quotes. Have it return
-   `[document.documentElement.scrollWidth, innerWidth]` so overflow shows up
-   as a number. Set `CLIP='{"x":..,"y":..,"width":..,"height":..}'` for a
-   close-up. Read the PNG to look at it.
+   then copy `scripts/shot-signed-in.mjs` from this skill folder there.
+   Every route but the landing page is behind `RequireAuth` (the paywall), so
+   the old `scripts/shot.mjs` now only reaches a sign-in redirect.
+   `shot-signed-in.mjs` seeds a fake, unexpired Supabase session into
+   localStorage, aborts every request to `*.supabase.co`, and answers `/api/**`
+   from the local content files (lessons with answers stripped, project
+   briefs, full entitlements). Nothing reaches the live project or the API.
+3. `PAGE=projects/<slug> WAIT=.pw-title node shot-signed-in.mjs <name> <width> <height> <light|dark> "$(cat <name>.js)"`
+   writes `<name>.png` and prints `OVERFLOW [scrollWidth, innerWidth]`. Write
+   `PAGE` with no leading slash: Git Bash turns `/projects/...` into a Windows
+   path. Lessons work too (`PAGE=lesson/<id>/practice`). Write the page script
+   to a file with the Write tool rather than inline: bash mangles quotes and
+   halves backslashes in heredocs. Set `CLIP='{"x":..,"y":..,"width":..,"height":..}'`
+   for a close-up. Read the PNG to look at it.
 
 Check at 1440×1000 and 390×844 (on a phone, click `.pw-pane-btn` index 1 to
-show the workbench). The app has one light theme and no dark mode, so there
-is no theme pass. On desktop
+show the workbench), in light and in dark: the app has had a dark theme since
+2026-10 (PR #58), and track colours there are deliberately grey. Also look for
+Greek letters in uppercased labels (`section-eyebrow`, `qrng-screen-label`):
+CSS capitalises them, so ρ prints as Ρ (read as P), µ as M and τ as T. Wrap
+the letter in `<span style={{ textTransform: 'none' }}>` or reword. On desktop
 the lab scrolls inside `.qrng-lab` (`scrollTop`); on a phone the page
 scrolls, so use `element.scrollIntoView()`. Look for clipped or wrapping
 labels, labels running off the edge, stretched figures, overflow, maths
@@ -447,7 +464,7 @@ Same numbering as Part A (order of `pages/Projects.jsx`, the `researcher` group)
 
 | # | slug | tools (workbench tabs) | numerics | status |
 |---|------|------------------------|----------|--------|
-| 29 | fault-tolerant-surface-code-lattice-surgery | SurfaceCodeStudio, LatticeSurgeryPanel | surfaceCode.js, blossom.js, latticeSurgery.js, thresholdBench.js | done (studio standard) |
+| 24 | fault-tolerant-surface-code-lattice-surgery | SurfaceCodeStudio, LatticeSurgeryPanel | surfaceCode.js, blossom.js, latticeSurgery.js, thresholdBench.js | done (studio standard) |
 | 25 | random-circuit-sampling-xeb | RCSXEBStudio, PorterThomasLab | rcsXeb.js, xebBench.js | done (studio standard) |
 | 26 | qldpc-low-overhead-decoding | QLDPCStudio, OverheadLab | qldpc.js, qldpcBench.js | done (studio standard) |
 | 27 | utility-scale-trotter-pec | TrotterIsingLab, ErrorMitigationStudio | errorMitigation.js, mitigationBench.js | done (studio standard) |

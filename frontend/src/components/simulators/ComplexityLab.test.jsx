@@ -51,7 +51,7 @@ describe('ComplexityLab', () => {
     for (const [d, h, paths] of want) {
       set('Circuit depth', d)
       expect(read('Hadamards h')).toBe(String(h))
-      expect(read('Paths 2^h')).toBe(String(paths))
+      expect(read('Paths 2ʰ')).toBe(String(paths))
     }
     expect(read('Paths ending on y')).toBe('128')
     expect(read('Amplitude by path sum')).toBe('0.000 + 0.000i')
@@ -68,14 +68,14 @@ describe('ComplexityLab', () => {
     mode('Porter-Thomas')
     fireEvent.click(screen.getByText('n = 12'))
     set('Random circuit depth', 1)
-    expect(read('Fraction 2^n p > 1')).toBe('0.197')
-    expect(read('Second moment 2^n Σp²')).toBe('9.110')
+    expect(read('Fraction 2ⁿ p > 1')).toBe('0.197')
+    expect(read('Second moment 2ⁿ Σp²')).toBe('9.110')
     set('Random circuit depth', 20)
-    expect(read('Fraction 2^n p > 1')).toBe('0.354')
-    expect(read('Law e^(−1)')).toBe('0.368')
-    expect(read('Fraction 2^n p > 2')).toBe('0.134')
-    expect(read('Law e^(−2)')).toBe('0.135')
-    expect(read('Second moment 2^n Σp²')).toBe('2.152')
+    expect(read('Fraction 2ⁿ p > 1')).toBe('0.354')
+    expect(read('Law e⁻¹')).toBe('0.368')
+    expect(read('Fraction 2ⁿ p > 2')).toBe('0.134')
+    expect(read('Law e⁻²')).toBe('0.135')
+    expect(read('Second moment 2ⁿ Σp²')).toBe('2.152')
   })
 
   it('the predictions name an option as their answer', () => {

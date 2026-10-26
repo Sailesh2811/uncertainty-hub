@@ -68,7 +68,7 @@
           "They are equal"
         ],
         "answer": "The product state",
-        "explanation": "The GHZ state dephases N times as fast: F_Q = N² e^(−2Nγt) peaks at N = 1/(γt) = 100 and collapses after. At N = 1000 its error is about 22 rad, useless, while the product state gives 0.0319 rad."
+        "explanation": "The GHZ state dephases N times as fast: its $F_Q = N^2 e^{-2N\\gamma t}$ peaks at N = 1/(γt) = 100 and collapses after. At N = 1000 its error is about 22 rad, useless, while the product state gives 0.0319 rad."
       },
       "steps": [
         "In panel B set the dephasing γ to 0.000 and the probes N to 100. Read the product error 0.1000 and the entangled error 0.0100.",
@@ -135,10 +135,10 @@
         "0.16"
       ],
       "answer": "0.36",
-      "explanation": "For a qubit turning about z, F_Q = (r sin θ)², the square of the part of the Bloch vector in the equator. Here r = 0.6 and θ = 90°, so F_Q = 0.36. Forgetting the square gives 0.6, and 1 is the value for a pure state.",
+      "explanation": "For a qubit turning about z, $F_Q$ = (r sin θ)², the square of the part of the Bloch vector in the equator. Here r = 0.6 and θ = 90°, so $F_Q$ = 0.36. Forgetting the square gives 0.6, and 1 is the value for a pure state.",
       "drill": {
         "type": "numeric",
-        "prompt": "Compute F_Q = (r sin θ)² for Bloch length r = 0.6 at θ = 90°.",
+        "prompt": "Compute $F_Q$ = (r sin θ)² for Bloch length r = 0.6 at θ = 90°.",
         "answer": 0.36,
         "tolerance": 0.005,
         "explanation": "(0.6 × 1)² = 0.36."
@@ -171,7 +171,7 @@
         "The single qubit does better, because it uses fewer qubits"
       ],
       "answer": "Both reach δφ = 0.01, and both spend the same total qubit-time",
-      "explanation": "A qubit passed 100 times picks up 100φ, so its F_Q = 100² and δφ = 0.01, the same as the GHZ state. It uses one qubit for 100 probe times instead of 100 qubits for one. The Heisenberg limit is about the total number of uses of the phase, not about entanglement as such."
+      "explanation": "A qubit passed 100 times picks up 100φ, so its $F_Q$ = 100² and δφ = 0.01, the same as the GHZ state. It uses one qubit for 100 probe times instead of 100 qubits for one. The Heisenberg limit is about the total number of uses of the phase, not about entanglement as such."
     },
     {
       "question": "With independent dephasing on every qubit, at most how much can entanglement improve the frequency error δω over the best product strategy, for large N and a fixed total time?",

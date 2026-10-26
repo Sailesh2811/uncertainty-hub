@@ -55,7 +55,7 @@ export default function CcAmplify() {
         <line x1={PAD} y1={H - PAD} x2={W - 10} y2={H - PAD} stroke="var(--border)" />
         <line x1={PAD} y1={12} x2={PAD} y2={H - PAD} stroke="var(--border)" />
         {[0, 2, 4, 6, 8].map((d) => (
-          <text key={d} x={PAD - 4} y={sy(10 ** -d) + 3} fontSize="9" textAnchor="end" fill="var(--text-muted)">{d === 0 ? '1' : `1e−${d}`}</text>
+          <text key={d} x={PAD - 4} y={sy(10 ** -d) + 3} fontSize="9" textAnchor="end" fill="var(--text-muted)">{d === 0 ? '1' : <>10<tspan dy="-4" fontSize="7">−{d}</tspan></>}</text>
         ))}
         {[1, 51, 101].map((t) => (
           <text key={t} x={sx(t)} y={H - PAD + 13} fontSize="9" textAnchor="middle" fill="var(--text-muted)">{t}</text>

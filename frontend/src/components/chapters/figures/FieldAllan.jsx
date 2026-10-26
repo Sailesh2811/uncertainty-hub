@@ -71,7 +71,7 @@ export default function FieldAllan() {
           <text key={`y${e}`} x={L - 4} y={sy(10 ** e) + 3} fontSize="8" textAnchor="end" fill="var(--text-muted)">{tenTo(e)}</text>
         ))}
         <text x={(L + W - R) / 2} y={H - 4} fontSize="9" textAnchor="middle" fill="var(--text-secondary)">averaging time τ (s)</text>
-        <text x={10} y={(TOP + H - B) / 2} fontSize="9" textAnchor="middle" fill="var(--text-secondary)" transform={`rotate(-90 10 ${(TOP + H - B) / 2})`}>σ_y (10⁻¹⁵)</text>
+        <text x={10} y={(TOP + H - B) / 2} fontSize="9" textAnchor="middle" fill="var(--text-secondary)" transform={`rotate(-90 10 ${(TOP + H - B) / 2})`}>σ<tspan baselineShift="sub" fontSize="7">y</tspan> (10⁻¹⁵)</text>
         {any && (
           <>
             <path d={pathOf(curve.map((p) => [sx(p.tau), sy(clampS(p.sigma))]))} fill="none" stroke="var(--ch-accent)" strokeWidth="2" />
@@ -82,7 +82,7 @@ export default function FieldAllan() {
 
       <p className="fig-dm-readout">
         <span>Fitted slope: <b>{any ? slope.toFixed(2) : '·'}</b></span>
-        <span>σ_y at 1 s: <b>{any ? curve[0].sigma.toFixed(3) : '·'}</b></span>
+        <span>σ<sub>y</sub> at 1 s: <b>{any ? curve[0].sigma.toFixed(3) : '·'}</b></span>
         <span>Lowest: <b>{best ? `${best.sigma.toFixed(3)} at ${best.tau} s` : '·'}</b></span>
       </p>
       <SettledReadout text={any ? `Fitted slope ${slope.toFixed(2)}, lowest ${best.sigma.toFixed(3)} at ${best.tau} seconds.` : 'No noise selected.'} />

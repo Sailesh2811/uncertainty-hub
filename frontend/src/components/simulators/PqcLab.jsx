@@ -9,7 +9,7 @@ import {
 /*
  * The post-quantum cryptography lab, three modes:
  *
- *  - Toy LWE: choose n, m, q and the noise width w, encrypt one bit and read
+ *  - Toy LWE (labelled insecure in the UI): choose n, m, q and the noise width w, encrypt one bit and read
  *    every vector and the decryption decision, then run 1,000 seeded trials
  *    (fresh key, random bit, fresh encryption each) for a failure count.
  *  - Mosca: x + y against z.
@@ -84,6 +84,11 @@ function LweMode() {
   return (
     <>
       <div className="soft-panel p-4 md:p-5" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
+          <strong>Toy parameters, insecure on purpose.</strong> At these sizes the
+          secret can be found by trying every candidate or by a standard lattice
+          attack in moments. ML-KEM-768 works in dimension 768 with q = 3329.
+        </p>
         <Dial label="Dimension n" value={n} min={2} max={8} onChange={setN} aria="Dimension n" />
         <Dial label="Rows m" value={m} min={4} max={16} onChange={setM} aria="Rows m" />
         <Dial label="Noise width w" value={w} min={0} max={24} onChange={setW} aria="Noise width w" />

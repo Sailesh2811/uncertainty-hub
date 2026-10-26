@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { homCoincidence, overlapForDelay, homVisibility } from '../../../lib/quantum/photonics.js'
 import { pathOf } from './fieldAxes.js'
 import SettledReadout from './SettledReadout'
@@ -18,16 +18,18 @@ const L = 34
 const RM = 12
 const TOP = 14
 const B = 30
+const sx = (d) => L + ((d + 3) / 6) * (W - L - RM)
+const sy = (p) => H - B - (p / 0.6) * (H - B - TOP)
 
 export default function PhotHom() {
   const [R, setR] = useState(0.5)
   const [delay, setDelay] = useState(0)
-  const sx = (d) => L + ((d + 3) / 6) * (W - L - RM)
-  const sy = (p) => H - B - (p / 0.6) * (H - B - TOP)
-  const pts = Array.from({ length: 121 }, (_, i) => {
+
+  // The curve depends on R only, so dragging the delay does not rebuild it.
+  const curve = useMemo(() => pathOf(Array.from({ length: 121 }, (_, i) => {
     const d = -3 + (6 * i) / 120
     return [sx(d), sy(homCoincidence(R, overlapForDelay(d)))]
-  })
+  })), [R])
   const x = overlapForDelay(delay)
   const pc = homCoincidence(R, x)
 
@@ -41,7 +43,7 @@ export default function PhotHom() {
           <b>{R.toFixed(2)}</b>
         </label>
         <label className="fig-dm-slider">
-          <span>Delay δ/τc</span>
+          <span>Delay δ/τ<sub>c</sub></span>
           <input type="range" min="-3" max="3" step="0.1" value={delay} onChange={(e) => setDelay(Number(e.target.value))}
             aria-label="Delay in coherence times" aria-valuetext={delay.toFixed(1)} />
           <b>{delay.toFixed(1)}</b>
@@ -58,8 +60,10 @@ export default function PhotHom() {
         {[-3, 0, 3].map((d) => (
           <text key={d} x={sx(d)} y={H - B + 12} fontSize="8" textAnchor="middle" fill="var(--text-muted)">{d < 0 ? `−${-d}` : d}</text>
         ))}
-        <text x={(L + W - RM) / 2} y={H - 4} fontSize="9" textAnchor="middle" fill="var(--text-secondary)">delay δ in coherence times τc</text>
-        <path d={pathOf(pts)} fill="none" stroke="var(--ch-accent)" strokeWidth="2" />
+        <text x={(L + W - RM) / 2} y={H - 4} fontSize="9" textAnchor="middle" fill="var(--text-secondary)">delay δ in coherence times τ<tspan baselineShift="sub" fontSize="7">c</tspan></text>
+
+        <path d={curve} fill="none"
+ stroke="var(--ch-accent)" strokeWidth="2" />
         <circle cx={sx(delay)} cy={sy(pc)} r="4" fill="var(--signal)" />
       </svg>
 

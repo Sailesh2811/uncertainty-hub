@@ -37,6 +37,11 @@ describe('PqcLab', () => {
     expect(read('Failures in 1,000')).toBe('not yet')
   })
 
+  it('says plainly that the toy parameters are insecure', () => {
+    render(<PqcLab lesson={lesson} />)
+    expect(screen.getByText('Toy parameters, insecure on purpose.')).toBeTruthy()
+  })
+
   it('experiment 1: 0, 13, 102 and 388 failures; q = 193 gives 0; m = 16 gives 87', () => {
     render(<PqcLab lesson={lesson} />)
     expect(trials()).toBe('0')

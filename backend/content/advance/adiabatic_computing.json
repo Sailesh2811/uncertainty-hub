@@ -30,9 +30,9 @@
       },
       "steps": [
         "Choose Two-level sweep and the Linear schedule.",
-        "Set T to 20. Read Success 0.544 and the Landau-Zener formula 0.544.",
-        "Set T to 40. Read Success 0.792 and the formula 0.792.",
-        "Set T to 80. Read Success 0.957: doubling the time squared the jump probability.",
+        "Set T to 20, so v = 2. Read Success 0.544 and Landau-Zener, 1 − P, 0.544: the formula's chance of staying in the ground state.",
+        "Set T to 40, so v = 1. Read Success 0.792 and the formula's 0.792.",
+        "Set T to 80, so v = 0.5. Read Success 0.957. The jump fell from 0.208 to 0.043, which is 0.208²: doubling the time squared the jump probability.",
         "Read the Minimum gap 1.0000, at s 0.500: the gap 2a at the crossing."
       ]
     },
@@ -138,10 +138,10 @@
         "1,000"
       ],
       "answer": "100",
-      "explanation": "The condition is T ≫ max |⟨1|dH/ds|0⟩| / Δ_min² = 1 / 0.01 = 100. Dividing by the gap rather than its square gives 10, which underestimates the time by the same factor again.",
+      "explanation": "The condition is T ≫ max |⟨1|dH/ds|0⟩| / $\\Delta_{\\min}^2$ = 1 / 0.01 = 100. Dividing by the gap rather than its square gives 10, which underestimates the time by the same factor again.",
       "drill": {
         "type": "numeric",
-        "prompt": "Compute the adiabatic time scale max |⟨1|dH/ds|0⟩| / Δ_min² for a coupling of 1 and a minimum gap of 0.1.",
+        "prompt": "Compute the adiabatic time scale max |⟨1|dH/ds|0⟩| / $\\Delta_{\\min}^2$ for a coupling of 1 and a minimum gap of 0.1.",
         "answer": 100,
         "tolerance": 0.5,
         "explanation": "0.1 squared is 0.01, and 1 / 0.01 = 100."
@@ -179,12 +179,12 @@
     {
       "question": "How is QAOA related to adiabatic computing?",
       "options": [
-        "Cutting the adiabatic path into p alternating layers of e^(−iγH_P) and e^(−iβH0) gives a QAOA circuit; with angles from a slow schedule it approaches the adiabatic run as p grows",
+        "Cutting the adiabatic path into p alternating layers of $e^{-i\\gamma H_P}$ and $e^{-i\\beta H_0}$ gives a QAOA circuit; with angles from a slow schedule it approaches the adiabatic run as p grows",
         "QAOA is the same as adiabatic computing at p = 1",
         "QAOA needs no problem Hamiltonian",
         "QAOA requires a stoquastic driver that annealers lack"
       ],
-      "answer": "Cutting the adiabatic path into p alternating layers of e^(−iγH_P) and e^(−iβH0) gives a QAOA circuit; with angles from a slow schedule it approaches the adiabatic run as p grows",
+      "answer": "Cutting the adiabatic path into p alternating layers of $e^{-i\\gamma H_P}$ and $e^{-i\\beta H_0}$ gives a QAOA circuit; with angles from a slow schedule it approaches the adiabatic run as p grows",
       "explanation": "Farhi, Goldstone and Gutmann built QAOA as a discretised path. With one layer the circuit is far from the slow run; in the chapter's example 20 layers reach 0.913 against 0.946 for the continuous run. QAOA then tunes the angles, which can beat the schedule they came from."
     }
   ]

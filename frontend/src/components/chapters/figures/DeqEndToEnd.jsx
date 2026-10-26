@@ -22,7 +22,7 @@ function Bar({ label, value, color, y }) {
     <g>
       <text x={0} y={y + 8} fontSize="9" fill="var(--text-secondary)">{label}</text>
       <rect x={0} y={y + 12} width={Math.max(1, w)} height={12} fill={color} />
-      <text x={w + 4} y={y + 22} fontSize="9" fill="var(--text-muted)">10^{lg.toFixed(1)}</text>
+      <text x={w + 4} y={y + 22} fontSize="9" fill="var(--text-muted)">10<tspan baselineShift="super" fontSize="6">{lg.toFixed(1)}</tspan></text>
     </g>
   )
 }
@@ -38,7 +38,7 @@ export default function DeqEndToEnd() {
     <div className="fig-dm-panel">
       <div className="fig-dm-controls">
         <label className="fig-dm-slider">
-          <span>Size N = 10^n</span>
+          <span>Size N = 10<sup>n</sup></span>
           <input type="range" min="3" max="12" step="1" value={logN} onChange={(e) => setLogN(Number(e.target.value))} aria-label="Size exponent n" aria-valuetext={`10 to the ${logN}`} />
           <b>{logN}</b>
         </label>
@@ -65,8 +65,8 @@ export default function DeqEndToEnd() {
       </svg>
 
       <p className="fig-dm-readout">
-        <span>One quantum solve: <b>10^{Math.log10(r.run).toFixed(1)}</b></span>
-        <span>Repetitions: <b>10^{Math.log10(r.reps).toFixed(1)}</b></span>
+        <span>One quantum solve: <b>10<sup>{Math.log10(r.run).toFixed(1)}</sup></b></span>
+        <span>Repetitions: <b>10<sup>{Math.log10(r.reps).toFixed(1)}</sup></b></span>
         <span>Cheaper end to end: <b>{winner}</b></span>
       </p>
       <SettledReadout text={`Classical 10 to the ${Math.log10(r.classical).toFixed(1)}, quantum 10 to the ${Math.log10(r.quantum).toFixed(1)}. Cheaper: ${winner}.`} />

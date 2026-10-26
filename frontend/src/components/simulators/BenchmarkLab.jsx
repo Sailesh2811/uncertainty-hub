@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useDeferredValue, useMemo, useState } from 'react'
 import GuidedExperiments from './GuidedExperiments.jsx'
 import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 import BenchRbPlot from '../chapters/figures/BenchRbPlot.jsx'
@@ -83,9 +83,14 @@ function RbMode() {
   const [eps, setEps] = useState(0)
   const [lengths, setLengths] = useState('long')
   const [seed, setSeed] = useState(1)
+  // One run is up to 135,000 Clifford steps. The dial values are deferred so
+  // a slider keeps moving while the run computes; the result is unchanged.
+  const rRun = useDeferredValue(r)
+  const thetaRun = useDeferredValue(theta)
+  const epsRun = useDeferredValue(eps)
   const res = useMemo(() => simulateRB({
-    noise: { rDep: r, theta }, eps, seed, lengths: lengths === 'long' ? RB_DEFAULT_LENGTHS : RB_SHORT_LENGTHS,
-  }), [r, theta, eps, lengths, seed])
+    noise: { rDep: rRun, theta: thetaRun }, eps: epsRun, seed, lengths: lengths === 'long' ? RB_DEFAULT_LENGTHS : RB_SHORT_LENGTHS,
+  }), [rRun, thetaRun, epsRun, lengths, seed])
   const { fit } = res
 
   return (
@@ -132,7 +137,7 @@ function XebMode() {
       </div>
       <div className="soft-panel p-4 md:p-5">
         <dl style={facts}>
-          <Fact label="F_XEB">{res.xeb.toFixed(3)}</Fact>
+          <Fact label="XEB fidelity">{res.xeb.toFixed(3)}</Fact>
           <Fact label="Standard error">{res.xebErr.toFixed(3)}</Fact>
           <Fact label="Predicted ∏(1 − e)">{res.predicted.toFixed(3)}</Fact>
           <Fact label="True fidelity">{res.fidelity.toFixed(3)}</Fact>

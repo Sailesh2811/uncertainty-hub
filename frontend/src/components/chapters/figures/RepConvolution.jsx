@@ -40,7 +40,7 @@ export default function RepConvolution() {
       </div>
 
       <svg viewBox="0 0 300 170" role="img" style={{ maxWidth: '22rem', display: 'block', marginInline: 'auto' }}
-        aria-label={`Grid of products p_i q_j coloured by output state. Output Φ+ weight ${r[0].toFixed(3)}.`}>
+        aria-label={`Grid of products of the two pairs' weights, coloured by output state. Output Φ+ weight ${r[0].toFixed(3)}.`}>
         {BELL_ORDER.map((b, i) => (
           <text key={`r${b}`} x={22} y={30 + i * C + C / 2 + 4} fontSize="10" textAnchor="middle" fill="var(--text-muted)">{b}</text>
         ))}

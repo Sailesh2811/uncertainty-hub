@@ -93,7 +93,7 @@
       "explanation": "The gap counts calls to a black box. A real problem has its function written out, and a classical algorithm may use that structure, so the oracle result does not prove BQP ≠ BPP. Oracle results can point both ways: there are oracles relative to which P = NP and others where P ≠ NP."
     },
     {
-      "question": "OR of N = 30 bits, with a single 1 hidden at a random place. A randomised algorithm must succeed with probability at least 2/3. What is the fewest number of bits it can read?",
+      "question": "OR of N = 30 bits, with a single 1 hidden at a random place. A randomised algorithm reads bits and answers 1 only after it has seen a 1. It must succeed with probability at least 2/3. What is the fewest number of bits it can read?",
       "options": [
         "20",
         "10",
@@ -101,10 +101,10 @@
         "6"
       ],
       "answer": "20",
-      "explanation": "Reading k bits finds the 1 with probability k/30, so k/30 ≥ 2/3 needs k ≥ 20. Randomness saves a third of the reads, not more; a deterministic algorithm needs all 30. Six is about √30, the quantum count from Grover's algorithm.",
+      "explanation": "Reading k bits finds the 1 with probability k/30, so k/30 ≥ 2/3 needs k ≥ 20. Randomness saves a third of the reads, not more; a deterministic algorithm needs all 30. Ten is the bound for an algorithm that may also guess, which still needs at least N/3 reads. Six is about √30, the quantum count from Grover's algorithm.",
       "drill": {
         "type": "numeric",
-        "prompt": "OR of 30 bits with one 1 at a random place: how many reads does a randomised algorithm need for success probability 2/3?",
+        "prompt": "OR of 30 bits with one 1 at a random place: how many reads does a randomised algorithm that answers 1 only after seeing a 1 need for success probability 2/3?",
         "answer": 20,
         "tolerance": 0.01,
         "explanation": "k reads succeed with chance k/30. k/30 ≥ 2/3 gives k ≥ 20."
@@ -119,25 +119,25 @@
         "3"
       ],
       "answer": "6",
-      "explanation": "Each classical answer is one bit, and s is one of 2^6 strings, so at least six answers are needed; querying the six unit strings reads one bit of s each. One is the quantum count, and 64 is the number of inputs, which never all need asking.",
+      "explanation": "Each classical answer is one bit, and s is one of 2⁶ strings, so at least six answers are needed; querying the six unit strings reads one bit of s each. One is the quantum count, and 64 is the number of inputs, which never all need asking.",
       "drill": {
         "type": "numeric",
         "prompt": "How many classical queries does Bernstein-Vazirani need to find a 6-bit hidden string s?",
         "answer": 6,
         "tolerance": 0.01,
-        "explanation": "One query per bit of s: f(e_i) = s_i for each unit string e_i."
+        "explanation": "One query per bit of s: f(eᵢ) = sᵢ for each unit string eᵢ."
       }
     },
     {
       "question": "A bit oracle Uf|x⟩|y⟩ = |x⟩|y ⊕ f(x)⟩ is called with its target in |−⟩. What happens?",
       "options": [
-        "The state is multiplied by (−1)^f(x) and the target stays |−⟩",
+        "The state is multiplied by (−1)ᶠ⁽ˣ⁾ and the target stays |−⟩",
         "The target becomes |f(x)⟩",
         "The input register is overwritten with f(x)",
         "Nothing, because |−⟩ is unchanged by a bit flip"
       ],
-      "answer": "The state is multiplied by (−1)^f(x) and the target stays |−⟩",
-      "explanation": "A bit flip turns |0⟩ − |1⟩ into |1⟩ − |0⟩, the same state times −1. So the call multiplies the state by (−1)^f(x), which in a superposition sits on each |x⟩. It is |+⟩, not |−⟩, that a bit flip leaves exactly unchanged."
+      "answer": "The state is multiplied by (−1)ᶠ⁽ˣ⁾ and the target stays |−⟩",
+      "explanation": "A bit flip turns |0⟩ − |1⟩ into |1⟩ − |0⟩, the same state times −1. So the call multiplies the state by (−1)ᶠ⁽ˣ⁾, which in a superposition sits on each |x⟩. It is |+⟩, not |−⟩, that a bit flip leaves exactly unchanged."
     },
     {
       "question": "Simon's problem on n = 4 bits with a hidden s ≠ 0. How many different outcomes z can one run of the circuit return?",
@@ -154,7 +154,7 @@
         "prompt": "Simon's problem with n = 4 and s ≠ 0: how many outcomes z have nonzero probability?",
         "answer": 8,
         "tolerance": 0.01,
-        "explanation": "The z with z·s = 0 form a space of dimension 3, which holds 2^3 = 8 strings."
+        "explanation": "The z with z·s = 0 form a space of dimension 3, which holds 2³ = 8 strings."
       }
     },
     {
@@ -178,16 +178,16 @@
     {
       "question": "A classical search for a collision in Simon's problem with n = 10 asks k = 16 random inputs. About what is the chance of a collision?",
       "options": [
-        "k²/2^(n+1) = 0.125",
-        "k/2^n, about 0.016",
+        "k²/2ⁿ⁺¹ = 0.125",
+        "k/2ⁿ, about 0.016",
         "0.5",
         "k/n = 1.6, so certain"
       ],
-      "answer": "k²/2^(n+1) = 0.125",
-      "explanation": "There are about k²/2 = 128 pairs, and each collides with chance about 1/2^10, giving 256/2048 = 0.125. Counting queries instead of pairs, k/2^n, misses the birthday effect, which is why about 2^(n/2) queries are enough and also necessary.",
+      "answer": "k²/2ⁿ⁺¹ = 0.125",
+      "explanation": "There are k(k − 1)/2 = 120 pairs, about k²/2 = 128, and each collides with chance about 1/2¹⁰, giving 256/2048 = 0.125 (the exact chance is 0.112). Counting queries instead of pairs, k/2ⁿ, misses the birthday effect, which is why about √(2ⁿ) queries are enough and also necessary.",
       "drill": {
         "type": "numeric",
-        "prompt": "Estimate the collision chance k²/2^(n+1) for n = 10 and k = 16.",
+        "prompt": "Estimate the collision chance k²/2ⁿ⁺¹ for n = 10 and k = 16.",
         "answer": 0.125,
         "tolerance": 0.005,
         "explanation": "256 / 2048 = 0.125."

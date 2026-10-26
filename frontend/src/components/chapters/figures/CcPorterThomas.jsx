@@ -60,14 +60,14 @@ export default function CcPorterThomas() {
         {[0, 0.5, 1].map((t) => (
           <text key={t} x={PAD - 4} y={sy(t) + 3} fontSize="9" textAnchor="end" fill="var(--text-muted)">{t}</text>
         ))}
-        <text x={(W + PAD) / 2} y={H - 4} fontSize="10" textAnchor="middle" fill="var(--text-secondary)">y = 2^n p</text>
-        <text x={W - 12} y={24} fontSize="9" textAnchor="end" fill="var(--text-muted)">dashed: e^(−y)</text>
+        <text x={(W + PAD) / 2} y={H - 4} fontSize="10" textAnchor="middle" fill="var(--text-secondary)">y = 2ⁿ p</text>
+        <text x={W - 12} y={24} fontSize="9" textAnchor="end" fill="var(--text-muted)">dashed: e<tspan dy="-4" fontSize="7">−y</tspan></text>
       </svg>
 
       <p className="fig-dm-readout">
-        <span>Fraction with 2^n p &gt; 2 <b>{r.above2.toFixed(3)}</b> (law {porterThomasTail(2).toFixed(3)})</span>
+        <span>Fraction with 2ⁿ p &gt; 2 <b>{r.above2.toFixed(3)}</b> (law {porterThomasTail(2).toFixed(3)})</span>
         <span>Fraction &gt; 1 <b>{r.above1.toFixed(3)}</b> (law {porterThomasTail(1).toFixed(3)})</span>
-        <span>2^n Σp² <b>{r.Z.toFixed(3)}</b> (law 2)</span>
+        <span>2ⁿ Σp² <b>{r.Z.toFixed(3)}</b> (law 2)</span>
       </p>
       <SettledReadout text={`${n} qubits, depth ${depth}: ${r.above1.toFixed(3)} of outputs have 2 to the n times p above 1, against 0.368 for the law; the second moment is ${r.Z.toFixed(3)} against 2.`} />
     </div>

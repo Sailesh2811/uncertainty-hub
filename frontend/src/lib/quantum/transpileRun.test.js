@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import {
   H, SX, RZ, mul2, rzSxAngles, rebuild, phaseDistance, toBasis, gateCounts, COUPLING, POSITIONS, READOUT,
   CX_ERROR, shortestPath, route, cnotTotal, LAYOUTS, predict, exampleRun, mitigate, tvd, idealProbs,
-  successOf, judge, LABELS, sampleCounts, EXAMPLE_SHOTS,
+  successOf, judge, LABELS, sampleCounts, EXAMPLE_SHOTS, scoreLayoutsFrom, bestLayouts,
 } from './transpileRun.js'
 
 const layout = (id) => LAYOUTS.find((l) => l.id === id).layout
@@ -64,6 +64,20 @@ describe('the chip and the router', () => {
     expect(route(toBasis(), layout('hub7')).final).toEqual([6, 7, 4, 10])
   })
 
+  // Qiskit 2.4.1, transpile(qc, coupling_map=<COUPLING, symmetric>, basis_gates=[rz, sx, x, cx],
+  // initial_layout=[7, 6, 4, 10], routing_method="basic", optimization_level=0, seed_transpiler=11)
+  // gives these cx gates on physical qubits, the SWAP on 6-7 written as three:
+  //   (7,6) (7,4) (7,10) (6,7) (7,6) (6,7) (7,10) (7,10)
+  // and 17 cx for the line. SABRE at level 1 gives 6 for hub at 7 (code step 7).
+  it('places the same SWAPs as the Qiskit basic router at level 0', () => {
+    const flat = route(toBasis(), layout('hub7')).gates.flatMap((g) => {
+      if (g[0] === 'cx') return [[g[1], g[2]]]
+      if (g[0] === 'swap') return [[g[1], g[2]], [g[2], g[1]], [g[1], g[2]]]
+      return []
+    })
+    expect(flat).toEqual([[7, 6], [7, 4], [7, 10], [6, 7], [7, 6], [6, 7], [7, 10], [7, 10]])
+  })
+
   it('only ever puts a two-qubit gate on a coupler', () => {
     const edges = new Set(COUPLING.map(([a, b]) => `${a}-${b}`))
     for (const l of [...LAYOUTS.map((x) => x.layout), [12, 13, 10, 15], [0, 9, 15, 6]]) {
@@ -98,6 +112,27 @@ describe('prediction from the calibration', () => {
     expect(p.swaps).toBeGreaterThan(0)
     expect(p.probs.reduce((a, x) => a + x, 0)).toBeCloseTo(1, 10)
     expect(p.success).toBeLessThan(1)
+  })
+})
+
+describe('the layout search', () => {
+  it('scores every placement and finds one that beats hub at 7', () => {
+    expect(scoreLayoutsFrom(0)).toHaveLength(15 * 14 * 13)
+    const [best] = bestLayouts(1)
+    expect(best.layout).toEqual([12, 15, 7, 10])
+    expect(best.esp).toBeCloseTo(0.9086, 4)
+    expect(best.cnots).toBe(8)
+    expect(predict(best.layout).success).toBeCloseTo(0.9197, 4)
+    expect(predict(best.layout).success).toBeGreaterThan(predict(layout('hub7')).success)
+  })
+
+  it('shows ESP charging for an error the counts cannot see', () => {
+    // q0 starts on 13 and is swapped onto 12 while it is still |+>: X does
+    // nothing to |+>, and Y or Z only flip the sign of |1111>.
+    const far = predict([13, 15, 7, 10])
+    const best = predict([12, 15, 7, 10])
+    expect(far.esp).toBeLessThan(best.esp - 0.02)
+    expect(far.success).toBeCloseTo(best.success, 10)
   })
 })
 

@@ -46,13 +46,13 @@ describe('BenchmarkLab', () => {
   it('experiment 2: F_XEB against the product of gate fidelities', () => {
     render(<BenchmarkLab lesson={lesson} />)
     pick('Mode', 'Cross-entropy')
-    expect(read('F_XEB')).toBe('0.808')
+    expect(read('XEB fidelity')).toBe('0.808')
     expect(read('Standard error')).toBe('0.030')
     expect(read('Predicted ∏(1 − e)')).toBe('0.775')
     expect(read('CZ gates')).toBe('20')
     expect(read('One-qubit gates')).toBe('54')
     set('CZ error e2', 0.02)
-    expect(read('F_XEB')).toBe('0.682')
+    expect(read('XEB fidelity')).toBe('0.682')
     expect(read('Predicted ∏(1 − e)')).toBe('0.632')
   })
 

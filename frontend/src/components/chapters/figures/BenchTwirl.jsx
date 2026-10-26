@@ -62,8 +62,8 @@ export default function BenchTwirl() {
       </svg>
 
       <p className="fig-dm-readout">
-        <span>F_avg before: <b>{fBefore.toFixed(6)}</b></span>
-        <span>F_avg after: <b>{fAfter.toFixed(6)}</b></span>
+        <span>F<sub>avg</sub> before: <b>{fBefore.toFixed(6)}</b></span>
+        <span>F<sub>avg</sub> after: <b>{fAfter.toFixed(6)}</b></span>
         <span>r = (1 − cos θ)/3 = <b>{overRotationError(theta).toFixed(5)}</b></span>
       </p>
       <SettledReadout text={`Over-rotation ${theta.toFixed(2)} radians: after twirling the channel is depolarising with p ${T[0][0].toFixed(4)}; the average gate fidelity stays ${fAfter.toFixed(6)}.`} />

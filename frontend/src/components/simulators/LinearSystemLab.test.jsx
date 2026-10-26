@@ -61,8 +61,8 @@ describe('LinearSystemLab', () => {
 
   it('experiment 3: b on the large eigenvalue gives 1/κ²: 0.111 at κ = 3, 0.028 at κ = 6', () => {
     setup({ n: 3, deg: 45 })
-    expect(read('β on λ_min')).toBe('0.000')
-    expect(read('β on λ_max')).toBe('1.000')
+    expect(read('β on smaller λ')).toBe('0.000')
+    expect(read('β on larger λ')).toBe('1.000')
     expect(read('κ')).toBe('3.000')
     expect(read('P(ancilla 1)')).toBe('0.111')
     expect(read('Runs per success')).toBe('9.0')

@@ -56,10 +56,10 @@ export default function DeqScaling() {
         <line x1={L} y1={H - B} x2={W - R} y2={H - B} stroke="var(--border)" />
         <line x1={L} y1={TOP} x2={L} y2={H - B} stroke="var(--border)" />
         {[6, 12, 18, 24, 30, 36].map((x) => (
-          <text key={x} x={sx(x)} y={H - B + 11} fontSize="8" textAnchor="middle" fill="var(--text-muted)">10^{x}</text>
+          <text key={x} x={sx(x)} y={H - B + 11} fontSize="8" textAnchor="middle" fill="var(--text-muted)">10<tspan baselineShift="super" fontSize="6">{x}</tspan></text>
         ))}
         {[0, 10, 20, 30, 40].map((y) => (
-          <text key={y} x={L - 4} y={sy(y) + 3} fontSize="8" textAnchor="end" fill="var(--text-muted)">10^{y}</text>
+          <text key={y} x={L - 4} y={sy(y) + 3} fontSize="8" textAnchor="end" fill="var(--text-muted)">10<tspan baselineShift="super" fontSize="6">{y}</tspan></text>
         ))}
         <text x={(L + W - R) / 2} y={H - 4} fontSize="9" textAnchor="middle" fill="var(--text-secondary)">entries mn (operations on the left)</text>
         <path d={line((x) => x)} fill="none" stroke="var(--border-strong)" strokeWidth="1.5" strokeDasharray="5 3" />
@@ -72,13 +72,13 @@ export default function DeqScaling() {
           </>
         )}
         <text x={sx(XMAX) - 2} y={sy(XMAX) + 12} fontSize="8" textAnchor="end" fill="var(--text-muted)">read all, mn</text>
-        <text x={sx(XMAX) - 2} y={sy(costQuantumRec({ ...size(XMAX), k })) - 4} fontSize="8" textAnchor="end" fill="var(--signal)">quantum, k·log²(mn)</text>
-        <text x={sx(XMIN) + 4} y={sy(costTang({ ...size(XMIN), k, eps })) - 4} fontSize="8" fill="var(--ch-accent)">Tang, k¹²ε⁻¹²log(mn)</text>
+        <text x={sx(XMAX) - 2} y={sy(costQuantumRec({ ...size(XMAX), k })) - 4} fontSize="8" textAnchor="end" fill="var(--signal)">quantum, k·log₂(mn)²</text>
+        <text x={sx(XMIN) + 4} y={sy(costTang({ ...size(XMIN), k, eps })) - 4} fontSize="8" fill="var(--ch-accent)">Tang, k¹²ε⁻¹²log₂(mn)</text>
       </svg>
 
       <p className="fig-dm-readout">
-        <span>At mn = 10^12: read all <b>10^12</b>, quantum <b>10^{costQuantumRec(at12).toFixed(1)}</b>, Tang <b>10^{costTang(at12).toFixed(1)}</b></span>
-        <span>Tang beats reading the matrix above <b>10^{cross.toFixed(1)}</b> entries</span>
+        <span>At mn = 10<sup>12</sup>: read all <b>10<sup>12</sup></b>, quantum <b>10<sup>{costQuantumRec(at12).toFixed(1)}</sup></b>, Tang <b>10<sup>{costTang(at12).toFixed(1)}</sup></b></span>
+        <span>Tang beats reading the matrix above <b>10<sup>{cross.toFixed(1)}</sup></b> entries</span>
       </p>
       <SettledReadout text={`Rank ${k}, precision ${eps}. At 10 to the 12 entries, Tang costs 10 to the ${costTang(at12).toFixed(1)}. Crossover at 10 to the ${cross.toFixed(1)} entries.`} />
     </div>

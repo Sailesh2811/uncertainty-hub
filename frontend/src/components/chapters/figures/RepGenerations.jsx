@@ -2,8 +2,8 @@ import { useState } from 'react'
 import SettledReadout from './SettledReadout'
 
 /**
- * Fig. - three generations of repeater (Muralidharan, Li, Lütkenhaus, Lukin
- * and Jiang 2016), qualitatively.
+ * Fig. - three generations of repeater (Muralidharan, Li, Kim, Lütkenhaus,
+ * Lukin and Jiang 2016), qualitatively.
  *
  * Pick a generation. The diagram draws five nodes on a line and the
  * classical signals one step of the protocol needs: arrows back and forth

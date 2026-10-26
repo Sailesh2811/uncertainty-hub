@@ -52,8 +52,8 @@
       "steps": [
         "Choose Clock and Caesium with the LO flicker floor off. Read the projection limit at 1 s: 4.24 × 10⁻¹⁴.",
         "Read the short-τ slope, about minus 0.49: white noise, falling as one over the square root of τ.",
-        "Choose Strontium. Read the projection limit 2.35 × 10⁻¹⁷ with only 10³ atoms, and the lowest σ_y of 5.92 × 10⁻¹⁹ at 1024 s.",
-        "Set the LO flicker floor to 10⁻¹⁷. Read the lowest σ_y: 7.28 × 10⁻¹⁸ at 256 s. Longer averaging no longer helps."
+        "Choose Strontium. Read the projection limit 2.35 × 10⁻¹⁷ with only 10³ atoms, and the lowest $\\sigma_y$ of 5.92 × 10⁻¹⁹ at 1024 s.",
+        "Set the LO flicker floor to 10⁻¹⁷. Read the lowest $\\sigma_y$: 7.28 × 10⁻¹⁸ at 256 s. Longer averaging no longer helps."
       ]
     },
     {
@@ -68,7 +68,7 @@
           "1.24 µGal, no change"
         ],
         "answer": "0.310 µGal, four times better",
-        "explanation": "δg = 1/(C√N k_eff T²), so doubling T divides it by 4. Twice as good is the common slip of scaling with T instead of T²."
+        "explanation": "δg = 1/(C√N $k_{\\text{eff}}$ T²), so doubling T divides it by 4. Twice as good is the common slip of scaling with T instead of T²."
       },
       "steps": [
         "Choose Gravimeter with T = 0.10 s, N = 10⁶, C = 0.50 and a 1.0 s cycle. Read φ = 1.58 × 10⁶ rad and δg per shot = 1.24 µGal.",
@@ -98,7 +98,7 @@
       }
     },
     {
-      "question": "With the signal decaying as e^(−τ/T2*), which Ramsey wait τ gives the best sensitivity η = e^(τ/T2*)/(γC√τ)?",
+      "question": "With the signal decaying as $e^{-\\tau/T_2^*}$, which Ramsey wait τ gives the best sensitivity $\\eta = e^{\\tau/T_2^*}/(\\gamma C\\sqrt{\\tau})$?",
       "options": [
         "τ = T2*/2",
         "τ = T2*",
@@ -106,7 +106,7 @@
         "As short as possible"
       ],
       "answer": "τ = T2*/2",
-      "explanation": "Minimising τ/T2* − ½ ln τ gives 1/T2* = 1/(2τ), so τ = T2*/2. Waiting longer gathers more phase per shot but the signal fades faster than the phase grows; waiting less wastes shots on overhead and gains too little phase."
+      "explanation": "Minimising τ/T2* − ½ ln τ gives 1/T2* = 1/(2τ), so τ = T2*/2. Waiting longer gathers more phase per shot, but past T2*/2 the signal fades faster than the phase grows. Waiting less gathers too little phase per shot, and the extra shots it allows win back only the square root of what was lost."
     },
     {
       "question": "A caesium clock's oscillator sits 1 mHz above 9,192,631,770 Hz. What is its fractional frequency error?",
@@ -128,7 +128,7 @@
       }
     },
     {
-      "question": "In the projection noise limit σ_y = √(T_c/τ)/(2πν₀CT√N), why is a strontium optical clock more stable than a caesium clock with the same T?",
+      "question": "In the projection noise limit $\\sigma_y = \\sqrt{T_c/\\tau}\\,/\\,(2\\pi\\nu_0 C T\\sqrt{N})$, why is a strontium optical clock more stable than a caesium clock with the same T?",
       "options": [
         "Its frequency ν₀ is about 46,700 times higher, so the same fringe width is a much smaller fraction",
         "Strontium atoms have a narrower Ramsey fringe for the same T",
@@ -139,7 +139,7 @@
       "explanation": "The fringe width 1/(2T) in hertz does not depend on the atom. Dividing by ν₀ makes it 46,700 times smaller for strontium. Optical lattice clocks in fact use fewer atoms than fountains, and their lasers do have noise, which is why they need the atoms at all."
     },
     {
-      "question": "A clock with white frequency noise has σ_y(1 s) = 3 × 10⁻¹⁶. What is σ_y at 10,000 s, if no floor appears?",
+      "question": "A clock with white frequency noise has $\\sigma_y$(1 s) = 3 × 10⁻¹⁶. What is $\\sigma_y$ at 10,000 s, if no floor appears?",
       "options": [
         "3 × 10⁻¹⁸",
         "3 × 10⁻²⁰",
@@ -147,10 +147,10 @@
         "3 × 10⁻¹⁴"
       ],
       "answer": "3 × 10⁻¹⁸",
-      "explanation": "White noise falls as τ^(−½): √10,000 = 100, so 3 × 10⁻¹⁶ becomes 3 × 10⁻¹⁸. 3 × 10⁻²⁰ would be a 1/τ fall; an unchanged value is what a flicker floor would give.",
+      "explanation": "White noise falls as $\\tau^{-1/2}$: √10,000 = 100, so 3 × 10⁻¹⁶ becomes 3 × 10⁻¹⁸. 3 × 10⁻²⁰ would be a 1/τ fall; an unchanged value is what a flicker floor would give.",
       "drill": {
         "type": "numeric",
-        "prompt": "σ_y(1 s) = 3 × 10⁻¹⁶ with white noise. Give σ_y(10,000 s) in units of 10⁻¹⁸.",
+        "prompt": "$\\sigma_y$(1 s) = 3 × 10⁻¹⁶ with white noise. Give $\\sigma_y$(10,000 s) in units of 10⁻¹⁸.",
         "answer": 3,
         "tolerance": 0.05,
         "unit": "× 10⁻¹⁸",
@@ -158,7 +158,7 @@
       }
     },
     {
-      "question": "A rubidium atom gravimeter has k_eff = 4π/780 nm = 1.611 × 10⁷ m⁻¹ and T = 0.1 s. What is the phase φ = k_eff g T² for g = 9.81 m/s²?",
+      "question": "A rubidium atom gravimeter has $k_{\\text{eff}}$ = 4π/780 nm = 1.611 × 10⁷ m⁻¹ and T = 0.1 s. What is the phase φ = $k_{\\text{eff}}$ g T² for g = 9.81 m/s²?",
       "options": [
         "About 1.58 × 10⁶ rad",
         "About 1.58 × 10⁵ rad",
@@ -166,10 +166,10 @@
         "About 1.6 × 10⁻³ rad"
       ],
       "answer": "About 1.58 × 10⁶ rad",
-      "explanation": "k_eff T² = 1.611 × 10⁷ × 0.01 = 1.611 × 10⁵ rad per m/s², times 9.81 gives 1.58 × 10⁶ rad. Forgetting to square T gives 1.58 × 10⁷; 1.6 × 10⁻³ rad is the phase for 1 µGal, not for all of g.",
+      "explanation": "$k_{\\text{eff}}$ T² = 1.611 × 10⁷ × 0.01 = 1.611 × 10⁵ rad per m/s², times 9.81 gives 1.58 × 10⁶ rad. Forgetting to square T gives 1.58 × 10⁷; 1.6 × 10⁻³ rad is the phase for 1 µGal, not for all of g.",
       "drill": {
         "type": "numeric",
-        "prompt": "Compute φ = k_eff g T² with k_eff = 1.611 × 10⁷ m⁻¹, g = 9.81 m/s², T = 0.1 s, in units of 10⁶ rad.",
+        "prompt": "Compute φ = $k_{\\text{eff}}$ g T² with $k_{\\text{eff}}$ = 1.611 × 10⁷ m⁻¹, g = 9.81 m/s², T = 0.1 s, in units of 10⁶ rad.",
         "answer": 1.58,
         "tolerance": 0.02,
         "unit": "× 10⁶ rad",

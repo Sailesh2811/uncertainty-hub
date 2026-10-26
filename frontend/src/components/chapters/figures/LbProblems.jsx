@@ -20,7 +20,14 @@ const ROWS = [
   { k: 'collision', label: 'Collision' },
   { k: 'distinctness', label: 'Distinctness' },
 ]
-const fmt = (v) => (v < 1e5 ? Math.round(v).toLocaleString('en-GB') : `10^${Math.log10(v).toFixed(1)}`)
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' }
+/* A power of ten as text: SVG and aria strings are not typeset, so a caret would show. */
+const pow10 = (e) => `10${String(e).split('').map((c) => SUP[c]).join('')}`
+const fmt = (v) => {
+  if (v < 1e5) return Math.round(v).toLocaleString('en-GB')
+  const [m, e] = v.toExponential(1).split('e+')
+  return m === '1.0' ? pow10(e) : `${m} × ${pow10(e)}`
+}
 
 export default function LbProblems() {
   const [e, setE] = useState(6)
@@ -32,7 +39,7 @@ export default function LbProblems() {
     <div className="fig-dm-panel">
       <div className="fig-dm-controls">
         <label className="fig-dm-slider">
-          <span>N = 10^e</span>
+          <span>N = 10<sup>e</sup></span>
           <input type="range" min="3" max="12" step="1" value={e} onChange={(ev) => setE(Number(ev.target.value))}
             aria-label="Exponent e" aria-valuetext={`N 10 to the ${e}`} />
           <b>{e}</b>
@@ -49,7 +56,7 @@ export default function LbProblems() {
         ))}
         <line x1={L} y1={H - 20} x2={W - R} y2={H - 20} stroke="var(--border)" />
         {[0, 4, 8, 12].map((t) => (
-          <text key={t} x={x(10 ** t)} y={H - 8} fontSize="9" textAnchor="middle" fill="var(--text-muted)">{t === 0 ? '1' : `10^${t}`}</text>
+          <text key={t} x={x(10 ** t)} y={H - 8} fontSize="9" textAnchor="middle" fill="var(--text-muted)">{t === 0 ? '1' : pow10(t)}</text>
         ))}
       </svg>
       <p className="fig-dm-readout">

@@ -63,8 +63,8 @@ export default function KpDecoy() {
       </svg>
 
       <p className="fig-dm-readout">
-        <span>Q_μ = <b>{formatSci(Q)}</b></span>
-        <span>Q1 = <b>{formatSci(Q1)}</b></span>
+        <span>Q<sub>μ</sub> = <b>{formatSci(Q)}</b></span>
+        <span>Q<sub>1</sub> = <b>{formatSci(Q1)}</b></span>
         <span>P(n ≥ 2) = <b>{formatSci(multiPhoton(mu))}</b></span>
       </p>
       <SettledReadout text={`At ${L} kilometres and mu ${mu.toFixed(2)}, ${(100 * Q1 / Q).toFixed(0)} percent of detections came from single photons; without decoys only ${(100 * safe / Q).toFixed(0)} percent can be trusted.`} />

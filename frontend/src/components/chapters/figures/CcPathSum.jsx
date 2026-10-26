@@ -78,7 +78,7 @@ export default function CcPathSum() {
       <p className="fig-dm-readout">
         <span>Paths <b>{r.paths}</b></span>
         <span>Ending on y: + <b>{r.plus}</b>, − <b>{r.minus}</b></span>
-        <span>⟨y|U|0⟩ = ({r.plus} − {r.minus}) × (1/√2)^{r.h} = <b>{fmt(r.re)}</b></span>
+        <span>⟨y|U|0⟩ = ({r.plus} − {r.minus}) × (1/√2)<sup>{r.h}</sup> = <b>{fmt(r.re)}</b></span>
       </p>
       <SettledReadout text={`${c.label}, output ${bitLabel(yy, c.n)}: ${r.plus} paths with sign plus, ${r.minus} with sign minus; amplitude ${fmt(r.re)}.`} />
     </div>

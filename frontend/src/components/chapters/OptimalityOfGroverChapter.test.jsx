@@ -20,7 +20,7 @@ import { CHAPTER_LESSON_IDS } from './chapterRegistry.js'
 import {
   groverIterations, successProbability, queryLowerBound, hybridTrace, summedDistance, summedBound,
   groverRun, distance, traceDistancePure, maxOutcomeGap, successCeiling, deutschRun, alternatingSum,
-  parityTable, parityQueries, orChebyshevDegree, orPolynomialError, bruteForce, problemScalings,
+  parityTable, parityQueries, orChebyshevDegree, orPolynomialError, bruteForce, problemScalings, groverFirstReaching,
 } from '../../lib/quantum/lowerBounds.js'
 
 const render = (ui) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>)
@@ -132,6 +132,7 @@ describe('the numbers the chapter quotes', () => {
     expect(queryLowerBound(256)).toBeCloseTo(5.302, 3)
     expect(groverIterations(256) / queryLowerBound(256)).toBeCloseTo(2.26, 2)
     expect(queryLowerBound(1e6)).toBeCloseTo(333.3, 1)
+    expect(groverFirstReaching(256)).toBe(8)
   })
 
   it('part 02: N = 16, item 5: distances 0.5, 0.968, 1.375 against 0.5, 1, 1.5', () => {
@@ -185,12 +186,13 @@ describe('the numbers the chapter quotes', () => {
     expect(orChebyshevDegree(256) / Math.sqrt(256)).toBeCloseTo(0.94, 2)
   })
 
-  it('part 07: 40-bit witnesses: 2^20 and 823,549 iterations; collision 100 and distinctness 10^4 at 10^6', () => {
+  it('part 07: 40-bit witnesses: 2^20 and 823,549 iterations, floor about 350,000; collision 100 and distinctness 10^4 at 10^6', () => {
     const b = bruteForce(40)
     expect(b.root).toBe(1048576)
     expect(b.grover).toBe(823549)
     expect(b.classical).toBeCloseTo(1.1e12, -11)
     expect(queryLowerBound(2 ** 40)).toBeCloseTo(2 ** 20 / 3, -1)
+    expect(Math.round(queryLowerBound(2 ** 40) / 1e4) * 1e4).toBe(350000)
     const s = problemScalings(1e6)
     expect(s.collision.quantum).toBeCloseTo(100, 9)
     expect(s.collision.classical).toBeCloseTo(1000, 9)

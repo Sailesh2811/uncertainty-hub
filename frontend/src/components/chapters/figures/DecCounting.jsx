@@ -22,9 +22,9 @@ const sy = (v) => H - B - ((H - B - 12) * Math.log10(Math.max(1, v))) / YMAX
 const fmtN = (v) => v.toLocaleString('en-US')
 
 const SERIES = [
-  { k: 'params', label: 'parameters 4^n − 1', f: unitaryParameters, tone: 'var(--text-secondary)', dash: '4 3' },
+  { k: 'params', label: 'parameters 4ⁿ − 1', f: unitaryParameters, tone: 'var(--text-secondary)', dash: '4 3' },
   { k: 'cnot', label: 'CNOTs for most unitaries', f: cnotLowerBound, tone: 'var(--ch-accent)' },
-  { k: 'qft', label: 'QFT two-qubit gates', f: qftTwoQubitGates, tone: 'var(--signal)' },
+  { k: 'qft', label: 'QFT controlled-phase gates', f: qftTwoQubitGates, tone: 'var(--signal)' },
 ]
 
 export default function DecCounting() {
@@ -41,7 +41,7 @@ export default function DecCounting() {
         </label>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" style={{ width: '100%', maxWidth: '22rem', display: 'block', marginInline: 'auto' }}
-        aria-label={`At n = ${n}: ${fmtN(unitaryParameters(n))} parameters, at least ${fmtN(cnotLowerBound(n))} CNOTs for most unitaries, ${qftTwoQubitGates(n)} two-qubit gates in the QFT.`}>
+        aria-label={`At n = ${n}: ${fmtN(unitaryParameters(n))} parameters, at least ${fmtN(cnotLowerBound(n))} CNOTs for most unitaries, ${qftTwoQubitGates(n)} controlled-phase gates in the QFT.`}>
         <line x1={L} y1={H - B} x2={W - 8} y2={H - B} stroke="var(--border)" />
         <line x1={L} y1="8" x2={L} y2={H - B} stroke="var(--border)" />
         {[[0, '1'], [2, '10²'], [4, '10⁴'], [6, '10⁶'], [8, '10⁸']].map(([e, label]) => (
@@ -68,7 +68,7 @@ export default function DecCounting() {
       <p className="fig-dm-readout">
         <span>Parameters: <b>{fmtN(unitaryParameters(n))}</b></span>
         <span>CNOTs, most unitaries: <b>at least {fmtN(cnotLowerBound(n))}</b></span>
-        <span>QFT: <b>{qftTwoQubitGates(n)}</b></span>
+        <span>QFT controlled phases: <b>{qftTwoQubitGates(n)}</b></span>
       </p>
       <SettledReadout text={`${n} qubits: ${fmtN(unitaryParameters(n))} parameters, at least ${fmtN(cnotLowerBound(n))} CNOTs, QFT ${qftTwoQubitGates(n)}.`} />
     </div>

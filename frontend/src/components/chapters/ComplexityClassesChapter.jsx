@@ -67,10 +67,10 @@ const RECAP = [
   { claim: 'NP is the class of decision problems whose yes answers have a certificate a polynomial-time verifier can check. SAT is NP-complete.', rests: 'A 7-clause formula is checked in 12 literal reads; brute force reads 196 across all 16 assignments (Fig. 1). Cook and Levin, 1971 and 1973.' },
   { claim: 'BPP and BQP allow error 1/3, and any constant below ½ gives the same class.', rests: 'Majority vote: at p = 1/3, three runs give 0.259, 47 runs give under 1%, and the error falls exponentially in k (Fig. 2).' },
   { claim: 'BPP ⊆ BQP ⊆ PP ⊆ PSPACE.', rests: 'A quantum circuit simulates a classical coin. The path sum writes an amplitude as a signed count of paths (PP) and visits them one at a time in polynomial space (Fig. 3).' },
-  { claim: 'Factoring is in BQP and in NP ∩ coNP, and is believed not to be NP-complete.', rests: 'Shor 1994. A factor certifies yes, a prime factorisation certifies no (Fig. 4). NP-completeness would force NP = coNP.' },
-  { claim: 'An exact classical sampler for IQP or boson sampling circuits would collapse the polynomial hierarchy.', rests: 'PostBQP = PP (Aaronson 2005), PostBPP ⊆ Σ3, and PH ⊆ P^PP (Toda 1991) (Fig. 5).' },
-  { claim: 'Hardness of approximate sampling needs two more conjectures: anticoncentration and average-case hardness.', rests: 'Random circuits approach Porter-Thomas: Pr[2^n p > 2] = e^(−2) = 0.135 (Fig. 6). Classical simulation has since matched specific advantage claims.' },
-  { claim: 'BQP ⊄ PH and NP ⊄ BQP are proved only relative to oracles; P ≠ NP and BPP ≠ BQP are conjectures.', rests: 'Raz and Tal 2019; Bennett, Bernstein, Brassard and Vazirani 1997 (Fig. 7).' },
+  { claim: 'Factoring is in BQP and in NP ∩ coNP. It is not known to be NP-hard, and is believed not to be.', rests: 'Shor 1994. A factor certifies yes, a prime factorisation certifies no (Fig. 4). NP-completeness would force NP = coNP.' },
+  { claim: 'An exact classical sampler for IQP or boson sampling circuits would collapse the polynomial hierarchy.', rests: <>PostBQP = PP (Aaronson 2005), PostBPP ⊆ Σ3, and PH ⊆ P<sup>PP</sup> (Toda 1991) (Fig. 5).</> },
+  { claim: 'Hardness of approximate sampling needs the same belief about PH plus two more conjectures: anticoncentration and average-case hardness.', rests: <>Random circuits approach Porter-Thomas: Pr[2<sup>n</sup> p &gt; 2] = e<sup>−2</sup> = 0.135 (Fig. 6). Classical simulation has since matched specific advantage claims.</> },
+  { claim: 'BQP ⊄ PH and NP ⊄ BQP are proved only relative to oracles; without oracles, BQP versus NP is open in both directions. P ≠ NP and BPP ≠ BQP are conjectures.', rests: 'Raz and Tal 2018; Bennett, Bernstein, Brassard and Vazirani 1997 (Fig. 7).' },
 ]
 
 export default function ComplexityClassesChapter({ page = 0 }) {
@@ -254,8 +254,8 @@ export default function ComplexityClassesChapter({ page = 0 }) {
             Hoeffding's inequality, one of the Chernoff bounds. It falls
             exponentially in k as long as p stays a constant below ½. So any
             error 1/2 − ε with constant ε gives the same class, and so does
-            any error as small as 2^(−n), at the cost of a polynomial number
-            of repetitions.
+            any error as small as 2<sup>−n</sup>, at the cost of a polynomial
+            number of repetitions (k grows in proportion to n).
           </p>
         </Prose>
 
@@ -273,9 +273,9 @@ export default function ComplexityClassesChapter({ page = 0 }) {
           <p>
             One more detail makes the definition sound. A circuit has a fixed
             number of input wires, so one circuit handles inputs of one size
-            only. BQP uses a uniform circuit family: one circuit C_n for each
+            only. BQP uses a uniform circuit family: one circuit C<sub>n</sub> for each
             input length n, with size polynomial in n, and a classical
-            polynomial-time algorithm that writes down C_n when given n.
+            polynomial-time algorithm that writes down C<sub>n</sub> when given n.
             Without uniformity, the circuit for each n could encode the answer
             to an undecidable question, which no physical device could build.
           </p>
@@ -298,7 +298,7 @@ export default function ComplexityClassesChapter({ page = 0 }) {
 
           <Trap
             claim="An algorithm that is right 51% of the time is useless."
-            truth="If 51% is a fixed constant above ½, repetition fixes it: the majority error falls as exp(−2k(0.01)²). It needs many runs, but a polynomial number. Only an advantage that shrinks with n, like ½ + 2^(−n), cannot be amplified cheaply."
+            truth={<>If 51% is a fixed constant above ½, repetition fixes it: the majority error falls as exp(−2k(0.01)²). It needs many runs, but a polynomial number. Only an advantage that shrinks fast with n, like ½ + 2<sup>−n</sup>, cannot be amplified cheaply.</>}
           />
         </Rail>
         </Split>
@@ -308,7 +308,7 @@ export default function ComplexityClassesChapter({ page = 0 }) {
           question="Each run of a BQP algorithm is wrong with probability p = 1/3. Find the exact majority error for 3 and 5 runs, and the fewest runs that bring it below 1%."
           steps={[
             { do: 'k = 3: the majority is wrong when 2 or 3 runs are wrong: 3 × (1/3)² × (2/3) + (1/3)³ = 6/27 + 1/27 = 7/27 = 0.259.', why: 'Binomial tail from j = 2.' },
-            { do: 'k = 5: wrong when 3, 4 or 5 runs are wrong: (10 × 4 + 5 × 2 + 1)/243 = 51/243 = 0.210.', why: 'Terms C(5, j) 2^(5 − j)/3⁵.' },
+            { do: 'k = 5: wrong when 3, 4 or 5 runs are wrong: (10 × 4 + 5 × 2 + 1)/243 = 51/243 = 0.210.', why: <>Terms C(5, j) 2<sup>5 − j</sup>/3⁵.</> },
             { do: 'Increase k until the tail is at most 0.01: k = 47 is the first odd value that gets there; 193 runs give one in a million.', why: 'The exact sum, computed for each odd k.' },
             { do: 'The bound exp(−k/18) at k = 47 is 0.073, much weaker than the exact 0.01.', why: '2(½ − 1/3)² = 1/18.' },
           ]}
@@ -348,23 +348,23 @@ export default function ComplexityClassesChapter({ page = 0 }) {
           </p>
           <p>
             Richard Feynman's path sum avoids storing it. Write the circuit as
-            gates U_1, ..., U_g and insert a sum over basis states between each
+            gates U<sub>1</sub>, ..., U<sub>g</sub> and insert a sum over basis states between each
             pair:
           </p>
           <MathText value="\langle y|\,U_g \cdots U_1\,|x\rangle \;=\; \sum_{s_1, \dots, s_{g-1}} \langle y|U_g|s_{g-1}\rangle \cdots \langle s_2|U_2|s_1\rangle\langle s_1|U_1|x\rangle" display />
           <p>
-            Each term is a path: a sequence of basis states x, s_1, ..., y. For
+            Each term is a path: a sequence of basis states x, s<sub>1</sub>, ..., y. For
             gates H, T, S, X, Z, CNOT and CZ, only H branches. Every other gate
             sends a basis state to one basis state with a phase. So a circuit
-            with h Hadamards has exactly 2^h paths from x, and the amplitude is
-            their sum.
+            with h Hadamards has exactly 2<sup>h</sup> paths from x, and the amplitude is the
+            sum over the ones that end on y.
           </p>
         </Prose>
 
         <Figure
           id="pathsum"
           label="A path sum, drawn"
-          caption="Choose a circuit and an output y. Every path from |0⟩ is drawn; paths ending on y are solid if their sign is + and dashed if it is −. For H then H, both paths to |0⟩ carry +½ and add to 1; the two paths to |1⟩ carry +½ and −½ and cancel. Inserting Z swaps the roles. The amplitude is always (N+ − N−) × (1/√2)^h."
+          caption="Choose a circuit and an output y. Every path from |0⟩ is drawn; paths ending on y are solid if their sign is + and dashed if it is −. For H then H, both paths to |0⟩ carry +½ and add to 1; the two paths to |1⟩ carry +½ and −½ and cancel. Inserting Z swaps the roles. The amplitude is always (N+ − N−) × (1/√2) to the power h, the number of Hadamards."
         >
           <CcPathSum />
         </Figure>
@@ -375,9 +375,11 @@ export default function ComplexityClassesChapter({ page = 0 }) {
           <p>
             Visit the paths depth first: follow one path to its end, add its
             term to a running total, back up to the last H and take the other
-            branch. At any moment the walk holds one path, one basis state and
-            one phase per gate, so its memory grows with the number of gates,
-            which is polynomial. Its time is 2^h terms, which is exponential.
+            branch. At any moment the walk holds only the current path: an
+            n-bit basis state and a phase at each of the g + 1 levels, plus a
+            running total of about h bits. That is roughly n × g bits,
+            polynomial in the size of the circuit. Its time is 2<sup>h</sup>
+            terms, which is exponential.
             A statevector simulation makes the opposite trade: 2ⁿ amplitudes
             in memory, and only a few passes over them per gate. That is
             BQP ⊆ PSPACE.
@@ -389,8 +391,9 @@ export default function ComplexityClassesChapter({ page = 0 }) {
           <MathText value="\langle y|U|x\rangle \;=\; \frac{N_+ - N_-}{2^{h/2}}" display />
           <p>
             where N+ and N− count the positive and negative paths ending on y.
-            The acceptance probability is then a difference of two counts that
-            a nondeterministic machine can make. PP is the class of problems
+            The acceptance probability is a sum of squares of such amplitudes,
+            and it too can be written as a difference of two path counts that a
+            nondeterministic machine can make. PP is the class of problems
             decided by a polynomial-time randomised machine that is right with
             probability strictly above ½, by any margin, however small.
             Adleman, DeMarrais and Huang proved BQP ⊆ PP in 1997 by turning this
@@ -401,8 +404,8 @@ export default function ComplexityClassesChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            A path sum computes an amplitude as a sum over 2^h paths, one at a
-            time: polynomial memory, exponential time. That proves
+            A path sum computes an amplitude as a sum over 2<sup>h</sup> paths,
+            one at a time: polynomial memory, exponential time. That proves
             BQP ⊆ PSPACE; writing the sum as N+ − N− proves BQP ⊆ PP.
           </Takeaway>
 
@@ -422,7 +425,7 @@ export default function ComplexityClassesChapter({ page = 0 }) {
           question="Compare a statevector of 50 qubits with a path sum over a 50-qubit circuit of 1,000 gates, 100 of them H."
           steps={[
             { do: 'The statevector holds 2⁵⁰ amplitudes at 16 bytes each: 2⁵⁴ bytes ≈ 1.8 × 10¹⁶ bytes, about 18 petabytes.', why: 'Two 8-byte numbers per complex amplitude.' },
-            { do: 'The path sum holds one basis state of 50 bits and one phase per gate, about 1,001 levels: a few kilobytes.', why: 'Depth-first walk, one path at a time.' },
+            { do: 'The path sum holds, at each of the 1,001 levels, a 50-bit basis state and a 3-bit phase: about 53,000 bits, under 7 kilobytes, plus counters of about 100 bits.', why: 'Depth-first walk, one path at a time. A counter only has to reach the number of paths.' },
             { do: 'Its time is 2¹⁰⁰ ≈ 1.3 × 10³⁰ terms, far beyond any computer.', why: 'Each H doubles the number of paths.' },
           ]}
           answer={<p>Memory is polynomial and time exponential for the path sum; memory is exponential for the statevector. Neither is efficient, which is why BQP ⊆ PSPACE is believed far from tight.</p>}
@@ -464,8 +467,8 @@ export default function ComplexityClassesChapter({ page = 0 }) {
             Saxena, 2002).
           </p>
           <p>
-            That is why factoring is believed not to be NP-complete. If it
-            were, every NP problem would reduce to a problem in coNP, which
+            Factoring is not known to be NP-hard, and it is believed not to
+            be NP-complete. If it were, every NP problem would reduce to a problem in coNP, which
             would give NP = coNP, and that is believed false. So Shor's
             algorithm, important as it is, is evidence about one structured
             problem, not about NP as a whole.
@@ -496,13 +499,21 @@ export default function ComplexityClassesChapter({ page = 0 }) {
             exploit. The usual expectation is a quadratic speedup from Grover
             search and no more for NP-complete problems in the worst case.
           </p>
+          <p>
+            The other direction is open too. Factoring is in NP, but other
+            problems in BQP need not be: nobody knows whether BQP ⊆ NP.
+            Relative to the oracle of Raz and Tal in Part 7, BQP is not even
+            inside PH, which contains NP. So BQP versus NP is unknown both
+            ways, and most researchers expect neither class to contain the
+            other.
+          </p>
         </Prose>
 
         <Rail>
           <Takeaway>
             Factoring is in BQP and in NP ∩ coNP. If it were NP-complete, NP
-            would equal coNP, so it is believed not to be. NP ⊄ BQP holds
-            relative to a random oracle and is believed in general.
+            would equal coNP, so it is believed not to be. Without oracles,
+            BQP versus NP is open in both directions.
           </Takeaway>
 
           <Trap
@@ -565,14 +576,14 @@ export default function ComplexityClassesChapter({ page = 0 }) {
             discard every run in which a chosen bit reads 1 and keep only the
             rest, however rare they are. PostBPP and PostBQP are the classical
             and quantum classes with this power. Aaronson proved in 2005 that
-            PostBQP = PP, while PostBPP sits inside the third level of PH.
+            PostBQP = PP, while PostBPP sits inside the third level of PH, Σ3.
           </p>
         </Prose>
 
         <Figure
           id="collapse"
           label="The collapse argument, step by step"
-          caption="Step through the argument. If a classical algorithm sampled exactly what the quantum circuit samples, postselecting both would make PostBPP equal PostBQP, which is PP. PostBPP lies in Σ3, and Toda's theorem puts the whole hierarchy inside P^PP. At the last step every level above Σ3 folds onto it: the hierarchy collapses."
+          caption="Step through the argument. If a classical algorithm sampled exactly what the quantum circuit samples, postselecting both would make PostBPP equal PostBQP, which is PP. PostBPP lies in Σ3, and Toda's theorem puts the whole hierarchy inside P with a PP oracle. At the last step every level above Σ3 folds onto it: the hierarchy collapses."
         >
           <CcCollapse />
         </Figure>
@@ -586,7 +597,8 @@ export default function ComplexityClassesChapter({ page = 0 }) {
             computational basis, then H again. These circuits look too simple
             to compute anything useful, yet postselected IQP equals PostBQP. So
             a classical sampler for IQP, exact or within a constant factor on
-            each probability, would collapse PH to its third level. Aaronson
+            each probability (they allow up to 41% relative error), would
+            collapse PH to its third level. Aaronson
             and Arkhipov (2011) proved the same for boson sampling, where
             photons pass through a linear optical network and the output
             probabilities are permanents of matrices. The{' '}
@@ -616,8 +628,8 @@ export default function ComplexityClassesChapter({ page = 0 }) {
           steps={[
             { do: 'Postselecting the classical sampler gives everything postselected IQP gives, so PostBPP = PostBQP.', why: 'Bremner, Jozsa and Shepherd: postselected IQP equals PostBQP.' },
             { do: 'PostBQP = PP, so PP = PostBPP.', why: 'Aaronson 2005.' },
-            { do: 'PH ⊆ P^PP = P^PostBPP.', why: 'Toda 1991.' },
-            { do: 'PostBPP ⊆ BPP^NP ⊆ Σ3, so P^PostBPP ⊆ Σ3 and PH ⊆ Σ3.', why: 'A postselected classical machine is simulated with an NP oracle and randomness.' },
+            { do: <>PH ⊆ P<sup>PP</sup> = P<sup>PostBPP</sup>.</>, why: 'Toda 1991: polynomial time with a PP oracle contains PH.' },
+            { do: <>PostBPP ⊆ BPP<sup>NP</sup>, so P<sup>PostBPP</sup> ⊆ BPP<sup>NP</sup> ⊆ Σ3 and PH ⊆ Σ3.</>, why: 'A postselected classical machine is simulated with randomness and an NP oracle, and that class lies in Σ3.' },
           ]}
           answer={<p>PH equals its third level. The theorem is unconditional; the hardness conclusion rests on the belief that PH does not collapse.</p>}
         />
@@ -645,12 +657,13 @@ export default function ComplexityClassesChapter({ page = 0 }) {
             distribution close to p, within total variation distance ε, a
             small constant. The exact argument breaks: a classical sampler
             could be wrong on exactly the few outputs that postselection
-            relies on. The approximate argument needs two extra conjectures.
+            relies on. The approximate argument still assumes PH does not
+            collapse, and it needs two extra conjectures on top.
           </p>
           <p>
             Anticoncentration: for a random circuit, the output probabilities
             are spread out, not piled on a few strings. A useful form is
-            Pr[2ⁿ p(x) &gt; 1] ≥ some constant. Average-case hardness:
+            Pr[2ⁿ p(x) &gt; 1] is at least some fixed constant. Average-case hardness:
             estimating p(x) to small multiplicative error is #P-hard not only
             for the worst circuit but for most random circuits. Bouland,
             Fefferman, Nirkhe and Vazirani (2019) proved that computing these
@@ -665,7 +678,7 @@ export default function ComplexityClassesChapter({ page = 0 }) {
           </p>
           <MathText value="\Pr\big[\,2^n p(x) > t\,\big] \;=\; e^{-t}, \qquad \mathbb{E}\big[(2^n p)^2\big] \;=\; 2" display />
           <p>
-            Under this law a fraction e^(−1) = 0.368 of outputs have
+            Under this law a fraction e<sup>−1</sup> = 0.368 of outputs have
             2ⁿ p &gt; 1. That is anticoncentration, measured.
           </p>
         </Prose>
@@ -673,7 +686,7 @@ export default function ComplexityClassesChapter({ page = 0 }) {
         <Figure
           id="porter"
           label="Porter-Thomas from a random circuit"
-          caption="The bars are the histogram of 2ⁿ p over every output of one seeded random circuit; the dashed curve is e^(−y). At n = 12 and depth 20 the bars follow the curve: 0.354 of outputs lie above 1 and 0.134 above 2, against 0.368 and 0.135. Drag the depth to 1: the circuit is nearly a product of single-qubit states, too few outputs exceed 1 and the second moment jumps to about 9."
+          caption="The bars are the histogram of y = 2ⁿ p over every output of one seeded random circuit; the dashed curve is the law, e to the power −y. At n = 12 and depth 20 the bars follow the curve: 0.354 of outputs lie above 1 and 0.134 above 2, against 0.368 and 0.135. Drag the depth to 1: the circuit is nearly a product of single-qubit states, too few outputs exceed 1 and the second moment jumps to about 9."
         >
           <CcPorterThomas />
         </Figure>
@@ -707,9 +720,9 @@ export default function ComplexityClassesChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            Approximate sampling hardness needs anticoncentration and
-            average-case hardness. Random circuits approach Porter-Thomas,
-            Pr[2ⁿ p &gt; t] = e^(−t). Specific advantage claims have been
+            Approximate sampling hardness needs PH not to collapse, plus
+            anticoncentration and average-case hardness. Random circuits approach Porter-Thomas,
+            Pr[2ⁿ p &gt; t] = e<sup>−t</sup>. Specific advantage claims have been
             challenged by better classical simulation.
           </Takeaway>
 
@@ -728,7 +741,7 @@ export default function ComplexityClassesChapter({ page = 0 }) {
           title="Porter-Thomas fractions"
           question="Under the Porter-Thomas law, what fraction of outputs have 2ⁿ p > 2, and what does the n = 12, depth 20 circuit of Fig. 6 give?"
           steps={[
-            { do: 'Pr[y > 2] = e^(−2) = 0.135.', why: 'Exponential tail with mean 1.' },
+            { do: <>Pr[y &gt; 2] = e<sup>−2</sup> = 0.135.</>, why: 'Exponential tail with mean 1.' },
             { do: 'The circuit has 0.134 of its 4,096 outputs above 2 and 0.354 above 1, against 0.368.', why: 'Counted over every output string.' },
             { do: 'Its second moment 2ⁿ Σ p² is 2.152, against 2 for the law.', why: 'E[y²] = 2 for an exponential with mean 1.' },
           ]}
@@ -765,7 +778,7 @@ export default function ComplexityClassesChapter({ page = 0 }) {
             Oracle separations are the strongest unconditional evidence about
             the classes themselves. Simon's problem, from the{' '}
             <LessonLink id="query_complexity" /> lesson, separates BQP from BPP
-            relative to an oracle. Raz and Tal (2019) went further: relative to
+            relative to an oracle. Raz and Tal (2018) went further: relative to
             an oracle, BQP is not contained in PH at all. Their problem,
             Forrelation, asks whether one Boolean function is correlated with
             the Fourier transform of another. A quantum computer answers with
@@ -808,7 +821,7 @@ export default function ComplexityClassesChapter({ page = 0 }) {
         <Rail>
           <Takeaway>
             Theorems: BPP ⊆ BQP ⊆ PP ⊆ PSPACE, factoring in BQP, PostBQP = PP.
-            Oracle theorems: BQP ⊄ BPP, NP ⊄ BQP, BQP ⊄ PH (Raz and Tal 2019).
+            Oracle theorems: BQP ⊄ BPP, NP ⊄ BQP, BQP ⊄ PH (Raz and Tal 2018).
             Conjectures: P ≠ NP, BPP ≠ BQP, PH infinite, approximate sampling
             hardness.
           </Takeaway>

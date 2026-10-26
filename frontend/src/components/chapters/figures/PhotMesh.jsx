@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { haarUnitary, decompose, meshSplitters, reckDepth, clementsDepth, abs2 } from '../../../lib/quantum/photonics.js'
 import SettledReadout from './SettledReadout'
 
@@ -16,8 +16,13 @@ const SIZES = [3, 4, 5, 6]
 export default function PhotMesh() {
   const [m, setM] = useState(4)
   const [seed, setSeed] = useState(1)
-  const U = haarUnitary(m, seed)
-  const { cells, error } = decompose(U)
+  // Memoised: the Haar draw and the decomposition depend only on m and the
+  // seed, so a re-render that changes neither should not redo them.
+  const { U, cells, error } = useMemo(() => {
+    const u = haarUnitary(m, seed)
+    return { U: u, ...decompose(u) }
+  }, [m, seed])
+
 
   const W = 320
   const H = 150

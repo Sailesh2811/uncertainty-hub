@@ -57,11 +57,11 @@ export default function PulseCrossRes() {
         <line x1="44" x2="316" y1="13" y2="13" stroke="var(--border-strong)" />
         <line x1="44" x2="316" y1="43" y2="43" stroke="var(--border-strong)" />
         <rect x="50" y="4" width="100" height="18" fill="var(--ch-accent)" opacity="0.85" />
-        <text x="100" y="16" fontSize="9" textAnchor="middle" fill="var(--on-accent)">CR+ at f_target</text>
+        <text x="100" y="16" fontSize="9" textAnchor="middle" fill="var(--on-accent)">CR+, first half</text>
         <rect x="156" y="4" width="22" height="18" fill="none" stroke="var(--text-primary)" />
         <text x="167" y="16" fontSize="9" textAnchor="middle" fill="var(--text-primary)">X</text>
-        <rect x="184" y="4" width="100" height="18" fill="var(--signal)" opacity="0.85" />
-        <text x="234" y="16" fontSize="9" textAnchor="middle" fill="var(--on-accent)">CR− at f_target</text>
+        <rect x="184" y="4" width="100" height="18" fill="var(--surface-soft)" stroke="var(--ch-accent)" strokeDasharray="4 2" />
+        <text x="234" y="16" fontSize="9" textAnchor="middle" fill="var(--ch-accent-text)">CR−, drive flipped</text>
         <rect x="290" y="4" width="22" height="18" fill="none" stroke="var(--text-primary)" />
         <text x="301" y="16" fontSize="9" textAnchor="middle" fill="var(--text-primary)">X</text>
         <text x="160" y="64" fontSize="8" textAnchor="middle" fill="var(--text-muted)">two halves of {(crTimeNs(ZX) / 2).toFixed(1)} ns; ZX {ZX} MHz, ZZ {ZZ} MHz (illustrative)</text>

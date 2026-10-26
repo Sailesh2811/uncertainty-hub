@@ -449,7 +449,7 @@ export const teleportSuccess = (n) => n / (n + 1)
 export const boostedCzSuccess = (n) => teleportSuccess(n) ** 2
 
 /**
- * The post-selected CZ of Ralph, Langford, Bell, White and Pryde (2002) and
+ * The post-selected CZ of Ralph, Langford, Bell and White (2002) and
  * Hofmann and Takeuchi (2002). Modes: 0 = c0, 1 = c1, 2 = t0, 3 = t1 (the
  * dual rails of control and target) and 4, 5 two vacuum modes. c1 and t1
  * meet on a splitter that keeps each photon in its own rail with amplitude

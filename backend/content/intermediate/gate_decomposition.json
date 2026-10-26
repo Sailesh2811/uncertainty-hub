@@ -83,7 +83,7 @@
   ],
   "quiz": [
     {
-      "question": "Write H as e^{iα} Rz(β) Ry(γ) Rz(δ). What is γ?",
+      "question": "Write H as a global phase times Rz(β) Ry(γ) Rz(δ). What is γ?",
       "options": [
         "0°",
         "45°",
@@ -127,7 +127,7 @@
         "prompt": "What is the fewest CNOTs, with any one-qubit gates around them, that makes a SWAP?",
         "answer": 3,
         "tolerance": 0,
-        "explanation": "SWAP = CNOT01 CNOT10 CNOT01, and the two-CNOT test fails for SWAP, so three is the minimum."
+        "explanation": "SWAP = CNOT₀₁ CNOT₁₀ CNOT₀₁, and the two-CNOT test fails for SWAP, so three is the minimum."
       }
     },
     {
@@ -168,13 +168,13 @@
         "16"
       ],
       "answer": "15",
-      "explanation": "A 4 × 4 unitary has 4² = 16 real parameters, and dropping the global phase leaves 15. In the KAK form, 12 of them sit in the four one-qubit gates and 3 in the core. 16 forgets the phase; 8 counts complex entries of a 2 × 2 block.",
+      "explanation": "A 4 × 4 unitary has 4² = 16 real parameters, and dropping the global phase leaves 15. In the KAK form, 12 of them sit in the four one-qubit gates and 3 in the core. Choosing 16 forgets to drop the phase; 8 is the number of real values in a 2 × 2 complex matrix, not a 4 × 4 one.",
       "drill": {
         "type": "numeric",
         "prompt": "How many real parameters does a two-qubit unitary have, up to global phase?",
         "answer": 15,
         "tolerance": 0,
-        "explanation": "4^n − 1 with n = 2 gives 15."
+        "explanation": "4ⁿ − 1 with n = 2 gives 15."
       }
     },
     {
@@ -186,13 +186,13 @@
         "Exactly 1, since T is a rotation about z"
       ],
       "answer": "About 100",
-      "explanation": "The count is about 3 log2(1/ε) = 3 × 33.2 ≈ 100. T alone gives only multiples of 45°, so a general angle needs a long word of H and T. Brute force over short words would need far more.",
+      "explanation": "The count is about 3 log₂(1/ε) = 3 × 33.2 ≈ 100. T alone gives only multiples of 45°, so a general angle needs a long word of H and T. Brute force over short words would need far more.",
       "drill": {
         "type": "numeric",
-        "prompt": "Estimate 3 log2(1/ε) for ε = 10⁻¹⁰, the T count of one rotation by Ross and Selinger.",
+        "prompt": "Estimate 3 log₂(1/ε) for ε = 10⁻¹⁰, the T count of one rotation by Ross and Selinger.",
         "answer": 99.7,
         "tolerance": 1.5,
-        "explanation": "log2(10¹⁰) = 33.2, and 3 × 33.2 = 99.7."
+        "explanation": "log₂(10¹⁰) = 33.2, and 3 × 33.2 = 99.7."
       }
     }
   ]

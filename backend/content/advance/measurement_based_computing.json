@@ -48,7 +48,7 @@
           "0.000"
         ],
         "answer": "0.000",
-        "explanation": "The waiting X reverses the rotation, so measuring at +90° applies Rz(−90°). The output is then |+i⟩ instead of the intended |−i⟩, which is orthogonal to it, so the fidelity is 0."
+        "explanation": "The waiting X reverses the rotation, so measuring qubit 2 at +90° applies Rz(−90°) instead of Rz(90°). The output is then |−i⟩ instead of the intended |+i⟩. The two are orthogonal, so the fidelity is 0. Adapting means measuring at −90° instead."
       },
       "steps": [
         "Set Qubits to 4, Input to |0⟩ and the angles to 0°, 90°, 0°, with adaptation on and seed 1.",

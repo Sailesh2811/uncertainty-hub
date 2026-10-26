@@ -54,7 +54,7 @@ export default function QueryScaling() {
         {[0, 2, 4, 6].map((e) => (
           <g key={e}>
             <line x1={PAD} y1={sy(10 ** e)} x2={W - PAD} y2={sy(10 ** e)} stroke="var(--border)" strokeDasharray="2 3" />
-            <text x={PAD - 4} y={sy(10 ** e) + 3} fontSize="9" textAnchor="end" fill="var(--text-muted)">{e === 0 ? '1' : `10^${e}`}</text>
+            <text x={PAD - 4} y={sy(10 ** e) + 3} fontSize="9" textAnchor="end" fill="var(--text-muted)">{e === 0 ? '1' : `10${'⁰¹²³⁴⁵⁶'[e]}`}</text>
           </g>
         ))}
         {[2, 12, 22, 32].map((t) => (

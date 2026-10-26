@@ -105,7 +105,7 @@ function ErrorBars({ gamma, t }) {
           <text x={PAD + i * bw + bw / 2} y={PH - 10} fontSize="9" textAnchor="middle" fill="var(--text-muted)">{r.n}</text>
         </g>
       ))}
-      <text x={PAD} y={12} fontSize="9" fill="var(--text-secondary)">δφ per shot (shorter is better): GHZ dark, separate grey</text>
+      <text x={PAD} y={12} fontSize="9" fill="var(--text-secondary)">δφ per shot (shorter is better): GHZ blue, separate grey</text>
     </svg>
   )
 }
@@ -242,7 +242,7 @@ function SqueezeMode() {
         </div>
         <dl style={facts}>
           <Fact label="⟨Jx⟩">{mom.jx.toFixed(2)}</Fact>
-          <Fact label="Var(J_θ)">{v.toFixed(3)}</Fact>
+          <Fact label={<>Var(J<sub>θ</sub>)</>}>{v.toFixed(3)}</Fact>
           <Fact label="ξ² at θ">{xi2.toFixed(3)}</Fact>
           <Fact label="ξ² at θ in dB">{signed(toDb(xi2), 2)}</Fact>
           <Fact label="Best ξ²">{best.toFixed(3)}</Fact>

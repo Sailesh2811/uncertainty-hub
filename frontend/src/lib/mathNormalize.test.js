@@ -79,6 +79,14 @@ describe('fractions', () => {
     expect(normalizeToLatex('N/2^n')).toBe('\\frac{N}{2^n}')
   })
 
+  it('never takes an exponent as the numerator', () => {
+    // |α|^2/2 rendered as |α|^{2/2} and 2^n/2 as 2^{n/2}, different numbers.
+    expect(normalizeToLatex(String.raw`e^{-|\alpha|^2/2}`)).toBe(String.raw`e^{-|\alpha|^2/2}`)
+    expect(normalizeToLatex('2^n/2')).toBe('2^n/2')
+    expect(normalizeToLatex('x^12/3')).toBe('x^12/3')
+    expect(normalizeToLatex('p_k/2')).toBe('p_k/2')
+  })
+
   it('converts a radical denominator', () => {
     expect(normalizeToLatex('1/√2')).toBe('\\frac{1}{\\sqrt{2}}')
   })

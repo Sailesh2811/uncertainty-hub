@@ -280,7 +280,7 @@ const LEVELS = [
         slug: 'transpile-and-run-on-ibm',
         title: 'Transpile a Circuit and Run It on IBM Quantum Hardware',
         description:
-          'Take a small algorithm from the page to a real chip. Decompose it into the native gates, place and route it on a heavy hex coupling map and count what the SWAPs cost, predict its histogram from the device calibration, correct readout errors with the confusion matrix, and compare the prediction with a real run. This is the path every result on today\u2019s hardware travels.',
+          'Take a small algorithm from the page to a real chip. Decompose it into the native gates, place and route it on a heavy hex coupling map and count what the SWAPs cost, predict its histogram from the device calibration, correct readout errors with the confusion matrix, and compare the prediction with a simulated run, then send it to a real chip from the Sandbox. This is the path every result on today\u2019s hardware travels.',
         papers: [
           { cite: 'Tackling the Qubit Mapping Problem for NISQ-Era Quantum Devices by Li, Ding & Xie (2019)', arxiv: '1809.02573' },
           { cite: 'Mitigating measurement errors in multiqubit experiments by Bravyi, Sheldon, Kandala, Mckay & Gambetta (2021)', arxiv: '2006.14044' },

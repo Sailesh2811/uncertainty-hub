@@ -56,6 +56,7 @@ export default function LimDephasing() {
         <circle cx={sx(ghzBest)} cy={sy(PRODUCT_PEAK())} r="3.5" fill="var(--signal)" />
         <text x={sx(1.2)} y={sy(infoBound(1.2)) - 6} fontSize="9" fill="var(--text-muted)">bound, any state</text>
         <text x={sx(0.9)} y={sy(infoProduct(0.9)) + 14} fontSize="9" fill="var(--ch-accent)">product</text>
+        <text x={sx(ghzBest) + 6} y={sy(PRODUCT_PEAK()) - 6} fontSize="9" fill="var(--signal)">GHZ</text>
         <text x={W / 2} y={H - 3} fontSize="10" textAnchor="middle" fill="var(--text-secondary)">probe time γt</text>
       </svg>
 

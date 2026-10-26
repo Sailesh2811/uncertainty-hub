@@ -62,7 +62,7 @@ export default function QkdSample() {
       </svg>
 
       <p className="fig-dm-readout">
-        <span>(1 − f/4)^k = <b>{p.toExponential(2)}</b></span>
+        <span>(1 − f/4)<sup>k</sup> = <b>{p.toExponential(2)}</b></span>
         <span>Bits for one in a billion: <b>{need}</b></span>
       </p>
       <SettledReadout text={`Eve on ${f.toFixed(2)}, ${k} sampled bits: an attack goes unseen with probability ${p.toExponential(2)}. ${need} bits reach one in a billion.`} />

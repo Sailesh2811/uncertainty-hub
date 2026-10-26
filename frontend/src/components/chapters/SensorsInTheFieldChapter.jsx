@@ -51,6 +51,11 @@ import './chapters.css'
  * pins each worked example against it.
  */
 
+// Subscripted symbols used in props and table cells, where text is not typeset.
+const Keff = () => <>k<sub>eff</sub></>
+const Tc = () => <>T<sub>c</sub></>
+const Sy = () => <>σ<sub>y</sub></>
+
 const FIGURES = ['nv', 'rivals', 'clock', 'allan', 'interferometer', 'gravimeter', 'wins']
 
 const RECORD = [
@@ -61,14 +66,14 @@ const RECORD = [
 ]
 
 const RECAP = [
-  { claim: 'A single NV read by Ramsey has η = e^(τ/T2*) / (γ C √τ), best at τ = T2*/2.', rests: 'Phase γBτ per shot, read to 1/C; 1/τ shots a second. Natural diamond with C = 0.03 gives 312 nT/√Hz, close to the 376 nT/√Hz of CW ODMR (Fig. 1).' },
+  { claim: <>A single NV read by Ramsey has η = e<sup>τ/T2*</sup> / (γ C √τ), best at τ = T2*/2.</>, rests: 'Phase γBτ per shot, read to 1/C; 1/τ shots a second. Natural diamond with C = 0.03 gives 312 nT/√Hz, close to the 376 nT/√Hz of CW ODMR (Fig. 1).' },
   { claim: 'An echo trades DC for AC sensitivity and a much longer coherence time.', rests: 'T2 = 60 µs instead of T2* = 2 µs, with a π/2 penalty: 89.5 nT/√Hz at 30 µs (Fig. 1).' },
   { claim: 'n independent NVs improve η by √n; the NV wins on resolution and temperature, not raw sensitivity.', rests: 'Averaging n readings. SQUIDs and SERF magnetometers reach femtotesla but need cold or a heated cell at near zero field (Fig. 2).' },
-  { claim: 'An atomic clock steers an oscillator to the centre of a Ramsey fringe.', rests: 'The error signal is the difference of P at δ ± 1/(4T). Projection noise gives σ_y = 1/(2πνCT√N) × √(T_c/τ) (Fig. 3).' },
-  { claim: 'Optical clocks beat microwave clocks because ν is about 46,700 times higher.', rests: 'The fringe width 1/(2T) is the same; divided by ν it is not. 4.24 × 10⁻¹⁴ for a caesium fountain against 2.35 × 10⁻¹⁷ for strontium.' },
-  { claim: 'The Allan deviation tells which noise limits a clock at each averaging time.', rests: 'σ_y² = ½⟨(ȳ_(k+1) − ȳ_k)²⟩. White: τ^(−½); flicker: flat; random walk: τ^(+½) (Fig. 4).' },
-  { claim: 'An atom interferometer measures g through φ = k_eff g T².', rests: 'Rubidium with T = 0.1 s gives 1.611 × 10⁵ rad per m/s² (Fig. 5).' },
-  { claim: 'At the shot noise limit, δg = 1/(C √N k_eff T²) per shot.', rests: 'C = 0.5, N = 10⁶, T = 0.1 s: 1.24 µGal per shot, 0.021 µGal after an hour (Fig. 6).' },
+  { claim: 'An atomic clock steers an oscillator to the centre of a Ramsey fringe.', rests: <>The error signal is the difference of P at δ ± 1/(4T). Projection noise gives <Sy /> = 1/(2πν₀CT√N) × √(<Tc />/τ) (Fig. 3).</> },
+  { claim: 'Optical clocks beat microwave clocks because ν₀ is about 46,700 times higher.', rests: 'The fringe width 1/(2T) is the same; divided by ν₀ it is not. At the projection noise limit after 1 s, with C = 1 and T = 0.5 s: 4.24 × 10⁻¹⁴ for a caesium fountain (10⁶ atoms, 1.5 s cycle) against 2.35 × 10⁻¹⁷ for strontium (10³ atoms, 1 s cycle).' },
+  { claim: 'The Allan deviation tells which noise limits a clock at each averaging time.', rests: <><Sy />² = ½⟨(ȳ<sub>k+1</sub> − ȳ<sub>k</sub>)²⟩. White: τ<sup>−½</sup>; flicker: flat; random walk: τ<sup>+½</sup> (Fig. 4).</> },
+  { claim: <>An atom interferometer measures g through φ = <Keff /> g T².</>, rests: 'Rubidium with T = 0.1 s gives 1.611 × 10⁵ rad per m/s² (Fig. 5).' },
+  { claim: <>At the shot noise limit, δg = 1/(C √N <Keff /> T²) per shot.</>, rests: 'C = 0.5, N = 10⁶, T = 0.1 s: 1.24 µGal per shot, 0.021 µGal after an hour (Fig. 6).' },
   { claim: 'These sensors use quantum states of independent particles, mostly without entanglement.', rests: 'Their limit is the standard quantum limit 1/√N; entanglement is the route below it (Fig. 7).' },
 ]
 
@@ -140,7 +145,7 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
           <p>
             One shot then resolves a field of 1/(γCτ). In one second there are
             1/τ shots, and averaging divides by √(1/τ). The signal also fades
-            as e^(−τ/T2*), where T2* is the dephasing time. Putting these
+            as e<sup>−τ/T2*</sup>, where T2* is the dephasing time. Putting these
             together gives the sensitivity η, in tesla per root hertz:
           </p>
           <MathText value="\eta_{\text{Ramsey}} \;=\; \frac{e^{\tau/T_2^*}}{\gamma\, C\, \sqrt{\tau}}" display />
@@ -165,7 +170,7 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
         <Figure
           id="nv"
           label="One NV, three ways to read a field"
-          caption="The solid curve is the Ramsey sensitivity against the wait τ, the dashed curve the echo sensitivity, and the flat line the CW ODMR example of the diamond chapter (1 MHz, 30 percent, 10⁵ photons a second). Each pulsed curve falls as 1/√τ until decay takes over, so it has a lowest point at τ = T/2. Purify the carbon and both curves move down and right."
+          caption="The solid curve is the Ramsey sensitivity against the wait τ, the coloured dashed curve the echo sensitivity, and the flat grey dashed line the CW ODMR example of the diamond chapter (1 MHz, 30 percent, 10⁵ photons a second). Each pulsed curve falls as 1/√τ until decay takes over, so it has a lowest point at τ = T/2. Purify the carbon and both curves move down and right."
         >
           <FieldNvSensitivity />
         </Figure>
@@ -176,24 +181,24 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
           title="Ramsey on natural diamond"
           question="One NV in natural diamond: T2* = 2 µs, effective contrast C = 0.03. Find the best Ramsey sensitivity and compare it with the CW figure."
           steps={[
-            { do: 'Best wait: τ = T2*/2 = 1 µs.', why: 'Where e^(τ/T2*)/√τ is smallest.' },
+            { do: 'Best wait: τ = T2*/2 = 1 µs.', why: 'Where the decay factor divided by √τ is smallest.' },
             { do: 'γ C √τ = 1.7605 × 10¹¹ × 0.03 × 10⁻³ = 5.28 × 10⁶.', why: 'γ in rad s⁻¹ T⁻¹, τ in seconds.' },
-            { do: 'Without decay, 1/5.28 × 10⁶ = 189 nT/√Hz. The decay factor e^(1/2) = 1.65 makes it 312 nT/√Hz.', why: 'τ/T2* = ½.' },
-            { do: 'CW ODMR, from the diamond chapter: 376 nT/√Hz.', why: 'η = Δν/(γ C √R) at 1 MHz, 0.3, 10⁵ photons a second.' },
+            { do: <>Without decay, 1/(5.28 × 10⁶) = 189 nT/√Hz. The decay factor e<sup>1/2</sup> = 1.65 makes it 312 nT/√Hz.</>, why: 'τ/T2* = ½.' },
+            { do: 'CW ODMR, from the diamond chapter: 376 nT/√Hz.', why: 'η = Δν/((γ/2π) C √R), with linewidth Δν = 1 MHz, contrast 0.3 and R = 10⁵ photons a second.' },
           ]}
           answer={<p>Ramsey gives 312 nT/√Hz against 376 nT/√Hz for CW. For one NV in natural diamond the two methods are close; the pulsed method pulls ahead when T2* is long, and the echo when the field is AC. Purified diamond (T2* = 200 µs) gives 31.2 nT/√Hz by Ramsey.</p>}
         />
 
         <Rail>
           <Takeaway>
-            η_Ramsey = e^(τ/T2*)/(γC√τ), best at τ = T2*/2. Natural diamond
+            η<sub>Ramsey</sub> = e<sup>τ/T2*</sup>/(γC√τ), best at τ = T2*/2. Natural diamond
             with C = 0.03 gives 312 nT/√Hz. An echo measures AC fields with
             T2 in place of T2* and a π/2 penalty: 89.5 nT/√Hz at τ = 30 µs.
           </Takeaway>
 
           <Trap
             claim="A longer wait always gives a better magnetometer, because the phase grows with τ."
-            truth="The phase grows with τ, but the signal fades as e^(−τ/T2*) and there are fewer shots per second. Past τ = T2*/2 the loss beats the gain."
+            truth={<>The phase grows with τ, but the signal fades as e<sup>−τ/T2*</sup> and there are fewer shots per second. Past τ = T2*/2 the loss beats the gain.</>}
           />
         </Rail>
         </Split>
@@ -244,8 +249,8 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
           <p>
             A SERF magnetometer is a heated glass cell of alkali vapour, run
             near zero field inside magnetic shielding. Its atoms collide so
-            often that spin exchange stops dephasing them. It is the most
-            sensitive magnetometer known, but its sensing volume is millimetres
+            often that spin exchange stops dephasing them. It is among the most
+            sensitive magnetometers built, but its sensing volume is millimetres
             to centimetres across.
           </p>
           <p>
@@ -259,7 +264,7 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
         <Figure
           id="rivals"
           label="Where a diamond sits among magnetometers"
-          caption="Each bar is an order of magnitude range of sensitivity, with better to the right; they are typical values, not records. The vertical line is a natural diamond read by Ramsey at its best wait, 312 nT/√Hz for one NV, improved by √n for n NVs. Slide n up: even 10¹² NVs, at this first order estimate, only reach the edge of the SQUID range."
+          caption="Each bar is the typical sensitivity range of one kind of magnetometer, with better to the right; they are orders of magnitude, not records. The vertical line is a natural diamond read by Ramsey at its best wait, 312 nT/√Hz for one NV, improved by √n for n NVs. Slide n up: even 10¹² NVs, at this first order estimate, reach only about 300 fT/√Hz, still well short of the SQUID range."
         >
           <FieldRivals />
         </Figure>
@@ -270,7 +275,7 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
           title="How many NVs for a picotesla"
           question="One NV gives 312 nT/√Hz. How much does an ensemble of 10⁶ NVs gain, and how many NVs would reach 1 pT/√Hz at the √n rate?"
           steps={[
-            { do: '√(10⁶) = 1000, so η = 312 nT/√Hz / 1000 = 0.312 nT/√Hz = 312 pT/√Hz.', why: 'η_n = η_1/√n.' },
+            { do: '√(10⁶) = 1000, so η = 312 nT/√Hz / 1000 = 0.312 nT/√Hz = 312 pT/√Hz.', why: 'Divide the single NV figure by √n.' },
             { do: 'For 1 pT/√Hz the gain must be 312 × 10⁻⁹ / 10⁻¹² = 3.12 × 10⁵.', why: 'Ratio of the two sensitivities.' },
             { do: 'n = (3.12 × 10⁵)² = 9.7 × 10¹⁰.', why: 'The gain is √n.' },
           ]}
@@ -339,16 +344,16 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
             How well one cycle measures δ follows from <LessonLink id="quantum_limits" />.
             At the half fringe the slope is πCT per hertz. The projection noise
             of N atoms at P = ½ is 1/(2√N). One cycle therefore measures the
-            frequency to 1/(2πCT√N). A run of length τ contains τ/T_c cycles,
-            where T_c is the cycle time, including loading and readout. The
-            fractional instability is
+            frequency to 1/(2πCT√N). A run of length τ contains τ/T<sub>c</sub> cycles,
+            where T<sub>c</sub> is the cycle time, including loading and readout. The
+            fractional instability, written σ<sub>y</sub>, is
           </p>
           <MathText value="\sigma_y(\tau) \;=\; \frac{1}{2\pi\,\nu_0\, C\, T\sqrt N}\,\sqrt{\frac{T_c}{\tau}}" display />
           <p>
-            This is the projection noise limit in the form (Δν/ν₀)/(C√(Nτ/T_c))
-            given by Ludlow, Boyd, Ye, Peik and Schmidt (Rev. Mod. Phys., 2015),
-            with Δν = 1/(2πT) for this lineshape. The fringe width depends on T,
-            not on the atom. So the larger ν₀ is, the smaller the fraction
+            This is the projection noise limit of a Ramsey clock. The review by
+            Ludlow, Boyd, Ye, Peik and Schmidt (Rev. Mod. Phys., 2015) writes it
+            in the same shape: the fractional linewidth Δν/ν₀, divided by
+            √(Nτ/T<sub>c</sub>). The fringe width depends on T, not on the atom. So the larger ν₀ is, the smaller the fraction
             Δν/ν₀. A strontium optical clock runs at about 4.29 × 10¹⁴ Hz, about
             46,700 times the caesium frequency. That ratio is why optical
             clocks are more stable.
@@ -367,20 +372,20 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="A caesium fountain and a strontium lattice clock"
-          question="Find the projection noise limit at τ = 1 s for (a) caesium, N = 10⁶ atoms, T = 0.5 s, T_c = 1.5 s, and (b) strontium, N = 1000, T = 0.5 s, T_c = 1 s. Take C = 1."
+          question={<>Find the projection noise limit at τ = 1 s for (a) caesium, N = 10⁶ atoms, T = 0.5 s, <Tc /> = 1.5 s, and (b) strontium, N = 1000, T = 0.5 s, <Tc /> = 1 s. Take C = 1 and an ideal oscillator.</>}
           steps={[
             { do: 'Caesium: 2π × 9.19 × 10⁹ × 0.5 × √(10⁶) = 2.89 × 10¹³, so one cycle gives 3.46 × 10⁻¹⁴.', why: 'The denominator 2πν₀CT√N.' },
-            { do: 'Times √(T_c/τ) = √1.5 = 1.22: σ_y(1 s) = 4.24 × 10⁻¹⁴.', why: 'τ/T_c cycles are averaged.' },
-            { do: 'Strontium: 2π × 4.29 × 10¹⁴ × 0.5 × √1000 = 4.26 × 10¹⁶, so σ_y(1 s) = 2.35 × 10⁻¹⁷.', why: 'T_c = τ = 1 s.' },
+            { do: <>Times √(<Tc />/τ) = √1.5 = 1.22: <Sy />(1 s) = 4.24 × 10⁻¹⁴.</>, why: 'Averaging over the cycles in τ. Here τ is shorter than one cycle, so this is the 1 s point of the line that falls as 1/√τ, which is how clock stabilities are quoted.' },
+            { do: <>Strontium: 2π × 4.29 × 10¹⁴ × 0.5 × √1000 = 4.26 × 10¹⁶, so <Sy />(1 s) = 2.35 × 10⁻¹⁷.</>, why: 'One cycle per second, so the √ factor is 1.' },
           ]}
-          answer={<p>4.24 × 10⁻¹⁴ for caesium and 2.35 × 10⁻¹⁷ for strontium, with a thousand times fewer atoms. These are limits from projection noise alone; real fountains are also limited by their oscillator.</p>}
+          answer={<p>4.24 × 10⁻¹⁴ for caesium and 2.35 × 10⁻¹⁷ for strontium: about 1,800 times better with a thousand times fewer atoms. The factor 46,700 in ν₀ is reduced by √1000 for the atoms and raised by √1.5 for the shorter cycle. These are limits from projection noise alone with perfect contrast; real clocks are also limited by the noise of their oscillator.</p>}
         />
 
         <Rail>
           <Takeaway>
             A clock probes a Ramsey fringe at δ ± 1/(4T) and steers its
-            oscillator to the centre. Projection noise gives σ_y(τ) =
-            √(T_c/τ)/(2πν₀CT√N). Higher ν₀ means a smaller fractional width:
+            oscillator to the centre. Projection noise gives σ<sub>y</sub>(τ) =
+            √(T<sub>c</sub>/τ)/(2πν₀CT√N). Higher ν₀ means a smaller fractional width:
             optical clocks win.
           </Takeaway>
 
@@ -429,9 +434,9 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
             slope.
           </p>
           <ul>
-            <li>White frequency noise, independent from cycle to cycle, falls as τ^(−½). Projection noise is of this kind.</li>
+            <li>White frequency noise, independent from cycle to cycle, falls as τ<sup>−½</sup>. Projection noise is of this kind.</li>
             <li>Flicker frequency noise gives a flat line: averaging longer stops helping. This is the floor of the plot.</li>
-            <li>A random walk of the frequency rises as τ^(+½): the clock drifts.</li>
+            <li>A random walk of the frequency rises as τ<sup>+½</sup>: the clock drifts.</li>
           </ul>
           <p>
             A real clock shows white noise at short τ, a floor, and often a rise
@@ -452,10 +457,10 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="Reading an Allan plot"
-          question="(a) A record is 0, 0, 1, 1. Find σ_y at a block of two readings. (b) The strontium clock of part 03 has white noise σ_y(1 s) = 2.35 × 10⁻¹⁷. How long must it average to reach 10⁻¹⁸?"
+          question={<>(a) A record is 0, 0, 1, 1. Find <Sy /> for blocks of two readings. (b) The strontium clock of part 03 has white noise with <Sy />(1 s) = 2.35 × 10⁻¹⁷. How long must it average to reach 10⁻¹⁸?</>}
           steps={[
-            { do: '(a) Block averages 0 and 1. One difference, squared, is 1; half of it is 0.5; σ_y = √0.5 = 0.707.', why: 'The definition with one pair.' },
-            { do: '(b) White noise falls as 1/√τ, so τ = (2.35 × 10⁻¹⁷ / 10⁻¹⁸)² s.', why: 'Solve σ_y(1 s)/√τ = 10⁻¹⁸.' },
+            { do: <>(a) Block averages 0 and 1. One difference, squared, is 1; half of it is 0.5; <Sy /> = √0.5 = 0.707.</>, why: 'The definition with one pair.' },
+            { do: '(b) White noise falls as 1/√τ, so τ = (2.35 × 10⁻¹⁷ / 10⁻¹⁸)² s.', why: 'Set the 1 s value divided by √τ equal to 10⁻¹⁸.' },
             { do: '(23.5)² ≈ 550 s.', why: 'About nine minutes.' },
           ]}
           answer={<p>0.707, and about 550 s. A flicker floor above 10⁻¹⁸ would make (b) impossible however long the run: the Allan plot shows at once whether that is so.</p>}
@@ -463,8 +468,8 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            σ_y²(τ) = ½⟨(ȳ_(k+1) − ȳ_k)²⟩. White noise falls as τ^(−½),
-            flicker is flat, a random walk rises as τ^(+½). The minimum is the
+            σ<sub>y</sub>²(τ) = ½⟨(ȳ<sub>k+1</sub> − ȳ<sub>k</sub>)²⟩. White noise falls as τ<sup>−½</sup>,
+            flicker is flat, a random walk rises as τ<sup>+½</sup>. The minimum is the
             best the clock can do.
           </Takeaway>
 
@@ -498,10 +503,10 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
             Mark Kasevich and Steven Chu built the first light-pulse atom
             interferometer in 1991. Cold atoms fall freely. Pairs of laser beams
             drive a two-photon transition between two hyperfine states, and each
-            transition also gives the atom a momentum kick ħk_eff, where k_eff
-            is the effective wavevector. For counter-propagating beams k_eff is
+            transition also gives the atom a momentum kick ħk<sub>eff</sub>, where k<sub>eff</sub>
+            is the effective wavevector. For counter-propagating beams k<sub>eff</sub> is
             about twice one beam's wavevector: for rubidium at 780 nm,
-            k_eff ≈ 4π/780 nm = 1.611 × 10⁷ per metre.
+            k<sub>eff</sub> ≈ 4π/780 nm = 1.611 × 10⁷ per metre.
           </p>
           <p>
             The sequence is π/2, π, π/2, with gaps T between pulses. The first
@@ -528,7 +533,7 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
         <Figure
           id="interferometer"
           label="Two paths of one atom"
-          caption="Height against time, not to scale. The π/2 pulse at 0 splits the atom into a kicked path and an unkicked one; the π pulse at T swaps their momenta; the π/2 pulse at 2T recombines them. Both paths curve because the atom falls. Slide T and read the phase k_eff g T²: at T = 0.1 s it is 1.58 × 10⁶ rad, and doubling T multiplies it by four."
+          caption={<>Height against time, not to scale. The π/2 pulse at 0 splits the atom into a kicked path and an unkicked one; the π pulse at T swaps their momenta; the π/2 pulse at 2T recombines them. Both paths curve because the atom falls. Slide T and read the phase <Keff /> g T²: at T = 0.1 s it is 1.58 × 10⁶ rad, and doubling T multiplies it by four.</>}
         >
           <FieldInterferometer />
         </Figure>
@@ -537,10 +542,10 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="The phase of a rubidium gravimeter"
-          question="Rubidium, k_eff = 4π/780 nm, T = 0.1 s. Find the phase per m/s², the phase for g = 9.81 m/s², and the phase change for 1 µGal = 10⁻⁸ m/s²."
+          question={<>Rubidium, <Keff /> = 4π/780 nm, T = 0.1 s. Find the phase per m/s², the phase for g = 9.81 m/s², and the phase change for 1 µGal = 10⁻⁸ m/s².</>}
           steps={[
-            { do: 'k_eff = 4π / (780 × 10⁻⁹ m) = 1.611 × 10⁷ m⁻¹.', why: 'Two photons, counter-propagating.' },
-            { do: 'k_eff T² = 1.611 × 10⁷ × 0.01 = 1.611 × 10⁵ rad per m/s².', why: 'φ = k_eff g T².' },
+            { do: <><Keff /> = 4π / (780 × 10⁻⁹ m) = 1.611 × 10⁷ m⁻¹.</>, why: 'Two photons, counter-propagating.' },
+            { do: <><Keff /> T² = 1.611 × 10⁷ × 0.01 = 1.611 × 10⁵ rad per m/s².</>, why: 'The phase formula with g = 1 m/s².' },
             { do: 'For g = 9.81: φ = 1.58 × 10⁶ rad.', why: 'Multiply by g.' },
             { do: 'For 1 µGal: 1.611 × 10⁵ × 10⁻⁸ = 1.61 × 10⁻³ rad.', why: 'The same factor.' },
           ]}
@@ -549,7 +554,7 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            π/2, π, π/2 with gaps T; φ = k_eff g T². Rubidium with T = 0.1 s
+            π/2, π, π/2 with gaps T; φ = k<sub>eff</sub> g T². Rubidium with T = 0.1 s
             gives 1.611 × 10⁵ rad per m/s². Doubling T quadruples φ.
           </Takeaway>
 
@@ -581,7 +586,7 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
           <p>
             Reading φ from N atoms with fringe contrast C gives a phase
             uncertainty of 1/(C√N) per shot, the same projection noise as in
-            a clock. Dividing by k_eff T² converts it into an acceleration:
+            a clock. Dividing by k<sub>eff</sub> T² converts it into an acceleration:
           </p>
           <MathText value="\delta g \;=\; \frac{1}{C\,\sqrt N\, k_{\text{eff}}\, T^2}\quad\text{per shot}" display />
           <p>
@@ -623,8 +628,8 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
           title="Per shot and per hour"
           question="C = 0.5, N = 10⁶ atoms, T = 0.1 s, one shot a second. Find δg per shot and after an hour, in µGal, and the height change that equals one shot."
           steps={[
-            { do: 'C √N k_eff T² = 0.5 × 1000 × 1.611 × 10⁵ = 8.06 × 10⁷.', why: 'k_eff T² from part 05.' },
-            { do: 'δg = 1/8.06 × 10⁷ = 1.24 × 10⁻⁸ m/s² = 1.24 µGal per shot.', why: '1 µGal = 10⁻⁸ m/s².' },
+            { do: <>C √N <Keff /> T² = 0.5 × 1000 × 1.611 × 10⁵ = 8.06 × 10⁷.</>, why: 'The phase per m/s² from part 05.' },
+            { do: 'δg = 1/(8.06 × 10⁷) = 1.24 × 10⁻⁸ m/s² = 1.24 µGal per shot.', why: '1 µGal = 10⁻⁸ m/s².' },
             { do: 'An hour is 3600 shots: 1.24/60 = 0.021 µGal.', why: 'Divide by √3600 = 60.' },
             { do: 'Height for 1.24 µGal: 1.24 × 10⁻⁸ / 3.086 × 10⁻⁶ = 4.0 mm.', why: 'The free-air gradient.' },
           ]}
@@ -633,7 +638,7 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            δg = 1/(C√N k_eff T²) per shot, averaging as 1/√shots. The ideal
+            δg = 1/(C√N k<sub>eff</sub> T²) per shot, averaging as 1/√shots. The ideal
             limit for N = 10⁶, C = 0.5, T = 0.1 s is 1.24 µGal per shot;
             vibration, not atom number, usually sets the real figure.
           </Takeaway>
@@ -756,8 +761,9 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
               </tr>
             </thead>
             <tbody>
-              {RECAP.map((r) => (
-                <tr key={r.claim}>
+              {RECAP.map((r, i) => (
+                // Index keys: a static table whose cells may be nodes.
+                <tr key={i}>
                   <th scope="row">{r.claim}</th>
                   <td>{r.rests}</td>
                 </tr>

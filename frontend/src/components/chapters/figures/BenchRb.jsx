@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useDeferredValue, useMemo, useState } from 'react'
 import { simulateRB } from '../../../lib/quantum/benchmarking.js'
 import BenchRbPlot from './BenchRbPlot.jsx'
 import SettledReadout from './SettledReadout'
@@ -16,7 +16,11 @@ export default function BenchRb() {
   const [r, setR] = useState(0.002)
   const [eps, setEps] = useState(0.03)
   const [seed, setSeed] = useState(1)
-  const res = useMemo(() => simulateRB({ noise: { rDep: r, theta: 0 }, eps, seed }), [r, eps, seed])
+  // A run is about 135,000 Clifford steps; defer the dial values so the thumbs keep
+  // moving while it computes. The result is the same simulateRB call.
+  const rRun = useDeferredValue(r)
+  const epsRun = useDeferredValue(eps)
+  const res = useMemo(() => simulateRB({ noise: { rDep: rRun, theta: 0 }, eps: epsRun, seed }), [rRun, epsRun, seed])
   const { fit } = res
 
   return (
@@ -38,14 +42,14 @@ export default function BenchRb() {
       </div>
 
       <BenchRbPlot runs={[{ result: res, color: 'var(--ch-accent)' }]}
-        label={`Survival against sequence length with the fitted decay. Fitted p ${fit.p.toFixed(5)}, so r ${fit.r.toFixed(5)} against the true ${r.toFixed(4)}.`} />
+        label={`Survival against sequence length with the fitted decay. Fitted p ${fit.p.toFixed(5)}, so r ${fit.r.toFixed(5)} against the true ${rRun.toFixed(4)}.`} />
 
       <p className="fig-dm-readout">
         <span>Fitted p: <b>{fit.p.toFixed(5)}</b></span>
         <span>Fitted r = (1 − p)/2: <b>{fit.r.toFixed(5)}</b></span>
         <span>A: <b>{fit.A.toFixed(3)}</b>, B: <b>{fit.B.toFixed(3)}</b></span>
       </p>
-      <SettledReadout text={`True error ${r.toFixed(4)}, SPAM ${eps.toFixed(3)}: the fit gives r ${fit.r.toFixed(5)}, A ${fit.A.toFixed(3)} and B ${fit.B.toFixed(3)}.`} />
+      <SettledReadout text={`True error ${rRun.toFixed(4)}, SPAM ${epsRun.toFixed(3)}: the fit gives r ${fit.r.toFixed(5)}, A ${fit.A.toFixed(3)} and B ${fit.B.toFixed(3)}.`} />
     </div>
   )
 }

@@ -66,7 +66,7 @@ export default function LimEstimator() {
       <p className="fig-dm-readout">
         <span>Bias: <b>{s.bias.toFixed(3)}</b> rad</span>
         <span>Variance: <b>{s.variance.toFixed(3)}</b> rad²</span>
-        <span>MSE: <b>{s.mse.toFixed(3)}</b></span>
+        <span>MSE: <b>{s.mse.toFixed(3)}</b> rad²</span>
         <span>1/(N F): <b>{crb.toFixed(3)}</b></span>
       </p>
       <SettledReadout text={`${N} shots at ${phiDeg} degrees: bias ${s.bias.toFixed(3)} radians, variance ${s.variance.toFixed(3)}, mean squared error ${s.mse.toFixed(3)}.`} />

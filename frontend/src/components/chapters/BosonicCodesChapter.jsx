@@ -59,10 +59,10 @@ const RECORD = [
 ]
 
 const RECAP = [
-  { part: '01', claim: 'An oscillator has Fock states |n⟩; a coherent state |α⟩ has a Poisson photon number with mean |α|².', rests: 'c_n = e^(−|α|²/2) α^n / √n! (Fig. 1). Infinitely many levels leave room to choose two that resist the main error.' },
-  { part: '02', claim: 'Photon loss is the main error, and it is stronger for states with more photons.', rests: 'The pure-loss channel: a Fock state keeps e^(−nκt); one photon is amplitude damping (Fig. 2).' },
+  { part: '01', claim: 'An oscillator has Fock states |n⟩; a coherent state |α⟩ has a Poisson photon number with mean |α|².', rests: <>The Fock amplitudes of |α⟩ are e<sup>−|α|²/2</sup> α<sup>n</sup>/√n! (Fig. 1). Infinitely many levels leave room to choose two that resist the main error.</> },
+  { part: '02', claim: 'Photon loss is the main error, and it is stronger for states with more photons.', rests: <>The pure-loss channel: a Fock state keeps fidelity e<sup>−nκt</sup>; for one photon it is amplitude damping (Fig. 2).</> },
   { part: '03', claim: 'Cats |α⟩ ± |−α⟩ have definite parity, and a lost photon flips it.', rests: 'a|C+⟩ ∝ |C−⟩; the Wigner function at the origin is ±1/π (Figs. 3 and 4).' },
-  { part: '04', claim: 'In the |±α⟩ basis, bit flips scale as e^(−2|α|²) and phase flips grow with |α|².', rests: '⟨α|−α⟩ = e^(−2|α|²); P(phase flip) ≈ |α|²κt (Fig. 5).' },
+  { part: '04', claim: 'In the |±α⟩ basis, bit flips are exponentially rare in |α|² and phase flips grow in proportion to |α|².', rests: <>⟨α|−α⟩ = e<sup>−2|α|²</sup>; P(phase flip) ≈ |α|²κt (Fig. 5).</> },
   { part: '05', claim: 'GKP code words are grids of position peaks spaced 2√π, made finite by squeezing.', rests: 'Stabilisers are shifts by 2√π in x and in p, which commute (Fig. 6).' },
   { part: '06', claim: 'A shift smaller than √π/2 is measured modulo √π and undone.', rests: 'Gaussian shifts of width 0.3 cause a logical error 0.63% of the time (Fig. 7).' },
   { part: '07', claim: 'Bosonic codes are inner codes; an outer qubit code finishes the job.', rests: 'A repetition code of cats has a best |α|² where bit and phase flips balance (Fig. 8).' },
@@ -90,7 +90,7 @@ export default function BosonicCodesChapter({ page = 0 }) {
             <li>Describe Fock and coherent states, and read a photon-number distribution.</li>
             <li>Compute how well a stored state survives photon loss at rate κ.</li>
             <li>Explain why a cat state has definite photon parity and why a lost photon flips it.</li>
-            <li>Say why a cat qubit has biased noise, with bit flips falling as e^(−2|α|²).</li>
+            <li>Say why a cat qubit has biased noise, with bit flips falling as e<sup>−2|α|²</sup>.</li>
             <li>Describe GKP code words as a grid in phase space and correct a shift modulo √π.</li>
             <li>Explain why bosonic codes are paired with an outer qubit code.</li>
           </ul>
@@ -121,13 +121,14 @@ export default function BosonicCodesChapter({ page = 0 }) {
             Two operators move along the ladder. The annihilation operator a
             removes one photon, and the creation operator a† adds one:
           </p>
-          <MathText value="a\,|n\rangle = \sqrt{n}\,|n-1\rangle, \qquad a^\dagger |n\rangle = \sqrt{n+1}\,|n+1\rangle" display />
+          <MathText value="a\,|n\rangle = \sqrt{n}\,|n-1\rangle" display />
+          <MathText value="a^\dagger |n\rangle = \sqrt{n+1}\,|n+1\rangle" display />
           <p>
             A <b>coherent state</b> |α⟩ is the state a classical drive leaves
             in the mode. It is labelled by a complex number α, and it is the
             state with a|α⟩ = α|α⟩. In Fock states it is
           </p>
-          <MathText value="|\alpha\rangle = e^{-|\alpha|^2/2} \sum_{n} \frac{\alpha^n}{\sqrt{n!}}\, |n\rangle" display />
+          <MathText value="|\alpha\rangle = e^{-\lvert\alpha\rvert^{2}/2} \sum_{n} \frac{\alpha^n}{\sqrt{n!}}\, |n\rangle" display />
           <p>
             Squaring the amplitudes gives a <b>Poisson distribution</b> of
             photon number with mean |α|² and standard deviation |α|. A
@@ -164,9 +165,9 @@ export default function BosonicCodesChapter({ page = 0 }) {
           title="Photon counts of a coherent state"
           question="A coherent state has |α|² = 4. What are P(0), P(4), the mean and the spread of the photon number?"
           steps={[
-            { do: 'P(n) = e^(−4) 4^n / n!.', why: 'The squared Fock amplitudes form a Poisson distribution with mean |α|².' },
-            { do: 'P(0) = e^(−4) = 0.0183.', why: 'The chance of finding the mode empty.' },
-            { do: 'P(4) = e^(−4) · 256 / 24 = 0.195, equal to P(3).', why: 'For a Poisson mean of 4, the counts 3 and 4 tie.' },
+            { do: <>P(n) = e<sup>−4</sup> 4<sup>n</sup>/n!.</>, why: 'The squared Fock amplitudes form a Poisson distribution with mean |α|².' },
+            { do: <>P(0) = e<sup>−4</sup> = 0.0183.</>, why: 'The chance of finding the mode empty.' },
+            { do: <>P(4) = e<sup>−4</sup> · 256/24 = 0.195, equal to P(3).</>, why: 'For a Poisson mean of 4, the counts 3 and 4 tie.' },
             { do: 'Mean 4, spread √4 = 2.', why: 'For a Poisson distribution the variance equals the mean.' },
           ]}
           answer={<p>The mode usually holds 2 to 6 photons. A stored state of this size lives in roughly the first dozen levels, which is why a simulation can truncate the ladder at a few tens of levels; this chapter keeps 48.</p>}
@@ -237,7 +238,7 @@ export default function BosonicCodesChapter({ page = 0 }) {
         <Figure
           id="loss"
           label="Fidelity of stored states under photon loss"
-          caption="The solid curve is a Fock state |n⟩, fidelity e^(−nκt). The dashed curve is a coherent state with the same mean photon number n, which only shrinks under loss. Drag n: the Fock curve falls faster as n grows, because any one of n photons can leak. At κt = 0.1 and n = 4 the Fock state keeps 0.670 and the coherent state 0.991."
+          caption={<>The solid curve is a Fock state |n⟩, fidelity e<sup>−nκt</sup>. The dashed curve is a coherent state with the same mean photon number n, which only shrinks under loss. Drag n: the Fock curve falls faster as n grows, because any one of n photons can leak. At κt = 0.1 and n = 4 the Fock state keeps 0.670 and the coherent state 0.991.</>}
         >
           <BosonLoss />
         </Figure>
@@ -248,9 +249,9 @@ export default function BosonicCodesChapter({ page = 0 }) {
           title="Storing for a tenth of a photon lifetime"
           question="A cavity stores a state for κt = 0.1. Find the fidelity of |1⟩, of |4⟩ and of a coherent state with |α|² = 4."
           steps={[
-            { do: 'η = e^(−0.1) = 0.905.', why: 'Each photon survives with this probability.' },
-            { do: '|1⟩: 0.905. |4⟩: 0.905^4 = 0.670.', why: 'All n photons must survive.' },
-            { do: 'Coherent: √η = 0.951, (1 − 0.951)² · 4 = 0.0095, e^(−0.0095) = 0.991.', why: 'The state only shrinks from α = 2 to α = 1.902.' },
+            { do: <>η = e<sup>−0.1</sup> = 0.905.</>, why: 'Each photon survives with this probability.' },
+            { do: <>|1⟩: 0.905. |4⟩: 0.905<sup>4</sup> = 0.670.</>, why: 'All n photons must survive.' },
+            { do: <>Coherent: √η = 0.951, (1 − 0.951)² · 4 = 0.0095, e<sup>−0.0095</sup> = 0.991.</>, why: 'The state only shrinks from α = 2 to α = 1.902.' },
           ]}
           answer={<p>0.905, 0.670 and 0.991. The coherent state looks robust, but a single coherent state is not a qubit. The next part builds a qubit from two coherent states and shows what loss does to it.</p>}
         />
@@ -270,7 +271,7 @@ export default function BosonicCodesChapter({ page = 0 }) {
 
         <SelfCheck
           question="Why does a Fock state with more photons lose fidelity faster, when each photon leaks at the same rate?"
-          answer="The fidelity is the probability that no photon has leaked. With n independent photons that is η^n = e^(−nκt), so the decay rate is nκ. The rate per photon is fixed; the number of photons that can leak is not."
+          answer={<>The fidelity is the probability that no photon has leaked. With n independent photons that is η<sup>n</sup> = e<sup>−nκt</sup>, so the decay rate is nκ. The rate per photon is fixed; the number of photons that can leak is not.</>}
         />
       </Part>
       )}
@@ -346,8 +347,9 @@ export default function BosonicCodesChapter({ page = 0 }) {
             with drives that exchange pairs of photons with the environment.
             Ofek and colleagues (2016) ran the four-component cat code with
             repeated parity measurements in a superconducting cavity and
-            reached about the break-even point: the corrected qubit lived about
-            as long as the best uncorrected encoding in the same device.
+            reached the <b>break-even point</b>: the corrected qubit lived about
+            as long as the best uncorrected encoding in the same device (about
+            10% longer, in their report).
           </p>
         </Prose>
 
@@ -365,7 +367,7 @@ export default function BosonicCodesChapter({ page = 0 }) {
           title="The photon numbers of an even cat"
           question="Take |C+⟩ with |α|² = 4. Find P(0), P(2), P(4) and the mean photon number."
           steps={[
-            { do: 'Keep the even Poisson terms and renormalise: P(n) = 2 e^(−4) 4^n / n! / (1 + e^(−8)).', why: 'Odd terms cancel; the normaliser is 1/(2(1 + e^(−2|α|²))).' },
+            { do: <>Keep the even Poisson terms and renormalise: P(n) = 2e<sup>−4</sup> 4<sup>n</sup>/n! ÷ (1 + e<sup>−8</sup>).</>, why: <>Odd terms cancel, and the squared normaliser of |α⟩ + |−α⟩ is 1/(2(1 + e<sup>−2|α|²</sup>)).</> },
             { do: 'P(0) = 0.037, P(2) = 0.293, P(4) = 0.391.', why: 'Each is twice the coherent value, slightly reduced.' },
             { do: 'Mean = |α|² tanh(|α|²) = 4 tanh 4 = 4.00.', why: 'The odd cat has |α|² coth(|α|²), also 4.00 here.' },
           ]}
@@ -415,12 +417,14 @@ export default function BosonicCodesChapter({ page = 0 }) {
             little, so a bit flip needs the state to reach the far blob. How
             much the two states overlap sets the scale:
           </p>
-          <MathText value="\langle \alpha | {-\alpha} \rangle = e^{-2|\alpha|^2}" display />
+          <MathText value="\langle \alpha | {-\alpha} \rangle = e^{-2\lvert\alpha\rvert^{2}}" display />
           <p>
-            Bit-flip rates of stabilised cats fall with |α|² on this
-            exponential scale; the prefactor depends on the hardware. The
-            chapter&apos;s code checks the overlap itself numerically in the
-            truncated Fock space.
+            For a cat held in place by two-photon dissipation, theory predicts
+            a bit-flip rate that falls as e<sup>−2|α|²</sup> times a prefactor
+            set by the hardware. Experiments see the exponential fall, often
+            with a smaller exponent, because other noise also pushes the state
+            across. Fig. 5 therefore plots the overlap as a <b>bit-flip
+            scale</b>, not as a device rate.
           </p>
           <p>
             A <b>phase flip</b> swaps |C+⟩ and |C−⟩. Part 03 showed a single
@@ -438,7 +442,7 @@ export default function BosonicCodesChapter({ page = 0 }) {
         <Figure
           id="bias"
           label="Bit-flip scale and phase-flip probability against |α|²"
-          caption="Log scale. The accent line is the bit-flip scale e^(−2|α|²), a straight line falling one decade for every 1.15 photons. The warning line is the phase-flip probability after κt of loss, computed by the loss channel, which rises in proportion to |α|². Pick κt and drag |α|²: at κt = 0.01, going from |α|² = 2 to 4 cuts the bit-flip scale from 0.0183 to 3.35e−4 while the phase flips only double, from 0.0188 to 0.0382."
+          caption={<>Log scale. The accent line is the bit-flip scale e<sup>−2|α|²</sup>, a straight line falling one decade for every 1.15 photons. The warning line is the phase-flip probability after κt of loss, computed by the loss channel, which rises in proportion to |α|². Pick κt and drag |α|²: at κt = 0.01, going from |α|² = 2 to 4 cuts the bit-flip scale from 0.0183 to 3.35e−4 while the phase flips only double, from 0.0188 to 0.0382.</>}
         >
           <BosonBias />
         </Figure>
@@ -449,7 +453,7 @@ export default function BosonicCodesChapter({ page = 0 }) {
           title="Doubling the cat"
           question="At κt = 0.01 per cycle, compare |α|² = 2, 4 and 8."
           steps={[
-            { do: 'Bit-flip scale e^(−2|α|²): 0.0183, 3.35e−4, 1.13e−7.', why: 'Each doubling squares the factor.' },
+            { do: <>Bit-flip scale e<sup>−2|α|²</sup>: 0.0183, 3.35e−4, 1.13e−7.</>, why: 'Each doubling squares the factor.' },
             { do: 'Phase flips from the loss channel: 0.0188, 0.0382, 0.0736.', why: 'Close to |α|²κt = 0.02, 0.04, 0.08.' },
             { do: 'Ratio phase to bit at |α|² = 8: about 650,000.', why: '0.0736 / 1.13e−7.' },
           ]}
@@ -482,10 +486,15 @@ export default function BosonicCodesChapter({ page = 0 }) {
           </p>
           <p>
             Lescanne and colleagues (2020) built a stabilised cat with
-            two-photon dissipation in a superconducting circuit and observed
-            the bit-flip time growing exponentially with the mean photon
-            number, while the phase-flip rate grew only linearly, as this part
-            predicts.
+            two-photon dissipation in a superconducting circuit. As the two
+            coherent states were pulled further apart, the bit-flip time grew
+            exponentially while the phase-flip rate grew only linearly, as
+            this part predicts. Grimm and colleagues (2020) held a cat in place
+            a different way, with a Kerr nonlinearity and a two-photon drive
+            (the <b>Kerr cat</b>). Its transverse relaxation time, which
+            measures how long a superposition lasts, was more than ten times
+            longer than a one-photon Fock encoding, and it could be read
+            out and given gates while staying stabilised.
           </p>
         </Prose>
 
@@ -522,7 +531,8 @@ export default function BosonicCodesChapter({ page = 0 }) {
             states that are sharp in position. An ideal code word is a sum of
             position eigenstates |x⟩ on a comb:
           </p>
-          <MathText value="|0_L\rangle = \sum_{s} |x = 2s\sqrt{\pi}\rangle, \qquad |1_L\rangle = \sum_{s} |x = (2s+1)\sqrt{\pi}\rangle" display />
+          <MathText value="|0_L\rangle = \sum_{s} |x = 2s\sqrt{\pi}\rangle" display />
+          <MathText value="|1_L\rangle = \sum_{s} |x = (2s+1)\sqrt{\pi}\rangle" display />
           <p>
             Peaks of |0<sub>L</sub>⟩ are spaced 2√π = 3.545 apart. |1<sub>L</sub>⟩
             is the same comb shifted by √π = 1.772. So shifting x by √π is the
@@ -562,7 +572,7 @@ export default function BosonicCodesChapter({ page = 0 }) {
           title="How sharp is 10 dB?"
           question="A GKP state has 10 dB of squeezing. Find Δ, the spread of each peak, and compare it with the distance from a peak to the nearest peak of the other code word."
           steps={[
-            { do: 'Δ² = 10^(−10/10) = 0.1, so Δ = 0.316.', why: 'S = −10 log₁₀ Δ².' },
+            { do: <>Δ² = 10<sup>−10/10</sup> = 0.1, so Δ = 0.316.</>, why: 'S = −10 log₁₀ Δ².' },
             { do: 'Peak spread Δ/√2 = 0.224.', why: 'Each peak has variance Δ²/2; the vacuum has Δ = 1.' },
             { do: 'The other code word is √π = 1.772 away, and the halfway mark is √π/2 = 0.886.', why: 'That is how far a shift may go before it is read the wrong way.' },
           ]}
@@ -580,7 +590,7 @@ export default function BosonicCodesChapter({ page = 0 }) {
 
         <SelfCheck
           question="Why must the stabiliser shifts be 2√π rather than, say, 2 in each quadrature?"
-          answer="A shift by a in x and a shift by b in p commute only when ab is a multiple of 2π. With a = b = 2√π the product is 4π, so they commute and can be measured together. With a = b = 2 the product is 4, the phase is e^(4i), and the two would not share eigenstates."
+          answer={<>A shift by a in x and a shift by b in p commute only when ab is a multiple of 2π. With a = b = 2√π the product is 4π, so they commute and can be measured together. With a = b = 2 the product is 4, the phase is e<sup>4i</sup> ≠ 1, and the two would not share eigenstates.</>}
         />
       </Part>
       )}
@@ -666,9 +676,11 @@ export default function BosonicCodesChapter({ page = 0 }) {
             and colleagues (2019) prepared them in the motion of a trapped
             ion. Campagne-Ibarcq and colleagues (2020) stabilised a GKP qubit
             in a superconducting cavity with repeated measurements of both
-            quadratures. Sivak and colleagues (2023) ran real-time GKP error
-            correction past break-even: the corrected qubit lived longer than
-            the best uncorrected encoding in the same device.
+            quadratures, and corrected it without discarding runs. Sivak and
+            colleagues (2023) ran real-time GKP error correction past
+            break-even: the corrected qubit kept its state about 2.3 times
+            longer than the best uncorrected encoding available in the same
+            device.
           </p>
         </Prose>
         <Rail>
@@ -711,6 +723,8 @@ export default function BosonicCodesChapter({ page = 0 }) {
             phase flips. Fig. 8 shows a toy version: d cats, κt = 0.01 of loss
             per cycle, majority vote on phase flips, and bit flips modelled as
             e<sup>−2|α|²</sup> per cat per cycle with nothing to correct them.
+            In this code a bit flip on any one cat is a logical error, so the
+            bit flips add d times.
             The bit-flip model is an assumption with prefactor 1, chosen to
             show the trade-off, not a device figure. Small |α|² loses to bit
             flips, large |α|² to phase flips, and in between there is a best
@@ -718,8 +732,12 @@ export default function BosonicCodesChapter({ page = 0 }) {
           </p>
           <p>
             In 2025 Amazon Web Services described a chip, Ocelot, that runs
-            this idea: cat qubits in a short repetition code with transmon
-            ancillas (Putterman and colleagues, 2025). For GKP qubits the
+            this idea (Putterman and colleagues, 2025): stabilised cat qubits
+            in a repetition code of distance up to 5, with transmon ancillas
+            measuring the phase-flip syndromes. Going from distance 3 to
+            distance 5 lowered the logical phase-flip error, the sign that the
+            outer code works, and the total logical error was about 1.7% per
+            cycle at both distances. For GKP qubits the
             outer code is usually a surface code, whose decoder can use the
             measured remainders of part 06 as confidence weights. Optical GKP
             states are also pursued for <LessonLink id="photonic_computing" />,
@@ -740,7 +758,7 @@ export default function BosonicCodesChapter({ page = 0 }) {
         <Figure
           id="repetition"
           label="A toy repetition code of cat qubits"
-          caption="Logical error per cycle of d cat qubits against |α|², log scale, at κt = 0.01. Phase flips are majority-voted by the repetition code; bit flips are modelled as e^(−2|α|²) per cat and add d times. Pick d: the curve dips to a best |α|² and rises on both sides. Longer codes push the best point to larger cats: they suppress phase flips more, so bit flips become the limit sooner."
+          caption={<>Logical error per cycle of d cat qubits against |α|², log scale, at κt = 0.01. Phase flips are majority-voted by the repetition code; bit flips are modelled as e<sup>−2|α|²</sup> per cat and add d times. Pick d: the curve dips to a best |α|² and rises on both sides. Longer codes push the best point to larger cats, from |α|² = 2.5 at d = 1 to 5.5 at d = 7: they push phase flips so low that the uncorrected bit flips set the floor, and only a larger cat lowers it.</>}
         >
           <BosonRepetition />
         </Figure>
@@ -751,9 +769,9 @@ export default function BosonicCodesChapter({ page = 0 }) {
           title="Five cats against one"
           question="At κt = 0.01 and |α|² = 6, compare one cat with a repetition code of d = 5. Then try |α|² = 2 with d = 5."
           steps={[
-            { do: 'One cat: phase flips 0.0563 per cycle.', why: 'Bit flips e^(−12) = 6.1e−6 are negligible.' },
+            { do: 'One cat: phase flips 0.0563 per cycle.', why: <>Bit flips, e<sup>−12</sup> = 6.1e−6, are negligible.</> },
             { do: 'd = 5: majority vote fails with 0.00164; bit flips add 5 · 6.1e−6. Total 0.00167.', why: 'Three or more of five cats must flip.' },
-            { do: 'd = 5 at |α|² = 2: bit flips 5 · e^(−4) = 0.0916 swamp everything.', why: 'The repetition code cannot touch them.' },
+            { do: <>d = 5 at |α|² = 2: bit flips 5 · e<sup>−4</sup> = 0.0916 swamp everything.</>, why: 'The repetition code cannot touch them.' },
           ]}
           answer={<p>At |α|² = 6 five cats beat one by a factor of about 34. At |α|² = 2 they are worse than one cat. The outer code only helps when the inner code has made the noise biased enough.</p>}
         />
@@ -811,7 +829,7 @@ export default function BosonicCodesChapter({ page = 0 }) {
         settled={[
           'Describe Fock and coherent states and compute their fidelity under photon loss.',
           'Explain why a cat state has definite parity and why a lost photon flips it.',
-          'State the bias of a cat qubit: bit flips as e^(−2|α|²), phase flips as |α|²κt.',
+          <>State the bias of a cat qubit: bit flips as e<sup>−2|α|²</sup>, phase flips as |α|²κt.</>,
           'Describe GKP code words and correct a shift modulo √π.',
           'Explain why bosonic codes are concatenated with an outer code.',
         ]}

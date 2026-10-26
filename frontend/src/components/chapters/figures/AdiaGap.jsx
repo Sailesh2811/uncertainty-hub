@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { ising3Problem, spectrum, run, adiabaticTimeScale } from '../../../lib/quantum/adiabatic.js'
+import { useState } from 'react'
+import { ising3Problem, spectrum, run } from '../../../lib/quantum/adiabatic.js'
 import AdiaFrame from './AdiaFrame.jsx'
 import { pathOf } from './adiaPath.js'
 import SettledReadout from './SettledReadout'
@@ -15,14 +15,28 @@ import SettledReadout from './SettledReadout'
 
 const GAP_TIMES = [1, 2, 3, 5, 7, 10, 15, 20, 30, 40, 60]
 
+// Everything the figure draws is fixed, so it is computed once per page load
+// on first mount and shared by every later mount (the chapter remounts its
+// figures on each page turn). The time scale is read off the same spectrum
+// rather than through adiabaticTimeScale, which would rebuild it.
+let cached = null
+function gapData() {
+  if (cached) return cached
+  const problem = ising3Problem()
+  const sp = spectrum(problem)
+  cached = {
+    sp,
+    scale: Math.max(...sp.coupling) / (sp.minGap * sp.minGap),
+    curves: {
+      linear: GAP_TIMES.map((T) => [T, run(problem, T, 'linear', 201, sp).success]),
+      adapted: GAP_TIMES.map((T) => [T, run(problem, T, 'adapted', 201, sp).success]),
+    },
+  }
+  return cached
+}
+
 export default function AdiaGap() {
-  const problem = useMemo(() => ising3Problem(), [])
-  const sp = useMemo(() => spectrum(problem), [problem])
-  const scale = useMemo(() => adiabaticTimeScale(problem), [problem])
-  const curves = useMemo(() => ({
-    linear: GAP_TIMES.map((T) => [T, run(problem, T, 'linear', 201, sp).success]),
-    adapted: GAP_TIMES.map((T) => [T, run(problem, T, 'adapted', 201, sp).success]),
-  }), [problem, sp])
+  const [{ sp, scale, curves }] = useState(gapData)
   const [i, setI] = useState(3)
   const T = GAP_TIMES[i]
   const pl = curves.linear[i][1]

@@ -54,7 +54,7 @@ import './chapters.css'
 const FIGURES = ['lz', 'spectrum', 'gap', 'search', 'thermal', 'qubo', 'trotter']
 
 const RECORD = [
-  { k: 'Assumes', v: <><LessonLink id="measurement_based_computing" /> for the idea of a model of computation other than circuits. From earlier courses: Hamiltonians and e^(−iHt) from the Hamiltonian simulation lesson, and Grover search.</> },
+  { k: 'Assumes', v: <><LessonLink id="measurement_based_computing" /> for the idea of a model of computation other than circuits. From earlier courses: Hamiltonians and e<sup>−iHt</sup> from <LessonLink id="hamiltonian_simulation" />, and search from <LessonLink id="grovers_algorithm" />.</> },
   { k: 'Figures', v: '7, each computed by exact evolution of a small system' },
   { k: 'Practice', v: 'Seven worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
@@ -62,9 +62,9 @@ const RECORD = [
 
 const RECAP = [
   { claim: 'A system that starts in the ground state of H(0) stays close to the instantaneous ground state if H changes slowly enough.', rests: 'The adiabatic theorem. For two levels with coupling a crossing at rate v, the jump probability is exp(−2πa²/v): 0.208 at a = 0.5, v = 1, which the simulation reproduces (Fig. 1).' },
-  { claim: 'Adiabatic computing follows H(s) = (1 − s)H₀ + s H_P from H₀ = −ΣXᵢ, whose ground state is easy, to H_P, whose ground state is the answer.', rests: 'The spectrum of a three-qubit Ising instance: the ground state goes from the flat |+++⟩ to the single string 010 (Fig. 2).' },
-  { claim: 'The run time must exceed roughly max |⟨1|dH/ds|0⟩| / Δ_min².', rests: 'For the instance, Δ_min = 0.481 and the time scale is 5.0; success climbs from 0.471 at T = 5 to 0.946 at T = 20 (Fig. 3).' },
-  { claim: 'Adiabatic search has Δ_min = 1/√N. A linear schedule needs T of order N, a schedule that slows near the gap needs order √N.', rests: 'The 2 × 2 reduction. At N = 256, success 0.9 takes T = 749 linear and 54 local (Fig. 4).' },
+  { claim: <>Adiabatic computing follows H(s) = (1 − s)H₀ + s H<sub>P</sub> from H₀ = −ΣXᵢ, whose ground state is easy, to H<sub>P</sub>, whose ground state is the answer.</>, rests: 'The spectrum of a three-qubit Ising instance: the ground state goes from the flat |+++⟩ to the single string 010 (Fig. 2).' },
+  { claim: <>The run time must exceed roughly max |⟨1|dH/ds|0⟩| / Δ<sub>min</sub>².</>, rests: <>For the instance, Δ<sub>min</sub> = 0.481 and the time scale is 5.0; success climbs from 0.471 at T = 5 to 0.946 at T = 20 (Fig. 3).</> },
+  { claim: <>Adiabatic search has g<sub>min</sub> = 1/√N. A linear schedule needs T of order N, a schedule that slows near the gap needs order √N.</>, rests: 'The 2 × 2 reduction. At N = 256, success 0.9 takes T = 749 linear and 54 local (Fig. 4).' },
   { claim: 'Annealers run this at a finite temperature with noise, on Ising problems; a general speedup is not established.', rests: 'A thermal end state spreads probability over low-energy strings (Fig. 5). Experiments show coherent quantum dynamics; speedup claims are contested.' },
   { claim: 'A constrained problem becomes a QUBO by adding a penalty, and the penalty must be large enough.', rests: 'Choose one of items worth 3, 2, 1: the minimum is −3 at 100 only when P > 2 (Fig. 6).' },
   { claim: 'Adiabatic computing is polynomially equivalent to circuits, and QAOA is a Trotterised adiabatic schedule.', rests: 'Aharonov and coauthors (2004/2007). Twenty layers of the schedule reach 0.913 against 0.946 continuous (Fig. 7).' },
@@ -119,7 +119,7 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
             difference between the lowest eigenvalue and the next one. A
             state evolves under H by the Schrödinger equation; the{' '}
             <LessonLink id="hamiltonian_simulation" /> lesson solved it for a
-            fixed H as e^(−iHt). Here H changes with time.
+            fixed H as e<sup>−iHt</sup>. Here H changes with time.
           </p>
           <p>
             The adiabatic theorem says: if H(t) changes slowly enough, and the
@@ -141,14 +141,17 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
             ±√(v²t²/4 + a²), so they never come closer than 2a. A state
             starting in the ground state long before the crossing either
             follows the lower curve or jumps to the upper one. Landau and
-            Zener found the jump probability in 1932, with ħ = 1 (energies are
-            frequencies):
+            Zener found the jump probability in 1932. Here a is the
+            off-diagonal coupling, half the minimum gap, and v is the rate at
+            which the diabatic energy difference vt changes. With ħ = 1
+            (energies are frequencies) it is
           </p>
           <MathText value="P_{\text{jump}} \;=\; \exp\!\left(-\frac{2\pi a^2}{v}\right)" display />
           <p>
-            Slow sweeps (small v) or wide gaps (large a) make the jump rare.
-            The exponent is a² over v: the gap squared over the rate, which is
-            the same comparison the general theorem makes in part 03.
+            With ħ written out, the exponent is 2πa²/(ħv). Slow sweeps (small
+            v) or wide gaps (large a) make the jump rare. The exponent is a²
+            over v: the gap squared over the rate, which is the same comparison
+            the general theorem makes in part 03.
           </p>
         </Prose>
 
@@ -209,18 +212,18 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
             Edward Farhi, Jeffrey Goldstone, Sam Gutmann and Michael Sipser
             proposed the method in 2000. Choose two Hamiltonians on n qubits.
             The first, H₀, has a ground state that is easy to prepare. The
-            second, H_P, is the problem Hamiltonian: it is diagonal in the
+            second, H<sub>P</sub>, is the problem Hamiltonian: it is diagonal in the
             computational basis, and its diagonal entry for a bit string x is
             the cost of x. Its ground state is therefore the bit string with
             the lowest cost. Then follow the path
           </p>
-          <MathText value="H(s) \;=\; (1 - s)\, H_0 \;+\; s\, H_P, \qquad s: 0 \to 1" display />
+          <MathText value="H(s) \;=\; (1 - s)\, H_0 \;+\; s\, H_P" display />
           <p>
             The parameter s runs from 0 to 1 over the run time T. The usual
             choice is H₀ = −X₁ − X₂ − … − Xₙ. Each −X has ground state |+⟩, so
             the ground state of H₀ is |+⟩ on every qubit, an equal
             superposition of all 2ⁿ strings, with energy −n. If the run is
-            slow enough, the state at s = 1 is the ground state of H_P, and
+            slow enough, the state at s = 1 is the ground state of H<sub>P</sub>, and
             measuring it gives the lowest-cost string.
           </p>
           <p>
@@ -262,8 +265,8 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            H(s) = (1 − s)(−ΣXᵢ) + s H_P. The run starts in |+⟩ on every
-            qubit and, if slow enough, ends in the lowest-cost string of H_P.
+            H(s) = (1 − s)(−ΣXᵢ) + s H<sub>P</sub>. The run starts in |+⟩ on every
+            qubit and, if slow enough, ends in the lowest-cost string of H<sub>P</sub>.
           </Takeaway>
 
           <Trap
@@ -274,7 +277,7 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
         </Split>
 
         <SelfCheck
-          question="Why is H₀ chosen so that it does not commute with H_P?"
+          question={<>Why is H₀ chosen so that it does not commute with H<sub>P</sub>?</>}
           answer="If they commuted they would share eigenvectors, and |+++⟩ would stay an eigenvector all the way along the path. The state would never move toward 010. The transverse field −ΣX mixes bit strings, which is what lets the ground state change."
         />
       </Part>
@@ -293,7 +296,7 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
         <Prose>
           <p>
             Write Δ(s) for the gap between the ground and first excited
-            energies of H(s), and Δ_min for its smallest value along the path.
+            energies of H(s), and Δ<sub>min</sub> for its smallest value along the path.
             Write |0(s)⟩ and |1(s)⟩ for the two lowest eigenvectors. The
             standard form of the adiabatic condition is
           </p>
@@ -301,30 +304,32 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
           <p>
             The numerator measures how strongly moving along the path couples
             the ground state to the next one. For the straight path,
-            dH/ds = H_P − H₀, so it is bounded by the size of the two
+            dH/ds = H<sub>P</sub> − H₀, so it is bounded by the size of the two
             Hamiltonians. The denominator is the gap squared, as the
-            Landau-Zener exponent a²/v suggested.
+            Landau-Zener exponent a²/v suggested. Only levels the state can
+            reach count: if a symmetry keeps a level apart from the ground
+            state, crossing it does no harm.
           </p>
           <p>
             This is a rule of thumb, not a theorem with fixed constants.
             Rigorous versions differ: some use the maximum of the second
             derivative, some integrate along the path, and some prove a bound
-            of order 1/Δ_min³ or with a logarithm. All agree on the main point:
+            of order 1/Δ<sub>min</sub>³ or with a logarithm. All agree on the main point:
             the run time is controlled by the minimum gap, and a gap that
             shrinks with problem size makes the run time grow.
           </p>
           <p>
             Fig. 3 measures it for the three-qubit instance. The minimum gap
             is 0.481, at s = 0.664. The largest coupling is 1.158, so the time
-            scale is 1.158 / 0.481² = 5.0. Success at T = 5 is only 0.471;
-            T = 20, four times the scale, gives 0.946.
+            scale is 1.158 / 0.481² = 5.0. Success at T = 5 is only 0.471, at
+            T = 10 it is 0.702, and at T = 20, four times the scale, it is 0.946.
           </p>
         </Prose>
 
         <Figure
           id="gap"
           label="Success against run time"
-          caption="Drag the run time T. The solid curve is the probability of ending in 010 with the linear schedule s = t/T; the dashed curve slows down where the gap is small. The dotted line marks the time scale 5.0 from the gap condition. Success passes 0.9 a few multiples of that scale later, and the adapted schedule gets there sooner: 0.949 at T = 10 against 0.702."
+          caption="Drag the run time T. The solid curve is the probability of ending in 010 with the linear schedule s = t/T; the dashed curve slows down where the gap is small. The dotted line marks the time scale 5.0 from the gap condition. The linear run passes 0.9 between two and four times that scale; the adapted schedule gets there sooner: 0.949 at T = 10 against 0.702."
         >
           <AdiaGap />
         </Figure>
@@ -333,31 +338,31 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="The time scale of the instance"
-          question="With Δ_min = 0.481 and max |⟨1|dH/ds|0⟩| = 1.158, estimate the time scale. What if a harder instance had half the gap?"
+          question={<>With Δ<sub>min</sub> = 0.481 and max |⟨1|dH/ds|0⟩| = 1.158, estimate the time scale. What if a harder instance had half the gap?</>}
           steps={[
             { do: '0.481² = 0.231, and 1.158 / 0.231 = 5.0.', why: 'The standard condition.' },
             { do: 'Simulation: success 0.471 at T = 5, 0.702 at T = 10, 0.946 at T = 20, 0.996 at T = 40.', why: 'The linear schedule in Fig. 3.' },
-            { do: 'Half the gap: the denominator falls by 4, so the time scale grows 4 times, to about 20.', why: 'T scales as 1/Δ_min².' },
+            { do: 'Half the gap: the denominator falls by 4, so the time scale grows 4 times, to about 20.', why: <>T scales as 1/Δ<sub>min</sub>².</> },
           ]}
           answer={<p>T has to be several times 5.0 for high success. The scaling, not the constant, is the useful output: halve the gap and the run takes four times as long.</p>}
         />
 
         <Rail>
           <Takeaway>
-            T ≫ max |⟨1|dH/ds|0⟩| / Δ_min². Rigorous versions vary in the
+            T ≫ max |⟨1|dH/ds|0⟩| / Δ<sub>min</sub>². Rigorous versions vary in the
             constants and powers, but all make the minimum gap the bottleneck.
           </Takeaway>
 
           <Trap
             claim="The gap is the difference between the two lowest costs of the problem."
-            truth="That is only the gap at s = 1. The minimum usually sits in the middle of the path, where the transverse field and the cost compete. For this instance the cost gap is 1 but Δ_min is 0.481, at s = 0.664."
+            truth={<>That is only the gap at s = 1. The minimum usually sits in the middle of the path, where the transverse field and the cost compete. For this instance the cost gap is 1 but Δ<sub>min</sub> is 0.481, at s = 0.664.</>}
           />
         </Rail>
         </Split>
 
         <SelfCheck
-          question="An instance on n qubits has a minimum gap that shrinks as 2^(−n/2). How does the time scale grow?"
-          answer="As 1/Δ_min² = 2ⁿ: exponentially in n. An exponentially small gap means an exponentially long run, which is how a hard instance shows up in this model."
+          question={<>An instance on n qubits has a minimum gap that shrinks as 2<sup>−n/2</sup>. How does the time scale grow?</>}
+          answer={<>As 1/Δ<sub>min</sub>² = 2<sup>n</sup>: exponentially in n. An exponentially small gap means an exponentially long run, which is how a hard instance shows up in this model.</>}
         />
       </Part>
       )}
@@ -377,20 +382,22 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
             Search is the problem <LessonLink id="grovers_algorithm" /> solves
             in about √N queries: find the one marked item m among N. Jérémie
             Roland and Nicolas Cerf wrote it as an adiabatic run in 2002. Let
-            |ψ0⟩ be the equal superposition of all N items and take
+            |ψ₀⟩ be the equal superposition of all N items and take
           </p>
-          <MathText value="H_0 = I - |\psi_0\rangle\langle\psi_0|, \qquad H_P = I - |m\rangle\langle m|" display />
+          <MathText value="H_0 = I - |\psi_0\rangle\langle\psi_0|" display />
+          <MathText value="H_P = I - |m\rangle\langle m|" display />
           <p>
-            The ground state of H₀ is |ψ0⟩, with energy 0; the ground state of
-            H_P is |m⟩. Both Hamiltonians act only inside the plane spanned by
-            |m⟩ and |ψ0⟩, and leave everything orthogonal to it alone. So the
+            The ground state of H₀ is |ψ₀⟩, with energy 0; the ground state of
+            H<sub>P</sub> is |m⟩. Both Hamiltonians act only inside the plane spanned by
+            |m⟩ and |ψ₀⟩, and leave everything orthogonal to it alone. So the
             whole run is a two-level problem for any N. The overlap is
-            ⟨m|ψ0⟩ = 1/√N, and the gap of the 2 × 2 problem is
+            ⟨m|ψ₀⟩ = 1/√N, and the gap of the 2 × 2 problem is
           </p>
-          <MathText value="g(s) \;=\; \sqrt{1 - 4\left(1 - \tfrac{1}{N}\right) s (1 - s)}, \qquad g_{\min} = g(\tfrac12) = \tfrac{1}{\sqrt N}" display />
+          <MathText value="g(s) \;=\; \sqrt{1 - 4\left(1 - \tfrac{1}{N}\right) s (1 - s)}" display />
+          <MathText value="g_{\min} \;=\; g(\tfrac12) \;=\; \tfrac{1}{\sqrt N}" display />
           <p>
             With the linear schedule s = t/T the condition of part 03 asks for
-            T of order 1/g_min² = N. That is no better than checking the items
+            T of order 1/g<sub>min</sub>² = N. That is no better than checking the items
             one by one.
           </p>
           <p>
@@ -418,7 +425,7 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
           title="N = 256"
           question="For adiabatic search over N = 256 items, find the minimum gap and compare the run times the two schedules need for success 0.9."
           steps={[
-            { do: 'g_min = 1/√256 = 1/16 = 0.0625.', why: 'The gap formula at s = ½.' },
+            { do: <>g<sub>min</sub> = 1/√256 = 1/16 = 0.0625.</>, why: 'The gap formula at s = ½.' },
             { do: 'Linear schedule: success first reaches 0.9 at T = 749, about 2.9 N.', why: 'Simulated in the 2 × 2 plane; the same ratio holds at N = 16 and 64.' },
             { do: 'Local schedule: T = 54, about 3.4 √N.', why: 'Simulated with ds/dt ∝ g(s)²; the ratio to √N is steady.' },
             { do: 'Ratio: 749 / 54 = 14, close to √256 = 16.', why: 'N against √N.' },
@@ -428,7 +435,7 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            Adiabatic search has g_min = 1/√N. A linear schedule needs T ~ N;
+            Adiabatic search has g<sub>min</sub> = 1/√N. A linear schedule needs T ~ N;
             the local schedule ds/dt ∝ g(s)² needs T ~ √N, matching Grover.
           </Takeaway>
 
@@ -441,7 +448,7 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
 
         <SelfCheck
           question="Why can a search over N items be simulated with a 2 × 2 matrix?"
-          answer="H₀ and H_P are both built from |ψ0⟩ and |m⟩. They act as the identity on everything orthogonal to those two vectors, so a state that starts in the plane of |ψ0⟩ and |m⟩ stays in it."
+          answer={<>H₀ and H<sub>P</sub> are both built from |ψ₀⟩ and |m⟩. They act as the identity on everything orthogonal to those two vectors, so a state that starts in the plane of |ψ₀⟩ and |m⟩ stays in it.</>}
         />
       </Part>
       )}
@@ -562,7 +569,7 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
           <p>
             Since xᵢ² = xᵢ, the diagonal entries are linear terms. Substituting
             xᵢ = (1 − zᵢ)/2 turns any QUBO into an Ising cost in the spins
-            zᵢ = ±1, and replacing zᵢ by Zᵢ gives the diagonal Hamiltonian H_P.
+            zᵢ = ±1, and replacing zᵢ by Zᵢ gives the diagonal Hamiltonian H<sub>P</sub>.
             So the two forms are the same problem written in different
             variables. The <LessonLink id="qaoa" /> lesson wrote MaxCut this
             way; this part does two other problems.
@@ -574,7 +581,7 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
             items worth 3, 2 and 1. Reward each chosen item and add a penalty
             for choosing any number other than one:
           </p>
-          <MathText value="f(x) \;=\; -3x_1 - 2x_2 - x_3 \;+\; P\,(x_1 + x_2 + x_3 - 1)^2" display />
+          <MathText value="f(x) = -3x_1 - 2x_2 - x_3 + P(\textstyle\sum_i x_i - 1)^2" display />
           <p>
             The penalty is zero exactly on the allowed strings. Its size P
             matters. If P is too small, a forbidden string can be cheaper than
@@ -652,7 +659,7 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
         <Prose>
           <p>
             Circuits can simulate adiabatic runs: cut the schedule into short
-            steps and apply e^(−iH(s)δt) for each, using the methods of the
+            steps and apply e<sup>−iH(s)δt</sup> for each, using the methods of the
             Hamiltonian simulation lesson. The cost is polynomial in T and n.
           </p>
           <p>
@@ -663,15 +670,17 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
             superposition over the steps of the computation, with a clock
             register recording the step. The gap along the path is at least
             one over a polynomial in L, so the run time is polynomial.
-            Measuring the clock at its last value gives the circuit&apos;s
-            output. So adiabatic computing with suitable Hamiltonians is
+            Measuring the final state finds the clock at the last step with a
+            probability that padding the circuit with idle steps makes large,
+            and the rest of the register then holds the circuit&apos;s output.
+            So adiabatic computing with suitable Hamiltonians is
             polynomially equivalent to the circuit model: it is universal.
           </p>
           <p>
             Annealers are not obviously universal. Their Hamiltonians are
             stoquastic: in the computational basis every off-diagonal entry is
-            zero or negative. −ΣXᵢ plus a diagonal cost is stoquastic, and so is
-            every path in this chapter. A stoquastic ground state can be chosen
+            zero or negative. −ΣXᵢ plus a diagonal cost is stoquastic, and so
+            are the Ising, partitioning and search paths in this chapter. A stoquastic ground state can be chosen
             with all amplitudes nonnegative, which lets classical Monte Carlo
             methods sample it without the sign problem in many cases. Bravyi,
             DiVincenzo, Oliveira and Terhal (2008) gave complexity evidence
@@ -682,10 +691,12 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
           <p>
             The <LessonLink id="qaoa" /> of Farhi, Goldstone and Gutmann (2014)
             starts from the same two Hamiltonians and cuts the path into p
-            layers, e^(−iγₖH_P) then e^(−iβₖH₀). Reading the angles off a slow
-            schedule gives an adiabatic run as p grows. QAOA then frees the
-            angles and tunes them, so with few layers it can do better than
-            the schedule it came from.
+            layers, e<sup>−iγₖH<sub>P</sub></sup> then e<sup>−iβₖH₀</sup>.
+            Reading the angles off a slow schedule gives an adiabatic run as p
+            grows. QAOA then frees the angles and tunes them, so with few
+            layers it can do better than the schedule it came from. The QAOA
+            lesson wrote the mixer as B = ΣXᵢ, which is −H₀, so its β has the
+            opposite sign to the β here; the circuits are the same.
           </p>
         </Prose>
 
@@ -727,7 +738,7 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
 
         <SelfCheck
           question="Why does the layered run in Fig. 7 do badly at p = 10 although the total time is the same?"
-          answer="Each layer then covers 2 units of time, so splitting e^(−iH δt) into e^(−iγH_P) e^(−iβH₀) makes a large error: the two parts do not commute and the error grows with δt². At p = 20 the step is 1 and the run tracks the continuous one."
+          answer={<>Each layer then covers 2 units of time, so splitting e<sup>−iHδt</sup> into e<sup>−iγH<sub>P</sub></sup> e<sup>−iβH₀</sup> makes a large error: the two parts do not commute, and the error of each layer grows as δt². At p = 20 the step is 1 and the run tracks the continuous one.</>}
         />
       </Part>
       )}
@@ -751,8 +762,8 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
               </tr>
             </thead>
             <tbody>
-              {RECAP.map((r) => (
-                <tr key={r.claim}>
+              {RECAP.map((r, i) => (
+                <tr key={i}>
                   <th scope="row">{r.claim}</th>
                   <td>{r.rests}</td>
                 </tr>

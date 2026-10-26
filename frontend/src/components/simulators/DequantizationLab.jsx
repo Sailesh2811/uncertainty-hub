@@ -53,15 +53,16 @@ const Fact = ({ label, children }) => (
 const facts = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, margin: 0, fontSize: 13 }
 const row = { display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }
 const panel = { display: 'flex', flexDirection: 'column', gap: 12 }
-const pow = (x) => `10^${x.toFixed(1)}`
+// A power of ten, typeset: JSX text is not maths, so 10^25.6 would print raw.
+const pow = (x) => <>10<sup>{x.toFixed(1)}</sup></>
 
-function Dial({ label, value, min, max, step = 1, onChange, aria, text }) {
+function Dial({ label, value, min, max, step = 1, onChange, aria, text, shown }) {
   return (
     <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
       <span style={{ minWidth: 130 }}>{label}</span>
       <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))}
         aria-label={aria} aria-valuetext={text ?? String(value)} style={{ flex: 1, accentColor: 'var(--accent)' }} />
-      <span className="font-mono" style={{ minWidth: 40, textAlign: 'right' }}>{text ?? value}</span>
+      <span className="font-mono" style={{ minWidth: 40, textAlign: 'right' }}>{shown ?? text ?? value}</span>
     </label>
   )
 }
@@ -114,7 +115,7 @@ function SamplingMode() {
           <Fact label="FKV bound">{bound.toFixed(3)}</Fact>
         </dl>
         <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 10, marginBottom: 0 }}>
-          Error is the share of ‖A‖_F² outside the span of the k sampled rows, averaged over 40 seeded runs. The bound is the best rank-r error plus r/k.
+          Error is the share of ‖A‖<sub>F</sub>² outside the span of the k sampled rows, averaged over 40 seeded runs. The bound is the best rank-r error plus r/k.
         </p>
         <SettledReadout text={`${full ? 'Full rank' : `Rank ${rank}`}, ${users} users, ${k} rows: length-squared ${ls.toFixed(3)}, uniform ${un.toFixed(3)}.`} />
       </div>
@@ -166,8 +167,8 @@ function CostsMode() {
   const size = { m: 10 ** logN, n: 10 ** logN }
   const rows = [
     { label: 'Read every entry, mn', v: costReadAll(size) },
-    { label: 'Quantum recommendation (stand-in k·log2(mn)²)', v: costQuantumRec({ ...size, k }) },
-    { label: 'Tang 2019, k¹²ε⁻¹²log2(mn)', v: costTang({ ...size, k, eps }) },
+    { label: 'Quantum recommendation (stand-in k·log₂(mn)²)', v: costQuantumRec({ ...size, k }) },
+    { label: 'Tang 2019, k¹²ε⁻¹²log₂(mn)', v: costTang({ ...size, k, eps }) },
     { label: 'Quantum SVT, d√k/ε', v: costQsvt({ d, k, eps }) },
     { label: 'Bakshi and Tang 2024, d¹¹k²/ε²', v: costBakshiTang({ d, k, eps }) },
     { label: 'Previous classical, d²²k³/ε⁶', v: costPreviousClassical({ d, k, eps }) },
@@ -177,7 +178,7 @@ function CostsMode() {
   return (
     <>
       <div className="soft-panel p-4 md:p-5" style={panel}>
-        <Dial label="Size m = n" value={logN} min={3} max={15} onChange={setLogN} aria="Size exponent" text={`10^${logN}`} />
+        <Dial label="Size m = n" value={logN} min={3} max={15} onChange={setLogN} aria="Size exponent" text={`10 to the ${logN}`} shown={<>10<sup>{logN}</sup></>} />
         <Dial label="Rank k" value={k} min={1} max={50} onChange={setK} aria="Rank k" />
         <Choice label="Precision" value={eps} onChange={setEps} options={[[0.5, 'ε = 0.5'], [0.1, 'ε = 0.1'], [0.01, 'ε = 0.01']]} />
         <Dial label="Degree d" value={d} min={1} max={30} onChange={setD} aria="Degree d" />
@@ -188,9 +189,9 @@ function CostsMode() {
           <Fact label="Tang beats reading above">{pow(cross)} entries</Fact>
         </dl>
         <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 10, marginBottom: 0 }}>
-          Asymptotic operation counts with constants and log factors dropped. Exponents: Tang (2019), Section 1.3, with σ = ‖A‖_F/√k and the gap η held at 1; Bakshi and Tang (2024) for the three singular value transformation rows, with ‖A‖_F/‖A‖ = √k. Kerenidis and Prakash (2017) state only poly(k) polylog(mn), so that row is a stand-in. The SVT rows assume the data is loaded and do not depend on size.
+          Asymptotic operation counts with constants and log factors dropped. Exponents: Tang (2019), Section 1.3, with σ = ‖A‖<sub>F</sub>/√k and the error parameter η held at 1; Bakshi and Tang (2024) for the three singular value transformation rows, with ‖A‖<sub>F</sub>/‖A‖ = √k (k is the stable rank). The previous classical bound is Chia et al. (2020). Kerenidis and Prakash (2017) state only poly(k) polylog(mn), so that row is a stand-in. The SVT rows assume the data is loaded and do not depend on size.
         </p>
-        <SettledReadout text={`Size 10 to the ${logN}, rank ${k}, precision ${eps}: read all ${pow(rows[0].v)}, Tang ${pow(rows[2].v)}.`} />
+        <SettledReadout text={`Size 10 to the ${logN}, rank ${k}, precision ${eps}: read all 10 to the ${rows[0].v.toFixed(1)}, Tang 10 to the ${rows[2].v.toFixed(1)}.`} />
       </div>
     </>
   )

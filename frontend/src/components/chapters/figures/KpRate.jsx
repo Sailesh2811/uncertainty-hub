@@ -11,6 +11,7 @@ import SettledReadout from './SettledReadout'
  * the fibre's exponential loss.
  */
 
+const SUP = { '-8': '⁻⁸', '-6': '⁻⁶', '-4': '⁻⁴', '-2': '⁻²' }
 const W = 300
 const H = 180
 const PAD = 34
@@ -59,7 +60,7 @@ export default function KpRate() {
         <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke="var(--border)" />
         <line x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} stroke="var(--border)" />
         {[-8, -6, -4, -2].map((lg) => (
-          <text key={lg} x={PAD - 4} y={sy(lg) + 3} fontSize="9" textAnchor="end" fill="var(--text-muted)">10^{lg}</text>
+          <text key={lg} x={PAD - 4} y={sy(lg) + 3} fontSize="9" textAnchor="end" fill="var(--text-muted)">10{SUP[lg]}</text>
         ))}
         {[0, 40, 80, 120, 160].map((x) => (
           <text key={x} x={sx(x)} y={H - PAD + 13} fontSize="9" textAnchor="middle" fill="var(--text-muted)">{x}</text>

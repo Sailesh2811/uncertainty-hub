@@ -61,4 +61,17 @@ describe('MagnetometerLab', () => {
     expect(m).toBeTruthy()
     expect(Math.abs(Number(m[1]) - 1.2)).toBeLessThan(Math.max(4 * Number(m[2]), 0.03))
   })
+
+  it('throws the echo result away when T2* changes, since it sets the echo T2', async () => {
+    render(<MagnetometerLab />)
+    await openModule('Echo')
+    await click(coachButton('Tune to the peak'))
+    await click(coachButton('Measure the echo'))
+    expect(coach().textContent).toMatch(/Recovered b/)
+    await openModule('Fringe')
+    await act(async () => { fireEvent.change(screen.getByRole('slider', { name: /T2\*/ }), { target: { value: '1' } }) })
+    await openModule('Echo')
+    expect(coach().textContent).not.toMatch(/Recovered b/)
+    expect(within(coach()).getByRole('button', { name: /^Measure the echo/ })).toBeTruthy()
+  })
 })

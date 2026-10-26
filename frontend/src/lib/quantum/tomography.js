@@ -493,13 +493,20 @@ export function predictedFidelity(psi, { lambda = 0, readout = 0, mitigate = fal
   return sum / d
 }
 
-/** One full tomography run: measure, estimate, invert, and optionally fix. */
-export function reconstruct(target, { shots, lambda = 0, readout = 0, mitigate = false, physical = true, rng = Math.random }) {
+/**
+ * One full tomography run: measure, estimate, invert, and optionally fix.
+ * `estimator` is 'closest' (linear inversion then the closest physical state)
+ * or 'ml' (maximum likelihood on the counts); `physical: false` keeps the raw
+ * linear inversion.
+ */
+export function reconstruct(target, { shots, lambda = 0, readout = 0, mitigate = false, physical = true, estimator = 'closest', rng = Math.random }) {
   const rhoTrue = depolarize(densityOf(target.psi), lambda)
   const counts = measureAll(rhoTrue, { shots, readout, rng })
   const E = pauliExpectations(counts, target.n, { mitigateReadout: mitigate ? readout : 0 })
   const raw = linearInversion(E, target.n)
-  const rho = physical ? makePhysical(raw) : raw
+  let rho = raw
+  if (estimator === 'ml') rho = maximumLikelihood(counts, target.n, { readout: mitigate ? readout : 0 })
+  else if (physical) rho = makePhysical(raw)
   return { rhoTrue, counts, E, raw, rho }
 }
 
@@ -518,21 +525,39 @@ export function seededRng(seed) {
 export const SWEEP_SHOTS = [16, 32, 64, 128, 256, 512, 1024, 2048, 4096]
 
 /**
- * Mean error against shots per setting, over `repeats` runs each: the
- * infidelity to the target, and the trace distance to the state the device
- * really made (which noise does not put a floor under). Shot noise on each
- * ⟨P⟩ falls as 1/√N.
+ * Mean error against shots per setting, over `repeats` runs each, on the
+ * noiseless device: the infidelity 1 − F to the target, and the trace
+ * distance to it. Shot noise on each ⟨P⟩ falls as 1/√N, and so does the trace
+ * distance. The infidelity of a pure target can fall faster, as 1/N, but
+ * whether it does depends on the estimator and the state: on Φ+ the closest
+ * state stays near 1/√N and maximum likelihood reaches 1/N; on Tilted, whose
+ * Bloch vector lies between the measurement axes, both stay near 1/√N.
  */
-export function shotSweep(target, { repeats = 24, seed = 7, physical = true, lambda = 0 } = {}) {
+export function shotSweep(target, { repeats = 24, seed = 7, physical = true, estimator = 'closest', lambda = 0 } = {}) {
   const rng = seededRng(seed)
   return SWEEP_SHOTS.map((shots) => {
     let infidelity = 0
     let distance = 0
     for (let r = 0; r < repeats; r++) {
-      const { rho, rhoTrue } = reconstruct(target, { shots, physical, lambda, rng })
+      const { rho, rhoTrue } = reconstruct(target, { shots, physical, estimator, lambda, rng })
       infidelity += 1 - fidelityToPure(rho, target.psi)
       distance += traceDistance(rho, rhoTrue)
     }
     return { shots, infidelity: infidelity / repeats, distance: distance / repeats }
   })
+}
+
+/**
+ * The slope of log(error) against log(shots), by least squares over the
+ * sweep's points: about −1/2 for shot-noise scaling, about −1 for 1/N.
+ */
+export function logSlope(points, key) {
+  const xs = points.map((p) => Math.log(p.shots))
+  const ys = points.map((p) => Math.log(Math.max(p[key], 1e-12)))
+  const mx = xs.reduce((a, b) => a + b, 0) / xs.length
+  const my = ys.reduce((a, b) => a + b, 0) / ys.length
+  let num = 0
+  let den = 0
+  xs.forEach((x, i) => { num += (x - mx) * (ys[i] - my); den += (x - mx) ** 2 })
+  return num / den
 }

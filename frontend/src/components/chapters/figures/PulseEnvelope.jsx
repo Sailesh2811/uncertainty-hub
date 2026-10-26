@@ -43,7 +43,7 @@ export default function PulseEnvelope() {
     <div className="fig-dm-panel">
       <div className="fig-dm-controls">
         <label className="fig-dm-slider">
-          <span>Length t_g</span>
+          <span>Length t<sub>g</sub></span>
           <input type="range" min="6" max="40" step="1" value={tg} onChange={(e) => setTg(Number(e.target.value))}
             aria-label="Pulse length in nanoseconds" aria-valuetext={`${tg} ns`} />
           <b>{tg} ns</b>

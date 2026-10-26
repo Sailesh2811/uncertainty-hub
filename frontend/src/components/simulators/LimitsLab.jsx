@@ -126,6 +126,8 @@ function ScalingPlot({ gt, N }) {
       <text x={lx(1000)} y={ly(heisenberg(1000)) + 12} fontSize="9" textAnchor="end" fill="var(--text-muted)">1/N</text>
       <polyline points={path((n) => deltaProduct(n, gt))} fill="none" stroke="var(--accent)" strokeWidth="2" />
       <polyline points={path((n) => deltaGhz(n, gt))} fill="none" stroke="var(--signal)" strokeWidth="2" />
+      <text x={SP + 6} y={SH - SP - 18} fontSize="9" fill="var(--accent)">product</text>
+      <text x={SP + 6} y={SH - SP - 6} fontSize="9" fill="var(--signal)">GHZ</text>
       <line x1={lx(N)} y1={SP} x2={lx(N)} y2={SH - SP} stroke="var(--text-secondary)" strokeDasharray="2 3" />
       <text x={SW / 2} y={SH - 4} fontSize="10" textAnchor="middle" fill="var(--text-secondary)">probes N (log scale)</text>
     </svg>

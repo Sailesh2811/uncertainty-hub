@@ -87,13 +87,13 @@ export default function PulseLab({ lesson }) {
           ))}
         </div>
         <div role="group" aria-label="Anharmonicity" style={row}>
-          <span className="section-eyebrow" style={{ minWidth: 80 }}>α</span>
+          <span className="section-eyebrow" style={{ minWidth: 80 }}><span style={{ textTransform: 'none' }}>α</span></span>
           {ALPHAS.map((a) => (
             <button key={a} type="button" aria-pressed={alphaMHz === a} onClick={() => setAlpha(a)} style={pill(alphaMHz === a)}>−{-a} MHz</button>
           ))}
         </div>
         <Dial label="Peak Rabi f" value={rabiMHz} min={0} max={120} step={0.5} onChange={setRabi} aria="Peak Rabi frequency" unit=" MHz" digits={2} />
-        <Dial label="Length t_g" value={tg} min={4} max={60} step={1} onChange={setTg} aria="Pulse length" unit=" ns" digits={0} />
+        <Dial label={<>Length t<sub>g</sub></>} value={tg} min={4} max={60} step={1} onChange={setTg} aria="Pulse length" unit=" ns" digits={0} />
         <Dial label="Detuning Δ/2π" value={detMHz} min={-20} max={20} step={0.5} onChange={setDet} aria="Detuning" unit=" MHz" digits={1} />
         <Dial label="DRAG β" value={beta} min={-1.5} max={0.5} step={0.05} onChange={setBeta} aria="DRAG beta" digits={3} />
         <div style={row}>

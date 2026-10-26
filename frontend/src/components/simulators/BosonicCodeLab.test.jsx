@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, it, expect, afterEach } from 'vitest'
-import { render, screen, fireEvent, cleanup, within } from '@testing-library/react'
+import { render, fireEvent, cleanup, within } from '@testing-library/react'
 import BosonicCodeLab from './BosonicCodeLab.jsx'
 
 const lesson = JSON.parse(readFileSync(join(
@@ -16,7 +16,12 @@ const lesson = JSON.parse(readFileSync(join(
   '..', '..', '..', '..', 'backend', 'content', 'research', 'bosonic_codes.json',
 ), 'utf8'))
 
-const read = (label) => screen.getByText(label).nextElementSibling.textContent
+// Labels may carry <sup>/<sub>, so match a dt on its whole text.
+const read = (label) => {
+  const dt = [...document.querySelectorAll('dt')].find((d) => d.textContent === label)
+  if (!dt) throw new Error(`no fact labelled ${label}`)
+  return dt.nextElementSibling.textContent
+}
 const set = (label, value) => fireEvent.change(document.querySelector(`input[aria-label="${label}"]`), { target: { value: String(value) } })
 const mode = (label) => fireEvent.click(within(document.querySelector('[aria-label="Lab mode"]')).getByText(label))
 
@@ -43,25 +48,25 @@ describe('BosonicCodeLab', () => {
     set('Loss κt', 0.01)
     set('Mean photon number |α|²', 2)
     expect(read('P(phase flip)')).toBe('0.0188')
-    expect(read('Bit-flip scale e^(−2|α|²)')).toBe('0.0183')
+    expect(read('Bit-flip scale e−2|α|²')).toBe('0.0183')
     set('Mean photon number |α|²', 4)
     expect(read('P(phase flip)')).toBe('0.0382')
-    expect(read('Bit-flip scale e^(−2|α|²)')).toBe('3.35e−4')
+    expect(read('Bit-flip scale e−2|α|²')).toBe('3.35e−4')
     set('Mean photon number |α|²', 8)
     expect(read('P(phase flip)')).toBe('0.0736')
-    expect(read('Bit-flip scale e^(−2|α|²)')).toBe('1.13e−7')
+    expect(read('Bit-flip scale e−2|α|²')).toBe('1.13e−7')
   })
 
   it('experiment 3: 30, 181 and 522 errors; 551 at 6 dB and 60 at 15 dB', () => {
     render(<BosonicCodeLab lesson={lesson} />)
     mode('GKP')
-    expect(read('σ_eff')).toBe('0.300')
+    expect(read('Effective width σeff')).toBe('0.300')
     expect(read('Logical errors in 5,000')).toBe('30')
     expect(read('Formula expects')).toBe('31')
     set('Noise width σ', 0.3)
     expect(read('Logical errors in 5,000')).toBe('181')
     set('Noise width σ', 0.4)
-    expect(read('σ_eff')).toBe('0.458')
+    expect(read('Effective width σeff')).toBe('0.458')
     expect(read('Logical errors in 5,000')).toBe('522')
     set('Noise width σ', 0.3)
     set('Squeezing in decibels', 6)

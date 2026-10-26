@@ -29,7 +29,7 @@ describe('MbqcLab', () => {
     for (let k = 0; k < 4; k++) {
       expect(screen.getByRole('button', { name: new RegExp(`Measure q${k}`) })).toBeTruthy()
       await click(coachButton('Measure next'))
-      expect(meta()).toMatch(/byproduct X\^[01] Z\^[01]/)
+      expect(meta()).toMatch(/byproduct X[01] Z[01]/)
     }
     expect(readout()).toBe('1.0000')
     expect(container.textContent).toMatch(/Bloch vector: output \(.+\), target \(.+\)/)
@@ -58,6 +58,31 @@ describe('MbqcLab', () => {
     expect(meta()).toBe('without adaptation 2 / 16, worst 0.1547')
     expect(container.querySelectorAll('.grover-table tbody tr')).toHaveLength(16)
     expect(coach().textContent).toMatch(/average is 0\.6458/)
+    expect(coach().textContent).toMatch(/wrong rotation in 88% of runs/)
+    expect(screen.getByRole('tab', { name: /Every outcome/ }).className).toMatch(/is-done/)
+  })
+
+  it('builds the fusion lattice: below threshold at basic fusion, above it once boosted', async () => {
+    render(<MbqcLab />)
+    await openModule('Fusion lattice')
+    expect(readout()).toBe('0.4512')
+    expect(document.querySelector('.qrng-console-head').textContent).toMatch(/Below threshold/)
+    await click(coachButton('Run the sweep'))
+    const rows = [...document.querySelectorAll('.grover-table tbody tr')]
+    expect(rows).toHaveLength(3)
+    const fracs = rows.map((r) => Number(r.children[2].textContent))
+    expect(fracs[2]).toBeLessThan(fracs[0])
+    expect(coach().textContent).toMatch(/falls from/)
+    await click(coachButton('Use boosted fusion'))
+    expect(readout()).toBe('0.6769')
+    expect(document.querySelectorAll('.grover-table')).toHaveLength(0)
+    await click(coachButton('Run the sweep'))
+    const up = [...document.querySelectorAll('.grover-table tbody tr')].map((r) => Number(r.children[2].textContent))
+    expect(up[2]).toBeGreaterThan(up[0])
+    expect(up[2]).toBeGreaterThan(0.95)
+    expect(screen.getByRole('tab', { name: /Fusion lattice/ }).className).toMatch(/is-done/)
+    await click(coachButton('Set survival to 0.80'))
+    expect(readout()).toBe('0.4800')
   })
 
   it('makes the two-qubit gate with the rung and only product states without it', async () => {

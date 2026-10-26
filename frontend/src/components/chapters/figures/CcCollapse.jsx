@@ -15,13 +15,13 @@ const STEPS = [
   { head: 'Assume', text: 'A classical randomised algorithm samples from the output distribution of every circuit in the family, exactly or within a constant factor on each probability.', light: [] },
   { head: 'Postselect', text: 'Allow both machines to keep only the runs in which a chosen output bit reads 0. Classical machines with this power form PostBPP, quantum ones PostBQP. The assumption makes the two equal.', light: ['post'] },
   { head: 'PostBQP = PP', text: 'Aaronson proved in 2005 that postselected quantum computing is exactly PP. So PP = PostBPP.', light: ['post', 'pp'] },
-  { head: 'PostBPP is low', text: 'PostBPP ⊆ BPP^NP ⊆ Σ3: a postselected classical machine sits inside the third level.', light: ['post', 'pp', 's3'] },
-  { head: 'Toda', text: 'Toda proved in 1991 that the whole hierarchy fits inside P^PP, polynomial time with a PP oracle.', light: ['ppp', 'pp'] },
-  { head: 'Collapse', text: 'So PH ⊆ P^PP = P^PostBPP ⊆ BPP^NP ⊆ Σ3. Every level above the third equals the third: the hierarchy collapses. Since this is believed false, the assumed sampler is believed not to exist.', light: ['s3', 'collapse'] },
+  { head: 'PostBPP is low', text: <>PostBPP ⊆ BPP<sup>NP</sup> ⊆ Σ3: a postselected classical machine sits inside the third level.</>, say: 'PostBPP is inside BPP with an NP oracle, which is inside Σ3: a postselected classical machine sits inside the third level.', light: ['post', 'pp', 's3'] },
+  { head: 'Toda', text: <>Toda proved in 1991 that the whole hierarchy fits inside P<sup>PP</sup>, polynomial time with a PP oracle.</>, say: 'Toda proved in 1991 that the whole hierarchy fits inside P with a PP oracle.', light: ['ppp', 'pp'] },
+  { head: 'Collapse', text: <>So PH ⊆ P<sup>PP</sup> = P<sup>PostBPP</sup> ⊆ BPP<sup>NP</sup> ⊆ Σ3. Every level above the third equals the third: the hierarchy collapses. Since this is believed false, the assumed sampler is believed not to exist.</>, say: 'So PH is inside Σ3. Every level above the third equals the third: the hierarchy collapses. Since this is believed false, the assumed sampler is believed not to exist.', light: ['s3', 'collapse'] },
 ]
 
 const LEVELS = [
-  { id: 'ppp', label: 'P^PP', y: 14 },
+  { id: 'ppp', label: 'P', sup: 'PP', y: 14 },
   { id: 's5', label: 'PH = all levels', y: 40 },
   { id: 's4', label: 'Σ4', y: 66 },
   { id: 's3', label: 'Σ3', y: 92 },
@@ -57,7 +57,7 @@ export default function CcCollapse() {
                 fill={hot ? 'var(--ch-accent)' : 'var(--surface-soft)'} stroke="var(--border-strong)"
                 opacity={folded ? 0.45 : 1} />
               <text x={95} y={y + 4} fontSize="10" textAnchor="middle" fill={hot ? 'var(--on-accent)' : 'var(--text-secondary)'}
-                opacity={folded ? 0 : 1}>{l.label}</text>
+                opacity={folded ? 0 : 1}>{l.label}{l.sup && <tspan dy="-4" fontSize="7">{l.sup}</tspan>}</text>
             </g>
           )
         })}
@@ -75,7 +75,7 @@ export default function CcCollapse() {
       </svg>
 
       <p className="fig-dm-note"><b>{s.head}.</b> {s.text}</p>
-      <SettledReadout text={`Step ${i + 1}, ${s.head}: ${s.text}`} />
+      <SettledReadout text={`Step ${i + 1}, ${s.head}: ${s.say ?? s.text}`} />
     </div>
   )
 }

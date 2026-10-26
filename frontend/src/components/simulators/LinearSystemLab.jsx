@@ -136,8 +136,8 @@ export default function LinearSystemLab({ lesson }) {
         <dl style={facts}>
           <Fact label="A">[[{fmt(A[0][0])}, {fmt(A[0][1])}], [{fmt(A[1][0])}, {fmt(A[1][1])}]]</Fact>
           <Fact label="κ">{run.kappa.toFixed(3)}</Fact>
-          <Fact label="β on λ_min">{fmt(run.beta[0])}</Fact>
-          <Fact label="β on λ_max">{fmt(run.beta[1])}</Fact>
+          <Fact label="β on smaller λ">{fmt(run.beta[0])}</Fact>
+          <Fact label="β on larger λ">{fmt(run.beta[1])}</Fact>
         </dl>
 
         <p className="section-eyebrow" style={{ margin: '16px 0 4px' }}>Register after phase estimation</p>
@@ -158,7 +158,7 @@ export default function LinearSystemLab({ lesson }) {
           </p>
         )}
 
-        <p className="section-eyebrow" style={{ margin: '16px 0 4px' }}>Ideal success against κ, this b, C = λ_min</p>
+        <p className="section-eyebrow" style={{ margin: '16px 0 4px' }}>Ideal success against <span style={{ textTransform: 'none' }}>κ</span>, this b, C = smaller <span style={{ textTransform: 'none' }}>λ</span></p>
         <KappaCurve kappa={run.kappa} wMin={wMin} />
         <SettledReadout text={`Kappa ${run.kappa.toFixed(3)}, ${n} register qubits, C ${C.toFixed(2)}: ancilla success ${run.pAnc.toFixed(3)}, fidelity ${run.fidelity.toFixed(3)}.`} />
       </div>

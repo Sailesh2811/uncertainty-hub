@@ -238,6 +238,14 @@ describe('finite gate sets', () => {
     expect(rows[5].word).toBe('T')
     expect(rows[5].err).toBeLessThan(1e-7)
   })
+
+  it('the cached word list gives the same answer whatever length was searched first', () => {
+    const target = rz(rad(30))
+    const short = searchHT(target, 9)
+    const long = searchHT(target, 20)
+    expect(searchHT(target, 9)).toEqual(short)
+    expect(long.slice(0, 10)).toEqual(short)
+  })
 })
 
 describe('formatting', () => {

@@ -58,14 +58,14 @@ export default function DeqGap() {
             <g key={r.id}>
               <text x={0} y={y + 8} fontSize="9" fill="var(--text-secondary)">{r.label}</text>
               <rect x={0} y={y + 12} width={Math.max(1, w)} height={12} fill={r.color} />
-              <text x={w + 4} y={y + 22} fontSize="9" fill="var(--text-muted)">10^{vals[i].toFixed(1)}</text>
+              <text x={w + 4} y={y + 22} fontSize="9" fill="var(--text-muted)">10<tspan baselineShift="super" fontSize="6">{vals[i].toFixed(1)}</tspan></text>
             </g>
           )
         })}
       </svg>
 
       <p className="fig-dm-readout">
-        <span>Classical 2024 over quantum: <b>10^{gap.toFixed(1)}</b></span>
+        <span>Classical 2024 over quantum: <b>10<sup>{gap.toFixed(1)}</sup></b></span>
       </p>
       <SettledReadout text={`Degree ${d}, rank ${k}, precision ${eps}. Classical exceeds quantum by 10 to the ${gap.toFixed(1)}.`} />
     </div>
