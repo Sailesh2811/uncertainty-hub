@@ -165,13 +165,13 @@
     {
       "question": "What does a nonzero corner entry ρ₀₁ tell you that the diagonal cannot?",
       "options": [
-        "That |0⟩ and |1⟩ have a definite relative phase, which X and Y measurements can see",
+        "That the state keeps a relative phase between |0⟩ and |1⟩, which X and Y measurements can see",
         "That the qubit is more likely to read 1",
         "That the state is mixed",
         "That the matrix is not Hermitian"
       ],
-      "answer": "That |0⟩ and |1⟩ have a definite relative phase, which X and Y measurements can see",
-      "explanation": "The diagonal gives only the Z-basis probabilities. The corner is the coherence: it records the relative phase between |0⟩ and |1⟩ and decides the X and Y outcomes. A mixture can have any diagonal, so a coherence says nothing about P(1), and a pure state can have large corners."
+      "answer": "That the state keeps a relative phase between |0⟩ and |1⟩, which X and Y measurements can see",
+      "explanation": "The diagonal gives only the Z-basis probabilities. The corner is the coherence: it records the relative phase between |0⟩ and |1⟩, and it decides the X and Y outcomes. It says nothing about P(1), which is the diagonal entry ρ₁₁. It does not mean the state is mixed either: the pure state |+⟩ has corners of one half, the largest a qubit can have."
     }
   ]
 }

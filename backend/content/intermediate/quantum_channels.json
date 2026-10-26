@@ -70,7 +70,7 @@
           "Minus 0.500"
         ],
         "answer": "Minus 0.500",
-        "explanation": "The transpose swaps entries of Φ+ between |01⟩ and |10⟩, which leaves a block with eigenvalues plus and minus one half. A negative eigenvalue is a negative probability, so the transpose is not a channel, even though it turns every one-qubit state into a state."
+        "explanation": "Transposing qubit A moves the two corner entries of Φ+ into the block on |01⟩ and |10⟩, and that block has eigenvalues plus and minus one half. A negative eigenvalue is a negative probability, so the transpose is not a channel, even though it turns every one-qubit state into a state."
       },
       "steps": [
         "Choose Half of a pair mode and the map Do nothing. Read the eigenvalues: 1 and three zeros.",

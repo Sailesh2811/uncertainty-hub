@@ -42,8 +42,12 @@ export default function MatAdjoint() {
       </div>
       <div className="fig-dm-outer">
         <MatGrid matrix={A} title={m} compact />
-        <span aria-hidden="true">→</span>
-        <MatGrid matrix={st.of(A)} title={st.id === 'A' ? m : st.id === 'T' ? `${m} transposed` : `${m}†`} compact />
+        {/* The arrow travels with the result, so a narrow screen wraps to
+            "→ T†" on the second line rather than leaving the arrow alone. */}
+        <span style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
+          <span aria-hidden="true">→</span>
+          <MatGrid matrix={st.of(A)} title={st.id === 'A' ? m : st.id === 'T' ? `${m} transposed` : `${m}†`} compact />
+        </span>
       </div>
       <p className="fig-dm-note">{verdict}</p>
       <SettledReadout text={`${st.label} of ${m}. ${verdict}`} />

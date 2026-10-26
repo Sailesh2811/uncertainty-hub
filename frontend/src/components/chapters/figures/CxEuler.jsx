@@ -55,14 +55,14 @@ export default function CxEuler() {
         <line x1={x(e.re)} y1={y(0)} x2={x(e.re)} y2={y(e.im)} stroke="var(--text-secondary)" strokeWidth="3" />
         <text x={x(e.re) + (e.re >= 0 ? 4 : -4)} y={y(e.im / 2)} fontSize="9" textAnchor={e.re >= 0 ? 'start' : 'end'} fill="var(--text-secondary)">sin θ</text>
         <CxArrow R={R} to={e} dot />
-        <text x={x(e.re * 1.18)} y={y(e.im * 1.18) + 3} fontSize="10" textAnchor="middle" fill="var(--ch-accent-text)" fontFamily="var(--font-mono)">e^iθ</text>
+        <text x={x(e.re * 1.18)} y={y(e.im * 1.18) + 3} fontSize="10" textAnchor="middle" fill="var(--ch-accent-text)" fontFamily="var(--font-mono)">e<tspan dy="-4" fontSize="7">iθ</tspan></text>
       </svg>
 
       <p className="fig-dm-readout">
-        <span>e^(iθ) = <b>{fmtC(e)}</b></span>
+        <span>e<sup>iθ</sup> = <b>{fmtC(e)}</b></span>
         <span>cos θ = <b>{fmt(e.re)}</b></span>
         <span>sin θ = <b>{fmt(e.im)}</b></span>
-        <span>|e^(iθ)| = <b>{fmt(Math.hypot(e.re, e.im))}</b></span>
+        <span>|e<sup>iθ</sup>| = <b>{fmt(Math.hypot(e.re, e.im))}</b></span>
       </p>
       <SettledReadout text={`theta ${t} degrees: e to the i theta is ${fmtC(e)}.`} />
     </div>

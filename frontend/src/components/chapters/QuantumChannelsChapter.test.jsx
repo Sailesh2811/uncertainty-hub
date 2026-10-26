@@ -129,6 +129,14 @@ describe('the numbers the chapter quotes', () => {
     expect(maxDiff(completeness(krausOf('phase_flip', 0.1)), identity(2))).toBeLessThan(1e-12)
   })
 
+  it('part 01: depolarizing is √(1 − 3p/4) I and √(p/4) X, Y, Z, and shrinks r by 1 − p as in the noise lesson', () => {
+    const p = 0.3
+    const Ks = krausOf('depolarizing', p)
+    close(Ks[0][0][0][0], Math.sqrt(1 - (3 * p) / 4))
+    close(Ks[1][0][1][0], Math.sqrt(p / 4))
+    close(blochOf(applyKraus(plus, Ks)).x, 1 - p)
+  })
+
   it('part 02: damping at 0.36 has axes 0.8, 0.8, 0.64, centre 0.36, and sends |1⟩ to z = −0.28', () => {
     const { M, c } = blochAffine(krausOf('amp_damping', 0.36))
     close(M[0][0], 0.8); close(M[1][1], 0.8); close(M[2][2], 0.64); close(c.z, 0.36)
@@ -157,6 +165,16 @@ describe('the numbers the chapter quotes', () => {
     const env = partialTrace(withEnvironment(densityOf(KETS['|1>']), dampingUnitary(theta)), 'B')
     close(env[1][1][0], Math.sin(theta) ** 2)
     close(purity(withEnvironment(plus, dampingUnitary(theta))), 1)
+  })
+
+  it('part 03: the leak puts −sin θ on |0⟩|1⟩, so K₁ = −√p |0⟩⟨1|; the look is a phase flip with p = (1 − cos θ)/2', () => {
+    const theta = 0.7
+    close(krausFromUnitary(dampingUnitary(theta))[1][0][1][0], -Math.sin(theta))
+    const pair = withEnvironment(densityOf(KETS['|1>']), dampingUnitary(theta))
+    close(pair[1][2][0], -Math.sin(theta) * Math.cos(theta))
+    const r0 = { x: 0.5, y: 0.2, z: -0.3 }
+    const look = krausFromUnitary(dephasingUnitary(theta))
+    expect(maxDiff(applyKraus(rhoFromBloch(r0), look), applyKraus(rhoFromBloch(r0), krausOf('phase_flip', (1 - Math.cos(theta)) / 2)))).toBeLessThan(1e-12)
   })
 
   it('part 04: a random Z and the partial record of Z are one channel for every p', () => {

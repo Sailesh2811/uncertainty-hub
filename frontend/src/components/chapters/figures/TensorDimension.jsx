@@ -5,7 +5,7 @@ import SettledReadout from './SettledReadout'
 /**
  * Fig. - how many numbers n qubits need.
  *
- * A general state of n qubits has 2^n amplitudes; n qubits each in their own
+ * A general state of n qubits has 2ⁿ amplitudes; n qubits each in their own
  * state need only 2n. The vertical axis counts doublings (log base 2), so
  * 2^n is a straight line and 2n hugs the floor. The readout gives the memory
  * at 16 bytes per complex amplitude (two 8-byte floating point numbers).
@@ -19,6 +19,9 @@ const sx = (n) => PAD + ((W - PAD - 10) * n) / NMAX
 const sy = (l) => H - 26 - ((H - 46) * l) / NMAX
 
 const group = (x) => x.toLocaleString('en-US')
+/** 2 to the power k with a superscript exponent, since a caret would show raw. */
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹'
+const pow2 = (k) => `2${String(k).split('').map((d) => SUP[d]).join('')}`
 
 export default function TensorDimension() {
   const [n, setN] = useState(30)
@@ -42,7 +45,7 @@ export default function TensorDimension() {
         {[0, 10, 20, 30, 40, 50].map((k) => (
           <g key={k}>
             <text x={sx(k)} y={H - 12} fontSize="9" textAnchor="middle" fill="var(--text-muted)">{k}</text>
-            <text x={PAD - 4} y={sy(k) + 3} fontSize="9" textAnchor="end" fill="var(--text-muted)">2^{k}</text>
+            <text x={PAD - 4} y={sy(k) + 3} fontSize="9" textAnchor="end" fill="var(--text-muted)">{pow2(k)}</text>
           </g>
         ))}
         <polyline points={line(dimension)} fill="none" stroke="var(--ch-accent)" strokeWidth="2" />
@@ -50,12 +53,12 @@ export default function TensorDimension() {
         <line x1={sx(n)} y1={sy(0)} x2={sx(n)} y2={sy(n)} stroke="var(--signal)" strokeWidth="1.5" />
         <circle cx={sx(n)} cy={sy(n)} r="4" fill="var(--ch-accent)" />
         <circle cx={sx(n)} cy={sy(Math.log2(productNumbers(n)))} r="3.5" fill="var(--text-secondary)" />
-        <text x={sx(6)} y={sy(44)} fontSize="9" fill="var(--ch-accent-text)">2^n, any state</text>
+        <text x={sx(6)} y={sy(44)} fontSize="9" fill="var(--ch-accent-text)">2ⁿ, any state</text>
         <text x={sx(30)} y={sy(9)} fontSize="9" fill="var(--text-secondary)">2n, separate qubits</text>
       </svg>
 
       <p className="fig-dm-readout">
-        <span>Amplitudes 2^n: <b>{group(dimension(n))}</b></span>
+        <span>Amplitudes 2ⁿ: <b>{group(dimension(n))}</b></span>
         <span>Separate qubits 2n: <b>{productNumbers(n)}</b></span>
         <span>Memory at 16 bytes each: <b>{bytesText(stateBytes(n))}</b></span>
       </p>

@@ -22,17 +22,17 @@
     "Build CNOT for any control and target, and make the Bell pair (|00\\rangle + |11\\rangle)/\\sqrt{2}.",
     "Turn amplitudes into probabilities |a_i|^2 and draw repeatable shots from a seeded generator.",
     "Run a circuit as a list of gates and check the GHZ state against its expected amplitudes.",
-    "Explain why simulating 40 qubits this way needs 16 TiB of memory."
+    "Explain why the state of 40 qubits alone needs 16 TiB of memory, and why each gate matrix needs far more."
   ],
   "steps": [
     {
       "title": "What you are building",
-      "body": "A statevector simulator is the program behind every Simulate button: it stores the state of n qubits as a list of 2^n complex numbers, the amplitudes, and applies each gate by multiplying that list by a matrix. Qiskit's Statevector and the app's own Sandbox do exactly this, with more speed and more gates. You will write one in numpy and nothing else, in about sixty lines, so that there is no step left that you have not seen. numpy is Python's library for arrays of numbers: np.array makes one, @ multiplies matrices, and np.kron takes a tensor product. Each tool is explained the first time it appears. You need the Mathematical Toolkit course: complex numbers, kets, matrices, tensor products and probability."
+      "body": "A statevector simulator is the program behind every Simulate button: it stores the state of n qubits as a list of 2^n complex numbers, the amplitudes, and applies each gate by multiplying that list by a matrix. Qiskit's Statevector and the app's own Sandbox store the same list of amplitudes; they have more gates, and they apply each one without building its full matrix, which makes them much faster. You will write one in numpy and nothing else, in about sixty lines, so that there is no step left that you have not seen. numpy is Python's library for arrays of numbers: np.array makes one, @ multiplies matrices, and np.kron takes a tensor product. Each tool is explained the first time it appears. You need the Mathematical Toolkit course: complex numbers, kets, matrices, tensor products and probability."
     },
     {
       "title": "A state is an array",
       "workbench": "code",
-      "body": "One qubit has two amplitudes, a for |0\\rangle and b for |1\\rangle. Two qubits have four, for |00\\rangle, |01\\rangle, |10\\rangle and |11\\rangle, and n qubits have 2^n. A computer starts in |0\\ldots0\\rangle, so the array is 1 followed by zeros. A list of numbers is a state only if \\sum |a_i|^2 = 1, because those squares are the probabilities of the outcomes, and probabilities add to 1. The square root of that sum is the length, or norm, of the vector. For 0.6|0\\rangle + 0.8i|1\\rangle it is \\sqrt{0.36 + 0.64} = 1, while |0\\rangle + |1\\rangle has length \\sqrt{2} = 1.4142 and needs dividing by it. Code step 1 writes both functions."
+      "body": "One qubit has two amplitudes, a for |0\\rangle and b for |1\\rangle. Two qubits have four, for |00\\rangle, |01\\rangle, |10\\rangle and |11\\rangle, and n qubits have 2^n. A quantum computer starts each run in |0\\ldots0\\rangle, so the array is 1 followed by zeros. A list of numbers is a state only if \\sum |a_i|^2 = 1, because those squares are the probabilities of the outcomes, and probabilities add to 1. The square root of that sum is the length, or norm, of the vector. For 0.6|0\\rangle + 0.8i|1\\rangle it is \\sqrt{0.36 + 0.64} = 1, while |0\\rangle + |1\\rangle has length \\sqrt{2} = 1.4142 and needs dividing by it. Code step 1 writes both functions."
     },
     {
       "title": "Gates are matrices",
@@ -47,7 +47,7 @@
     {
       "title": "Watch the matrix in the Lab",
       "workbench": "lab",
-      "body": "Open the Lab, pick the GHZ circuit and open the Matrix module. Step through the gates: for H on qubit 0 of 3 it shows the factors H \\otimes I \\otimes I and the 8 by 8 matrix they make, with each nonzero entry printed. Notice that the matrix pairs each basis state only with the one that differs from it in qubit 0. Add an H on qubit 2 from the palette and the pattern moves next to the diagonal, because qubit 2 is the rightmost bit."
+      "body": "Open the Lab, pick the GHZ circuit in the Circuit module, then open the Matrix module. It starts on the first gate, H on qubit 0 of 3, and shows the factors H \\otimes I \\otimes I and the 8 by 8 matrix they make, with each nonzero entry printed. Each row has two entries: the matrix pairs each basis state only with the one that differs from it in qubit 0, the leftmost bit, so the pairs sit four places apart, as |000\\rangle and |100\\rangle do. Step on to see the two CNOT matrices, which have a single 1 in every column. Then go back to the Circuit module, add H on qubit 2 from the palette and open Matrix again: I \\otimes I \\otimes H pairs labels that differ in the rightmost bit, so the entries sit next to the diagonal."
     },
     {
       "title": "CNOT and a Bell pair",
@@ -57,12 +57,12 @@
     {
       "title": "Measure by sampling",
       "workbench": "code",
-      "body": "Measuring every qubit gives one label, label i with probability |a_i|^2. For the Bell pair that is 0.5 for 00, 0.5 for 11 and 0 for the other two. A real device gives one label per run, called a shot, so a simulator that imitates it draws labels at random with those probabilities. A seeded generator makes the random draws repeat exactly from one run to the next, which is what lets a check pass every time: numpy's default random generator with seed 42 gives 503 times 00 and 497 times 11 in 1,000 shots. The phase of an amplitude does not change the odds: 0.6|0\\rangle and 0.8i|1\\rangle give 0 with probability 0.36 and 1 with probability 0.64. Code step 5 writes the probabilities and draws the shots."
+      "body": "Measuring every qubit gives one label, label i with probability |a_i|^2. For the Bell pair that is 0.5 for 00, 0.5 for 11 and 0 for the other two. A real device gives one label per run, called a shot, so a simulator that imitates it draws labels at random with those probabilities. A seeded generator makes the random draws repeat exactly from one run to the next, which is what lets a check pass every time: numpy's default random generator with seed 42 gives 503 times 00 and 497 times 11 in 1,000 shots. The phase of an amplitude does not change the odds: 0.6|0\\rangle + 0.8i|1\\rangle gives 0 with probability 0.36 and 1 with probability 0.64, the same as 0.6|0\\rangle + 0.8|1\\rangle. With the same generator, 1,000 shots give 1 a total of 651 times. Code step 5 writes the probabilities and draws the shots."
     },
     {
       "title": "Shots in the Lab",
       "workbench": "lab",
-      "body": "Open the Shots module. Before any shots the bars are the probabilities |a_i|^2 of the circuit you picked. Sample draws shots from them with a seeded generator, so the same seed gives the same counts, and the coach reports the largest gap between a frequency and its probability. Raise the shots and that gap shrinks about as 1/\\sqrt{N}. Then pick the Reference circuit in the Circuit module and sample again: its four amplitudes have different phases, 1, 1, i and -i, yet each outcome has probability 0.25."
+      "body": "Open the Shots module. Before any shots the bars are the probabilities |a_i|^2 of the final state of the circuit you picked. Press Sample to draw shots: each press uses the next seed, shown under the counts, and the coach reports the largest gap between a frequency and its probability. Press Repeat to draw again with the same seed: the counts come out identical. Raise the shots from 100 to 10,000 and sample a few times: the gap shrinks about as 1/\\sqrt{N}, so a hundred times more shots makes it about ten times smaller. Then pick the Reference circuit in the Circuit module and sample again: its four amplitudes 0.5, 0.5, 0.5i and -0.5i differ in phase, yet each outcome has probability 0.25. The lab's generator is not numpy's, so its counts differ from the ones your code prints; the probabilities agree exactly."
     },
     {
       "title": "A circuit runner",
@@ -133,7 +133,7 @@
     "Measure only qubit 0 of a Bell pair: compute the chance of 0, keep the amplitudes that agree with the outcome, and divide by the square root of that chance. Show that qubit 1 is then certain.",
     "Write a function that reverses the bit order of every label, and use it to compare your GHZ state with the one Qiskit's Statevector prints for the same circuit in the Compiler."
   ],
-  "expectedOutput": "Step 1 prints 2, 4, 8 and 16 amplitudes with norm 1.0000, and a norm of 1.4142 for |0\\rangle + |1\\rangle. Step 2 prints H|0\\rangle = 0.7071, 0.7071, SH|0\\rangle = 0.7071, 0.7071i and four unitary gates. Step 3 prints an 8 by 8 matrix, X on qubit 0 of |00\\rangle giving |10\\rangle, and index 4 with our label 100 and Qiskit's 001. Step 4 prints CNOT|10\\rangle = |11\\rangle and the Bell pair with 0.7071 on |00\\rangle and |11\\rangle. Step 5 prints probabilities 0.5, 0, 0, 0.5 and, with seed 42, 503 times 00 and 497 times 11. Step 6 prints the GHZ state and, with seed 7, 502 times 000 and 498 times 111. Step 7 prints a gap near 10^{-16} and 16 KiB, 16 MiB, 16 GiB and 16 TiB for 10, 20, 30 and 40 qubits.",
+  "expectedOutput": "Step 1 prints 2, 4, 8 and 16 amplitudes with norm 1.0000, and a norm of 1.4142 for |0\\rangle + |1\\rangle. Step 2 prints H|0\\rangle = 0.7071, 0.7071, SH|0\\rangle = 0.7071, 0.7071i and four unitary gates. Step 3 prints an 8 by 8 matrix, X on qubit 0 of |00\\rangle giving |10\\rangle, and index 4 with our label 100 and Qiskit's 001. Step 4 prints CNOT|10\\rangle = |11\\rangle and the Bell pair with 0.7071 on |00\\rangle and |11\\rangle. Step 5 prints probabilities 0.5, 0, 0, 0.5 and, with seed 42, 503 times 00 and 497 times 11, then 349 times 0 and 651 times 1 for 0.6|0\\rangle + 0.8i|1\\rangle. Step 6 prints the GHZ state and, with seed 7, 502 times 000 and 498 times 111. Step 7 prints a gap of 1.1 \\times 10^{-16}, then 16 KiB, 16 MiB, 16 GiB and 16 TiB for 10, 20, 30 and 40 qubits, and 30 as the largest state that fits in 16 GiB.",
   "paper": {
     "cite": "QuEST and High Performance Simulation of Quantum Computers by Jones, Brown, Bush and Benjamin (2019)",
     "arxiv": "1802.08032"

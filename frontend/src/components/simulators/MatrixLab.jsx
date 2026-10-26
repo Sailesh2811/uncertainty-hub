@@ -62,9 +62,10 @@ const toNum = (s) => {
 }
 
 /** One complex number typed as a real part and an imaginary part. */
-function ComplexInput({ label, value, onChange }) {
+function ComplexInput({ label, name, value, onChange }) {
   return (
-    <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center', fontSize: 13 }}>
+    <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center', fontSize: 13, whiteSpace: 'nowrap' }}>
+      {name && <span className="font-mono" style={{ minWidth: '1.6rem' }}>{name}</span>}
       <input type="number" step="any" value={value[0]} onChange={(e) => onChange([e.target.value, value[1]])}
         aria-label={`${label} real part`} style={numInput} />
       <span aria-hidden="true">+</span>
@@ -106,10 +107,11 @@ function MatrixPicker({ name, m }) {
       )}
       {m.preset === 'Custom' && (
         <div style={{ display: 'grid', gap: 6 }}>
+          <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Rows (a, b) and (c, d), each entry a real part plus an imaginary part.</span>
           {[0, 1].map((i) => (
             <div key={i} style={row}>
               {[0, 1].map((j) => (
-                <ComplexInput key={j} label={`${name} row ${i + 1} column ${j + 1}`} value={m.cells[i][j]}
+                <ComplexInput key={j} name={`${'abcd'[2 * i + j]} =`} label={`${name} row ${i + 1} column ${j + 1}`} value={m.cells[i][j]}
                   onChange={(v) => m.setCells((prev) => prev.map((r, a) => r.map((c, b) => (a === i && b === j ? v : c))))} />
               ))}
             </div>
@@ -153,10 +155,8 @@ export default function MatrixLab({ lesson }) {
         </div>
         {statePreset === 'Custom' && (
           <div style={row}>
-            <span style={{ fontSize: 13 }}>α</span>
-            <ComplexInput label="alpha" value={amps[0]} onChange={(v) => setAmps((p) => [v, p[1]])} />
-            <span style={{ fontSize: 13 }}>β</span>
-            <ComplexInput label="beta" value={amps[1]} onChange={(v) => setAmps((p) => [p[0], v])} />
+            <ComplexInput name="α =" label="alpha" value={amps[0]} onChange={(v) => setAmps((p) => [v, p[1]])} />
+            <ComplexInput name="β =" label="beta" value={amps[1]} onChange={(v) => setAmps((p) => [p[0], v])} />
             <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>normalised to {fmtKet(psi)}</span>
           </div>
         )}

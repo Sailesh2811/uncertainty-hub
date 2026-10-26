@@ -133,7 +133,7 @@ function Send() {
       <div className="soft-panel p-4 md:p-5" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <Dial label="Angle Δ" value={delta} min={0} max={180} step={1} unit="°" onChange={setDelta} aria="Angle between the two states" />
         <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>
-          Alice sends |0⟩ or a pure state an angle Δ away on the Bloch circle, by a fair coin. Bob measures with the best guess from the previous lesson.
+          Alice sends |0⟩ or a pure state an angle Δ away on the Bloch circle, by a fair coin. Bob measures with Helstrom's best guess from the Telling States Apart lesson.
         </p>
       </div>
       <div className="soft-panel p-4 md:p-5">

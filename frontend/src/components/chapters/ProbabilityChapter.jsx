@@ -303,13 +303,13 @@ export default function ProbabilityChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="1,000 shots of a uniform distribution"
-          question="Four outcomes, each with probability 0.25. A seeded run of 1,000 shots counts 255, 250, 259 and 236 for 00, 01, 10 and 11. Compare with what is expected."
+          question="Four outcomes, each with probability 0.25. A run of 1,000 shots with seed 1 (the lab's Uniform preset) counts 255, 250, 259 and 236 for 00, 01, 10 and 11. Compare with what is expected."
           steps={[
             { do: 'Expected count = 1,000 × 0.25 = 250 for each outcome.', why: 'Expected count = N p(x).' },
             { do: 'Frequencies are 0.255, 0.250, 0.259 and 0.236.', why: 'Divide each count by 1,000.' },
             { do: 'The largest gap from 0.25 is 0.014, for 11.', why: '0.250 − 0.236.' },
           ]}
-          answer={<p>All four frequencies are within 0.014 of 0.25. Part 04 shows that a gap of this size is normal for 1,000 shots: it is about one standard error.</p>}
+          answer={<p>All four frequencies are within 0.014 of 0.25. Part 04 shows that a gap of this size is normal for 1,000 shots: the standard error at p = 0.25 is 0.014, so the largest gap is about one standard error.</p>}
         />
 
         <Rail>
@@ -351,6 +351,11 @@ export default function ProbabilityChapter({ page = 0 }) {
             the count has variance N p(1 − p).
           </p>
           <p>
+            The count of an outcome in N independent shots, each with the
+            same p, follows the binomial distribution. It has mean N p and
+            variance N p(1 − p), the two numbers just found.
+          </p>
+          <p>
             The frequency is the count divided by N, which divides the
             variance by N². Its standard deviation is called the standard
             error:
@@ -363,7 +368,10 @@ export default function ProbabilityChapter({ page = 0 }) {
           </p>
           <p>
             About 95% of runs land within two standard errors of p (the exact
-            factor is 1.96). That range is the 95% band. A frequency outside
+            factor is 1.96). That range is the 95% band. The 95% figure is an
+            approximation that holds once the outcome is expected at least
+            about 10 times and missed at least about 10 times, so it is rough
+            at 10 shots. A frequency outside
             it is a sign that the probability is not p, or that something in
             the experiment changed. In practice you do not know p, so you put
             the measured frequency into the formula instead.
@@ -611,10 +619,14 @@ export default function ProbabilityChapter({ page = 0 }) {
           </p>
           <MathText value="|a_1 + a_2|^2 \;=\; |a_1|^2 + |a_2|^2 + 2|a_1||a_2|\cos\varphi" display />
           <p>
-            Here φ is the relative phase: the angle between a1 and a2 in the
+            Here a<sub>1</sub> and a<sub>2</sub> are the two path amplitudes,
+            and φ is the relative phase: the angle between them in the
             complex plane. The last term is called interference. It is
             positive when the amplitudes point the same way and negative when
-            they point opposite ways.
+            they point opposite ways. In phase the result is
+            (|a<sub>1</sub>| + |a<sub>2</sub>|)², the largest it can be. If the
+            phase can take any value, that must still be a probability, so the
+            two sizes add to at most 1. The lab keeps to this limit.
           </p>
           <p>
             Take two paths of amplitude ½ each. Added probabilities give

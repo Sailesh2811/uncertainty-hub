@@ -16,6 +16,7 @@ import {
  * independence, p(a = 1 | b = 1), and Bayes' rule on a noisy readout.
  * Two paths mode: two amplitudes of chosen size and relative phase, with the
  * quantum probability |a1 + a2|² beside the classical sum |a1|² + |a2|².
+ * The sizes are bounded so |a1| + |a2| ≤ 1 (see fitSizes).
  *
  * Every number comes from lib/toolkit/probability.js.
  */
@@ -142,7 +143,7 @@ function DistributionBench() {
       <div className="soft-panel p-4 md:p-5" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <ShotChart probs={probs} freqs={freqs} ses={ses} />
         <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>
-          Outlined bars: probabilities. Dots: measured frequencies. Whiskers: the 95% band, two standard errors either side.
+          Outlined bars: probabilities. Dots: measured frequencies. Whiskers: the 95% band, two standard errors either side, with the standard error computed from the measured frequency. At 10 shots the band is only rough, and a count of 0 draws a band of zero width, which is not a real error bar.
         </p>
         <div style={{ overflowX: 'auto' }}>
           <table aria-label="Shot results" style={{ borderCollapse: 'collapse', fontSize: 13, width: '100%' }}>
@@ -199,29 +200,42 @@ function DistributionBench() {
   )
 }
 
+/*
+ * The two sizes are path amplitudes into one outcome of a normalised state,
+ * so |a1 + a2|² must be a probability at every phase. Its largest value is
+ * (|a1| + |a2|)², reached in phase, so the bench keeps |a1| + |a2| ≤ 1:
+ * moving one size past what the other leaves lowers the other to fit.
+ * Sizes are on a 0.05 grid, so the arithmetic is done in twentieths.
+ */
+const fitSizes = (moved, other) => {
+  const m = Math.round(moved * 20)
+  return [m / 20, Math.min(Math.round(other * 20), 20 - m) / 20]
+}
+
 function PathsBench() {
   const [m1, setM1] = useState(0.5)
   const [m2, setM2] = useState(0.5)
   const [phi, setPhi] = useState(0)
   const r = twoPaths(m1, m2, deg(phi))
   const q = Math.abs(r.quantum) < 5e-7 ? 0 : r.quantum
+  const moveA1 = (x) => { const [a, b] = fitSizes(x, m2); setM1(a); setM2(b) }
+  const moveA2 = (x) => { const [b, a] = fitSizes(x, m1); setM2(b); setM1(a) }
 
   return (
     <div className="soft-panel p-4 md:p-5" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <Dial label="Size |a1|" value={m1} min={0} max={1} step={0.05} onChange={setM1} aria="Size of amplitude a1" />
-      <Dial label="Size |a2|" value={m2} min={0} max={1} step={0.05} onChange={setM2} aria="Size of amplitude a2" />
+      <Dial label="Size |a1|" value={m1} min={0} max={1} step={0.05} onChange={moveA1} aria="Size of amplitude a1" />
+      <Dial label="Size |a2|" value={m2} min={0} max={1} step={0.05} onChange={moveA2} aria="Size of amplitude a2" />
       <Dial label="Relative phase φ" value={phi} min={0} max={360} step={5} unit="°" onChange={setPhi} aria="Relative phase phi" />
+      <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>
+        |a1| + |a2| stays at 1 or below, so the quantum probability never passes 1. Raising one size past that lowers the other.
+      </p>
       <dl style={{ ...facts, margin: 0 }}>
+        <Fact label="|a1| + |a2|">{(m1 + m2).toFixed(2)}</Fact>
         <Fact label="Quantum |a1 + a2|²">{f3(q)}</Fact>
         <Fact label="Classical |a1|² + |a2|²">{f3(r.classical)}</Fact>
         <Fact label="Interference term">{f3(r.cross)}</Fact>
       </dl>
-      {q > 1 + 1e-9 && (
-        <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
-          A probability above 1 means these two amplitudes cannot belong to one normalised state. Keep |a1| + |a2| at 1 or below.
-        </p>
-      )}
-      <SettledReadout text={`Phase ${phi} degrees: quantum ${f3(q)}, classical ${f3(r.classical)}.`} />
+      <SettledReadout text={`Sizes ${m1.toFixed(2)} and ${m2.toFixed(2)}, phase ${phi} degrees: quantum ${f3(q)}, classical ${f3(r.classical)}.`} />
     </div>
   )
 }

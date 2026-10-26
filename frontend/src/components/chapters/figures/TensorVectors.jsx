@@ -34,7 +34,7 @@ export default function TensorVectors() {
   const v = vec(t2)
   const w = kronVec(u, v)
   const cell = 62
-  const x0 = 70
+  const x0 = 76
   const y0 = 40
 
   return (
@@ -44,7 +44,7 @@ export default function TensorVectors() {
         <Slider label="Second θ2" value={t2} onChange={setT2} />
       </div>
 
-      <svg viewBox="0 0 220 175" role="img" style={{ maxWidth: 260, display: 'block', margin: '0 auto' }}
+      <svg viewBox="0 0 226 175" role="img" style={{ maxWidth: 260, display: 'block', margin: '0 auto' }}
         aria-label={`Multiplication table. First vector (${fmt(u[0])}, ${fmt(u[1])}), second (${fmt(v[0])}, ${fmt(v[1])}).`}>
         <text x={x0 + cell} y="14" fontSize="10" textAnchor="middle" fill="var(--text-muted)">second (c, d)</text>
         <text x="12" y={y0 + cell} fontSize="10" fill="var(--text-muted)" transform={`rotate(-90 12 ${y0 + cell})`} textAnchor="middle">first (a, b)</text>

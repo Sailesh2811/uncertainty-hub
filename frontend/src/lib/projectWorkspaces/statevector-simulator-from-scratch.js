@@ -5,12 +5,22 @@
 // merges the two.
 //
 // Each check reads the lines the step's program prints. Amplitudes are printed
-// as "+0.7071+0.0000i|10>", one per nonzero entry, qubit 0 on the left.
+// as "+0.7071+0.0000i|10>", one per nonzero entry, qubit 0 on the left. Each
+// check also looks for the step's function in the live code (comment lines
+// removed, because the starters carry their hints as comments), so a program
+// that only prints the expected lines does not pass.
 
 const num = (stdout, re) => { const m = stdout.match(re); return m ? parseFloat(m[1]) : null }
 const near = (v, want, tol) => v !== null && Number.isFinite(v) && Math.abs(v - want) <= tol
 const failed = (stderr) => stderr && stderr.trim() && /Error|Traceback/.test(stderr)
 const R = Math.SQRT1_2
+const live = (code) => (code ?? '').split('\n').filter((line) => !line.trim().startsWith('#')).join('\n')
+const defines = (code, name) => new RegExp(`^def ${name}\\(`, 'm').test(code)
+/** A message when one of the named functions is missing from the live code, else null. */
+const missingDef = (code, names) => {
+  const gone = names.find((name) => !defines(code, name))
+  return gone ? { pass: false, message: `Keep the function ${gone} defined: the check reads what it computes.` } : null
+}
 
 /** The text after `prefix` on its line, or null. */
 const lineAfter = (stdout, prefix) => {
@@ -40,8 +50,11 @@ const sameAmps = (got, want) => got.length === want.length
 const counts = (text) => Object.fromEntries([...(text ?? '').matchAll(/'([01]+)': (\d+)/g)].map((m) => [m[1], +m[2]]))
 
 export default [
-  ({ stdout, stderr }) => {
+  ({ code: source, stdout, stderr }) => {
     if (failed(stderr)) return { pass: false, message: 'Fix the error above first.' }
+    const code = live(source)
+    const gone = missingDef(code, ['zero', 'norm'])
+    if (gone) return gone
     const rows = [...stdout.matchAll(/n = (\d): (\d+) amplitudes, psi\[0\] = (-?\d+), norm = ([\d.]+)/g)]
       .map((m) => ({ n: +m[1], len: +m[2], first: +m[3], norm: +m[4] }))
     if (rows.length !== 4) return { pass: false, message: 'Print one line for each of n = 1, 2, 3 and 4.' }
@@ -56,8 +69,11 @@ export default [
     return { pass: true, message: 'A state of n qubits is 2 ** n complex numbers whose squared sizes add to 1. |0> + |1> has norm 1.4142, so it needs dividing by sqrt(2). Next, gates.' }
   },
 
-  ({ stdout, stderr }) => {
+  ({ code: source, stdout, stderr }) => {
     if (failed(stderr)) return { pass: false, message: 'Fix the error above first.' }
+    const code = live(source)
+    const gone = missingDef(code, ['apply'])
+    if (gone) return gone
     const want = {
       'X|0>  =': [[0, 0], [1, 0]],
       'H|0>  =': [[R, 0], [R, 0]],
@@ -71,11 +87,14 @@ export default [
     if (!sameAmps(amps(lineAfter(stdout, 'ZH|0> =')), want['ZH|0> ='])) return { pass: false, message: 'ZH|0> should be 0.7071 and -0.7071.' }
     if (!sameAmps(amps(lineAfter(stdout, 'SH|0> =')), want['SH|0> ='])) return { pass: false, message: 'SH|0> should be 0.7071 and 0.7071i. Write S with rows [1, 0] and [0, 1j].' }
     if ((stdout.match(/is unitary: True/g) ?? []).length !== 4) return { pass: false, message: 'All four gates should be unitary. Check the entries of H and S.' }
+    if (!/def apply[\s\S]*?return[^\n]*(@|dot|matmul)/.test(code)) return { pass: false, message: 'apply should multiply the gate into the state: return gate @ psi.' }
     return { pass: true, message: 'Gates are 2 by 2 matrices and applying one is a matrix times a vector. Z and S change only the phase of |1>, which no measurement of this one qubit can see yet. Next, a gate on one qubit of many.' }
   },
 
-  ({ stdout, stderr }) => {
+  ({ code: source, stdout, stderr }) => {
     if (failed(stderr)) return { pass: false, message: 'Fix the error above first.' }
+    const gone = missingDef(live(source), ['lift'])
+    if (gone) return gone
     if (!/shape of lift\(H, 1, 3\): \(8, 8\)/.test(stdout)) return { pass: false, message: 'lift(H, 1, 3) should be an 8 by 8 matrix: start from [[1]] and kron once per qubit.' }
     const x0 = labelled(lineAfter(stdout, 'X on qubit 0 of |00>:'))
     if (sameState(x0, { '01': [1, 0] })) return { pass: false, message: 'X on qubit 0 gave |01>, the opposite order. Here qubit 0 is the leftmost factor, so kron with the gate when q == k, going q = 0, 1, 2 from the left.' }
@@ -87,8 +106,10 @@ export default [
     return { pass: true, message: 'One gate on qubit k is I (x) ... (x) gate (x) ... (x) I. Here qubit 0 is the leftmost bit, so X on qubit 0 of 3 gives |100>; Qiskit writes qubit 0 on the right and prints 001. Next, a gate on two qubits.' }
   },
 
-  ({ stdout, stderr }) => {
+  ({ code: source, stdout, stderr }) => {
     if (failed(stderr)) return { pass: false, message: 'Fix the error above first.' }
+    const gone = missingDef(live(source), ['cnot'])
+    if (gone) return gone
     const table = { '00': '00', '01': '01', '10': '11', '11': '10' }
     for (const [from, to] of Object.entries(table)) {
       if (!sameState(labelled(lineAfter(stdout, `CNOT|${from}> =`)), { [to]: [1, 0] })) {
@@ -102,8 +123,10 @@ export default [
     return { pass: true, message: 'H then CNOT makes (|00> + |11>)/sqrt(2), a state that is not a tensor product of two one-qubit states. Next, measure it.' }
   },
 
-  ({ stdout, stderr }) => {
+  ({ code: source, stdout, stderr }) => {
     if (failed(stderr)) return { pass: false, message: 'Fix the error above first.' }
+    const gone = missingDef(live(source), ['probs', 'sample'])
+    if (gone) return gone
     const p = ['00', '01', '10', '11'].map((l) => num(stdout, new RegExp(`P\\(${l}\\) = ([\\d.]+)`)))
     if (!near(p[0], 0.5, 1e-4) || !near(p[1], 0, 1e-4) || !near(p[2], 0, 1e-4) || !near(p[3], 0.5, 1e-4)) {
       return { pass: false, message: `The probabilities are ${p.join(', ')}; they should be 0.5, 0, 0, 0.5. Write probs: np.abs(psi) ** 2.` }
@@ -118,8 +141,12 @@ export default [
     return { pass: true, message: `${bell['00']} times 00 and ${bell['11']} times 11, never 01 or 10: the two qubits always agree. The i in 0.8i does not change the odds, only the size of the amplitude does. Next, run a whole circuit.` }
   },
 
-  ({ stdout, stderr }) => {
+  ({ code: source, stdout, stderr }) => {
     if (failed(stderr)) return { pass: false, message: 'Fix the error above first.' }
+    const code = live(source)
+    const gone = missingDef(code, ['run'])
+    if (gone) return gone
+    if (!/def run[\s\S]*?psi = [^\n]*(@|dot|matmul)/.test(code)) return { pass: false, message: 'In run, multiply each gate matrix into the state: psi = M @ psi.' }
     if (!sameState(labelled(lineAfter(stdout, 'Bell:')), { '00': [R, 0], 11: [R, 0] })) return { pass: false, message: 'run should turn H on 0 then CX from 0 to 1 into the Bell pair. Build M for each gate, then psi = M @ psi.' }
     if (!sameState(labelled(lineAfter(stdout, 'GHZ:')), { '000': [R, 0], 111: [R, 0] })) return { pass: false, message: 'GHZ should be 0.7071 on |000> and on |111>. Apply the gates in the order of the list.' }
     if (!/equals \(\|000> \+ \|111>\)\/sqrt\(2\): True/.test(stdout)) return { pass: false, message: 'The GHZ state should equal the expected array.' }
@@ -128,8 +155,10 @@ export default [
     return { pass: true, message: `Three qubits that always agree: ${ghz['000']} times 000, ${ghz['111']} times 111. That is a working simulator. Last step, check it against a hand calculation and count its cost.` }
   },
 
-  ({ stdout, stderr }) => {
+  ({ code: source, stdout, stderr }) => {
     if (failed(stderr)) return { pass: false, message: 'Fix the error above first.' }
+    const gone = missingDef(live(source), ['run', 'memory'])
+    if (gone) return gone
     const gap = num(stdout, /hand calculation = ([\d.e+-]+)/)
     if (gap === null || gap > 1e-9) return { pass: false, message: `The largest gap is ${gap}; it should be about 1e-16, rounding only. Write gap = np.max(np.abs(psi - expected)).` }
     const want = { 10: 16384, 20: 16777216, 30: 17179869184, 40: 17592186044416 }

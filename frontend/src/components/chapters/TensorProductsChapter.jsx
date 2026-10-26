@@ -61,7 +61,7 @@ const RECORD = [
 
 const RECAP = [
   { claim: '(a, b) ⊗ (c, d) = (ac, ad, bc, bd). The four entries are the amplitudes of |00⟩, |01⟩, |10⟩, |11⟩.', rests: 'Multiply every entry of the first by every entry of the second, first index outside (Fig. 1).' },
-  { claim: 'n qubits need 2^n amplitudes; 30 qubits need 1,073,741,824.', rests: 'Each extra qubit doubles the length. n separate qubits need only 2n numbers (Fig. 2).' },
+  { claim: 'n qubits need 2ⁿ amplitudes; 30 qubits need 1,073,741,824.', rests: 'Each extra qubit doubles the length. n separate qubits need only 2n numbers (Fig. 2).' },
   { claim: 'A ⊗ B is the block matrix whose block (i, j) is A[i][j] · B. X on the first qubit is X ⊗ I.', rests: 'The same entry by entry rule as for vectors (Fig. 3).' },
   { claim: '(A ⊗ B)(|a⟩ ⊗ |b⟩) = A|a⟩ ⊗ B|b⟩ and (A ⊗ B)(C ⊗ D) = AC ⊗ BD.', rests: 'Check one entry of each side. So gates on different qubits can be applied one at a time (Fig. 4).' },
   { claim: 'A product state is any (a, b) ⊗ (c, d). Most two-qubit states are not one.', rests: 'cos θ|00⟩ + sin θ|11⟩ is a product only at θ = 0°, 90°, 180° (Fig. 5).' },
@@ -137,6 +137,12 @@ export default function TensorProductsChapter({ page = 0 }) {
             A short way to write |0⟩ ⊗ |1⟩ is |0⟩|1⟩, or just |01⟩. All three
             mean the same column.
           </p>
+          <p>
+            In parts 01 to 06, "the first qubit" means the one written first,
+            on the left of ⊗ and on the left of the label. That is a choice of
+            how to write things down, not a fact about the qubits. Part 07
+            says which wire of this app's circuit tools it is.
+          </p>
         </Prose>
 
         <Figure
@@ -161,16 +167,16 @@ export default function TensorProductsChapter({ page = 0 }) {
         />
 
         <Rail>
+          <Trap
+            claim="The tensor product of (a, b) and (c, d) is (a, b, c, d): the two columns stacked."
+            truth="Stacking gives the wrong length for more qubits and the wrong numbers. The entries are products, ac, ad, bc, bd, because each one is the amplitude of a joint outcome of both qubits."
+          />
+
           <Takeaway>
             (a, b) ⊗ (c, d) = (ac, ad, bc, bd). The entries belong to the
             labels 00, 01, 10, 11, with the first character for the first
             qubit.
           </Takeaway>
-
-          <Trap
-            claim="The tensor product of (a, b) and (c, d) is (a, b, c, d): the two columns stacked."
-            truth="Stacking gives the wrong length for more qubits and the wrong numbers. The entries are products, ac, ad, bc, bd, because each one is the amplitude of a joint outcome of both qubits."
-          />
         </Rail>
         </Split>
 
@@ -201,7 +207,7 @@ export default function TensorProductsChapter({ page = 0 }) {
           </p>
           <p>
             In general, n qubits need 2 multiplied by itself n times, written
-            2^n, amplitudes:
+            2ⁿ, amplitudes:
           </p>
           <MathText value="\underbrace{2 \times 2 \times \cdots \times 2}_{n} \;=\; 2^n" display />
           <p>
@@ -223,7 +229,7 @@ export default function TensorProductsChapter({ page = 0 }) {
         <Figure
           id="dimension"
           label="How many numbers n qubits need"
-          caption="Drag the number of qubits n. The solid line is 2^n, the amplitudes of a general state; the dashed line is 2n, the numbers needed when each qubit is separate. The vertical scale counts doublings, so 2^n is a straight line. At n = 30 the general state has 1,073,741,824 amplitudes and needs 16 GiB."
+          caption="Drag the number of qubits n. The solid line is 2ⁿ, the amplitudes of a general state; the dashed line is 2n, the numbers needed when each qubit is separate. The vertical scale counts doublings, so 2ⁿ is a straight line. At n = 30 the general state has 1,073,741,824 amplitudes and needs 16 GiB."
         >
           <TensorDimension />
         </Figure>
@@ -234,19 +240,14 @@ export default function TensorProductsChapter({ page = 0 }) {
           title="Thirty qubits"
           question="How many amplitudes does a 30-qubit state have, and how much memory does it need at 16 bytes per amplitude?"
           steps={[
-            { do: '2^30 = 2^10 × 2^10 × 2^10 = 1,024³ = 1,073,741,824.', why: '2^10 = 1,024.' },
-            { do: '16 × 2^30 bytes = 2^4 × 2^30 = 2^34 bytes.', why: '16 = 2^4.' },
-            { do: '2^34 bytes = 16 × 2^30 bytes = 16 GiB.', why: 'A GiB is 2^30 bytes.' },
+            { do: '2³⁰ = 2¹⁰ × 2¹⁰ × 2¹⁰ = 1,024³ = 1,073,741,824.', why: '2¹⁰ = 1,024.' },
+            { do: '16 × 2³⁰ bytes = 2⁴ × 2³⁰ = 2³⁴ bytes.', why: '16 = 2⁴.' },
+            { do: '2³⁴ bytes = 16 × 2³⁰ bytes = 16 GiB.', why: 'A GiB is 2³⁰ bytes.' },
           ]}
           answer={<p>About a billion amplitudes and 16 GiB, the memory of a good laptop. Forty qubits would need 16 TiB.</p>}
         />
 
         <Rail>
-          <Takeaway>
-            n qubits need 2^n amplitudes. Each extra qubit doubles the length
-            of the column.
-          </Takeaway>
-
           <RealWorld title="Why big simulations stop">
             A program that stores the whole column, a state-vector simulator,
             runs out of memory somewhere in the 40s of qubits even on large
@@ -254,12 +255,17 @@ export default function TensorProductsChapter({ page = 0 }) {
             the <Link to="/projects/statevector-simulator-from-scratch" className="lesson-link">statevector simulator project</Link>,
             builds one and meets this wall.
           </RealWorld>
+
+          <Takeaway>
+            n qubits need 2ⁿ amplitudes. Each extra qubit doubles the length
+            of the column.
+          </Takeaway>
         </Rail>
         </Split>
 
         <SelfCheck
           question="How many amplitudes do 3 qubits have, and how many do 10?"
-          answer="3 qubits: 2³ = 8 amplitudes, labelled 000 to 111. 10 qubits: 2^10 = 1,024."
+          answer="3 qubits: 2³ = 8 amplitudes, labelled 000 to 111. 10 qubits: 2¹⁰ = 1,024."
         />
       </Part>
       )}
@@ -323,15 +329,15 @@ export default function TensorProductsChapter({ page = 0 }) {
         />
 
         <Rail>
-          <Takeaway>
-            A ⊗ B is the block matrix with blocks A[i][j] · B. A one-qubit gate G
-            on the first of two qubits is G ⊗ I; on the second it is I ⊗ G.
-          </Takeaway>
-
           <Trap
             claim="X on the first qubit is just X; there is no need for a 4 × 4 matrix."
             truth="The state of two qubits is a column of four, and only a 4 × 4 matrix acts on it. X ⊗ I is that matrix. It says what happens to the second qubit too: nothing."
           />
+
+          <Takeaway>
+            A ⊗ B is the block matrix with blocks A[i][j] · B. A one-qubit gate G
+            on the first of two qubits is G ⊗ I; on the second it is I ⊗ G.
+          </Takeaway>
         </Rail>
         </Split>
 
@@ -406,16 +412,16 @@ export default function TensorProductsChapter({ page = 0 }) {
         />
 
         <Rail>
+          <Trap
+            claim="(A ⊗ B)(C ⊗ D) = AC ⊗ BD means the order of gates never matters."
+            truth="It means gates on different qubits can be reordered. Two gates on the same qubit still multiply in order: AC is not CA in general."
+          />
+
           <Takeaway>
             (A ⊗ B)(|a⟩ ⊗ |b⟩) = A|a⟩ ⊗ B|b⟩ and (A ⊗ B)(C ⊗ D) = AC ⊗ BD.
             Gates on different qubits act independently. CNOT is not a tensor
             product.
           </Takeaway>
-
-          <Trap
-            claim="(A ⊗ B)(C ⊗ D) = AC ⊗ BD means the order of gates never matters."
-            truth="It means gates on different qubits can be reordered. Two gates on the same qubit still multiply in order: AC is not CA in general."
-          />
         </Rail>
         </Split>
 
@@ -486,15 +492,15 @@ export default function TensorProductsChapter({ page = 0 }) {
         />
 
         <Rail>
-          <Takeaway>
-            A product state is (a, b) ⊗ (c, d). A state that is not a product
-            state is entangled, and most two-qubit states are entangled.
-          </Takeaway>
-
           <Trap
             claim="A state with all four amplitudes nonzero must be entangled."
             truth="(½, ½, ½, ½) has all four nonzero and is |+⟩ ⊗ |+⟩. What matters is how the four numbers relate to each other, which part 06 makes exact."
           />
+
+          <Takeaway>
+            A product state is (a, b) ⊗ (c, d). A state that is not a product
+            state is entangled, and most two-qubit states are entangled.
+          </Takeaway>
         </Rail>
         </Split>
 
@@ -569,11 +575,6 @@ export default function TensorProductsChapter({ page = 0 }) {
         />
 
         <Rail>
-          <Takeaway>
-            A two-qubit state factors exactly when α00 α11 − α01 α10 = 0. The
-            Bell state gives ½, so it is entangled.
-          </Takeaway>
-
           <RealWorld title="How entangled, not only whether">
             The size of the same number measures how entangled a state is.
             Twice its size, 2|α00 α11 − α01 α10|, is called the concurrence of
@@ -581,6 +582,11 @@ export default function TensorProductsChapter({ page = 0 }) {
             state. For three or more qubits a single number is no longer
             enough.
           </RealWorld>
+
+          <Takeaway>
+            A two-qubit state factors exactly when α00 α11 − α01 α10 = 0. The
+            Bell state gives ½, so it is entangled.
+          </Takeaway>
         </Rail>
         </Split>
 
@@ -628,6 +634,14 @@ export default function TensorProductsChapter({ page = 0 }) {
             Qiskit's. When you compare a book with a program, check the order
             first.
           </p>
+          <p>
+            Here is how parts 01 to 06 map onto the app. Its circuit tools draw
+            q0 as the top wire, but q0 is the right character of a label. So on
+            two qubits, the "first qubit" of this chapter, the left character,
+            is q1, the second wire. X ⊗ I from part 03 is X on q1, and the
+            CNOT of part 04, controlled by the first qubit, is a CNOT with
+            control q1 and target q0.
+          </p>
         </Prose>
 
         <Figure
@@ -653,16 +667,16 @@ export default function TensorProductsChapter({ page = 0 }) {
         />
 
         <Rail>
+          <Trap
+            claim="If the simulator says the outcome 01 is likely, q0 was 0 and q1 was 1."
+            truth="In this app q0 is the rightmost character, so 01 means q1 = 0 and q0 = 1. Reading it the textbook way swaps the two qubits."
+          />
+
           <Takeaway>
             Textbooks write |q0 q1⟩; Qiskit and this app write |q1 q0⟩, so q0 is
             the rightmost character of a label. X on q0 is X ⊗ I in one order
             and I ⊗ X in the other.
           </Takeaway>
-
-          <Trap
-            claim="If the simulator says the outcome 01 is likely, q0 was 0 and q1 was 1."
-            truth="In this app q0 is the rightmost character, so 01 means q1 = 0 and q0 = 1. Reading it the textbook way swaps the two qubits."
-          />
         </Rail>
         </Split>
 
@@ -724,7 +738,7 @@ export default function TensorProductsChapter({ page = 0 }) {
         lede={<>The reading ends here. The lab below builds products of two states, tests any four amplitudes, and shows the 4 × 4 matrix of a gate on either qubit in either order. Next in the course is <LessonLink id="probability_for_quantum" />, and the capstone, the <Link to="/projects/statevector-simulator-from-scratch" className="lesson-link">statevector simulator project</Link>, applies gates with exactly these tensor products.</>}
         settled={[
           'Compute (a, b) ⊗ (c, d) and label the entries 00 to 11.',
-          'Count the 2^n amplitudes of n qubits.',
+          'Count the 2ⁿ amplitudes of n qubits.',
           'Write G ⊗ I and I ⊗ G as 4 × 4 block matrices.',
           'Use the product rule, and explain why CNOT is not a tensor product.',
           'Test whether a two-qubit state factors, and find its factors.',

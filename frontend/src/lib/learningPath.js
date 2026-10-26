@@ -71,7 +71,7 @@ export const LESSON_BLURBS = {
   superposition: 'What a superposition is, why it is not a hidden coin, and how phase and interference use it.',
   measurement: 'What happens when you read a qubit, and how to predict the result.',
   entanglement: 'Two qubits that share one state, so neither has a state of its own.',
-  complex_numbers: 'The numbers amplitudes are made of: the complex plane, polar form, e^iθ, conjugates and phase.',
+  complex_numbers: 'What amplitudes are made of: the complex plane, polar form, Euler’s formula, conjugates and phase.',
   vectors_and_kets: 'States as lists of complex numbers: kets, inner products, length, bases and projection.',
   matrices_and_operators: 'Gates and observables as matrices: products, adjoints, unitaries, eigenvalues and commutators.',
   tensor_products: 'How qubits combine: the tensor product of states and gates, and the test for entanglement.',

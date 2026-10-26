@@ -70,6 +70,17 @@ describe('tinySimulator: the numbers the code track prints', () => {
     expect(formatState(finalState('reference'), 2)).toBe('0.5|00⟩ + 0.5|01⟩ + 0.5i|10⟩ − 0.5i|11⟩')
   })
 
+  it('agrees with the code track and with Qiskit on a mixed circuit', () => {
+    // X 0, H 1, CX 1->2, S 2, CX 0->2, H 2. The code track's run() printed
+    // 0.5|100> - 0.5|101> + 0.5i|110> + 0.5i|111> (backend venv, numpy), and
+    // Qiskit's Statevector gave the same amplitudes at the bit-reversed labels.
+    const ops = [['X', [0]], ['H', [1]], ['CX', [1, 2]], ['S', [2]], ['CX', [0, 2]], ['H', [2]]].map(([gate, qubits]) => ({ gate, qubits }))
+    const psi = runCircuit(3, ops).at(-1)
+    close(psi, [[0, 0], [0, 0], [0, 0], [0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, 0.5]])
+    expect(formatState(psi, 3)).toBe('0.5|100⟩ − 0.5|101⟩ + 0.5i|110⟩ + 0.5i|111⟩')
+    expect([4, 5, 6, 7].map((i) => qiskitLabel(i, 3))).toEqual(['001', '101', '011', '111'])
+  })
+
   it('samples only the possible outcomes, repeatably (step 5)', () => {
     const p = probabilities(finalState('bell'))
     expect(p.map((x) => Number(x.toFixed(4)))).toEqual([0.5, 0, 0, 0.5])
@@ -97,6 +108,9 @@ describe('tinySimulator: the numbers the code track prints', () => {
     expect(formatAmp([R, 0])).toBe('0.7071')
     expect(formatAmp([0, -0.5])).toBe('−0.5i')
     expect(formatAmp([0, 1])).toBe('i')
+    // H, S, H on one qubit: (1 + i)/2 and (1 − i)/2, bracketed so each reads as one amplitude
+    const hsh = runCircuit(1, [{ gate: 'H', qubits: [0] }, { gate: 'S', qubits: [0] }, { gate: 'H', qubits: [0] }]).at(-1)
+    expect(formatState(hsh, 1)).toBe('(0.5 + 0.5i)|0⟩ + (0.5 − 0.5i)|1⟩')
     expect(formatAmp([-1e-17, 0])).toBe('0')
     expect(phaseDeg([0, 0.5])).toBeCloseTo(90, 9)
     expect(phaseDeg([0, -0.5])).toBeCloseTo(270, 9)

@@ -13,7 +13,7 @@ import {
  * Two complex numbers z₁ and z₂, each set by length r and angle θ with
  * sliders or by dragging on the plane. The lab shows the sum (drawn tip to
  * tail), the product, the conjugate of z₁, both squared lengths and the
- * interference |z₁ + z₂|². Turn mode multiplies z₁ by e^iφ again and again
+ * interference |z₁ + z₂|². Turn mode multiplies z₁ by e^{iφ} again and again
  * and draws the trail, so the reader sees a length that never changes and an
  * angle that grows by φ each press.
  *
@@ -121,8 +121,8 @@ export default function ComplexLab({ lesson }) {
           <>
             <Dial label="Turn angle φ" value={phi} min={-180} max={180} step={5} unit="°" onChange={(v) => { setPhi(v); setPresses(0) }} aria="Turn angle phi" />
             <div style={row}>
-              <button type="button" className="btn-secondary btn-sm" onClick={() => setPresses((p) => Math.min(p + 1, 72))}>
-                Multiply by e^iφ
+              <button type="button" className="btn-secondary btn-sm" aria-label="Multiply by e to the i phi" onClick={() => setPresses((p) => Math.min(p + 1, 72))}>
+                Multiply by e<sup>iφ</sup>
               </button>
               <button type="button" className="btn-secondary btn-sm" onClick={() => setPresses(0)}>Reset turns</button>
             </div>
@@ -171,7 +171,7 @@ export default function ComplexLab({ lesson }) {
         ) : (
           <dl style={facts}>
             <Fact label="Presses">{presses}</Fact>
-            <Fact label="w = z₁ × (e^iφ)ⁿ">{fmtC(w)}</Fact>
+            <Fact label={<>w = z₁ × (e<sup>iφ</sup>)<sup>n</sup></>}>{fmtC(w)}</Fact>
             <Fact label="|w|">{fmt(abs(w))}</Fact>
             <Fact label="Angle of w">{abs(w) > 1e-9 ? fmtDeg(argDeg(w)) : 'undefined'}</Fact>
           </dl>

@@ -57,7 +57,7 @@ import './chapters.css'
 const FIGURES = ['correlator', 'strategies', 'angles', 'ladder', 'noise', 'ghz', 'detect']
 
 const RECORD = [
-  { k: 'Assumes', v: <><LessonLink id="entanglement" />, <LessonLink id="density_matrices" /> and <LessonLink id="quantum_entropy" />: the CHSH game, Bell states, ρ and noisy pairs.</> },
+  { k: 'Assumes', v: <><LessonLink id="entanglement" />, <LessonLink id="density_matrices" />, <LessonLink id="quantum_channels" /> and <LessonLink id="quantum_entropy" />: the CHSH game, Bell states, ρ, noisy pairs and the partial transpose test.</> },
   { k: 'Figures', v: '7, each computed from the correlations it shows' },
   { k: 'Practice', v: 'Seven worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
@@ -203,9 +203,11 @@ export default function BellInequalitiesChapter({ page = 0 }) {
             are each ±2, so |S| ≤ 2. That is the CHSH inequality.
           </p>
           <p>
-            The game is the same test. Alice and Bob win a round when their
-            answers agree, except when both questions were 1. So the win rate
-            is ½ + S/8, and |S| ≤ 2 is the 75% ceiling.
+            The game is the same test. Write an answer bit 0 as +1 and 1 as
+            −1, and let question 0 or 1 pick setting 0 or 1. Alice and Bob win
+            a round when their answers agree, except when both questions were
+            1, where they must differ. So the win rate is ½ + S/8, and
+            |S| ≤ 2 is the 75% ceiling.
           </p>
         </Prose>
 
@@ -272,7 +274,10 @@ export default function BellInequalitiesChapter({ page = 0 }) {
           <p>
             These are the axes of the game in the{' '}
             <LessonLink id="entanglement" /> lesson, and ½ + 2√2/8 =
-            cos²(22.5°) ≈ 0.854 is the win rate it found.
+            cos²(22.5°) ≈ 0.854 is the win rate it found. The Bell/CHSH
+            project quotes half these angles, 0°, 45°, 22.5° and −22.5°,
+            because it gives the rotation angle θ of its circuit, and the Bloch
+            angle is 2θ. Both describe the same four axes.
           </p>
           <p>
             Entanglement is needed. For a product state the outcomes of the two
@@ -371,7 +376,7 @@ export default function BellInequalitiesChapter({ page = 0 }) {
           title="The bound at the standard angles"
           question="With A0 = Z, A1 = X, B0 = (Z + X)/√2 and B1 = (Z − X)/√2, compute C² and the largest eigenvalue of C."
           steps={[
-            { do: '[Z, X] = 2iY, and [B0, B1] = −[Z, X] = −2iY.', why: 'Expand (Z + X)(Z − X) − (Z − X)(Z + X).' },
+            { do: '[Z, X] = 2iY, and [B0, B1] = −[Z, X] = −2iY.', why: 'B0B1 − B1B0 = ½[(Z + X)(Z − X) − (Z − X)(Z + X)] = XZ − ZX.' },
             { do: '[A0, A1] ⊗ [B0, B1] = (2iY) ⊗ (−2iY) = 4 Y⊗Y.', why: 'i times −i is 1.' },
             { do: 'C² = 4I − 4 Y⊗Y. Y⊗Y has eigenvalues ±1, so C² has eigenvalues 0 and 8.', why: 'Its largest eigenvalue comes from Y⊗Y = −1.' },
             { do: 'Φ+ has Y⊗Y = −1, so it reaches C² = 8 and S = √8 = 2√2.', why: 'Y⊗Y|00⟩ = −|11⟩ and Y⊗Y|11⟩ = −|00⟩.' },
@@ -419,15 +424,17 @@ export default function BellInequalitiesChapter({ page = 0 }) {
           <MathText value="S \;=\; 2\sqrt 2\, v \;>\; 2 \quad\Longleftrightarrow\quad v \;>\; \tfrac{1}{\sqrt 2} \approx 0.707" display />
           <p>
             The partial transpose test of the{' '}
-            <LessonLink id="quantum_channels" /> lesson shows this state is
-            entangled for every v above 1/3. So between 1/3 and 0.707 the pair
-            is entangled and still fails to violate the CHSH inequality.
+            <LessonLink id="quantum_channels" /> lesson decides whether it is
+            entangled. Transposing one half gives eigenvalues (1 + v)/4 three
+            times and (1 − 3v)/4 once, and the last is negative for every v
+            above 1/3. So between 1/3 and 0.707 the pair is entangled and still
+            fails to violate the CHSH inequality.
           </p>
           <p>
             Reinhard Werner showed in 1989 that this is not a weakness of one
-            test: for part of that range a local model reproduces every
-            projective measurement the pair allows. Entanglement is needed for
-            a violation, but it is not enough.
+            test: for v up to 1/2, a local model reproduces every projective
+            measurement the pair allows. Entanglement is needed for a
+            violation, but it is not enough.
           </p>
         </Prose>
 
@@ -473,7 +480,7 @@ export default function BellInequalitiesChapter({ page = 0 }) {
         index={6}
         eyebrow="Three qubits"
         title="GHZ: a contradiction with no statistics"
-        lede="CHSH beats lists of answers on average. With three qubits there is an argument where every single run of four kinds of test contradicts them."
+        lede="CHSH beats lists of answers only on average. With three qubits, four predictions that hold with certainty contradict every list."
       >
         <Split>
         <Prose>
@@ -577,10 +584,13 @@ export default function BellInequalitiesChapter({ page = 0 }) {
           </p>
           <p>
             In 2015 three groups closed locality and detection in one
-            experiment each: Delft, with electron spins in diamond 1.3 km
-            apart, and Vienna and NIST, with photons. The 2022 Nobel Prize in
-            Physics went to Alain Aspect, John Clauser and Anton Zeilinger for
-            this line of work.
+            experiment each: Hensen and colleagues in Delft, with electron
+            spins in diamond 1.3 km apart, and Giustina and colleagues in
+            Vienna and Shalm and colleagues at NIST, with photons. The 2022
+            Nobel Prize in Physics went to Alain Aspect, John Clauser and Anton
+            Zeilinger for experiments with entangled photons that established
+            the violation of Bell inequalities and pioneered quantum
+            information science, work that began decades before 2015.
           </p>
         </Prose>
 
@@ -663,8 +673,8 @@ export default function BellInequalitiesChapter({ page = 0 }) {
         <Rail>
           <Takeaway>
             Local models obey |S| ≤ 2. Quantum pairs reach 2√2 and no more.
-            Noise, missed detections and slow settings can hide the gap, and
-            the 2015 tests ruled all of them out together.
+            Noise shrinks the gap. Missed detections and slow settings could
+            fake it, and the 2015 tests closed both loopholes together.
           </Takeaway>
 
           <SelfCheck
@@ -694,7 +704,7 @@ export default function BellInequalitiesChapter({ page = 0 }) {
           },
           {
             k: 'Device-independent protocols',
-            v: <>Key distribution whose security rests on a measured violation, not on trusting the hardware. The <LessonLink id="quantum_networking" /> lesson covers the networks such keys would travel over.</>,
+            v: <>Key distribution whose security rests on a measured violation, not on trusting the hardware. The <LessonLink id="entanglement_based_qkd" /> lesson builds one on the CHSH test of this chapter.</>,
           },
           {
             k: 'Why 2√2',

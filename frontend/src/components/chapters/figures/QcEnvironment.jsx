@@ -13,8 +13,9 @@ import SettledReadout from './SettledReadout'
  *
  * The environment is one extra qubit E that starts in |0⟩. Two interactions:
  *
- *  - Leak: the qubit hands its excitation to E, |1⟩|0⟩ → cos θ|1⟩|0⟩ +
- *    sin θ|0⟩|1⟩. Tracing E away is amplitude damping with p = sin²θ.
+ *  - Leak: the qubit hands its excitation to E, |1⟩|0⟩ → cos θ|1⟩|0⟩ −
+ *    sin θ|0⟩|1⟩ (the sign dampingUnitary uses, so K₁ = −√p|0⟩⟨1|).
+ *    Tracing E away is amplitude damping with p = sin²θ.
  *  - Look: E turns by θ only when the qubit is |1⟩, so E partly records the
  *    Z value. Tracing E away multiplies the coherence by cos θ, a phase flip
  *    with p = (1 − cos θ)/2. At θ = 90° the interaction is a CNOT.

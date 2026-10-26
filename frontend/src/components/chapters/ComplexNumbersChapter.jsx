@@ -65,10 +65,10 @@ const RECAP = [
   { claim: 'i is a number with i² = −1, and a + bi is the point (a, b) on the complex plane.', rests: 'The real part a is read along the horizontal axis, the imaginary part b up the vertical one (Fig. 1).' },
   { claim: 'Add part by part; multiply by FOIL and replace i² with −1.', rests: '(1 + 2i)(3 − i) = 3 − i + 6i − 2i² = 5 + 5i. Multiplying by i turns a point a quarter turn (Fig. 2).' },
   { claim: 'Every complex number has a length |z| = √(a² + b²) and an angle θ.', rests: 'θ comes from atan2(b, a), which reads the signs of a and b; atan(b/a) alone is wrong when a < 0 (Fig. 3).' },
-  { claim: 'e^{iθ} = cos θ + i sin θ, a point on the unit circle, and z = r e^{iθ}.', rests: 'Both sides start at 1 and change at the rate i times themselves (Fig. 4).' },
-  { claim: 'Multiplying multiplies lengths and adds angles.', rests: 'r₁e^{iθ₁} r₂e^{iθ₂} = r₁r₂ e^{i(θ₁ + θ₂)}; FOIL agrees (Fig. 5).' },
+  { claim: <>e<sup>iθ</sup> = cos θ + i sin θ, a point on the unit circle, and z = r e<sup>iθ</sup>.</>, rests: 'Both sides start at 1 and change at the rate i times themselves (Fig. 4).' },
+  { claim: 'Multiplying multiplies lengths and adds angles.', rests: <>r₁e<sup>iθ₁</sup> × r₂e<sup>iθ₂</sup> = r₁r₂ e<sup>i(θ₁ + θ₂)</sup>; FOIL agrees (Fig. 5).</> },
   { claim: 'The conjugate z̄ = a − bi is a reflection, and z z̄ = |z|².', rests: 'Opposite angles add to 0. Divide by w by multiplying top and bottom by w̄ (Fig. 6).' },
-  { claim: 'A global phase changes no probability; a relative phase can.', rests: '|e^{iθ}α|² = |α|², but |α + β|² depends on the angle between α and β (Fig. 7).' },
+  { claim: 'A global phase changes no probability; a relative phase can.', rests: <>|e<sup>iθ</sup>α|² = |α|², but |α + β|² depends on the angle between α and β (Fig. 7).</> },
   { claim: 'Two equal arrows add to a squared length 2r²(1 + cos Δ), from 4r² down to 0.', rests: 'The cross term 2 Re(z₁ z̄₂). This is interference (Fig. 8).' },
 ]
 
@@ -94,7 +94,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
             <li>Place a + bi on the complex plane and read off its real and imaginary parts.</li>
             <li>Add, multiply and divide complex numbers by hand.</li>
             <li>Convert between a + bi and length and angle, getting the quadrant right.</li>
-            <li>Use e^iθ = cos θ + i sin θ, and multiply by adding angles.</li>
+            <li>Use e<sup>iθ</sup> = cos θ + i sin θ, and multiply by adding angles.</li>
             <li>Say why a global phase changes nothing measurable and a relative phase can.</li>
             <li>Compute |z₁ + z₂|² and explain how two amplitudes cancel.</li>
           </ul>
@@ -121,8 +121,8 @@ export default function ComplexNumbersChapter({ page = 0 }) {
           <MathText value="i^2 = -1" display />
           <p>
             Everything else follows from that rule and ordinary algebra. A
-            complex number is any number of the form a + bi, where a and b are
-            real numbers. The number a is called the real part of z. The
+            complex number is any number of the form z = a + bi, where a and b
+            are real numbers. The number a is called the real part of z. The
             number b is called the imaginary part. For z = 3 + 2i the real
             part is 3 and the imaginary part is 2. Note that the imaginary part
             is the real number 2, not 2i.
@@ -287,7 +287,8 @@ export default function ComplexNumbersChapter({ page = 0 }) {
           <MathText value="a = r\cos\theta, \qquad b = r\sin\theta" display />
           <p>
             Going the other way is where mistakes happen. tan θ = b/a, so it is
-            tempting to write θ = atan(b/a). But 1 + i and −1 − i have the same
+            tempting to write θ = atan(b/a), where atan, the inverse tangent,
+            gives the angle between −90° and 90° whose tangent is b/a. But 1 + i and −1 − i have the same
             ratio b/a = 1, and they point in opposite directions. The ratio
             has lost the signs. The function atan2(b, a), found in every
             programming language, looks at the signs of a and b separately and
@@ -297,7 +298,9 @@ export default function ComplexNumbersChapter({ page = 0 }) {
           </p>
           <p>
             By hand: compute atan(b/a). If a &gt; 0 it is the answer. If a &lt; 0,
-            add 180° (or subtract 180°) to land in the left half of the plane.
+            the point is in the left half of the plane: add 180° when b ≥ 0 and
+            subtract 180° when b &lt; 0, which keeps θ between −180° and 180°.
+            If a = 0, the point is on the imaginary axis and θ is 90° or −90°.
           </p>
         </Prose>
 
@@ -349,7 +352,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
         id="part-euler"
         index={4}
         eyebrow="Euler’s formula"
-        title="e^iθ is the point on the unit circle at angle θ"
+        title={<>e<sup>iθ</sup> is the point on the unit circle at angle θ</>}
         lede="Leonhard Euler found a formula that joins the exponential function to the circle. It turns every length and angle into a short product, and it makes multiplication easy."
       >
         <Split>
@@ -358,34 +361,38 @@ export default function ComplexNumbersChapter({ page = 0 }) {
           <MathText value="e^{i\theta} = \cos\theta + i\sin\theta" display />
           <p>
             The right side is the point (cos θ, sin θ). Its length is
-            √(cos²θ + sin²θ) = 1. So e^iθ always lies on the unit circle, the
+            √(cos²θ + sin²θ) = 1. So e<sup>iθ</sup> always lies on the unit circle, the
             circle of radius 1 around the origin, at angle θ. At θ = 0° it is 1.
             At 90° it is i. At 180° it is −1:
           </p>
           <MathText value="e^{i\pi} = -1" display />
           <p>
-            Here π radians is 180°. Formulas with e use radians; the figures
-            here use degrees, and 180° = π radians.
+            Here e ≈ 2.718 is the base of the natural exponential, and the
+            angle is in radians: π radians is 180°. The figures and examples
+            in this chapter use degrees, so e<sup>i90°</sup> is short for
+            e<sup>iπ/2</sup>.
           </p>
           <p>
-            Why is it true? Think of θ as time and follow the point
-            g(θ) = cos θ + i sin θ. Its rate of change is
-            −sin θ + i cos θ. Multiply g by i and you get
-            i cos θ + i² sin θ = −sin θ + i cos θ, the same thing. So g changes
-            at the rate i × g, and g(0) = 1. The exponential e^kθ is the
-            function that starts at 1 and changes at the rate k times itself.
-            With k = i, both sides of Euler’s formula obey the same rule from
-            the same start, so they are the same function. The rule also
-            explains the circle: the velocity i × g is the position turned a
-            quarter turn, always at right angles to the radius, so the point
-            never moves closer or farther from the origin.
+            Why is it true? This paragraph uses derivatives (rates of change)
+            from calculus. Nothing later depends on it, so skip it if you have
+            not met them. Follow the point g(θ) = cos θ + i sin θ as θ grows,
+            in radians. Its rate of change is −sin θ + i cos θ. Multiply g by i
+            and you get i cos θ + i² sin θ = −sin θ + i cos θ, the same thing.
+            So g changes at the rate i × g, and g(0) = 1. The exponential
+            e<sup>kθ</sup> is the function that starts at 1 and changes at the
+            rate k times itself. With k = i, both sides of Euler’s formula obey
+            the same rule from the same start, so they are the same function.
+            The rule also explains the circle: the velocity i × g is the
+            position turned a quarter turn, always at right angles to the
+            radius, so the point never moves closer to or farther from the
+            origin.
           </p>
         </Prose>
 
         <Figure
           id="euler"
-          label="e^iθ walks round the unit circle"
-          caption="Drag θ from 0° to 360°. The point e^iθ goes once round the dashed circle of radius 1. Its horizontal shadow is cos θ and its vertical shadow is sin θ. The chips jump to 0°, 90°, 180° and 270°, where e^iθ is 1, i, −1 and −i. The length always reads 1.000."
+          label="The point at angle θ walks round the unit circle"
+          caption={<>Drag θ from 0° to 360°. The point e<sup>iθ</sup> goes once round the dashed circle of radius 1. Its horizontal shadow is cos θ and its vertical shadow is sin θ. The chips jump to 0°, 90°, 180° and 270°, where e<sup>iθ</sup> is 1, i, −1 and −i. The length always reads 1.000.</>}
         >
           <CxEuler />
         </Figure>
@@ -407,7 +414,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
             their angles. In words: the product is the first arrow, stretched
             by the second length and turned by the second angle. Multiplying
             by i is the special case of length 1 and angle 90°, the quarter
-            turn of part 02. Multiplying by e^iθ turns by θ and does not
+            turn of part 02. Multiplying by e<sup>iθ</sup> turns by θ and does not
             stretch at all.
           </p>
         </Prose>
@@ -415,7 +422,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
         <Figure
           id="turn"
           label="Multiplying is turning and stretching"
-          caption="Set the length and angle of z and of w. The thick arrow is the product zw, computed by FOIL in a + bi form. Its length is always the product of the two lengths and its angle the sum of the two angles. With z = 2e^i30° and w = 1.5e^i60°, zw = 3i: length 3, angle 90°."
+          caption={<>Set the length and angle of z and of w. The thick arrow is the product zw, computed by FOIL in a + bi form. Its length is always the product of the two lengths and its angle the sum of the two angles (less 360° when the sum passes 180°). With z = 2e<sup>i30°</sup> and w = 1.5e<sup>i60°</sup>, zw = 3i: length 3, angle 90°.</>}
         >
           <CxTurnStretch />
         </Figure>
@@ -424,9 +431,9 @@ export default function ComplexNumbersChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="Multiply in polar form, check with FOIL"
-          question="Multiply z = 2e^i30° by w = 3e^i60°. Check the answer in a + bi form."
+          question={<>Multiply z = 2e<sup>i30°</sup> by w = 3e<sup>i60°</sup>. Check the answer in a + bi form.</>}
           steps={[
-            { do: 'Lengths multiply: 2 × 3 = 6. Angles add: 30° + 60° = 90°. So zw = 6e^i90° = 6i.', why: 'Polar form.' },
+            { do: <>Lengths multiply: 2 × 3 = 6. Angles add: 30° + 60° = 90°. So zw = 6e<sup>i90°</sup> = 6i.</>, why: 'Polar form.' },
             { do: 'z = 2 cos 30° + 2i sin 30° = 1.732 + i. w = 3 cos 60° + 3i sin 60° = 1.5 + 2.598i.', why: 'a = r cos θ, b = r sin θ.' },
             { do: 'Real part: 1.732 × 1.5 − 1 × 2.598 = 2.598 − 2.598 = 0.', why: 'ac − bd.' },
             { do: 'Imaginary part: 1.732 × 2.598 + 1 × 1.5 = 4.5 + 1.5 = 6.', why: 'ad + bc.' },
@@ -436,21 +443,21 @@ export default function ComplexNumbersChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            e^iθ = cos θ + i sin θ is on the unit circle at angle θ, and
-            e^iπ = −1. Writing z = r e^iθ, multiplication multiplies lengths
-            and adds angles.
+            e<sup>iθ</sup> = cos θ + i sin θ is on the unit circle at angle θ, and
+            e<sup>iπ</sup> = −1. Writing z = r e<sup>iθ</sup>, multiplication
+            multiplies lengths and adds angles.
           </Takeaway>
 
           <Trap
-            claim="Multiplying by e^iθ makes a number bigger, because it is an exponential."
-            truth="|e^iθ| = 1 for every real θ. Multiplying by it only turns the arrow by θ. The length is unchanged."
+            claim={<>Multiplying by e<sup>iθ</sup> makes a number bigger, because it is an exponential.</>}
+            truth={<>|e<sup>iθ</sup>| = 1 for every real θ. Multiplying by it only turns the arrow by θ. The length is unchanged.</>}
           />
         </Rail>
         </Split>
 
         <SelfCheck
-          question="What is e^i90° × e^i90°, and what rule from part 01 does that confirm?"
-          answer="The angles add to 180°, so the product is e^i180° = −1. Since e^i90° = i, this says i × i = −1: the rule we started with."
+          question={<>What is e<sup>i90°</sup> × e<sup>i90°</sup>, and what rule from part 01 does that confirm?</>}
+          answer={<>The angles add to 180°, so the product is e<sup>i180°</sup> = −1. Since e<sup>i90°</sup> = i, this says i × i = −1: the rule we started with.</>}
         />
       </Part>
       )}
@@ -473,8 +480,8 @@ export default function ComplexNumbersChapter({ page = 0 }) {
           <p>
             It keeps the real part and changes the sign of the imaginary part.
             On the plane that is a reflection in the real axis: the same
-            length, the opposite angle. In polar form the conjugate of r e^iθ
-            is r e^−iθ. Physics books often write z* for the conjugate; it is
+            length, the opposite angle. In polar form the conjugate of r e<sup>iθ</sup>
+            is r e<sup>−iθ</sup>. Physics books often write z* for the conjugate; it is
             the same thing.
           </p>
           <p>
@@ -554,13 +561,14 @@ export default function ComplexNumbersChapter({ page = 0 }) {
             part needs only that rule. The physics is taught in that lesson.
           </p>
           <p>
-            The phase of a complex number is its angle θ. Multiplying by e^iθ
-            changes the phase and leaves the length alone. Now there are two
+            We write such a state as the pair (α, β). The phase of a complex
+            number is its angle θ. Multiplying by e<sup>iθ</sup> changes the
+            phase and leaves the length alone. Now there are two
             different things you could do to a state.
           </p>
           <p>
-            A global phase multiplies every amplitude by the same e^iθ. Each
-            length is unchanged, so |e^iθ α|² = |α|² and every probability is
+            A global phase multiplies every amplitude by the same e<sup>iθ</sup>.
+            Each length is unchanged, so |e<sup>iθ</sup>α|² = |α|² and every probability is
             unchanged. In fact no measurement at all can detect a global
             phase, so states that differ only by one are treated as the same
             state.
@@ -571,7 +579,8 @@ export default function ComplexNumbersChapter({ page = 0 }) {
           </p>
           <MathText value="\alpha = \tfrac{1}{\sqrt 2}, \qquad \beta = \tfrac{1}{\sqrt 2}\, e^{i\varphi}" display />
           <p>
-            For every φ, |α|² = |β|² = ½. But a Hadamard gate, from the{' '}
+            Write this state as (1/√2)(1, e<sup>iφ</sup>): the number in front
+            multiplies both entries. For every φ, |α|² = |β|² = ½. But a Hadamard gate, from the{' '}
             <LessonLink id="single_gates" /> lesson, followed by a measurement
             gives the first outcome with probability |α + β|²/2, and that sum
             depends on the angle between the two arrows: it is (1 + cos φ)/2.
@@ -584,7 +593,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
         <Figure
           id="phase"
           label="Global phase against relative phase"
-          caption="The two arrows are the amplitudes α and β of (1/√2)(1, e^iφ), both multiplied by a global phase e^iθ. Drag θ: both arrows turn together and no bar moves. Drag φ: only β turns, |α|² and |β|² stay at 0.500, and |α + β|²/2 falls from 1.000 at 0° to 0.000 at 180°."
+          caption={<>The two arrows are the amplitudes α and β of (1/√2)(1, e<sup>iφ</sup>), both multiplied by a global phase e<sup>iθ</sup>. Drag θ: both arrows turn together and no bar moves. Drag φ: only β turns, |α|² and |β|² stay at 0.500, and |α + β|²/2 falls from 1.000 at 0° to 0.000 at 180°.</>}
         >
           <CxPhase />
         </Figure>
@@ -593,19 +602,19 @@ export default function ComplexNumbersChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="A phase that shows and one that does not"
-          question="For the state (1/√2)(1, e^iφ), find |α|², |β|² and |α + β|²/2 at φ = 90°. Then multiply both amplitudes of (0.6, 0.8i) by e^i40° and find |α|²."
+          question={<>For the state (1/√2)(1, e<sup>iφ</sup>), find |α|², |β|² and |α + β|²/2 at φ = 90°. Then multiply both amplitudes of (0.6, 0.8i) by e<sup>i40°</sup> and find |α|².</>}
           steps={[
-            { do: 'At φ = 90°, β = i/√2. |α|² = ½ and |β|² = |i|²/2 = ½.', why: '|e^iφ| = 1.' },
+            { do: 'At φ = 90°, β = i/√2. |α|² = ½ and |β|² = |i|²/2 = ½.', why: <>|e<sup>iφ</sup>| = 1.</> },
             { do: 'α + β = (1 + i)/√2, so |α + β|² = (1 + 1)/2 = 1 and |α + β|²/2 = 0.5.', why: '|1 + i|² = 2.' },
-            { do: 'Global phase: |e^i40° × 0.6|² = 1 × 0.36 = 0.36.', why: 'Lengths multiply, and |e^i40°| = 1.' },
+            { do: <>Global phase: |e<sup>i40°</sup> × 0.6|² = 1 × 0.36 = 0.36.</>, why: <>Lengths multiply, and |e<sup>i40°</sup>| = 1.</> },
           ]}
           answer={<p>At φ = 90° the three numbers are 0.5, 0.5 and 0.5; at φ = 0° the last would be 1. The global phase leaves |α|² at 0.36, exactly as before.</p>}
         />
 
         <Rail>
           <Takeaway>
-            A global phase multiplies every amplitude by the same e^iθ and
-            changes no probability. A relative phase changes the angle between
+            A global phase multiplies every amplitude by the same e<sup>iθ</sup>
+            and changes no probability. A relative phase changes the angle between
             amplitudes, and a later gate can turn it into a change of
             probability.
           </Takeaway>
@@ -619,7 +628,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
 
         <SelfCheck
           question="Is the state (i/√2, i/√2) different from (1/√2, 1/√2)?"
-          answer="No. The first is the second multiplied by i = e^i90°, a global phase. Every probability, including |α + β|²/2 = 1, is the same, so they are the same state."
+          answer={<>No. The first is the second multiplied by i = e<sup>i90°</sup>, a global phase. Every probability, including |α + β|²/2 = 1, is the same, so they are the same state.</>}
         />
       </Part>
       )}
@@ -676,7 +685,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="Two unit arrows 120° apart"
-          question="Add z₁ = 1 and z₂ = e^i120°, and find |z₁ + z₂|²."
+          question={<>Add z₁ = 1 and z₂ = e<sup>i120°</sup>, and find |z₁ + z₂|².</>}
           steps={[
             { do: 'z₂ = cos 120° + i sin 120° = −0.5 + 0.866i.', why: 'Euler’s formula.' },
             { do: 'z₁ + z₂ = 0.5 + 0.866i.', why: 'Add part by part.' },
@@ -701,7 +710,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
 
         <SelfCheck
           question="Two amplitudes are each ½, one with phase 0° and one with phase 180°. What is the squared length of their sum?"
-          answer="½ + ½e^i180° = ½ − ½ = 0, so the squared length is 0. With 2r²(1 + cos Δ): 2 × ¼ × (1 − 1) = 0."
+          answer={<>½ + ½e<sup>i180°</sup> = ½ − ½ = 0, so the squared length is 0. With 2r²(1 + cos Δ): 2 × ¼ × (1 − 1) = 0.</>}
         />
       </Part>
       )}
@@ -725,8 +734,8 @@ export default function ComplexNumbersChapter({ page = 0 }) {
               </tr>
             </thead>
             <tbody>
-              {RECAP.map((r) => (
-                <tr key={r.claim}>
+              {RECAP.map((r, i) => (
+                <tr key={i}>
                   <th scope="row">{r.claim}</th>
                   <td>{r.rests}</td>
                 </tr>
@@ -763,11 +772,11 @@ export default function ComplexNumbersChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here. The lab below sets two complex numbers by length and angle, shows their sum, product and conjugate, and lets you turn one by e^iθ again and again. The next lesson, <LessonLink id="vectors_and_kets" />, puts these numbers into a list and calls it a state.</>}
+        lede={<>The reading ends here. The lab below sets two complex numbers by length and angle, shows their sum, product and conjugate, and lets you turn one by e<sup>iφ</sup> again and again. The next lesson, <LessonLink id="vectors_and_kets" />, puts these numbers into a list and calls it a state.</>}
         settled={[
           'Place a + bi on the plane and read its real and imaginary parts.',
           'Add, multiply and divide complex numbers.',
-          'Convert between a + bi and r e^iθ, with the right quadrant.',
+          <>Convert between a + bi and r e<sup>iθ</sup>, with the right quadrant.</>,
           'Multiply by multiplying lengths and adding angles.',
           'Tell a global phase from a relative phase, and compute |z₁ + z₂|².',
         ]}
@@ -778,7 +787,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
           },
           {
             k: 'Roots of unity',
-            v: 'The numbers e^i(360°k/n) split the unit circle into n equal steps. They are the building blocks of the quantum Fourier transform, met much later.',
+            v: <>The numbers e<sup>i·360°k/n</sup>, for k = 0, 1, …, n − 1, split the unit circle into n equal steps. They are the building blocks of the quantum Fourier transform, met much later.</>,
           },
           {
             k: 'Functions of a complex variable',

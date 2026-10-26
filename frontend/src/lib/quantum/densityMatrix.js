@@ -290,7 +290,7 @@ export function withEnvironment(rho, U) {
 const realMatrix = (rows) => rows.map((row) => row.map((v) => cx(v)))
 
 /**
- * The system leaks its excitation into the environment: |10⟩ → cos θ|10⟩ +
+ * The system leaks its excitation into the environment: |10⟩ → cos θ|10⟩ −
  * sin θ|01⟩ (and the reverse rotation on |01⟩). Its Kraus set is amplitude
  * damping with p = sin²θ.
  */

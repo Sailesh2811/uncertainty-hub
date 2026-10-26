@@ -175,12 +175,19 @@ export function formatAmp(a, digits = 4) {
   return `${part(re, digits)} ${im < 0 ? '−' : '+'} ${imText}`
 }
 
-/** The nonzero amplitudes of a state with their labels, e.g. "0.7071|00> + 0.7071|11>". */
+/**
+ * The nonzero amplitudes of a state with their labels, e.g. "0.7071|00> + 0.7071|11>".
+ * An amplitude with both a real and an imaginary part is bracketed,
+ * "(0.5 + 0.5i)|0>", so it cannot be read as two terms.
+ */
 export function formatState(psi, n) {
   const terms = psi
     .map((a, i) => ({ a, i }))
     .filter(({ a }) => cabs2(a) > 1e-12)
-    .map(({ a, i }) => `${formatAmp(a)}|${label(i, n)}⟩`)
+    .map(({ a, i }) => {
+      const text = formatAmp(a)
+      return `${text.includes(' ') ? `(${text})` : text}|${label(i, n)}⟩`
+    })
   return terms.reduce((out, t, k) => {
     if (k === 0) return t
     return t.startsWith('−') ? `${out} − ${t.slice(1)}` : `${out} + ${t}`

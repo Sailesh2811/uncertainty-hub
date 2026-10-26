@@ -40,7 +40,7 @@
       "title": "A positive sign does not mean no entanglement",
       "goal": "Find the noise at which S(A|B) turns positive, and check that the pair is still entangled there.",
       "predict": {
-        "question": "Mix Φ+ with white noise until S(A|B) is just above zero, near q = 0.26. Is the pair still entangled?",
+        "question": "Mix Φ+ with white noise until S(A|B) is just above zero, a little above q = 0.25. Is the pair still entangled?",
         "options": [
           "Yes, it stays entangled until q = 2/3",
           "No, a positive conditional entropy means no entanglement",

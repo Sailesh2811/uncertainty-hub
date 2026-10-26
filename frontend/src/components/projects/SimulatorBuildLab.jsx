@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import {
-  Dices, RotateCcw, Compass, Wand2, ArrowLeft, ArrowRight, Check, Target, Cpu, Plus, Undo2, SkipBack, SkipForward,
+  Dices, Repeat, RotateCcw, Compass, Wand2, ArrowLeft, ArrowRight, Check, Target, Cpu, Plus, Undo2, SkipBack, SkipForward,
 } from 'lucide-react'
 import {
   PALETTE, PRESETS, MAX_QUBITS, runCircuit, opMatrix, opName, liftFactors, label, qiskitLabel, probabilities,
@@ -221,6 +221,10 @@ export default function SimulatorBuildLab() {
     setSeed(next)
     setCounts(sampleShots(probs, shots, next))
   }
+  /** Draw again with the seed already used: the counts must come out the same. */
+  function repeat() {
+    setCounts(sampleShots(probs, shots, seed))
+  }
   function openStage(id) {
     setStage(id)
     if (id === 'matrix' && ops.length) setSawMatrix(true)
@@ -252,13 +256,14 @@ export default function SimulatorBuildLab() {
       const what = factors
         ? `${opName(matrixOp)} is ${factors.join(' ⊗ ')}, ${dim === 8 ? 'an' : 'a'} ${dim} by ${dim} matrix with ${nz} nonzero entries.`
         : `${opName(matrixOp)} is built column by column: column i has a single 1, at the label of i with the target bit flipped when the control bit is 1. ${nz} nonzero entries.`
+      if (step === 0) return { text: `${what} This is the first gate, not applied yet. Apply it, then step on to see each gate's matrix.`, cta: { label: 'Apply this gate', do: 'next' } }
       if (step < ops.length) return { text: `${what} Step through the circuit to see each gate's matrix.`, cta: { label: 'Apply the next gate', do: 'next' } }
       return { text: `${what} Storing the state takes ${readableBytes(memoryBytes(n))}; storing this matrix takes ${readableBytes(16 * dim * dim)}. Next, measure.`, jump: 'shots' }
     }
     if (!ops.length) return { text: 'Load a circuit first: the shots are drawn from its final state.', cta: { label: 'Load GHZ', do: 'ghz' } }
     if (!counts) return { text: `The bars are |a|² of the final state, ${finalText}. Draw ${shots.toLocaleString()} shots from them with a seeded generator.`, cta: { label: 'Sample shots', do: 'sample' } }
-    return { text: `${shots.toLocaleString()} shots gave ${seen.join(', ')}. The largest gap between a frequency and its probability is ${gap.toFixed(3)}; raise the shots and it shrinks about as 1/√N.` }
-  }, [stage, ops, step, psi, n, finalText, matrix, factors, matrixOp, counts, shots, seen, gap])
+    return { text: `${shots.toLocaleString()} shots with seed ${seed} gave ${seen.join(', ')}. The largest gap between a frequency and its probability is ${gap.toFixed(3)}; raise the shots and it shrinks about as 1/√N. Repeat draws the same seed again and gives the same counts.` }
+  }, [stage, ops, step, psi, n, finalText, matrix, factors, matrixOp, counts, shots, seen, gap, seed])
 
   function runCoach(cta) {
     if (cta.do === 'bell' || cta.do === 'ghz') load(cta.do)
@@ -302,7 +307,7 @@ export default function SimulatorBuildLab() {
                   : formatState(psi, n)}
               </span>
               <span className="qrng-readout-meta">
-                memory {readableBytes(memoryBytes(n))} (2^{n} × 16 bytes) · qubit 0 is the left bit
+                memory {readableBytes(memoryBytes(n))} ({2 ** n} amplitudes × 16 bytes) · qubit 0 is the left bit
               </span>
             </div>
             <div className="tomo-sweep-wrap">
@@ -324,7 +329,7 @@ export default function SimulatorBuildLab() {
             <div className="qrng-readout">
               <span className="qrng-screen-label">Outcomes seen</span>
               <span className="qrng-readout-value" style={{ fontSize: 'var(--text-base)' }}>{counts ? seen.join(', ') : '--'}</span>
-              <span className="qrng-readout-meta">{counts ? `largest gap ${gap.toFixed(3)} from |a|²` : 'No shots yet'}</span>
+              <span className="qrng-readout-meta">{counts ? `seed ${seed} · largest gap ${gap.toFixed(3)} from |a|²` : 'No shots yet'}</span>
             </div>
             <div className="tomo-sweep-wrap">
               <span className="qrng-screen-label">{counts ? 'Counts per label' : 'Probability |a|² per label, before any shots'}</span>
@@ -363,7 +368,11 @@ export default function SimulatorBuildLab() {
           )}
           <div className="qrng-control-btns">
             {stage === 'shots' ? (
-              <button type="button" className="qrng-btn-primary" onClick={sample} disabled={!ops.length}><Dices size={16} /> Sample</button>
+              <>
+                <button type="button" className="qrng-btn-primary" onClick={sample} disabled={!ops.length}><Dices size={16} /> Sample</button>
+                <button type="button" className="qrng-btn-ghost" onClick={repeat} disabled={!counts}
+                  title="Draw again with the same seed"><Repeat size={14} /> Repeat</button>
+              </>
             ) : (
               <>
                 <button type="button" className="qrng-btn-ghost qrng-btn-icon" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}
@@ -452,14 +461,14 @@ export default function SimulatorBuildLab() {
                 ))}
               </div>
               <div className="tomo-chips" role="group" aria-label={pickGate === 'CX' ? 'Control qubit' : 'On qubit'}>
-                <span className="qrng-stage-note">{pickGate === 'CX' ? 'control' : 'on qubit'}</span>
+                <span className="qrng-screen-label">{pickGate === 'CX' ? 'control' : 'on qubit'}</span>
                 {Array.from({ length: n }, (_, q) => (
                   <button key={q} type="button" className={`tomo-chip${pickQ === q ? ' is-on' : ''}`} aria-pressed={pickQ === q} onClick={() => setPickQ(q)}>q{q}</button>
                 ))}
               </div>
               {pickGate === 'CX' && (
                 <div className="tomo-chips" role="group" aria-label="Target qubit">
-                  <span className="qrng-stage-note">target</span>
+                  <span className="qrng-screen-label">target</span>
                   {Array.from({ length: n }, (_, q) => (
                     <button key={q} type="button" className={`tomo-chip${pickT === q ? ' is-on' : ''}`} aria-pressed={pickT === q}
                       disabled={q === pickQ} onClick={() => setPickT(q)}>q{q}</button>
@@ -506,14 +515,15 @@ export default function SimulatorBuildLab() {
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">Measurement</span>
-                <span className="qrng-stage-note">Each shot gives label i with probability |a_i|², drawn by a seeded generator.</span>
+                <span className="qrng-stage-note">Each shot gives one label, with probability |a|² of that label's amplitude, drawn by a seeded generator.</span>
               </header>
               <p className="qrng-alpha-note">
                 Final state: {ops.length ? finalText : 'no circuit loaded'}. The phase of an amplitude does not change its bar: 0.5i and −0.5i are both 0.25.
               </p>
               <p className="qrng-fault-hint">
-                The same seed always gives the same counts, which is what lets a program check its own shots. The lab's generator is not numpy's,
-                so its counts differ from those your code prints, while the probabilities agree exactly.
+                Each Sample uses the next seed; Repeat draws the same seed again and gives the same counts, which is what lets a program
+                check its own shots. The lab's generator is not numpy's, so its counts differ from those your code prints, while the
+                probabilities agree exactly.
               </p>
             </section>
           )}

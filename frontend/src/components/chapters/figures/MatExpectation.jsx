@@ -69,7 +69,7 @@ export default function MatExpectation() {
           </g>
         ))}
         <path d={`M${sx(mean)} ${BASE + 18} l-6 10 h12 z`} fill="var(--text-primary)" />
-        <text x={W / 2} y="10" fontSize="9" textAnchor="middle" fill="var(--text-muted)">reading λ, bar height p</text>
+        <text x={W / 2} y="10" fontSize="10" textAnchor="middle" fill="var(--text-muted)">reading λ, bar height p</text>
       </svg>
 
       <p className="fig-dm-readout">

@@ -1,6 +1,6 @@
 ---
 name: project-editor
-description: Fix or improve one Quantum Codebook project at /projects/:slug. Part A covers the 18 guided projects - the lab (components/projects/*Lab.jsx), the brief and code track (backend/content/projects/<slug>.json, with its checks in lib/projectWorkspaces/<slug>.js), layout and navigation, a content rewrite in the lesson voice, and for intermediate and above a level-up (deeper maths, harder code track, richer lab, hardware realism). Part B covers the six research studios (cards 19 to 24 - components/research/*, lib/research/*, lib/researchWorkspaces.js), which stay open-ended exploration with no code track or grading, and are judged on reproducing the cited paper, honest models, verified citations and statistics. Use when the user says "fix project N", "work on the <name> project/studio", or asks to improve a project's or studio's lab, padding, navigation or content.
+description: Fix or improve one Quantum Codebook project at /projects/:slug. Part A covers the 23 guided projects - the lab (components/projects/*Lab.jsx), the brief and code track (backend/content/projects/<slug>.json, with its checks in lib/projectWorkspaces/<slug>.js), layout and navigation, a content rewrite in the lesson voice, and for intermediate and above a level-up (deeper maths, harder code track, richer lab, hardware realism). Part B covers the six research studios (cards 24 to 29 - components/research/*, lib/research/*, lib/researchWorkspaces.js), which stay open-ended exploration with no code track or grading, and are judged on reproducing the cited paper, honest models, verified citations and statistics. Use when the user says "fix project N", "work on the <name> project/studio", or asks to improve a project's or studio's lab, padding, navigation or content.
 ---
 
 # Quantum Codebook Project Editor
@@ -20,15 +20,15 @@ have been done this way. Use them as references:
 The path-scoped rule `.claude/rules/project-workspaces.md` holds the facts
 (file layout, shared page, class names, text traps). This skill is the method.
 
-**Two parts.** Projects 1 to 18 are guided projects: Part A (sections 0 to 9).
-Cards 19 to 24 are research studios: Part B (sections 10 to 18). Part B reuses
+**Two parts.** Projects 1 to 23 are guided projects: Part A (sections 0 to 9).
+Cards 24 to 29 are research studios: Part B (sections 10 to 18). Part B reuses
 Part A's habits (read first, audit, numerics first, run the numbers, tokens,
 screenshots, report) and says where it differs. Read Part A once even when the
 job is a studio.
 
 ---
 
-# Part A: guided projects (1 to 18)
+# Part A: guided projects (1 to 23)
 
 ## 0. Which project is "project N"
 
@@ -42,20 +42,25 @@ The user numbers projects in the order of `pages/Projects.jsx`:
 | 4 | deutsch-jozsa-bernstein-vazirani | OracleLab | beginner | done |
 | 5 | quantum-teleportation-protocol | TeleportLab | beginner | done |
 | 6 | bb84-quantum-key-distribution | BB84Lab | beginner | done |
-| 7 | qaoa-maxcut-network-partitioning | QAOALab | intermediate | done (levelled up) |
-| 8 | vqe-ground-state-chemistry | VQELab | intermediate | done (levelled up) |
-| 9 | quantum-kernel-svm | QKernelLab | intermediate | done (levelled up) |
-| 10 | shor-factoring-rsa | ShorLab | intermediate | done (levelled up) |
-| 11 | quantum-phase-estimation-chemistry | QPELab | intermediate | done (levelled up) |
-| 12 | portfolio-optimization-quantum-finance | QPFinanceLab | intermediate | done (levelled up) |
-| 13 | surface-code-logical-qubit | SurfaceCodeLab | advanced | done (levelled up) |
-| 14 | error-mitigation-zne-pec | ErrorMitigationLab | advanced | done (levelled up) |
-| 15 | quantum-gan-financial-distributions | QGANLab | advanced | done (levelled up) |
-| 16 | hhl-linear-systems | HHLLab | advanced | done (levelled up) |
-| 17 | barren-plateaus-trainability | BarrenPlateauLab | research | done (levelled up) |
-| 18 | qaoa-logistics-scheduling | QAOALogisticsLab | advanced | done (levelled up) |
+| 7 | statevector-simulator-from-scratch | SimulatorBuildLab | beginner | built 2026-10-26, editing pass pending |
+| 8 | qaoa-maxcut-network-partitioning | QAOALab | intermediate | done (levelled up) |
+| 9 | vqe-ground-state-chemistry | VQELab | intermediate | done (levelled up) |
+| 10 | quantum-kernel-svm | QKernelLab | intermediate | done (levelled up) |
+| 11 | shor-factoring-rsa | ShorLab | intermediate | done (levelled up) |
+| 12 | quantum-phase-estimation-chemistry | QPELab | intermediate | done (levelled up) |
+| 13 | portfolio-optimization-quantum-finance | QPFinanceLab | intermediate | done (levelled up) |
+| 14 | quantum-state-tomography | TomographyLab | intermediate | built 2026-10-23, editing pass pending |
+| 15 | ramsey-magnetometer | MagnetometerLab | intermediate | built 2026-10-26, editing pass pending |
+| 16 | surface-code-logical-qubit | SurfaceCodeLab | advanced | done (levelled up) |
+| 17 | error-mitigation-zne-pec | ErrorMitigationLab | advanced | done (levelled up) |
+| 18 | quantum-gan-financial-distributions | QGANLab | advanced | done (levelled up) |
+| 29 | hhl-linear-systems | HHLLab | advanced | done (levelled up) |
+| 25 | barren-plateaus-trainability | BarrenPlateauLab | research | done (levelled up) |
+| 26 | qaoa-logistics-scheduling | QAOALogisticsLab | advanced | done (levelled up) |
+| 27 | transpile-and-run-on-ibm | TranspileRunLab | advanced | built 2026-10-26, editing pass pending |
+| 28 | cluster-state-mbqc | MbqcLab | advanced | built 2026-10-26, editing pass pending |
 
-Cards 19 to 24 are research studios, a different format: see Part B and its
+Cards 24 to 29 are research studios, a different format: see Part B and its
 own status table in section 10.
 
 **When you finish a project, mark it done in this table.** Also verify the
@@ -381,7 +386,7 @@ and the background task then reports "failed", which is expected.
 ## 8. Things you must not change without asking
 
 - The slug, the brief's object shape, the title, or the lab's registry key.
-- `pages/ProjectWorkspace.jsx`, unless the change is meant for all 18
+- `pages/ProjectWorkspace.jsx`, unless the change is meant for all 23
   projects. If it is, say so in the report.
 - Shared lesson styles (`chapters.css`), other projects' labs, and CSS
   classes another lab uses.
@@ -412,7 +417,7 @@ Then update the status table in section 0.
 
 ---
 
-# Part B: research studios (19 to 24)
+# Part B: research studios (24 to 29)
 
 A research studio is not a project with the steps taken out. A guided project
 teaches the student to build a known thing and checks that they did. A studio
@@ -442,12 +447,12 @@ Same numbering as Part A (order of `pages/Projects.jsx`, the `researcher` group)
 
 | # | slug | tools (workbench tabs) | numerics | status |
 |---|------|------------------------|----------|--------|
-| 19 | fault-tolerant-surface-code-lattice-surgery | SurfaceCodeStudio, LatticeSurgeryPanel | surfaceCode.js, blossom.js, latticeSurgery.js, thresholdBench.js | done (studio standard) |
-| 20 | random-circuit-sampling-xeb | RCSXEBStudio, PorterThomasLab | rcsXeb.js, xebBench.js | done (studio standard) |
-| 21 | qldpc-low-overhead-decoding | QLDPCStudio, OverheadLab | qldpc.js, qldpcBench.js | done (studio standard) |
-| 22 | utility-scale-trotter-pec | TrotterIsingLab, ErrorMitigationStudio | errorMitigation.js, mitigationBench.js | done (studio standard) |
-| 23 | provable-quantum-kernel-speedup | ProvableKernelStudio, GeneralizationLab | provableQML.js, qmlBench.js | done (studio standard) |
-| 24 | pulse-level-drag-control | PulseStudio, LeakageBenchmarkLab | pulseControl.js, pulseBench.js | done (studio standard) |
+| 29 | fault-tolerant-surface-code-lattice-surgery | SurfaceCodeStudio, LatticeSurgeryPanel | surfaceCode.js, blossom.js, latticeSurgery.js, thresholdBench.js | done (studio standard) |
+| 25 | random-circuit-sampling-xeb | RCSXEBStudio, PorterThomasLab | rcsXeb.js, xebBench.js | done (studio standard) |
+| 26 | qldpc-low-overhead-decoding | QLDPCStudio, OverheadLab | qldpc.js, qldpcBench.js | done (studio standard) |
+| 27 | utility-scale-trotter-pec | TrotterIsingLab, ErrorMitigationStudio | errorMitigation.js, mitigationBench.js | done (studio standard) |
+| 28 | provable-quantum-kernel-speedup | ProvableKernelStudio, GeneralizationLab | provableQML.js, qmlBench.js | done (studio standard) |
+| 29 | pulse-level-drag-control | PulseStudio, LeakageBenchmarkLab | pulseControl.js, pulseBench.js | done (studio standard) |
 
 Mark a row "done (studio standard)" when finished. The first one finished
 becomes the reference studio: name it at the top of Part B so the next one
@@ -480,7 +485,7 @@ fully, report, wait for "go".
   all six studios.
 - **CSS:** the `rw-*` family lives in `components/projects/labs.css` under the
   `Research workspace` banner. A studio's own block gets its own prefix and
-  goes at the end of that section. `.pw-*` classes are shared with all 18
+  goes at the end of that section. `.pw-*` classes are shared with all 23
   projects.
 - **Search copy:** each slug has an entry in `lib/seo.js`; if the title or the
   claim changes, update it (check `git status` first, another session may be

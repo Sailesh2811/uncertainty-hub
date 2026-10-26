@@ -16,7 +16,8 @@ const lesson = JSON.parse(readFileSync(join(
   '..', '..', '..', '..', 'backend', 'content', 'beginner', 'complex_numbers.json',
 ), 'utf8'))
 
-const read = (label) => screen.getByText(label, { selector: 'dt' }).nextElementSibling.textContent
+// Matched on the dt's whole text, because a label may carry a <sup>.
+const read = (label) => [...document.querySelectorAll('dt')].find((el) => el.textContent === label).nextElementSibling.textContent
 const slider = (label) => document.querySelector(`input[aria-label="${label}"]`)
 const set = (label, value) => fireEvent.change(slider(label), { target: { value: String(value) } })
 
@@ -62,17 +63,17 @@ describe('ComplexLab', () => {
     set('Length of z1', 1)
     set('Angle of z1', 0)
     set('Turn angle phi', 45)
-    const press = () => fireEvent.click(screen.getByText('Multiply by e^iφ'))
+    const press = () => fireEvent.click(screen.getByRole('button', { name: 'Multiply by e to the i phi' }))
     for (let k = 0; k < 4; k += 1) press()
-    expect(read('w = z₁ × (e^iφ)ⁿ')).toBe('−1.000 + 0.000i')
+    expect(read('w = z₁ × (eiφ)n')).toBe('−1.000 + 0.000i')
     expect(read('|w|')).toBe('1.000')
     for (let k = 0; k < 4; k += 1) press()
-    expect(read('w = z₁ × (e^iφ)ⁿ')).toBe('1.000 + 0.000i')
+    expect(read('w = z₁ × (eiφ)n')).toBe('1.000 + 0.000i')
     set('Length of z1', 2)
     fireEvent.click(screen.getByText('Reset turns'))
     press()
     press()
-    expect(read('w = z₁ × (e^iφ)ⁿ')).toBe('0.000 + 2.000i')
+    expect(read('w = z₁ × (eiφ)n')).toBe('0.000 + 2.000i')
     expect(read('|w|')).toBe('2.000')
   })
 

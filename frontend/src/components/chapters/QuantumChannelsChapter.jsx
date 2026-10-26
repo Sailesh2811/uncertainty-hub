@@ -65,7 +65,7 @@ const RECORD = [
 const RECAP = [
   { claim: 'Every physical process on a quantum system is a channel, ρ → Σ K ρ K†, with Σ K†K = I.', rests: 'The Kraus form (Fig. 1). The completeness sum is exactly what keeps the trace at 1. A gate is the case of one Kraus operator, U.' },
   { claim: 'A one-qubit channel moves the Bloch vector by r → M r + c, so it maps the ball to an ellipsoid inside it.', rests: 'ρ out is linear in ρ in, and the Bloch vector is linear in ρ (Fig. 2).' },
-  { claim: 'Every channel is a unitary on the system and an environment, followed by tracing the environment away.', rests: 'The Kraus operators are read off the unitary, K_k = ⟨k|U|0⟩ (Fig. 3). The pair stays pure; the system alone does not.' },
+  { claim: 'Every channel is a unitary on the system and an environment, followed by tracing the environment away.', rests: 'The Kraus operators are read off the unitary, Kₖ = ⟨k|U|0⟩ (Fig. 3). The pair stays pure; the system alone does not.' },
   { claim: 'Two Kraus sets that give the same output for every input are the same channel.', rests: 'A random Z with probability 1/2 and an unread Z measurement have different operators and identical outputs (Fig. 4).' },
   { claim: 'A channel must be completely positive: it must keep states states even when it acts on half of a pair.', rests: 'The transpose passes the one-qubit test and fails on half of Φ+ with an eigenvalue of −1/2 (Fig. 5).' },
   { claim: 'Channels compose, and a unital channel never raises purity.', rests: 'Depolarizing twice at 0.2 is once at 0.36. Damping is not unital and takes I/2 toward |0⟩ (Fig. 6).' },
@@ -126,6 +126,12 @@ export default function QuantumChannelsChapter({ page = 0 }) {
             Write the weights inside the operators, √(1 − p) I and √p X, and
             this is a sum of terms of the form K ρ K†.
           </p>
+          <p>
+            Depolarizing needs four such terms. With probability p it replaces
+            ρ by I/2, and I/2 is the average of ρ, XρX, YρY and ZρZ. So its
+            operators are √(1 − 3p/4) I and √(p/4) times each of X, Y and Z.
+            The p here is the noise lesson's p for all four channels.
+          </p>
           <MathText value="\mathcal{E}(\rho) \;=\; \sum_k K_k\, \rho\, K_k^{\dagger}, \qquad \sum_k K_k^{\dagger} K_k \;=\; I" display />
           <p>
             A map of this form is called a quantum channel, and the matrices
@@ -156,7 +162,7 @@ export default function QuantumChannelsChapter({ page = 0 }) {
           question="Apply the phase flip with p = 0.1 to |+⟩⟨+|, whose four entries are all 1/2."
           steps={[
             { do: 'The Kraus operators are √0.9 I and √0.1 Z.', why: 'Nothing with probability 0.9, a Z with probability 0.1.' },
-            { do: 'Z ρ Z flips the sign of the corners and keeps the diagonal: 1/2 on the diagonal, minus 1/2 in the corners.', why: 'Z multiplies row 1 and column 1 by minus 1, so a corner is multiplied once and a diagonal entry twice.' },
+            { do: 'Z ρ Z flips the sign of the corners and keeps the diagonal: 1/2 on the diagonal, minus 1/2 in the corners.', why: 'Z multiplies the second row and the second column by minus 1, so a corner is multiplied once and a diagonal entry twice or not at all.' },
             { do: 'ρ out = 0.9 ρ + 0.1 ZρZ: diagonal 1/2, corners 0.9 × 1/2 − 0.1 × 1/2 = 0.4.', why: 'Each entry is the weighted sum.' },
             { do: 'Completeness: 0.9 I†I + 0.1 Z†Z = 0.9 I + 0.1 I = I.', why: 'Z†Z = Z² = I.' },
           ]}
@@ -192,7 +198,7 @@ export default function QuantumChannelsChapter({ page = 0 }) {
           <p>
             A channel is linear in ρ: the output of a mixture is the same
             mixture of the outputs. The Bloch vector is linear in ρ too, since
-            x = Tr ρX and so on. So for every one-qubit channel there is a 3 by 3
+            x = Tr(ρX) and so on. So for every one-qubit channel there is a 3 by 3
             matrix M and a vector c with
           </p>
           <MathText value="\mathbf r \;\mapsto\; M\,\mathbf r + \mathbf c" display />
@@ -279,11 +285,13 @@ export default function QuantumChannelsChapter({ page = 0 }) {
           </p>
           <p>
             Two interactions give two channels of the noise lesson. If the
-            qubit hands its energy to E, |1⟩|0⟩ → cos θ |1⟩|0⟩ + sin θ |0⟩|1⟩,
-            the result is amplitude damping with p = sin²θ. If E turns only when
-            the qubit is |1⟩, then E partly records the Z value, and the result
-            is a phase flip. At θ = 90° this second interaction is a CNOT, and E
-            holds a full copy of the Z value.
+            qubit hands its energy to E, |1⟩|0⟩ → cos θ |1⟩|0⟩ − sin θ |0⟩|1⟩,
+            the result is amplitude damping with p = sin²θ. (The minus sign is
+            the figure's choice of rotation. It makes K₁ = −√p |0⟩⟨1|, and the
+            sign cancels in K ρ K†.) If E turns by θ only when the qubit is
+            |1⟩, then E partly records the Z value, and the result is a phase
+            flip with p = (1 − cos θ)/2. At θ = 90° this second interaction acts
+            as a CNOT, and E holds a full copy of the Z value.
           </p>
           <p>
             The converse is also true: every channel can be built this way,
@@ -333,7 +341,7 @@ export default function QuantumChannelsChapter({ page = 0 }) {
 
         <SelfCheck
           question="In the leak interaction, what is the probability that E ends in |1⟩ when the qubit starts in |1⟩?"
-          answer="sin²θ. The state after U is cos θ |1⟩|0⟩ + sin θ |0⟩|1⟩, so E is found in |1⟩ with probability sin²θ, which is the damping probability p. The energy the qubit lost is now in E."
+          answer="sin²θ. The state after U is cos θ |1⟩|0⟩ − sin θ |0⟩|1⟩, so E is found in |1⟩ with probability sin²θ, which is the damping probability p. The energy the qubit lost is now in E."
         />
       </Part>
       )}

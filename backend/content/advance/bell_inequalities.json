@@ -32,7 +32,7 @@
         "Choose Φ+ with visibility 1.00 and detector efficiency 1.00.",
         "Set all four angles to 0°. Read S = 2.000.",
         "Move a1 to 90°. Read the correlators: the two with a1 drop to 0.000.",
-        "Move b0 to 45° and b1 to minus 45°. Read S = 2.828 and the verdict Violates.",
+        "Move b0 to 45° and b1 to −45°. Read S = 2.828 and the verdict Violates.",
         "Press Play 1,000 rounds and compare the wins with 854."
       ]
     },
@@ -139,7 +139,7 @@
       "explanation": "Tsirelson proved that C² = 4I minus a product of commutators has no eigenvalue above 8, so |S| ≤ 2√2. The classical limit 2 is the CHSH inequality itself. A PR box cannot signal and still reaches 4, so no-signalling does not give 2√2."
     },
     {
-      "question": "A Bell pair reaches the source with visibility v (mixed with I/4). Above which v does it violate the CHSH inequality?",
+      "question": "A source makes Φ+ pairs with visibility v, that is v·Φ+ + (1 − v)·I/4. Above which v does the pair violate the CHSH inequality?",
       "options": [
         "1/√2, about 0.707",
         "1/3",
@@ -147,7 +147,7 @@
         "Any v above 0"
       ],
       "answer": "1/√2, about 0.707",
-      "explanation": "S = 2√2 v, which exceeds 2 only for v > 1/√2. The pair is entangled for v above 1/3, so between 1/3 and 0.707 it is entangled and still does not violate CHSH."
+      "explanation": "S = 2√2 v, which exceeds 2 only for v > 1/√2. 1/3 is the tempting answer, but it is where entanglement ends, not where the violation ends: between 1/3 and 0.707 the pair is entangled and still does not violate CHSH."
     },
     {
       "question": "In the GHZ argument, quantum mechanics predicts XXX = +1 and XYY = YXY = YYX = −1. What goes wrong for a list of pre-agreed answers?",

@@ -125,7 +125,7 @@
         "The turn by 90°, with rows (0, −1) and (1, 0)"
       ],
       "answer": "Y, with rows (0, −i) and (i, 0)",
-      "explanation": "Hermitian means A† = A. For Y, transposing gives rows (0, i) and (−i, 0), and conjugating gives back (0, −i) and (i, 0). S and T have a complex number on the diagonal, which a Hermitian matrix cannot. The turn by 90° is real but its off-diagonal entries are not conjugates of each other. Having imaginary entries does not stop a matrix being Hermitian.",
+      "explanation": "Hermitian means A† = A. For Y, transposing gives rows (0, i) and (−i, 0), and conjugating gives back (0, −i) and (i, 0). S and T have a number that is not real on the diagonal (i and e^{iπ/4}), and a Hermitian matrix needs a real diagonal. The turn by 90° is real but its off-diagonal entries are not conjugates of each other. Having imaginary entries does not stop a matrix being Hermitian.",
       "drill": {
         "type": "numeric",
         "prompt": "S has rows (1, 0) and (0, i). What is the imaginary part of the bottom right entry of S†?",

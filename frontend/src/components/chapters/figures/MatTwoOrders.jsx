@@ -53,7 +53,7 @@ export default function MatTwoOrders() {
             <text x={x} y="35" fontSize="14" textAnchor="middle" fill="var(--text-primary)">{g}</text>
           </g>
         ))}
-        <text x={W / 2} y="58" fontSize="9" textAnchor="middle" fill="var(--text-muted)">time runs left to right: matrix {a}{b}</text>
+        <text x={W / 2} y="58" fontSize="11" textAnchor="middle" fill="var(--text-muted)">time runs left to right: matrix {a}{b}</text>
       </svg>
 
       <div className="fig-dm-outer">

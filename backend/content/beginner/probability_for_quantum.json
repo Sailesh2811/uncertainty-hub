@@ -62,7 +62,7 @@
     {
       "id": "prob_exp_3",
       "title": "Two paths that cancel",
-      "goal": "Compare adding amplitudes with adding probabilities for two paths of size one half.",
+      "goal": "Compare adding amplitudes with adding probabilities for two paths of size one half, then see why the two sizes can add to at most 1.",
       "predict": {
         "question": "Two paths of amplitude size 0.5 meet with relative phase 180°. What is the probability of the outcome?",
         "options": [
@@ -77,7 +77,8 @@
         "Switch to Two paths. Set both sizes to 0.50 and the phase to 0°.",
         "Read the quantum probability 1.000 and the classical sum 0.500.",
         "Set the phase to 90°. Read 0.500 for both.",
-        "Set the phase to 180°. Read the quantum probability 0.000, while the classical sum stays 0.500."
+        "Set the phase to 180°. Read the quantum probability 0.000, while the classical sum stays 0.500.",
+        "Set the phase back to 0°. Drag |a1| up to 0.80 and notice |a2| drops to 0.20, because the two sizes may add to at most 1. Read the quantum probability 1.000 and the classical sum 0.680."
       ]
     }
   ],
@@ -127,7 +128,7 @@
         "About 0.25"
       ],
       "answer": "About 0.016",
-      "explanation": "SE = √(p(1 − p)/N) = √(0.25/1000) = 0.0158. A common slip is to forget the square root, which gives 0.00025, far too small.",
+      "explanation": "SE = √(p(1 − p)/N) = √(0.25/1000) = 0.0158. 0.0005 is p/N with no square root, far too small. 0.5 is p itself, not its error.",
       "drill": {
         "type": "numeric",
         "prompt": "Compute the standard error √(p(1 − p)/N) for p = 0.5 and N = 1000. Give four decimal places.",

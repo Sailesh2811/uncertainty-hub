@@ -15,7 +15,7 @@ import {
  * basis: Z, X, or the plane's axes turned by t. The lab shows the
  * coordinates ⟨b_k|ψ⟩, the length, the squared overlaps |⟨b_k|ψ⟩|² (the
  * outcome probabilities once the length is 1), and the inner product with a
- * second state φ.
+ * second state χ (not φ, which is the phase angle in the angle mode).
  *
  * Every number comes from lib/toolkit/vectorsAndKets.js.
  */
@@ -57,16 +57,20 @@ function Dial({ label, value, min, max, step, onChange, unit = '', digits = 2 })
     <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
       <span style={{ minWidth: 110 }}>{label}</span>
       <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))}
-        aria-label={label} aria-valuetext={`${fmt(value, digits)}${unit}`} style={{ flex: 1, accentColor: 'var(--accent)' }} />
+        aria-label={label} aria-valuetext={`${fmt(value, digits)}${unit}`} style={{ flex: 1, minWidth: 0, accentColor: 'var(--accent)' }} />
       <span className="font-mono" style={{ minWidth: 52, textAlign: 'right' }}>{fmt(value, digits)}{unit}</span>
     </label>
   )
 }
 
-function Choice({ label, options, value, onChange }) {
+// The eyebrow is set in capitals, which would turn χ into X (the basis name),
+// so a trailing symbol keeps its own case.
+function Choice({ label, symbol, options, value, onChange }) {
   return (
-    <div role="group" aria-label={label} style={row}>
-      <span className="section-eyebrow" style={{ minWidth: 80 }}>{label}</span>
+    <div role="group" aria-label={symbol ? `${label} ${symbol}` : label} style={row}>
+      <span className="section-eyebrow" style={{ minWidth: 80 }}>
+        {label}{symbol && <> <span style={{ textTransform: 'none' }}>{symbol}</span></>}
+      </span>
       {options.map(([id, text]) => (
         <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)} style={pill(value === id)}>
           {text}
@@ -122,7 +126,7 @@ export default function KetLab({ lesson }) {
             <Dial label="θ" value={theta} min={0} max={180} step={5} onChange={setTheta} unit="°" digits={0} />
             <Dial label="φ" value={phi} min={0} max={360} step={5} onChange={setPhi} unit="°" digits={0} />
             <p className="font-mono" style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>
-              ψ = cos(θ/2)|0⟩ + e^(iφ) sin(θ/2)|1⟩, always of length 1.
+              ψ = cos(θ/2)|0⟩ + e<sup>iφ</sup> sin(θ/2)|1⟩, always of length 1.
             </p>
           </>
         )}
@@ -130,7 +134,7 @@ export default function KetLab({ lesson }) {
         {basisId === 'custom' && (
           <Dial label="Basis turn t" value={t} min={-90} max={90} step={5} onChange={setT} unit="°" digits={0} />
         )}
-        <Choice label="Other state φ" value={otherId} onChange={setOtherId} options={OTHERS.map((o) => [o.id, o.label])} />
+        <Choice label="Other state" symbol="χ" value={otherId} onChange={setOtherId} options={OTHERS.map((o) => [o.id, o.label])} />
       </div>
 
       <div className="soft-panel p-4 md:p-5">
@@ -142,8 +146,8 @@ export default function KetLab({ lesson }) {
           {names.map((n, k) => <Fact key={`c${n}`} label={`⟨${n}|ψ⟩`}>{fmtC(coords[k])}</Fact>)}
           {names.map((n, k) => <Fact key={`p${n}`} label={`P(${n})`}>{fmt(probs[k])}</Fact>)}
           <Fact label="Sum of P">{fmt(probs[0] + probs[1])}</Fact>
-          <Fact label="⟨φ|ψ⟩">{fmtC(overlap)}</Fact>
-          <Fact label="|⟨φ|ψ⟩|²">{fmt(cabs2(overlap))}</Fact>
+          <Fact label="⟨χ|ψ⟩">{fmtC(overlap)}</Fact>
+          <Fact label="|⟨χ|ψ⟩|²">{fmt(cabs2(overlap))}</Fact>
         </dl>
         {!unit && len > 1e-12 && (
           <p style={{ margin: '12px 0 0', fontSize: 13, color: 'var(--text-secondary)' }}>

@@ -192,7 +192,8 @@ export default function QuantumEntropyChapter({ page = 0 }) {
           <p>
             A pure state has eigenvalues 1 and 0, so S = 0. I/2 has eigenvalues
             1/2 and 1/2, so S = 1 bit, the most a qubit can have. In general a
-            system of dimension d has at most log₂ d bits.
+            system with d basis states (dimension d) has at most log₂ d bits,
+            reached only by I/d.
           </p>
           <p>
             For one qubit the eigenvalues are (1 ± |r|)/2, so S depends only on
@@ -270,8 +271,7 @@ export default function QuantumEntropyChapter({ page = 0 }) {
           </p>
           <p>
             The recipe built from the eigenvectors of ρ is the one with the
-            least entropy, S(ρ) itself. Every other recipe for the same ρ has
-            more.
+            least entropy, S(ρ) itself. No recipe for the same ρ has less.
           </p>
         </Prose>
 
@@ -417,7 +417,9 @@ export default function QuantumEntropyChapter({ page = 0 }) {
             Compare two perfectly correlated classical bits, |00⟩ or |11⟩ by a
             fair coin. Each bit has 1 bit of entropy and so does the pair, so
             S(A|B) = 0. The mutual information I(A:B) = S(A) + S(B) − S(AB) is 1
-            bit for the classical pair and 2 bits for Φ+.
+            bit for the classical pair and 2 bits for Φ+. Mutual information is
+            never negative, quantum or classical, because S(AB) ≤ S(A) + S(B).
+            That inequality is called subadditivity.
           </p>
         </Prose>
 
@@ -451,9 +453,11 @@ export default function QuantumEntropyChapter({ page = 0 }) {
           </Takeaway>
 
           <RealWorld title="What a negative value buys">
-            A conditional entropy of −1 is a resource. In state merging, a
-            protocol from 2005, it means the merge leaves Alice and Bob with an
-            extra Bell pair to spend later.
+            A negative conditional entropy is a resource. In state merging
+            (Horodecki, Oppenheim and Winter, 2005), Alice hands her half of a
+            shared state to Bob. When S(A|B) is negative, they can do it with
+            classical messages alone and end with −S(A|B) spare Bell pairs per
+            copy of the state: one for Φ+.
           </RealWorld>
         </Rail>
         </Split>
@@ -495,9 +499,10 @@ export default function QuantumEntropyChapter({ page = 0 }) {
           <p>
             χ is a ceiling, and often not reached. For two pure states sent
             with equal odds the best measurement is the guess from the{' '}
-            <LessonLink id="distance_measures" /> lesson. It errs with
-            probability (1 − D)/2 and learns 1 − h((1 − D)/2) bits, which is
-            less than χ unless the states are orthogonal.
+            <LessonLink id="distance_measures" /> lesson. With D the trace
+            distance between the two states, it errs with probability
+            (1 − D)/2 and learns 1 − h((1 − D)/2) bits. That is less than χ
+            unless the states are orthogonal.
           </p>
         </Prose>
 

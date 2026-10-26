@@ -13,7 +13,7 @@ import SettledReadout from './SettledReadout'
  */
 
 const MATS = {
-  '[[2, 1], [1, 2]]': SYM,
+  'Rows (2, 1), (1, 2)': SYM,
   Z,
   X,
   H,
@@ -22,7 +22,7 @@ const MATS = {
 }
 
 export default function MatEigenDirections() {
-  const [m, setM] = useState('[[2, 1], [1, 2]]')
+  const [m, setM] = useState('Rows (2, 1), (1, 2)')
   const [theta, setTheta] = useState(20)
   const A = MATS[m]
   const t = (theta * Math.PI) / 180
@@ -33,6 +33,9 @@ export default function MatEigenDirections() {
   const lambda = v[0] * out[0] + v[1] * out[1]
   const { pairs } = eigen(A)
   const realDirs = pairs.filter((p) => Math.abs(p.value.im) < 1e-9).map((p) => [p.vector[0].re, p.vector[1].re])
+  // Two directions are the same line when one vector is ± the other; a
+  // shear reports its one direction twice.
+  const twoDirs = realDirs.length === 2 && Math.abs(realDirs[0][0] * realDirs[1][1] - realDirs[0][1] * realDirs[1][0]) > 1e-6
   const values = pairs.map((p) => fmtC(p.value)).join(' and ')
   const verdict = along ? `Av = ${fmt(lambda)} v: v is an eigenvector, eigenvalue ${fmt(lambda)}.` : 'Av points along a different line: v is not an eigenvector.'
   const scale = Math.max(1, ...[0, 45, 90, 135].map((d) => Math.hypot(...applyReal(A, [Math.cos((d * Math.PI) / 180), Math.sin((d * Math.PI) / 180)]))))
@@ -63,7 +66,7 @@ export default function MatEigenDirections() {
       />
       <p className="fig-dm-readout">
         <span>Eigenvalues: <b>{values}</b></span>
-        <span>{realDirs.length ? `Dashed: ${realDirs.length === 2 && Math.abs(realDirs[0][0] - realDirs[1][0]) > 1e-6 ? 'two' : 'one'} real eigen-direction${realDirs.length === 2 && Math.abs(realDirs[0][0] - realDirs[1][0]) > 1e-6 ? 's' : ''}` : 'No real eigen-direction'}</span>
+        <span>{realDirs.length ? `Dashed: ${twoDirs ? 'two real eigen-directions' : 'one real eigen-direction'}` : 'No real eigen-direction'}</span>
       </p>
       <p className="fig-dm-note">{verdict}</p>
       <SettledReadout text={verdict} />

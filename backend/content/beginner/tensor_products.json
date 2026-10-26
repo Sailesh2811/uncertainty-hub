@@ -33,7 +33,7 @@
         "In Build a product state, choose q0 = |+⟩ and q1 = |0⟩.",
         "Read Amplitude 00 = 0.707 and Amplitude 10 = 0.707, with 0.000 on 01 and 11.",
         "Switch the order to Qiskit (q0 right). Read 0.707 on 00 and 01 instead: the same state, written q1 first.",
-        "Read the Product test value: 0.000, as for every state built this way."
+        "Read Product test: 0.000, as for every state built this way."
       ]
     },
     {
@@ -109,13 +109,13 @@
         "512"
       ],
       "answer": "1,024",
-      "explanation": "Each qubit doubles the length of the column, so 10 qubits need 2^10 = 1,024 amplitudes. 20 is 2 × 10, the count for 10 separate qubits, which only describes product states.",
+      "explanation": "Each qubit doubles the length of the column, so 10 qubits need 2¹⁰ = 1,024 amplitudes. 20 is 2 × 10, the count for 10 separate qubits, which only describes product states.",
       "drill": {
         "type": "numeric",
         "prompt": "How many amplitudes does a general state of 10 qubits have?",
         "answer": 1024,
         "tolerance": 0.01,
-        "explanation": "2^10 = 1,024."
+        "explanation": "2¹⁰ = 1,024."
       }
     },
     {
@@ -169,7 +169,7 @@
         "prompt": "How many amplitudes does a state of 3 qubits have?",
         "answer": 8,
         "tolerance": 0.01,
-        "explanation": "2^3 = 8."
+        "explanation": "2³ = 8."
       }
     },
     {

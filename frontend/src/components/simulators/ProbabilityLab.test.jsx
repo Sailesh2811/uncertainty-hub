@@ -81,9 +81,34 @@ describe('ProbabilityLab', () => {
     expect(read('Classical |a1|² + |a2|²')).toBe('0.450')
   })
 
+  it('two paths keeps |a1| + |a2| at 1 or below, so the quantum probability is never above 1', () => {
+    render(<ProbabilityLab lesson={lesson} />)
+    fireEvent.click(group('Mode').getByText('Two paths'))
+    set('Size of amplitude a1', 0.8)
+    expect(slider('Size of amplitude a1').value).toBe('0.8')
+    expect(slider('Size of amplitude a2').value).toBe('0.2')
+    expect(read('|a1| + |a2|')).toBe('1.00')
+    expect(read('Quantum |a1 + a2|²')).toBe('1.000')
+    expect(read('Classical |a1|² + |a2|²')).toBe('0.680')
+    set('Size of amplitude a2', 1)
+    expect(slider('Size of amplitude a1').value).toBe('0')
+    expect(read('Quantum |a1 + a2|²')).toBe('1.000')
+    // Every reachable pair of sizes, at every phase on the slider's grid.
+    for (let a = 0; a <= 20; a += 1) {
+      set('Size of amplitude a1', a / 20)
+      for (let b = 0; b <= 20; b += 1) {
+        set('Size of amplitude a2', b / 20)
+        const s1 = Number(slider('Size of amplitude a1').value)
+        const s2 = Number(slider('Size of amplitude a2').value)
+        expect(s1 + s2).toBeLessThanOrEqual(1 + 1e-9)
+        expect(Number(read('Quantum |a1 + a2|²'))).toBeLessThanOrEqual(1)
+      }
+    }
+  })
+
   it('every experiment quotes numbers that appear in its steps', () => {
     const text = lesson.guided_experiments.map((e) => e.steps.join(' ')).join(' ')
-    for (const n of ['0.280', '0.045', '0.254', '0.004', '0.250', '1.000', '0.400', '0.978', '0.833', '0.500', '0.000']) {
+    for (const n of ['0.280', '0.045', '0.254', '0.004', '0.250', '1.000', '0.400', '0.978', '0.833', '0.500', '0.000', '0.680']) {
       expect(text).toContain(n)
     }
   })

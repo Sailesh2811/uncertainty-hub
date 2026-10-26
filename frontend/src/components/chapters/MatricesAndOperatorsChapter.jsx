@@ -65,7 +65,7 @@ const RECAP = [
   { claim: 'In a product AB, B acts first. A circuit is read left to right, its matrix right to left.', rests: 'Z then H is HZ. XZ and ZX differ by a sign (Fig. 2).' },
   { claim: 'The adjoint A† is the transpose with every entry conjugated. A matrix with A† = A is Hermitian.', rests: 'X, Y and Z are Hermitian; S and T are not (Fig. 3).' },
   { claim: 'A unitary U has U†U = I. It keeps every length, so probabilities still add to 1, and its inverse is U†.', rests: 'The circle maps to itself under a unitary and to an ellipse under a stretch (Fig. 4).' },
-  { claim: 'An eigenvector only gets scaled: Av = λv. The eigenvalues of a 2 × 2 solve λ² − (tr A)λ + det A = 0.', rests: '[[2, 1], [1, 2]] has 3 and 1; H has +1 and −1 (Fig. 5).' },
+  { claim: 'An eigenvector only gets scaled: Av = λv. The eigenvalues of a 2 × 2 solve λ² − (tr A)λ + det A = 0.', rests: 'The matrix with rows (2, 1) and (1, 2) has 3 and 1; H has +1 and −1 (Fig. 5).' },
   { claim: 'An observable is a Hermitian matrix. Its eigenvalues are the possible readings and ⟨ψ|A|ψ⟩ = Σ λ p is their average.', rests: '⟨Z⟩ = 0.36 − 0.64 = −0.28 for 0.6|0⟩ + 0.8|1⟩ (Fig. 6).' },
   { claim: '[A, B] = AB − BA. Two different Paulis never commute, and no state has a definite X value and a definite Z value together.', rests: 'XY = iZ, YX = −iZ, [X, Z] = −2iY (Fig. 7).' },
 ]
@@ -355,10 +355,12 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
           </p>
           <p>
             A quick test: U is unitary exactly when its columns have length 1
-            and are orthogonal to each other. H, X, Y, Z, S and T all pass.
+            and are orthogonal to each other (their inner product is 0).
+            For a square matrix U†U = I also gives UU† = I, which is how the{' '}
+            <LessonLink id="single_gates" /> lesson writes the condition. H, X, Y, Z, S and T all pass.
             Because U†U = I, the inverse of a gate (the gate that undoes it)
-            is its adjoint. X, Z and H are Hermitian as well, so each is its
-            own inverse. S is not: its inverse is S†, with rows (1, 0) and
+            is its adjoint. X, Y, Z and H are Hermitian as well, so each is
+            its own inverse. S is not: its inverse is S†, with rows (1, 0) and
             (0, −i).
           </p>
         </Prose>
@@ -398,8 +400,8 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
         </Split>
 
         <SelfCheck
-          question="T has rows (1, 0) and (0, e^{iπ/4}). What undoes T, and what is T times T?"
-          answer="T† undoes it: rows (1, 0) and (0, e^{−iπ/4}). T times T multiplies the bottom entry by e^{iπ/4} twice, giving e^{iπ/2} = i, so TT = S."
+          question={<>T has rows (1, 0) and (0, e<sup>iπ/4</sup>). What undoes T, and what is T times T?</>}
+          answer={<>T† undoes it: rows (1, 0) and (0, e<sup>−iπ/4</sup>). T times T multiplies the bottom entry by e<sup>iπ/4</sup> twice, giving e<sup>iπ/2</sup> = i, so TT = S.</>}
         />
       </Part>
       )}
@@ -423,7 +425,8 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
           <p>
             for some number λ (lambda), called the eigenvalue. λ may be
             negative or complex. Z|0⟩ = |0⟩ and Z|1⟩ = −|1⟩, so |0⟩ and |1⟩ are
-            eigenvectors of Z with eigenvalues +1 and −1.
+            eigenvectors of Z with eigenvalues +1 and −1. An eigenvector that
+            is a quantum state is also called an eigenstate.
           </p>
           <p>
             To find the eigenvalues of a 2 × 2 without guessing, use two
@@ -512,9 +515,10 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
           </p>
           <p>
             What it means for a measurement: the possible readings are the
-            eigenvalues λ_k. After a reading of λ_k the state is the
-            eigenvector |v_k⟩. The chance of that reading is the Born rule
-            in the eigenvector basis, p_k = |⟨v_k|ψ⟩|².
+            eigenvalues λ<sub>k</sub>. After a reading of λ<sub>k</sub> the
+            state is the eigenvector |v<sub>k</sub>⟩. The chance of that
+            reading is the Born rule in the eigenvector basis,
+            p<sub>k</sub> = |⟨v<sub>k</sub>|ψ⟩|².
           </p>
           <p>
             The expectation value is the average reading over many runs. It
@@ -549,7 +553,7 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
           <Takeaway>
             An observable is a Hermitian matrix. Its eigenvalues are the
             readings, its eigenvectors the states that give them for certain,
-            and ⟨ψ|A|ψ⟩ = Σ λ_k p_k is the average reading.
+            and ⟨ψ|A|ψ⟩ = Σ λ<sub>k</sub>p<sub>k</sub> is the average reading.
           </Takeaway>
 
           <Trap
@@ -599,17 +603,18 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
           <p>
             What a nonzero commutator says about measurement: no state has a
             definite value of X and a definite value of Z at the same time.
-            The reason is short. Such a state ψ would be an eigenvector of
-            both, so XZψ and ZXψ would both equal (x z)ψ, and [X, Z]ψ would be
-            0. But [X, Z] = −2iY, and Yψ = 0 is impossible for a nonzero ψ,
-            because Y times Y is I.
+            The reason is short. A definite value means an eigenvector, so
+            such a state would have Xψ = xψ and Zψ = zψ for two numbers x and
+            z. Then XZψ = xzψ and ZXψ = zxψ are equal, and [X, Z]ψ = 0. But
+            [X, Z] = −2iY, so that would need Yψ = 0. That is impossible for a
+            nonzero ψ, because Y times Y is I.
           </p>
         </Prose>
 
         <Figure
           id="pauli"
           label="The Pauli multiplication table"
-          caption="Each cell is row times column. Choose a cell to see the product in both orders and the commutator. Every product of two different Paulis is ±i times the third, and swapping the order flips the sign, so their commutator is twice the product. Only I, and each Pauli with itself, commute."
+          caption="Each cell is row times column. Choose a cell to see the product in both orders and the commutator. The product of two different Paulis from X, Y and Z is ±i times the third, and swapping the order flips the sign, so their commutator is twice the product. I commutes with everything and each Pauli commutes with itself; every other pair does not commute."
         >
           <MatPauliTable />
         </Figure>

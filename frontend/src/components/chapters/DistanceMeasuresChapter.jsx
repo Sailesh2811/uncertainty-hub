@@ -85,7 +85,7 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
       <ChapterCover
         lessonId="distance_measures"
         title="Telling States Apart"
-        lede="Teleportation, error correction and networking all report a fidelity, and none of them said exactly what it is. This chapter defines the two standard ways to say how close two quantum states are, ties each to an experiment you could run, and shows why noise can only make states harder to tell apart."
+        lede="Teleportation, error correction and networking all report a fidelity, each time defined only for the case at hand. This chapter defines the two standard ways to say how close two quantum states are, ties each to an experiment you could run, and shows why noise can only make states harder to tell apart."
         meta={RECORD}
       >
         <div className="chapter-outcomes">
@@ -121,8 +121,9 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
           </p>
           <p>
             Between those ends, the answer is a single number. Measure along an
-            axis n of the Bloch ball and guess ρ on the + outcome. The chance of
-            winning is
+            axis of the Bloch ball, given by a unit vector n, and guess ρ on the
+            + outcome and σ on the − outcome. Write P(+ | ρ) for the chance of
+            the + outcome when the state is ρ. The chance of winning is
           </p>
           <MathText value="P_{\text{win}}(\mathbf n) \;=\; \tfrac12\,P(+\,|\,\rho) + \tfrac12\,P(-\,|\,\sigma) \;=\; \tfrac12 + \tfrac14\,\mathbf n\cdot(\mathbf r - \mathbf s)" display />
           <p>
@@ -141,7 +142,7 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
         <Figure
           id="guess"
           label="Your measurement against the best one"
-          caption="Pick ρ and σ, then turn your measurement axis α. The bar marked Your rule is your chance of winning. The cyan dashed line is the best axis, along the line from σ to ρ, and the second bar is its success ½(1 + D). Turn α onto the cyan line and the two bars meet. No axis gives a higher bar."
+          caption="Pick ρ and σ, then turn your measurement axis α. The bar marked Your rule is your chance of winning. The cyan dashed line is the best axis, along the line from σ to ρ, and the second bar is its success ½(1 + D). Turn α onto the cyan line (315° for the starting pair, |0⟩ and |+⟩) and the two bars meet. No axis gives a higher bar."
         >
           <DistGuess />
         </Figure>
@@ -201,10 +202,12 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
             single outcome can show between the two states.
           </p>
           <p>
-            That is why the guess works: choose the outcome that ρ makes most
-            likely compared with σ. Two facts follow at once. D = 0 only when
-            ρ = σ. D = 1 only when ρ and σ live on orthogonal states, so some
-            outcome has probability 1 for one and 0 for the other.
+            That is what Helstrom's measurement does: it measures that
+            projector and guesses ρ on the outcome that ρ makes more likely
+            than σ does. Two facts follow at once. D = 0 only when ρ = σ. D = 1
+            only when some outcome has probability 1 for ρ and 0 for σ, as Z
+            does for |0⟩ and |1⟩, so one measurement tells them apart every
+            time.
           </p>
         </Prose>
 
@@ -438,7 +441,7 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
         <Figure
           id="contract"
           label="Distance before and after a channel"
-          caption="Pick two states and a channel. The hollow dots are the states before, the filled dots after, joined by a line. The bars compare D before and after. Move every control: the second bar is never longer than the first. Depolarizing keeps the ratio at exactly 1 − p."
+          caption="Pick two states and a channel. The hollow dots are the states before, the filled dots after, and a line joins the two filled dots. The bars compare D before and after. Move every control: the second bar is never longer than the first. Depolarizing keeps the ratio at exactly 1 − p."
         >
           <DistContract />
         </Figure>
@@ -465,7 +468,7 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
 
           <Trap
             claim="A clever enough circuit after the noise could undo it and recover the original distance."
-            truth="Not on the qubit alone. Any circuit you run is another channel, and channels in a row only shrink D further. Error correction gets around this by spreading one qubit over several before the noise, so the noise acts on a larger system it cannot fully blur."
+            truth="Not on the qubit alone. Any circuit you run is another channel, and channels in a row only shrink D further. Error correction works differently: it spreads one qubit over several before the noise. For the errors the code is built to catch, the encoded states stay as far apart as before, so nothing needs to be recovered."
           />
         </Rail>
         </Split>
@@ -499,8 +502,9 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
           <p>
             As n grows, Fⁿ falls to zero for any F below 1, so D<sub>n</sub>
             rises to 1. Copies are how experiments separate states that are
-            close. Any state with F &lt; 1 is eventually distinguishable, but the
-            closer F is to 1 the more copies it takes.
+            close. Any two pure states with F &lt; 1 can be told apart as
+            reliably as you like with enough copies, but the closer F is to 1
+            the more copies it takes.
           </p>
           <p>
             This is also why no-cloning matters. If you could copy one unknown
@@ -569,8 +573,9 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
           </p>
           <MathText value="\bar F(\mathcal E) \;=\; \int d\psi\; \langle\psi|\,\mathcal{E}\big(|\psi\rangle\langle\psi|\big)\,|\psi\rangle" display />
           <p>
-            The integral is over the whole Bloch sphere. For one qubit there is
-            a shortcut: the quantity is quadratic in the state, and the average
+            The integral averages over every point of the Bloch sphere, each
+            weighted equally. For one qubit there is a shortcut: the quantity
+            is a quadratic function of the input's Bloch vector, and the average
             over the six states ±x, ±y, ±z equals the average over the sphere
             for every quadratic. So six numbers give the exact answer.
             Depolarizing at p gives 1 − p/2. A bit or phase flip gives
@@ -683,7 +688,7 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
         deferred={[
           {
             k: 'Unequal odds and many outcomes',
-            v: 'The guess here had equal odds for ρ and σ. With odds p and 1 − p the best success is ½(1 + ‖pρ − (1 − p)σ‖₁), and with three or more states there is no closed form in general.',
+            v: 'The guess here had equal odds for ρ and σ. With odds q and 1 − q the best success is ½(1 + Σ |λ|), summed over the eigenvalues of qρ − (1 − q)σ, and with three or more states there is no closed form in general.',
           },
           {
             k: 'Distance between channels',

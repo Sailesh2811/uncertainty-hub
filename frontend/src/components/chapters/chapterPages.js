@@ -2185,7 +2185,7 @@ const COMPLEX_NUMBERS_PAGES = [
     slug: 'polar-form',
     label: 'Polar form',
     title: 'Every complex number is a length and an angle',
-    lede: 'Magnitude and angle, and Euler’s formula e^iθ = cos θ + i sin θ, which makes multiplication a turn and a stretch.',
+    lede: 'Magnitude and angle, and Euler’s formula, which puts every angle on the unit circle and makes multiplication a turn and a stretch.',
     parts: [
       { id: 'part-polar', label: 'Length and angle' },
       { id: 'part-euler', label: 'Euler’s formula' },
@@ -2304,7 +2304,7 @@ const TENSOR_PRODUCTS_PAGES = [
     slug: 'combining',
     label: 'Combining',
     title: 'Two vectors make one longer vector, and dimensions multiply',
-    lede: 'The tensor product of two vectors entry by entry, and why n qubits need 2^n amplitudes.',
+    lede: 'The tensor product of two vectors entry by entry, and why n qubits need 2ⁿ amplitudes.',
     parts: [
       { id: 'part-kron-vectors', label: 'States' },
       { id: 'part-dimension', label: 'Dimensions' },
@@ -2324,7 +2324,7 @@ const TENSOR_PRODUCTS_PAGES = [
     slug: 'entangled',
     label: 'Entangled',
     title: 'Most states of two qubits do not factor',
-    lede: 'Product states, and a determinant test that says whether a two-qubit state factors.',
+    lede: 'Product states, and a single-number test that says whether a two-qubit state factors.',
     parts: [
       { id: 'part-product-states', label: 'Product states' },
       { id: 'part-schmidt-test', label: 'The factor test' },

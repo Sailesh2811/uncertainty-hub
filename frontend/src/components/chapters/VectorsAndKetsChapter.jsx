@@ -52,7 +52,7 @@ import './chapters.css'
 const FIGURES = ['arrows', 'column', 'inner', 'normalise', 'orthonormal', 'rotate', 'projection']
 
 const RECORD = [
-  { k: 'Assumes', v: <><LessonLink id="complex_numbers" />: i, the size |z| and the conjugate z̄.</> },
+  { k: 'Assumes', v: <><LessonLink id="complex_numbers" />: i, the length |z| of a complex number and the conjugate z̄.</> },
   { k: 'Figures', v: '7, each computed from the vectors it shows' },
   { k: 'Practice', v: 'Seven worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
@@ -61,7 +61,7 @@ const RECORD = [
 const RECAP = [
   { claim: 'A vector is a list of numbers. Vectors add entry by entry and scale entry by entry.', rests: '(2, 1) + (1, 3) = (3, 4); the sum is the far corner of the parallelogram (Fig. 1).' },
   { claim: 'A ket |ψ⟩ = α|0⟩ + β|1⟩ is the column (α, β), with |0⟩ = (1, 0) and |1⟩ = (0, 1).', rests: 'α(1, 0) + β(0, 1) = (α, β): the top entry belongs to |0⟩ (Fig. 2).' },
-  { claim: 'The inner product is ⟨φ|ψ⟩ = Σ conj(φᵢ) ψᵢ. The bra ⟨φ| is the conjugated row.', rests: 'Without the conjugate, (1, i) would have a squared length of 1 + i² = 0 (Fig. 3).' },
+  { claim: 'The inner product is ⟨φ|ψ⟩ = φ̄₀ψ₀ + φ̄₁ψ₁. The bra ⟨φ| is the conjugated row.', rests: 'Without the conjugate, (1, i) would have a squared length of 1 + i² = 0 (Fig. 3).' },
   { claim: 'The length is ‖ψ‖ = √⟨ψ|ψ⟩. A state has length 1, so its probabilities add to 1.', rests: '⟨ψ|ψ⟩ = |α|² + |β|². Dividing by the length normalises (Fig. 4).' },
   { claim: 'In an orthonormal basis the coordinates of ψ are the inner products ⟨bₖ|ψ⟩.', rests: 'Each basis vector has length 1 and each pair has inner product 0 (Fig. 5).' },
   { claim: 'The X basis is |±⟩ = (|0⟩ ± |1⟩)/√2, and |0⟩ = (|+⟩ + |−⟩)/√2.', rests: '⟨+|0⟩ = ⟨−|0⟩ = 1/√2. One state, two sets of coordinates (Fig. 6).' },
@@ -216,6 +216,12 @@ export default function VectorsAndKetsChapter({ page = 0 }) {
             entries there are four real numbers, too many to draw on a page.
             The lists keep working.
           </p>
+          <p>
+            One word needs care. The complex numbers lesson called |z| the
+            length of the number z. From here on, length means the length of
+            a whole vector, so this chapter calls |z| the size of an entry.
+            The symbol and its value are unchanged: |z|² = z̄ z.
+          </p>
         </Prose>
 
         <Figure
@@ -292,12 +298,12 @@ export default function VectorsAndKetsChapter({ page = 0 }) {
             negative and is 0 only for the zero vector. Try ψ = (1, i). With
             the conjugate, ⟨ψ|ψ⟩ = 1 × 1 + (−i) × i = 1 + 1 = 2. Without it,
             the sum is 1 + i × i = 1 − 1 = 0, which would say a nonzero vector
-            has length 0. The conjugate turns each term into conj(z) z = |z|²,
-            and those are never negative.
+            has length 0. The conjugate turns each term into z̄ z = |z|², and
+            those are never negative.
           </p>
           <p>
             One consequence: order matters. Swapping the two vectors
-            conjugates the answer, ⟨ψ|φ⟩ = conj(⟨φ|ψ⟩).
+            conjugates the answer, so ⟨ψ|φ⟩ is the conjugate of ⟨φ|ψ⟩.
           </p>
         </Prose>
 
@@ -326,13 +332,13 @@ export default function VectorsAndKetsChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            ⟨φ|ψ⟩ = Σ conj(φᵢ) ψᵢ. The bra ⟨φ| is φ conjugated and written as
+            ⟨φ|ψ⟩ = φ̄₀ψ₀ + φ̄₁ψ₁. The bra ⟨φ| is φ conjugated and written as
             a row. The conjugate makes ⟨ψ|ψ⟩ real and never negative.
           </Takeaway>
 
           <Trap
             claim="The conjugate goes on the second vector, or on both."
-            truth="It goes on the first vector only, the one written as the bra. Conjugating the second vector instead computes ⟨ψ|φ⟩, the conjugate of the right answer: 3 + i instead of 3 − i in the worked example."
+            truth="It goes on the first vector only, the one written as the bra. In the worked example, conjugating the second vector instead gives 3 + i, which is ⟨ψ|φ⟩, the conjugate of the right answer 3 − i. Conjugating both gives 3 − 5i, which is wrong too."
           />
         </Rail>
         </Split>
@@ -383,7 +389,7 @@ export default function VectorsAndKetsChapter({ page = 0 }) {
         <Figure
           id="normalise"
           label="Normalising a vector"
-          caption="Set the two entries of a real vector (a, b). The grey arrow is the vector. The accent arrow is the same vector divided by its length: it points the same way and ends on the dashed circle of length 1. For (1, 1) the length is 1.414 and the factor is 0.707."
+          caption="Set the two entries of a real vector (a, b). The arrow labelled (a, b) is the vector. The thick arrow labelled unit is the same vector divided by its length: it points the same way and ends on the dashed circle of radius 1. For (1, 1) the length is 1.414 and the factor is 0.707."
         >
           <KetNormalise />
         </Figure>
@@ -397,7 +403,7 @@ export default function VectorsAndKetsChapter({ page = 0 }) {
             { do: '⟨ψ|ψ⟩ = |3|² + |4i|² = 9 + 16 = 25.', why: 'The bra is (3, −4i), and (−4i)(4i) = 16.' },
             { do: '‖ψ‖ = √25 = 5.', why: 'The length is the square root.' },
             { do: 'ψ/5 = (0.6, 0.8i).', why: 'Divide every entry by the length.' },
-            { do: 'Check: 0.6² + 0.8² = 0.36 + 0.64 = 1.', why: 'The normalised vector has length 1.' },
+            { do: 'Check: |0.6|² + |0.8i|² = 0.36 + 0.64 = 1.', why: 'The normalised vector has length 1.' },
           ]}
           answer={<p>The normalised state is 0.6|0⟩ + 0.8i|1⟩. Its outcome probabilities are 0.36 and 0.64.</p>}
         />
@@ -717,7 +723,7 @@ export default function VectorsAndKetsChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The lab below lets you set a qubit state, choose a basis, read its coordinates and probabilities, and normalise it with one press. The next lesson, <LessonLink id="matrices_and_operators" />, makes the vectors move. The course capstone, the <Link to="/projects/statevector-simulator-from-scratch" className="lesson-link">statevector simulator project</Link>, stores every state as exactly the column built here.</>}
+        lede={<>The lab below lets you set a qubit state, choose a basis, read its coordinates and probabilities, and normalise it with one press. It can also set the state by two angles, as cos(θ/2)|0⟩ + e<sup>iφ</sup> sin(θ/2)|1⟩, which always has length 1. <LessonLink id="qubits_states" /> explains those angles. Because φ is an angle there, the lab calls its second state χ (chi), so the overlap reads ⟨χ|ψ⟩. The next lesson, <LessonLink id="matrices_and_operators" />, makes the vectors move. The course capstone, the <Link to="/projects/statevector-simulator-from-scratch" className="lesson-link">statevector simulator project</Link>, stores every state as exactly the column built here.</>}
         settled={[
           'Add and scale vectors and find their length.',
           'Write α|0⟩ + β|1⟩ as a column.',

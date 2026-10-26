@@ -46,11 +46,17 @@ export default function MatRowByRow() {
       </div>
 
       <div className="fig-dm-outer">
+        {/* Each operator travels with the grid after it, so a narrow
+            screen wraps to "S" then "× column = answer", never a lone sign. */}
         <MatGrid matrix={A} title={m} highlightRow={row} compact />
-        <span aria-hidden="true">×</span>
-        <KetGrid ket={vec} title="column" />
-        <span aria-hidden="true">=</span>
-        <KetGrid ket={out} title="answer" highlightRow={row} />
+        <span style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
+          <span aria-hidden="true">×</span>
+          <KetGrid ket={vec} title="column" />
+        </span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
+          <span aria-hidden="true">=</span>
+          <KetGrid ket={out} title="answer" highlightRow={row} />
+        </span>
       </div>
 
       <p className="fig-dm-note">{line}</p>

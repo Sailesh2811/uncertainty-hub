@@ -55,7 +55,7 @@
         "Choose the Z basis. Read ⟨0|ψ⟩ = 1.000, ⟨1|ψ⟩ = 0.000 and P(0) = 1.000.",
         "Choose the X basis. Read ⟨+|ψ⟩ = 0.707, ⟨−|ψ⟩ = 0.707 and P(+) = 0.500.",
         "Choose Turned by t and set t to 30°. Read ⟨b0|ψ⟩ = 0.866, ⟨b1|ψ⟩ = −0.500 and P(b0) = 0.750.",
-        "Choose the other state φ = |+⟩ and read ⟨φ|ψ⟩ = 0.707. The Length stays 1.000 throughout."
+        "Choose the other state χ = |+⟩ and read ⟨χ|ψ⟩ = 0.707. The Length stays 1.000 throughout."
       ]
     },
     {
@@ -77,7 +77,7 @@
         "Choose the Z basis. Read P(0) = 0.750 and P(1) = 0.250.",
         "Choose the X basis. Read P(+) = 0.933 and P(−) = 0.067.",
         "Choose Turned by t and set t to 30°. Read P(b0) = 1.000.",
-        "Set φ to 90°. Read β = 0.500i. In the X basis P(+) is now 0.500, while in the Z basis P(0) is still 0.750."
+        "Set the phase angle φ to 90°. Read β = 0.500i. In the X basis P(+) is now 0.500, while in the Z basis P(0) is still 0.750."
       ]
     }
   ],
@@ -127,10 +127,10 @@
         "So that ⟨φ|ψ⟩ = ⟨ψ|φ⟩ for every pair"
       ],
       "answer": "So that ⟨ψ|ψ⟩ is real and never negative, and can be a squared length",
-      "explanation": "With the conjugate each term of ⟨ψ|ψ⟩ is conj(z) z = |z|², never negative. Without it, ψ = (1, i) would give 1 + i² = 0, a zero length for a nonzero vector. Swapping the two vectors conjugates the answer, so ⟨φ|ψ⟩ and ⟨ψ|φ⟩ are usually not equal.",
+      "explanation": "With the conjugate each term of ⟨ψ|ψ⟩ is z̄ z = |z|², never negative. Without it, ψ = (1, i) would give 1 + i² = 0, a zero length for a nonzero vector. Swapping the two vectors conjugates the answer, so ⟨φ|ψ⟩ and ⟨ψ|φ⟩ are usually not equal.",
       "drill": {
         "type": "numeric",
-        "prompt": "For φ = ψ = (1, i), compute ⟨φ|ψ⟩ = conj(φ₀)ψ₀ + conj(φ₁)ψ₁.",
+        "prompt": "For φ = ψ = (1, i), compute ⟨φ|ψ⟩ = φ̄₀ψ₀ + φ̄₁ψ₁, where the bar is the conjugate.",
         "answer": 2,
         "tolerance": 0.005,
         "explanation": "The bra is (1, −i). Then 1 × 1 + (−i) × i = 1 + 1 = 2. Forgetting the conjugate gives 1 + i × i = 0."

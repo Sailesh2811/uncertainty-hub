@@ -47,6 +47,11 @@ describe('DistinguishLab', () => {
     fireEvent.change(slider('Noise strength p'), { target: { value: '0.3' } })
     expect(read('Trace distance D')).toBe('0.700')
     expect(read('Best win rate')).toBe('0.850')
+    // Step 4: the other three channels at the same strength.
+    const D = (name) => { fireEvent.click(inGroup('Noise on both states', name)); return read('Trace distance D') }
+    expect(D('Amplitude damping')).toBe('0.700')
+    expect(D('Bit flip')).toBe('0.400')
+    expect(D('Phase flip')).toBe('1.000')
   })
 
   it('experiment 3: |0⟩ with |+⟩ and |0⟩ with I/2 share F = 0.500 but not D', () => {

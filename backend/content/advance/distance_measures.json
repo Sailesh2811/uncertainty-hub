@@ -30,7 +30,7 @@
       },
       "steps": [
         "Set ρ to |0⟩ and σ to |+⟩, with No noise.",
-        "Choose My axis α and set α to 0°, the Z axis. Read this rule's win rate: 0.750.",
+        "Choose My axis α and set α to 0°, the Z axis. Read This rule's win rate: 0.750.",
         "Press Play 1,000 rounds and compare the number of wins with 750.",
         "Choose Best axis. Read the win rate: 0.854, which equals ½(1 + D) with D = 0.707.",
         "Play again and compare the wins with 854."
@@ -54,7 +54,7 @@
         "Set ρ to |0⟩ and σ to |1⟩. Choose Best axis and No noise. Read D = 1.000.",
         "Choose Depolarizing with strength 0.30. Read D = 0.700 and the best win rate 0.850.",
         "Choose My axis α and sweep α. Notice that no angle beats 0.850.",
-        "Try Amplitude damping and the two flips at 0.30. Notice that D never rises above 1.000."
+        "Keep strength 0.30 and try Amplitude damping, Bit flip and Phase flip in turn. Read D = 0.700, 0.400 and 1.000. Notice that none is above the 1.000 you read with No noise: the phase flip leaves |0⟩ and |1⟩ alone, and the others pull them together."
       ]
     },
     {

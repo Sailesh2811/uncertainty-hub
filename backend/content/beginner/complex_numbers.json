@@ -6,11 +6,11 @@
   "simulation": {
     "type": "complex_lab",
     "section_title": "Complex number bench",
-    "section_subtitle": "Set two complex numbers by length and angle, read their sum, product, conjugate and squared lengths, then turn one by e^iφ again and again.",
+    "section_subtitle": "Set two complex numbers by length and angle, read their sum, product, conjugate and squared lengths, then turn one by the same angle again and again.",
     "try_this": [
       "Point two arrows of length 1 in opposite directions and read |z₁ + z₂|².",
       "Multiply a length 2 arrow at 30° by a length 3 arrow at 60° and read the length and angle of the product.",
-      "In turn mode, multiply 1 by e^i45° eight times and watch it go round the circle."
+      "In turn mode, multiply 1 by e^{i45°} eight times and watch it go round the circle."
     ]
   },
   "guided_experiments": [
@@ -51,16 +51,16 @@
     {
       "id": "complex_exp_3",
       "title": "Turning without stretching",
-      "goal": "Multiply 1 by e^i45° repeatedly and see e^i180° = −1.",
+      "goal": "Multiply 1 by e^{i45°} repeatedly and see e^{i180°} = −1.",
       "predict": {
-        "question": "Start from z₁ = 1 and multiply by e^i45° four times. Where does it land?",
+        "question": "Start from z₁ = 1 and multiply by e^{i45°} four times. Where does it land?",
         "options": ["−1", "i", "1", "4"],
         "answer": "−1",
-        "explanation": "Each multiplication turns the arrow by 45° and keeps its length 1. Four turns make 180°, and e^i180° = −1. Multiplying by e^iθ never stretches, so the answer cannot be 4."
+        "explanation": "Each multiplication turns the arrow by 45° and keeps its length 1. Four turns make 180°, and e^{i180°} = −1. Multiplying by e^{iθ} never stretches, so the answer cannot be 4."
       },
       "steps": [
         "Choose Turn mode. Set z₁ to length 1.0 and angle 0°, and the turn angle φ to 45°.",
-        "Press Multiply by e^iφ four times. Read w = −1.000 + 0.000i and |w| = 1.000.",
+        "Press Multiply by e^{iφ} four times. Read w = −1.000 + 0.000i and |w| = 1.000.",
         "Press four more times. Read w = 1.000 + 0.000i: eight turns of 45° make a full circle.",
         "Set z₁ to length 2.0, press Reset turns, and press twice. Read w = 0.000 + 2.000i: the length stays 2.000."
       ]
@@ -97,7 +97,7 @@
       "question": "What is the angle (argument) of i, in degrees?",
       "options": ["90°", "0°", "180°", "45°"],
       "answer": "90°",
-      "explanation": "i is the point (0, 1), straight up the imaginary axis, a quarter turn from the positive real axis. Its length is 1, so i = e^i90°. 45° would be the direction of 1 + i.",
+      "explanation": "i is the point (0, 1), straight up the imaginary axis, a quarter turn from the positive real axis. Its length is 1, so i = e^{i90°}. 45° would be the direction of 1 + i.",
       "drill": {
         "type": "numeric",
         "prompt": "Give the angle of the complex number i, in degrees.",
@@ -108,13 +108,13 @@
       }
     },
     {
-      "question": "What is |e^iθ| for θ = 1 radian?",
+      "question": "What is |e^{iθ}| for θ = 1 radian?",
       "options": ["1", "e", "cos 1", "It depends on θ"],
       "answer": "1",
-      "explanation": "e^iθ = cos θ + i sin θ has length √(cos²θ + sin²θ) = 1 for every real θ: it lies on the unit circle. e^iθ is not e raised to a real power, so it does not grow like e.",
+      "explanation": "e^{iθ} = cos θ + i sin θ has length √(cos²θ + sin²θ) = 1 for every real θ: it lies on the unit circle. e^{iθ} is not e raised to a real power, so it does not grow like e.",
       "drill": {
         "type": "numeric",
-        "prompt": "Compute |e^iθ| at θ = 1 radian.",
+        "prompt": "Compute |e^{iθ}| at θ = 1 radian.",
         "answer": 1,
         "tolerance": 0.01,
         "explanation": "|cos 1 + i sin 1| = √(cos²1 + sin²1) = 1."
@@ -140,23 +140,23 @@
       "explanation": "Opposite arrows of equal length cancel: z₂ = −z₁, so z₁ + z₂ = 0. With the formula 2r²(1 + cos Δ) at Δ = 180°: 2 × (1 − 1) = 0. Answering 2 adds the squared lengths, which is right only at 90°.",
       "drill": {
         "type": "numeric",
-        "prompt": "z₁ = 1 and z₂ = e^i180°. Compute |z₁ + z₂|².",
+        "prompt": "z₁ = 1 and z₂ = e^{i180°}. Compute |z₁ + z₂|².",
         "answer": 0,
         "tolerance": 0.01,
-        "explanation": "e^i180° = −1, so z₁ + z₂ = 1 − 1 = 0 and its squared length is 0."
+        "explanation": "e^{i180°} = −1, so z₁ + z₂ = 1 − 1 = 0 and its squared length is 0."
       }
     },
     {
-      "question": "A state has amplitudes α = 0.6 and β = 0.8i. Both are multiplied by e^i40°. What is the probability |α|² afterwards?",
+      "question": "A state has amplitudes α = 0.6 and β = 0.8i. Both are multiplied by e^{i40°}. What is the probability |α|² afterwards?",
       "options": ["0.36", "0.6", "0.36 × cos 40°", "0.64"],
       "answer": "0.36",
-      "explanation": "Multiplying every amplitude by the same e^iθ is a global phase. |e^i40°| = 1, so |e^i40° α|² = |α|² = 0.36. The phase turns the arrow and does not shrink it, so no cos 40° appears; 0.6 is the length, not the probability.",
+      "explanation": "Multiplying every amplitude by the same e^{iθ} is a global phase. |e^{i40°}| = 1, so |e^{i40°} α|² = |α|² = 0.36. The phase turns the arrow and does not shrink it, so no cos 40° appears; 0.6 is the length, not the probability.",
       "drill": {
         "type": "numeric",
-        "prompt": "α = 0.6 is multiplied by e^i40°. Compute |e^i40° × 0.6|².",
+        "prompt": "α = 0.6 is multiplied by e^{i40°}. Compute |e^{i40°} × 0.6|².",
         "answer": 0.36,
         "tolerance": 0.005,
-        "explanation": "Lengths multiply: |e^i40°| × 0.6 = 0.6, and 0.6² = 0.36."
+        "explanation": "Lengths multiply: |e^{i40°}| × 0.6 = 0.6, and 0.6² = 0.36."
       }
     }
   ]
