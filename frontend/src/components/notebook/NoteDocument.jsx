@@ -39,6 +39,7 @@ import CircuitNode from './extensions/CircuitNode.js'
 import SketchNode from './extensions/SketchNode.js'
 import DataPlotNode from './extensions/DataPlotNode.js'
 import { SlashCommand } from './extensions/SlashCommand.js'
+import { FindHighlight } from './extensions/FindHighlight.js'
 import { WikiSuggestion } from './extensions/WikiSuggestion.js'
 import { toastError } from './ui/toast.js'
 import { useConfirm } from './ui/useConfirm.jsx'
@@ -278,6 +279,9 @@ export default function NoteDocument({ noteId, initialContent, onChange, autoFoc
       CircuitNode,
       SketchNode,
       DataPlotNode,
+      // Paints find results. Holds no state of its own until the find bar
+      // pushes a set in, so it costs nothing on a note nobody is searching.
+      FindHighlight,
       WikiSuggestion.configure({ getNotes: () => listNotes() }),
       // eslint-disable-next-line react-hooks/refs
       SlashCommand.configure({ onPickImage: handlePickImage, onInsertEquation: handleInsertEquation }),

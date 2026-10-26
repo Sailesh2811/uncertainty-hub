@@ -3411,6 +3411,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   grid-template-areas:
     "head  actions"
     "title actions"
+    "snip  actions"
     "meta  actions";
   align-items: center;
   padding: 12px 14px;
@@ -3421,6 +3422,13 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 .nb-grid.nb-view-list .nb-card-title { grid-area: title; margin: 0; font-size: 1rem; }
 .nb-grid.nb-view-list .nb-card-snippet {
   display: none;
+}
+/* The one snippet a list row keeps: a search excerpt is the only thing on the
+   card that says why this row is in the results at all. Its grid row collapses
+   to nothing when no search is running, because the element is not there. */
+.nb-grid.nb-view-list .nb-card-snippet-hit {
+  display: -webkit-box;
+  grid-area: snip;
 }
 .nb-grid.nb-view-list .nb-card-badges,
 .nb-grid.nb-view-list .nb-card-tags,
@@ -3811,3 +3819,262 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 .nb-diff-line.is-add { color: var(--success); background: color-mix(in srgb, var(--success) 9%, transparent); }
 .nb-diff-line.is-del { color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, transparent); }
 .nb-diff-skip { display: block; color: var(--text-muted); font-style: italic; }
+
+/* ══════════════════ Recently deleted ══════════════════
+   The trash panel. Reuses the modal shell and the history panel's button and
+   empty-state shapes; what it adds is a row per deleted note, because the one
+   number that decides whether someone acts today is how long is left. */
+
+.nb-trash-modal {
+  width: min(680px, 94vw);
+}
+
+.nb-trash-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.nb-trash-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+.nb-trash-item:last-child { border-bottom: none; }
+
+.nb-trash-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.nb-trash-item-title {
+  font-size: 14px;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nb-trash-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.nb-trash-item-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* The last few days are the only time this number is news. */
+.nb-trash-expiring { color: var(--danger); font-weight: 600; }
+
+.nb-trash-item-tags {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.nb-trash-item-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.nb-trash-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-soft);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nb-trash-btn:hover:not(:disabled) { border-color: var(--accent); }
+.nb-trash-btn:disabled { opacity: 0.55; cursor: default; }
+
+.nb-trash-btn.is-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.nb-trash-danger { color: var(--danger); }
+.nb-trash-danger:hover:not(:disabled) { border-color: var(--danger); }
+
+.nb-trash-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 22px 4px;
+  color: var(--text-muted);
+  font-size: 13.5px;
+}
+
+/* A failed load is not an empty trash, and must not be styled like one. */
+.nb-trash-error { color: var(--danger); }
+
+@media (max-width: 560px) {
+  .nb-trash-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .nb-trash-item-actions { justify-content: flex-end; }
+}
+
+/* ── search excerpt on a card ──────────────────────────────────────────────
+   Replaces the opening line when the query matched deeper in the note. The
+   label says which field it came from, because "in output" is the difference
+   between a note that discusses a number and one that produced it. */
+
+.nb-card-where {
+  display: inline-block;
+  margin-right: 7px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-family: var(--font-bill);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+
+/* Code and the output a cell printed are read as code, not as prose: the
+   whitespace and the glyph widths are what make a line of Python legible. */
+.nb-card-snippet-hit[data-where="code"],
+.nb-card-snippet-hit[data-where="output"] {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+/* ══════════════════ Find in this note ══════════════════
+   A floating bar rather than a row of the topbar, because the topbar is hidden
+   in focus mode and a long note read in focus mode is exactly where someone
+   reaches for find. Fixed to the viewport, under the app header, clear of the
+   focus-exit chip above it. */
+
+.nb-find-bar {
+  position: fixed;
+  top: calc(var(--topbar-h) + 12px);
+  right: 16px;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(460px, calc(100vw - 32px));
+  padding: 7px 9px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+  color: var(--text-muted);
+}
+
+.nb-find-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 3px 2px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+}
+
+.nb-find-input:focus { outline: none; }
+.nb-find-input::placeholder { color: var(--text-muted); }
+
+.nb-find-count {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Which kind of block the current hit is in. The find bar can land on a match
+   inside a collapsed code cell, and without this the count looks like it is
+   counting something that is not on screen. */
+.nb-find-where {
+  font-family: var(--font-bill);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--signal);
+}
+
+.nb-find-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.nb-find-step:hover:not(:disabled) { background: var(--surface-soft); color: var(--text-primary); }
+.nb-find-step:disabled { opacity: 0.4; cursor: default; }
+
+/* The results themselves. Every hit is tinted; the one being stepped to takes
+   the accent, so "next" is visibly a move rather than a number changing. */
+.nb-find-hit {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--signal) 24%, transparent);
+}
+
+.nb-find-hit.is-active {
+  background: color-mix(in srgb, var(--accent) 34%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+/* An atom node carries the class on its own wrapper, where a background would
+   sit behind a code cell's own surface and never show. Outline it instead. */
+.nb-nodeview.nb-find-hit,
+.nb-find-hit.nb-nodeview {
+  background: none;
+  outline: 2px solid color-mix(in srgb, var(--signal) 60%, transparent);
+  outline-offset: 3px;
+}
+
+.nb-nodeview.nb-find-hit.is-active,
+.nb-find-hit.is-active.nb-nodeview {
+  background: none;
+  outline-color: var(--accent);
+  box-shadow: none;
+}
+
+@media (max-width: 560px) {
+  .nb-find-bar {
+    left: 16px;
+    right: 16px;
+    max-width: none;
+  }
+  .nb-find-input { font-size: 16px; } /* 16px or iOS zooms the page on focus */
+}
