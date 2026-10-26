@@ -47,13 +47,13 @@
           "They are equal"
         ],
         "answer": "Eight separate qubits",
-        "explanation": "The GHZ visibility is e^(−8 × 0.1 × 3) = 0.091, so its error is 1/(8 × 0.091) = 1.378. Each separate qubit keeps e^(−0.3) = 0.741, so their error is 1/(√8 × 0.741) = 0.477. The GHZ probe wins only below about 1.49 ms."
+        "explanation": "The GHZ visibility is exp(−8 × 0.1 × 3) = 0.091, so its error is 1/(8 × 0.091) = 1.378. Each separate qubit keeps exp(−0.3) = 0.741, so their error is 1/(√8 × 0.741) = 0.477. The GHZ probe wins only below about 1.49 ms."
       },
       "steps": [
         "Choose GHZ probe. Set N to 8, γ to 0.10 and the run time t to 1.0.",
         "Read the visibility 0.449. Read GHZ δφ 0.278 against separate δφ 0.391: GHZ is better.",
         "Set t to 3.0. Read the visibility 0.091, GHZ δφ 1.378 and separate δφ 0.477: separate qubits are better.",
-        "Look at the bar chart: at 3.0 ms the GHZ bars grow with N while the separate bars shrink."
+        "Look at the bar chart at 3.0 ms: the GHZ bars are shortest near N = 3 and grow after it, while the separate bars keep shrinking. From N = 3 on, separate qubits win."
       ]
     },
     {
@@ -88,7 +88,7 @@
         "0.0 rad"
       ],
       "answer": "0.5 rad",
-      "explanation": "|11111⟩ has five qubits in |1⟩, each contributing e^(iφ), so it gathers Nφ = 0.5 rad. 0.22 would be √5 × 0.1, the scaling of the error for separate qubits, not of the phase.",
+      "explanation": "|11111⟩ has five qubits in |1⟩, each contributing $e^{i\\varphi}$, so it gathers Nφ = 0.5 rad. 0.22 would be √5 × 0.1, the scaling of the error for separate qubits, not of the phase.",
       "drill": {
         "type": "numeric",
         "prompt": "Compute the relative phase Nφ, in radians, that a GHZ state of N = 5 gathers when each qubit sees φ = 0.1 rad.",
@@ -152,7 +152,7 @@
       }
     },
     {
-      "question": "Each of 10 qubits keeps a coherence e^(−γt) = 0.95 after a run. What is the visibility of a 10-qubit GHZ fringe after the same run?",
+      "question": "Each of 10 qubits keeps a coherence $e^{-\\gamma t}$ = 0.95 after a run. What is the visibility of a 10-qubit GHZ fringe after the same run?",
       "options": [
         "0.95¹⁰ ≈ 0.599",
         "0.95",
@@ -160,7 +160,7 @@
         "0.95/10 = 0.095"
       ],
       "answer": "0.95¹⁰ ≈ 0.599",
-      "explanation": "The GHZ coherence sits between |0…0⟩ and |1…1⟩, which differ in all ten qubits, so the ten factors multiply: 0.95¹⁰ = e^(−10γt) ≈ 0.599. Subtracting the losses is only a first approximation.",
+      "explanation": "The GHZ coherence sits between |0…0⟩ and |1…1⟩, which differ in all ten qubits, so the ten factors multiply: 0.95¹⁰ ≈ 0.599. Subtracting the losses is only a first approximation.",
       "drill": {
         "type": "numeric",
         "prompt": "Compute the GHZ visibility 0.95 to the power 10.",
@@ -178,7 +178,7 @@
         "The GHZ probe is always worse"
       ],
       "answer": "They give the same precision, because the GHZ probe must run N times shorter",
-      "explanation": "The GHZ coherence decays as e^(−Nγt), so its best run time is 1/(2Nγ) against 1/(2γ). Both information rates then peak at N/(2eγ), as Huelga et al. showed in 1997. The factor N gain holds only per shot without noise."
+      "explanation": "The GHZ coherence decays as $e^{-N\\gamma t}$, N times as fast as one qubit's, so its best run time is 1/(2Nγ) against 1/(2γ). Both information rates then peak at N/(2eγ), as Huelga et al. showed in 1997. The factor N gain holds only per shot without noise."
     },
     {
       "question": "An experiment on an atomic ensemble measures ξ² = 0.5. What does that certify besides a metrological gain?",
