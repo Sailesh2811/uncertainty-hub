@@ -6,3 +6,7 @@ __pycache__/
 
 # The 3D labs, built by `npm run build:labs` for the API to serve.
 backend/lab_dist/
+
+# Local Python virtualenv for the backend.
+venv/
+.venv/

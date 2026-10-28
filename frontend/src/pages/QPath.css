@@ -1,0 +1,586 @@
+/* ═══════════════════════════════════════════════════════════
+   Q-PATH — the course as one chain.
+
+   The page is drawn as a quantum circuit turned on its side: a wire
+   running down the page, with each lesson, lab, check and project a
+   mark on it, and each checkpoint the dashed barrier that separates
+   one stretch from the next. That is not decoration. The reader meets
+   the same notation in every circuit figure in the course, so the one
+   screen that says "where am I" says it in the course's own alphabet.
+
+   Three rules this file leans on, all from the Lineup system:
+
+     - Hierarchy is size. The node the reader is on is the largest thing
+       on the page and holds the only filled button. Nothing else is
+       promoted with a card, a shadow or a second hue.
+     - Active is inverted, done is struck. The current mark flips to
+       cobalt ground, a finished one to ink ground, and a finished name
+       takes a line through it (with an sr-only word beside it, because
+       a strike is not announced).
+     - Cyan is a measurement and nothing else. The checks are the only
+       cyan on the page, which is exactly what --signal means: a state
+       that has been measured. An assessment measures the reader.
+
+   The spine is assembled from one segment per row rather than drawn as
+   a single element, so "how far have I come" needs no JavaScript and no
+   layout measurement: a row that has been travelled paints its own
+   piece of wire cobalt, and the join is seamless because every row
+   spaces itself with padding and never margin.
+   ═══════════════════════════════════════════════════════════ */
+
+.qpath-page {
+  --qp-rail: 72px;          /* the wire's column, shared by every row */
+  --qp-mark: 46px;          /* 44px is the tap-target floor; this clears it */
+  --qp-wire: 2px;
+  --qp-step: 0.9rem;        /* half the gap between two marks */
+  --qp-wire-ahead: var(--border);
+  --qp-wire-done: var(--accent);
+
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 0 clamp(0px, 1.5vw, 20px) 5rem;
+  color: var(--text-primary);
+}
+
+/* ── Masthead ───────────────────────────────────────────── */
+
+.qp-masthead {
+  padding: clamp(1.5rem, 4vw, 3rem) 0 clamp(0.5rem, 2vw, 1rem);
+}
+
+.qp-eyebrow {
+  margin: 0 0 0.8rem;
+  font-family: var(--font-bill);
+  font-size: var(--bill-8);
+  font-weight: 800;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.qp-title {
+  margin: 0;
+  max-width: 15ch;
+  font-family: var(--font-bill);
+  font-size: var(--bill-2);
+  line-height: var(--bill-leading);
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+.qp-standfirst {
+  margin: 1rem 0 0;
+  max-width: 58ch;
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+/* Where the reader stands, and the one control that is not on the path:
+   a way back to their own node once they have scrolled off it. */
+.qp-stand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--rule);
+}
+
+.qp-stand-count {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.qp-stand-count strong {
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.qp-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-bill);
+  font-size: var(--bill-7);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out-expo),
+              border-color 150ms var(--ease-out-expo);
+}
+
+.qp-jump:hover { background: var(--soft-hover); border-color: var(--text-primary); }
+.qp-jump:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.qp-notice { margin-top: var(--space-md); }
+
+/* ── The shared row grid, and the wire that runs through it ──
+   Head, sticky bar, nodes and footer all use one grid, so the wire
+   column is the same width from the top of the page to the bottom. */
+
+.qp-cp { position: relative; }
+
+.qp-cp-head,
+.qp-cp-bar,
+.qp-cp-foot,
+.qp-node {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--qp-rail) minmax(0, 1fr);
+  align-items: start;
+}
+
+.qp-cp-head::before,
+.qp-cp-bar::before,
+.qp-cp-foot::before,
+.qp-node::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--qp-rail) / 2);
+  width: var(--qp-wire);
+  margin-left: calc(var(--qp-wire) / -2);
+  background: var(--qp-wire-ahead);
+}
+
+/* Travelled wire. A node paints its own segment once the reader has
+   reached it; a checkpoint paints its header and bar once any of it is
+   behind them, so the spine does not break at every barrier. */
+.qp-node[data-travelled='true']::before,
+.qp-cp[data-started='true'] > .qp-cp-head::before,
+.qp-cp[data-started='true'] > .qp-cp-bar::before,
+.qp-cp-foot::before {
+  background: var(--qp-wire-done);
+}
+
+/* The wire stops at the last mark on the path rather than running on
+   into the page padding. */
+.qp-cp:last-child .qp-nodes > .qp-node:last-child::before { bottom: 50%; }
+
+/* ── Checkpoint header: the barrier ─────────────────────── */
+
+.qp-cp-head {
+  padding: clamp(2.25rem, 4.5vw, 3.5rem) 0 var(--space-lg);
+  border-top: 1px dashed var(--border-strong);
+}
+
+.qp-cp-rail { display: block; min-height: 1px; }
+
+/* The checkpoint's number, straddling the barrier on the wire. It is
+   positioned against the header rather than the rail cell so that top: 0
+   means the dashed line itself. */
+.qp-cp-num {
+  position: absolute;
+  top: 0;
+  left: calc(var(--qp-rail) / 2);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 24px;
+  padding: 0 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--bg-primary);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.qp-cp.is-complete .qp-cp-num {
+  border-color: var(--text-primary);
+  background: var(--text-primary);
+  color: var(--bg-card);
+}
+
+.qp-cp-eyebrow {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-bill);
+  font-size: var(--bill-8);
+  font-weight: 700;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.qp-cp-title {
+  margin: 0;
+  font-family: var(--font-bill);
+  font-size: var(--bill-3);
+  line-height: var(--bill-leading);
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+.qp-cp-sub {
+  margin: 0.55rem 0 0;
+  max-width: 54ch;
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  color: var(--text-secondary);
+}
+
+.qp-cp-facts {
+  margin: 0.75rem 0 0;
+  max-width: 62ch;
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.qp-cp-gap {
+  margin: 0.45rem 0 0;
+  font-size: var(--text-xs);
+  color: var(--warning);
+}
+
+/* ── The sticky checkpoint bar ──────────────────────────────
+   Sticky within its own section, so it pins while the reader is inside
+   a checkpoint and is pushed out by the next one. A direct child of the
+   section, never of the header: a sticky element is held by its parent,
+   and inside the header it would unpin as soon as the title scrolled. */
+
+.qp-cp-bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 0.6rem 0 0;
+  background: var(--bg-primary);
+}
+
+.qp-cp-bar-text {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 0 0 0.55rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.qp-cp-bar-name {
+  font-family: var(--font-bill);
+  font-size: var(--bill-7);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.qp-cp.is-complete .qp-cp-bar-name {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+  color: var(--text-secondary);
+}
+
+.qp-cp-bar-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.qp-meter {
+  display: block;
+  flex: 1;
+  min-width: 48px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--meter-track);
+  overflow: hidden;
+}
+
+.qp-meter-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+  transition: transform 260ms var(--ease-out-expo);
+}
+
+/* ── Nodes ──────────────────────────────────────────────── */
+
+.qp-nodes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.qp-node {
+  padding: var(--qp-step) 0;
+  scroll-margin-top: 140px;
+}
+
+.qp-node-rail {
+  display: flex;
+  justify-content: center;
+}
+
+.qp-mark {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--qp-mark);
+  height: var(--qp-mark);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  transition: background-color 160ms var(--ease-out-expo),
+              border-color 160ms var(--ease-out-expo),
+              color 160ms var(--ease-out-expo);
+}
+
+/* Kind is carried by the mark's shape and its border, so the state
+   colours below are free to mean only state. */
+.qp-node[data-kind='lab'] .qp-mark { border-radius: 50%; border-style: dotted; }
+.qp-node[data-kind='project'] .qp-mark { border-radius: 4px; border-width: 2px; }
+
+.qp-node[data-kind='test'] .qp-mark,
+.qp-node[data-kind='challenge'] .qp-mark {
+  border-color: var(--signal-border);
+  color: var(--signal);
+}
+
+/* Done is quiet. The cobalt wire is already the trail behind the reader, so
+   filling thirty marks with ink as well would spend most of the page's ink
+   budget on work that is finished and put a black column beside the prose.
+   The strike through the name is what says completed; the mark only has to
+   stop looking like something to do. */
+.qp-node.is-done .qp-mark {
+  background: var(--surface-muted);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+.qp-node.is-current .qp-mark {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 0 0 5px rgba(var(--accent-rgb), 0.14);
+}
+
+.qp-node.is-ahead .qp-mark { border-color: var(--border); color: var(--text-muted); }
+.qp-node.is-locked .qp-mark { border-style: dashed; color: var(--text-muted); }
+
+/* The billed row when the next step is locked. It keeps the padlock and the
+   dashed edge, because it is not open, and loses the fade, because it is
+   where the reader is standing. */
+.qp-node.is-here.is-locked .qp-mark {
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+.qp-node-link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-height: var(--qp-mark);
+  padding: 0.4rem 0.75rem 0.4rem 0;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.qp-node-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.qp-node-name {
+  font-family: var(--font-bill);
+  font-size: var(--bill-5);
+  font-weight: 700;
+  line-height: 1.14;
+  color: var(--text-primary);
+}
+
+.qp-node-link:hover .qp-node-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.qp-node-meta {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.qp-node.is-done .qp-node-name {
+  color: var(--text-secondary);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+.qp-node.is-done .qp-node-link:hover .qp-node-name { text-decoration: line-through underline; }
+
+/* The soft gate. A node the reader has not reached reads quieter and still
+   opens: the path is a map of the course, and the only thing that actually
+   refuses is the paywall. Reaching for it brings it back to full ink and
+   says why it was quiet.
+
+   The quiet is a colour step, not an opacity one. Fading the row to 0.56
+   took the 12px meta line under 4.5:1, and a reader who cannot read the
+   lesson names ahead of them has lost the half of the path that is the
+   point of having one. --text-secondary and --text-muted both clear AA on
+   every surface in the ladder, so stepping down to them costs nothing. The
+   mark may still fade: it carries no text. */
+.qp-node.is-ahead .qp-mark {
+  opacity: 0.62;
+  transition: opacity 160ms var(--ease-out-expo);
+}
+
+.qp-node.is-ahead .qp-node-name,
+.qp-node.is-locked .qp-node-name {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.qp-node.is-ahead:hover .qp-mark,
+.qp-node.is-ahead:focus-within .qp-mark { opacity: 1; }
+
+.qp-node.is-ahead .qp-node-link:hover .qp-node-name,
+.qp-node.is-ahead .qp-node-link:focus-visible .qp-node-name { color: var(--text-primary); }
+
+.qp-node-note {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  max-width: 22ch;
+  text-align: right;
+  font-size: var(--text-2xs);
+  line-height: 1.3;
+  color: var(--text-muted);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms var(--ease-out-expo);
+}
+
+.qp-node.is-ahead .qp-node-link:hover .qp-node-note,
+.qp-node.is-ahead .qp-node-link:focus-visible .qp-node-note { opacity: 1; }
+
+
+/* ── The node the reader is on ──────────────────────────────
+   The layout is keyed to is-here and the cobalt mark to is-current,
+   because those are not the same node when the next step is one the
+   reader's plan does not open. That row is still billed, and still
+   carries the only button, but its mark must not say "go". */
+
+.qp-node.is-here { padding: var(--space-md) 0 var(--space-xl); }
+
+.qp-node-body { padding: 0 0.75rem 0 0; }
+
+.qp-node-kicker {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-bill);
+  font-size: var(--bill-8);
+  font-weight: 700;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.qp-node-youarehere { color: var(--accent); }
+
+.qp-node.is-here .qp-node-name {
+  display: block;
+  margin: 0;
+  font-size: var(--bill-4);
+  line-height: var(--bill-leading);
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.qp-node-blurb {
+  margin: 0.55rem 0 0;
+  max-width: 52ch;
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  color: var(--text-secondary);
+}
+
+.qp-node.is-here .qp-node-meta { display: block; margin-top: 0.5rem; }
+
+.qp-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: var(--space-md);
+  padding: 11px 18px;
+  border-radius: 5px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-bill);
+  font-size: var(--bill-6);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 150ms var(--ease-out-expo),
+              transform 120ms var(--ease-out-expo);
+}
+
+.qp-go:hover { background: var(--accent-strong); }
+.qp-go:active { transform: translateY(1px); }
+.qp-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ── Checkpoint footer: the certificate ─────────────────── */
+
+.qp-cp-foot { padding: 0.25rem 0 var(--space-md); }
+
+.qp-cert {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  color: var(--accent);
+  font-family: var(--font-bill);
+  font-size: var(--bill-7);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.qp-cert:hover { text-decoration: underline; text-underline-offset: 3px; }
+.qp-cert:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ── Narrow screens ─────────────────────────────────────── */
+
+@media (max-width: 680px) {
+  .qpath-page { --qp-rail: 54px; --qp-mark: 42px; --qp-step: 0.7rem; }
+
+  .qp-cp-bar-text { flex-wrap: wrap; row-gap: 0.5rem; }
+  .qp-meter { flex-basis: 100%; }
+  .qp-node-name { font-size: var(--bill-6); }
+  .qp-node.is-here .qp-node-name { font-size: var(--bill-4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qp-mark,
+  .qp-go,
+  .qp-jump,
+  .qp-node-note,
+  .qp-meter-fill,
+  .qp-node.is-ahead .qp-mark,
+  .qp-node.is-ahead .qp-node-name { transition: none; }
+}
