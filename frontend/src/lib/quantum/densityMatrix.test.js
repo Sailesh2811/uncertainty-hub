@@ -4,6 +4,11 @@ import {
   probabilityOf, spectrum, isState, partialTrace, schmidt, schmidtPair, krausOf, CHANNEL_IDS,
   applyKraus, tracePreservingError, fidelity, fidelityToPure, helstrom, traceDistance, purity,
   shannon, binaryEntropy, vonNeumann, holevo, maxDiff, trace,
+  blochAffine, krausFromUnitary, dampingUnitary, dephasingUnitary, CNOT, composeKraus, transpose,
+  partialTranspose, choi, applyUnitary, withEnvironment,
+  successForAxis, fuchsBounds, copiesDistance, averageGateFidelity, randomBloch, seededRng,
+  conditionalEntropy, mutualInformation, randomPurePair, accessibleTwoPure, classicalMutualInformation,
+  povmTable, TRINE,
 } from './densityMatrix.js'
 import { applyChannel } from '../../components/chapters/figures/noise.js'
 import { binaryEntropy as netBinaryEntropy } from '../../components/chapters/figures/quantumNetworking.js'
@@ -162,5 +167,211 @@ describe('entropy', () => {
 
   it('keeps every mixture at trace 1', () => {
     close(trace(mixEnsemble([{ p: 2, psi: KETS['|0>'] }, { p: 1, psi: KETS['|+i>'] }])), 1)
+  })
+})
+
+describe('channels in general (quantum_channels)', () => {
+  const r0 = { x: 0.3, y: 0.2, z: -0.5 }
+
+  it('every channel is an affine map of the Bloch vector, r → M r + c', () => {
+    for (const id of CHANNEL_IDS) {
+      const Ks = krausOf(id, 0.3)
+      const { M, c } = blochAffine(Ks)
+      const v = [r0.x, r0.y, r0.z]
+      const predicted = M.map((row, i) => row.reduce((s, m, j) => s + m * v[j], 0) + [c.x, c.y, c.z][i])
+      const actual = blochOf(applyKraus(rhoFromBloch(r0), Ks))
+      closeVec(actual, { x: predicted[0], y: predicted[1], z: predicted[2] })
+    }
+  })
+
+  it('damping at p = 0.36 squashes x and y by 0.8, z by 0.64, and lifts the centre to z = 0.36', () => {
+    const { M, c } = blochAffine(krausOf('amp_damping', 0.36))
+    close(M[0][0], 0.8); close(M[1][1], 0.8); close(M[2][2], 0.64)
+    closeVec(c, { x: 0, y: 0, z: 0.36 })
+  })
+
+  it('a leaky interaction with sin θ = 0.6 is damping with p = 0.36', () => {
+    const Ks = krausFromUnitary(dampingUnitary(Math.asin(0.6)))
+    expect(maxDiff(applyKraus(rhoFromBloch(r0), Ks), applyKraus(rhoFromBloch(r0), krausOf('amp_damping', 0.36)))).toBeLessThan(1e-12)
+  })
+
+  it('a CNOT onto the environment gives the projectors, a phase flip at p = 1/2', () => {
+    const Ks = krausFromUnitary(CNOT)
+    close(Ks[0][0][0][0], 1); close(Ks[1][1][1][0], 1)
+    const rho = rhoFromBloch(r0)
+    expect(maxDiff(applyKraus(rho, Ks), applyKraus(rho, krausOf('phase_flip', 0.5)))).toBeLessThan(1e-12)
+  })
+
+  it('a partial dephasing interaction multiplies the coherence by cos θ', () => {
+    const { M } = blochAffine(krausFromUnitary(dephasingUnitary(Math.PI / 3)))
+    close(M[0][0], 0.5); close(M[1][1], 0.5); close(M[2][2], 1)
+    close(tracePreservingError(krausFromUnitary(dephasingUnitary(1.1))), 0)
+  })
+
+  it('two depolarizing steps of 0.2 shrink by 0.64, one step of 0.36', () => {
+    const { M } = blochAffine(composeKraus(krausOf('depolarizing', 0.2), krausOf('depolarizing', 0.2)))
+    close(M[0][0], 0.64); close(M[2][2], 0.64)
+  })
+
+  it('the transpose keeps a qubit a state but breaks half of Φ+', () => {
+    const rho = rhoFromBloch(r0)
+    expect(isState(transpose(rho))).toBe(true)
+    closeVec(blochOf(transpose(rho)), { x: 0.3, y: -0.2, z: -0.5 })
+    const pt = partialTranspose(densityOf(PAIRS['Φ+']), 'A')
+    const ev = spectrum(pt)
+    close(ev[3], -0.5)
+    close(ev[0], 0.5)
+    expect(maxDiff(partialTranspose(densityOf(PAIRS['Φ+']), 'B'), pt)).toBeLessThan(1e-12)
+  })
+
+  it('the Choi matrix of a real channel has no negative eigenvalue: depolarizing 0.2 gives 0.85 and three of 0.05', () => {
+    const ev = spectrum(choi(krausOf('depolarizing', 0.2)))
+    close(ev[0], 0.85); close(ev[1], 0.05); close(ev[3], 0.05)
+  })
+
+  it('copying with a CNOT: each copy of |+⟩ passes a |+⟩ test half the time; at θ = 60° it is 0.625', () => {
+    const clone = (psi) => applyUnitary(densityOf(ketKron(psi, KETS['|0>'])), CNOT)
+    close(fidelityToPure(partialTrace(clone(KETS['|+>']), 'A'), KETS['|+>']), 0.5)
+    close(fidelityToPure(partialTrace(clone(KETS['|+>']), 'B'), KETS['|+>']), 0.5)
+    const psi = ketFromAngles(Math.PI / 3, 0)
+    close(fidelityToPure(partialTrace(clone(psi), 'B'), psi), 0.625)
+    close(fidelityToPure(partialTrace(clone(KETS['|1>']), 'B'), KETS['|1>']), 1)
+  })
+
+  it('damping raises the purity of I/2: p = 0.5 gives 0.625', () => {
+    close(purity(applyKraus(rhoFromBloch({ x: 0, y: 0, z: 0 }), krausOf('amp_damping', 0.5))), 0.625)
+  })
+
+  it('the pair keeps purity 1 after a leaky interaction, while the system alone loses it', () => {
+    const pair = withEnvironment(densityOf(KETS['|+>']), dampingUnitary(Math.PI / 4))
+    close(purity(pair), 1)
+    expect(purity(partialTrace(pair, 'A'))).toBeLessThan(1)
+  })
+})
+
+describe('telling states apart (distance_measures)', () => {
+  const zero = densityOf(KETS['|0>'])
+  const plus = densityOf(KETS['|+>'])
+  const mid = rhoFromBloch({ x: 0, y: 0, z: 0 })
+
+  it('a fixed axis never beats Helstrom, and the best axis reaches ½(1 + D)', () => {
+    const best = helstrom(zero, plus)
+    close(successForAxis(zero, plus, { x: 0, y: 0, z: 1 }), 0.75)
+    const d = { x: -Math.SQRT1_2, y: 0, z: Math.SQRT1_2 }
+    close(successForAxis(zero, plus, d), best.success)
+    for (let a = 0; a < 6.3; a += 0.3) {
+      expect(successForAxis(zero, plus, { x: Math.sin(a), y: 0, z: Math.cos(a) })).toBeLessThanOrEqual(best.success + 1e-12)
+    }
+  })
+
+  it('|0⟩ and I/2 have the same fidelity as |0⟩ and |+⟩, but a smaller distance', () => {
+    close(fidelity(zero, mid), 0.5)
+    close(fidelity(zero, plus), 0.5)
+    close(traceDistance(zero, mid), 0.5)
+    close(traceDistance(zero, plus), Math.SQRT1_2)
+  })
+
+  it('Fuchs and van de Graaf hold for random pairs, with equality on the right for pure states', () => {
+    const rng = seededRng(11)
+    for (let i = 0; i < 200; i++) {
+      const a = rhoFromBloch(randomBloch(rng))
+      const b = rhoFromBloch(randomBloch(rng))
+      const { lower, upper } = fuchsBounds(fidelity(a, b))
+      const D = traceDistance(a, b)
+      expect(D).toBeGreaterThanOrEqual(lower - 1e-9)
+      expect(D).toBeLessThanOrEqual(upper + 1e-9)
+    }
+    close(fuchsBounds(fidelity(zero, plus)).upper, traceDistance(zero, plus))
+  })
+
+  it('n copies of |0⟩ and |+⟩: D = √(1 − 0.5ⁿ); five copies give 0.984', () => {
+    close(copiesDistance(0.5, 1), Math.SQRT1_2)
+    close(copiesDistance(0.5, 5), Math.sqrt(31 / 32))
+    close(0.5 * (1 + copiesDistance(0.5, 5)), 0.992, 1e-3)
+    const two = densityOf(ketKron(KETS['|0>'], KETS['|0>']))
+    const twoPlus = densityOf(ketKron(KETS['|+>'], KETS['|+>']))
+    close(traceDistance(two, twoPlus), copiesDistance(0.5, 2))
+  })
+
+  it('average gate fidelity: depolarizing 1 − p/2, flips 1 − 2p/3', () => {
+    close(averageGateFidelity(krausOf('depolarizing', 0.1)), 0.95)
+    close(averageGateFidelity(krausOf('bit_flip', 0.3)), 0.8)
+    close(averageGateFidelity(krausOf('phase_flip', 0.3)), 0.8)
+    const p = 0.36
+    close(averageGateFidelity(krausOf('amp_damping', p)), 0.5 + (1 - p) / 6 + Math.sqrt(1 - p) / 3)
+  })
+
+  it('a depolarizing channel multiplies D by 1 − p: |0⟩ against |1⟩ at 0.3 gives 0.7', () => {
+    const one = densityOf(KETS['|1>'])
+    const Ks = krausOf('depolarizing', 0.3)
+    close(traceDistance(applyKraus(zero, Ks), applyKraus(one, Ks)), 0.7)
+    close(helstrom(applyKraus(zero, Ks), applyKraus(one, Ks)).success, 0.85)
+  })
+})
+
+describe('entropy and information (quantum_entropy)', () => {
+  it('Shannon: (1/2, 1/4, 1/8, 1/8) is 1.75 bits', () => {
+    close(shannon([0.5, 0.25, 0.125, 0.125]), 1.75)
+  })
+
+  it('a qubit with |r| = 0.6 has S = h(0.8) = 0.722', () => {
+    close(vonNeumann(rhoFromBloch({ x: 0.36, y: 0, z: 0.48 })), binaryEntropy(0.8))
+    expect(binaryEntropy(0.8)).toBeCloseTo(0.722, 3)
+  })
+
+  it('mixing |0⟩ and |+⟩ half and half: the recipe has 1 bit, ρ has 0.601', () => {
+    const rho = mixEnsemble([{ p: 0.5, psi: KETS['|0>'] }, { p: 0.5, psi: KETS['|+>'] }])
+    close(vonNeumann(rho), binaryEntropy(0.5 * (1 + Math.SQRT1_2)))
+    expect(vonNeumann(rho)).toBeCloseTo(0.601, 3)
+    expect(vonNeumann(rho)).toBeLessThan(shannon([0.5, 0.5]))
+  })
+
+  it('both halves of any pure pair have equal entropy', () => {
+    const rng = seededRng(4)
+    for (let i = 0; i < 20; i++) {
+      const rho = densityOf(randomPurePair(rng))
+      close(vonNeumann(partialTrace(rho, 'A')), vonNeumann(partialTrace(rho, 'B')), 1e-7)
+    }
+  })
+
+  it('Φ+ has S(A|B) = −1 and I(A:B) = 2; a product has 0 and 0', () => {
+    close(conditionalEntropy(densityOf(PAIRS['Φ+'])), -1)
+    close(mutualInformation(densityOf(PAIRS['Φ+'])), 2)
+    const prod = densityOf(ketKron(KETS['|1>'], KETS['|+>']))
+    close(conditionalEntropy(prod), 0)
+    close(mutualInformation(prod), 0)
+  })
+
+  it('classically correlated bits: S(A|B) = 0, I(A:B) = 1', () => {
+    const cc = mixEnsemble([{ p: 0.5, psi: ketKron(KETS['|0>'], KETS['|0>']) }, { p: 0.5, psi: ketKron(KETS['|1>'], KETS['|1>']) }])
+    close(conditionalEntropy(cc), 0)
+    close(mutualInformation(cc), 1)
+  })
+
+  it('|0⟩ or |+⟩: χ = 0.601, but the best measurement extracts only 0.399', () => {
+    close(accessibleTwoPure(0.5), 1 - binaryEntropy((1 - Math.SQRT1_2) / 2))
+    expect(accessibleTwoPure(0.5)).toBeCloseTo(0.399, 3)
+    close(accessibleTwoPure(0), 1)
+    close(accessibleTwoPure(1), 0)
+    const help = helstrom(densityOf(KETS['|0>']), densityOf(KETS['|+>']))
+    const n = help.axis
+    const plusAxis = ketFromAngles(Math.acos(n.z), Math.atan2(n.y, n.x))
+    const minusAxis = ketFromAngles(Math.PI - Math.acos(n.z), Math.atan2(n.y, n.x) + Math.PI)
+    const table = povmTable([KETS['|0>'], KETS['|+>']], [{ w: 1, phi: plusAxis }, { w: 1, phi: minusAxis }])
+    close(classicalMutualInformation([0.5, 0.5], table), accessibleTwoPure(0.5), 1e-9)
+  })
+
+  it('the trine carries χ = 1 bit and the anti-trine measurement extracts log₂3 − 1', () => {
+    close(holevo(TRINE.map((psi) => ({ p: 1 / 3, rho: densityOf(psi) }))), 1)
+    const anti = TRINE.map((_, k) => ({ w: 2 / 3, phi: ketFromAngles((2 * Math.PI * k) / 3 + Math.PI, 0) }))
+    const table = povmTable(TRINE, anti)
+    close(table[0][0], 0)
+    close(table[0][1], 0.5)
+    close(classicalMutualInformation([1 / 3, 1 / 3, 1 / 3], table), Math.log2(3) - 1)
+  })
+
+  it('the four BB84 states carry 2 bits of choice but χ = 1', () => {
+    const bb84 = ['|0>', '|1>', '|+>', '|->'].map((k) => ({ p: 0.25, rho: densityOf(KETS[k]) }))
+    close(holevo(bb84), 1)
   })
 })

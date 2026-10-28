@@ -59,6 +59,34 @@ const LONE = [
   ['.chapter-trap', 'Trap on its own'],
 ]
 
+/**
+ * Maths written as plain text: `2^n`, `e^(iθ)`, `p_k`, `k_eff`. JSX text and
+ * string props are not typeset, so these print with a literal caret or
+ * underscore. Write `<sup>`/`<sub>`, Unicode (2ⁿ, pₖ), words, or MathText.
+ * KaTeX's hidden TeX source, code and IBM device names (ibm_fez) are skipped.
+ */
+const RAW_MATH = /[A-Za-z0-9)\]}⟩|]\^[-−{(A-Za-z0-9]|[A-Za-zα-ωΑ-Ω]_[{A-Za-z0-9]/g
+
+/**
+ * Chapters written before the check existed that still print raw maths
+ * (2026-10). The list only shrinks: a chapter that comes clean fails until it
+ * is taken off, and a chapter not on it must stay clean.
+ */
+const RAW_MATH_DEBT = new Set([
+  'phase_estimation', 'fault_tolerant_quantum_computing', 'qft', 'hamiltonian_simulation',
+  'shors_algorithm', 'quantum_networking', 'grovers_algorithm', 'deutsch_jozsa', 'surface_code',
+  'qaoa', 'qubit_modalities', 'cryogenics_and_control', 'vqe', 'quantum_chemistry', 'quantum_walks',
+  'quantum_machine_learning', 'variational_quantum_algorithms', 'trapped_ions_and_atoms',
+  'quantum_error_correction', 'multi_qubit_system', 'diamond_and_spin_qubits',
+])
+
+function rawMathIn(container) {
+  const copy = container.cloneNode(true)
+  copy.querySelectorAll('.katex-mathml, code, pre, script, style').forEach((n) => n.remove())
+  const text = copy.textContent.replaceAll('ibm_', 'ibm-')
+  return [...text.matchAll(RAW_MATH)].map((m) => text.slice(Math.max(0, m.index - 20), m.index + 12).replace(/\s+/g, ' '))
+}
+
 function offendersIn(container) {
   const out = []
   for (const part of container.querySelectorAll('.chapter-part')) {
@@ -86,13 +114,20 @@ describe('chapter layout: nothing stands alone beside half a page of nothing', (
       const { default: Chapter } = await import(`./${file}.jsx`)
       const pages = chapterPagesFor(id)
       const found = []
+      const raw = []
       for (let i = 0; i < pages.length; i += 1) {
         if (pages[i].practice) continue
         const { container, unmount } = render(<Chapter page={i} />)
         for (const o of offendersIn(container)) found.push(`${pages[i].slug} ${o}`)
+        for (const r of rawMathIn(container)) raw.push(`${pages[i].slug}: …${r}…`)
         unmount()
       }
       expect(found).toEqual([])
+      if (RAW_MATH_DEBT.has(id)) {
+        expect(raw.length, `${id} prints no raw maths now: take it off RAW_MATH_DEBT`).toBeGreaterThan(0)
+      } else {
+        expect(raw, 'raw ^ or _ maths printed as text').toEqual([])
+      }
       // Mounting every page of a chapter takes a few seconds on its own, and
       // more when the full suite is running beside it.
     }, 60_000)

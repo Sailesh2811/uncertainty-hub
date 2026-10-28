@@ -34,6 +34,15 @@ export const LESSON_LAB_LINKS = {
     { lab: 'superconducting', route: 'machine?sim=heat', label: 'How many qubits the wiring allows' },
     { lab: 'superconducting', route: 'machine?sim=photons', label: 'Attenuators and thermal photons' },
   ],
+  running_on_hardware: [
+    { lab: 'superconducting', route: 'machine?mode=signal', label: 'Follow a job’s pulses to the chip and back' },
+    { lab: 'superconducting', route: 'transmon?sim=readout', label: 'Dispersive readout and its error' },
+    { lab: 'superconducting', route: 'transmon?sim=coherence', label: 'Where a qubit’s T1 goes' },
+  ],
+  pulse_level_control: [
+    { lab: 'superconducting', route: 'transmon?sim=pulse', label: 'A pulse as a rotation, with and without DRAG' },
+    { lab: 'superconducting', route: 'transmon?sim=transmon', label: 'The transmon’s levels and anharmonicity' },
+  ],
 }
 
 /** The SPA path for one link. */

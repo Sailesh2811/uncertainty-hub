@@ -1,0 +1,199 @@
+{
+  "id": "ramsey_interferometry",
+  "title": "Ramsey Interferometry",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/RamseyInterferometryChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/quantum/ramsey.js, which takes the NV electron gyromagnetic ratio from the diamond lesson's nvMath.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "ramsey_lab",
+    "section_title": "Ramsey magnetometer bench",
+    "section_subtitle": "Set a field, a wait and a coherence time, take a fringe with real shot noise, and fit the field with its error bar.",
+    "try_this": [
+      "Read the field off a fringe and compare the fit with the true value.",
+      "Shorten T2* and watch the error bar grow, then choose a better longest wait.",
+      "Switch to the Hahn echo and find which fields it can still see."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "ramsey_exp_1",
+      "title": "Read a field off the fringes",
+      "goal": "Turn a scan of P(1) against the wait into a field with an error bar.",
+      "predict": {
+        "question": "A field of 10 µT shifts the NV spin by δ = γB = 280.2 kHz. What is the period of the fringe in the wait τ?",
+        "options": [
+          "3.569 µs",
+          "0.357 µs",
+          "35.69 µs"
+        ],
+        "answer": "3.569 µs",
+        "explanation": "The phase is 2πδτ, so it grows by one full turn every 1/δ. 1/(280.2 kHz) = 3.569 µs. 0.357 µs is what you get by dropping a factor of ten in the kilohertz."
+      },
+      "steps": [
+        "Choose Ramsey. Set B = 10.0 µT, τ max = 4.0 µs, T2* = 10.0 µs, C0 = 1.00 and 200 shots per point.",
+        "Read the detuning, 280.2 kHz, and the fringe period, 3.569 µs.",
+        "Press Run scan. On a fresh lab the fit reads 10.011 ± 0.037 µT, 0.28 σ from the true field.",
+        "Choose 1000 shots per point and press Run scan again. The error bar shrinks to about 0.017 µT: five times the shots, √5 times smaller."
+      ]
+    },
+    {
+      "id": "ramsey_exp_2",
+      "title": "Dephasing and the best wait",
+      "goal": "See T2* erase the late part of the scan, then move the longest wait to where the information is.",
+      "predict": {
+        "question": "T2* is 2 µs. What is the contrast left at τ = 4 µs?",
+        "options": [
+          "0.018",
+          "0.135",
+          "0.500"
+        ],
+        "answer": "0.018",
+        "explanation": "The contrast is exp(−(τ/T2*)²) = exp(−4) = 0.018. 0.135 is exp(−2), the answer for an exponential decay in τ/T2* rather than the Gaussian one."
+      },
+      "steps": [
+        "Start from experiment 1 with 200 shots per point and set T2* = 2.0 µs.",
+        "Read the contrast at τ max: 0.018. Read the best Ramsey wait: 1.00 µs.",
+        "Press Run scan. The error bar is about 0.15 µT, four times the 0.037 µT of experiment 1.",
+        "Set τ max = 2.0 µs and press Run scan. The error bar is about 0.12 µT and the sensitivity improves from about 19 to about 11 nT/√Hz, because the shots at waits that carry no contrast are gone."
+      ]
+    },
+    {
+      "id": "ramsey_exp_3",
+      "title": "The echo cancels a static field",
+      "goal": "Find what the Hahn echo can and cannot measure.",
+      "predict": {
+        "question": "Echo on, a static field of 10 µT, τ max = 4 µs. What phase does the echo collect by τ max?",
+        "options": [
+          "0 rad",
+          "7.04 rad",
+          "3.52 rad"
+        ],
+        "answer": "0 rad",
+        "explanation": "The π pulse at τ/2 reverses the phase collected after it. A static field adds the same phase in both halves, so the second half cancels the first. 7.04 rad is what plain Ramsey collects."
+      },
+      "steps": [
+        "Keep T2* = 2.0 µs, set τ max = 4.0 µs and B = 10.0 µT, and choose Hahn echo with f = 0 kHz.",
+        "Read the phase at τ max: 0.000 rad. Press Run scan: the fit says no information.",
+        "Set B = 1.0 µT and f = 250 kHz, so that τ max = 1/f. Read the phase at τ max: 0.448 rad, which is 4γBτ.",
+        "Press Run scan. The fit reads about 1.0 ± 0.07 µT (0.996 ± 0.073 µT on a fresh lab). Compare the echo T2, 60 µs, with T2* = 2 µs: the echo could wait thirty times longer before its contrast fades."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "An NV spin (γ = 28.02 GHz/T) sits in a field of 10 µT. What relative phase does |0⟩ + |1⟩ collect in a wait of τ = 1 µs?",
+      "options": [
+        "1.761 rad",
+        "0.280 rad",
+        "17.61 rad",
+        "280.2 rad"
+      ],
+      "answer": "1.761 rad",
+      "explanation": "δ = γB = 28.02 GHz/T × 10 µT = 280.2 kHz, and φ = 2πδτ = 2π × 280.2 kHz × 1 µs = 1.761 rad. 0.280 is δτ, the number of turns, without the 2π.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute φ = 2πγBτ in radians for γ = 28.02 GHz/T, B = 10 µT and τ = 1 µs.",
+        "answer": 1.761,
+        "tolerance": 0.01,
+        "unit": "rad",
+        "explanation": "δ = 280.2 kHz, so φ = 2π × 0.2802 = 1.761 rad."
+      }
+    },
+    {
+      "question": "With the convention P(1) = (1 − C cos φ)/2, what is P(1) at φ = 2π/3 with contrast C = 0.8?",
+      "options": [
+        "0.70",
+        "0.30",
+        "0.75",
+        "0.60"
+      ],
+      "answer": "0.70",
+      "explanation": "cos(2π/3) = −0.5, so P(1) = (1 + 0.8 × 0.5)/2 = 0.70. 0.75 is the answer with perfect contrast; 0.30 comes from dropping the minus sign of the cosine.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute P(1) = (1 − C cos φ)/2 for φ = 2π/3 and C = 0.8.",
+        "answer": 0.7,
+        "tolerance": 0.005,
+        "explanation": "(1 − 0.8 × (−0.5))/2 = 1.4/2 = 0.70."
+      }
+    },
+    {
+      "question": "Why is a Ramsey magnetometer run at φ = π/2, where P(1) = ½?",
+      "options": [
+        "The fringe is steepest there, so a small change in φ changes P(1) the most",
+        "P(1) = ½ has the least shot noise",
+        "At φ = π/2 the spin does not dephase",
+        "The fringe is flattest there, so the reading is stable"
+      ],
+      "answer": "The fringe is steepest there, so a small change in φ changes P(1) the most",
+      "explanation": "The slope dP/dφ = (C sin φ)/2 is largest, C/2, at φ = π/2. Shot noise is in fact largest at P = ½, but the slope wins: the phase error is the probability error divided by the slope. At the top or bottom of the fringe the slope is zero and a small field changes nothing to first order."
+    },
+    {
+      "question": "Each Ramsey point uses N = 2500 shots at the steepest point, with contrast C = 0.5. What is the phase error δφ?",
+      "options": [
+        "0.04 rad",
+        "0.02 rad",
+        "0.0004 rad",
+        "0.08 rad"
+      ],
+      "answer": "0.04 rad",
+      "explanation": "δφ = 1/(C√N) = 1/(0.5 × 50) = 0.04 rad. 0.02 rad forgets the contrast, and 0.0004 divides by N instead of √N.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute δφ = 1/(C√N) in radians for C = 0.5 and N = 2500.",
+        "answer": 0.04,
+        "tolerance": 0.001,
+        "unit": "rad",
+        "explanation": "√2500 = 50, and 1/(0.5 × 50) = 0.04."
+      }
+    },
+    {
+      "question": "A Ramsey fit finds the NV spin shifted by δ = 56.04 kHz. What field is that, with γ = 28.02 GHz/T?",
+      "options": [
+        "2 µT",
+        "0.2 µT",
+        "20 µT",
+        "2 mT"
+      ],
+      "answer": "2 µT",
+      "explanation": "B = δ/γ = 56.04 kHz / 28.02 GHz/T = 2 × 10⁻⁶ T = 2 µT. Equivalently, 28.02 kHz per µT.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute B = δ/γ in microtesla for δ = 56.04 kHz and γ = 28.02 GHz/T (28.02 kHz per µT).",
+        "answer": 2,
+        "tolerance": 0.01,
+        "unit": "µT",
+        "explanation": "56.04 / 28.02 = 2.00 µT."
+      }
+    },
+    {
+      "question": "What does a Hahn echo (π/2, τ/2, π, τ/2, π/2) do to a static field?",
+      "options": [
+        "It cancels its phase, so the echo is blind to it but sensitive to a field oscillating near 1/τ",
+        "It doubles its phase, so the echo is twice as sensitive to it",
+        "It leaves its phase unchanged and only removes the dephasing",
+        "It turns it into a T1 decay"
+      ],
+      "answer": "It cancels its phase, so the echo is blind to it but sensitive to a field oscillating near 1/τ",
+      "explanation": "The π pulse reverses the sign of the phase collected after it, so a constant field contributes equal and opposite phases in the two halves. The same cancellation removes the static spread behind T2*. A field that changes sign at τ/2, such as b sin(2πt/τ), adds in both halves, giving 4γbτ."
+    },
+    {
+      "question": "With Gaussian dephasing exp(−(τ/T2*)²), negligible dead time and a fixed total measurement time, which wait minimises the field error? T2* = 2 µs.",
+      "options": [
+        "1 µs",
+        "2 µs",
+        "4 µs",
+        "As short as possible"
+      ],
+      "answer": "1 µs",
+      "explanation": "With N = T/τ shots, δB ∝ exp((τ/T2*)²)/√τ. Setting the derivative of its logarithm to zero gives 2τ/T2*² = 1/(2τ), so τ = T2*/2 = 1 µs. Waiting a full T2* costs more contrast than it gains in phase.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "For δB ∝ exp((τ/T2*)²)/√τ with T2* = 2 µs, find the wait τ in microseconds that minimises δB.",
+        "answer": 1,
+        "tolerance": 0.02,
+        "unit": "µs",
+        "explanation": "2τ/T2*² = 1/(2τ) gives τ² = T2*²/4, so τ = T2*/2 = 1 µs."
+      }
+    }
+  ]
+}

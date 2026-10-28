@@ -267,6 +267,7 @@ export default function Pricing() {
           </div>
           <Features items={[
             { text: `First ${free.lessons} lessons, with labs and knowledge checks` },
+            { text: 'The whole Mathematical Toolkit (Course 0)' },
             { text: `${free.projects} projects, including one research studio` },
             { text: 'Circuit Sandbox, unlimited in your browser' },
             { text: `${free.notes} research notebook notes` },
@@ -400,7 +401,7 @@ export default function Pricing() {
             <tbody>
               <tr className="pr-group"><th scope="rowgroup" colSpan={mine ? 4 : 3}>Content</th></tr>
               <tr><th scope="row"><strong>Lessons</strong><span className="pr-where">Knowledge checks, labs and your progress</span></th>
-                <Cell>First {free.lessons}</Cell><Cell>All</Cell>{mine && <Cell />}</tr>
+                <Cell>First {free.lessons}, and Course 0</Cell><Cell>All</Cell>{mine && <Cell />}</tr>
               <tr><th scope="row"><strong>Projects</strong><span className="pr-where">Two in each stage, one research studio</span></th>
                 <Cell>{free.projects}</Cell><Cell>All</Cell>{mine && <Cell />}</tr>
               <tr><th scope="row"><strong>3D hardware labs</strong><span className="pr-where">Superconducting, trapped ion, neutral atom</span></th>

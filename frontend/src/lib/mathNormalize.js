@@ -90,9 +90,12 @@ function convertMatrices(text) {
 // fraction, so `π/2^{k-1}` rendered as `(π/2)^{k-1}`: a different number.
 const EXPONENT = String.raw`(?:\^\{[^{}]+\}|\^[A-Za-z0-9])?`
 
+// The numerator must not be an exponent or subscript itself: in `|α|^2/2` or
+// `2^n/2` the `2` and `n` belong to the power, and taking them as the top of a
+// fraction rendered `|α|^{2/2}` and `2^{n/2}`, different numbers again.
 function convertSimpleFractions(text) {
   return text.replace(
-    new RegExp(String.raw`(\\[a-zA-Z]+|[A-Za-z0-9]+)\s*\/\s*([A-Za-z0-9]+${EXPONENT})`, 'g'),
+    new RegExp(String.raw`(?<![\^_][A-Za-z0-9]*)(\\[a-zA-Z]+|[A-Za-z0-9]+)\s*\/\s*([A-Za-z0-9]+${EXPONENT})`, 'g'),
     (_, top, bottom) => `\\frac{${top}}{${bottom}}`,
   )
 }

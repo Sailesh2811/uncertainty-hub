@@ -1,4 +1,4 @@
-import { TRACKS } from './lessons.js'
+import { TRACKS, PRELUDE_LESSONS } from './lessons.js'
 import { isLessonFree } from './access.js'
 
 /**
@@ -35,7 +35,9 @@ export function reachableLessons({ signedIn, canOpen }) {
  * `next` is the first reachable lesson not yet completed, which is "start" on
  * a fresh account and "continue" after that; the caller tells the two apart
  * from `done`. It is null once everything reachable is read — `lockedAhead`
- * then says whether that is the whole course or only the free tier.
+ * then says whether that is the whole course or only the free tier. The
+ * toolkit (PRELUDE_LESSONS) counts towards done and reachable but is never
+ * `next`: it is read on demand, and a reader who skipped it is not behind.
  */
 export function curriculumProgress(completed, { signedIn, canOpen }) {
   const reachable = reachableLessons({ signedIn, canOpen })
@@ -45,6 +47,6 @@ export function curriculumProgress(completed, { signedIn, canOpen }) {
     reachable: reachable.length,
     total,
     lockedAhead: total - reachable.length,
-    next: reachable.find((l) => !completed.has(l.id)) ?? null,
+    next: reachable.find((l) => !completed.has(l.id) && !PRELUDE_LESSONS.has(l.id)) ?? null,
   }
 }

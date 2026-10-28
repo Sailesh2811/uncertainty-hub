@@ -1,0 +1,175 @@
+{
+  "id": "bell_inequalities",
+  "title": "Beyond the CHSH Game",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/BellInequalitiesChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/quantum/bellInequality.js, which is built on densityMatrix.js and uses the axes of the CHSH game in the entanglement lesson. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "bell_test_lab",
+    "section_title": "Bell test bench",
+    "section_subtitle": "Set the state, the noise, the detectors and the four angles, read S, then play a thousand rounds of the CHSH game.",
+    "try_this": [
+      "Start from all four angles at 0° and find the settings that push S to 2√2.",
+      "Lower the visibility and find where the violation disappears.",
+      "Lower the detector efficiency and find where missed clicks hide the violation."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "bell_exp_1",
+      "title": "Find the best angles",
+      "goal": "Move from settings that give S = 2 to the settings that reach 2√2.",
+      "predict": {
+        "question": "With Φ+ and all four angles at 0°, what is S?",
+        "options": [
+          "2.000",
+          "2.828",
+          "0.000"
+        ],
+        "answer": "2.000",
+        "explanation": "With every axis the same, each correlator is cos 0 = 1, so S = 1 + 1 + 1 − 1 = 2. Both sides then behave like a list of answers, so S cannot pass 2."
+      },
+      "steps": [
+        "Choose Φ+ with visibility 1.00 and detector efficiency 1.00.",
+        "Set all four angles to 0°. Read S = 2.000.",
+        "Move a1 to 90°. Read the correlators: the two with a1 drop to 0.000.",
+        "Move b0 to 45° and b1 to −45°. Read S = 2.828 and the verdict Violates.",
+        "Press Play 1,000 rounds and compare the wins with 854."
+      ]
+    },
+    {
+      "id": "bell_exp_2",
+      "title": "How much noise the violation survives",
+      "goal": "Find the visibility below which a noisy Bell pair no longer violates the inequality.",
+      "predict": {
+        "question": "At the best angles, Φ+ with visibility 0.70. Does it still violate?",
+        "options": [
+          "No: S is about 1.98",
+          "Yes: S is about 2.83",
+          "Yes: any entangled pair violates"
+        ],
+        "answer": "No: S is about 1.98",
+        "explanation": "Noise scales S by v, so S = 2.828 × 0.70 = 1.98, just under 2. The pair is still entangled, since that needs only v above 1/3, but entanglement alone is not enough for a violation."
+      },
+      "steps": [
+        "Press Set 0°, 90°, 45°, −45° and choose Φ+ with detector efficiency 1.00.",
+        "Lower the visibility from 1.00 in steps, reading S each time.",
+        "Read S at 0.71: 2.008, still a violation.",
+        "Read S at 0.70: 1.980, within 2."
+      ]
+    },
+    {
+      "id": "bell_exp_3",
+      "title": "Missed detections",
+      "goal": "See that detectors below about 83% efficiency can hide a perfect violation.",
+      "predict": {
+        "question": "A perfect Φ+ at the best angles, with both detectors at efficiency 0.80. Is there a violation?",
+        "options": [
+          "No: S is about 1.89",
+          "Yes: S is about 2.26",
+          "Yes: efficiency does not change S"
+        ],
+        "answer": "No: S is about 1.89",
+        "explanation": "With silent detectors answering +1, S = 0.64 × 2.828 + 2 × 0.04 = 1.89. The threshold is 2/(1 + √2) ≈ 0.828; 2.26 is what scaling by η alone would wrongly give."
+      },
+      "steps": [
+        "Press Set 0°, 90°, 45°, −45° and choose Φ+ with visibility 1.00.",
+        "Set the detector efficiency to 0.90. Read S: 2.311, a violation.",
+        "Set it to 0.80. Read S: 1.890, within 2.",
+        "Move it between 0.82 and 0.84 and find where the verdict changes."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "For Φ+, Alice measures along Bloch angle 0° and Bob along 45° in the x-z plane. What is the correlator E?",
+      "options": [
+        "cos 45°, about 0.707",
+        "cos² 45° = 0.5",
+        "1",
+        "0"
+      ],
+      "answer": "cos 45°, about 0.707",
+      "explanation": "For Φ+, E(a, b) = cos(a − b). The chance the answers agree is (1 + E)/2 = 0.854, which is where the squared cosine cos²(22.5°) appears; cos² 45° is neither.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "For Φ+, compute E(0°, 45°) = cos(0° − 45°).",
+        "answer": 0.707,
+        "tolerance": 0.005,
+        "explanation": "cos 45° = √2/2 ≈ 0.707."
+      }
+    },
+    {
+      "question": "Why does every list of pre-agreed answers give S = +2 or −2?",
+      "options": [
+        "S = A0(B0 + B1) + A1(B0 − B1), and one bracket is 0 while the other is ±2",
+        "Because classical answers are always +1",
+        "Because the four correlators are always equal",
+        "Because lists cannot use randomness"
+      ],
+      "answer": "S = A0(B0 + B1) + A1(B0 − B1), and one bracket is 0 while the other is ±2",
+      "explanation": "With B0 and B1 each ±1, they are either equal (B0 − B1 = 0) or opposite (B0 + B1 = 0). The other bracket is ±2, and A0 or A1 only flips its sign. Randomness picks a list and averages these values, so it cannot exceed 2 either."
+    },
+    {
+      "question": "What is the CHSH game win rate when S = 2√2?",
+      "options": [
+        "½ + 2√2/8, about 0.854",
+        "2√2/4, about 0.707",
+        "0.75",
+        "1"
+      ],
+      "answer": "½ + 2√2/8, about 0.854",
+      "explanation": "The win rate is ½ + S/8, so S = 2√2 gives 0.854 = cos²(22.5°), the Bell pair's rate from the entanglement lesson. 0.75 is the classical limit S = 2.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute the CHSH game win rate ½ + S/8 for S = 2√2.",
+        "answer": 0.854,
+        "tolerance": 0.005,
+        "explanation": "½ + 2.828/8 = 0.5 + 0.354 = 0.854."
+      }
+    },
+    {
+      "question": "What does Tsirelson's bound say?",
+      "options": [
+        "No quantum state and no measurements give |S| above 2√2",
+        "No classical model gives |S| above 2",
+        "No device that cannot signal gives |S| above 2√2",
+        "Entangled states always give |S| = 2√2"
+      ],
+      "answer": "No quantum state and no measurements give |S| above 2√2",
+      "explanation": "Tsirelson proved that C² = 4I minus a product of commutators has no eigenvalue above 8, so |S| ≤ 2√2. The classical limit 2 is the CHSH inequality itself. A PR box cannot signal and still reaches 4, so no-signalling does not give 2√2."
+    },
+    {
+      "question": "A source makes Φ+ pairs with visibility v, that is v·Φ+ + (1 − v)·I/4. Above which v does the pair violate the CHSH inequality?",
+      "options": [
+        "1/√2, about 0.707",
+        "1/3",
+        "1/2",
+        "Any v above 0"
+      ],
+      "answer": "1/√2, about 0.707",
+      "explanation": "S = 2√2 v, which exceeds 2 only for v > 1/√2. 1/3 is the tempting answer, but it is where entanglement ends, not where the violation ends: between 1/3 and 0.707 the pair is entangled and still does not violate CHSH."
+    },
+    {
+      "question": "In the GHZ argument, quantum mechanics predicts XXX = +1 and XYY = YXY = YYX = −1. What goes wrong for a list of pre-agreed answers?",
+      "options": [
+        "Multiplying the last three checks forces X₁X₂X₃ = −1, contradicting XXX = +1",
+        "A list cannot assign values to Y measurements",
+        "The four checks are only satisfied on average",
+        "A list can satisfy all four if it uses randomness"
+      ],
+      "answer": "Multiplying the last three checks forces X₁X₂X₃ = −1, contradicting XXX = +1",
+      "explanation": "Each Y value appears twice in the product of the last three checks, so the squares drop out and leave X₁X₂X₃ = (−1)³ = −1. The quantum predictions are certain, not averages, so a single pattern of results contradicts every list, and randomness only picks among lists."
+    },
+    {
+      "question": "Why must a loophole-free Bell test count the runs where a detector stayed silent?",
+      "options": [
+        "Otherwise a local model could fail on exactly the runs that would spoil the violation",
+        "Because silent runs always violate the inequality",
+        "Because detectors never miss in a real experiment",
+        "Because counting them raises S"
+      ],
+      "answer": "Otherwise a local model could fail on exactly the runs that would spoil the violation",
+      "explanation": "Discarding silent runs lets a local model choose which runs survive. Counting them, with an answer such as +1, closes that door, but then S beats 2 only if the detectors click more than about 83% of the time. Counting them lowers S rather than raising it."
+    }
+  ]
+}

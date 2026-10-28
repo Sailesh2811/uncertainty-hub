@@ -1,0 +1,182 @@
+{
+  "id": "distance_measures",
+  "title": "Telling States Apart",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/DistanceMeasuresChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/quantum/densityMatrix.js, the module the whole Quantum Information Theory course and the tomography capstone share. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "distinguish_lab",
+    "section_title": "The guessing game",
+    "section_subtitle": "Choose two states and a measurement, add noise if you like, and play a thousand rounds of guessing which state you were handed.",
+    "try_this": [
+      "Play |0⟩ against |+⟩ with the Z axis, then with the best axis, and compare the wins with ½(1 + D).",
+      "Send |0⟩ and |1⟩ through depolarizing noise and watch D fall by a factor 1 − p.",
+      "Compare |0⟩ against |+⟩ with |0⟩ against I/2: the same fidelity, different distances."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "dist_exp_1",
+      "title": "The best axis",
+      "goal": "Check that the best measurement between |0⟩ and |+⟩ wins with probability ½(1 + D), and that the Z axis wins less often.",
+      "predict": {
+        "question": "ρ = |0⟩ and σ = |+⟩, and you measure along Z, guessing ρ on outcome 0. About how often do you win?",
+        "options": [
+          "75% of the time",
+          "85% of the time",
+          "50% of the time"
+        ],
+        "answer": "75% of the time",
+        "explanation": "If you were handed |0⟩ you always read 0 and win. If you were handed |+⟩ you read 1 half the time and win then. So you win ½ × 1 + ½ × ½ = 0.75. The best axis, between Z and minus X, does better: 0.854."
+      },
+      "steps": [
+        "Set ρ to |0⟩ and σ to |+⟩, with No noise.",
+        "Choose My axis α and set α to 0°, the Z axis. Read This rule's win rate: 0.750.",
+        "Press Play 1,000 rounds and compare the number of wins with 750.",
+        "Choose Best axis. Read the win rate: 0.854, which equals ½(1 + D) with D = 0.707.",
+        "Play again and compare the wins with 854."
+      ]
+    },
+    {
+      "id": "dist_exp_2",
+      "title": "Noise only blurs",
+      "goal": "See that depolarizing noise multiplies the trace distance by 1 − p, and that no axis recovers what it removed.",
+      "predict": {
+        "question": "ρ = |0⟩ and σ = |1⟩ both pass through depolarizing noise with p = 0.30. What is the best win rate afterwards?",
+        "options": [
+          "1.000",
+          "0.850",
+          "0.700"
+        ],
+        "answer": "0.850",
+        "explanation": "Depolarizing multiplies each Bloch vector by 0.7, so D falls from 1 to 0.7 and the best win rate is ½(1 + 0.7) = 0.85. The 0.700 is D itself, not the win rate."
+      },
+      "steps": [
+        "Set ρ to |0⟩ and σ to |1⟩. Choose Best axis and No noise. Read D = 1.000.",
+        "Choose Depolarizing with strength 0.30. Read D = 0.700 and the best win rate 0.850.",
+        "Choose My axis α and sweep α. Notice that no angle beats 0.850.",
+        "Keep strength 0.30 and try Amplitude damping, Bit flip and Phase flip in turn. Read D = 0.700, 0.400 and 1.000. Notice that none is above the 1.000 you read with No noise: the phase flip leaves |0⟩ and |1⟩ alone, and the others pull them together."
+      ]
+    },
+    {
+      "id": "dist_exp_3",
+      "title": "Same fidelity, different distance",
+      "goal": "See that two pairs with the same fidelity can have different trace distances.",
+      "predict": {
+        "question": "Pair one is |0⟩ and |+⟩. Pair two is |0⟩ and I/2. Both have fidelity 0.500. Which pair is easier to tell apart?",
+        "options": [
+          "|0⟩ and |+⟩",
+          "|0⟩ and I/2",
+          "Neither: equal fidelity means equal difficulty"
+        ],
+        "answer": "|0⟩ and |+⟩",
+        "explanation": "The trace distance of |0⟩ and |+⟩ is 0.707 and that of |0⟩ and I/2 is 0.500, so the best guess wins 85.4% for the first pair and 75% for the second. Fidelity alone does not fix the distance."
+      },
+      "steps": [
+        "Set ρ to |0⟩ and σ to |+⟩, with No noise and Best axis.",
+        "Read F = 0.500 and D = 0.707.",
+        "Set σ to I/2. Read F = 0.500 again, and D = 0.500.",
+        "Compare the best win rates: 0.854 against 0.750."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "You are handed |0⟩ or |1⟩ through no noise, each with probability one half. What is the trace distance, and how often can you identify the state?",
+      "options": [
+        "D = 1, and a Z measurement always identifies it",
+        "D = 0.5, and you win 75% of the time",
+        "D = 1, but you can only win 75% of the time",
+        "D = 0, because both are equally likely"
+      ],
+      "answer": "D = 1, and a Z measurement always identifies it",
+      "explanation": "|0⟩ and |1⟩ are orthogonal: their Bloch vectors are opposite, so D = ½ × 2 = 1 and the best guess wins ½(1 + 1) = 1. The odds of being handed each state do not enter the distance; they only set the starting point of a blind guess."
+    },
+    {
+      "question": "ρ = |0⟩ and σ = |+⟩, each handed over with probability one half. What is the best probability of guessing correctly from one copy?",
+      "options": [
+        "About 0.854",
+        "0.75",
+        "0.707",
+        "1"
+      ],
+      "answer": "About 0.854",
+      "explanation": "D = ½|r − s| = ½√2 = 0.707, so the best success is ½(1 + 0.707) = 0.854. A Z measurement gets only 0.75, and 0.707 is the distance itself, not a probability of success.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "ρ = |0⟩ and σ = |+⟩, with equal odds. Compute the best probability of guessing correctly from one copy.",
+        "answer": 0.854,
+        "tolerance": 0.005,
+        "explanation": "D = ½√2 ≈ 0.707, and ½(1 + D) ≈ 0.854."
+      }
+    },
+    {
+      "question": "Which pair has the larger trace distance, although both have fidelity 0.5?",
+      "options": [
+        "|0⟩ and |+⟩",
+        "|0⟩ and I/2",
+        "They are equal, since the fidelities are equal",
+        "It depends on which basis you measure in"
+      ],
+      "answer": "|0⟩ and |+⟩",
+      "explanation": "|0⟩ and |+⟩ are two pure states with D = √(1 − F) = 0.707. |0⟩ and I/2 have D = 0.5. Equal fidelities do not mean equal distances. The trace distance already includes the best possible basis, so it does not depend on one."
+    },
+    {
+      "question": "A prepared state has fidelity 0.99 with its target. What is the largest the trace distance between them can be?",
+      "options": [
+        "0.1",
+        "0.01",
+        "0.005",
+        "0.99"
+      ],
+      "answer": "0.1",
+      "explanation": "The upper bound is D ≤ √(1 − F) = √0.01 = 0.1, so no experiment on one copy wins more than 55% of the time. 0.01 forgets the square root, and 0.005 is the lower bound 1 − √F.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A prepared state has fidelity F = 0.99 with its target. Compute the upper bound √(1 − F) on their trace distance.",
+        "answer": 0.1,
+        "tolerance": 0.002,
+        "explanation": "√(1 − 0.99) = √0.01 = 0.1."
+      }
+    },
+    {
+      "question": "Two states pass through the same noisy channel. What can happen to their trace distance?",
+      "options": [
+        "It can stay the same or fall, but never rise",
+        "It always falls",
+        "It can rise, if the channel happens to push the states apart",
+        "It always stays the same"
+      ],
+      "answer": "It can stay the same or fall, but never rise",
+      "explanation": "Any test run after the channel could be run before it by applying the channel yourself, so the best test cannot improve. A unitary keeps D exactly, so it does not always fall. No channel raises it."
+    },
+    {
+      "question": "You get five copies of either |0⟩ or |+⟩. What is the trace distance between the two five-copy states?",
+      "options": [
+        "√(1 − 1/32), about 0.984",
+        "5 × 0.707, capped at 1",
+        "0.707, the same as one copy",
+        "1, exactly"
+      ],
+      "answer": "√(1 − 1/32), about 0.984",
+      "explanation": "The copies are pure with overlap (1/2)⁵ = 1/32, and for pure states D = √(1 − F), so D = √(31/32) ≈ 0.984. Distances do not add copy by copy, and they never reach exactly 1 for non-orthogonal states."
+    },
+    {
+      "question": "A depolarizing gate replaces the state with I/2 with probability p = 0.02. What is its average gate fidelity?",
+      "options": [
+        "0.99",
+        "0.98",
+        "0.9867",
+        "0.96"
+      ],
+      "answer": "0.99",
+      "explanation": "Each pure input survives with probability 1 − p + p/2 = 1 − p/2, because I/2 still passes the test half the time. So the average is 1 − 0.01 = 0.99. 0.98 forgets that I/2 passes half the time, and 0.9867 is the formula for a flip, 1 − 2p/3.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A depolarizing gate with p = 0.02. Compute its average gate fidelity 1 − p/2.",
+        "answer": 0.99,
+        "tolerance": 0.001,
+        "explanation": "1 − 0.02/2 = 0.99."
+      }
+    }
+  ]
+}

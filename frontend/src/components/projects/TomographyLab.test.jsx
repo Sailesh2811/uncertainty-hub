@@ -56,12 +56,44 @@ describe('TomographyLab', () => {
     expect(screen.getByRole('tab', { name: /Reconstruct/ }).className).toMatch(/is-done/)
   })
 
-  it('runs the sweep and moves to a noisy device, where mitigation helps', async () => {
+  it('offers maximum likelihood after the repair, and it scores at least as well on Φ+', async () => {
+    const { container } = render(<TomographyLab />)
+    await click(screen.getByText('Φ+'))
+    await act(async () => { fireEvent.change(screen.getByRole('slider', { name: /Shots per setting/ }), { target: { value: '4' } }) })
+    await click(runButton())
+    await openModule('Reconstruct')
+    await click(within(container.querySelector('.tomo-estimators')).getByRole('button', { name: 'Closest state' }))
+    expect(container.querySelector('.qrng-coach-text').textContent).toMatch(/Maximum likelihood uses the counts/)
+    await click(coachButton('Use maximum likelihood'))
+    expect(screen.getByRole('button', { name: 'Max likelihood' }).getAttribute('aria-pressed')).toBe('true')
+    const text = container.querySelector('.qrng-coach-text').textContent
+    const [ml, closest] = [...text.matchAll(/fidelity ([\d.]+)|against ([\d.]+)/g)].map((m) => Number(m[1] ?? m[2]))
+    expect(ml).toBeGreaterThanOrEqual(closest - 1e-3)
+    // Every expectation bar carries a ±σ readout.
+    expect(container.querySelectorAll('.tomo-bars.has-err li').length).toBeGreaterThan(0)
+  })
+
+  it('builds a custom qubit from θ and φ, and a new angle clears the counts', async () => {
+    render(<TomographyLab />)
+    await click(screen.getByText('Custom'))
+    expect(runButton().textContent).toMatch(/Run 3 settings/)
+    await click(runButton())
+    expect(screen.queryByText(/No settings run yet/)).toBeNull()
+    await act(async () => { fireEvent.change(screen.getByRole('slider', { name: /Polar angle/ }), { target: { value: String(Math.PI / 2) } }) })
+    expect(screen.getByText(/No settings run yet/)).toBeTruthy()
+    expect(screen.getByText('π/2')).toBeTruthy()
+  })
+
+  it('runs both sweeps, then moves to a noisy device, where mitigation helps', async () => {
     const { container } = render(<TomographyLab />)
     await click(runButton())
     await openModule('Score')
     await click(coachButton('Run the sweep'))
     expect(container.querySelector('svg.tomo-sweep')).toBeTruthy()
+    expect(container.textContent).toMatch(/Error against shots, closest state/)
+    await click(coachButton('Sweep with maximum likelihood'))
+    expect(container.textContent).toMatch(/Error against shots, maximum likelihood/)
+    expect(container.querySelector('.tomo-legend').textContent).toMatch(/slope −?0\.\d\d/)
     await click(coachButton('Use λ = 2%, r = 3%'))
     expect(screen.getAllByText(/Noisy device/).length).toBeGreaterThan(0)
     expect(screen.getByText(/model 0\.8994/)).toBeTruthy()

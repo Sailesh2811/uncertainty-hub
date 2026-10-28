@@ -1,0 +1,212 @@
+{
+  "id": "tensor_products",
+  "title": "Tensor Products",
+  "level": "beginner",
+  "chapter": "Rendered by src/components/chapters/TensorProductsChapter.jsx rather than from this file. The chapter's figures and the lab compute from src/lib/toolkit/tensorProducts.js, whose 'qiskit' order is tested against the app's simulator. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "tensor_lab",
+    "section_title": "Tensor product bench",
+    "section_subtitle": "Build two-qubit states from one-qubit states, test any four amplitudes for a factorisation, and read the 4 × 4 matrix of a gate on either qubit, in either ordering.",
+    "try_this": [
+      "Build |+⟩ ⊗ |0⟩ and find which labels carry its amplitude in each order.",
+      "Test the Bell state and a product state, and compare their test values.",
+      "Put X on qubit 0 and find where the 1s of its 4 × 4 matrix sit in each order."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "tensor_exp_1",
+      "title": "Build a product and read its labels",
+      "goal": "See that (a, b) ⊗ (c, d) = (ac, ad, bc, bd), and that the ordering decides which label each amplitude gets.",
+      "predict": {
+        "question": "In the textbook order, with q0 = |+⟩ and q1 = |0⟩, which labels carry a nonzero amplitude?",
+        "options": [
+          "00 and 10",
+          "00 and 01",
+          "All four"
+        ],
+        "answer": "00 and 10",
+        "explanation": "|+⟩ ⊗ |0⟩ = (0.707 × 1, 0.707 × 0, 0.707 × 1, 0.707 × 0) = (0.707, 0, 0.707, 0). The second qubit is always 0, so only labels ending in 0 survive, and in the textbook order the right character is q1."
+      },
+      "steps": [
+        "Set the order to Textbook (q0 left).",
+        "In Build a product state, choose q0 = |+⟩ and q1 = |0⟩.",
+        "Read Amplitude 00 = 0.707 and Amplitude 10 = 0.707, with 0.000 on 01 and 11.",
+        "Switch the order to Qiskit (q0 right). Read 0.707 on 00 and 01 instead: the same state, written q1 first.",
+        "Read Product test: 0.000, as for every state built this way."
+      ]
+    },
+    {
+      "id": "tensor_exp_2",
+      "title": "Test four amplitudes",
+      "goal": "Use α00 α11 − α01 α10 to tell a product state from an entangled one, and recover the factors of a product.",
+      "predict": {
+        "question": "What is α00 α11 − α01 α10 for the Bell state (0.707, 0, 0, 0.707)?",
+        "options": [
+          "0.500",
+          "0.000",
+          "1.000"
+        ],
+        "answer": "0.500",
+        "explanation": "α00 α11 = 0.707 × 0.707 = 0.5 and α01 α10 = 0 × 0 = 0, so the value is 0.5. It is not zero, so the Bell state does not factor."
+      },
+      "steps": [
+        "In Test four amplitudes, press the preset Bell Φ+.",
+        "Read α00 α11 − α01 α10 = 0.500 and the verdict Does not factor.",
+        "Press the preset 0.36, 0.48, 0.48, 0.64. Read 0.000 and the verdict Factors.",
+        "Read the factors: First factor (0.600, 0.800) and Second factor (0.600, 0.800).",
+        "Change α11 to −0.64. Read −0.461 and Does not factor: one sign change entangles the state."
+      ]
+    },
+    {
+      "id": "tensor_exp_3",
+      "title": "One gate, two matrices",
+      "goal": "See that X on qubit 0 is X ⊗ I in the textbook order and I ⊗ X in Qiskit's order.",
+      "predict": {
+        "question": "In Qiskit's order, X acts on q0. In row 0 of the 4 × 4 matrix, which column holds the 1?",
+        "options": [
+          "Column |01⟩",
+          "Column |10⟩",
+          "Column |00⟩"
+        ],
+        "answer": "Column |01⟩",
+        "explanation": "In Qiskit's order q0 is the right character, so X on q0 is I ⊗ X. It swaps 00 with 01 and 10 with 11, so row 0 has its 1 in column |01⟩."
+      },
+      "steps": [
+        "Set the order to Textbook (q0 left). In A gate on one qubit, choose X on q0.",
+        "Read Matrix X ⊗ I. Row ⟨00| has its 1 in column |10⟩.",
+        "Switch the order to Qiskit (q0 right). Read Matrix I ⊗ X. Row ⟨00| now has its 1 in column |01⟩.",
+        "Choose q1. Read Matrix X ⊗ I again: in Qiskit's order q1 is the left character.",
+        "Choose H on q1 in Qiskit's order. Read 0.707 in every nonzero entry except the two −0.707 in the bottom right block."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is the amplitude of the label 00 in |+⟩ ⊗ |0⟩, where |+⟩ = (0.707, 0.707)?",
+      "options": [
+        "0.707",
+        "0.5",
+        "1",
+        "0"
+      ],
+      "answer": "0.707",
+      "explanation": "The 00 entry is the first entry of |+⟩ times the first entry of |0⟩: 0.707 × 1 = 0.707. 0.5 would be 0.707 × 0.707, which is the 00 entry of |+⟩ ⊗ |+⟩, not of |+⟩ ⊗ |0⟩.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute the amplitude of the label 10 in |+⟩ ⊗ |0⟩, with |+⟩ = (0.707, 0.707) and |0⟩ = (1, 0).",
+        "answer": 0.707,
+        "tolerance": 0.005,
+        "explanation": "The 10 entry is the second entry of the first vector times the first entry of the second: 0.707 × 1 = 0.707."
+      }
+    },
+    {
+      "question": "How many amplitudes does a general state of 10 qubits have?",
+      "options": [
+        "1,024",
+        "20",
+        "100",
+        "512"
+      ],
+      "answer": "1,024",
+      "explanation": "Each qubit doubles the length of the column, so 10 qubits need 2¹⁰ = 1,024 amplitudes. 20 is 2 × 10, the count for 10 separate qubits, which only describes product states.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "How many amplitudes does a general state of 10 qubits have?",
+        "answer": 1024,
+        "tolerance": 0.01,
+        "explanation": "2¹⁰ = 1,024."
+      }
+    },
+    {
+      "question": "For the Bell state (0.707, 0, 0, 0.707), what is α00 α11 − α01 α10, and what does it say?",
+      "options": [
+        "0.5, so the state does not factor",
+        "0, so the state factors",
+        "1, so the state factors",
+        "0.707, so the state does not factor"
+      ],
+      "answer": "0.5, so the state does not factor",
+      "explanation": "0.707 × 0.707 − 0 × 0 = 0.5. A state factors exactly when this value is 0, so the Bell state is entangled. Having two zero amplitudes does not make a state a product.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute α00 α11 − α01 α10 for the state (0.5, 0.5, 0.5, −0.5).",
+        "answer": -0.5,
+        "tolerance": 0.005,
+        "explanation": "0.5 × (−0.5) − 0.5 × 0.5 = −0.25 − 0.25 = −0.5. Not zero, so this state is entangled even though all four amplitudes have the same size."
+      }
+    },
+    {
+      "question": "With rows and columns in the order 00, 01, 10, 11 and counted from 0, what is the entry of X ⊗ I in row 2, column 0?",
+      "options": [
+        "1",
+        "0",
+        "−1",
+        "0.707"
+      ],
+      "answer": "1",
+      "explanation": "X ⊗ I is the block matrix with blocks 0, I, I, 0. Row 2, column 0 lies in the bottom left block, which is X10 · I = I, and its top left entry is 1. It says X ⊗ I sends |00⟩ to |10⟩: the first qubit flips.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "How many entries of the 4 × 4 matrix X ⊗ I are equal to 1?",
+        "answer": 4,
+        "tolerance": 0.01,
+        "explanation": "X ⊗ I has two identity blocks, each with two 1s, and zeros elsewhere: 4 ones, one in each row and column."
+      }
+    },
+    {
+      "question": "How many amplitudes does a state of 3 qubits have?",
+      "options": [
+        "8",
+        "6",
+        "9",
+        "3"
+      ],
+      "answer": "8",
+      "explanation": "2 × 2 × 2 = 8, with labels 000 to 111. 6 is 2 × 3, the numbers needed for three separate qubits; 9 is 3 × 3, which multiplies the wrong numbers.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "How many amplitudes does a state of 3 qubits have?",
+        "answer": 8,
+        "tolerance": 0.01,
+        "explanation": "2³ = 8."
+      }
+    },
+    {
+      "question": "In the textbook order, which labels have a nonzero amplitude in (|0⟩ + |1⟩)/√2 ⊗ |1⟩?",
+      "options": [
+        "01 and 11",
+        "10 and 11",
+        "00 and 01",
+        "All four"
+      ],
+      "answer": "01 and 11",
+      "explanation": "(0.707, 0.707) ⊗ (0, 1) = (0, 0.707, 0, 0.707). The second qubit is always 1, so only labels ending in 1 appear. 10 and 11 would be the answer if the second qubit were written first, as Qiskit does.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute the amplitude of 11 in (|0⟩ + |1⟩)/√2 ⊗ |1⟩.",
+        "answer": 0.707,
+        "tolerance": 0.005,
+        "explanation": "The 11 entry is the second entry of the first vector times the second entry of the second: (1/√2) × 1 = 0.707."
+      }
+    },
+    {
+      "question": "This app writes labels in Qiskit's order. Qubit q0 is |1⟩ and q1 is |0⟩. Which label has amplitude 1?",
+      "options": [
+        "01",
+        "10",
+        "00",
+        "11"
+      ],
+      "answer": "01",
+      "explanation": "In Qiskit's order q0 is the rightmost character, so q1 = 0 and q0 = 1 is written 01. Reading it the textbook way, with q0 on the left, gives 10 and swaps the two qubits.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "In Qiskit's order, q0 = |1⟩ and q1 = |0⟩ is a column of four with a single 1. At which position is the 1, counting from 0?",
+        "answer": 1,
+        "tolerance": 0.01,
+        "explanation": "The column is |q1⟩ ⊗ |q0⟩ = |0⟩ ⊗ |1⟩ = (0, 1, 0, 0), so the 1 is at position 1. In the app's simulator qubit q is bit q of the position, and 1 has only bit 0 set."
+      }
+    }
+  ]
+}

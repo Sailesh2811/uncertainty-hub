@@ -3,7 +3,7 @@ import {
   TARGETS, targetById, densityOf, exactExpectations, linearInversion, pauliMatrix, pauliLabels,
   settingLabels, settingProbabilities, pauliExpectations, hermitianEigen, eigenvalues, makePhysical,
   fidelityToPure, purity, traceDistance, depolarize, predictedFidelity, reconstruct, seededRng,
-  shotSweep, matMul, dagger,
+  shotSweep, matMul, dagger, maximumLikelihood, pauliStandardErrors, customTarget, logSlope, measureAll,
 } from './tomography.js'
 
 const close = (a, b, tol = 1e-9) => expect(Math.abs(a - b)).toBeLessThan(tol)
@@ -144,5 +144,81 @@ describe('error against shots', () => {
 
   it('is the same chart every time, because the sweep is seeded', () => {
     expect(shotSweep(targetById('tilted'))).toEqual(shotSweep(targetById('tilted')))
+  })
+})
+
+describe('standard errors', () => {
+  it('one setting: √((1 − e²)/N), so 3000 zeros and 1000 ones give 0.0137', () => {
+    const se = pauliStandardErrors({ X: [3000, 1000], Y: [2000, 2000], Z: [4000, 0] }, 1)
+    close(se.X, Math.sqrt(0.75 / 4000))
+    close(se.Y, Math.sqrt(1 / 4000))
+    close(se.Z, 0) // read as exactly +1: no spread
+  })
+
+  it('a Pauli measured by three settings has √(Σ var)/3, and mitigation widens it by (1 − 2r)^w', () => {
+    const counts = { XX: [50, 0, 0, 50], XY: [50, 0, 0, 50], XZ: [50, 0, 0, 50] }
+    const se = pauliStandardErrors(counts, 2)
+    close(se.XI, Math.sqrt(3 * (1 / 100)) / 3) // each setting has e = 0 for XI
+    close(se.XX, 0)
+    close(pauliStandardErrors(counts, 2, { mitigateReadout: 0.1 }).XI, se.XI / 0.8)
+  })
+})
+
+describe('maximum likelihood (Hradil 1997)', () => {
+  // Qiskit Aer counts for Φ+, 2000 shots per setting, seed_simulator=5: the
+  // run of code steps 3 and 4. Outcome order 00, 01, 10, 11.
+  const QISKIT = {
+    XX: [990, 0, 0, 1010], XY: [536, 487, 482, 495], XZ: [503, 497, 509, 491],
+    YX: [452, 496, 523, 529], YY: [0, 1005, 995, 0], YZ: [482, 517, 499, 502],
+    ZX: [504, 495, 503, 498], ZY: [524, 506, 457, 513], ZZ: [983, 0, 0, 1017],
+  }
+  const psi = targetById('phiplus').psi
+
+  it('matches the code track: fidelity 0.999967, against 0.9911 for the closest state', () => {
+    // numpy RρR iteration on the same counts (scratch ml.py, 200 to 2000
+    // iterations all give F = 0.999967, eigenvalues 1, 0, 0, 0).
+    const ml = maximumLikelihood(QISKIT, 2)
+    close(fidelityToPure(ml, psi), 0.999967, 2e-6)
+    close(trace(ml), 1, 1e-9)
+    expect(Math.min(...eigenvalues(ml))).toBeGreaterThan(-1e-9)
+    const closest = makePhysical(linearInversion(pauliExpectations(QISKIT, 2), 2))
+    close(fidelityToPure(closest, psi), 0.9911, 1e-4)
+  })
+
+  it('folds a known readout error into the fit', () => {
+    const t = targetById('tilted')
+    const counts = measureAll(densityOf(t.psi), { shots: 200000, readout: 0.1, rng: seededRng(3) })
+    expect(fidelityToPure(maximumLikelihood(counts, 1), t.psi)).toBeLessThan(0.92)
+    expect(fidelityToPure(maximumLikelihood(counts, 1, { readout: 0.1 }), t.psi)).toBeGreaterThan(0.998)
+  })
+})
+
+describe('how the infidelity scales', () => {
+  it('reads a slope off a power law', () => {
+    const pts = [16, 64, 256].map((shots) => ({ shots, d: 3 / Math.sqrt(shots) }))
+    close(logSlope(pts, 'd'), -0.5)
+  })
+
+  it('on Φ+: about 1/√N for the closest state, about 1/N for maximum likelihood', () => {
+    const t = targetById('phiplus')
+    const closest = shotSweep(t, { estimator: 'closest' })
+    const ml = shotSweep(t, { estimator: 'ml' })
+    expect(logSlope(closest, 'infidelity')).toBeGreaterThan(-0.7)
+    expect(logSlope(ml, 'infidelity')).toBeLessThan(-0.85)
+    // The trace distance is 1/√N for both.
+    for (const s of [closest, ml]) expect(Math.abs(logSlope(s, 'distance') + 0.5)).toBeLessThan(0.1)
+  })
+
+  it('on Tilted, between the measurement axes, maximum likelihood is stuck near 1/√N too', () => {
+    expect(logSlope(shotSweep(targetById('tilted'), { estimator: 'ml' }), 'infidelity')).toBeGreaterThan(-0.7)
+  })
+})
+
+describe('a custom qubit', () => {
+  it('has Bloch vector (sin θ cos φ, sin θ sin φ, cos θ)', () => {
+    const E = exactExpectations(densityOf(customTarget(Math.PI / 3, Math.PI / 4).psi))
+    close(E.X, 0.612372, 1e-6)
+    close(E.Y, 0.612372, 1e-6)
+    close(E.Z, 0.5)
   })
 })

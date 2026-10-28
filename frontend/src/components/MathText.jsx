@@ -47,12 +47,17 @@ function readableFallback(value) {
 
 export default function MathText({
   value,
-  block = false,
+  block: blockProp = false,
+  // The chapters write `display` (383 call sites) where this component used
+  // to read only `block`, so every chapter equation rendered inline at text
+  // size. Both names mean a display equation.
+  display = false,
   className = '',
   style,
   fallbackClassName = '',
   raw = false,
 }) {
+  const block = blockProp || display
   // `repairLatex` exists to rescue hand-written lesson strings (unicode kets,
   // `sqrt2`, ASCII arrows). LaTeX generated in code is already correct, and
   // running it through the repair pass rewrites its fractions and matrices —

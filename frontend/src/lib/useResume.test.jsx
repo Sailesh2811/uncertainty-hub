@@ -19,9 +19,10 @@ vi.mock('./entitlements.js', async (importOriginal) => ({
 }))
 
 const { useResume } = await import('./useResume.js')
-const { TRACKS } = await import('./lessons.js')
+const { TRACKS, PRELUDE_LESSONS } = await import('./lessons.js')
 
-const ORDER = TRACKS.flatMap((t) => t.lessons.map((l) => l.id))
+// The reading order: the toolkit (Course 0) is free and never a next lesson.
+const ORDER = TRACKS.flatMap((t) => t.lessons.map((l) => l.id)).filter((id) => !PRELUDE_LESSONS.has(id))
 const USER = { id: 'u1' }
 const FREE_PLAN = { all_access: false, unlocks: { course: [], project: [], lab: [] } }
 

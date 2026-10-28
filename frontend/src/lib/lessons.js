@@ -11,7 +11,29 @@ export const BEGINNER_LESSONS = [
   { id: 'superposition', label: 'Superposition' },
   { id: 'measurement', label: 'Measurement' },
   { id: 'entanglement', label: 'Entanglement' },
+  // The Mathematical Toolkit (Course 0). Appended so a reader's next lesson
+  // does not move, and listed in PRELUDE_LESSONS so it never becomes one.
+  { id: 'complex_numbers', label: 'Complex Numbers' },
+  { id: 'vectors_and_kets', label: 'Vectors and Kets' },
+  { id: 'matrices_and_operators', label: 'Matrices and Operators' },
+  { id: 'tensor_products', label: 'Tensor Products' },
+  { id: 'probability_for_quantum', label: 'Probability for Quantum' },
 ]
+
+/**
+ * The Mathematical Toolkit's lessons: Course 0, read on demand rather than in
+ * sequence. They sit in the beginner track because that is their level, but
+ * they are never a reader's "next lesson" and the lesson pager steps over
+ * them, so a reader who finishes Entanglement goes on to Multi-Qubit Systems.
+ * courses.test.js holds this set equal to the course marked `prelude`.
+ */
+export const PRELUDE_LESSONS = new Set([
+  'complex_numbers',
+  'vectors_and_kets',
+  'matrices_and_operators',
+  'tensor_products',
+  'probability_for_quantum',
+])
 
 export const INTERMEDIATE_LESSONS = [
   { id: 'multi_qubit_system', label: 'Multi Qubit System' },
@@ -27,6 +49,15 @@ export const INTERMEDIATE_LESSONS = [
   // Quantum Information Theory (Course 8). Appended, not interleaved, so a
   // reader's next lesson in this track does not move under them.
   { id: 'density_matrices', label: 'Density Matrices' },
+  { id: 'quantum_channels', label: 'Quantum Channels' },
+  // Quantum Cryptography and Communication (Course 9), appended likewise.
+  { id: 'quantum_key_distribution', label: 'BB84 and Catching an Eavesdropper' },
+  // Compiling and Running on Real Hardware (Course 10).
+  { id: 'gate_decomposition', label: 'Gate Sets and Decomposition' },
+  // Quantum Sensing and Metrology (Course 11).
+  { id: 'ramsey_interferometry', label: 'Ramsey Interferometry' },
+  // Quantum Complexity (Course 12).
+  { id: 'query_complexity', label: 'Query Complexity' },
 ]
 
 // The hardware track sits between algorithms and scaling: a reader who can run
@@ -37,6 +68,13 @@ export const HARDWARE_LESSONS = [
   { id: 'trapped_ions_and_atoms', label: 'Ions and Atoms' },
   { id: 'diamond_and_spin_qubits', label: 'Diamond and Spins' },
   { id: 'cryogenics_and_control', label: 'The Room Around the Qubit' },
+  // Compiling and Running on Real Hardware (Course 10).
+  { id: 'running_on_hardware', label: 'Shots, Readout Mitigation, a Real Run' },
+  { id: 'pulse_level_control', label: 'Pulses and DRAG' },
+  // Quantum Sensing and Metrology (Course 11).
+  { id: 'sensors_in_the_field', label: 'Sensors in the Field' },
+  // Alternative Models of Computation (Course 13).
+  { id: 'photonic_computing', label: 'Linear Optics, KLM and Boson Sampling' },
 ]
 
 export const ADVANCED_LESSONS = [
@@ -45,6 +83,27 @@ export const ADVANCED_LESSONS = [
   { id: 'qaoa', label: 'QAOA' },
   { id: 'quantum_walks', label: 'Quantum Walks' },
   { id: 'surface_code', label: 'Surface Codes' },
+  // Quantum Information Theory (Course 8), appended like its intermediate lessons.
+  { id: 'distance_measures', label: 'Telling States Apart' },
+  { id: 'quantum_entropy', label: 'Quantum Entropy' },
+  { id: 'bell_inequalities', label: 'Beyond the CHSH Game' },
+  // Quantum Cryptography and Communication (Course 9).
+  { id: 'entanglement_based_qkd', label: 'E91 and Device Independence' },
+  { id: 'qkd_in_practice', label: 'From Raw Bits to a Secret Key' },
+  { id: 'quantum_repeaters', label: 'Entanglement Swapping and Purification' },
+  // Compiling and Running on Real Hardware (Course 10).
+  { id: 'transpilation_and_routing', label: 'Coupling Maps, SWAPs and Heavy Hex' },
+  { id: 'benchmarking', label: 'RB, XEB and Quantum Volume' },
+  // Quantum Sensing and Metrology (Course 11).
+  { id: 'quantum_limits', label: 'The Limits of Measurement' },
+  { id: 'entangled_probes', label: 'GHZ Probes and Spin Squeezing' },
+  // Quantum Complexity (Course 12).
+  { id: 'optimality_of_grover', label: 'Lower Bounds and Why Grover Is Optimal' },
+  { id: 'complexity_classes', label: 'BQP, NP and Sampling Hardness' },
+  { id: 'hhl_algorithm', label: 'HHL and Its Fine Print' },
+  // Alternative Models of Computation (Course 13).
+  { id: 'measurement_based_computing', label: 'Cluster States and MBQC' },
+  { id: 'adiabatic_computing', label: 'Adiabatic Computing and Annealing' },
 ]
 
 export const RESEARCH_LESSONS = [
@@ -54,6 +113,9 @@ export const RESEARCH_LESSONS = [
   { id: 'quantum_chemistry', label: 'Quantum Chemistry' },
   { id: 'fault_tolerant_quantum_computing', label: 'Fault Tolerant Quantum Computing' },
   { id: 'quantum_networking', label: 'Quantum Networking' },
+  { id: 'post_quantum_cryptography', label: 'Post-Quantum Cryptography' },
+  { id: 'dequantization', label: 'Dequantization and Honest Baselines' },
+  { id: 'bosonic_codes', label: 'Cat and GKP Codes' },
 ]
 
 /**

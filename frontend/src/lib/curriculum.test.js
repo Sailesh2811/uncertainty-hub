@@ -11,7 +11,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { TRACKS } from './lessons.js'
+import { TRACKS, PRELUDE_LESSONS } from './lessons.js'
 
 const state = vi.hoisted(() => ({ free: new Set() }))
 
@@ -76,10 +76,22 @@ describe('curriculumProgress', () => {
   })
 
   it('crosses into the next track once one is finished', () => {
-    const first = TRACKS[0].lessons.map((l) => l.id)
+    const first = TRACKS[0].lessons.map((l) => l.id).filter((id) => !PRELUDE_LESSONS.has(id))
     const p = curriculumProgress(new Set(first), { signedIn: true })
     expect(p.next.id).toBe(TRACKS[1].lessons[0].id)
     expect(p.next.track.key).toBe(TRACKS[1].key)
+  })
+
+  it('never makes a toolkit lesson the next one', () => {
+    // Course 0 is filed under beginner, after Entanglement. A reader who has
+    // read the five foundations lessons goes on to the next track.
+    const foundations = TRACKS[0].lessons.map((l) => l.id).filter((id) => !PRELUDE_LESSONS.has(id))
+    const p = curriculumProgress(new Set(foundations), { signedIn: true })
+    expect(PRELUDE_LESSONS.has(p.next.id)).toBe(false)
+    expect(p.next.track.key).toBe(TRACKS[1].key)
+    // and only the toolkit left unread counts as finished
+    const rest = ALL.filter((id) => !PRELUDE_LESSONS.has(id))
+    expect(curriculumProgress(new Set(rest), { signedIn: true }).next).toBe(null)
   })
 
   it('has no next lesson once everything is read', () => {

@@ -1,0 +1,200 @@
+{
+  "id": "entanglement_based_qkd",
+  "title": "E91 and Device Independence",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/EntanglementBasedQkdChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/quantum/e91.js, which is built on bellInequality.js and densityMatrix.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "e91_lab",
+    "section_title": "E91 key bench",
+    "section_subtitle": "Set the visibility, the detectors and the CHSH angles, read S, Q and the two key rates, then play ten thousand E91 rounds.",
+    "try_this": [
+      "Lower the visibility and find where the device-independent rate reaches zero while BB84 still makes key.",
+      "Lower the detector efficiency and find where the pair still violates CHSH but certifies no key.",
+      "Move one of Bob's test angles and watch the key error stay at zero while the device-independent rate collapses."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "e91_exp_1",
+      "title": "Two rates from one pair",
+      "goal": "Compare the device-independent rate with BB84's for a perfect pair, a pair with bad test angles, and a noisy pair.",
+      "predict": {
+        "question": "A Werner pair with visibility 0.90 gives S = 2.546 and Q = 5%. Which rate is larger?",
+        "options": [
+          "BB84's: about 0.43 against 0.23",
+          "The device-independent rate: about 0.43 against 0.23",
+          "They are equal, because Q is the same"
+        ],
+        "answer": "BB84's: about 0.43 against 0.23",
+        "explanation": "BB84 pays only for error correction and for what Eve learns from Q: 1 − 2h(0.05) = 0.427. The device-independent rate bounds Eve from S instead, $h\\big((1 + \\sqrt{(S/2)^2 - 1})/2\\big)$ = 0.489, which costs more: 1 − 0.286 − 0.489 = 0.225. Assuming less about the devices costs key."
+      },
+      "steps": [
+        "Press Set 0°, 90°, 45°, −45°, and set the visibility and the detector efficiency to 1.00.",
+        "Read S = 2.828, key error 0.00%, DI rate 1.000 and BB84 rate 1.000.",
+        "Move Bob b1 to 45°. Read S = 1.414 and DI rate 0.000, while the key error stays at 0.00%.",
+        "Press Set 0°, 90°, 45°, −45° again, then set the visibility to 0.90.",
+        "Read S = 2.546, key error 5.00%, DI rate 0.225 and BB84 rate 0.427.",
+        "Press Play 10,000 rounds. Compare the estimated S and Q with the exact values, and notice that about one round in six is a key round."
+      ]
+    },
+    {
+      "id": "e91_exp_2",
+      "title": "Where the device-independent key runs out",
+      "goal": "Find the visibility, and so the error rate, below which the device-independent rate is zero.",
+      "predict": {
+        "question": "At visibility 0.85 the key error is 7.5%. Which protocol still gives a key?",
+        "options": [
+          "Only BB84",
+          "Both",
+          "Neither",
+          "Only the device-independent one"
+        ],
+        "answer": "Only BB84",
+        "explanation": "For Werner noise the device-independent rate reaches zero at Q ≈ 7.1% (v ≈ 0.857), and BB84's at 11.0%. At 7.5% BB84 still makes 0.231 bits per sifted bit; the device-independent rate is zero."
+      },
+      "steps": [
+        "Press Set 0°, 90°, 45°, −45° and set the detector efficiency to 1.00.",
+        "Set the visibility to 0.87. Read the DI rate 0.065 and the BB84 rate 0.306.",
+        "Set it to 0.86. Read key error 7.00% and DI rate 0.015.",
+        "Set it to 0.85. Read key error 7.50%, DI rate 0.000 and BB84 rate 0.231.",
+        "Set it to 0.80. Read key error 10.00% and BB84 rate 0.062: BB84 is close to its own limit."
+      ]
+    },
+    {
+      "id": "e91_exp_3",
+      "title": "Detector efficiency",
+      "goal": "See that a violation is not enough: the detectors must click about 92% of the time before the device-independent rate is positive.",
+      "predict": {
+        "question": "A perfect pair with both detectors at efficiency 0.90 gives S = 2.311, a violation. Is the device-independent rate positive?",
+        "options": [
+          "No: the key error is 9% and the rate is zero",
+          "Yes: any violation gives some key",
+          "Yes: detector efficiency does not change the key error"
+        ],
+        "answer": "No: the key error is 9% and the rate is zero",
+        "explanation": "A silent detector answers +1, so a key round is wrong when exactly one side misses: $Q = \\eta(1 - \\eta) = 0.09$. With S = 2.311 the Eve term is 0.742, and 1 − h(0.09) − 0.742 is below zero. The simple rate needs η above about 0.923."
+      },
+      "steps": [
+        "Press Set 0°, 90°, 45°, −45° and set the visibility to 1.00.",
+        "Set the detector efficiency to 0.95. Read S = 2.558, key error 4.75% and DI rate 0.251.",
+        "Set it to 0.93. Read DI rate 0.059.",
+        "Set it to 0.92. Read S = 2.407, still a violation, and DI rate 0.000.",
+        "Set it to 0.90. Read S = 2.311, key error 9.00% and DI rate 0.000, while the BB84 rate is still 0.127."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "In BBM92 a source sends Φ+ pairs and both sides measure in Z or X at random. Why do the bits agree in the rounds with matching bases?",
+      "options": [
+        "For Φ+, E(a, b) = cos(a − b), so equal angles give E = 1",
+        "Because the source sends the same classical bit to both sides",
+        "Because Alice's measurement sends a signal to Bob's qubit",
+        "Because each bit on its own is fixed in advance"
+      ],
+      "answer": "For Φ+, E(a, b) = cos(a − b), so equal angles give E = 1",
+      "explanation": "With equal measurement angles the correlator is cos 0 = 1, so the outcomes always agree, in Z and in X. A classical bit sent to both would agree in Z but fail in X, and no signal passes between the two sides: each bit on its own is a fair coin."
+    },
+    {
+      "question": "A source makes Werner pairs $v\\,\\Phi^+ + (1 - v)\\,I/4$ with v = 0.94. What sifted error rate Q do Alice and Bob see?",
+      "options": [
+        "3%",
+        "6%",
+        "1.5%",
+        "0%"
+      ],
+      "answer": "3%",
+      "explanation": "Alice's measurement leaves Bob's Bloch vector at length v, so his error in the same basis is Q = (1 − v)/2 = 0.06/2 = 0.03. Forgetting the factor ½ gives 6%.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute the sifted error Q = (1 − v)/2 for a Werner pair with visibility v = 0.94.",
+        "answer": 0.03,
+        "tolerance": 0.001,
+        "explanation": "(1 − 0.94)/2 = 0.03."
+      }
+    },
+    {
+      "question": "Eve's source sends |00⟩ or |11⟩ at random. Half the sifted rounds are Z and half X. What average sifted error do Alice and Bob see?",
+      "options": [
+        "25%",
+        "0%",
+        "50%",
+        "11%"
+      ],
+      "answer": "25%",
+      "explanation": "In Z the bits always agree, so the Z error is 0. In X the two outcomes are independent fair coins, so the X error is 50%. The average is 25%, far above the abort threshold. Checking only Z would see 0% and miss the attack.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A source sends |00⟩ or |11⟩ at random. The sifted error is 0 in Z and 0.5 in X. Compute the average error when half the sifted rounds are each basis.",
+        "answer": 0.25,
+        "tolerance": 0.005,
+        "explanation": "(0 + 0.5)/2 = 0.25."
+      }
+    },
+    {
+      "question": "Alice and Bob measure $S_{AB} = 2.6$. By the monogamy bound $S_{AB}^2 + S_{AC}^2 \\le 8$, what is the largest CHSH value Alice could share with Eve?",
+      "options": [
+        "About 1.11",
+        "About 2.6",
+        "Exactly 2",
+        "About 1.24"
+      ],
+      "answer": "About 1.11",
+      "explanation": "$S_{AC}^2 \\le 8 - 6.76 = 1.24$, so $S_{AC} \\le \\sqrt{1.24} \\approx 1.11$, below the local limit 2. The tempting 1.24 is $S_{AC}^2$, not $S_{AC}$; 2.6 ignores monogamy.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute the largest $S_{AC}$ allowed by $S_{AB}^2 + S_{AC}^2 \\le 8$ when $S_{AB} = 2.6$.",
+        "answer": 1.114,
+        "tolerance": 0.01,
+        "explanation": "$\\sqrt{8 - 2.6^2} = \\sqrt{1.24} \\approx 1.114$."
+      }
+    },
+    {
+      "question": "In E91 with Alice at 0° or 90° and Bob at 0°, 45° or −45°, which rounds make the key?",
+      "options": [
+        "Alice at 0° and Bob at 0°; the rounds with Bob at ±45° are announced to compute S",
+        "Every round, because all of them are entangled",
+        "The rounds with Bob at ±45°, because they violate CHSH",
+        "Alice at 90° and Bob at 0°"
+      ],
+      "answer": "Alice at 0° and Bob at 0°; the rounds with Bob at ±45° are announced to compute S",
+      "explanation": "Equal angles give E = 1, so the bits agree and form the key. The rounds with Bob at ±45° are the four CHSH settings; their outcomes are made public to estimate S. Alice at 90° with Bob at 0° gives E = 0 and is discarded."
+    },
+    {
+      "question": "With black-box devices the key rate is $r \\ge 1 - h(Q) - h\\big((1 + \\sqrt{(S/2)^2 - 1})/2\\big)$. What is r for S = 2.7 and Q = 3%?",
+      "options": [
+        "About 0.53",
+        "About 0.81",
+        "About 0.27",
+        "Zero"
+      ],
+      "answer": "About 0.53",
+      "explanation": "h(0.03) = 0.194. (S/2)² − 1 = 0.8225, its root is 0.907, and h((1 + 0.907)/2) = h(0.953) = 0.272. So r = 1 − 0.194 − 0.272 = 0.534. 0.81 forgets Eve's term; the rate is lower than BB84's 0.611 at the same Q because it assumes nothing about the devices.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute $r = 1 - h(Q) - h\\big((1 + \\sqrt{(S/2)^2 - 1})/2\\big)$ for S = 2.7 and Q = 0.03.",
+        "answer": 0.534,
+        "tolerance": 0.005,
+        "explanation": "h(0.03) = 0.194 and h(0.953) = 0.272, so r = 0.534."
+      }
+    },
+    {
+      "question": "A Werner pair has visibility v = 0.95. What CHSH value does it give at the angles 0°, 90°, 45°, −45°?",
+      "options": [
+        "About 2.687",
+        "About 2.828",
+        "About 2.5",
+        "About 1.9"
+      ],
+      "answer": "About 2.687",
+      "explanation": "Noise scales every correlator by v, so S = 2√2 × 0.95 = 2.687. Its key error is Q = 2.5%, and the device-independent rate is 0.539.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute S = 2√2 v for a Werner pair with v = 0.95.",
+        "answer": 2.687,
+        "tolerance": 0.005,
+        "explanation": "2.828 × 0.95 = 2.687."
+      }
+    }
+  ]
+}

@@ -139,16 +139,16 @@ export default function DensityMatricesChapter({ page = 0 }) {
           <p>
             This matrix is called the density matrix of the state, written ρ
             (the Greek letter rho). Its diagonal holds the two Born
-            probabilities, P(0) and P(1). Its corner entries hold the products
-            of different amplitudes, so they carry the relative phase between
-            |0⟩ and |1⟩.
+            probabilities, P(0) and P(1). Its two off-diagonal entries (the
+            corners) are products of different amplitudes, so they carry the
+            relative phase between |0⟩ and |1⟩.
           </p>
         </Prose>
 
         <Figure
           id="outer"
           label="The density matrix of a pure state"
-          caption="Drag θ and φ to set the state cos(θ/2)|0⟩ + eⁱᵠ sin(θ/2)|1⟩. The grid is |ψ⟩⟨ψ|. The two diagonal cells are P(0) and P(1) and do not change when you drag φ. The corner cells keep their size but change phase as φ moves: they are where the phase lives."
+          caption={<>Drag θ and φ to set the state cos(θ/2)|0⟩ + e<sup>iφ</sup> sin(θ/2)|1⟩. The grid is |ψ⟩⟨ψ|. The two diagonal cells are P(0) and P(1) and do not change when you drag φ. The corner cells keep their size but change phase as φ moves: they are where the phase lives.</>}
         >
           <DmOuterProduct />
         </Figure>
@@ -176,8 +176,8 @@ export default function DensityMatricesChapter({ page = 0 }) {
         </Split>
 
         <SelfCheck
-          question="What is |1⟩⟨1|? And why does the density matrix of eⁱᵞ|ψ⟩ equal that of |ψ⟩ for any γ?"
-          answer="|1⟩⟨1| has a 1 in the bottom right and zeros elsewhere. Multiplying the ket by eⁱᵞ multiplies the bra by e⁻ⁱᵞ, and the two cancel in every entry. A global phase was never observable, and the density matrix does not even record it."
+          question={<>What is |1⟩⟨1|? And why does the density matrix of e<sup>iγ</sup>|ψ⟩ equal that of |ψ⟩ for any γ?</>}
+          answer={<>|1⟩⟨1| has a 1 in the bottom right and zeros elsewhere. Multiplying the ket by e<sup>iγ</sup> multiplies the bra by e<sup>−iγ</sup>, and the two cancel in every entry. A global phase was never observable, and the density matrix does not even record it.</>}
         />
       </Part>
       )}
@@ -222,7 +222,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
         <Figure
           id="mix"
           label="Two states and the matrix of their mixture"
-          caption="Pick a pair of states and drag w, the probability of the first. The grid is w times the first outer product plus 1 minus w times the second. The populations move linearly with w. For |+⟩ and |−⟩ the coherence shrinks to zero at w = 0.50, while the populations stay at one half throughout."
+          caption="Pick a pair of states and drag w, the probability of the first. The grid is w times the first outer product plus (1 − w) times the second. The populations move linearly with w. For |+⟩ and |−⟩ the coherence shrinks to zero at w = 0.50, while the populations stay at one half throughout."
         >
           <DmEnsembleMixer />
         </Figure>
@@ -325,7 +325,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
 
         <SelfCheck
           question="Which entries of ρ does a Z measurement depend on, and which does an X measurement need?"
-          answer="A Z measurement gives P(0) = ρ₀₀ and P(1) = ρ₁₁, the populations only. An X measurement gives (1/2)(1 + ρ₀₁ + ρ₁₀), so it needs the real part of the coherence. That is why a phase change is invisible in Z and visible in X, as the noise lesson found."
+          answer="A Z measurement gives P(0) = ρ₀₀ and P(1) = ρ₁₁, the populations only. An X measurement gives (1/2)(1 + ρ₀₁ + ρ₁₀), so it needs the real part of the coherence. That is why a phase change is invisible in Z and visible in X, as the Noise Model lesson found."
         />
       </Part>
       )}
@@ -351,8 +351,8 @@ export default function DensityMatricesChapter({ page = 0 }) {
             Part 03 showed that every probability is ⟨φ|ρ|φ⟩. Equal matrices give
             equal probabilities for every |φ⟩, in every basis. So no measurement,
             however clever, can tell which machine you were handed. This is a
-            stronger statement than "it is hard to tell". The information is not
-            in the qubits at all.
+            stronger statement than "it is hard to tell". Which recipe was used
+            is not recorded in the qubits at all.
           </p>
           <p>
             That is why the density matrix, not the recipe, is called the state.
@@ -360,7 +360,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
             qubit itself can reveal.
           </p>
           <p>
-            The coincidence is not special to the centre of the ball. The recipe
+            The coincidence is not special to I/2. The recipe
             |0⟩ with 3/4 and |1⟩ with 1/4 has the Bloch vector (0, 0, 1/2). So
             does a half and half recipe of two states tilted 60° to either side
             of the z axis, because their x components cancel and their z
@@ -395,8 +395,8 @@ export default function DensityMatricesChapter({ page = 0 }) {
           </Takeaway>
 
           <Trap
-            claim="An equal mixture of |+⟩ and |−⟩ is secretly one of them, so a careful enough measurement could find out which."
-            truth="Each run did produce one of them, but the qubits handed over are described by I/2 whichever way they were made. An X measurement on |+⟩ or |−⟩ gives a definite answer only if you know which one was sent. Without that record it gives a fair coin, exactly as for |0⟩ or |1⟩."
+            claim="An X measurement would show that a machine sends |+⟩ and |−⟩ rather than |0⟩ and |1⟩."
+            truth="For both machines, X gives + half the time and − half the time. On the |+⟩ or |−⟩ machine each outcome does match the state sent, but you can only check that with the machine's record of what it sent. The counts alone are a fair coin, the same as for the |0⟩ or |1⟩ machine, and so are the counts in every other basis."
           />
 
           <RealWorld title="Why this matters for security">
@@ -433,8 +433,8 @@ export default function DensityMatricesChapter({ page = 0 }) {
           </p>
           <MathText value="\rho \;=\; \tfrac{1}{2}\big(I + x X + y Y + z Z\big) \;=\; \tfrac{1}{2}\begin{pmatrix} 1 + z & x - i y \\ x + i y & 1 - z \end{pmatrix}" display />
           <p>
-            Here (x, y, z) is the Bloch vector r, the same vector the noise
-            lesson used. Each component is an expectation value: x = Tr(ρX), the
+            Here (x, y, z) is the Bloch vector r, the same vector the Noise
+            Model lesson used. Each component is an expectation value: x = Tr(ρX), the
             average of the +1 and minus 1 outcomes of an X measurement, and
             likewise for y and z.
           </p>
@@ -445,9 +445,9 @@ export default function DensityMatricesChapter({ page = 0 }) {
             I/2, the maximally mixed state.
           </p>
           <p>
-            The purity Tr ρ² (the trace of ρ times itself) measures how mixed a
-            state is. For one qubit it works out to (1 + |r|²)/2, which is the
-            purity the noise lesson read off the Bloch length. It is 1 on the
+            The purity Tr ρ² (the trace of the matrix product ρρ) measures how
+            mixed a state is. For one qubit it works out to (1 + |r|²)/2, which
+            is the purity the Noise Model lesson read off the Bloch length. It is 1 on the
             sphere and 1/2 at the centre.
           </p>
         </Prose>
@@ -455,7 +455,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
         <Figure
           id="ball"
           label="A Bloch vector and its density matrix"
-          caption="Drag the length and the two angles. The disc is the x-z slice of the Bloch ball and the dot is the state. The grid is (I + xX + yY + zZ)/2: the top left entry is (1 + z)/2 and the corner is (x − iy)/2. Shorten the vector and the corners shrink while the diagonal moves toward one half each."
+          caption="Drag the length and the two angles. The disc is the x-z plane of the Bloch ball, and the dot is the state seen from along the y axis (its y component points out of the page). The grid is (I + xX + yY + zZ)/2: the top left entry is (1 + z)/2 and the corner is (x − iy)/2. Shorten the vector and the corners shrink while the diagonal moves toward one half each."
         >
           <DmBlochBall />
         </Figure>
@@ -577,7 +577,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
         index={7}
         eyebrow="Half of a pair"
         title="The state of one qubit is a partial trace"
-        lede="The entanglement lesson said that half of a Bell pair has no state of its own. With density matrices it does have one, and it is the most mixed state there is."
+        lede="The Entanglement lesson said that half of a Bell pair has no state of its own. With density matrices it does have one, and it is the most mixed state there is."
       >
         <Split>
         <Prose>
@@ -589,7 +589,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
           <p>
             Someone who measures only A needs a 2 by 2 matrix that predicts every
             measurement on A. That matrix is the partial trace over B, written
-            ρ<sub>A</sub> = tr<sub>B</sub> ρ. Each entry adds up the entries of ρ
+            ρ<sub>A</sub> = Tr<sub>B</sub> ρ. Each entry adds up the entries of ρ
             whose B digits match:
           </p>
           <MathText value="(\rho_A)_{ab} \;=\; \sum_{k} \rho_{ak,\,bk} \;=\; \rho_{a0,\,b0} + \rho_{a1,\,b1}" display />
@@ -619,7 +619,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="Each half of Φ+"
-          question="Compute ρA, the state of qubit A alone, for Φ+ = (|00⟩ + |11⟩)/√2."
+          question={<>Compute ρ<sub>A</sub>, the state of qubit A alone, for Φ+ = (|00⟩ + |11⟩)/√2.</>}
           steps={[
             { do: 'ρ = |Φ+⟩⟨Φ+| has 1/2 in the four corner positions (00,00), (00,11), (11,00) and (11,11), and zeros elsewhere.', why: 'The only amplitudes are 1/√2 on |00⟩ and |11⟩.' },
             { do: 'Top left of ρA: ρ(00,00) + ρ(01,01) = 1/2 + 0 = 1/2.', why: 'a = b = 0, summed over B\'s digit.' },
@@ -631,7 +631,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            The state of one qubit of a pair is ρA = trB ρ, the partial trace.
+            The state of one qubit of a pair is ρA = TrB ρ, the partial trace.
             A product state gives pure halves. An entangled pure state gives
             mixed halves, and each half of Φ+ is I/2.
           </Takeaway>
@@ -644,8 +644,8 @@ export default function DensityMatricesChapter({ page = 0 }) {
         </Split>
 
         <SelfCheck
-          question="Why can the partial trace not tell A anything about which measurement someone made on B?"
-          answer="ρA is computed from ρ alone, before anything happens to B. Since every prediction for A comes from ρA, nothing done to B can change A's statistics. This is the no-signalling result of the entanglement lesson, written as a formula."
+          question="Why can nothing done to qubit B alone change the statistics of measurements on A?"
+          answer={<>An operation on B alone acts only on B's digits: a gate on B, or a measurement of B whose result A's holder never hears. The partial trace sums B's digits away, and that sum comes out the same after any such operation, so ρ<sub>A</sub> does not change. Every prediction for A comes from ρ<sub>A</sub>, so A's statistics cannot change. This is the no-signalling result of the Entanglement lesson, written as a formula.</>}
         />
       </Part>
       )}
@@ -708,15 +708,15 @@ export default function DensityMatricesChapter({ page = 0 }) {
         ]}
         deferred={[
           {
-            k: 'How ρ changes',
+            k: 'How the state changes',
             v: 'This chapter only described states. Gates act as UρU†, and noise acts as a sum of such terms, called a channel. That is the next lesson.',
           },
           {
             k: 'How close two states are',
-            v: 'Two density matrices can be compared with a number that says how well any experiment could tell them apart. That is the trace distance, two lessons on.',
+            v: <>Two density matrices can be compared with a number that says how well any experiment could tell them apart. That number is the trace distance, in <LessonLink id="distance_measures" />.</>,
           },
           {
-            k: 'Measuring ρ',
+            k: 'Measuring the state',
             v: <>A density matrix can be rebuilt from measurement counts. The <Link to="/projects/quantum-state-tomography" className="lesson-link">state tomography project</Link> does exactly that, from one qubit to a Bell pair on a noisy device.</>,
           },
         ]}

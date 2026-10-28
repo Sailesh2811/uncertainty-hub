@@ -52,7 +52,9 @@ function courseNeighbours(id) {
   let next = null
   if (i > 0) {
     prev = { path: lessonHref(lessons[i - 1]), label: lessons[i - 1].label, eyebrow: 'Previous lesson' }
-  } else if (at > 0) {
+  } else if (at > 0 && !COURSES[at - 1].prelude) {
+    // Course 0 (the toolkit) leads into Course 1, but Course 1 does not lead
+    // back into it: the toolkit is read on demand, not as a step behind.
     const before = courseLessons(COURSES[at - 1]).filter((l) => l.track)
     const last = before[before.length - 1]
     if (last) prev = { path: lessonHref(last), label: last.label, eyebrow: `End of course ${COURSES[at - 1].number}` }

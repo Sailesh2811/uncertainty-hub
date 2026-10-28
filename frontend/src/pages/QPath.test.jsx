@@ -81,6 +81,32 @@ const text = (el) => el?.textContent.replace(/\s+/g, ' ').trim() ?? null
 const FIRST = CHECKPOINTS[0]
 const firstLessons = FIRST.nodes.filter((n) => n.kind === 'lesson').map((n) => n.key)
 
+/**
+ * Records in which every required node *before* `node` is finished, so `node`
+ * is the one the page bills.
+ *
+ * Derived from the chain rather than written out, because which checkpoint a
+ * given kind first appears in is not this page's business and does move: when
+ * Course 0 (the maths toolkit) was added in front of Foundations, a fixture
+ * that assumed "finish checkpoint one and the first practice test is next"
+ * started pointing at a capstone instead.
+ *
+ * These are the API's own row shapes, not the summarised maps, because that
+ * is what the mocked reads hand back and what the page reduces itself.
+ */
+function upTo(node) {
+  const before = PATH_NODES.slice(0, node.index).filter((n) => !n.optional)
+  const of = (kind) => before.filter((n) => n.kind === kind)
+  return {
+    completed: of('lesson').map((n) => n.key),
+    tests: of('test').map((n) => ({ test_id: n.key, score: 9, total: 9, passed: true })),
+    challenges: of('challenge').map((n) => ({
+      challenge_type: n.key.split(':')[0], challenge_id: n.key.split(':')[1], passed: true,
+    })),
+    projects: of('project').map((n) => ({ project_slug: n.key, status: 'completed' })),
+  }
+}
+
 beforeEach(cleanup)
 
 describe('Q-Path', () => {
@@ -141,13 +167,15 @@ describe('Q-Path', () => {
 
   it('reads a pass, not an attempt, as a check cleared', async () => {
     const test = PATH_NODES.find((n) => n.kind === 'test')
-    const attempt = (passed) => [{ test_id: test.key, score: 9, total: 9, passed }]
+    const reached = upTo(test)
+    const attempt = (p) => [...reached.tests, { test_id: test.key, score: 2, total: 9, passed: p }]
 
-    const tried = await draw({ completed: firstLessons, tests: attempt(false) })
+    // Attempted and failed is not finished: it is still the billed node.
+    const tried = await draw({ ...reached, tests: attempt(false) })
     expect(text(current(tried.container))).toContain(test.label)
 
     cleanup()
-    const passed = await draw({ completed: firstLessons, tests: attempt(true) })
+    const passed = await draw({ ...reached, tests: attempt(true) })
     const node = nodes(passed.container).find((n) => text(n).includes(test.label))
     expect(node.className).toContain('is-done')
     expect(node.querySelector('.sr-only').textContent).toContain('passed')

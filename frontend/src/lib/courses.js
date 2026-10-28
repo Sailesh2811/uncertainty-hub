@@ -39,6 +39,32 @@ import { TRACKS, LESSON_TITLES, findLessonContext } from './lessons.js'
 
 export const COURSES = [
   {
+    // Course 0: free, read on demand, never a reader's "next lesson"
+    // (PRELUDE_LESSONS in lessons.js), and never what a stale ?level= link
+    // opens. Its lessons are filed under beginner.
+    key: 'toolkit',
+    prelude: true,
+    short: 'Toolkit',
+    number: 0,
+    title: 'Mathematical Toolkit',
+    subtitle: 'The maths the other courses use, from the start',
+    intro:
+      'Every course here uses five pieces of mathematics: complex numbers, vectors, matrices, tensor products and probability. This course teaches each one from the beginning, with the quantum use in view. Read it first, or come back to a lesson when another course leans on it. It is free.',
+    needs: 'School algebra: fractions, square roots and a little trigonometry.',
+    after: 'You can multiply a gate by a state, combine qubits, and turn amplitudes into probabilities and error bars by hand.',
+    figure: 'A complex amplitude as an arrow on the plane, its squared length a probability.',
+    lessons: [
+      'complex_numbers',
+      'vectors_and_kets',
+      'matrices_and_operators',
+      'tensor_products',
+      'probability_for_quantum',
+    ],
+    capstone: 'statevector-simulator-from-scratch',
+    capstoneTitle:
+      'Write a quantum computer simulator in numpy, and check it on a Bell pair.',
+  },
+  {
     key: 'foundations',
     short: 'Foundations',
     number: 1,
@@ -201,10 +227,122 @@ export const COURSES = [
     figure: 'A point inside the Bloch ball: a mixed state, its density matrix beside it.',
     lessons: [
       'density_matrices',
+      'quantum_channels',
+      'distance_measures',
+      'quantum_entropy',
+      'bell_inequalities',
     ],
     capstone: 'quantum-state-tomography',
     capstoneTitle:
       'Rebuild a state from its measurements, and predict what a noisy device reports.',
+  },
+  {
+    key: 'crypto',
+    short: 'Cryptography',
+    number: 9,
+    title: 'Quantum Cryptography and Communication',
+    subtitle: 'Secret keys from physics, and the cryptography Shor forces',
+    intro:
+      'A quantum computer breaks the public-key cryptography the internet runs on, and quantum physics offers a different way to share a key. Learn BB84 and why an eavesdropper leaves errors, build keys from entangled pairs and from a Bell test, follow a real link from raw detections to a secret key, stretch entanglement across a continent with repeaters, and see the classical schemes replacing RSA.',
+    needs: 'Course 1, the teleportation lesson, and the Bell and entropy lessons of Course 8 for the advanced half.',
+    after: 'You can say what a QKD link guarantees and what it assumes, compute its key rate, and explain why post-quantum cryptography is being deployed now.',
+    figure: 'Two parties joined by a fibre, a stream of photons between them and a key appearing at each end.',
+    lessons: [
+      'quantum_key_distribution',
+      'entanglement_based_qkd',
+      'qkd_in_practice',
+      'quantum_repeaters',
+      'post_quantum_cryptography',
+    ],
+    capstone: 'bb84-quantum-key-distribution',
+    capstoneTitle:
+      'Run BB84 end to end, attack it, and decide from the error rate whether to keep the key.',
+  },
+  {
+    key: 'compiling',
+    short: 'Compiling',
+    number: 10,
+    title: 'Compiling and Running on Real Hardware',
+    subtitle: 'From a circuit on the page to counts from a chip',
+    intro:
+      'A circuit on the page uses any gate between any qubits. A chip offers a few native gates, a fixed map of which qubits can interact, and errors on everything. Learn how a gate is decomposed into native ones, how a transpiler places and routes a circuit, what a run returns and how to correct its readout, how a gate becomes a microwave pulse, and how a whole machine is benchmarked.',
+    needs: 'Courses 1 and 2. The hardware course helps for the two pulse and device lessons.',
+    after: 'You can take a circuit to a real device, predict what it will return from the calibration, and say how good the device is from its benchmarks.',
+    figure: 'A circuit on the left, a heavy hex chip on the right, and the circuit mapped onto it.',
+    lessons: [
+      'gate_decomposition',
+      'transpilation_and_routing',
+      'running_on_hardware',
+      'pulse_level_control',
+      'benchmarking',
+    ],
+    capstone: 'transpile-and-run-on-ibm',
+    capstoneTitle:
+      'Decompose, route and run a circuit on IBM hardware, and compare it with your prediction.',
+  },
+  {
+    key: 'sensing',
+    short: 'Sensing',
+    number: 11,
+    title: 'Quantum Sensing and Metrology',
+    subtitle: 'Measuring fields, time and gravity with quantum states',
+    intro:
+      'A qubit is a sensitive instrument: a field shifts its frequency, and the shift shows up as a phase. Learn Ramsey interferometry, the statistics that set the smallest change any measurement can see, how entangled and squeezed probes beat the limit for independent ones and why noise takes most of that back, and the magnetometers, clocks and gravimeters already in use.',
+    needs: 'Course 1 and the pulses lesson of Course 10. The two advanced lessons use the entropy and distance lessons of Course 8.',
+    after: 'You can design a Ramsey measurement, compute the smallest field or frequency it can resolve, and say when entanglement would help.',
+    figure: 'A Ramsey fringe: probability against phase, with the steepest point marked.',
+    lessons: [
+      'ramsey_interferometry',
+      'quantum_limits',
+      'entangled_probes',
+      'sensors_in_the_field',
+    ],
+    capstone: 'ramsey-magnetometer',
+    capstoneTitle:
+      'Build a diamond spin magnetometer: fringes, the best wait time, a fitted field and its sensitivity.',
+  },
+  {
+    key: 'complexity',
+    short: 'Complexity',
+    number: 12,
+    title: 'Quantum Complexity and Algorithms Theory',
+    subtitle: 'What quantum computers can provably do, and what they cannot',
+    intro:
+      'Algorithms courses show what a quantum computer does fast. This course asks how fast is possible and how sure we are. Count oracle queries and meet Simon’s exponential separation, prove that Grover cannot be beaten, place quantum computing among the complexity classes, read the fine print on HHL, and see how classical algorithms caught up with claimed speedups.',
+    needs: 'Courses 2 and 3, and the Shor lesson of Course 4. Comfort with big-O notation helps; the course defines it.',
+    after: 'You can say what a claimed quantum speedup rests on, whether it is proved, and what a fair classical comparison would be.',
+    figure: 'A map of complexity classes, with BQP drawn between P and PSPACE.',
+    lessons: [
+      'query_complexity',
+      'optimality_of_grover',
+      'complexity_classes',
+      'hhl_algorithm',
+      'dequantization',
+    ],
+    capstone: 'hhl-linear-systems',
+    capstoneTitle:
+      'Solve a small linear system with HHL, and test every condition its speedup needs.',
+  },
+  {
+    key: 'models',
+    short: 'Models',
+    number: 13,
+    title: 'Alternative Models of Computation',
+    subtitle: 'Computing by measurement, by slow change, with light and in oscillators',
+    intro:
+      'The circuit model is one way to compute with quantum systems, not the only one. Learn measurement-based computing on cluster states, adiabatic computing and the annealers built on it, photonic computing with beam splitters and boson sampling, and qubits encoded in a single oscillator with cat and GKP codes.',
+    needs: 'Courses 1 and 2, the teleportation lesson, and the error correction lessons of Course 6.',
+    after: 'You can explain how each model computes, what it needs from hardware, and how it relates to circuits.',
+    figure: 'A small cluster state: qubits on a grid, joined by CZ bonds, measured one by one.',
+    lessons: [
+      'measurement_based_computing',
+      'adiabatic_computing',
+      'photonic_computing',
+      'bosonic_codes',
+    ],
+    capstone: 'cluster-state-mbqc',
+    capstoneTitle:
+      'Build a cluster state and run a computation by measurement alone.',
   },
 ]
 

@@ -323,6 +323,137 @@ export function makePhysical(rho) {
   return out
 }
 
+/**
+ * The maximum-likelihood state for the counts themselves (Hradil 1997): the
+ * ρ that makes the observed counts most probable. Start from I/d and repeat
+ * ρ → RρR / Tr(RρR) with R = Σ_k (n_k / p_k) E_k, where E_k is the
+ * measurement operator of outcome k of a setting and p_k = Tr(ρ E_k). With a
+ * readout error r the E_k are the noisy ones, so the readout is undone inside
+ * the fit instead of by dividing expectations. The result is always a state.
+ *
+ * Unlike `makePhysical`, which assumes every ⟨P⟩ has the same Gaussian
+ * spread, this knows that an outcome seen with frequency 0 or 1 has almost no
+ * spread, which is why it gets much closer to a pure target.
+ */
+export function maximumLikelihood(counts, n, { readout = 0, iterations = 300, tol = 1e-11 } = {}) {
+  const d = 2 ** n
+  const D2 = d * d
+  // Flat complex matrices: re[i*d + j], im[i*d + j].
+  const ops = []
+  for (const [setting, cs] of Object.entries(counts)) {
+    const U = [...setting].map((ch) => BASIS_CHANGE[ch]).reduce((acc, m) => kron(acc, m))
+    // Outcome b before readout is the projector onto U†|b⟩, whose entries
+    // are (U†)_ib = conj(U_bi): row b of U, conjugated.
+    const proj = Array.from({ length: d }, (_, b) => U[b].map(cconj))
+    for (let k = 0; k < d; k++) {
+      if (!cs[k]) continue
+      const re = new Float64Array(D2)
+      const im = new Float64Array(D2)
+      for (let b = 0; b < d; b++) {
+        // P(read k | true b) for independent bit flips of probability r.
+        let w = 1
+        for (let bit = 0; bit < n; bit++) w *= ((k ^ b) >> bit) & 1 ? readout : 1 - readout
+        if (w === 0) continue
+        const v = proj[b]
+        for (let i = 0; i < d; i++) {
+          for (let j = 0; j < d; j++) {
+            const z = cmul(v[i], cconj(v[j]))
+            re[i * d + j] += w * z[0]
+            im[i * d + j] += w * z[1]
+          }
+        }
+      }
+      ops.push({ count: cs[k], re, im })
+    }
+  }
+  let rRe = new Float64Array(D2)
+  let rIm = new Float64Array(D2)
+  for (let i = 0; i < d; i++) rRe[i * d + i] = 1 / d
+  const mul = (aR, aI, bR, bI) => {
+    const oR = new Float64Array(D2)
+    const oI = new Float64Array(D2)
+    for (let i = 0; i < d; i++) {
+      for (let k = 0; k < d; k++) {
+        const xr = aR[i * d + k]
+        const xi = aI[i * d + k]
+        for (let j = 0; j < d; j++) {
+          oR[i * d + j] += xr * bR[k * d + j] - xi * bI[k * d + j]
+          oI[i * d + j] += xr * bI[k * d + j] + xi * bR[k * d + j]
+        }
+      }
+    }
+    return [oR, oI]
+  }
+  for (let it = 0; it < iterations; it++) {
+    const RR = new Float64Array(D2)
+    const RI = new Float64Array(D2)
+    for (const op of ops) {
+      // p = Tr(ρE) = Σ_ij ρ_ij E_ji, real for Hermitian ρ and E.
+      let p = 0
+      for (let i = 0; i < d; i++) for (let j = 0; j < d; j++) p += rRe[i * d + j] * op.re[j * d + i] - rIm[i * d + j] * op.im[j * d + i]
+      const f = op.count / Math.max(p, 1e-15)
+      for (let x = 0; x < D2; x++) { RR[x] += f * op.re[x]; RI[x] += f * op.im[x] }
+    }
+    const [tR, tI] = mul(RR, RI, rRe, rIm)
+    let [nR, nI] = mul(tR, tI, RR, RI)
+    let tr = 0
+    for (let i = 0; i < d; i++) tr += nR[i * d + i]
+    let change = 0
+    for (let x = 0; x < D2; x++) {
+      nR[x] /= tr
+      nI[x] /= tr
+      change = Math.max(change, Math.abs(nR[x] - rRe[x]), Math.abs(nI[x] - rIm[x]))
+    }
+    rRe = nR
+    rIm = nI
+    if (change < tol) break
+  }
+  return Array.from({ length: d }, (_, i) => Array.from({ length: d }, (_, j) => c(rRe[i * d + j], rIm[i * d + j])))
+}
+
+/**
+ * One standard error on each ⟨P⟩. A shot is ±1, so a setting with mean e over
+ * N shots gives variance (1 − e²)/N; a Pauli averaged over k settings has
+ * standard error √(Σ var)/k. Readout mitigation divides it by (1 − 2r)^w too,
+ * which is the price of mitigation: a larger error bar.
+ */
+export function pauliStandardErrors(counts, n, { mitigateReadout = 0 } = {}) {
+  const out = {}
+  for (const label of pauliLabels(n)) {
+    if (!/[XYZ]/.test(label)) { out[label] = 0; continue }
+    let varSum = 0
+    let used = 0
+    for (const [setting, cs] of Object.entries(counts)) {
+      if (![...label].every((ch, i) => ch === 'I' || ch === setting[i])) continue
+      const total = cs.reduce((a, b) => a + b, 0)
+      let e = 0
+      cs.forEach((k, idx) => {
+        const bits = outcomeLabel(idx, n)
+        const parity = [...label].reduce((acc, ch, i) => acc ^ (ch === 'I' ? 0 : Number(bits[i])), 0)
+        e += parity ? -k : k
+      })
+      e /= total
+      varSum += (1 - e * e) / total
+      used++
+    }
+    let s = used ? Math.sqrt(varSum) / used : 0
+    if (mitigateReadout > 0) s /= (1 - 2 * mitigateReadout) ** [...label].filter((ch) => ch !== 'I').length
+    out[label] = s
+  }
+  return out
+}
+
+/** A one-qubit target the reader builds: cos(θ/2)|0⟩ + e^{iφ} sin(θ/2)|1⟩. */
+export function customTarget(theta, phi) {
+  return {
+    id: 'custom',
+    n: 1,
+    name: 'Custom',
+    blurb: 'Your own qubit: set θ and φ below.',
+    psi: ket1(theta, phi),
+  }
+}
+
 // ── scores ──────────────────────────────────────────────────────────────────
 
 /** ⟨ψ|ρ|ψ⟩. For an unphysical ρ this can exceed 1, which is a warning, not a result. */
@@ -362,13 +493,20 @@ export function predictedFidelity(psi, { lambda = 0, readout = 0, mitigate = fal
   return sum / d
 }
 
-/** One full tomography run: measure, estimate, invert, and optionally fix. */
-export function reconstruct(target, { shots, lambda = 0, readout = 0, mitigate = false, physical = true, rng = Math.random }) {
+/**
+ * One full tomography run: measure, estimate, invert, and optionally fix.
+ * `estimator` is 'closest' (linear inversion then the closest physical state)
+ * or 'ml' (maximum likelihood on the counts); `physical: false` keeps the raw
+ * linear inversion.
+ */
+export function reconstruct(target, { shots, lambda = 0, readout = 0, mitigate = false, physical = true, estimator = 'closest', rng = Math.random }) {
   const rhoTrue = depolarize(densityOf(target.psi), lambda)
   const counts = measureAll(rhoTrue, { shots, readout, rng })
   const E = pauliExpectations(counts, target.n, { mitigateReadout: mitigate ? readout : 0 })
   const raw = linearInversion(E, target.n)
-  const rho = physical ? makePhysical(raw) : raw
+  let rho = raw
+  if (estimator === 'ml') rho = maximumLikelihood(counts, target.n, { readout: mitigate ? readout : 0 })
+  else if (physical) rho = makePhysical(raw)
   return { rhoTrue, counts, E, raw, rho }
 }
 
@@ -387,21 +525,39 @@ export function seededRng(seed) {
 export const SWEEP_SHOTS = [16, 32, 64, 128, 256, 512, 1024, 2048, 4096]
 
 /**
- * Mean error against shots per setting, over `repeats` runs each: the
- * infidelity to the target, and the trace distance to the state the device
- * really made (which noise does not put a floor under). Shot noise on each
- * ⟨P⟩ falls as 1/√N.
+ * Mean error against shots per setting, over `repeats` runs each, on the
+ * noiseless device: the infidelity 1 − F to the target, and the trace
+ * distance to it. Shot noise on each ⟨P⟩ falls as 1/√N, and so does the trace
+ * distance. The infidelity of a pure target can fall faster, as 1/N, but
+ * whether it does depends on the estimator and the state: on Φ+ the closest
+ * state stays near 1/√N and maximum likelihood reaches 1/N; on Tilted, whose
+ * Bloch vector lies between the measurement axes, both stay near 1/√N.
  */
-export function shotSweep(target, { repeats = 24, seed = 7, physical = true, lambda = 0 } = {}) {
+export function shotSweep(target, { repeats = 24, seed = 7, physical = true, estimator = 'closest', lambda = 0 } = {}) {
   const rng = seededRng(seed)
   return SWEEP_SHOTS.map((shots) => {
     let infidelity = 0
     let distance = 0
     for (let r = 0; r < repeats; r++) {
-      const { rho, rhoTrue } = reconstruct(target, { shots, physical, lambda, rng })
+      const { rho, rhoTrue } = reconstruct(target, { shots, physical, estimator, lambda, rng })
       infidelity += 1 - fidelityToPure(rho, target.psi)
       distance += traceDistance(rho, rhoTrue)
     }
     return { shots, infidelity: infidelity / repeats, distance: distance / repeats }
   })
+}
+
+/**
+ * The slope of log(error) against log(shots), by least squares over the
+ * sweep's points: about −1/2 for shot-noise scaling, about −1 for 1/N.
+ */
+export function logSlope(points, key) {
+  const xs = points.map((p) => Math.log(p.shots))
+  const ys = points.map((p) => Math.log(Math.max(p[key], 1e-12)))
+  const mx = xs.reduce((a, b) => a + b, 0) / xs.length
+  const my = ys.reduce((a, b) => a + b, 0) / ys.length
+  let num = 0
+  let den = 0
+  xs.forEach((x, i) => { num += (x - mx) * (ys[i] - my); den += (x - mx) ** 2 })
+  return num / den
 }

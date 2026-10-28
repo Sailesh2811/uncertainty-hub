@@ -1,5 +1,5 @@
 import { PRODUCT_NAME } from './branding.js'
-import { LESSON_TITLES, findLessonContext } from './lessons.js'
+import { LESSON_TITLES, PRELUDE_LESSONS, findLessonContext } from './lessons.js'
 
 // Derive the page header (eyebrow / title / next-link) from the current path.
 // Lives in lib/ rather than Header.jsx so the component file only exports a
@@ -14,8 +14,13 @@ export function resolveHeaderState(pathname) {
   if (parts[0] === 'lesson' && parts[1]) {
     const ctx = findLessonContext(parts[1])
     if (ctx) {
-      const nextLesson = ctx.track.lessons[ctx.index + 1]
-      const prevLesson = ctx.track.lessons[ctx.index - 1]
+      // The toolkit (Course 0) shares the beginner track but is its own
+      // sequence: inside it the pager walks the toolkit, outside it the pager
+      // steps over it, so Entanglement leads to the next track, not to maths.
+      const inPrelude = PRELUDE_LESSONS.has(ctx.lesson.id)
+      const sameKind = (l) => PRELUDE_LESSONS.has(l.id) === inPrelude
+      const nextLesson = ctx.track.lessons.slice(ctx.index + 1).find(sameKind)
+      const prevLesson = ctx.track.lessons.slice(0, ctx.index).reverse().find(sameKind)
       const suffix = ctx.track.suffix || ''
       return {
         eyebrow: 'Now Reading',

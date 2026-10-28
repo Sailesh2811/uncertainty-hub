@@ -1,0 +1,197 @@
+{
+  "id": "query_complexity",
+  "title": "Query Complexity",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/QueryComplexityChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/quantum/queryComplexity.js (oracles, Bernstein-Vazirani, Simon's distribution, Gaussian elimination over GF(2), the birthday bound). The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "query_lab",
+    "section_title": "Query counter",
+    "section_subtitle": "Run Simon's algorithm shot by shot and watch the equations pin down s, race a classical collision search, then read a hidden string with one Bernstein-Vazirani query.",
+    "try_this": [
+      "Run Simon's algorithm on three bits one shot at a time and watch the candidates for s shrink.",
+      "Compare the quantum queries with a classical collision search on five bits.",
+      "Switch to Bernstein-Vazirani and compare one quantum query with n classical ones."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "query_exp_1",
+      "title": "Equations for three bits",
+      "goal": "See that each run returns a z with z·s = 0, and that two independent equations fix a three-bit s.",
+      "predict": {
+        "question": "For three bits and s = 110, how many different outcomes z can one run of Simon's circuit return?",
+        "options": [
+          "4",
+          "8",
+          "2"
+        ],
+        "answer": "4",
+        "explanation": "Only the z with z·s = 0 survive the interference, and that is half of the eight strings: 000, 001, 110 and 111, each with probability 1/4. Eight would mean the query had no effect."
+      },
+      "steps": [
+        "Choose Simon, set n to 3 and keep s = 110. Press Seed 1.",
+        "Press Run one shot four times. Read the outcomes: 110, 000, 110, 111.",
+        "Notice that 000 and the second 110 add nothing: Candidates left stays at 3.",
+        "After the fourth shot read Candidates left = 1, Solved s = 110 and Queries used = 4.",
+        "Compare with Expected quantum queries = 3.333."
+      ]
+    },
+    {
+      "id": "query_exp_2",
+      "title": "Five bits against a classical search",
+      "goal": "Count the queries Simon's algorithm and a classical collision search need on the same five-bit function.",
+      "predict": {
+        "question": "With five bits, the first run leaves 15 candidates for s. The second run returns 00000. How many candidates are left after it?",
+        "options": [
+          "15",
+          "7",
+          "14"
+        ],
+        "answer": "15",
+        "explanation": "z = 00000 gives the equation 0 = 0, which every s satisfies, so it rules nothing out. Only an outcome outside the span of the earlier ones halves the candidates, as the third run does, from 15 to 7."
+      },
+      "steps": [
+        "Choose Simon, set n to 5 (s becomes 10110) and press Seed 1.",
+        "Press Run one shot twice. Read the second outcome, 00000, and Candidates left = 15.",
+        "Press Run until solved. Read Solved s = 10110 and Queries used = 6.",
+        "Press Run classical search. Read Classical search queries = 10 and the pair 01000, 11110, whose XOR is 10110.",
+        "Compare the expected counts: 5.543 quantum against 7.145 classical. At five bits the gap is small; the chapter shows how it grows."
+      ]
+    },
+    {
+      "id": "query_exp_3",
+      "title": "One query against n",
+      "goal": "Read a five-bit hidden string with one Bernstein-Vazirani query and compare the classical cost.",
+      "predict": {
+        "question": "How many classical queries does it take to learn a five-bit s from f(x) = s·x?",
+        "options": [
+          "5",
+          "1",
+          "32"
+        ],
+        "answer": "5",
+        "explanation": "Each classical answer is one bit, and querying the unit strings 10000, 01000 and so on reads one bit of s each. Five bits need five answers. 32 would be the cost of reading every input, which is never needed."
+      },
+      "steps": [
+        "Choose Bernstein-Vazirani, set n to 5 and keep s = 10110.",
+        "Press Run the quantum query. Read Measured = 10110 with probability 1.000, from Quantum queries = 1.",
+        "Read Classical queries = 5 and the answers f(10000) = 1, f(01000) = 0, f(00100) = 1, f(00010) = 1, f(00001) = 0.",
+        "Notice that the five classical answers, in order, spell s."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Simon's problem shows an exponential gap between quantum and classical query complexity. What does that prove?",
+      "options": [
+        "Relative to an oracle, a quantum computer solves a problem in polynomial time that no classical randomised algorithm can",
+        "BQP is not equal to BPP",
+        "Quantum computers are exponentially faster at every problem with a hidden structure",
+        "P is not equal to NP"
+      ],
+      "answer": "Relative to an oracle, a quantum computer solves a problem in polynomial time that no classical randomised algorithm can",
+      "explanation": "The gap counts calls to a black box. A real problem has its function written out, and a classical algorithm may use that structure, so the oracle result does not prove BQP ≠ BPP. Oracle results can point both ways: there are oracles relative to which P = NP and others where P ≠ NP."
+    },
+    {
+      "question": "OR of N = 30 bits, with a single 1 hidden at a random place. A randomised algorithm reads bits and answers 1 only after it has seen a 1. It must succeed with probability at least 2/3. What is the fewest number of bits it can read?",
+      "options": [
+        "20",
+        "10",
+        "30",
+        "6"
+      ],
+      "answer": "20",
+      "explanation": "Reading k bits finds the 1 with probability k/30, so k/30 ≥ 2/3 needs k ≥ 20. Randomness saves a third of the reads, not more; a deterministic algorithm needs all 30. Ten is the bound for an algorithm that may also guess, which still needs at least N/3 reads. Six is about √30, the quantum count from Grover's algorithm.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "OR of 30 bits with one 1 at a random place: how many reads does a randomised algorithm that answers 1 only after seeing a 1 need for success probability 2/3?",
+        "answer": 20,
+        "tolerance": 0.01,
+        "explanation": "k reads succeed with chance k/30. k/30 ≥ 2/3 gives k ≥ 20."
+      }
+    },
+    {
+      "question": "In Bernstein-Vazirani with n = 6, f(x) = s·x for a hidden 6-bit s. How many classical queries are needed?",
+      "options": [
+        "6",
+        "1",
+        "64",
+        "3"
+      ],
+      "answer": "6",
+      "explanation": "Each classical answer is one bit, and s is one of 2⁶ strings, so at least six answers are needed; querying the six unit strings reads one bit of s each. One is the quantum count, and 64 is the number of inputs, which never all need asking.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "How many classical queries does Bernstein-Vazirani need to find a 6-bit hidden string s?",
+        "answer": 6,
+        "tolerance": 0.01,
+        "explanation": "One query per bit of s: f(eᵢ) = sᵢ for each unit string eᵢ."
+      }
+    },
+    {
+      "question": "A bit oracle Uf|x⟩|y⟩ = |x⟩|y ⊕ f(x)⟩ is called with its target in |−⟩. What happens?",
+      "options": [
+        "The state is multiplied by (−1)ᶠ⁽ˣ⁾ and the target stays |−⟩",
+        "The target becomes |f(x)⟩",
+        "The input register is overwritten with f(x)",
+        "Nothing, because |−⟩ is unchanged by a bit flip"
+      ],
+      "answer": "The state is multiplied by (−1)ᶠ⁽ˣ⁾ and the target stays |−⟩",
+      "explanation": "A bit flip turns |0⟩ − |1⟩ into |1⟩ − |0⟩, the same state times −1. So the call multiplies the state by (−1)ᶠ⁽ˣ⁾, which in a superposition sits on each |x⟩. It is |+⟩, not |−⟩, that a bit flip leaves exactly unchanged."
+    },
+    {
+      "question": "Simon's problem on n = 4 bits with a hidden s ≠ 0. How many different outcomes z can one run of the circuit return?",
+      "options": [
+        "8",
+        "16",
+        "4",
+        "1"
+      ],
+      "answer": "8",
+      "explanation": "Only z with z·s = 0 survive the interference, and they are half of the 16 strings, each with probability 1/8. The outcome is random among them; it is not s itself.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Simon's problem with n = 4 and s ≠ 0: how many outcomes z have nonzero probability?",
+        "answer": 8,
+        "tolerance": 0.01,
+        "explanation": "The z with z·s = 0 form a space of dimension 3, which holds 2³ = 8 strings."
+      }
+    },
+    {
+      "question": "Each run of Simon's circuit on n = 3 bits returns a uniformly random z with z·s = 0. What is the expected number of runs until the equations fix s?",
+      "options": [
+        "10/3, about 3.333",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": "10/3, about 3.333",
+      "explanation": "Two independent equations are needed. The first run helps with probability 3/4 (only 000 is wasted), so it takes 4/3 runs on average; the second helps with probability 1/2, so it takes 2. The sum is 10/3. Two is the number of equations, not the number of runs.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Expected number of runs of Simon's algorithm for n = 3: compute 1/(1 − 1/4) + 1/(1 − 1/2).",
+        "answer": 3.333,
+        "tolerance": 0.01,
+        "explanation": "4/3 + 2 = 10/3 ≈ 3.333."
+      }
+    },
+    {
+      "question": "A classical search for a collision in Simon's problem with n = 10 asks k = 16 random inputs. About what is the chance of a collision?",
+      "options": [
+        "k²/2ⁿ⁺¹ = 0.125",
+        "k/2ⁿ, about 0.016",
+        "0.5",
+        "k/n = 1.6, so certain"
+      ],
+      "answer": "k²/2ⁿ⁺¹ = 0.125",
+      "explanation": "There are k(k − 1)/2 = 120 pairs, about k²/2 = 128, and each collides with chance about 1/2¹⁰, giving 256/2048 = 0.125 (the exact chance is 0.112). Counting queries instead of pairs, k/2ⁿ, misses the birthday effect, which is why about √(2ⁿ) queries are enough and also necessary.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Estimate the collision chance k²/2ⁿ⁺¹ for n = 10 and k = 16.",
+        "answer": 0.125,
+        "tolerance": 0.005,
+        "explanation": "256 / 2048 = 0.125."
+      }
+    }
+  ]
+}

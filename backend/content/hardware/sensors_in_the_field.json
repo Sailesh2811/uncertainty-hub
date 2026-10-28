@@ -1,0 +1,191 @@
+{
+  "id": "sensors_in_the_field",
+  "title": "Sensors in the Field",
+  "level": "hardware",
+  "chapter": "Rendered by src/components/chapters/SensorsInTheFieldChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/quantum/fieldSensors.js, which imports the NV constants and coherence models of the diamond chapter (figures/nvMath.js). The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "field_sensor_lab",
+    "section_title": "Field sensor bench",
+    "section_subtitle": "Build an NV magnetometer, an atomic clock and an atom gravimeter from their formulas, and read what each can resolve.",
+    "try_this": [
+      "Compare Ramsey and echo on one NV, then scale up to an ensemble.",
+      "Switch the clock from caesium to strontium and add a noisy local oscillator.",
+      "Double the gravimeter's pulse gap and watch the phase and the resolution."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "field_exp_1",
+      "title": "Ramsey, echo and an ensemble",
+      "goal": "Find the best single NV sensitivity by Ramsey, then see what an ensemble and an echo change.",
+      "predict": {
+        "question": "One NV in natural diamond gives 312 nT/√Hz by Ramsey. To first order, what do 10⁶ NVs give?",
+        "options": [
+          "312 pT/√Hz, a thousand times better",
+          "312 fT/√Hz, a million times better",
+          "312 nT/√Hz, no better"
+        ],
+        "answer": "312 pT/√Hz, a thousand times better",
+        "explanation": "n independent sensors average their noise down by √n, and √(10⁶) = 1000. A million times better would need the noise to fall as 1/n, which independent sensors cannot do."
+      },
+      "steps": [
+        "Choose Magnetometer, Ramsey and T2* of 2 µs, with NV centres at 10⁰ and contrast 0.03.",
+        "Press Best τ. Read τ = 1.00 µs and η = 312 nT/√Hz, beside the CW ODMR figure of 376 nT/√Hz.",
+        "Set the NV centres to 10⁶. Read η = 312 pT/√Hz while the per NV figure stays at 312 nT/√Hz.",
+        "Choose Echo and press Best τ. Read a decay time of 60.0 µs, τ = 30.0 µs and η = 89.5 pT/√Hz for an AC field."
+      ]
+    },
+    {
+      "id": "field_exp_2",
+      "title": "Caesium, strontium and a noisy oscillator",
+      "goal": "Compare the projection noise limits of a microwave and an optical clock, then see a flicker floor stop the averaging.",
+      "predict": {
+        "question": "With white frequency noise only, by how much does the Allan deviation fall when you average 100 times longer?",
+        "options": [
+          "10 times",
+          "100 times",
+          "It does not fall"
+        ],
+        "answer": "10 times",
+        "explanation": "White noise averages as 1/√τ, and √100 = 10. A fall of 100 times would need 1/τ; no fall at all is what a flicker floor gives."
+      },
+      "steps": [
+        "Choose Clock and Caesium with the LO flicker floor off. Read the projection limit at 1 s: 4.24 × 10⁻¹⁴.",
+        "Read the short-τ slope, about minus 0.49: white noise, falling as one over the square root of τ.",
+        "Choose Strontium. Read the projection limit 2.35 × 10⁻¹⁷ with only 10³ atoms, and the lowest $\\sigma_y$ of 5.92 × 10⁻¹⁹ at 1024 s.",
+        "Set the LO flicker floor to 10⁻¹⁷. Read the lowest $\\sigma_y$: 7.28 × 10⁻¹⁸ at 256 s. Longer averaging no longer helps."
+      ]
+    },
+    {
+      "id": "field_exp_3",
+      "title": "The pulse gap of a gravimeter",
+      "goal": "See that the phase and the resolution scale as T², while atom number helps only as √N.",
+      "predict": {
+        "question": "The gravimeter gives 1.24 µGal per shot at T = 0.1 s. What does doubling T to 0.2 s give?",
+        "options": [
+          "0.310 µGal, four times better",
+          "0.62 µGal, twice as good",
+          "1.24 µGal, no change"
+        ],
+        "answer": "0.310 µGal, four times better",
+        "explanation": "δg = 1/(C√N $k_{\\text{eff}}$ T²), so doubling T divides it by 4. Twice as good is the common slip of scaling with T instead of T²."
+      },
+      "steps": [
+        "Choose Gravimeter with T = 0.10 s, N = 10⁶, C = 0.50 and a 1.0 s cycle. Read φ = 1.58 × 10⁶ rad and δg per shot = 1.24 µGal.",
+        "Read δg after an hour: 0.0207 µGal from 3,600 shots.",
+        "Set T to 0.20 s. Read φ = 6.32 × 10⁶ rad and δg per shot = 0.310 µGal.",
+        "Set T back to 0.10 s and N to 10⁴. Read 12.4 µGal: a hundred times fewer atoms costs a factor 10, not 100."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "An ensemble magnetometer reads 10⁶ independent NV centres. To first order, by what factor does its sensitivity improve over one NV?",
+      "options": [
+        "1000",
+        "10⁶",
+        "6",
+        "It does not improve"
+      ],
+      "answer": "1000",
+      "explanation": "The noise of an average of n independent readings falls as 1/√n, and √(10⁶) = 1000. A factor 10⁶ would need noise falling as 1/n, which needs correlated sensors. Real dense ensembles give up part of the 1000 to shorter T2* and lower contrast.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "By what factor does η improve for 10⁶ independent NVs compared with one, at the √n rate?",
+        "answer": 1000,
+        "tolerance": 1,
+        "explanation": "√(10⁶) = 1000."
+      }
+    },
+    {
+      "question": "With the signal decaying as $e^{-\\tau/T_2^*}$, which Ramsey wait τ gives the best sensitivity $\\eta = e^{\\tau/T_2^*}/(\\gamma C\\sqrt{\\tau})$?",
+      "options": [
+        "τ = T2*/2",
+        "τ = T2*",
+        "As long as possible",
+        "As short as possible"
+      ],
+      "answer": "τ = T2*/2",
+      "explanation": "Minimising τ/T2* − ½ ln τ gives 1/T2* = 1/(2τ), so τ = T2*/2. Waiting longer gathers more phase per shot, but past T2*/2 the signal fades faster than the phase grows. Waiting less gathers too little phase per shot, and the extra shots it allows win back only the square root of what was lost."
+    },
+    {
+      "question": "A caesium clock's oscillator sits 1 mHz above 9,192,631,770 Hz. What is its fractional frequency error?",
+      "options": [
+        "About 1.09 × 10⁻¹³",
+        "About 1.09 × 10⁻¹⁰",
+        "About 10⁻³",
+        "About 9.19 × 10⁻⁶"
+      ],
+      "answer": "About 1.09 × 10⁻¹³",
+      "explanation": "The fractional error is Δν/ν = 10⁻³ Hz / 9.19 × 10⁹ Hz = 1.09 × 10⁻¹³. Quoting 10⁻³ forgets to divide by ν; the offset in hertz says little until it is compared with the frequency.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute 10⁻³ Hz / 9,192,631,770 Hz, in units of 10⁻¹³.",
+        "answer": 1.088,
+        "tolerance": 0.02,
+        "unit": "× 10⁻¹³",
+        "explanation": "10⁻³ / 9.19 × 10⁹ = 1.09 × 10⁻¹³."
+      }
+    },
+    {
+      "question": "In the projection noise limit $\\sigma_y = \\sqrt{T_c/\\tau}\\,/\\,(2\\pi\\nu_0 C T\\sqrt{N})$, why is a strontium optical clock more stable than a caesium clock with the same T?",
+      "options": [
+        "Its frequency ν₀ is about 46,700 times higher, so the same fringe width is a much smaller fraction",
+        "Strontium atoms have a narrower Ramsey fringe for the same T",
+        "Optical clocks use more atoms",
+        "Lasers have no frequency noise"
+      ],
+      "answer": "Its frequency ν₀ is about 46,700 times higher, so the same fringe width is a much smaller fraction",
+      "explanation": "The fringe width 1/(2T) in hertz does not depend on the atom. Dividing by ν₀ makes it 46,700 times smaller for strontium. Optical lattice clocks in fact use fewer atoms than fountains, and their lasers do have noise, which is why they need the atoms at all."
+    },
+    {
+      "question": "A clock with white frequency noise has $\\sigma_y$(1 s) = 3 × 10⁻¹⁶. What is $\\sigma_y$ at 10,000 s, if no floor appears?",
+      "options": [
+        "3 × 10⁻¹⁸",
+        "3 × 10⁻²⁰",
+        "3 × 10⁻¹⁶",
+        "3 × 10⁻¹⁴"
+      ],
+      "answer": "3 × 10⁻¹⁸",
+      "explanation": "White noise falls as $\\tau^{-1/2}$: √10,000 = 100, so 3 × 10⁻¹⁶ becomes 3 × 10⁻¹⁸. 3 × 10⁻²⁰ would be a 1/τ fall; an unchanged value is what a flicker floor would give.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "$\\sigma_y$(1 s) = 3 × 10⁻¹⁶ with white noise. Give $\\sigma_y$(10,000 s) in units of 10⁻¹⁸.",
+        "answer": 3,
+        "tolerance": 0.05,
+        "unit": "× 10⁻¹⁸",
+        "explanation": "Divide by √10,000 = 100: 3 × 10⁻¹⁸."
+      }
+    },
+    {
+      "question": "A rubidium atom gravimeter has $k_{\\text{eff}}$ = 4π/780 nm = 1.611 × 10⁷ m⁻¹ and T = 0.1 s. What is the phase φ = $k_{\\text{eff}}$ g T² for g = 9.81 m/s²?",
+      "options": [
+        "About 1.58 × 10⁶ rad",
+        "About 1.58 × 10⁵ rad",
+        "About 1.58 × 10⁷ rad",
+        "About 1.6 × 10⁻³ rad"
+      ],
+      "answer": "About 1.58 × 10⁶ rad",
+      "explanation": "$k_{\\text{eff}}$ T² = 1.611 × 10⁷ × 0.01 = 1.611 × 10⁵ rad per m/s², times 9.81 gives 1.58 × 10⁶ rad. Forgetting to square T gives 1.58 × 10⁷; 1.6 × 10⁻³ rad is the phase for 1 µGal, not for all of g.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute φ = $k_{\\text{eff}}$ g T² with $k_{\\text{eff}}$ = 1.611 × 10⁷ m⁻¹, g = 9.81 m/s², T = 0.1 s, in units of 10⁶ rad.",
+        "answer": 1.58,
+        "tolerance": 0.02,
+        "unit": "× 10⁶ rad",
+        "explanation": "1.611 × 10⁷ × 9.81 × 0.01 = 1.58 × 10⁶ rad."
+      }
+    },
+    {
+      "question": "Which statement about today's NV magnetometers, atomic clocks and atom gravimeters is right?",
+      "options": [
+        "They use superposition and interference of independent particles, and are limited by the standard quantum limit 1/√N",
+        "They all rely on entanglement between their atoms",
+        "They beat the standard quantum limit by design",
+        "They are classical sensors with quantum names"
+      ],
+      "answer": "They use superposition and interference of independent particles, and are limited by the standard quantum limit 1/√N",
+      "explanation": "Each turns a field, a frequency or g into the phase of a superposition and reads it by interference, so they are quantum sensors. But their particles are independent, so they average as 1/√N. Going below that needs entangled or squeezed probes, which only some instruments use yet."
+    }
+  ]
+}

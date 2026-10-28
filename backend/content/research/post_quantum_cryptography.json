@@ -1,0 +1,199 @@
+{
+  "id": "post_quantum_cryptography",
+  "title": "Post-Quantum Cryptography",
+  "short_title": "Post-Quantum Crypto",
+  "category": "quantum_computing",
+  "subcategory": "quantum_cryptography",
+  "level": "research",
+  "difficulty": "advanced",
+  "estimated_read_time_minutes": 30,
+  "version": "1.0.0",
+  "chapter": "Rendered by src/components/chapters/PostQuantumCryptographyChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/crypto/lwe.js, which holds the toy Diffie-Hellman, Mosca's inequality, the Grover key search cost, the toy learning with errors scheme and the published sizes. The simulation, guided experiments and open questions here are the source of truth for the practice page. See chapterRegistry.js.",
+  "tags": [
+    "post-quantum cryptography",
+    "learning with errors",
+    "lattice cryptography",
+    "ML-KEM",
+    "ML-DSA",
+    "SLH-DSA",
+    "Shor's algorithm",
+    "Grover's algorithm",
+    "Mosca's inequality",
+    "hybrid key exchange"
+  ],
+  "learning_objectives": [
+    {
+      "id": "objective_1",
+      "description": "Say what public-key cryptography does, and which hard problem RSA, Diffie-Hellman and elliptic curves each rest on."
+    },
+    {
+      "id": "objective_2",
+      "description": "Explain why Shor's algorithm breaks all three, and why falling resource estimates matter more than any predicted date."
+    },
+    {
+      "id": "objective_3",
+      "description": "Apply Mosca's inequality to decide whether a system is already late to migrate."
+    },
+    {
+      "id": "objective_4",
+      "description": "Say why Grover only halves the bits of a symmetric key, and why doubling the key cures it."
+    },
+    {
+      "id": "objective_5",
+      "description": "Encrypt and decrypt one bit with a toy learning with errors scheme, and say where its security and its failures come from."
+    },
+    {
+      "id": "objective_6",
+      "description": "Name the NIST standards, read their sizes, and explain how a hybrid key exchange protects a connection during migration."
+    }
+  ],
+  "header_intro": "A large quantum computer running Shor's algorithm would break RSA, Diffie-Hellman and elliptic-curve cryptography, the public-key schemes behind almost every secure connection. Traffic recorded today could be decrypted then, so the migration has a deadline earlier than the machine. This chapter shows what breaks and when to move, builds a toy learning with errors encryption to show where the new schemes get their hardness, then covers the 2024 NIST standards, hybrid deployment and where QKD fits.",
+  "simulation": {
+    "type": "pqc_lab",
+    "section_title": "Post-Quantum Cryptography Lab",
+    "section_subtitle": "Encrypt a bit with toy learning with errors and count its failures, test Mosca's inequality, and compare key and signature sizes."
+  },
+  "guided_experiments": [
+    {
+      "id": "pqc_exp_1",
+      "title": "Noise Is Both the Security and the Failure",
+      "goal": "Find how decryption failures grow with the noise width, and what a larger modulus does.",
+      "predict": {
+        "question": "In Toy LWE with n = 4, m = 8 and q = 97, you raise the noise width w from 2 to 12 and run 1,000 trials at each. What happens to the failure count?",
+        "options": [
+          "It stays at 0, because the secret key always undoes the encryption",
+          "It is 0 at w = 2 and about one in ten at w = 12",
+          "It is about one half at every w, because the bit is random"
+        ],
+        "answer": "It is 0 at w = 2 and about one in ten at w = 12",
+        "explanation": "Decryption leaves d equal to the bit times 48 plus the sum N of the chosen rows' errors. With 8 rows and w = 2, N is at most 16 in size, below q/4, so nothing can fail. At w = 12, N passes about 24 often enough that 102 of 1,000 trials fail. The key cancels A s exactly; it cannot cancel the errors, which is the whole point of them."
+      },
+      "steps": [
+        "Choose Toy LWE. Keep n = 4, m = 8, q = 97 and set the noise width w to 2.",
+        "Read the worst-case noise m·w: 16, below q/4 = 24.25. Press Run 1,000 trials: 0 failures.",
+        "Set w to 8 and run the trials again: 13 failures. Set w to 12: 102. Set w to 24: 388, close to the 500 of a coin toss.",
+        "Set w back to 12 and switch to q = 193. Run the trials: 0 failures.",
+        "Set q back to 97, w to 8 and raise the rows m to 16. Run the trials: 87 failures, because each ciphertext sums more errors."
+      ]
+    },
+    {
+      "id": "pqc_exp_2",
+      "title": "Late Before the Machine Exists",
+      "goal": "Use Mosca's inequality to see how migration time decides whether data is exposed.",
+      "predict": {
+        "question": "In Mosca mode, data must stay secret for x = 10 years and a cryptographically relevant quantum computer is assumed z = 12 years away. What is the longest migration time y that is not late?",
+        "options": [
+          "12 years, the time until the machine",
+          "2 years",
+          "10 years, the secrecy period"
+        ],
+        "answer": "2 years",
+        "explanation": "The old scheme must hold for x + y years, because data sent at the end of the migration must stay secret x years after it. x + y must not exceed z, so y can be at most 12 − 10 = 2 years. A machine twelve years away already leaves only two years to move."
+      },
+      "steps": [
+        "Choose Mosca. Set x to 10, y to 5 and z to 12.",
+        "Read x + y = 15 and the margin −3: Already late.",
+        "Lower y one year at a time. At y = 2 the margin is 0 and the verdict is In time.",
+        "Now set x to 25, as for long-lived records. Even y = 0 gives a margin of −13."
+      ]
+    },
+    {
+      "id": "pqc_exp_3",
+      "title": "What the New Schemes Cost in Bytes",
+      "goal": "Compare the bytes on the wire for classical and post-quantum key exchange and signatures.",
+      "predict": {
+        "question": "An X25519 key exchange sends 64 bytes in total. About how many times more does an ML-KEM-768 exchange send?",
+        "options": [
+          "About 2 times",
+          "About 35 times",
+          "About 1,000 times"
+        ],
+        "answer": "About 35 times",
+        "explanation": "ML-KEM-768 sends a 1,184-byte encapsulation key and a 1,088-byte ciphertext, 2,272 bytes, against 32 bytes each way for X25519. 2,272 / 64 = 35.5. That is about 2 kilobytes more per connection, which a handshake can carry."
+      },
+      "steps": [
+        "Choose Sizes. Read the X25519 exchange: 64 bytes, and the ML-KEM-768 exchange: 2,272 bytes.",
+        "Read the ratio ML-KEM / X25519: 35.5×.",
+        "Read the hybrid exchange, which sends both: 2,336 bytes.",
+        "Compare signatures: ML-DSA-65 is 51.7× an Ed25519 signature, SLH-DSA 122.8×."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "shor_1994",
+      "title": "Algorithms for Quantum Computation: Discrete Logarithms and Factoring",
+      "authors": ["Peter Shor"],
+      "year": 1994,
+      "type": "research_paper",
+      "importance": "The algorithm that breaks RSA, Diffie-Hellman and elliptic-curve cryptography by period finding."
+    },
+    {
+      "id": "regev_2005",
+      "title": "On Lattices, Learning with Errors, Random Linear Codes, and Cryptography",
+      "authors": ["Oded Regev"],
+      "year": 2005,
+      "type": "research_paper",
+      "importance": "Defines learning with errors and the one-bit encryption the toy scheme of part 05 follows."
+    },
+    {
+      "id": "gidney_ekera_2019",
+      "title": "How to Factor 2048 Bit RSA Integers in 8 Hours Using 20 Million Noisy Qubits",
+      "authors": ["Craig Gidney", "Martin Ekerå"],
+      "year": 2019,
+      "type": "research_paper",
+      "importance": "The first of the two resource estimates quoted in part 02."
+    },
+    {
+      "id": "gidney_2025",
+      "title": "How to Factor 2048 Bit RSA Integers with Less than a Million Noisy Qubits",
+      "authors": ["Craig Gidney"],
+      "year": 2025,
+      "type": "research_paper",
+      "importance": "The second estimate: under a million noisy qubits in under a week."
+    },
+    {
+      "id": "nist_fips_203_205",
+      "title": "FIPS 203, FIPS 204 and FIPS 205: ML-KEM, ML-DSA and SLH-DSA",
+      "authors": ["National Institute of Standards and Technology"],
+      "year": 2024,
+      "type": "standard",
+      "importance": "The first post-quantum standards, and the sizes in part 06."
+    },
+    {
+      "id": "nist_ir_8547",
+      "title": "NIST IR 8547 (Initial Public Draft): Transition to Post-Quantum Cryptography Standards",
+      "authors": ["National Institute of Standards and Technology"],
+      "year": 2024,
+      "type": "standard",
+      "importance": "The planned deprecation after 2030 and disallowance after 2035 quoted in part 07."
+    }
+  ],
+  "open_questions": [
+    {
+      "question": "How confident can we be that module lattice problems stay hard for quantum and classical attackers?",
+      "importance": "ML-KEM and ML-DSA both rest on structured lattices. Learning with errors has reductions to worst-case lattice problems, but the parameters in use are set from the best known attacks, and the extra structure that makes keys small has been studied for far less time than factoring. This is why SLH-DSA was standardised, and HQC selected in March 2025, as backups on different assumptions. As of 2026 no attack has broken the standard parameters, and the question remains open."
+    },
+    {
+      "question": "Can implementations of the new schemes be made resistant to side channels at reasonable cost?",
+      "importance": "A scheme that is hard mathematically can still leak its key through timing, power use or decryption failures that an attacker can provoke. Lattice schemes have more arithmetic and more rejection steps than elliptic curves, and as of 2026 constant-time, masked implementations for small devices are still being developed and broken."
+    },
+    {
+      "question": "How will devices that cannot be updated, or that have little memory and bandwidth, be migrated?",
+      "importance": "Mosca's inequality makes y, the migration time, as important as the arrival of the machine. Embedded controllers, satellites and industrial systems can stay in service for decades, and kilobyte keys and signatures may not fit their memory, radio links or certificate formats. As of 2026 there is no settled answer for them, and y can be longer than any estimate of z."
+    },
+    {
+      "question": "Does quantum key distribution have a lasting niche beside post-quantum cryptography?",
+      "importance": "QKD offers secrecy that does not depend on a hard problem, but needs dedicated links, trusted nodes over long distances and classical authentication. As of 2026, security agencies such as the UK NCSC and the US NSA prefer post-quantum cryptography for most uses. Whether long-lived secrets on fixed links justify QKD, and whether repeaters change that, is still argued."
+    },
+    {
+      "question": "How far can quantum resource estimates for breaking RSA and elliptic curves still fall?",
+      "importance": "The estimate for RSA-2048 fell from about 20 million noisy qubits in 2019 to under a million in 2025, from better algorithms and error-correction layouts rather than new hardware. Each further drop shortens z in Mosca's inequality, and estimates for elliptic curves, which protect most key exchange today, are a separate and active line of work. Each published estimate is the cost of one construction, so it is an upper bound on what is needed; as of 2026 no matching lower bound is known."
+    }
+  ],
+  "summary": {
+    "id": "summary",
+    "title": "Lesson Summary",
+    "content": "Public-key cryptography does two jobs, key exchange and signatures. RSA rests on factoring, and Diffie-Hellman and elliptic-curve cryptography rest on the discrete logarithm. Shor's algorithm reduces both problems to period finding, so a large fault-tolerant quantum computer breaks all three. Published estimates for breaking RSA-2048 fell from about 20 million noisy qubits for about 8 hours (Gidney and Ekerå, 2019) to under a million noisy qubits in under a week (Gidney, 2025).\n\nEncrypted traffic can be recorded now and decrypted later. Mosca's inequality says that if the years data must stay secret (x) plus the years needed to migrate (y) exceed the years until a cryptographically relevant quantum computer (z), the migration is already late.\n\nSymmetric ciphers and hashes face only Grover's square-root speed-up. AES-128 needs about 2 to the 64 Grover iterations, each a whole AES circuit run in sequence, and M machines gain only a factor √M. That is why \"AES-128 has 64-bit quantum security\" is an oversimplification: NIST still accepts AES-128, and AES-256 is the conservative choice.\n\nThe replacement schemes rest mainly on learning with errors: given A and b = A s + e mod q with small errors e, find s. Without errors Gaussian elimination solves it; with them no fast algorithm is known. A toy Regev encryption shows that the same noise causes decryption failures once it accumulates past about q/4. NIST published ML-KEM (FIPS 203), ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) in August 2024; they cost kilobytes where the old schemes cost tens of bytes. Hybrid key exchange combines X25519 and ML-KEM-768 through a key derivation function, so an attacker must break both. QKD offers a different guarantee on dedicated links, and most security agencies recommend post-quantum cryptography for most uses."
+  }
+}

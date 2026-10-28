@@ -1,0 +1,195 @@
+{
+  "id": "entangled_probes",
+  "title": "GHZ Probes and Spin Squeezing",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/EntangledProbesChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/quantum/entangledProbes.js: a statevector GHZ circuit checked against its closed form, dephasing on the 2^N density matrix, and one-axis twisting in the symmetric subspace checked against Kitagawa and Ueda. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "entangled_probe_lab",
+    "section_title": "Entangled probe bench",
+    "section_subtitle": "Run a GHZ probe with dephasing and compare it with separate qubits, then twist a collective spin and read its squeezing in decibels.",
+    "try_this": [
+      "Raise N at a fixed phase and watch the parity fringe tighten.",
+      "Add dephasing and find the run time where separate qubits overtake the GHZ probe.",
+      "Twist 100 spins and find the readout angle that gives the most squeezing."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "probe_exp_1",
+      "title": "N times the phase",
+      "goal": "See the GHZ parity fringe move N times faster than one qubit's, and check it against sampled shots.",
+      "predict": {
+        "question": "With no dephasing and φ = 0.20 rad per qubit, what is the mean parity of a GHZ probe of N = 4?",
+        "options": [
+          "0.697",
+          "0.980",
+          "0.800"
+        ],
+        "answer": "0.697",
+        "explanation": "A GHZ state of 4 qubits gathers 4 × 0.20 = 0.80 rad, and its parity mean is cos 0.80 = 0.697. 0.980 is cos 0.20, one qubit's value, and 0.800 is the phase itself, not its cosine."
+      },
+      "steps": [
+        "Choose GHZ probe. Set the dephasing γ to 0.00 and the phase φ to 0.20.",
+        "Set N to 1. Read the mean parity 0.980 and the fringe period 6.283.",
+        "Set N to 4. Read the mean parity 0.697 and the fringe period 1.571: the fringe repeats four times as often.",
+        "Press Take 200 shots. Compare the sampled parity with 0.697; one batch of 200 lands within about 0.1 of it."
+      ]
+    },
+    {
+      "id": "probe_exp_2",
+      "title": "Dephasing takes the gain back",
+      "goal": "Find that a GHZ probe beats separate qubits per shot only for short runs once each qubit dephases.",
+      "predict": {
+        "question": "Eight qubits, dephasing γ = 0.10 per ms, run time 3.0 ms. Which gives the smaller error per shot?",
+        "options": [
+          "Eight separate qubits",
+          "The GHZ probe",
+          "They are equal"
+        ],
+        "answer": "Eight separate qubits",
+        "explanation": "The GHZ visibility is exp(−8 × 0.1 × 3) = 0.091, so its error is 1/(8 × 0.091) = 1.378. Each separate qubit keeps exp(−0.3) = 0.741, so their error is 1/(√8 × 0.741) = 0.477. The GHZ probe wins only below about 1.49 ms."
+      },
+      "steps": [
+        "Choose GHZ probe. Set N to 8, γ to 0.10 and the run time t to 1.0.",
+        "Read the visibility 0.449. Read GHZ δφ 0.278 against separate δφ 0.391: GHZ is better.",
+        "Set t to 3.0. Read the visibility 0.091, GHZ δφ 1.378 and separate δφ 0.477: separate qubits are better.",
+        "Look at the bar chart at 3.0 ms: the GHZ bars are shortest near N = 3 and grow after it, while the separate bars keep shrinking. From N = 3 on, separate qubits win."
+      ]
+    },
+    {
+      "id": "probe_exp_3",
+      "title": "Squeeze and read the right axis",
+      "goal": "Twist 100 spins, find the axis where the variance is smallest, and see that twisting too far loses the gain.",
+      "predict": {
+        "question": "100 spins twisted with μ = 0.100 and read along bare Jz (θ = 0°). What is ξ²?",
+        "options": [
+          "1.281, worse than no twisting",
+          "0.063, a 12 dB gain",
+          "1.000, no change"
+        ],
+        "answer": "1.281, worse than no twisting",
+        "explanation": "Twisting about z leaves Var(Jz) at 25 but shortens the spin from 50 to 44.18, so ξ² = 100 × 25 / 44.18² = 1.281. The gain of 0.063 is there only along the tilted short axis of the ellipse."
+      },
+      "steps": [
+        "Choose Spin squeezing. Set N to 100, μ to 0.000 and θ to 0°. Read ξ² at θ = 1.000, that is 0.00 dB.",
+        "Set μ to 0.100. Read ξ² at θ = 1.281, +1.08 dB, and the verdict No gain at this angle.",
+        "Press Turn to the best angle. θ moves to −12° and ξ² at θ reads 0.063, −11.97 dB; the best is −12.01 dB at −12.3°.",
+        "Set μ to 0.300. Read the best ξ² 4.825, +6.84 dB: twisted too far, the spin has shortened to 16.35 and no axis gains."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A GHZ state of N = 5 qubits sees a phase φ = 0.1 rad on each qubit. What relative phase does it gather between |00000⟩ and |11111⟩?",
+      "options": [
+        "0.5 rad",
+        "0.1 rad",
+        "0.22 rad",
+        "0.0 rad"
+      ],
+      "answer": "0.5 rad",
+      "explanation": "|11111⟩ has five qubits in |1⟩, each contributing $e^{i\\varphi}$, so it gathers Nφ = 0.5 rad. 0.22 would be √5 × 0.1, the scaling of the error for separate qubits, not of the phase.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute the relative phase Nφ, in radians, that a GHZ state of N = 5 gathers when each qubit sees φ = 0.1 rad.",
+        "answer": 0.5,
+        "tolerance": 0.005,
+        "explanation": "Nφ = 5 × 0.1 = 0.5 rad."
+      }
+    },
+    {
+      "question": "A GHZ probe of N = 8 is read by the parity of X on all qubits. Over what range of φ does its fringe repeat?",
+      "options": [
+        "2π/8 ≈ 0.785 rad",
+        "2π ≈ 6.283 rad",
+        "2π/√8 ≈ 2.221 rad",
+        "π/8 ≈ 0.393 rad"
+      ],
+      "answer": "2π/8 ≈ 0.785 rad",
+      "explanation": "The parity mean is cos 8φ, which repeats every 2π/8. So φ is known only modulo 0.785 rad; a ladder of smaller probes removes that ambiguity. 2π is one qubit's period.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute the period 2π/N of the parity fringe of a GHZ probe with N = 8, in radians.",
+        "answer": 0.785,
+        "tolerance": 0.005,
+        "explanation": "2π/8 = 0.785 rad."
+      }
+    },
+    {
+      "question": "N = 100 qubits all point along x in a coherent spin state. What is Var(Jz)?",
+      "options": [
+        "25",
+        "50",
+        "100",
+        "5"
+      ],
+      "answer": "25",
+      "explanation": "Each qubit has Var(Z/2) = ¼, and independent variances add, so Var(Jz) = N/4 = 25. 5 is the standard deviation ΔJz, and 50 is ⟨Jx⟩.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute Var(Jz) = N/4 for a coherent spin state of N = 100 qubits along x.",
+        "answer": 25,
+        "tolerance": 0.01,
+        "explanation": "100/4 = 25."
+      }
+    },
+    {
+      "question": "A spin-squeezed state has Wineland parameter ξ² = 0.25. How large is the metrological gain in decibels?",
+      "options": [
+        "6.02 dB",
+        "3.01 dB",
+        "12.04 dB",
+        "0.25 dB"
+      ],
+      "answer": "6.02 dB",
+      "explanation": "The gain is 10 log₁₀(1/ξ²) = 10 log₁₀ 4 = 6.02 dB, a factor 4 in variance and 2 in δφ. 3.01 dB is a factor 2 in variance.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute the squeezing gain 10 log₁₀(1/ξ²), in dB, for ξ² = 0.25.",
+        "answer": 6.02,
+        "tolerance": 0.02,
+        "explanation": "10 log₁₀ 4 = 6.02 dB."
+      }
+    },
+    {
+      "question": "Each of 10 qubits keeps a coherence $e^{-\\gamma t}$ = 0.95 after a run. What is the visibility of a 10-qubit GHZ fringe after the same run?",
+      "options": [
+        "0.95¹⁰ ≈ 0.599",
+        "0.95",
+        "1 − 10 × 0.05 = 0.5",
+        "0.95/10 = 0.095"
+      ],
+      "answer": "0.95¹⁰ ≈ 0.599",
+      "explanation": "The GHZ coherence sits between |0…0⟩ and |1…1⟩, which differ in all ten qubits, so the ten factors multiply: 0.95¹⁰ ≈ 0.599. Subtracting the losses is only a first approximation.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute the GHZ visibility 0.95 to the power 10.",
+        "answer": 0.599,
+        "tolerance": 0.005,
+        "explanation": "0.95¹⁰ = 0.599."
+      }
+    },
+    {
+      "question": "Qubits dephase independently at rate γ, and you estimate a frequency in a fixed total time, choosing the run time freely. How does a GHZ probe of N qubits compare with N separate qubits?",
+      "options": [
+        "They give the same precision, because the GHZ probe must run N times shorter",
+        "The GHZ probe is better by a factor N",
+        "The GHZ probe is better by a factor √N",
+        "The GHZ probe is always worse"
+      ],
+      "answer": "They give the same precision, because the GHZ probe must run N times shorter",
+      "explanation": "The GHZ coherence decays as $e^{-N\\gamma t}$, N times as fast as one qubit's, so its best run time is 1/(2Nγ) against 1/(2γ). Both information rates then peak at N/(2eγ), as Huelga et al. showed in 1997. The factor N gain holds only per shot without noise."
+    },
+    {
+      "question": "An experiment on an atomic ensemble measures ξ² = 0.5. What does that certify besides a metrological gain?",
+      "options": [
+        "The atoms are entangled",
+        "The atoms are in a GHZ state",
+        "The atoms have no dephasing",
+        "Nothing: ξ² below 1 is possible for separate atoms"
+      ],
+      "answer": "The atoms are entangled",
+      "explanation": "Sørensen, Duan, Cirac and Zoller showed in 2001 that every separable state has ξ² ≥ 1, so ξ² = 0.5 proves entanglement. It does not say which entangled state, and a twisted state is not a GHZ state."
+    }
+  ]
+}

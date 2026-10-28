@@ -1,0 +1,198 @@
+{
+  "id": "complexity_classes",
+  "title": "BQP, NP and Sampling Hardness",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/ComplexityClassesChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/quantum/complexityClasses.js, which reads the random circuits of src/lib/research/rcsXeb.js for the Porter-Thomas mode. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "complexity_lab",
+    "section_title": "Complexity bench",
+    "section_subtitle": "Amplify a noisy answer by majority vote, sum the paths of a random circuit, and compare a random circuit's outputs with the Porter-Thomas law.",
+    "try_this": [
+      "Set p = 1/3 and find how many runs bring the majority error below 1%.",
+      "Grow a random circuit layer by layer and watch the number of paths double with each Hadamard.",
+      "Raise the depth of a 12-qubit random circuit and watch its outputs approach Porter-Thomas."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "complexity_exp_1",
+      "title": "Amplify a one-in-three error",
+      "goal": "Find how many independent runs a majority vote needs to turn error 1/3 into error below 1%.",
+      "predict": {
+        "question": "Each run is wrong with probability 1/3. About how many runs does a majority vote need for an error below 1%?",
+        "options": [
+          "3",
+          "47",
+          "1,000"
+        ],
+        "answer": "47",
+        "explanation": "The exact binomial tail first drops below 0.01 at 47 runs. Three runs only reach 0.259, because two wrong runs out of three still happen often. The error falls exponentially in the number of runs, so a thousand is far more than needed."
+      },
+      "steps": [
+        "Choose Amplification and press Set p = 1/3.",
+        "Set Runs k to 1 and read the majority error 0.3333.",
+        "Set k to 3 and read 0.2593. Set k to 5 and read 0.2099.",
+        "Set k to 45 and read 0.0103, then 47 and read 0.0090. Compare with Runs for 1%: 47.",
+        "Read the Hoeffding bound at 47 runs, 0.0735, and notice it is much weaker than the exact error."
+      ]
+    },
+    {
+      "id": "complexity_exp_2",
+      "title": "Count the paths",
+      "goal": "See that a path sum visits 2ʰ paths for h Hadamards while holding only one path in memory.",
+      "predict": {
+        "question": "The seed 5 circuit on 4 qubits at depth 6 has 11 Hadamards. How many paths does the path sum visit?",
+        "options": [
+          "11",
+          "121",
+          "2048"
+        ],
+        "answer": "2048",
+        "explanation": "Only H branches, into two paths, so 11 Hadamards give 2¹¹ = 2048 paths. The other gates send each basis state to one basis state with a phase and add no paths."
+      },
+      "steps": [
+        "Choose Path sum. Set Qubits n to 4, Seed to 5 and Output y to |0000⟩.",
+        "Set Depth to 1 and read 1 Hadamard and 2 paths.",
+        "Raise Depth one step at a time to 6, reading the Hadamards and paths: 3 and 8, 6 and 64, 7 and 128, 9 and 512, 11 and 2048.",
+        "At depth 6 read Paths ending on y, 128, and both amplitudes, 0.000 + 0.000i: the paths cancel exactly.",
+        "Set Seed to 3 and read the amplitude 0.177 − 0.073i from both methods. Compare Path sum holds 26 levels with Statevector holds 16 amplitudes."
+      ]
+    },
+    {
+      "id": "complexity_exp_3",
+      "title": "Watch Porter-Thomas appear",
+      "goal": "Compare a shallow and a deep random circuit on 12 qubits with the exponential law.",
+      "predict": {
+        "question": "For a deep random circuit on 12 qubits, what fraction of the outputs have 2ⁿ p above 1?",
+        "options": [
+          "About 0.37",
+          "About 0.5",
+          "Almost none"
+        ],
+        "answer": "About 0.37",
+        "explanation": "Under Porter-Thomas, Pr[2ⁿ p > 1] = e⁻¹ = 0.368. The rescaled probabilities have mean 1 but are skewed: most outputs lie below the mean and a few lie well above it, so fewer than half exceed 1."
+      },
+      "steps": [
+        "Choose Porter-Thomas and set n = 12.",
+        "Set Depth to 1. Read Fraction 2ⁿ p > 1, 0.197, and the second moment, 9.110.",
+        "Set Depth to 20. Read Fraction 2ⁿ p > 1, 0.354, against the law 0.368.",
+        "Read Fraction 2ⁿ p > 2, 0.134, against 0.135, and the second moment, 2.152, against 2."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does it mean for a decision problem to be in NP?",
+      "options": [
+        "Every yes instance has a short certificate that a polynomial-time verifier accepts, and no instance is accepted with any certificate",
+        "The problem cannot be solved in polynomial time",
+        "A randomised algorithm solves it with error at most 1/3",
+        "Every no instance has a short certificate"
+      ],
+      "answer": "Every yes instance has a short certificate that a polynomial-time verifier accepts, and no instance is accepted with any certificate",
+      "explanation": "NP is about checking, not about being hard: P is inside NP. Short certificates for no instances define coNP, and error 1/3 with coins defines BPP.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Brute force for SAT tries every assignment of n variables. How many assignments are there for n = 20?",
+        "answer": 1048576,
+        "tolerance": 0.5,
+        "explanation": "2²⁰ = 1,048,576. Checking one certificate needs only one pass over the clauses."
+      }
+    },
+    {
+      "question": "A BQP algorithm is wrong with probability 1/3 on each run. What is the probability that the majority of 3 independent runs is wrong?",
+      "options": [
+        "7/27, about 0.259",
+        "1/27, about 0.037",
+        "1/9, about 0.111",
+        "1/3"
+      ],
+      "answer": "7/27, about 0.259",
+      "explanation": "The majority is wrong when 2 or 3 runs are wrong: 3 × (1/3)² × (2/3) + (1/3)³ = 6/27 + 1/27 = 7/27. The common slip is to count only the case where all three are wrong, which gives 1/27.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Each run is wrong with probability 1/3. Compute the probability that the majority of 3 independent runs is wrong.",
+        "answer": 0.259,
+        "tolerance": 0.003,
+        "explanation": "3 × (1/3)² × (2/3) + (1/3)³ = 7/27 ≈ 0.259."
+      }
+    },
+    {
+      "question": "Why does the path sum show that BQP ⊆ PSPACE?",
+      "options": [
+        "It computes an amplitude by visiting the paths one at a time, holding one path in memory, though it takes exponential time",
+        "It computes an amplitude in polynomial time",
+        "It stores the statevector in compressed form",
+        "It only works for circuits without Hadamard gates"
+      ],
+      "answer": "It computes an amplitude by visiting the paths one at a time, holding one path in memory, though it takes exponential time",
+      "explanation": "PSPACE limits memory, not time. The depth-first sum holds one path, about n bits at each of the g gates, so its memory is polynomial, while its time grows as 2ʰ. It does not show BQP ⊆ P, which would need polynomial time.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A circuit of H, T, X, Z and CNOT gates contains 10 Hadamards. How many paths does its path sum have from one input?",
+        "answer": 1024,
+        "tolerance": 0.5,
+        "explanation": "Only H branches into two, so the count is 2¹⁰ = 1024."
+      }
+    },
+    {
+      "question": "A statevector of 50 qubits stores 2⁵⁰ complex amplitudes at 16 bytes each. Roughly how much memory is that?",
+      "options": [
+        "About 18 petabytes",
+        "About 800 bytes",
+        "About 18 gigabytes",
+        "About 18 terabytes"
+      ],
+      "answer": "About 18 petabytes",
+      "explanation": "2⁵⁰ × 16 = 2⁵⁴ ≈ 1.8 × 10¹⁶ bytes, which is 18 petabytes. 800 bytes would be 50 amplitudes, a common slip that forgets the amplitudes are indexed by bitstrings.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute 2⁵⁰ × 16 bytes in petabytes (1 petabyte = 10¹⁵ bytes).",
+        "answer": 18.0,
+        "tolerance": 0.2,
+        "unit": "petabytes",
+        "explanation": "2⁵⁴ = 1.80 × 10¹⁶ bytes = 18.0 petabytes."
+      }
+    },
+    {
+      "question": "Factoring is not known to be NP-hard. Why is it believed not to be NP-complete?",
+      "options": [
+        "It is in NP ∩ coNP, and an NP-complete problem in coNP would force NP = coNP",
+        "Because Shor's algorithm solves it in polynomial time",
+        "Because it is in P",
+        "Because it has no short certificates"
+      ],
+      "answer": "It is in NP ∩ coNP, and an NP-complete problem in coNP would force NP = coNP",
+      "explanation": "A factor certifies a yes and a prime factorisation certifies a no, so factoring is in NP ∩ coNP. If it were NP-complete, NP would equal coNP, which is believed false. Shor's algorithm is not the reason: being in BQP says nothing about NP-completeness, and no classical polynomial algorithm is known."
+    },
+    {
+      "question": "What would follow if a classical randomised algorithm could sample exactly from the output distribution of every IQP circuit?",
+      "options": [
+        "The polynomial hierarchy would collapse to its third level",
+        "P would equal NP",
+        "Factoring would become classically easy",
+        "Nothing, since sampling is not a decision problem"
+      ],
+      "answer": "The polynomial hierarchy would collapse to its third level",
+      "explanation": "Postselecting the classical sampler would give PostBPP = PostBQP = PP, and with Toda's theorem PH ⊆ $P^{PP}$ = $P^{PostBPP}$ ⊆ Σ3 (Bremner, Jozsa and Shepherd 2011). It does not imply P = NP or anything about factoring; the hardness is about sampling, made rigorous through postselection."
+    },
+    {
+      "question": "Under the Porter-Thomas law, what fraction of the outputs of a deep random circuit have 2ⁿ p > 2?",
+      "options": [
+        "e⁻², about 0.135",
+        "1/2",
+        "1/4",
+        "2⁻ⁿ"
+      ],
+      "answer": "e⁻², about 0.135",
+      "explanation": "The rescaled probability y = 2ⁿ p is exponential with mean 1, so Pr[y > t] = e⁻ᵗ. A half would hold for a symmetric distribution, but this one is skewed: most outputs are light and a few are heavy.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute Pr[2ⁿ p > 2] = e⁻² under the Porter-Thomas law.",
+        "answer": 0.135,
+        "tolerance": 0.003,
+        "explanation": "e⁻² ≈ 0.1353."
+      }
+    }
+  ]
+}

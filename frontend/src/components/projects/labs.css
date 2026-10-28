@@ -6263,7 +6263,9 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
    Builds on the QRNG instrument classes and the Bell signed bars
    (.bell-corr). Adds setting chips, a true-value tick on each bar, the
    score list and the log-log shot sweep. Negative eigenvalues use the danger
-   hue because a probability below zero is a fault in the estimate.
+   hue because a probability below zero is a fault in the estimate. The sweep
+   draws two series told apart by shape (dots, squares) as well as tone, and
+   each expectation bar carries a one-standard-error whisker.
    ------------------------------------------------------------------------- */
 .tomo-chips {
   display: flex;
@@ -6292,6 +6294,20 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
 .tomo-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .tomo-bars li { grid-template-columns: 56px minmax(0, 1fr) 56px; }
+.tomo-bars.has-err li { grid-template-columns: 52px minmax(0, 1fr) 96px; }
+.tomo-bars .bell-corr-val small { color: var(--text-muted); font-size: inherit; }
+
+/* ±1 standard error: a thin ink bar with end caps, centred on the track. */
+.tomo-err {
+  position: absolute;
+  top: 50%;
+  height: 6px;
+  margin-top: -3px;
+  border-left: 1px solid var(--text-primary);
+  border-right: 1px solid var(--text-primary);
+  background: linear-gradient(var(--text-primary), var(--text-primary)) center / 100% 1px no-repeat;
+  pointer-events: none;
+}
 
 /* The target's own value: a thin ink tick across the track. */
 .tomo-truth {
@@ -6322,8 +6338,46 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
 .tomo-grid { stroke: var(--border); stroke-width: 1; }
 .tomo-axis { font-family: var(--font-mono); font-size: 9px; fill: var(--text-muted); }
 .tomo-guide { fill: none; stroke: var(--text-muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.tomo-guide.is-fast { stroke-dasharray: 1 3; }
 .tomo-line { fill: none; stroke: var(--_level-color); stroke-width: 2; }
+.tomo-line.is-infid { stroke: var(--text-primary); stroke-width: 1.5; }
 .tomo-dot { fill: var(--_level-color); }
+.tomo-dot.is-infid { fill: var(--text-primary); }
+
+.tomo-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.tomo-legend li { display: inline-flex; align-items: center; gap: 6px; }
+
+.tomo-key {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--_level-color);
+}
+
+.tomo-key.is-infid { border-radius: 0; background: var(--text-primary); }
+.tomo-key.is-guide { width: 14px; height: 0; border-radius: 0; background: none; border-top: 1.5px dashed var(--text-muted); }
+
+.tomo-estimators {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 12px;
+}
+
+.tomo-estimators .tomo-chips { margin: 0; }
+.tomo-estimators .qrng-register-title { display: inline-flex; align-items: center; gap: 6px; }
 
 .tomo-targets .qrng-source-title small {
   font-weight: 400;

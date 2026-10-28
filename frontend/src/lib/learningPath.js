@@ -61,12 +61,21 @@ export const LESSON_BLURBS = {
   trapped_ions_and_atoms: 'The Paul trap, photon counting readout, gates through shared motion, and the Rydberg blockade.',
   diamond_and_spin_qubits: 'The NV centre in diamond: made, read with light, sensing a proton, networking. Then silicon spins.',
   cryogenics_and_control: 'Why 15 mK, the fridge as five heat budgets, a pulse as an angle, and the amplifier chain.',
+  running_on_hardware: 'Shot noise, error bars, readout errors and their correction, and a circuit sent to a real chip.',
+  pulse_level_control: 'Gates as microwave pulses: Rabi, detuning, calibration, leakage, DRAG and cross-resonance.',
+  sensors_in_the_field: 'Quantum sensors at work: NV magnetometers, atomic clocks and atom-interferometer gravimeters.',
+  photonic_computing: 'Computing with light: beam splitters, two-photon interference, KLM gates, boson sampling and fusion.',
   // Level 1
   qubits_states: 'What a qubit is, how its state is written, and the Bloch sphere that pictures it.',
   single_gates: 'The gates that rotate one qubit, and what each one does to its state.',
   superposition: 'What a superposition is, why it is not a hidden coin, and how phase and interference use it.',
   measurement: 'What happens when you read a qubit, and how to predict the result.',
   entanglement: 'Two qubits that share one state, so neither has a state of its own.',
+  complex_numbers: 'What amplitudes are made of: the complex plane, polar form, Euler’s formula, conjugates and phase.',
+  vectors_and_kets: 'States as lists of complex numbers: kets, inner products, length, bases and projection.',
+  matrices_and_operators: 'Gates and observables as matrices: products, adjoints, unitaries, eigenvalues and commutators.',
+  tensor_products: 'How qubits combine: the tensor product of states and gates, and the test for entanglement.',
+  probability_for_quantum: 'Distributions, averages, sampling error, joint and conditional probability, and the Born rule.',
 
   // Level 2
   multi_qubit_system: 'How several qubits combine into one state, and why that state grows so fast.',
@@ -79,6 +88,11 @@ export const LESSON_BLURBS = {
   vqe: 'Find a molecule\'s lowest energy with a short circuit and a classical optimiser.',
   noise_model: 'How real hardware makes mistakes: decoherence, gate errors and readout errors.',
   density_matrices: 'The matrix that describes any state, mixtures and halves of pairs included.',
+  quantum_channels: 'Every physical process as one map on ρ: Kraus operators, the environment, and no-cloning.',
+  quantum_key_distribution: 'Share a secret key with single qubits, and catch anyone who listens from the errors they leave.',
+  gate_decomposition: 'Any gate from a few native ones: Euler angles, CNOT counts, Toffoli, and Clifford plus T.',
+  ramsey_interferometry: 'Turn a field into a phase and a phase into a probability: fringes, dephasing, echo, best wait time.',
+  query_complexity: 'Counting oracle calls: Bernstein-Vazirani, Simon’s algorithm, and what a query separation proves.',
   quantum_error_correction: 'Spread one qubit over several so errors can be found and fixed.',
 
   // Level 4 (advance)
@@ -87,6 +101,21 @@ export const LESSON_BLURBS = {
   qaoa: 'Tackle optimisation problems by alternating two simple circuits and tuning them.',
   quantum_walks: 'The quantum version of a random walk, which spreads quadratically faster.',
   surface_code: 'The leading error correcting code, and the error rate it needs to work.',
+  distance_measures: 'How well any experiment can tell two states apart: trace distance and fidelity.',
+  quantum_entropy: 'Entropy in bits, entanglement measured by it, and why a qubit carries one bit at most.',
+  bell_inequalities: 'The CHSH inequality and its quantum ceiling, GHZ, and the loopholes a real test must close.',
+  entanglement_based_qkd: 'Keys from entangled pairs, a source nobody has to trust, and security read off a Bell test.',
+  qkd_in_practice: 'Error correction, privacy amplification and decoy states: how raw detections become a secret key.',
+  quantum_repeaters: 'Entanglement swapping and purification derived, nested into a repeater, and its three generations.',
+  transpilation_and_routing: 'Fit a circuit to a chip: layout, SWAP routing, heavy hex, and the passes a transpiler runs.',
+  benchmarking: 'How good is a quantum computer: randomised benchmarking, cross-entropy and quantum volume.',
+  quantum_limits: 'Fisher information, the Cramér-Rao bound, and the standard quantum and Heisenberg limits.',
+  entangled_probes: 'GHZ states that gather N times the phase, why noise undoes them, and squeezed spins that survive it.',
+  optimality_of_grover: 'Proofs that search needs √N queries: the hybrid argument, the polynomial method, and what follows.',
+  complexity_classes: 'Where quantum computers sit among complexity classes, and why sampling is believed hard classically.',
+  hhl_algorithm: 'The quantum linear systems algorithm step by step, what it outputs, and when its speedup holds.',
+  measurement_based_computing: 'Computing by measuring an entangled resource state: cluster states, byproducts and adaptive angles.',
+  adiabatic_computing: 'Slowly changing a Hamiltonian to its answer: the gap, the run time, annealers and QUBO.',
 
   // Level 5 (research)
   variational_quantum_algorithms: 'Hybrid quantum and classical algorithms, and why they can be hard to train.',
@@ -95,4 +124,7 @@ export const LESSON_BLURBS = {
   quantum_chemistry: 'Using quantum computers to calculate molecular energies, and what it costs.',
   fault_tolerant_quantum_computing: 'Running long, reliable computations on qubits that make errors.',
   quantum_networking: 'Linking quantum computers with entanglement to build a quantum internet.',
+  post_quantum_cryptography: 'Why Shor forces new public-key cryptography, the lattice schemes replacing it, and how to migrate.',
+  dequantization: 'When a classical algorithm matches a claimed quantum speedup, and how to compare the two fairly.',
+  bosonic_codes: 'Qubits encoded in an oscillator: cat codes with biased noise, GKP grids, and their experiments.',
 }

@@ -1,0 +1,200 @@
+{
+  "id": "measurement_based_computing",
+  "title": "Cluster States and MBQC",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/MeasurementBasedChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/quantum/mbqc.js, a statevector simulator of small graph states with Rz(θ) = diag(1, e^(iθ)) and the measurement basis (|0⟩ ± e^(−iθ)|1⟩)/√2. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "cluster_state_lab",
+    "section_title": "Cluster-state bench",
+    "section_subtitle": "Build a linear cluster with an input on qubit 1, choose the angles, measure one qubit at a time and compare the output with the intended gate.",
+    "try_this": [
+      "Measure a two-qubit cluster and watch the byproduct move the output to the opposite pole.",
+      "Switch adaptation off and find the outcome patterns where the output goes wrong.",
+      "Make a Hadamard from four measurements on five qubits."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "mbqc_exp_1",
+      "title": "One measurement, one byproduct",
+      "goal": "See that measuring qubit 1 moves H Rz(θ)|ψ⟩ to qubit 2, with an X when the outcome is 1.",
+      "predict": {
+        "question": "A two-qubit cluster with |+⟩ on qubit 1, measured at θ = 0°. What is the probability of outcome 1?",
+        "options": [
+          "0.500",
+          "1.000",
+          "0.000",
+          "It depends on the input"
+        ],
+        "answer": "0.500",
+        "explanation": "Each outcome of the one-bit step has probability ½ for every input and every angle. That is why the outcome reveals nothing about |ψ⟩, and why the state can survive on qubit 2."
+      },
+      "steps": [
+        "Set Qubits to 2, Input to |+⟩ and θ1 to 0°. Check that the seed reads 1.",
+        "Press Measure next qubit. Read the outcome 1 and its probability P = 0.500.",
+        "Read the raw output (0.00, 0.00, −1.00): H|+⟩ = |0⟩, then the X byproduct took it to |1⟩.",
+        "Read the byproduct X and the corrected output (0.00, 0.00, 1.00), fidelity 1.000."
+      ]
+    },
+    {
+      "id": "mbqc_exp_2",
+      "title": "Adapt the next angle",
+      "goal": "See that an X byproduct must flip the sign of the next angle, and what happens if it does not.",
+      "predict": {
+        "question": "Four qubits, input |0⟩, angles 0°, 90°, 0°, and the first outcome is 1. With adaptation off, what is the fidelity of the corrected output?",
+        "options": [
+          "1.000",
+          "0.500",
+          "0.000"
+        ],
+        "answer": "0.000",
+        "explanation": "The waiting X reverses the rotation, so measuring qubit 2 at +90° applies Rz(−90°) instead of Rz(90°). The output is then |−i⟩ instead of the intended |+i⟩. The two are orthogonal, so the fidelity is 0. Adapting means measuring at −90° instead."
+      },
+      "steps": [
+        "Set Qubits to 4, Input to |0⟩ and the angles to 0°, 90°, 0°, with adaptation on and seed 1.",
+        "Press Measure next qubit. Read outcome 1 and the next angle −90°: the sign of θ2 flipped.",
+        "Press Measure all. Read the outcomes 1, 0, 1, the corrected output (0.00, 1.00, 0.00) and fidelity 1.000.",
+        "Untick Adapt angles to earlier outcomes and press Measure all. Read the used angle 90° and fidelity 0.000.",
+        "Read the average over 8 patterns, 0.500: half the outcome patterns fail without adaptation."
+      ]
+    },
+    {
+      "id": "mbqc_exp_3",
+      "title": "A Hadamard by measurement",
+      "goal": "Apply H = Rz(90°) Rx(90°) Rz(90°) with four measurements on a five-qubit wire.",
+      "predict": {
+        "question": "Five qubits, input |+⟩, angles 90°, 90°, 90°, 0°. Which state does qubit 5 hold after the correction?",
+        "options": [
+          "|0⟩",
+          "|+⟩",
+          "|1⟩",
+          "It depends on the outcomes"
+        ],
+        "answer": "|0⟩",
+        "explanation": "The angles α, β, γ, 0 apply Rz(γ) Rx(β) Rz(α), and with all three at 90° that is a Hadamard. H|+⟩ = |0⟩. With adaptation and the final correction, every outcome pattern gives the same state."
+      },
+      "steps": [
+        "Set Qubits to 5, Input to |+⟩ and the angles to 90°, 90°, 90°, 0°, with adaptation on and seed 1.",
+        "Press Measure all. Read the outcomes 1, 0, 1, 1 and the angles used 90°, −90°, 90°, 0°.",
+        "Read the byproduct X, the corrected output (0.00, 0.00, 1.00) and fidelity 1.000.",
+        "Read the worst of 16 patterns: 1.000.",
+        "Choose Input |0⟩ and press Measure all again. Read the corrected output (1.00, 0.00, 0.00), the state |+⟩."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "How many independent stabilizers K_a = X_a Π Z_b does the graph state of a five-vertex graph have?",
+      "options": [
+        "5",
+        "4",
+        "10",
+        "32"
+      ],
+      "answer": "5",
+      "explanation": "There is one K_a per vertex, so n of them, whatever the edges are. 4 is the edge count of a line of five, not the stabilizer count, and 32 = 2⁵ is the number of products they generate.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "How many independent stabilizer generators does a graph state on 5 qubits have?",
+        "answer": 5,
+        "tolerance": 0,
+        "explanation": "One K_a per vertex: 5."
+      }
+    },
+    {
+      "question": "How many CZ gates make the cluster state of a 2 × 3 grid?",
+      "options": [
+        "7",
+        "6",
+        "5",
+        "12"
+      ],
+      "answer": "7",
+      "explanation": "One CZ per edge. Each of the 2 rows of 3 has 2 edges, and each of the 3 columns of 2 has 1 edge: 4 + 3 = 7. Six is the number of qubits, not of bonds.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Count the CZ gates needed for the cluster state of a 2 × 3 grid.",
+        "answer": 7,
+        "tolerance": 0,
+        "explanation": "4 horizontal edges plus 3 vertical edges."
+      }
+    },
+    {
+      "question": "A qubit of a cluster state, with at least one neighbour, is measured in the basis (|0⟩ ± e^(−iθ)|1⟩)/√2. What is the probability of outcome 0?",
+      "options": [
+        "½, for every θ",
+        "cos²(θ/2)",
+        "1 when θ = 0",
+        "It depends on the input state"
+      ],
+      "answer": "½, for every θ",
+      "explanation": "In the one-bit step the projected state has squared norm ½ for both outcomes, whatever the input and θ. Every outcome is a fair coin, which is why outcomes reveal nothing about the state being processed and why byproducts must be tracked.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Give the probability of outcome 0 when one qubit of a cluster state is measured at angle θ = 37°.",
+        "answer": 0.5,
+        "tolerance": 0.005,
+        "explanation": "Each outcome has probability ½ at every angle."
+      }
+    },
+    {
+      "question": "The Pauli frame holds an X byproduct, and the next qubit's intended angle is 60°. At what angle do you measure it?",
+      "options": [
+        "−60°",
+        "60°",
+        "120°",
+        "240°"
+      ],
+      "answer": "−60°",
+      "explanation": "Rz(θ) X = X Rz(−θ) up to a phase, so with an X waiting the measurement is made at (−1)¹ × 60° = −60°. Measuring at 60° would apply the reversed rotation.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "An X byproduct is waiting and the intended angle is 60°. Give the angle to measure at, in degrees.",
+        "answer": -60,
+        "tolerance": 0.5,
+        "unit": "degrees",
+        "explanation": "Measure at (−1)^x θ with x = 1: −60°."
+      }
+    },
+    {
+      "question": "Qubit 1 holds |ψ⟩, qubit 2 holds |+⟩, they are joined by CZ, and qubit 1 is measured at angle θ with outcome m. What does qubit 2 hold?",
+      "options": [
+        "X^m H Rz(θ)|ψ⟩",
+        "Rz(θ)|ψ⟩",
+        "|ψ⟩ exactly",
+        "|m⟩"
+      ],
+      "answer": "X^m H Rz(θ)|ψ⟩",
+      "explanation": "CZ|ψ⟩|+⟩ = α|0⟩|+⟩ + β|1⟩|−⟩, and projecting qubit 1 onto (|0⟩ + (−1)^m e^(−iθ)|1⟩)/√2 leaves (α|+⟩ + (−1)^m e^(iθ) β|−⟩)/√2 = X^m H Rz(θ)|ψ⟩/√2. The Hadamard and the byproduct X^m are easy to forget."
+    },
+    {
+      "question": "A five-qubit linear cluster is measured at angles α, β, γ, 0 with adaptation. Which gate reaches qubit 5 after the correction?",
+      "options": [
+        "Rz(γ) Rx(β) Rz(α)",
+        "Rz(α + β + γ)",
+        "H Rz(γ) H Rz(β) H Rz(α) H",
+        "A gate that depends on the outcomes"
+      ],
+      "answer": "Rz(γ) Rx(β) Rz(α)",
+      "explanation": "Each measured qubit applies H Rz(θ). Four of them give H Rz(0) H Rz(γ) H Rz(β) H Rz(α), and H Rz(β) H = Rx(β), so the product is Rz(γ) Rx(β) Rz(α): the Euler form of any one-qubit gate. Adaptation and the final correction remove the dependence on outcomes."
+    },
+    {
+      "question": "Measure the top middle qubit of a 2 × 3 cluster in the Z basis. How many CZ bonds remain among the other five qubits?",
+      "options": [
+        "4",
+        "7",
+        "5",
+        "6"
+      ],
+      "answer": "4",
+      "explanation": "A Z measurement removes the vertex and its edges, up to Z corrections on its neighbours. The top middle qubit has three neighbours, so 7 − 3 = 4 bonds remain, forming a line of five qubits. Keeping all 7 is the mistake of treating the measurement like any other angle.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A 2 × 3 cluster has 7 bonds. Measure the top middle qubit in Z. How many bonds remain?",
+        "answer": 4,
+        "tolerance": 0,
+        "explanation": "The measured vertex had 3 bonds, so 7 − 3 = 4 remain."
+      }
+    }
+  ]
+}

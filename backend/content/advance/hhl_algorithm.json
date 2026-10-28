@@ -1,0 +1,197 @@
+{
+  "id": "hhl_algorithm",
+  "title": "HHL and Its Fine Print",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/HhlAlgorithmChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/quantum/hhlLesson.js, which uses the phase estimation of src/lib/quantum/hhl.js (the hhl-linear-systems project). The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "linear_system_lab",
+    "section_title": "Linear system bench",
+    "section_subtitle": "Set the eigenvalues of a 2×2 matrix, the right-hand side b, the register size and the constant C, then read the exact HHL run against the classical solution.",
+    "try_this": [
+      "Put both eigenvalues on the register grid and check that the output matches the classical solution exactly.",
+      "Move one eigenvalue between grid values and find how many register qubits restore the fidelity.",
+      "Point b at the large eigenvalue and watch the success probability fall as the condition number grows."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "hhl_exp_1",
+      "title": "One exact run, and a C that is too large",
+      "goal": "Run HHL on the chapter's worked system and see what C does to the success probability and the answer.",
+      "predict": {
+        "question": "Eigenvalues 1 and 3, b at angle 0°, two register qubits, C = 1. What is the probability that the ancilla reads 1?",
+        "options": [
+          "0.556",
+          "1.000",
+          "0.111"
+        ],
+        "answer": "0.556",
+        "explanation": "b has weight ½ on each eigenvector. The kept amplitudes are 0.707 × 1 and 0.707 × 1/3, and their squares add to 0.5 + 0.056 = 0.556. 0.111 is the worst case, with all of b on the eigenvalue 3."
+      },
+      "steps": [
+        "Set λ₁ to 1.00, λ₂ to 3.00, the angle of b to 0°, the register to 2 qubits and C to 1.00.",
+        "Read κ = 3.000. The register shows two equal bars, at readings 1 and 3: each eigenvalue sits on the grid.",
+        "Read P(ancilla 1) = 0.556, the output state (0.894, −0.447), the classical |x⟩ (0.894, −0.447) and fidelity 1.000.",
+        "Set C to 0.50. Read P(ancilla 1) = 0.139 and fidelity 1.000: a smaller C only costs runs.",
+        "Set C to 2.00. Read P(ancilla 1) = 0.722 and fidelity 0.931: a C above the smallest eigenvalue gives a wrong answer."
+      ]
+    },
+    {
+      "id": "hhl_exp_2",
+      "title": "An eigenvalue between grid values",
+      "goal": "See how a finite phase estimation register limits the accuracy, and how one more qubit fixes it.",
+      "predict": {
+        "question": "Eigenvalues 1 and 2.5, b at angle 0°, C = 1, two register qubits (grid step 1). What happens to the fidelity?",
+        "options": [
+          "It drops below 1, to about 0.97",
+          "It stays exactly 1",
+          "It drops to about 0.5"
+        ],
+        "answer": "It drops below 1, to about 0.97",
+        "explanation": "With two register qubits the grid is 0, 1, 2, 3, so 2.5 is read as a spread over 2 and 3. The rotation divides that component by an average of the wrong values, and the output leans away from |x⟩. A third qubit makes the grid step 0.5 and reads 2.5 exactly."
+      },
+      "steps": [
+        "Set λ₁ to 1.00, λ₂ to 2.50, the angle of b to 0°, C to 1.00 and the register to 2 qubits.",
+        "Look at the register bars: the eigenvalue 2.5 now splits between the readings 2 and 3 (0.213 each) and leaks a little onto 0 and 1, so no bar sits at 2.5.",
+        "Read P(ancilla 1) = 0.614 and fidelity 0.969.",
+        "Set the register to 3 qubits. Read the grid step 0.500, P(ancilla 1) = 0.580 and fidelity 1.000."
+      ]
+    },
+    {
+      "id": "hhl_exp_3",
+      "title": "The condition number and the worst case",
+      "goal": "Put all of b on the large eigenvalue and watch the success probability fall as 1/κ².",
+      "predict": {
+        "question": "b along the eigenvalue 3, the other eigenvalue 0.5, C = 0.5. What is the success probability?",
+        "options": [
+          "About 0.028, that is 1/36",
+          "About 0.111, that is 1/9",
+          "About 0.5"
+        ],
+        "answer": "About 0.028, that is 1/36",
+        "explanation": "With b on one eigenvector the success probability is (C/λ)² = (0.5/3)² = 1/36. Since C equals the smaller eigenvalue, this is 1/κ² with κ = 6. The 1/9 is the same system with the smaller eigenvalue at 1."
+      },
+      "steps": [
+        "Set the register to 3 qubits, λ₁ to 1.00, λ₂ to 3.00, the angle of b to 45° and C to 1.00.",
+        "Read β on smaller λ = 0.000 and β on larger λ = 1.000: b lies on the large eigenvalue.",
+        "Read κ = 3.000, P(ancilla 1) = 0.111 and 9.0 runs per success.",
+        "Set λ₁ to 0.50 and press Set C to the smallest eigenvalue.",
+        "Read κ = 6.000, P(ancilla 1) = 0.028 and 36.0 runs per success: doubling κ quadrupled the runs."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does the HHL algorithm output?",
+      "options": [
+        "A quantum state proportional to A⁻¹|b⟩, normalised",
+        "The N entries of x written to a classical register",
+        "The eigenvalues of A",
+        "The length of the vector x"
+      ],
+      "answer": "A quantum state proportional to A⁻¹|b⟩, normalised",
+      "explanation": "HHL prepares |x⟩ on log₂ N qubits, from which expectation values ⟨x|M|x⟩ can be estimated. It never writes x out, which would take about N runs, and the normalisation throws the length of x away. The eigenvalues sit in a register only temporarily and are uncomputed."
+    },
+    {
+      "question": "How many qubits does amplitude encoding of a vector with 1,024 entries need?",
+      "options": [
+        "10",
+        "1,024",
+        "32",
+        "512"
+      ],
+      "answer": "10",
+      "explanation": "Each qubit doubles the number of amplitudes, so n = log₂ 1024 = 10. The catch is not the qubit count but the cost of preparing a general state of that size, which is on the order of 1,024 gates.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "How many qubits does amplitude encoding of a vector with 1,048,576 entries need?",
+        "answer": 20,
+        "tolerance": 0.5,
+        "explanation": "1,048,576 = 2²⁰, so log₂ N = 20 qubits."
+      }
+    },
+    {
+      "question": "A Hermitian A has eigenvalues 0.5 and 2. What is its condition number κ?",
+      "options": [
+        "4",
+        "1.5",
+        "2.5",
+        "16"
+      ],
+      "answer": "4",
+      "explanation": "κ is the largest eigenvalue size over the smallest: 2/0.5 = 4. 16 is κ², the order of the number of runs without amplitude amplification in the worst case.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A Hermitian matrix has eigenvalues 0.25, 1 and 3. Compute its condition number κ.",
+        "answer": 12,
+        "tolerance": 0.01,
+        "explanation": "κ = 3/0.25 = 12. The middle eigenvalue does not enter."
+      }
+    },
+    {
+      "question": "b lies entirely on an eigenvector with eigenvalue 2, and C = 0.5. What is the probability that the ancilla reads 1?",
+      "options": [
+        "0.0625",
+        "0.25",
+        "0.5",
+        "1"
+      ],
+      "answer": "0.0625",
+      "explanation": "The ancilla amplitude is C/λ = 0.5/2 = 0.25, and the probability is its square, 0.0625. Reading 0.25 as the probability forgets to square the amplitude.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "b lies on an eigenvector with eigenvalue 3, and C = 1. Compute the probability that the ancilla reads 1.",
+        "answer": 0.111,
+        "tolerance": 0.002,
+        "explanation": "The amplitude is C/λ = 1/3, so the probability is 1/9 ≈ 0.111."
+      }
+    },
+    {
+      "question": "For A = [[2, 1], [1, 2]] and b = |0⟩, HHL with C = 1 keeps the vector (2/3, −1/3). What is the first amplitude of the normalised output state?",
+      "options": [
+        "2/√5, about 0.894",
+        "2/3, about 0.667",
+        "0.8",
+        "1/√2, about 0.707"
+      ],
+      "answer": "2/√5, about 0.894",
+      "explanation": "The kept vector has length √(4/9 + 1/9) = √5/3, and dividing gives (2, −1)/√5 = (0.894, −0.447). 0.667 is the entry of x before normalising, and 0.8 is its square, the probability of measuring |0⟩.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "For the same system, compute the expectation value ⟨x|Z|x⟩ = |x₀|² − |x₁|² of the normalised output state (2, −1)/√5.",
+        "answer": 0.6,
+        "tolerance": 0.005,
+        "explanation": "|x₀|² = 4/5 = 0.8 and |x₁|² = 1/5 = 0.2, so ⟨Z⟩ = 0.6."
+      }
+    },
+    {
+      "question": "Without amplitude amplification, how does the number of runs HHL needs for one success grow with the condition number κ in the worst case?",
+      "options": [
+        "As κ², because the success probability can be as small as 1/κ²",
+        "As κ, because C = 1/κ",
+        "As log κ",
+        "It does not depend on κ"
+      ],
+      "answer": "As κ², because the success probability can be as small as 1/κ²",
+      "explanation": "With eigenvalues in [1/κ, 1] the largest safe C is 1/κ, so every factor C/λ is at least 1/κ and the success probability at least 1/κ². Amplitude amplification brings the repetitions down to about κ; that is the κ answer, but it needs amplification.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "The worst-case success probability is 1/κ². How many runs per success does that imply for κ = 20, without amplitude amplification?",
+        "answer": 400,
+        "tolerance": 1,
+        "explanation": "1/(1/κ²) = κ² = 400 runs."
+      }
+    },
+    {
+      "question": "Which of these is NOT one of the conditions in Aaronson's 'Read the fine print' for an HHL speedup?",
+      "options": [
+        "The matrix A must have only positive entries",
+        "The state |b⟩ must be preparable quickly",
+        "A must be sparse or otherwise efficiently simulable, and well-conditioned",
+        "Only an expectation value of |x⟩ may be needed, not all of x"
+      ],
+      "answer": "The matrix A must have only positive entries",
+      "explanation": "The signs of the entries do not matter. The four conditions are fast loading of b, fast access to A (sparse or block-encoded), a small condition number, and an output read as an expectation value. Each one, if it fails, costs about N steps and can erase the speedup."
+    }
+  ]
+}

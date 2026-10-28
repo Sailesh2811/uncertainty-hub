@@ -19,6 +19,7 @@ import app.routes.lessons as lessons_route
 from app.routes.lessons import get_lesson
 from app.services import entitlements
 from app.services.access import TRACK_ORDER
+from app.services.course_certificates import COURSES
 from app.services.entitlements import COURSE_OF, FREE_LESSONS, Entitlements
 from app.services.lesson_content import LEVELS, _lesson_paths
 
@@ -49,8 +50,10 @@ def test_roster_matches_the_content_tree():
 
 
 def test_the_free_lessons_open_the_curriculum():
-    assert FREE_LESSONS == ("qubits_states", "single_gates")
-    assert TRACK_ORDER["beginner"][:2] == list(FREE_LESSONS)
+    # The first two lessons, then the whole Mathematical Toolkit (Course 0).
+    assert FREE_LESSONS[:2] == ("qubits_states", "single_gates")
+    assert TRACK_ORDER["beginner"][:2] == list(FREE_LESSONS[:2])
+    assert FREE_LESSONS[2:] == {key: ids for key, _, ids in COURSES}["toolkit"]
 
 
 def test_every_lesson_belongs_to_a_course():

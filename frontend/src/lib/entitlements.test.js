@@ -42,8 +42,10 @@ describe('free lists', () => {
     expect(sizes.map((s) => s.free)).toEqual([2, 2, 2, 1])
   })
 
-  it('open the curriculum at the first course', () => {
-    expect(COURSES[0].lessons.slice(0, 2)).toEqual(FREE_LESSONS)
+  it('open the curriculum at Course 1, and open all of Course 0', () => {
+    const foundations = COURSES.find((c) => c.key === 'foundations')
+    expect(FREE_LESSONS.slice(0, 2)).toEqual(foundations.lessons.slice(0, 2))
+    expect(FREE_LESSONS.slice(2)).toEqual(COURSES.find((c) => c.prelude).lessons)
   })
 })
 

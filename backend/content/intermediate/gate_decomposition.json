@@ -1,0 +1,199 @@
+{
+  "id": "gate_decomposition",
+  "title": "Gate Sets and Decomposition",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/GateDecompositionChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/quantum/decompose.js, which builds on the matrix core of densityMatrix.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "decomposition_lab",
+    "section_title": "Decomposition bench",
+    "section_subtitle": "Break a one-qubit gate into rotations and native gates, build two- and three-qubit gates from CNOTs, and search H and T words for a rotation.",
+    "try_this": [
+      "Pick H, then T, then the (3, 4, 5) gate, and compare how many pulses each costs on IBM hardware.",
+      "Compare the CNOT counts of CZ, SWAP, controlled-S and controlled-H with the fewest possible.",
+      "Search H and T words for Rz(22.5°) and watch how slowly the error falls with length."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "dec_exp_1",
+      "title": "How many pulses a gate costs",
+      "goal": "See that the pulse count of a one-qubit gate on IBM hardware depends only on its Euler angle γ.",
+      "predict": {
+        "question": "On an IBM device, rz is free and sx is a pulse. How many sx pulses does H need?",
+        "options": [
+          "None",
+          "One",
+          "Two"
+        ],
+        "answer": "One",
+        "explanation": "H has γ = 90°, a quarter turn about y, and one sx supplies exactly that turn once rz gates on either side point it the right way. So H is rz(90°) sx rz(90°). Two pulses are needed only when γ is neither 0, 90° nor 180°."
+      },
+      "steps": [
+        "In One qubit mode, pick H. Read γ = 90.0°, the shortest IBM form rz(90.0°) sx rz(90.0°), and Pulses = 1.",
+        "Read the global phase of the IBM form: 45.0°. Notice that Matches up to phase says yes.",
+        "Pick T. Read γ = 0.0°, the form rz(45.0°) and Pulses = 0.",
+        "Pick the (3, 4, 5) gate. Read γ = 106.3° and Pulses = 2.",
+        "Pick Axis and angle and set the angle to 180°, the axis 45° from z and 0° from x. Read γ = 90.0° and Pulses = 1: this rotation is H up to a phase."
+      ]
+    },
+    {
+      "id": "dec_exp_2",
+      "title": "The price of a SWAP",
+      "goal": "Compare the CNOT cost of common gates with the fewest CNOTs each one needs.",
+      "predict": {
+        "question": "How many CNOTs does a SWAP need, at the fewest?",
+        "options": [
+          "One",
+          "Two",
+          "Three"
+        ],
+        "answer": "Three",
+        "explanation": "SWAP fails the two-CNOT test: the trace of γ(SWAP) is ±4i, not real. Three CNOTs suffice for every two-qubit gate, so SWAP needs exactly three, the most any two-qubit gate needs."
+      },
+      "steps": [
+        "In CNOT circuits mode, pick CZ. Read CNOTs = 1 and Fewest CNOTs possible = 1.",
+        "Pick SWAP. Read CNOTs = 3 and Fewest CNOTs possible = 3.",
+        "Pick Controlled-S (ABC). Read CNOTs = 2, Fewest CNOTs possible = 2 and One-qubit gates = 4.",
+        "Pick Controlled-H. Read CNOTs = 1: this controlled gate needs only one.",
+        "Pick Toffoli. Read CNOTs = 6, T and T† gates = 7, and Equals the target = yes."
+      ]
+    },
+    {
+      "id": "dec_exp_3",
+      "title": "Approximating a rotation by brute force",
+      "goal": "See how slowly the best H and T word improves as it gets longer.",
+      "predict": {
+        "question": "Search every H and T word up to length 10 for Rz(22.5°). What is the best error?",
+        "options": [
+          "Below 0.01",
+          "About 0.1",
+          "0.196, no better than doing nothing"
+        ],
+        "answer": "0.196, no better than doing nothing",
+        "explanation": "No word of length 10 or less comes closer to Rz(22.5°) than the empty word, whose error is 0.196. Short words reach only a few unitaries, so brute force needs long words for small errors, which is why compilers use smarter methods."
+      },
+      "steps": [
+        "In H and T search mode, set θ to 22.5° and the longest word to 10. Press Search.",
+        "Read the best error 0.196 and the best word: empty (do nothing).",
+        "Set the longest word to 11 and press Search. Read the best error 0.158 and T gates in it = 6.",
+        "Set the longest word to 19 and press Search. Read the best error 0.056 and T gates in it = 11.",
+        "Set θ to 45° and the longest word to 5, and press Search. Read the best error 0.000 and the best word T."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Write H as a global phase times Rz(β) Ry(γ) Rz(δ). What is γ?",
+      "options": [
+        "0°",
+        "45°",
+        "90°",
+        "180°"
+      ],
+      "answer": "90°",
+      "explanation": "γ = 2 atan2(|U10|, |U00|), and both entries of the first column of H have size 1/√2, so γ = 2 × 45° = 90°. A common slip is to stop at 45°, forgetting the factor 2 that comes from the half angles in Ry.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Find the Euler angle γ of H = (1/√2)[[1, 1], [1, −1]] in the ZYZ decomposition, in degrees.",
+        "unit": "degrees",
+        "answer": 90,
+        "tolerance": 0.5,
+        "explanation": "γ = 2 atan2(1/√2, 1/√2) = 2 × 45° = 90°."
+      }
+    },
+    {
+      "question": "Why does an rz gate cost no time and add no error on IBM hardware?",
+      "options": [
+        "It is done by shifting the phase of all later pulses, so no pulse is played",
+        "It is a very short pulse that the calibration makes perfect",
+        "It is skipped, because a rotation about z never changes a state",
+        "It is applied to the readout result after measurement"
+      ],
+      "answer": "It is done by shifting the phase of all later pulses, so no pulse is played",
+      "explanation": "A virtual Z changes the phase reference of every later pulse, which has the same effect as turning the qubit about z. No pulse is played, so there is nothing to take time or go wrong. It is not skipped: Rz changes superpositions such as |+⟩, and dropping it would give the wrong answer."
+    },
+    {
+      "question": "How many CNOTs does a SWAP need, with any one-qubit gates allowed?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": "3",
+      "explanation": "SWAP is three CNOTs, the middle one reversed, and no circuit with fewer works: the trace of γ(SWAP) is not real, which rules out two. Three is also the most any two-qubit gate needs. Thinking SWAP is cheap because it only moves qubits is the common mistake.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "What is the fewest CNOTs, with any one-qubit gates around them, that makes a SWAP?",
+        "answer": 3,
+        "tolerance": 0,
+        "explanation": "SWAP = CNOT₀₁ CNOT₁₀ CNOT₀₁, and the two-CNOT test fails for SWAP, so three is the minimum."
+      }
+    },
+    {
+      "question": "The controlled-U construction of Nielsen and Chuang puts a phase gate P(α) on the control. Why is it needed?",
+      "options": [
+        "The global phase of U becomes a relative phase between the control's |0⟩ and |1⟩ branches",
+        "It corrects an error made by the second CNOT",
+        "It converts the CNOTs into CZ gates",
+        "It is not needed; it is a convention"
+      ],
+      "answer": "The global phase of U becomes a relative phase between the control's |0⟩ and |1⟩ branches",
+      "explanation": "A global phase is invisible for U alone, but in controlled-U it multiplies only the branch where the control is |1⟩. That makes it a relative phase, which changes interference. The phase gate on the control restores it. Treating every phase as global is the mistake."
+    },
+    {
+      "question": "The Toffoli circuit of Nielsen and Chuang uses six CNOTs. How many T or T† gates does it use?",
+      "options": [
+        "4",
+        "6",
+        "7",
+        "9"
+      ],
+      "answer": "7",
+      "explanation": "The circuit has fifteen gates: two H, six CNOTs and seven T or T†. On a fault-tolerant machine those seven gates set the cost, since each needs a magic state. Counting only the T gates and not T† gives 4, a common slip; T† costs the same as T.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "How many T or T† gates are in the standard Toffoli circuit of six CNOTs?",
+        "answer": 7,
+        "tolerance": 0,
+        "explanation": "Two H, six CNOTs and seven T or T† make the fifteen gates of Nielsen and Chuang Fig. 4.9."
+      }
+    },
+    {
+      "question": "How many real parameters does a two-qubit unitary have, once the global phase is dropped?",
+      "options": [
+        "3",
+        "8",
+        "15",
+        "16"
+      ],
+      "answer": "15",
+      "explanation": "A 4 × 4 unitary has 4² = 16 real parameters, and dropping the global phase leaves 15. In the KAK form, 12 of them sit in the four one-qubit gates and 3 in the core. Choosing 16 forgets to drop the phase; 8 is the number of real values in a 2 × 2 complex matrix, not a 4 × 4 one.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "How many real parameters does a two-qubit unitary have, up to global phase?",
+        "answer": 15,
+        "tolerance": 0,
+        "explanation": "4ⁿ − 1 with n = 2 gives 15."
+      }
+    },
+    {
+      "question": "By the method of Ross and Selinger, about how many T gates does an Rz(θ) cost to accuracy ε = 10⁻¹⁰?",
+      "options": [
+        "About 10",
+        "About 100",
+        "About 10,000",
+        "Exactly 1, since T is a rotation about z"
+      ],
+      "answer": "About 100",
+      "explanation": "The count is about 3 log₂(1/ε) = 3 × 33.2 ≈ 100. T alone gives only multiples of 45°, so a general angle needs a long word of H and T. Brute force over short words would need far more.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Estimate 3 log₂(1/ε) for ε = 10⁻¹⁰, the T count of one rotation by Ross and Selinger.",
+        "answer": 99.7,
+        "tolerance": 1.5,
+        "explanation": "log₂(10¹⁰) = 33.2, and 3 × 33.2 = 99.7."
+      }
+    }
+  ]
+}

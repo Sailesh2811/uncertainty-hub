@@ -14,7 +14,15 @@ import { setNoteAllowance } from './notebook/noteAllowance.js'
 
 // Mirrors FREE_LESSONS and FREE_PROJECTS in app/services/entitlements.py;
 // entitlements.test.js reads the Python and holds them equal.
-export const FREE_LESSONS = ['qubits_states', 'single_gates']
+export const FREE_LESSONS = [
+  'qubits_states', 'single_gates',
+  // The Mathematical Toolkit (Course 0) is free, as on the server.
+  'complex_numbers',
+  'vectors_and_kets',
+  'matrices_and_operators',
+  'tensor_products',
+  'probability_for_quantum',
+]
 export const FREE_PROJECTS = [
   'quantum-random-number-generator',
   'bell-state-entanglement-chsh',

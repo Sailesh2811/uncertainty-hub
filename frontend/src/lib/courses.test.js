@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { TRACKS, LESSON_TITLES } from './lessons.js'
+import { TRACKS, LESSON_TITLES, PRELUDE_LESSONS } from './lessons.js'
 import { COURSES, COURSE_OF, courseFor, courseLessons, courseSpan, courseProgress } from './courses.js'
 import { hasProjectWorkspace } from './projectWorkspaces.js'
 
@@ -17,8 +17,12 @@ describe('course table', () => {
     }
   })
 
-  it('numbers the courses in reading order', () => {
-    COURSES.forEach((course, i) => expect(course.number).toBe(i + 1))
+  it('numbers the courses in reading order, from Course 0', () => {
+    COURSES.forEach((course, i) => expect(course.number).toBe(i))
+    expect(COURSES[0].prelude).toBe(true)
+    expect(COURSES.filter((c) => c.prelude)).toHaveLength(1)
+    // The prelude's lessons are exactly the ones the reading path skips.
+    expect([...PRELUDE_LESSONS].sort()).toEqual([...COURSES[0].lessons].sort())
     expect(new Set(COURSES.map((c) => c.key)).size).toBe(COURSES.length)
   })
 
@@ -82,7 +86,7 @@ describe('course progress', () => {
   const all = () => true
 
   it('counts only reachable lessons, and points at the first one left', () => {
-    const course = COURSES[0]
+    const course = COURSES.find((c) => c.key === 'foundations')
     const completed = new Set(['qubits_states', 'single_gates'])
     const progress = courseProgress(course, completed, { isReachable: all })
     expect(progress).toMatchObject({ total: 5, reachable: 5, done: 2 })
@@ -90,7 +94,7 @@ describe('course progress', () => {
   })
 
   it('treats a locked lesson as out of reach rather than incomplete', () => {
-    const course = COURSES[0]
+    const course = COURSES.find((c) => c.key === 'foundations')
     const free = new Set(['qubits_states', 'single_gates', 'superposition'])
     const progress = courseProgress(course, new Set(free), {
       isReachable: (id) => free.has(id),

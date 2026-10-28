@@ -1,0 +1,191 @@
+{
+  "id": "adiabatic_computing",
+  "title": "Adiabatic Computing and Annealing",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/AdiabaticComputingChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/quantum/adiabatic.js, exact evolution of small systems along H(s) = (1 − s)H0 + s HP. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "adiabatic_lab",
+    "section_title": "Adiabatic run bench",
+    "section_subtitle": "Choose a problem, a run time and a schedule. Read the spectrum along the path, how closely the state follows the ground state, the final success and the minimum gap.",
+    "try_this": [
+      "Sweep two levels through their crossing and compare the success with the Landau-Zener formula.",
+      "Find the run time at which the three-qubit Ising instance succeeds nine times in ten, with each schedule.",
+      "Run search at N = 64 and N = 256 with the same run time, and see which schedule survives the larger N."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "adiabatic_exp_1",
+      "title": "One crossing, three speeds",
+      "goal": "Check the Landau-Zener formula against an exact run, and see how fast success rises as the sweep slows.",
+      "predict": {
+        "question": "The two-level sweep with coupling 0.5 crosses at rate v = 40/T. With the linear schedule and T = 40, so v = 1, what is the chance of ending in the ground state?",
+        "options": [
+          "About 0.79",
+          "About 0.21",
+          "Exactly 1, because the run is slow"
+        ],
+        "answer": "About 0.79",
+        "explanation": "The jump probability is exp(−2π × 0.25 / 1) = exp(−π/2) = 0.208, so the ground state keeps 1 − 0.208 = 0.792. A finite run is never perfectly adiabatic; 0.21 is the jump, not the success."
+      },
+      "steps": [
+        "Choose Two-level sweep and the Linear schedule.",
+        "Set T to 20, so v = 2. Read Success 0.544 and Landau-Zener, 1 − P, 0.544: the formula's chance of staying in the ground state.",
+        "Set T to 40, so v = 1. Read Success 0.792 and the formula's 0.792.",
+        "Set T to 80, so v = 0.5. Read Success 0.957. The jump fell from 0.208 to 0.043, which is 0.208²: doubling the time squared the jump probability.",
+        "Read the Minimum gap 1.0000, at s 0.500: the gap 2a at the crossing."
+      ]
+    },
+    {
+      "id": "adiabatic_exp_2",
+      "title": "The gap and the schedule",
+      "goal": "Measure how long the three-qubit Ising instance needs, and what slowing near the gap buys.",
+      "predict": {
+        "question": "The instance has minimum gap 0.481 and time scale 5.0. At T = 10, which schedule ends with the higher success?",
+        "options": [
+          "Gap-adapted: about 0.95 against 0.70",
+          "Linear: about 0.95 against 0.70",
+          "Both the same, since T is the same"
+        ],
+        "answer": "Gap-adapted: about 0.95 against 0.70",
+        "explanation": "With the same total time, the adapted schedule moves fast where the gap is wide and slowly near s = 0.664, where the gap is smallest. The linear schedule spends equal time everywhere and rushes the narrow part."
+      },
+      "steps": [
+        "Choose Ising, 3 qubits and the Linear schedule.",
+        "Read the Minimum gap 0.4809, at s 0.665, and the Time scale 5.0.",
+        "Set T to 5. Read Success 0.471.",
+        "Set T to 10. Read Success 0.702. Switch to Gap-adapted and read 0.949.",
+        "Switch back to Linear and set T to 20. Read Success 0.946."
+      ]
+    },
+    {
+      "id": "adiabatic_exp_3",
+      "title": "Search at two sizes",
+      "goal": "See that the linear schedule needs time proportional to N while the adapted schedule needs about √N.",
+      "predict": {
+        "question": "At T = 100 the gap-adapted schedule finds the marked item among N = 64 with success 1.000. Quadruple N to 256 and keep T = 100. What happens to the adapted run?",
+        "options": [
+          "It stays near 1: about 0.99",
+          "It falls to about a quarter",
+          "It falls to about 0.26, like the linear run"
+        ],
+        "answer": "It stays near 1: about 0.99",
+        "explanation": "The adapted schedule needs T of order √N, and √256 is only twice √64. The linear schedule needs order N, four times more, and falls from 0.708 to 0.264."
+      },
+      "steps": [
+        "Choose Search, N = 64, and set T to 100.",
+        "With Linear, read Success 0.708 and the Minimum gap 0.1250.",
+        "Switch to Gap-adapted. Read Success 1.000.",
+        "Choose N = 256. Read the Minimum gap 0.0625 and Success 0.991.",
+        "Switch to Linear. Read Success 0.264."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does the adiabatic theorem say?",
+      "options": [
+        "A system that starts in the ground state of H(0) stays close to the instantaneous ground state if H changes slowly compared with the gap",
+        "A system always ends in the ground state of the final Hamiltonian, whatever the run time",
+        "A system exchanges no heat with its surroundings while H changes",
+        "The energy of a system is conserved while H changes"
+      ],
+      "answer": "A system that starts in the ground state of H(0) stays close to the instantaneous ground state if H changes slowly compared with the gap",
+      "explanation": "The theorem is about speed measured against the gap. A fast change leaves weight on excited states, so the final state is not guaranteed. Adiabatic here does not mean no heat, and the energy changes because H itself changes."
+    },
+    {
+      "question": "Two levels with coupling a = 0.5 cross at rate v = 2. What is the Landau-Zener jump probability exp(−2πa²/v)?",
+      "options": [
+        "About 0.456",
+        "About 0.208",
+        "About 0.043",
+        "0"
+      ],
+      "answer": "About 0.456",
+      "explanation": "2π × 0.25 / 2 = π/4, and exp(−π/4) = 0.456. A faster sweep makes the jump more likely: at v = 1 it is 0.208. The jump is never exactly zero for a finite rate.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute the Landau-Zener jump probability exp(−2πa²/v) for a = 0.5 and v = 2.",
+        "answer": 0.456,
+        "tolerance": 0.005,
+        "explanation": "2π × 0.25 / 2 = π/4 = 0.785, and exp(−0.785) = 0.456."
+      }
+    },
+    {
+      "question": "In adiabatic search over N items, what is the minimum gap of H(s), and where is it?",
+      "options": [
+        "1/√N, at s = ½",
+        "1/N, at s = ½",
+        "1/√N, at s = 1",
+        "1, at every s"
+      ],
+      "answer": "1/√N, at s = ½",
+      "explanation": "The gap is g(s) = √(1 − 4(1 − 1/N)s(1 − s)). At s = ½ it equals √(1/N). Confusing it with 1/N would predict a run time of N² for the linear schedule instead of N.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Adiabatic search over N = 400 items: compute the minimum gap 1/√N.",
+        "answer": 0.05,
+        "tolerance": 0.001,
+        "explanation": "√400 = 20, so the minimum gap is 1/20 = 0.05."
+      }
+    },
+    {
+      "question": "Along a path, max |⟨1|dH/ds|0⟩| = 1 and the minimum gap is 0.1. What run time scale does the standard adiabatic condition give?",
+      "options": [
+        "100",
+        "10",
+        "1",
+        "1,000"
+      ],
+      "answer": "100",
+      "explanation": "The condition is T ≫ max |⟨1|dH/ds|0⟩| / $\\Delta_{\\min}^2$ = 1 / 0.01 = 100. Dividing by the gap rather than its square gives 10, which underestimates the time by the same factor again.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Compute the adiabatic time scale max |⟨1|dH/ds|0⟩| / $\\Delta_{\\min}^2$ for a coupling of 1 and a minimum gap of 0.1.",
+        "answer": 100,
+        "tolerance": 0.5,
+        "explanation": "0.1 squared is 0.01, and 1 / 0.01 = 100."
+      }
+    },
+    {
+      "question": "Choose exactly one of three items worth 3, 2 and 1, with f(x) = −3x₁ − 2x₂ − x₃ + 4(x₁ + x₂ + x₃ − 1)². What is the minimum of f?",
+      "options": [
+        "−3, at 100",
+        "−5, at 110",
+        "−6, at 111",
+        "0, at 000"
+      ],
+      "answer": "−3, at 100",
+      "explanation": "On allowed strings the penalty is 0, and the best allowed choice is item 1, f = −3. Taking items 1 and 2 earns 5 but pays a penalty of 4, giving −1. Forgetting the penalty gives −5 or −6, which are forbidden strings.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Find the minimum value of f(x) = −3x₁ − 2x₂ − x₃ + 4(x₁ + x₂ + x₃ − 1)² over the eight bit strings.",
+        "answer": -3,
+        "tolerance": 0.01,
+        "explanation": "f(100) = −3 + 0 = −3. Every string with two or three ones pays at least 4 in penalty, and 000 pays 4, so nothing goes lower."
+      }
+    },
+    {
+      "question": "Why might a quantum annealer be weaker than a general adiabatic quantum computer?",
+      "options": [
+        "Its Hamiltonians are stoquastic, and there is complexity evidence that stoquastic Hamiltonians are weaker than general ones",
+        "It has fewer qubits than any circuit computer",
+        "Its Hamiltonians are diagonal at every point of the path",
+        "It is proven that annealers can be simulated efficiently by classical computers"
+      ],
+      "answer": "Its Hamiltonians are stoquastic, and there is complexity evidence that stoquastic Hamiltonians are weaker than general ones",
+      "explanation": "A transverse field plus an Ising cost has only nonpositive off-diagonal entries. The universality proof of Aharonov and coauthors needs more general Hamiltonians. This is evidence, not proof: no efficient classical simulation of all stoquastic runs is known."
+    },
+    {
+      "question": "How is QAOA related to adiabatic computing?",
+      "options": [
+        "Cutting the adiabatic path into p alternating layers of $e^{-i\\gamma H_P}$ and $e^{-i\\beta H_0}$ gives a QAOA circuit; with angles from a slow schedule it approaches the adiabatic run as p grows",
+        "QAOA is the same as adiabatic computing at p = 1",
+        "QAOA needs no problem Hamiltonian",
+        "QAOA requires a stoquastic driver that annealers lack"
+      ],
+      "answer": "Cutting the adiabatic path into p alternating layers of $e^{-i\\gamma H_P}$ and $e^{-i\\beta H_0}$ gives a QAOA circuit; with angles from a slow schedule it approaches the adiabatic run as p grows",
+      "explanation": "Farhi, Goldstone and Gutmann built QAOA as a discretised path. With one layer the circuit is far from the slow run; in the chapter's example 20 layers reach 0.913 against 0.946 for the continuous run. QAOA then tunes the angles, which can beat the schedule they came from."
+    }
+  ]
+}

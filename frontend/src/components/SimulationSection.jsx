@@ -42,6 +42,38 @@ const IonTrapLab = lazy(() => import('./simulators/IonTrapLab'))
 const NvSensorLab = lazy(() => import('./simulators/NvSensorLab'))
 const CryoSystemLab = lazy(() => import('./simulators/CryoSystemLab'))
 const DensityMatrixLab = lazy(() => import('./simulators/DensityMatrixLab'))
+const ChannelLab = lazy(() => import('./simulators/ChannelLab'))
+const DistinguishLab = lazy(() => import('./simulators/DistinguishLab'))
+const EntropyLab = lazy(() => import('./simulators/EntropyLab'))
+const BellTestLab = lazy(() => import('./simulators/BellTestLab'))
+const QkdLab = lazy(() => import('./simulators/QkdLab'))
+const E91Lab = lazy(() => import('./simulators/E91Lab'))
+const KeyPipelineLab = lazy(() => import('./simulators/KeyPipelineLab'))
+const RepeaterLab = lazy(() => import('./simulators/RepeaterLab'))
+const PqcLab = lazy(() => import('./simulators/PqcLab'))
+const DecompositionLab = lazy(() => import('./simulators/DecompositionLab'))
+const RoutingLab = lazy(() => import('./simulators/RoutingLab'))
+const RealRunLab = lazy(() => import('./simulators/RealRunLab'))
+const PulseLab = lazy(() => import('./simulators/PulseLab'))
+const BenchmarkLab = lazy(() => import('./simulators/BenchmarkLab'))
+const RamseyLab = lazy(() => import('./simulators/RamseyLab'))
+const LimitsLab = lazy(() => import('./simulators/LimitsLab'))
+const EntangledProbeLab = lazy(() => import('./simulators/EntangledProbeLab'))
+const FieldSensorLab = lazy(() => import('./simulators/FieldSensorLab'))
+const ComplexLab = lazy(() => import('./simulators/ComplexLab'))
+const KetLab = lazy(() => import('./simulators/KetLab'))
+const MatrixLab = lazy(() => import('./simulators/MatrixLab'))
+const TensorLab = lazy(() => import('./simulators/TensorLab'))
+const ProbabilityLab = lazy(() => import('./simulators/ProbabilityLab'))
+const QueryLab = lazy(() => import('./simulators/QueryLab'))
+const LowerBoundLab = lazy(() => import('./simulators/LowerBoundLab'))
+const ComplexityLab = lazy(() => import('./simulators/ComplexityLab'))
+const LinearSystemLab = lazy(() => import('./simulators/LinearSystemLab'))
+const DequantizationLab = lazy(() => import('./simulators/DequantizationLab'))
+const ClusterStateLab = lazy(() => import('./simulators/ClusterStateLab'))
+const AdiabaticLab = lazy(() => import('./simulators/AdiabaticLab'))
+const PhotonicLab = lazy(() => import('./simulators/PhotonicLab'))
+const BosonicCodeLab = lazy(() => import('./simulators/BosonicCodeLab'))
 
 const RESEARCH_SIMULATORS = {
   quantum_machine_learning: QMLSimulator,
@@ -55,6 +87,134 @@ const RESEARCH_SIMULATORS = {
 const TOPIC_LABS = {
   density_matrices: {
     Component: DensityMatrixLab,
+    includeStandard: false,
+  },
+  quantum_channels: {
+    Component: ChannelLab,
+    includeStandard: false,
+  },
+  distance_measures: {
+    Component: DistinguishLab,
+    includeStandard: false,
+  },
+  quantum_entropy: {
+    Component: EntropyLab,
+    includeStandard: false,
+  },
+  bell_inequalities: {
+    Component: BellTestLab,
+    includeStandard: false,
+  },
+  quantum_key_distribution: {
+    Component: QkdLab,
+    includeStandard: false,
+  },
+  entanglement_based_qkd: {
+    Component: E91Lab,
+    includeStandard: false,
+  },
+  qkd_in_practice: {
+    Component: KeyPipelineLab,
+    includeStandard: false,
+  },
+  quantum_repeaters: {
+    Component: RepeaterLab,
+    includeStandard: false,
+  },
+  post_quantum_cryptography: {
+    Component: PqcLab,
+    includeStandard: false,
+  },
+  gate_decomposition: {
+    Component: DecompositionLab,
+    includeStandard: false,
+  },
+  transpilation_and_routing: {
+    Component: RoutingLab,
+    includeStandard: false,
+  },
+  running_on_hardware: {
+    Component: RealRunLab,
+    includeStandard: false,
+  },
+  pulse_level_control: {
+    Component: PulseLab,
+    includeStandard: false,
+  },
+  benchmarking: {
+    Component: BenchmarkLab,
+    includeStandard: false,
+  },
+  ramsey_interferometry: {
+    Component: RamseyLab,
+    includeStandard: false,
+  },
+  quantum_limits: {
+    Component: LimitsLab,
+    includeStandard: false,
+  },
+  entangled_probes: {
+    Component: EntangledProbeLab,
+    includeStandard: false,
+  },
+  sensors_in_the_field: {
+    Component: FieldSensorLab,
+    includeStandard: false,
+  },
+  complex_numbers: {
+    Component: ComplexLab,
+    includeStandard: false,
+  },
+  vectors_and_kets: {
+    Component: KetLab,
+    includeStandard: false,
+  },
+  matrices_and_operators: {
+    Component: MatrixLab,
+    includeStandard: false,
+  },
+  tensor_products: {
+    Component: TensorLab,
+    includeStandard: false,
+  },
+  probability_for_quantum: {
+    Component: ProbabilityLab,
+    includeStandard: false,
+  },
+  query_complexity: {
+    Component: QueryLab,
+    includeStandard: false,
+  },
+  optimality_of_grover: {
+    Component: LowerBoundLab,
+    includeStandard: false,
+  },
+  complexity_classes: {
+    Component: ComplexityLab,
+    includeStandard: false,
+  },
+  hhl_algorithm: {
+    Component: LinearSystemLab,
+    includeStandard: false,
+  },
+  dequantization: {
+    Component: DequantizationLab,
+    includeStandard: false,
+  },
+  measurement_based_computing: {
+    Component: ClusterStateLab,
+    includeStandard: false,
+  },
+  adiabatic_computing: {
+    Component: AdiabaticLab,
+    includeStandard: false,
+  },
+  photonic_computing: {
+    Component: PhotonicLab,
+    includeStandard: false,
+  },
+  bosonic_codes: {
+    Component: BosonicCodeLab,
     includeStandard: false,
   },
   grovers_algorithm: {

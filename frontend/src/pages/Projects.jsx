@@ -97,6 +97,16 @@ const LEVELS = [
           { cite: 'Quantum cryptography: Public key distribution and coin tossing by Bennett & Brassard (1984/2014)', arxiv: '2003.06557' },
         ],
       },
+      {
+        tag: 'Simulation',
+        slug: 'statevector-simulator-from-scratch',
+        title: 'Build a Statevector Simulator from Scratch',
+        description:
+          'Write the program every quantum simulator starts as. Store a state as a vector of complex amplitudes, apply gates as matrices, lift a one-qubit gate onto any qubit of many with tensor products, add CNOT, measure by sampling the squared amplitudes, and check your simulator against a Bell pair and a GHZ state. Every idea in the Mathematical Toolkit, used once.',
+        papers: [
+          { cite: 'QuEST and High Performance Simulation of Quantum Computers by Jones, Brown, Bush & Benjamin (2019)', arxiv: '1802.08032' },
+        ],
+      },
     ],
   },
   {
@@ -181,6 +191,17 @@ const LEVELS = [
           { cite: 'Efficient Method for Computing the Maximum-Likelihood Quantum State from Measurements with Additive Gaussian Noise by Smolin, Gambetta & Smith (2012)', arxiv: '1106.5458' },
         ],
       },
+      {
+        tag: 'Sensing',
+        slug: 'ramsey-magnetometer',
+        title: 'Build a Ramsey Magnetometer from a Diamond Spin',
+        description:
+          'Turn one nitrogen vacancy spin into a magnetometer. Simulate Ramsey fringes with photon shot noise, watch dephasing shrink them, find the wait time that gives the smallest field error, fit an unknown field from counts, use a spin echo to catch an oscillating field, and compute the sensitivity in tesla per root hertz. This is how diamond sensors image currents in chips and neurons.',
+        papers: [
+          { cite: 'Quantum sensing by Degen, Reinhard & Cappellaro (2017)', arxiv: '1611.02427' },
+          { cite: 'Sensitivity optimization for NV-diamond magnetometry by Barry et al. (2020)', arxiv: '1903.08176' },
+        ],
+      },
     ],
   },
   {
@@ -252,6 +273,28 @@ const LEVELS = [
           'Assign jobs to two machines with QAOA, where most bitstrings are illegal schedules. Encode the rule "each job on one machine" as a penalty, compute how large the penalty must be, and see that it buys legality but not optimality. Then use an XY mixer that never leaves the legal schedules, count the CNOTs on a line of qubits, and compare everything with random guessing and a greedy rule.',
         papers: [
           { cite: 'From the Quantum Approximate Optimization Algorithm to a Quantum Alternating Operator Ansatz by Hadfield et al. (2019)', arxiv: '1709.03489' },
+        ],
+      },
+      {
+        tag: 'Hardware',
+        slug: 'transpile-and-run-on-ibm',
+        title: 'Transpile a Circuit and Run It on IBM Quantum Hardware',
+        description:
+          'Take a small algorithm from the page to a real chip. Decompose it into the native gates, place and route it on a heavy hex coupling map and count what the SWAPs cost, predict its histogram from the device calibration, correct readout errors with the confusion matrix, and compare the prediction with a simulated run, then send it to a real chip from the Sandbox. This is the path every result on today\u2019s hardware travels.',
+        papers: [
+          { cite: 'Tackling the Qubit Mapping Problem for NISQ-Era Quantum Devices by Li, Ding & Xie (2019)', arxiv: '1809.02573' },
+          { cite: 'Mitigating measurement errors in multiqubit experiments by Bravyi, Sheldon, Kandala, Mckay & Gambetta (2021)', arxiv: '2006.14044' },
+        ],
+      },
+      {
+        tag: 'Computing Models',
+        slug: 'cluster-state-mbqc',
+        title: 'Compute by Measurement on a Cluster State',
+        description:
+          'Run a computation with no gates after the start. Build a linear cluster state with CZ gates and check its stabilizers, teleport a qubit along the wire by measuring its neighbour, apply a chosen rotation through the measurement angle, track the Pauli byproducts and correct later angles for them, and finish with a two-qubit gate on a small two-dimensional cluster. This is how photonic and fusion-based machines are designed to compute.',
+        papers: [
+          { cite: 'A One-Way Quantum Computer by Raussendorf & Briegel (2001)', arxiv: 'quant-ph/0010033' },
+          { cite: 'Measurement-based quantum computation on cluster states by Raussendorf, Browne & Briegel (2003)', arxiv: 'quant-ph/0301052' },
         ],
       },
     ],
