@@ -310,6 +310,10 @@ export const STATIC_SEO = {
     title: HOME_TITLE,
     description: DEFAULT_DESCRIPTION,
   },
+  '/path': {
+    title: 'Q-Path: A Guided Quantum Computing Learning Path',
+    description: 'Follow one path through quantum computing. Every lesson, 3D hardware lab, practice test and capstone project in the order to meet them, with your own place on it marked.',
+  },
   '/learn': {
     title: `Quantum Computing Courses: ${LESSON_COUNT} Lessons, Beginner to Research`,
     description: 'Seven step-by-step quantum computing courses, from one qubit through protocols, algorithms, error correction and the hardware itself. Every lesson pairs theory and math with a simulation.',
