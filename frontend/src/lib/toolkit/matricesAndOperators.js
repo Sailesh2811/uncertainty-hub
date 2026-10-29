@@ -1,6 +1,6 @@
 /**
- * Matrices and operators: the maths of the third lesson of the Mathematical
- * Toolkit course.
+ * Matrices and operators: the maths of the third lesson of QTM 01,
+ * Mathematical Methods for Quantum Technologies.
  *
  * Small and self-contained on purpose, like its siblings in this folder. A
  * complex number is { re, im }, a ket is an array of two complex numbers and
@@ -182,6 +182,23 @@ export function eigen(A, tol = 1e-9) {
   })
   const defective = maxDiff(pairs[0].vector, pairs[1].vector) < 1e-6
   return { pairs, defective }
+}
+
+/**
+ * f(A) = Σ f(λ) |v⟩⟨v| for a Hermitian 2 × 2, from its eigenpairs. f takes
+ * and returns a complex number { re, im }. Only for Hermitian A, whose
+ * eigenvectors are orthonormal; the chapter's part 06 uses it for A² and
+ * for e^{−iHt}.
+ */
+export function hermitianFunction(A, f) {
+  const { pairs } = eigen(A)
+  let out = mat([[0, 0], [0, 0]])
+  for (const { value, vector } of pairs) {
+    const fv = f(value)
+    const outer = vector.map((x) => vector.map((y) => cmul(fv, cmul(x, conj(y)))))
+    out = matAdd(out, outer)
+  }
+  return out
 }
 
 /** Is v an eigenvector of A? Returns λ if so, else null. */

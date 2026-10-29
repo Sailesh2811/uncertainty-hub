@@ -1,0 +1,163 @@
+{
+  "id": "one_dimensional_potentials",
+  "title": "Potentials in One Dimension",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/OneDimensionalPotentialsChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/qm/potentials1d.js (an electron, energies in eV, lengths in nm). The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "potential_well_lab",
+    "section_title": "Potential well bench",
+    "section_subtitle": "Solve an infinite or finite square well on a grid beside the exact energies, then send an electron at a barrier and read how much tunnels through.",
+    "try_this": [
+      "Double the width of the infinite well and watch every energy fall by four.",
+      "Make the finite well shallow and check that one bound state survives.",
+      "Widen the barrier from 0.5 nm to 1 nm and compare the two transmissions."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "op_exp_1",
+      "title": "Squeeze the box",
+      "goal": "See how the infinite well's energies depend on its width and on n, and check the grid solver against the exact formula.",
+      "predict": {
+        "question": "An electron's ground energy in a 1 nm infinite well is 0.376 eV. What is it in a 2 nm well?",
+        "options": [
+          "0.094 eV",
+          "0.188 eV",
+          "0.752 eV"
+        ],
+        "answer": "0.094 eV",
+        "explanation": "En = n²π²ħ²/2mL² falls as 1/L². Doubling L divides every energy by four: 0.376 / 4 = 0.094 eV."
+      },
+      "steps": [
+        "Choose Wells, then Infinite. Set the width L to 1.0 and choose state 1.",
+        "Read Exact E1 = 0.376 eV and Grid E1 = 0.376 eV: the grid of 200 points agrees to three decimals.",
+        "Choose state 2. Read Exact E2 = 1.504 eV, four times E1.",
+        "Choose state 1 again and set L to 2.0. Read Exact E1 = 0.094 eV.",
+        "Compare the curves for states 1 and 2: state n has n − 1 nodes inside the box."
+      ]
+    },
+    {
+      "id": "op_exp_2",
+      "title": "How many states a finite well holds",
+      "goal": "Count the bound states of a 1 nm finite well at three depths, and read how far the ground state leaks into the walls.",
+      "predict": {
+        "question": "A finite well 1 nm wide is only 0.1 eV deep. How many bound states does it hold for an electron?",
+        "options": [
+          "One",
+          "None",
+          "Two"
+        ],
+        "answer": "One",
+        "explanation": "In one dimension every attractive well holds at least one bound state: the first even branch of tan z always crosses √((z0/z)² − 1), however small z0 is."
+      },
+      "steps": [
+        "Choose Wells, then Finite. Set L to 1.0 and the depth V0 to 1.0.",
+        "Read Bound states = 2, Exact E1 = 0.191 eV, Decay length = 0.217 nm and Outside the well = 5.8%.",
+        "Compare E1 with the infinite well of the same width, 0.376 eV: the finite well's is lower.",
+        "Set V0 to 2.0. Read Bound states = 3.",
+        "Set V0 to 0.1. Read Bound states = 1, Exact E1 = 0.064 eV and Outside the well = 42.8%: a shallow well's only state is mostly tail."
+      ]
+    },
+    {
+      "id": "op_exp_3",
+      "title": "Tunnelling through a barrier",
+      "goal": "Measure how transmission through a barrier depends on its width, and see that a barrier below the particle's energy can still reflect.",
+      "predict": {
+        "question": "An electron with 1 eV tunnels through a 2 eV barrier 0.5 nm wide with T = 0.0235. Roughly what is T if the barrier is 1 nm wide?",
+        "options": [
+          "About 166 times smaller",
+          "About half",
+          "About a quarter"
+        ],
+        "answer": "About 166 times smaller",
+        "explanation": "For a thick barrier T falls as exp(−2κw). With κ = 5.12 per nm, the extra 0.5 nm multiplies T by exp(−5.12) = 1/168, so T drops to 1.42 × 10⁻⁴."
+      },
+      "steps": [
+        "Choose Barrier. Set the height V0 to 2.0, the width w to 0.50 and the energy E to 1.0.",
+        "Read κ = 5.12 per nm, T exact = 0.0235 and T thick barrier = 0.0238.",
+        "Set w to 1.00. Read T exact = 1.42 × 10⁻⁴.",
+        "Set w back to 0.50 and E to 3.0, above the barrier. Read T exact = 0.909: 9% still reflects.",
+        "Set E to 3.5. Read T exact = 1.000: here the wave fits the barrier and passes completely."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "The width of an infinite square well is doubled. What happens to its ground-state energy?",
+      "options": [
+        "It falls to a quarter",
+        "It halves",
+        "It stays the same",
+        "It doubles"
+      ],
+      "answer": "It falls to a quarter",
+      "explanation": "En = n²π²ħ²/2mL² goes as 1/L², so doubling L divides every energy by four. Halving is the tempting answer if you treat E as proportional to 1/L."
+    },
+    {
+      "question": "What is the ground-state energy of an electron in an infinite well 1 nm wide?",
+      "options": [
+        "0.376 eV",
+        "0 eV",
+        "1.504 eV",
+        "0.0381 eV"
+      ],
+      "answer": "0.376 eV",
+      "explanation": "E1 = π² × ħ²/2m / L² = 9.870 × 0.0381 eV·nm² / 1 nm² = 0.376 eV. It is not zero: ψ = 0 everywhere is not a state, so the lowest energy is positive. 1.504 eV is E2."
+    },
+    {
+      "question": "An electron is in the n = 2 state of an infinite well. Where is it never found inside the box?",
+      "options": [
+        "At the centre of the box",
+        "At a quarter of the width",
+        "Anywhere: it is equally likely everywhere",
+        "Near the walls only"
+      ],
+      "answer": "At the centre of the box",
+      "explanation": "ψ2 = √(2/L) sin(2πx/L) has one node, at x = L/2, so the probability density is zero there. The density peaks at a quarter and three quarters of the width."
+    },
+    {
+      "question": "Why are the energies of a finite square well lower than those of an infinite well of the same width?",
+      "options": [
+        "The state leaks into the walls, so it is spread over a wider region",
+        "The walls absorb part of the particle's energy",
+        "The finite well has fewer states, so each is lower",
+        "Energies are measured from a different zero"
+      ],
+      "answer": "The state leaks into the walls, so it is spread over a wider region",
+      "explanation": "Outside a finite well ψ decays as exp(−κ|x|) instead of stopping. A state spread over a wider region has a longer wavelength and less kinetic energy, like a wider box. Both energies here are measured from the bottom of the well."
+    },
+    {
+      "question": "A one-dimensional finite well is made shallower and shallower. What happens to its bound states?",
+      "options": [
+        "They disappear one by one, but at least one always remains",
+        "All of them disappear below some depth",
+        "The number stays fixed while their energies fall",
+        "They become more tightly confined"
+      ],
+      "answer": "They disappear one by one, but at least one always remains",
+      "explanation": "The count is z0 divided by π/2, rounded up, and z0 shrinks with depth. The first even state always exists in one dimension. The idea that a shallow well binds nothing is true in three dimensions, not in one."
+    },
+    {
+      "question": "An electron with E = 2 eV meets a potential step of V0 = 1 eV. What fraction is reflected?",
+      "options": [
+        "About 0.029",
+        "0",
+        "0.5",
+        "1"
+      ],
+      "answer": "About 0.029",
+      "explanation": "R = ((k1 − k2)/(k1 + k2))² with k2/k1 = √((E − V0)/E) = 0.707, so R = (0.293/1.707)² = 0.029. Classically nothing reflects when E > V0; quantum mechanically a little does."
+    },
+    {
+      "question": "An electron tunnels through a thick barrier with κ = 5.12 per nm. By roughly what factor does T fall if the barrier is made 0.5 nm wider?",
+      "options": [
+        "About 170",
+        "About 2",
+        "About 5",
+        "About 26"
+      ],
+      "answer": "About 170",
+      "explanation": "For a thick barrier T ∝ exp(−2κw). An extra 0.5 nm multiplies T by exp(−2 × 5.12 × 0.5) = exp(−5.12) ≈ 1/168. The exact formula gives 166. The width enters an exponential, not a power, which is why tunnelling is so sensitive to it."
+    }
+  ]
+}

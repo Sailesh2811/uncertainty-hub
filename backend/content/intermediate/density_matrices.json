@@ -2,7 +2,7 @@
   "id": "density_matrices",
   "title": "Density Matrices",
   "level": "intermediate",
-  "chapter": "Rendered by src/components/chapters/DensityMatricesChapter.jsx rather than from this file. The chapter's figures and the lab run the same module, src/lib/quantum/densityMatrix.js, that the tomography capstone uses. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "chapter": "Rendered by src/components/chapters/DensityMatricesChapter.jsx rather than from this file. The chapter's figures and the lab run the same module, src/lib/quantum/densityMatrix.js, that the state tomography project uses. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
   "simulation": {
     "type": "density_matrix_lab",
     "section_title": "Density matrix bench",

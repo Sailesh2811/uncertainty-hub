@@ -65,6 +65,29 @@ const KetLab = lazy(() => import('./simulators/KetLab'))
 const MatrixLab = lazy(() => import('./simulators/MatrixLab'))
 const TensorLab = lazy(() => import('./simulators/TensorLab'))
 const ProbabilityLab = lazy(() => import('./simulators/ProbabilityLab'))
+const OscillatorLab = lazy(() => import('./simulators/OscillatorLab'))
+const WaveLab = lazy(() => import('./simulators/WaveLab'))
+const NoiseLab = lazy(() => import('./simulators/NoiseLab'))
+const PostulatesLab = lazy(() => import('./simulators/PostulatesLab'))
+const PotentialWellLab = lazy(() => import('./simulators/PotentialWellLab'))
+const QuantumOscillatorLab = lazy(() => import('./simulators/QuantumOscillatorLab'))
+const PerturbationLab = lazy(() => import('./simulators/PerturbationLab'))
+const SpinLab = lazy(() => import('./simulators/SpinLab'))
+const IdenticalParticlesLab = lazy(() => import('./simulators/IdenticalParticlesLab'))
+const LindbladLab = lazy(() => import('./simulators/LindbladLab'))
+const EntropySourceLab = lazy(() => import('./simulators/EntropySourceLab'))
+const ChannelCodingLab = lazy(() => import('./simulators/ChannelCodingLab'))
+const EntanglementMeasureLab = lazy(() => import('./simulators/EntanglementMeasureLab'))
+const CapacityLab = lazy(() => import('./simulators/CapacityLab'))
+const CodeExerciseLab = lazy(() => import('./simulators/CodeExerciseLab'))
+const PhotodetectorNoiseLab = lazy(() => import('./simulators/PhotodetectorNoiseLab'))
+const MeasurementTheoryLab = lazy(() => import('./simulators/MeasurementTheoryLab'))
+const LightStatesLab = lazy(() => import('./simulators/LightStatesLab'))
+const WignerLab = lazy(() => import('./simulators/WignerLab'))
+const PhotodetectionLab = lazy(() => import('./simulators/PhotodetectionLab'))
+const ElectronicsBenchLab = lazy(() => import('./simulators/ElectronicsBenchLab'))
+const QuantumExperimentsLab = lazy(() => import('./simulators/QuantumExperimentsLab'))
+const OpticalBenchLab = lazy(() => import('./simulators/OpticalBenchLab'))
 const QueryLab = lazy(() => import('./simulators/QueryLab'))
 const LowerBoundLab = lazy(() => import('./simulators/LowerBoundLab'))
 const ComplexityLab = lazy(() => import('./simulators/ComplexityLab'))
@@ -179,6 +202,111 @@ const TOPIC_LABS = {
   },
   probability_for_quantum: {
     Component: ProbabilityLab,
+    includeStandard: false,
+  },
+  differential_equations: {
+    Component: OscillatorLab,
+    includeStandard: false,
+  },
+  wave_equation: {
+    Component: WaveLab,
+    includeStandard: false,
+  },
+  statistics_and_noise: {
+    Component: NoiseLab,
+    includeStandard: false,
+  },
+  postulates_and_dirac: {
+    Component: PostulatesLab,
+    includeStandard: false,
+  },
+  one_dimensional_potentials: {
+    Component: PotentialWellLab,
+    includeStandard: false,
+  },
+  quantum_harmonic_oscillator: {
+    Component: QuantumOscillatorLab,
+    includeStandard: false,
+  },
+  approximation_methods: {
+    Component: PerturbationLab,
+    includeStandard: false,
+  },
+  angular_momentum_and_spin: {
+    Component: SpinLab,
+    includeStandard: false,
+  },
+  identical_particles: {
+    Component: IdenticalParticlesLab,
+    includeStandard: false,
+  },
+  open_quantum_systems: {
+    Component: LindbladLab,
+    includeStandard: false,
+  },
+  shannon_entropy: {
+    Component: EntropySourceLab,
+    includeStandard: false,
+  },
+  channel_coding: {
+    Component: ChannelCodingLab,
+    includeStandard: false,
+  },
+  entanglement_measures: {
+    Component: EntanglementMeasureLab,
+    includeStandard: false,
+  },
+  quantum_channel_capacity: {
+    Component: CapacityLab,
+    includeStandard: false,
+  },
+  // QTM 05: every Programming lesson runs its exercises in the shared code lab.
+  python_and_algorithms: {
+    Component: CodeExerciseLab,
+    includeStandard: false,
+  },
+  qasm_and_qiskit: {
+    Component: CodeExerciseLab,
+    includeStandard: false,
+  },
+  qutip_simulations: {
+    Component: CodeExerciseLab,
+    includeStandard: false,
+  },
+  cirq_and_pennylane: {
+    Component: CodeExerciseLab,
+    includeStandard: false,
+  },
+  classical_sensing_and_noise: {
+    Component: PhotodetectorNoiseLab,
+    includeStandard: false,
+  },
+  quantum_measurement_theory: {
+    Component: MeasurementTheoryLab,
+    includeStandard: false,
+  },
+  states_of_light: {
+    Component: LightStatesLab,
+    includeStandard: false,
+  },
+  phase_space_and_tomography: {
+    Component: WignerLab,
+    includeStandard: false,
+  },
+  quantum_photodetection: {
+    Component: PhotodetectionLab,
+    includeStandard: false,
+  },
+  electronics_for_quantum: {
+    Component: ElectronicsBenchLab,
+    includeStandard: false,
+  },
+  experiments_showing_quantum: {
+    Component: QuantumExperimentsLab,
+    includeStandard: false,
+  },
+  optical_bench: {
+    Component: OpticalBenchLab,
     includeStandard: false,
   },
   query_complexity: {

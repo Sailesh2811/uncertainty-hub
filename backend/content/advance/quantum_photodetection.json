@@ -1,0 +1,165 @@
+{
+  "id": "quantum_photodetection",
+  "title": "Quantum Photodetection",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/PhotodetectionChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/sensing/photodetection.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "photodetection_lab",
+    "section_title": "Photodetection bench",
+    "section_subtitle": "Count photons through an imperfect detector and measure g2, read quadratures with a balanced homodyne against shot noise, and see how much squeezing survives a given efficiency.",
+    "try_this": [
+      "In Counting, take Fock |N⟩ with N = 2 and lower η from 1 to 0.5. Watch the Fano factor rise while g2 stays at 0.500.",
+      "In Homodyne, choose Squeezed at 10 dB and sweep θ from 0° to 90°. The noise goes from −10 dB to +10 dB.",
+      "In Efficiency, inject 20 dB at η = 0.95 and compare the measured squeezing with the floor."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "pd_exp_1",
+      "title": "Loss changes the counts, not g2",
+      "goal": "Thin three states with the same mean through an efficiency of 0.5, and compare what changes and what does not.",
+      "predict": {
+        "question": "The Fock state |2⟩ has g2 = 0.5. After a detector with η = 0.5, what g2 does a number-resolving detector read?",
+        "options": [
+          "0.5, the same as before",
+          "1, because loss makes the light Poissonian",
+          "0.25, because g2 scales with η"
+        ],
+        "answer": "0.5, the same as before",
+        "explanation": "Binomial loss scales ⟨n(n − 1)⟩ and ⟨n⟩² by the same factor η², so their ratio g2 does not change. What does change is the Fano factor, which moves from 0 toward 1."
+      },
+      "steps": [
+        "Choose Counting. Choose Fock |N⟩, set N = 2, η = 1.00 and dark count None.",
+        "Read P(2) = 1.000, Fano factor 0.000 and g2, number resolving, 0.500.",
+        "Set η = 0.50. Read P(0) = 0.250, P(1) = 0.500, P(2) = 0.250, Fano factor 0.500 and g2 still 0.500.",
+        "Choose Coherent with n̄ = 2.0 at η = 0.50. Read P(0) = 0.368, Fano factor 1.000 and g2 1.000.",
+        "Choose Thermal with n̄ = 2.0 at η = 0.50. Read mean counts 1.000, Fano factor 2.000 and g2 2.000.",
+        "Choose Fock |N⟩ with N = 1, η = 0.50 and dark count 10⁻⁴. Read g2, two click detectors, 0.0008. Set the dark count to 10⁻² and read 0.0762: dark counts fake coincidences."
+      ]
+    },
+    {
+      "id": "pd_exp_2",
+      "title": "Shot noise and squeezing on a homodyne",
+      "goal": "Use the vacuum as the shot-noise reference, then sweep the oscillator phase across a squeezed state.",
+      "predict": {
+        "question": "10 dB of squeezing reads −10 dB at θ = 0. What does it read at θ = 90°?",
+        "options": [
+          "+10 dB, the anti-squeezed quadrature",
+          "−10 dB, squeezing is the same at every phase",
+          "0 dB, the shot-noise level"
+        ],
+        "answer": "+10 dB, the anti-squeezed quadrature",
+        "explanation": "Squeezed vacuum has Var(x) = e⁻²ʳ/2 and Var(p) = e²ʳ/2. At θ = 90° the homodyne reads p, whose noise is ten times shot noise, +10 dB. The uncertainty product stays at its minimum."
+      },
+      "steps": [
+        "Choose Homodyne. Choose Vacuum with θ = 0° and η = 1.00, seed 1.",
+        "Read the exact noise 0.00 dB and the sampled noise 0.09 dB. The difference-count variance is 1,000,000: the shot-noise level.",
+        "Choose Squeezed at 10 dB with θ = 0°. Read the exact noise −10.00 dB, the sampled noise −9.91 dB and the difference-count variance 100,000.",
+        "Set θ = 90°. Read the exact noise 10.00 dB.",
+        "Set θ = 0° and η = 0.90. Read the exact noise −7.21 dB.",
+        "Choose Coherent, α = 2, with η = 1.00. Read the exact noise 0.00 dB at θ = 0°, with the mean of the quadrature 2.828. Set θ = 60° and read the mean 1.414: the mean moves with θ, the noise does not."
+      ]
+    },
+    {
+      "id": "pd_exp_3",
+      "title": "The floor efficiency sets",
+      "goal": "Find how much injected squeezing a detector of efficiency η can show, and what efficiency 15 dB needs.",
+      "predict": {
+        "question": "You inject 20 dB of squeezing into a detector with η = 0.95. Roughly what does it measure?",
+        "options": [
+          "About −12 dB",
+          "About −20 dB",
+          "About −19 dB"
+        ],
+        "answer": "About −12 dB",
+        "explanation": "The measured noise is ηe⁻²ʳ + 1 − η = 0.95 × 0.01 + 0.05 = 0.0595 of shot noise, −12.25 dB. The 5% loss lets in vacuum that no injected squeezing can remove: the floor is 10 log10(0.05) = −13.01 dB."
+      },
+      "steps": [
+        "Choose Efficiency. Set the injected squeezing to 10 dB and η = 0.90.",
+        "Read the measured squeezing −7.21 dB, the anti-squeezing 9.59 dB and the floor −10.00 dB.",
+        "Set the injected squeezing to 20 dB and η = 0.95. Read −12.25 dB measured against a floor of −13.01 dB.",
+        "Set the injected squeezing to 15 dB and η = 0.97. Read −12.17 dB measured.",
+        "Read η needed to see 15 dB: 0.968. Below it, no amount of injected squeezing shows 15 dB."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Why does a photon-absorbing detector give no clicks for the vacuum, although the vacuum has zero-point energy?",
+      "options": [
+        "It responds to the normally ordered ⟨a†a⟩, which is 0 for the vacuum",
+        "The zero-point energy is too small to free an electron",
+        "Detectors subtract a measured background of one photon",
+        "The vacuum has a photon, but its phase is random"
+      ],
+      "answer": "It responds to the normally ordered ⟨a†a⟩, which is 0 for the vacuum",
+      "explanation": "An absorbing detector must take a photon from the field, so its rate follows ⟨a†a⟩ = n̄. The other order, ⟨aa†⟩ = n̄ + 1, is never zero, and a detector that followed it would click in the dark. The zero-point energy appears as homodyne noise, not as clicks."
+    },
+    {
+      "question": "A coherent state with mean photon number 4 meets a detector with efficiency η = 0.25. What is the probability of zero counts?",
+      "options": [
+        "0.368",
+        "0.018",
+        "0.750",
+        "0.250"
+      ],
+      "answer": "0.368",
+      "explanation": "Thinning a Poisson distribution gives a Poisson of mean η|α|² = 1, so P(0) = e⁻¹ = 0.368. 0.018 is e⁻⁴, the answer for a perfect detector."
+    },
+    {
+      "question": "A source has g2 = 0.05 measured with detectors of efficiency 0.3. What would detectors of efficiency 0.9 measure?",
+      "options": [
+        "0.05",
+        "0.15",
+        "0.0167",
+        "1"
+      ],
+      "answer": "0.05",
+      "explanation": "Binomial loss scales ⟨n(n − 1)⟩ and ⟨n⟩² by the same η², so g2 does not depend on the efficiency. Better detectors only make the measurement faster."
+    },
+    {
+      "question": "A detector has a dead time of 50 ns. Photons that would each give a click arrive at a true rate of 10⁷ per second. About what rate does it report?",
+      "options": [
+        "6.7 × 10⁶ per second",
+        "9.5 × 10⁶ per second",
+        "10⁷ per second",
+        "2 × 10⁷ per second"
+      ],
+      "answer": "6.7 × 10⁶ per second",
+      "explanation": "R measured = R/(1 + Rτ) = 10⁷/(1 + 0.5) = 6.7 × 10⁶: a third of the clicks fall in dead time. 9.5 × 10⁶ is the right fraction for a true rate of 10⁶, not 10⁷."
+    },
+    {
+      "question": "In a balanced homodyne, the signal port is blocked so only vacuum enters. What does the difference count measure?",
+      "options": [
+        "The shot-noise level, with variance equal to the local oscillator photon number",
+        "Nothing: the difference is zero when there is no signal",
+        "The local oscillator's own intensity noise",
+        "The dark counts of the two photodiodes"
+      ],
+      "answer": "The shot-noise level, with variance equal to the local oscillator photon number",
+      "explanation": "The difference count is √(2 NLO) times the vacuum quadrature, whose variance is ½, so its variance is NLO. Balancing cancels the oscillator's own intensity noise; what remains is the vacuum, the reference for squeezing."
+    },
+    {
+      "question": "A heterodyne detector measures the vacuum. What variance does it report for x, relative to the homodyne vacuum value of ½?",
+      "options": [
+        "1, twice the homodyne value, about +3 dB",
+        "½, the same as homodyne",
+        "¼, because the light is split in two",
+        "0, because heterodyne removes the vacuum"
+      ],
+      "answer": "1, twice the homodyne value, about +3 dB",
+      "explanation": "Measuring x and p together adds one vacuum unit of ½ to each, so the vacuum reads ½ + ½ = 1. This is required by the uncertainty relation, since x and p do not commute; better hardware cannot remove it."
+    },
+    {
+      "question": "10 dB of squeezing reaches a homodyne with total efficiency η = 0.9. What squeezing is measured?",
+      "options": [
+        "About −7.2 dB",
+        "−9 dB",
+        "−10 dB",
+        "About −1 dB"
+      ],
+      "answer": "About −7.2 dB",
+      "explanation": "Loss mixes in vacuum: the noise relative to shot noise is ηe⁻²ʳ + 1 − η = 0.9 × 0.1 + 0.1 = 0.19, which is −7.21 dB. Multiplying −10 dB by η to get −9 dB ignores the vacuum that the lost 10% lets in."
+    }
+  ]
+}

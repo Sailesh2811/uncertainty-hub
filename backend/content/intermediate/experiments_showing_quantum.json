@@ -1,0 +1,161 @@
+{
+  "id": "experiments_showing_quantum",
+  "title": "Experiments That Show Quantum Nature",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/QuantumExperimentsChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/lab/quantumExperiments.js, which holds each bench's model, its seeded readings and its straight-line fit. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "quantum_experiments_lab",
+    "section_title": "Five quantum benches",
+    "section_subtitle": "Take readings on a photocell, a Franck-Hertz tube, a hydrogen lamp and grating, an X-ray spectrometer and a semiconductor wafer, fit each run and compare the constant with the accepted value.",
+    "try_this": [
+      "Measure Planck's constant on caesium, then switch to sodium and zinc and see what changes.",
+      "Find the spacing of the Franck-Hertz maxima and the wavelength the mercury atoms emit.",
+      "Take a Compton run that lands two standard errors from the accepted value, then take another run."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "eq_exp_1",
+      "title": "Planck's constant from a photocell",
+      "goal": "Fit the stopping voltage against frequency on caesium, then see what changes, and what does not, on sodium and zinc.",
+      "predict": {
+        "question": "You switch the cathode from caesium to sodium, which has a larger work function. What happens to the slope of the stopping voltage against frequency?",
+        "options": [
+          "It stays the same",
+          "It becomes steeper",
+          "It becomes shallower"
+        ],
+        "answer": "It stays the same",
+        "explanation": "The slope is h/e, the same for every metal. A larger work function moves the line down, so its intercept and threshold change, but not its slope. Sodium's fitted h differs from caesium's only by noise."
+      },
+      "steps": [
+        "Open the Photoelectric bench. Keep Caesium and seed 1.",
+        "Read the five stopping voltages: 1.276, 0.946, 0.704, 0.127 and 0.035 V.",
+        "Read h = (6.66 ± 0.10) × 10⁻³⁴ J s, the work function 2.14 ± 0.04 eV and z = 0.3.",
+        "Choose Sodium. Notice the 546.1 and 577.0 nm rows read no current. Read h = (6.84 ± 0.20) × 10⁻³⁴ J s and z = 1.1.",
+        "Choose Zinc. Notice that no line gives a photocurrent, so there is nothing to fit."
+      ]
+    },
+    {
+      "id": "eq_exp_2",
+      "title": "Energy levels in mercury and hydrogen",
+      "goal": "Read mercury's excitation energy off the Franck-Hertz maxima, then measure the Rydberg constant on two gratings.",
+      "predict": {
+        "question": "On the Balmer bench you switch from a 600 to a 1200 lines per mm grating, with the same angle reading error. What happens to the standard error of the Rydberg constant?",
+        "options": [
+          "It gets smaller",
+          "It gets larger",
+          "It stays the same"
+        ],
+        "answer": "It gets smaller",
+        "explanation": "A finer grating sends each line out at a larger angle, so the same 0.02 degree reading error is a smaller error in wavelength. The standard error falls from 0.0025 to 0.0010 × 10⁷ per m."
+      },
+      "steps": [
+        "Open the Franck-Hertz bench with seed 1. Read the maxima found: 6.93, 11.77, 16.66, 21.52, 26.44 V.",
+        "Read the spacing E₁ = 4.876 ± 0.007 eV, the line the atoms emit, 254.3 nm, and z = −1.5.",
+        "Open the Balmer bench with the 600 per mm grating. Read Hα at 23.22° and R = (1.0990 ± 0.0025) × 10⁷ per m, z = 0.9.",
+        "Choose 1200 per mm. Read Hα at 52.00° and R = (1.0977 ± 0.0010) × 10⁷ per m."
+      ]
+    },
+    {
+      "id": "eq_exp_3",
+      "title": "An unlucky run, then a band gap",
+      "goal": "Judge a Compton run that lands two standard errors low by taking another run, then find a band gap from a Tauc plot.",
+      "predict": {
+        "question": "A Compton run lands at z = −2.0. If the apparatus is fine, how often does chance alone give |z| of 2 or more?",
+        "options": [
+          "About 1 run in 20",
+          "About 1 run in 1,000",
+          "Never"
+        ],
+        "answer": "About 1 run in 20",
+        "explanation": "For Gaussian noise about 95% of runs land within two standard errors, so about 5%, 1 run in 20, land outside. One such run is not evidence of a mistake. Repeated runs on the same side would be."
+      },
+      "steps": [
+        "Open the Compton bench with seed 1. Read h/mₑc = 2.373 ± 0.027 pm and z = −2.0.",
+        "Press New seed twice, to seed 3. Read 2.402 ± 0.035 pm and z = −0.7.",
+        "Press Back to seed 1 and open the Band gap bench with GaAs. Read 17 readings in the fit, Eg = 1.431 ± 0.007 eV and the edge at 867 nm.",
+        "Choose InP. Read Eg = 1.351 ± 0.007 eV against the accepted 1.344 eV."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A caesium cathode has a work function of 2.14 eV. The 404.7 nm mercury line has photons of 3.064 eV. What is the stopping voltage?",
+      "options": [
+        "0.924 V",
+        "3.064 V",
+        "5.204 V",
+        "2.14 V"
+      ],
+      "answer": "0.924 V",
+      "explanation": "eVs = hf − φ = 3.064 − 2.14 = 0.924 eV, so Vs = 0.924 V. 3.064 V forgets that the electron spends the work function to leave the metal; 5.204 V adds it instead of subtracting."
+    },
+    {
+      "question": "Sodium has a work function of 2.36 eV. You light it with the 577.0 nm line (2.149 eV) and double the brightness. What happens?",
+      "options": [
+        "No electrons are emitted, at either brightness",
+        "Twice as many electrons are emitted",
+        "Electrons are emitted, twice as fast",
+        "Electrons are emitted after a delay while energy builds up"
+      ],
+      "answer": "No electrons are emitted, at either brightness",
+      "explanation": "Each photon carries 2.149 eV, below the 2.36 eV needed, and one photon frees at most one electron. More photons do not add up. Waiting for energy to build up is the classical prediction that the experiment ruled out."
+    },
+    {
+      "question": "You plot stopping voltage against frequency for caesium and for potassium. How do the two lines compare?",
+      "options": [
+        "Same slope h/e, different intercepts",
+        "Same intercept, different slopes",
+        "Both slope and intercept differ",
+        "They are the same line"
+      ],
+      "answer": "Same slope h/e, different intercepts",
+      "explanation": "Vs = (h/e) f − φ/e. The slope is h/e for every metal; the intercept −φ/e depends on the metal's work function. That shared slope is why the photoelectric effect measures h."
+    },
+    {
+      "question": "In a mercury Franck-Hertz tube the current drops about every 4.9 V. What light do the excited atoms emit?",
+      "options": [
+        "Ultraviolet light near 254 nm",
+        "Red light near 650 nm",
+        "Infrared light near 1,240 nm",
+        "Light of every wavelength"
+      ],
+      "answer": "Ultraviolet light near 254 nm",
+      "explanation": "Each atom takes 4.886 eV and returns it as one photon of wavelength 1239.8 eV nm / 4.886 eV = 253.7 nm. Light of every wavelength would mean the atom could take any amount of energy, which the sharp drops rule out."
+    },
+    {
+      "question": "Hydrogen's Hβ line comes from a drop from n = 4 to n = 2. With levels of −13.6 eV / n², what is its photon energy?",
+      "options": [
+        "2.55 eV",
+        "1.89 eV",
+        "3.40 eV",
+        "0.85 eV"
+      ],
+      "answer": "2.55 eV",
+      "explanation": "E = 13.6 × (1/4 − 1/16) = 13.6 × 0.1875 = 2.55 eV, a 486 nm photon. 1.89 eV is Hα, from n = 3. 3.40 eV and 0.85 eV are the energies of single levels, n = 2 and n = 4, not the difference between them."
+    },
+    {
+      "question": "X-rays scatter off electrons at 90°. By how much does their wavelength change?",
+      "options": [
+        "2.43 pm longer",
+        "4.85 pm longer",
+        "It does not change",
+        "2.43 pm shorter"
+      ],
+      "answer": "2.43 pm longer",
+      "explanation": "λ′ − λ = (h/mₑc)(1 − cos 90°) = 2.426 pm. The photon gives energy to the electron, so its wavelength grows, never shrinks. 4.85 pm is the shift at 180°. No change is the classical prediction."
+    },
+    {
+      "question": "A band gap measurement gives 1.400 ± 0.010 eV for GaAs, whose accepted gap is 1.424 eV. What is the best reading of this result?",
+      "options": [
+        "It is 2.4 standard errors low: possible bad luck, so repeat the run and check for a systematic error",
+        "It agrees, because 1.400 is close to 1.424",
+        "It proves the accepted value is wrong",
+        "It is 24 standard errors low"
+      ],
+      "answer": "It is 2.4 standard errors low: possible bad luck, so repeat the run and check for a systematic error",
+      "explanation": "z = (1.400 − 1.424) / 0.010 = −2.4. Chance gives |z| this large about 1 run in 60, so one run is not proof of anything. Closeness in eV means nothing without the error bar, and 24 comes from dividing by 0.001 instead of 0.010."
+    }
+  ]
+}

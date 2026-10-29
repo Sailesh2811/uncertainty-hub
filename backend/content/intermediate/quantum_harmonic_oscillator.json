@@ -1,0 +1,162 @@
+{
+  "id": "quantum_harmonic_oscillator",
+  "title": "The Quantum Harmonic Oscillator",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/HarmonicOscillatorChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/qm/harmonicOscillator.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "quantum_oscillator_lab",
+    "section_title": "Oscillator bench",
+    "section_subtitle": "Look at number states against the classical oscillator, count the photons in a coherent state, apply the ladder operators in a truncated basis, and tune a transmon's anharmonicity.",
+    "try_this": [
+      "Step a number state from n = 0 to n = 20 and watch the density approach the classical curve.",
+      "Double |α| in a coherent state and compare the relative spread of the photon number.",
+      "Set the anharmonicity to 0 and then to −250 MHz, and compare f01 with f12."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "qho_exp_1",
+      "title": "The forbidden region in number states",
+      "goal": "Measure how much of each number state lies beyond the classical turning points, and how the uncertainty product grows with n.",
+      "predict": {
+        "question": "As n grows from 0 to 10, what happens to the chance of finding the oscillator beyond its classical turning points?",
+        "options": [
+          "It falls slowly, but is still about 6% at n = 10",
+          "It is exactly zero for every n",
+          "It grows with n"
+        ],
+        "answer": "It falls slowly, but is still about 6% at n = 10",
+        "explanation": "The wavefunction always leaks past the turning points, so the chance is never zero. It is 0.157 at n = 0 and falls slowly, to 0.060 at n = 10, as the state approaches classical behaviour."
+      },
+      "steps": [
+        "Choose Number state and set n to 0.",
+        "Read the energy 0.5, Δx Δp 0.500 and the chance beyond the turning points 0.157.",
+        "Set n to 1. Read the energy 1.5, Δx Δp 1.500, 1 node and the chance 0.112.",
+        "Set n to 10. Read 10 nodes, turning points ±4.583 and the chance 0.060.",
+        "Set n to 20 and compare the solid curve with the dashed classical curve: the solid one oscillates around it."
+      ]
+    },
+    {
+      "id": "qho_exp_2",
+      "title": "Photon numbers in a coherent state",
+      "goal": "See that a coherent state's photon number is Poisson: the variance equals the mean, so the relative spread falls as |α| grows.",
+      "predict": {
+        "question": "You double |α| from 2 to 4. What happens to the relative spread Δn/n̄ of the photon number?",
+        "options": [
+          "It halves, from 0.50 to 0.25",
+          "It stays the same",
+          "It doubles"
+        ],
+        "answer": "It halves, from 0.50 to 0.25",
+        "explanation": "The mean is |α|² and the spread is |α|, so Δn/n̄ = 1/|α|. Doubling |α| halves it. The absolute spread doubles, from 2 to 4, but the mean grows four times."
+      },
+      "steps": [
+        "Choose Coherent state and set |α| to 2.0.",
+        "Read the mean 4.00, the variance 4.00 and p(0) 0.018.",
+        "Read the relative spread 0.50.",
+        "Set |α| to 4.0. Read the mean 16.00, the variance 16.00 and the relative spread 0.25.",
+        "Set ωt to 90°. Read the centre ⟨ξ⟩ 0.00 and ⟨p⟩ −5.66: a quarter cycle later, the position has become momentum."
+      ]
+    },
+    {
+      "id": "qho_exp_3",
+      "title": "What anharmonicity does",
+      "goal": "Compare the gaps of a harmonic and an anharmonic ladder, and see why only the anharmonic one can be driven as a qubit.",
+      "predict": {
+        "question": "A transmon has f01 = 5.0 GHz and anharmonicity α = −250 MHz. What is f12?",
+        "options": [
+          "4.75 GHz",
+          "5.00 GHz",
+          "5.25 GHz"
+        ],
+        "answer": "4.75 GHz",
+        "explanation": "Each gap is α below the one under it: f12 = f01 + α = 5.00 − 0.25 = 4.75 GHz. A negative α lowers the higher gaps."
+      },
+      "steps": [
+        "Choose Transmon. Keep the qubit frequency at 5.0 GHz and set α to 0 MHz.",
+        "Read f01 5.00, f12 5.00 and f23 5.00 GHz: every gap is the same, and a drive at f01 misses f12 by 0 MHz.",
+        "Set α to −250 MHz. Read f12 4.75 and f23 4.50 GHz.",
+        "Read that a drive at f01 now misses f12 by 250 MHz."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is the energy of the number state |3⟩ of a harmonic oscillator with angular frequency ω?",
+      "options": [
+        "3.5ħω",
+        "3ħω",
+        "4ħω",
+        "1.5ħω"
+      ],
+      "answer": "3.5ħω",
+      "explanation": "Eₙ = (n + ½)ħω, so E₃ = 3.5ħω. Answering 3ħω forgets the zero-point energy ½ħω that every level carries."
+    },
+    {
+      "question": "What is a†|2⟩?",
+      "options": [
+        "√3 |3⟩",
+        "|3⟩",
+        "√2 |3⟩",
+        "3 |3⟩"
+      ],
+      "answer": "√3 |3⟩",
+      "explanation": "a†|n⟩ = √(n + 1)|n + 1⟩, so a†|2⟩ = √3 |3⟩. √2 is the factor for a|2⟩ = √2 |1⟩; the raising factor uses n + 1."
+    },
+    {
+      "question": "Why is the ground-state energy ½ħω rather than 0?",
+      "options": [
+        "Zero energy would need both x and p to be exactly 0, which the uncertainty principle forbids",
+        "The oscillator is always slightly excited by its surroundings",
+        "It is a convention: the zero of energy can be moved",
+        "The ground state is a coherent state with |α| = ½"
+      ],
+      "answer": "Zero energy would need both x and p to be exactly 0, which the uncertainty principle forbids",
+      "explanation": "The ground state has Δx Δp = ħ/2, the least the uncertainty principle allows, and that spread costs ½ħω. It is not thermal excitation: an isolated oscillator at zero temperature still has it, and the differences between levels, which experiments measure, show it is not a choice of zero."
+    },
+    {
+      "question": "A particle is in the ground state of a harmonic oscillator. What is the chance of finding it beyond its classical turning points?",
+      "options": [
+        "About 16%",
+        "0",
+        "About 50%",
+        "About 1%"
+      ],
+      "answer": "About 16%",
+      "explanation": "The Gaussian ground state extends past ξ = ±1, where a classical particle with energy ½ħω would turn round. The chance beyond is 0.157. Answering 0 applies the classical rule to a quantum state."
+    },
+    {
+      "question": "In the number state |n⟩, what is ⟨x²⟩ in units of x0² = ħ/mω?",
+      "options": [
+        "n + ½",
+        "n",
+        "0",
+        "(n + ½)²"
+      ],
+      "answer": "n + ½",
+      "explanation": "With ξ = (a + a†)/√2, ⟨n|ξ²|n⟩ = ½(⟨aa†⟩ + ⟨a†a⟩) = ½(n + 1 + n) = n + ½. ⟨x⟩ is 0, which is the mean position, not the mean of its square."
+    },
+    {
+      "question": "A coherent state has |α| = 3. What are the mean photon number and its standard deviation?",
+      "options": [
+        "Mean 9, standard deviation 3",
+        "Mean 3, standard deviation 3",
+        "Mean 9, standard deviation 9",
+        "Mean 3, standard deviation √3"
+      ],
+      "answer": "Mean 9, standard deviation 3",
+      "explanation": "The photon numbers are Poisson with mean |α|² = 9. A Poisson variance equals its mean, so the variance is 9 and the standard deviation is 3. Using |α| as the mean confuses the amplitude with the number."
+    },
+    {
+      "question": "Why can a harmonic oscillator not be used as a qubit, while a transmon can?",
+      "options": [
+        "Its gaps are all equal, so a drive at f01 also drives |1⟩ to |2⟩ and beyond; the transmon's anharmonicity makes f12 different",
+        "Its ground state has nonzero energy, while a transmon's does not",
+        "It has only two levels, while a qubit needs more",
+        "Its levels cannot be reached by any drive"
+      ],
+      "answer": "Its gaps are all equal, so a drive at f01 also drives |1⟩ to |2⟩ and beyond; the transmon's anharmonicity makes f12 different",
+      "explanation": "In a harmonic oscillator every gap is ħω, so the state climbs the whole ladder. A transmon's −EJ cos φ potential makes f12 = f01 + α with α of a few hundred megahertz, so a pulse at f01 stays within |0⟩ and |1⟩. Both have a zero-point energy, and an oscillator has infinitely many levels, not two."
+    }
+  ]
+}

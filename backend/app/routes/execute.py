@@ -66,10 +66,11 @@ _runs: dict[str, tuple[str, asyncio.Event]] = {}
 # Every run is metered. The surface is the browser's word, so it only picks
 # which meter, never whether: a project's code track and an assessment's code
 # question count against coursework-run (0016), whose daily allowance is far
-# above what coursework uses; anything else, including a surface we do not
+# above what coursework uses, and so does a lesson's code exercise (the QTM 05
+# Programming labs, 2026-10-29); anything else, including a surface we do not
 # know, counts against code-run. A client that lies about the surface gains at
 # most the coursework allowance, then pays like everyone else.
-COURSEWORK_SURFACES = {"project", "assessment"}
+COURSEWORK_SURFACES = {"project", "assessment", "lesson"}
 
 
 def meter_for(surface: str) -> str:

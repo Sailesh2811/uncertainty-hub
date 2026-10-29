@@ -233,6 +233,21 @@ export const LESSON_SEO = {
     title: 'Probability for Quantum Computing: Shots and Error Bars',
     description: 'Learn the probability quantum computing needs: distributions, mean and variance, sampling and the law of large numbers, binomial error bars, joint, marginal and conditional probability, and how amplitudes become probabilities.',
   },
+  differential_equations: {
+    name: 'Differential Equations',
+    title: 'Differential Equations for Quantum Technologies: Oscillators',
+    description: 'Learn ordinary differential equations from the start: initial value problems, exponential growth and decay, the free, damped and driven harmonic oscillator, resonance and Q factor, and how qubit control rests on them.',
+  },
+  wave_equation: {
+    name: 'The Wave Equation',
+    title: 'The Wave Equation: PDEs, Boundary Conditions and EM Waves',
+    description: 'Learn partial differential equations through the wave equation: separation of variables, boundary value problems, standing waves and normal modes, travelling waves, and light as an electromagnetic wave from Maxwell’s equations.',
+  },
+  statistics_and_noise: {
+    name: 'Statistics and Noise',
+    title: 'Statistics and Noise: Gaussians, the CLT and Thermal Noise',
+    description: 'Learn the statistics of measurement: Gaussian variables, the law of large numbers, the central limit theorem, Boltzmann and Gibbs averages, thermal fluctuations, Johnson noise, and characterising noise with Allan deviation and spectra.',
+  },
   query_complexity: {
     name: 'Query Complexity',
     title: 'Query Complexity: Bernstein-Vazirani and Simon’s Algorithm',
@@ -267,6 +282,121 @@ export const LESSON_SEO = {
     name: 'Adiabatic Computing and Annealing',
     title: 'Adiabatic Quantum Computing and Quantum Annealing',
     description: 'Learn adiabatic quantum computing: the adiabatic theorem, interpolating Hamiltonians, the minimum gap and the run time it sets, adiabatic search, quantum annealing hardware, QUBO and Ising encodings, and equivalence with circuits.',
+  },
+  postulates_and_dirac: {
+    name: 'The Postulates in Dirac Notation',
+    title: 'The Postulates of Quantum Mechanics in Dirac Notation',
+    description: 'Learn the postulates of quantum mechanics with bras and kets: states in Hilbert space, observables as Hermitian operators, the Born rule and collapse, expectation values, commutators and uncertainty, and the Schrödinger equation.',
+  },
+  one_dimensional_potentials: {
+    name: 'Potentials in One Dimension',
+    title: 'Potentials in One Dimension: Wells, Barriers and Tunnelling',
+    description: 'Learn one-dimensional quantum mechanics: the time-independent Schrödinger equation, the infinite and finite square well, bound states and quantised energies, steps and barriers, reflection and transmission, and quantum tunnelling.',
+  },
+  quantum_harmonic_oscillator: {
+    name: 'The Quantum Harmonic Oscillator',
+    title: 'The Quantum Harmonic Oscillator and Ladder Operators',
+    description: 'Learn the quantum harmonic oscillator: energy levels ħω(n + ½), ladder operators and the number basis, the zero-point energy, Hermite wavefunctions, coherent states, and why resonators and transmons are oscillators.',
+  },
+  approximation_methods: {
+    name: 'Perturbation and Variational Methods',
+    title: 'Perturbation Theory and the Variational Method',
+    description: 'Learn the approximation methods of quantum mechanics: first and second order non-degenerate perturbation theory, degenerate perturbation theory, the variational principle and its upper bound, and how VQE uses it.',
+  },
+  angular_momentum_and_spin: {
+    name: 'Angular Momentum and Spin',
+    title: 'Angular Momentum and Spin in Quantum Mechanics',
+    description: 'Learn angular momentum in quantum mechanics: commutation relations, ladder operators, the allowed values of j and m, spin one half and the Pauli matrices, Stern-Gerlach, Larmor precession, and adding two spins into singlet and triplet.',
+  },
+  identical_particles: {
+    name: 'Identical Particles',
+    title: 'Identical Particles: Bosons, Fermions and Exchange',
+    description: 'Learn identical particles in quantum mechanics: exchange symmetry, bosons and fermions, Slater determinants and the Pauli exclusion principle, exchange forces, Bose-Einstein and Fermi-Dirac statistics, and Hong-Ou-Mandel interference.',
+  },
+  open_quantum_systems: {
+    name: 'Open Quantum Systems',
+    title: 'Open Quantum Systems: Decoherence and the Lindblad Equation',
+    description: 'Learn open quantum systems: why closed-system unitary evolution fails, system and environment, decoherence, amplitude damping and dephasing, T1 and T2, and the Lindblad master equation solved for a qubit.',
+  },
+  shannon_entropy: {
+    name: 'Shannon Entropy',
+    title: 'Shannon Entropy: Information, Surprise and Mutual Information',
+    description: 'Learn classical information theory from the start: surprise and the bit, Shannon entropy, joint and conditional entropy, mutual information, relative entropy, and why entropy measures how far data can be compressed.',
+  },
+  channel_coding: {
+    name: 'Channel Coding',
+    title: 'Channel Coding: Shannon’s Source and Noisy Channel Theorems',
+    description: 'Learn Shannon’s coding theorems: typical sequences, Huffman codes and source compression, the binary symmetric and erasure channels, channel capacity, repetition and Hamming codes, and reliable communication below capacity.',
+  },
+  entanglement_measures: {
+    name: 'Measuring Entanglement',
+    title: 'Measuring Entanglement: Entropy, Concurrence and Negativity',
+    description: 'Learn how entanglement is quantified: LOCC and what a measure must satisfy, entanglement entropy for pure states, the PPT test and negativity, Wootters concurrence and entanglement of formation, Werner states, and entanglement distillation.',
+  },
+  quantum_channel_capacity: {
+    name: 'Quantum Channel Capacity',
+    title: 'Quantum Channel Capacity: Holevo, Coherent Information and Q',
+    description: 'Learn the capacities of quantum channels: the Holevo bound and the HSW theorem, classical capacity of depolarising and erasure channels, coherent information and quantum capacity, entanglement-assisted capacity.',
+  },
+  python_and_algorithms: {
+    name: 'Python, Data Structures and Algorithms',
+    title: 'Python, Data Structures and Algorithms for Quantum Computing',
+    description: 'Learn the Python quantum work needs: lists, tuples, dictionaries and sets, numpy arrays, functions, sorting and searching algorithms, big O cost, and writing a small statevector simulator in numpy.',
+  },
+  qasm_and_qiskit: {
+    name: 'OpenQASM and Qiskit',
+    title: 'OpenQASM and Qiskit: Writing and Running Quantum Circuits',
+    description: 'Learn to program quantum circuits: OpenQASM 2 and 3 syntax, building circuits in Qiskit, statevector and shot simulation with Aer, parameters, transpiling to a device’s gate set, and reading counts.',
+  },
+  qutip_simulations: {
+    name: 'Simulating Quantum Systems in QuTiP',
+    title: 'QuTiP: Simulating Closed and Open Quantum Systems',
+    description: 'Learn QuTiP for quantum simulation: Qobj states and operators, tensor products, Hamiltonians, closed-system evolution with sesolve, Rabi oscillations, open systems with collapse operators and mesolve, and a damped cavity.',
+  },
+  cirq_and_pennylane: {
+    name: 'Cirq, PennyLane and Other Frameworks',
+    title: 'Cirq and PennyLane: One Circuit in Several Frameworks',
+    description: 'Learn to write the same quantum circuit in Cirq and PennyLane, compare them with Qiskit, take gradients of a circuit with the parameter-shift rule, train a small variational circuit, and see where Julia and CUDA-Q fit.',
+  },
+  classical_sensing_and_noise: {
+    name: 'Classical Sensing and Noise',
+    title: 'Classical Sensing and Noise: Photodetection and Noise Sources',
+    description: 'Learn classical sensing: photodiodes, responsivity and quantum efficiency, signal to noise ratio, shot noise, Johnson noise, telegraph noise and 1/f noise, noise equivalent power, and lock-in detection.',
+  },
+  quantum_measurement_theory: {
+    name: 'Quantum Measurement Theory',
+    title: 'Quantum Measurement Theory: POVMs, Weak Measurement and QND',
+    description: 'Learn quantum measurement theory: projective and non-orthogonal measurements, POVMs and Kraus operators, weak and continuous measurement, error and disturbance, the standard quantum limit, and quantum non-demolition measurement.',
+  },
+  states_of_light: {
+    name: 'States of Light',
+    title: 'States of Light: Fock, Coherent, Thermal and Squeezed States',
+    description: 'Learn the quantum states of light: the field as an oscillator, Fock states, coherent states and Poisson statistics, thermal light, quadratures and vacuum noise, squeezed states, and squeezed light in LIGO.',
+  },
+  phase_space_and_tomography: {
+    name: 'Phase Space and Tomography',
+    title: 'Phase Space: Wigner, Husimi Q and P Functions, and Tomography',
+    description: 'Learn quantum phase space: the Wigner function and its negativity, the Husimi Q and Glauber-Sudarshan P functions, how they relate, and optical homodyne tomography that reconstructs a state from quadrature data.',
+  },
+  quantum_photodetection: {
+    name: 'Quantum Photodetection',
+    title: 'Quantum Photodetection: Photon Counting, Homodyne, Heterodyne',
+    description: 'Learn quantum photodetection: square-law detectors and photon counting, single-photon detectors and dark counts, linear detection with homodyne and heterodyne, how loss and efficiency limit squeezing, and the detectors in sensors.',
+  },
+  electronics_for_quantum: {
+    name: 'Electronics for the Lab',
+    title: 'Electronics for Quantum Labs: Logic, RLC Filters and Op Amps',
+    description: 'Learn the electronics quantum labs are built on: logic gates, adders, encoders, flip-flops and shift registers, RLC filters and resonance, Q factor, diode circuits, and op amp amplifiers and filters, as virtual bench experiments.',
+  },
+  experiments_showing_quantum: {
+    name: 'Experiments That Show Quantum Nature',
+    title: 'Experiments That Show Quantum Nature: Five Classic Results',
+    description: 'Run the experiments that forced quantum theory, as virtual bench labs: the photoelectric effect and Planck’s constant, Franck-Hertz, the Balmer lines of hydrogen, Compton scattering, and measuring a semiconductor band gap.',
+  },
+  optical_bench: {
+    name: 'The Optical Bench',
+    title: 'The Optical Bench: Polarisation Optics and Interferometers',
+    description: 'Learn the optical bench: lasers and alignment, beam splitters, polarisers and Malus’s law, half and quarter wave plates with Jones matrices, diffraction gratings, and Michelson and Mach-Zehnder interferometers with fringe visibility.',
   },
   photonic_computing: {
     name: 'Linear Optics, KLM and Boson Sampling',
@@ -486,13 +616,9 @@ export const STATIC_SEO = {
     title: HOME_TITLE,
     description: DEFAULT_DESCRIPTION,
   },
-  '/path': {
-    title: 'Q-Path: A Guided Quantum Computing Learning Path',
-    description: 'Follow one path through quantum computing. Every lesson, 3D hardware lab, practice test and capstone project in the order to meet them, with your own place on it marked.',
-  },
   '/learn': {
-    title: `Quantum Computing Courses: ${LESSON_COUNT} Lessons, Beginner to Research`,
-    description: 'Seven step-by-step quantum computing courses, from one qubit through protocols, algorithms, error correction and the hardware itself. Every lesson pairs theory and math with a simulation.',
+    title: 'M.Tech Quantum Technologies Courses (AICTE)',
+    description: `The AICTE M.Tech in Quantum Technologies, course by course: maths, quantum mechanics, sensing, materials, computation, communication and labs. ${LESSON_COUNT} lessons.`,
   },
   '/projects': {
     title: 'Quantum Computing Projects with Guided Code',

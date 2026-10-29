@@ -29,8 +29,8 @@ import LimDephasing from './figures/LimDephasing.jsx'
 import './chapters.css'
 
 /**
- * The Limits of Measurement, the second lesson of the Quantum Sensing and
- * Metrology course.
+ * The Limits of Measurement, in QTM 08 Introduction to Quantum Sensing. It
+ * builds on the Ramsey lesson's 1/(C√N), so Ramsey is read first.
  *
  * The Ramsey lesson found δφ = 1/(C√N) by propagating the shot noise of a
  * fringe through its slope. This chapter makes that rigorous and then asks
@@ -52,7 +52,7 @@ import './chapters.css'
 const FIGURES = ['estimator', 'fisher', 'crb', 'qfi', 'spread', 'scaling', 'dephasing']
 
 const RECORD = [
-  { k: 'Assumes', v: <><LessonLink id="ramsey_interferometry" /> (fringes, contrast, δφ = 1/(C√N)), <LessonLink id="density_matrices" /> and <LessonLink id="distance_measures" />.</> },
+  { k: 'Assumes', v: <><LessonLink id="classical_sensing_and_noise" /> (shot noise and the signal to noise ratio), <LessonLink id="ramsey_interferometry" /> (fringes, contrast, δφ = 1/(C√N)), <LessonLink id="density_matrices" /> and <LessonLink id="distance_measures" />.</> },
   { k: 'Figures', v: '7, each computed from the formula it shows' },
   { k: 'Practice', v: 'Seven worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
@@ -751,7 +751,7 @@ export default function QuantumLimitsChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The lab below runs hundreds of Ramsey experiments, estimates φ from each by maximum likelihood and lays the scatter against the Cramér-Rao width, then scales up to N probes with and without dephasing. Next, <LessonLink id="entangled_probes" /> builds the GHZ probe. The course capstone, the <Link to="/projects/ramsey-magnetometer" className="lesson-link">Ramsey magnetometer project</Link>, fits real fringes with these tools.</>}
+        lede={<>The lab below runs hundreds of Ramsey experiments, estimates φ from each by maximum likelihood and lays the scatter against the Cramér-Rao width, then scales up to N probes with and without dephasing. Next, <LessonLink id="quantum_measurement_theory" /> widens the measurements this chapter optimised over, and <LessonLink id="entangled_probes" /> builds the GHZ probe. The course capstone, the <Link to="/projects/ramsey-magnetometer" className="lesson-link">Ramsey magnetometer project</Link>, fits real fringes with these tools.</>}
         settled={[
           'Compute the bias, variance and MSE of an estimator.',
           'Compute the Fisher information of a readout and the Cramér-Rao bound for N shots.',
@@ -771,6 +771,10 @@ export default function QuantumLimitsChapter({ page = 0 }) {
           {
             k: 'Correlated noise and error correction',
             v: 'The √e bound assumes each qubit dephases independently. When the noise has structure, error correction and other tricks can recover Heisenberg scaling in some settings.',
+          },
+          {
+            k: 'Further reading',
+            v: 'Braunstein and Caves, Physical Review Letters 72, 3439 (1994), for the quantum Fisher information. Giovannetti, Lloyd and Maccone, Nature Photonics 5, 222 (2011), for the standard quantum and Heisenberg limits. Degen, Reinhard and Cappellaro, Reviews of Modern Physics 89, 035002 (2017), the section on sensitivity and the quantum Cramér-Rao bound. Wiseman and Milburn, Quantum Measurement and Control, the chapter on quantum parameter estimation.',
           },
         ]}
       />

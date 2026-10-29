@@ -29,8 +29,10 @@ import DmHalfPair from './figures/DmHalfPair.jsx'
 import './chapters.css'
 
 /**
- * Density matrices, the chapter that opens the Quantum Information Theory
- * course.
+ * Density matrices, in QTM 02 Principles of Quantum Mechanics (2026-10-29),
+ * after Identical Particles and before Open Quantum Systems: the density
+ * operator and mixed states of the AICTE syllabus. It once opened the Quantum
+ * Information Theory course, which QTM 04 now continues from it.
  *
  * The noise lesson described a mixed qubit by a short Bloch vector and said,
  * on purpose, nothing about density matrices. This chapter supplies the
@@ -59,7 +61,7 @@ import './chapters.css'
 const FIGURES = ['outer', 'mix', 'measure', 'same', 'ball', 'eigen', 'half']
 
 const RECORD = [
-  { k: 'Assumes', v: <><LessonLink id="measurement" />, <LessonLink id="entanglement" /> and <LessonLink id="noise_model" />: the Born rule, two-qubit states, and a mixed qubit as a Bloch vector shorter than one.</> },
+  { k: 'Assumes', v: <><LessonLink id="postulates_and_dirac" />, <LessonLink id="measurement" />, <LessonLink id="entanglement" /> and <LessonLink id="noise_model" />: the Born rule, two-qubit states, and a mixed qubit as a Bloch vector shorter than one.</> },
   { k: 'Figures', v: '7, each computed from the density matrix it shows' },
   { k: 'Practice', v: 'Six worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
@@ -68,7 +70,7 @@ const RECORD = [
 const RECAP = [
   { claim: 'A pure state |ψ⟩ has the density matrix |ψ⟩⟨ψ|, with entries ψᵢ times the conjugate of ψⱼ.', rests: 'The outer product (Fig. 1). Its diagonal is the two Born probabilities.' },
   { claim: 'A mixture is the weighted sum ρ = Σ pᵢ |ψᵢ⟩⟨ψᵢ|.', rests: 'Each entry is the weighted average of the same entry over the states in the recipe (Fig. 2).' },
-  { claim: 'The probability of finding |φ⟩ is ⟨φ|ρ|φ⟩.', rests: 'The Born rule is linear, so the average of each state\'s probability equals the probability read off the average matrix (Fig. 3).' },
+  { claim: 'The probability of finding |φ⟩ is ⟨φ|ρ|φ⟩, and the average of an observable A is Tr(ρA).', rests: 'The Born rule is linear, so the average of each state\'s probability equals the probability read off the average matrix (Fig. 3).' },
   { claim: 'Two recipes with the same ρ give the same statistics for every measurement.', rests: 'Every prediction is ⟨φ|ρ|φ⟩, which depends on ρ alone (Fig. 4).' },
   { claim: 'Every one-qubit state is ρ = (I + xX + yY + zZ)/2 with |r| at most 1, and its purity is (1 + |r|²)/2.', rests: 'Matching entries: ρ₀₀ = (1 + z)/2 and ρ₀₁ = (x − iy)/2 (Fig. 5).' },
   { claim: 'A matrix is a state when it is Hermitian, has trace 1 and no negative eigenvalue.', rests: 'The eigenvalues are the probabilities of an ensemble of orthogonal states. For a qubit they are (1 ± |r|)/2 (Fig. 6).' },
@@ -291,6 +293,18 @@ export default function DensityMatricesChapter({ page = 0 }) {
             In words: to predict any measurement of the recipe, you do not need
             the recipe. You need ρ.
           </p>
+          <p>
+            Averages follow the same way. An observable A is a Hermitian matrix
+            whose eigenvalues are the possible readings. Its average over many
+            runs, the expectation value, is a trace:
+          </p>
+          <MathText value="\langle A \rangle \;=\; \mathrm{Tr}(\rho A)" display />
+          <p>
+            For a pure state this is ⟨ψ|A|ψ⟩, the formula of the{' '}
+            <LessonLink id="postulates_and_dirac" /> lesson. For the mixture
+            of part 02 and A = X it gives ⟨X⟩ = ρ₀₁ + ρ₁₀ = 0.25, which is
+            P(+) − P(−) = 0.625 − 0.375.
+          </p>
         </Prose>
 
         <Figure
@@ -449,6 +463,18 @@ export default function DensityMatricesChapter({ page = 0 }) {
             mixed a state is. For one qubit it works out to (1 + |r|²)/2, which
             is the purity the Noise Model lesson read off the Bloch length. It is 1 on the
             sphere and 1/2 at the centre.
+          </p>
+          <p>
+            A gate U changes the state to UρU†. For one qubit this rotates r
+            and keeps its length, so a gate never changes the purity. Between
+            gates the Hamiltonian H, the energy observable, moves ρ
+            continuously by the von Neumann equation, the Schrödinger equation
+            written for ρ:
+          </p>
+          <MathText value="i\hbar\,\frac{d\rho}{dt} \;=\; [H, \rho] \;=\; H\rho - \rho H" display />
+          <p>
+            Only something outside the qubit can shorten r. That is the subject
+            of the <LessonLink id="open_quantum_systems" /> lesson.
           </p>
         </Prose>
 
@@ -698,10 +724,10 @@ export default function DensityMatricesChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here. The lab below builds density matrices from recipes of your own and splits pairs into halves. The next lesson, <LessonLink id="quantum_channels">Quantum Channels</LessonLink>, describes every noise process as a map from one ρ to another.</>}
+        lede={<>The reading ends here. The lab below builds density matrices from recipes of your own and splits pairs into halves. The next lesson in the course, <LessonLink id="open_quantum_systems" />, lets a qubit touch its surroundings and finds the equation that shortens its Bloch vector.</>}
         settled={[
           'Write ρ for a pure state or a recipe, and read populations and coherences off it.',
-          'Compute any probability as ⟨φ|ρ|φ⟩.',
+          'Compute any probability as ⟨φ|ρ|φ⟩ and any average as Tr(ρA).',
           'Say why two recipes with the same ρ cannot be told apart.',
           'Move between a one-qubit ρ and its Bloch vector, and test a matrix for being a state.',
           'Take the partial trace of a two-qubit state.',
@@ -709,7 +735,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
         deferred={[
           {
             k: 'How the state changes',
-            v: 'This chapter only described states. Gates act as UρU†, and noise acts as a sum of such terms, called a channel. That is the next lesson.',
+            v: <>Gates act as UρU† and keep the purity. Noise acts as a sum of such terms, called a channel: <LessonLink id="open_quantum_systems" /> derives it from a qubit and its surroundings, and <LessonLink id="quantum_channels" /> in QTM 04 studies every such map.</>,
           },
           {
             k: 'How close two states are',
@@ -718,6 +744,10 @@ export default function DensityMatricesChapter({ page = 0 }) {
           {
             k: 'Measuring the state',
             v: <>A density matrix can be rebuilt from measurement counts. The <Link to="/projects/quantum-state-tomography" className="lesson-link">state tomography project</Link> does exactly that, from one qubit to a Bell pair on a noisy device.</>,
+          },
+          {
+            k: 'Further reading',
+            v: 'Nielsen and Chuang, Quantum Computation and Quantum Information, §2.4 (the density operator and the reduced density operator). Shankar, Principles of Quantum Mechanics, 2nd ed., §4.2 (the density matrix and ensembles). Manenti and Motta, Quantum Information Science, the chapter on density operators. Griffiths, Introduction to Quantum Mechanics, 3rd ed., the section on mixed states.',
           },
         ]}
       />

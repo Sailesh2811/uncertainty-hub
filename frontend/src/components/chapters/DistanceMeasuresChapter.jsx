@@ -29,8 +29,9 @@ import DistGateFidelity from './figures/DistGateFidelity.jsx'
 import './chapters.css'
 
 /**
- * Telling states apart, the third chapter of the Quantum Information Theory
- * course.
+ * Telling states apart, in QTM 04 Classical and Quantum Information Theory,
+ * after the channels chapter and before quantum_entropy, which uses its
+ * best guess (Helstrom) for the accessible information.
  *
  * Fidelity has been used as a number in teleportation, error correction and
  * networking without a definition, and the channels chapter scored a copy by
@@ -697,6 +698,10 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
           {
             k: 'Using this on data',
             v: <>The <Link to="/projects/quantum-state-tomography" className="lesson-link">state tomography project</Link> rebuilds ρ from counts and reports exactly these two numbers against its target.</>,
+          },
+          {
+            k: 'Further reading',
+            v: 'Nielsen and Chuang, Quantum Computation and Quantum Information, Section 9.2 (trace distance, contractivity, fidelity and how the two relate) and Section 9.3 (how well a channel preserves a state, the source of gate fidelity). Wilde, Quantum Information Theory, on distance measures. Manenti and Motta, Quantum Information Science, on fidelity.',
           },
         ]}
       />

@@ -1,0 +1,162 @@
+{
+  "id": "angular_momentum_and_spin",
+  "title": "Angular Momentum and Spin",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/AngularMomentumChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/qm/angularMomentum.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "spin_lab",
+    "section_title": "Spin bench",
+    "section_subtitle": "Build the ladder for any small j, measure a spin along any axis, precess it in a field, and split two spins into triplet and singlet.",
+    "try_this": [
+      "In Ladder, compare the numbers J+ multiplies by for j = 1 and j = 3/2.",
+      "In Stern-Gerlach, find the magnet angle that gives up with probability 0.75 for a spin prepared along z.",
+      "In Precession, set an electron at 0.1 T and read its Larmor frequency."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "spin_exp_1",
+      "title": "Climbing the ladder",
+      "goal": "Read the states and ladder numbers for j = 1 and j = 3/2, and check the commutator.",
+      "predict": {
+        "question": "How many states does j = 3/2 have?",
+        "options": [
+          "3",
+          "4",
+          "5"
+        ],
+        "answer": "4",
+        "explanation": "There are 2j + 1 states, m = 3/2, ½, −½, −3/2. For j = 3/2 that is 4."
+      },
+      "steps": [
+        "Choose Ladder and j = 1. Read States: 3, and J² (ħ²): 2.000.",
+        "Read the J+ column: 1.414 for m = 0 and for m = −1, and 0.000 for m = 1, the top rung.",
+        "Choose j = 3/2. Read States: 4, and the J+ column from the bottom up: 1.732, 2.000, 1.732.",
+        "Read the largest miss in [Jx, Jy] = iħJz: 0.000. The matrices satisfy the algebra exactly."
+      ]
+    },
+    {
+      "id": "spin_exp_2",
+      "title": "Measuring along a tilted axis",
+      "goal": "See that the chance of up is cos²(α/2) for a magnet at angle α to the spin.",
+      "predict": {
+        "question": "A spin is prepared up along z and measured with the magnet along x, at 90°. What is the chance of up?",
+        "options": [
+          "0",
+          "0.5",
+          "1"
+        ],
+        "answer": "0.5",
+        "explanation": "The angle between the spin and the magnet is 90°, so P(up) = cos²(45°) = 0.5. A spin along z has no preference along x."
+      },
+      "steps": [
+        "Choose Stern-Gerlach. Keep θ = 0° and α = 0°. Read P(up along α) = 1.000.",
+        "Set α to 60°. Read 0.750.",
+        "Set α to 90°. Read 0.500.",
+        "Set α to 180°. Read 0.000: a spin up along z is never up along −z.",
+        "Set θ to 90° so the spin is prepared along x, and keep α at 180°. Read 0.500. Only the angle between the two matters."
+      ]
+    },
+    {
+      "id": "spin_exp_3",
+      "title": "A product state against the singlet",
+      "goal": "Compare ↑↓ with the singlet: their total spin, and how often both spins read opposite along a shared axis.",
+      "predict": {
+        "question": "Both spins of a singlet are measured along x. What is the chance they read opposite?",
+        "options": [
+          "0.5",
+          "1",
+          "0"
+        ],
+        "answer": "1",
+        "explanation": "The singlet has total spin zero along every axis, so measured along any one axis the two spins always read opposite. That holds for x as much as for z."
+      },
+      "steps": [
+        "Choose Two spins and the state ↑↓. Read P(S = 1) = 0.500, P(S = 0) = 0.500 and ⟨S²⟩ = 1.000.",
+        "Keep β = 0°, the z axis. Read P(opposite along β) = 1.000.",
+        "Set β to 90°, the x axis. Read 0.500: along x the product state is a fair coin.",
+        "Choose Singlet |0, 0⟩. Read P(S = 0) = 1.000 and ⟨S²⟩ = 0.000.",
+        "With β still at 90°, read P(opposite along β) = 1.000. Set β to 45° and read 1.000 again."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is the commutator [Jx, Jy]?",
+      "options": [
+        "iħJz",
+        "0",
+        "ħJz",
+        "−iħJx"
+      ],
+      "answer": "iħJz",
+      "explanation": "The components of angular momentum satisfy [Jx, Jy] = iħJz and its cyclic partners. It is not zero, so Jx and Jy cannot both be sharp. Answering 0 treats them like the components of a classical vector."
+    },
+    {
+      "question": "How many states does angular momentum j = 3/2 have?",
+      "options": [
+        "4",
+        "3",
+        "2",
+        "5"
+      ],
+      "answer": "4",
+      "explanation": "m runs from −j to j in whole steps: 3/2, ½, −½, −3/2. That is 2j + 1 = 4 states. Counting 3 forgets that m need not be a whole number when j is half-whole."
+    },
+    {
+      "question": "J+ acts on |j = 1, m = 0⟩. What number does it multiply the result |1, 1⟩ by?",
+      "options": [
+        "√2 ħ",
+        "ħ",
+        "2ħ",
+        "0"
+      ],
+      "answer": "√2 ħ",
+      "explanation": "J+|j m⟩ = ħ√(j(j + 1) − m(m + 1))|j m + 1⟩ = ħ√(2 − 0)|1 1⟩. The factor is √2 ħ, not ħ: the ladder steps are not all the same size."
+    },
+    {
+      "question": "A spin one half is prepared up along +x and then Sz is measured. What is the chance of +ħ/2?",
+      "options": [
+        "0.5",
+        "1",
+        "0",
+        "0.75"
+      ],
+      "answer": "0.5",
+      "explanation": "Up along x is (|↑⟩ + |↓⟩)/√2, so each outcome has probability 0.5. Equivalently, the angle between x and z is 90° and cos²(45°) = 0.5."
+    },
+    {
+      "question": "A proton has γ/2π = 42.58 MHz per tesla. At what frequency does it precess in a 1.5 T MRI magnet?",
+      "options": [
+        "63.9 MHz",
+        "42.6 MHz",
+        "28.4 MHz",
+        "42.0 GHz"
+      ],
+      "answer": "63.9 MHz",
+      "explanation": "f = (γ/2π)B = 42.58 MHz × 1.5 = 63.9 MHz. 42.6 MHz is the frequency at 1 T. Dividing by 1.5 instead of multiplying gives 28.4 MHz."
+    },
+    {
+      "question": "Two spin halves are combined. Which total spins can the pair have?",
+      "options": [
+        "S = 1 (three states) and S = 0 (one state)",
+        "Only S = 1",
+        "S = 1 and S = ½",
+        "Only S = 0"
+      ],
+      "answer": "S = 1 (three states) and S = 0 (one state)",
+      "explanation": "Total spin runs from |s1 − s2| to s1 + s2 in whole steps, so 0 and 1. The four product states regroup into a triplet of three and a singlet of one. Adding ½ + ½ = 1 misses the singlet."
+    },
+    {
+      "question": "What is the length of the spin of an electron, √(s(s + 1)) ħ with s = ½?",
+      "options": [
+        "0.866ħ",
+        "0.5ħ",
+        "ħ",
+        "0.75ħ"
+      ],
+      "answer": "0.866ħ",
+      "explanation": "s(s + 1) = 3/4, so the length is (√3/2)ħ = 0.866ħ. 0.5ħ is the largest value of one component, Sz, which is always shorter than the vector. 0.75ħ² is the value of S² itself, before the square root."
+    }
+  ]
+}

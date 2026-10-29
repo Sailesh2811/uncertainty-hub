@@ -28,7 +28,8 @@ import MatPauliTable from './figures/MatPauliTable.jsx'
 import './chapters.css'
 
 /**
- * Matrices and operators, the third lesson of the Mathematical Toolkit.
+ * Matrices and operators, the third lesson of QTM 01, Mathematical Methods
+ * for Quantum Technologies (the course once called the Mathematical Toolkit).
  *
  * The lesson before it built kets, inner products and the Born rule. This
  * one adds the things that act on kets: a 2 × 2 matrix times a column, the
@@ -43,7 +44,8 @@ import './chapters.css'
  *  - 03 transpose and adjoint; Hermitian; the Paulis are Hermitian.
  *  - 04 unitaries keep lengths; the inverse of a gate is its adjoint.
  *  - 05 eigenvalues from the characteristic equation; eigenvectors of Z, X.
- *  - 06 observables; ⟨ψ|A|ψ⟩ = Σ λ p, worked for Z.
+ *  - 06 observables; ⟨ψ|A|ψ⟩ = Σ λ p, worked for Z; functions of a matrix
+ *       through its eigenvalues, and the exponential e^{−iHt}.
  *  - 07 commutators; the Pauli table; no state has definite X and Z.
  *  - 08 the chapter on one page.
  *
@@ -525,6 +527,23 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
             has two formulas that always agree:
           </p>
           <MathText value="\langle A\rangle \;=\; \langle\psi|A|\psi\rangle \;=\; \sum_k \lambda_k\, p_k" display />
+          <p>
+            The same decomposition defines a function of a matrix. Keep the
+            eigenvectors and apply the function to each eigenvalue:
+          </p>
+          <MathText value="f(A) \;=\; \sum_k f(\lambda_k)\, |v_k\rangle\langle v_k|" display />
+          <p>
+            For example, the matrix with rows (2, 1) and (1, 2) has
+            eigenvalues 3 and 1 (part 05), so its square has eigenvalues 9
+            and 1. The function used most in quantum mechanics is the
+            exponential. For a Hermitian H and a time t, the matrix
+            e<sup>−iHt</sup> is unitary, because each of its eigenvalues
+            e<sup>−iλt</sup> has size 1. The{' '}
+            <LessonLink id="differential_equations" /> lesson teaches the
+            single-number case: x(t) = e<sup>−t/τ</sup> x(0) solves a
+            first-order equation. The matrix exponential is the same idea for
+            a whole state, and it is how a state changes in time.
+          </p>
         </Prose>
 
         <Figure
@@ -709,6 +728,7 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
           'Invert a gate by taking its adjoint.',
           'Find eigenvalues and eigenvectors of a 2 × 2.',
           'Compute ⟨ψ|A|ψ⟩ two ways, and a commutator.',
+          'Apply a function to a Hermitian matrix through its eigenvalues.',
         ]}
         deferred={[
           {
@@ -718,6 +738,10 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
           {
             k: 'Gates as rotations',
             v: <>Every one-qubit unitary is a rotation of the Bloch sphere. The <LessonLink id="single_gates" /> lesson draws them that way.</>,
+          },
+          {
+            k: 'Further reading',
+            v: 'Kreyszig, Advanced Engineering Mathematics: the chapters on matrices and determinants and on matrix eigenvalue problems, including its section on Hermitian and unitary matrices. Arfken and Weber, Mathematical Methods for Physicists: the chapters on determinants and matrices and on eigenvalue problems, where diagonalisation is done for any size.',
           },
           {
             k: 'The uncertainty relation',

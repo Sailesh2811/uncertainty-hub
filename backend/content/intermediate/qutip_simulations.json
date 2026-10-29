@@ -1,0 +1,219 @@
+{
+  "id": "qutip_simulations",
+  "title": "Simulating Quantum Systems in QuTiP",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/QutipChapter.jsx rather than from this file. Every program the chapter prints was run in the sandboxed worker with QuTiP 5.3, and src/lib/programming/qutipChecks.js recomputes each printed number from a closed form. The exercises below run in the shared code lab (CodeExerciseLab.jsx); backend/tests/test_code_exercises.py runs each solution in the worker. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "code_exercise_lab",
+    "section_title": "QuTiP code lab",
+    "section_subtitle": "Five short QuTiP programs to finish and run on the server: a state, a Hamiltonian's levels, a Rabi oscillation, a T1 decay and a truncation check.",
+    "try_this": [
+      "Finish the Rabi program, then change Ω to π and predict when P(1) first reaches 1 before you run it.",
+      "In the T1 program, add the dephasing operator np.sqrt(1 / (2 * 20)) * qt.sigmaz() and check that P(1) does not change.",
+      "In the truncation program, find the smallest N that prints 4.0."
+    ],
+    "exercises": [
+      {
+        "id": "plus_state",
+        "title": "Build |+⟩ and read it",
+        "task": "Make plus the normalised state (|0⟩ + |1⟩)/√2, then print ⟨X⟩ and ⟨Z⟩. A correct program prints <X> = 1.0 and then <Z> = 0.0.",
+        "starter": "import qutip as qt\n\nket0 = qt.basis(2, 0)\nket1 = qt.basis(2, 1)\nplus = ket0  # TODO: add ket1 and normalise with .unit()\n\nprint('<X> =', round(qt.expect(qt.sigmax(), plus), 3))\nprint('<Z> =', round(qt.expect(qt.sigmaz(), plus), 3))\n",
+        "expect": [
+          "<X> = 1.0",
+          "<Z> = 0.0"
+        ],
+        "hint": "(ket0 + ket1) has length √2. Calling .unit() divides it by its length.",
+        "solution": "import qutip as qt\n\nket0 = qt.basis(2, 0)\nket1 = qt.basis(2, 1)\nplus = (ket0 + ket1).unit()\n\nprint('<X> =', round(qt.expect(qt.sigmax(), plus), 3))\nprint('<Z> =', round(qt.expect(qt.sigmaz(), plus), 3))\n"
+      },
+      {
+        "id": "qubit_levels",
+        "title": "Energy levels of a driven qubit",
+        "task": "H = (Δ/2)σz + (Ω/2)σx with Δ = 3 and Ω = 4. The starter has only the σz term. Add the drive term, then print the two eigenenergies and the gap. A correct program prints [-2.5, 2.5] and then gap = 5.0.",
+        "starter": "import qutip as qt\n\ndelta, omega = 3.0, 4.0\nH = 0.5 * delta * qt.sigmaz()  # TODO: add the drive term with sigmax()\n\nenergies = H.eigenenergies()\nprint([round(float(e), 3) for e in energies])\nprint('gap =', round(float(energies[1] - energies[0]), 3))\n",
+        "expect": [
+          "[-2.5, 2.5]",
+          "gap = 5.0"
+        ],
+        "hint": "The drive term is 0.5 * omega * qt.sigmax(). The gap should be √(Δ² + Ω²).",
+        "solution": "import qutip as qt\n\ndelta, omega = 3.0, 4.0\nH = 0.5 * delta * qt.sigmaz() + 0.5 * omega * qt.sigmax()\n\nenergies = H.eigenenergies()\nprint([round(float(e), 3) for e in energies])\nprint('gap =', round(float(energies[1] - energies[0]), 3))\n"
+      },
+      {
+        "id": "rabi",
+        "title": "A Rabi oscillation with sesolve",
+        "task": "Drive a qubit on resonance with Rabi frequency Ω = 2π, starting in |0⟩, and print P(1) at t = 0, 0.25, 0.5, 0.75 and 1. The starter's Hamiltonian is zero. A correct program prints [0.0, 0.5, 1.0, 0.5, 0.0].",
+        "starter": "import numpy as np\nimport qutip as qt\n\nomega = 2 * np.pi\nH = 0 * qt.sigmax()  # TODO: the resonant drive (omega / 2) sigma_x\nP1 = qt.basis(2, 1) * qt.basis(2, 1).dag()\n\ntimes = [0, 0.25, 0.5, 0.75, 1.0]\nresult = qt.sesolve(H, qt.basis(2, 0), times, e_ops=[P1])\nprint([round(float(p), 3) for p in result.expect[0]])\n",
+        "expect": [
+          "[0.0, 0.5, 1.0, 0.5, 0.0]"
+        ],
+        "hint": "H = 0.5 * omega * qt.sigmax(). With Ω = 2π one full cycle takes one time unit, so P(1) peaks at t = 0.5.",
+        "solution": "import numpy as np\nimport qutip as qt\n\nomega = 2 * np.pi\nH = 0.5 * omega * qt.sigmax()\nP1 = qt.basis(2, 1) * qt.basis(2, 1).dag()\n\ntimes = [0, 0.25, 0.5, 0.75, 1.0]\nresult = qt.sesolve(H, qt.basis(2, 0), times, e_ops=[P1])\nprint([round(float(p), 3) for p in result.expect[0]])\n"
+      },
+      {
+        "id": "t1_decay",
+        "title": "T1 decay with mesolve",
+        "task": "A qubit starts in |1⟩ and relaxes with T1 = 10. Give mesolve the collapse operator √(1/T1) a, where a = destroy(2), and print P(1) at t = 0, 10 and 20. The starter has no collapse operator, so nothing decays. A correct program prints [1.0, 0.368, 0.135].",
+        "starter": "import numpy as np\nimport qutip as qt\n\nT1 = 10.0\na = qt.destroy(2)\nc_ops = []  # TODO: one collapse operator, np.sqrt(1 / T1) * a\n\ntimes = [0, 10, 20]\nH = 0 * qt.sigmaz()\nr = qt.mesolve(H, qt.basis(2, 1), times, c_ops, e_ops=[a.dag() * a])\nprint([round(float(p), 3) for p in r.expect[0]])\n",
+        "expect": [
+          "[1.0, 0.368, 0.135]"
+        ],
+        "hint": "c_ops = [np.sqrt(1 / T1) * a]. After one T1 the population is e⁻¹ = 0.368.",
+        "solution": "import numpy as np\nimport qutip as qt\n\nT1 = 10.0\na = qt.destroy(2)\nc_ops = [np.sqrt(1 / T1) * a]\n\ntimes = [0, 10, 20]\nH = 0 * qt.sigmaz()\nr = qt.mesolve(H, qt.basis(2, 1), times, c_ops, e_ops=[a.dag() * a])\nprint([round(float(p), 3) for p in r.expect[0]])\n"
+      },
+      {
+        "id": "cavity_truncation",
+        "title": "Check a truncation",
+        "task": "A coherent state with α = 2 has ⟨n⟩ = 4. Print ⟨n⟩ for qt.coherent(N, 2.0) at N = 5 and at a cut large enough that the value has converged. The starter tries N = 3 and 5. Change the list so the last line prints 4.0. A correct program prints the N = 5 line as 5 3.193, then a line ending in 4.0.",
+        "starter": "import qutip as qt\n\nfor N in (3, 5):  # TODO: add a larger cut, such as 20\n    psi = qt.coherent(N, 2.0)\n    print(N, round(float(qt.expect(qt.num(N), psi)), 3))\n",
+        "expect": [
+          "5 3.193",
+          "4.0"
+        ],
+        "hint": "Try (5, 10, 20). Keep growing N until two cuts agree to the digits you print.",
+        "solution": "import qutip as qt\n\nfor N in (5, 10, 20):\n    psi = qt.coherent(N, 2.0)\n    print(N, round(float(qt.expect(qt.num(N), psi)), 3))\n"
+      }
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "qutip_exp_1",
+      "title": "Detuning a Rabi drive",
+      "goal": "See that a drive that is off resonance never moves the whole population to |1⟩.",
+      "predict": {
+        "question": "In the Rabi exercise, you add the detuning term 0.5 * omega * qt.sigmaz() to H, so Δ = Ω. What is the largest P(1) the qubit now reaches?",
+        "options": [
+          "1.0",
+          "0.5",
+          "0.25"
+        ],
+        "answer": "0.5",
+        "explanation": "The largest P(1) is Ω²/(Ω² + Δ²). With Δ = Ω that is 1/2. The oscillation also speeds up, to the generalised Rabi rate √(Ω² + Δ²)."
+      },
+      "steps": [
+        "Open exercise 3, A Rabi oscillation with sesolve, and finish it so it prints [0.0, 0.5, 1.0, 0.5, 0.0].",
+        "Add 0.5 * omega * qt.sigmaz() to H, so the Hamiltonian has Δ = Ω.",
+        "Change times to [0, 0.354] and run. Read P(1) at t = 0.354: 0.5.",
+        "Compare with the resonant run: the peak is half as high and comes sooner, at t = 0.354 instead of 0.5."
+      ]
+    },
+    {
+      "id": "qutip_exp_2",
+      "title": "One T1, read off a decay",
+      "goal": "Check mesolve against the closed form e^(−t/T1), then see what pure dephasing changes.",
+      "predict": {
+        "question": "In the T1 exercise, you also add the dephasing operator np.sqrt(1 / (2 * 20)) * qt.sigmaz() to c_ops. What happens to the printed P(1) values?",
+        "options": [
+          "They stay [1.0, 0.368, 0.135]",
+          "They fall faster, because dephasing adds a second decay",
+          "They stop decaying"
+        ],
+        "answer": "They stay [1.0, 0.368, 0.135]",
+        "explanation": "Pure dephasing acts on the coherence, the off-diagonal part of ρ. It does not move population between |0⟩ and |1⟩, so P(1) still falls as e^(−t/T1)."
+      },
+      "steps": [
+        "Open exercise 4, T1 decay with mesolve, and add np.sqrt(1 / T1) * a to c_ops.",
+        "Run and read [1.0, 0.368, 0.135]: e⁰, e⁻¹ and e⁻² at t = 0, T1 and 2T1.",
+        "Add np.sqrt(1 / (2 * 20)) * qt.sigmaz() as a second collapse operator and run again.",
+        "Notice that the printed P(1) values do not change."
+      ]
+    },
+    {
+      "id": "qutip_exp_3",
+      "title": "When is a cut big enough?",
+      "goal": "Find how many cavity levels a coherent state with α = 2 needs before ⟨n⟩ stops changing.",
+      "predict": {
+        "question": "A coherent state with α = 2 has ⟨n⟩ = 4. In the truncation exercise, what does qt.coherent(5, 2.0) give for ⟨n⟩?",
+        "options": [
+          "Exactly 4.0",
+          "Less than 4",
+          "More than 4"
+        ],
+        "answer": "Less than 4",
+        "explanation": "A cut at N = 5 keeps photon numbers 0 to 4 only, so it cannot hold the part of the state with 5 or more photons. The program prints 3.193, well below 4."
+      },
+      "steps": [
+        "Open exercise 5, Check a truncation, and run the starter. Read 1.721 for N = 3 and 3.193 for N = 5.",
+        "Change the list to (5, 10, 20) and run. Read 3.989 for N = 10 and 4.0 for N = 20.",
+        "Notice that N = 10 is close but not converged at three decimals; N = 20 is."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What do the dims of qt.basis(2, 0) say?",
+      "options": [
+        "[[2], [1]]: a ket of one two-level system",
+        "[[1], [2]]: a bra of one two-level system",
+        "[[2, 2], [1]]: two qubits",
+        "[2, 1]: a 2 × 1 matrix with no structure"
+      ],
+      "answer": "[[2], [1]]: a ket of one two-level system",
+      "explanation": "QuTiP stores the shape of each tensor factor. A ket has [[sizes], [1]] and a bra has [[1], [sizes]]. Two qubits would be [[2, 2], [1]]. The dims, not only the shape, are what let tensor and ptrace know where one subsystem ends."
+    },
+    {
+      "question": "For H = (Δ/2)σz + (Ω/2)σx with Δ = 3 and Ω = 4, what is the gap between the two eigenenergies?",
+      "options": [
+        "5",
+        "7",
+        "1",
+        "2.5"
+      ],
+      "answer": "5",
+      "explanation": "The eigenenergies are ±½√(Δ² + Ω²) = ±2.5, so the gap is √(9 + 16) = 5. Adding Δ and Ω (7) or subtracting them (1) ignores that the two terms do not commute. 2.5 is one eigenvalue, not the gap."
+    },
+    {
+      "question": "A qubit starts in |0⟩ and is driven on resonance by H = (Ω/2)σx with Ω = 2π. At what time does P(1) first reach 1?",
+      "options": [
+        "0.5",
+        "1",
+        "0.25",
+        "π"
+      ],
+      "answer": "0.5",
+      "explanation": "P(1) = sin²(Ωt/2), which first reaches 1 when Ωt/2 = π/2, so t = π/Ω = 0.5. At t = 1 the qubit is back in |0⟩: a full Rabi cycle."
+    },
+    {
+      "question": "In QuTiP, basis(2, 0) is |0⟩ and you want the operator that takes |1⟩ to |0⟩. Which do you use?",
+      "options": [
+        "qt.destroy(2)",
+        "qt.sigmam()",
+        "qt.sigmap()",
+        "qt.sigmaz()"
+      ],
+      "answer": "qt.destroy(2)",
+      "explanation": "destroy(2) maps basis(2, 1) to basis(2, 0). QuTiP's sigmam() follows the spin convention and maps basis(2, 0) to basis(2, 1), the opposite way, so using it as a decay operator would pump the qubit into |1⟩."
+    },
+    {
+      "question": "A mesolve run uses c_ops = [np.sqrt(1/T1) * a, np.sqrt(1/(2*Tφ)) * qt.sigmaz()] with T1 = 10 and Tφ = 20, starting in |+⟩. What is T2?",
+      "options": [
+        "10",
+        "20",
+        "6.7",
+        "40"
+      ],
+      "answer": "10",
+      "explanation": "1/T2 = 1/(2T1) + 1/Tφ = 0.05 + 0.05 = 0.1, so T2 = 10. The program confirms it: ⟨X⟩ is 0.368 = e⁻¹ at t = 10. Taking T2 = 2T1 = 20 forgets the pure dephasing."
+    },
+    {
+      "question": "A cavity starts in a coherent state with α = 2 and leaks at κ = 0.5. What is ⟨n⟩ at t = 2?",
+      "options": [
+        "4e⁻¹ ≈ 1.47",
+        "2e⁻¹ ≈ 0.74",
+        "4e⁻² ≈ 0.54",
+        "4"
+      ],
+      "answer": "4e⁻¹ ≈ 1.47",
+      "explanation": "⟨n⟩ = |α|² e^(−κt) = 4e^(−1) = 1.472. The photon number decays at κ; the amplitude α decays at κ/2. Using e⁻² takes the wrong time, and 2e⁻¹ forgets to square α."
+    },
+    {
+      "question": "A Jaynes-Cummings run starts with one photon and an excited qubit, |1, e⟩, in a cavity cut at N = 2 levels. The qubit never leaves |e⟩. Why?",
+      "options": [
+        "The cut has no |2⟩ level, so the photon the qubit would emit has nowhere to go",
+        "One photon blocks all emission in the Jaynes-Cummings model",
+        "sesolve cannot evolve states with photons in them",
+        "The coupling g is zero when N is even"
+      ],
+      "answer": "The cut has no |2⟩ level, so the photon the qubit would emit has nowhere to go",
+      "explanation": "|1, e⟩ couples to |2, g⟩, and N = 2 keeps only 0 and 1 photons. With N = 3 the qubit oscillates as cos²(g√2 t). This is why a truncation must be checked by raising N until the answer stops changing."
+    }
+  ]
+}

@@ -28,7 +28,8 @@ import KetProjection from './figures/KetProjection.jsx'
 import './chapters.css'
 
 /**
- * Vectors and Kets, the second lesson of the Mathematical Toolkit course.
+ * Vectors and Kets, the second lesson of QTM 01, Mathematical Methods for
+ * Quantum Technologies (the course once called the Mathematical Toolkit).
  *
  * Complex numbers came first. This chapter puts them in a column and gives
  * the column its quantum name, the ket, then builds the one operation the
@@ -40,7 +41,8 @@ import './chapters.css'
  *  - 02 the ket |ψ⟩ as a column of amplitudes; |0⟩ and |1⟩.
  *  - 03 the bra and the inner product, and why the conjugate is there.
  *  - 04 length and normalisation; why a state has length 1.
- *  - 05 orthonormal bases; coordinates as inner products.
+ *  - 05 orthonormal bases; coordinates as inner products; completeness;
+ *       one Gram-Schmidt step.
  *  - 06 the X basis; the same state with other coordinates.
  *  - 07 projection, and the Born rule as a squared overlap.
  *  - 08 the chapter on one page.
@@ -450,7 +452,8 @@ export default function VectorsAndKetsChapter({ page = 0 }) {
             A basis for qubit states is a pair of vectors from which every
             state can be built as c₀|b₀⟩ + c₁|b₁⟩. The numbers c₀ and c₁ are
             the coordinates of the state in that basis. An orthonormal pair is
-            always a basis.
+            always a basis for qubit states. In general a space of vectors
+            with n entries needs a basis of n vectors.
           </p>
           <p>
             For an orthonormal basis the coordinates come from inner products.
@@ -460,9 +463,23 @@ export default function VectorsAndKetsChapter({ page = 0 }) {
           </p>
           <MathText value="|\psi\rangle \;=\; \langle b_0|\psi\rangle\,|b_0\rangle + \langle b_1|\psi\rangle\,|b_1\rangle" display />
           <p>
+            This holds for every ψ, so the basis leaves nothing out. That
+            property is called completeness.
+          </p>
+          <p>
             The pair |0⟩, |1⟩ is orthonormal. It is called the computational
             basis, or the Z basis. In it the coordinates of α|0⟩ + β|1⟩ are
             just α and β: ⟨0|ψ⟩ = α and ⟨1|ψ⟩ = β.
+          </p>
+          <p>
+            Two vectors that do not lie on one line can always be made into
+            an orthonormal pair. Normalise the first and call it b₀. From the
+            second vector v, subtract its part along b₀, which is
+            ⟨b₀|v⟩|b₀⟩. Then normalise what is left. This recipe is the
+            Gram-Schmidt process, and in more dimensions it repeats one
+            vector at a time. For example, take b₀ = |+⟩ and v = |0⟩. Then
+            ⟨+|0⟩ = 1/√2, so v − (1/√2)|+⟩ = (½, −½), and normalising gives
+            (1, −1)/√2, which is |−⟩.
           </p>
         </Prose>
 
@@ -730,6 +747,7 @@ export default function VectorsAndKetsChapter({ page = 0 }) {
           'Compute ⟨φ|ψ⟩ with complex entries, conjugating the bra.',
           'Normalise a vector.',
           'Find coordinates in the Z and X bases.',
+          'Make an orthonormal pair from two vectors with one Gram-Schmidt step.',
           'Compute P(k) = |⟨k|ψ⟩|².',
         ]}
         deferred={[
@@ -740,6 +758,10 @@ export default function VectorsAndKetsChapter({ page = 0 }) {
           {
             k: 'More than one qubit',
             v: <>Two qubits need a column of four amplitudes, built from two columns of two. That is <LessonLink id="tensor_products" />.</>,
+          },
+          {
+            k: 'Further reading',
+            v: 'Kreyszig, Advanced Engineering Mathematics: the linear algebra chapters, on vectors and on inner product spaces. Arfken and Weber, Mathematical Methods for Physicists: the chapter on vector spaces, which treats inner products, orthonormal bases and the Gram-Schmidt process in any dimension.',
           },
           {
             k: 'Global phase',

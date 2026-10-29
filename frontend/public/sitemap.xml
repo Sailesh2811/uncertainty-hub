@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://uncertainty.qauliumai.com/</loc></url>
-  <url><loc>https://uncertainty.qauliumai.com/path</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/learn</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/projects</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/tools</loc></url>
@@ -189,6 +188,18 @@
   <url><loc>https://uncertainty.qauliumai.com/lesson/probability_for_quantum/sampling</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/probability_for_quantum/joint</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/probability_for_quantum/from-amplitudes</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/differential_equations</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/differential_equations/stepping-and-oscillating</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/differential_equations/damped-and-driven</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/differential_equations/in-quantum-hardware</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/wave_equation</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/wave_equation/solving-it</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/wave_equation/modes-and-light</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/wave_equation/on-a-chip</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/statistics_and_noise</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/statistics_and_noise/averages</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/statistics_and_noise/thermal</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/statistics_and_noise/noise</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/query_complexity</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/query_complexity/bernstein-vazirani</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/query_complexity/simon</loc></url>
@@ -217,6 +228,97 @@
   <url><loc>https://uncertainty.qauliumai.com/lesson/adiabatic_computing/the-gap</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/adiabatic_computing/annealing</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/adiabatic_computing/equivalence</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/postulates_and_dirac</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/postulates_and_dirac/measurement</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/postulates_and_dirac/uncertainty-and-time</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/postulates_and_dirac/position-and-composites</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/one_dimensional_potentials</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/one_dimensional_potentials/bound-states</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/one_dimensional_potentials/scattering</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/one_dimensional_potentials/by-computer</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_harmonic_oscillator</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_harmonic_oscillator/levels-and-shapes</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_harmonic_oscillator/uncertainty-and-coherence</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_harmonic_oscillator/in-hardware</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/approximation_methods</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/approximation_methods/second-order</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/approximation_methods/degeneracy-and-bounds</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/approximation_methods/variational-estimate</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/angular_momentum_and_spin</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/angular_momentum_and_spin/orbital-and-spin</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/angular_momentum_and_spin/spin-in-a-field</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/angular_momentum_and_spin/two-spins</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/identical_particles</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/identical_particles/exchange-term</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/identical_particles/many-particles</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/identical_particles/two-photons</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/open_quantum_systems</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/open_quantum_systems/decoherence-and-lindblad</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/open_quantum_systems/t1-and-t2</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/open_quantum_systems/driven-and-steady</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/shannon_entropy</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/shannon_entropy/questions-and-pairs</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/shannon_entropy/shared-information</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/shannon_entropy/in-practice</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/channel_coding</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/channel_coding/channels</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/channel_coding/codes</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/entanglement_measures</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/entanglement_measures/pure-and-ppt</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/entanglement_measures/concurrence-and-werner</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/entanglement_measures/distillation</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_channel_capacity</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_channel_capacity/four-channels</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_channel_capacity/qubits-and-entanglement</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_channel_capacity/loss</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/python_and_algorithms</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/python_and_algorithms/functions-and-cost</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/python_and_algorithms/search-and-sort</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/python_and_algorithms/arrays-and-simulators</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/qasm_and_qiskit</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/qasm_and_qiskit/qasm-3-and-qiskit</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/qasm_and_qiskit/simulating</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/qasm_and_qiskit/parameters-and-devices</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/qutip_simulations</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/qutip_simulations/closed-systems</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/qutip_simulations/open-systems</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/qutip_simulations/coupled-systems</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/cirq_and_pennylane</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/cirq_and_pennylane/pennylane</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/cirq_and_pennylane/gradients</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/cirq_and_pennylane/noise-and-beyond</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/classical_sensing_and_noise</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/classical_sensing_and_noise/shot-and-johnson</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/classical_sensing_and_noise/telegraph-and-flicker</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/classical_sensing_and_noise/nep-and-lock-in</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_measurement_theory</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_measurement_theory/meters</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_measurement_theory/continuous</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_measurement_theory/sql-and-qnd</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/states_of_light</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/states_of_light/counting-photons</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/states_of_light/noise</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/states_of_light/squeezing</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/phase_space_and_tomography</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/phase_space_and_tomography/gaussians-and-negativity</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/phase_space_and_tomography/cats-q-and-p</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/phase_space_and_tomography/tomography</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_photodetection</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_photodetection/detectors</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_photodetection/homodyne</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_photodetection/loss</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/electronics_for_quantum</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/electronics_for_quantum/memory-and-resonance</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/electronics_for_quantum/filters-and-diodes</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/electronics_for_quantum/op-amps</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/experiments_showing_quantum</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/experiments_showing_quantum/planck-and-franck-hertz</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/experiments_showing_quantum/spectra-and-momentum</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/experiments_showing_quantum/band-gap-and-verdicts</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/optical_bench</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/optical_bench/plates-and-splitters</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/optical_bench/grating-and-michelson</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/optical_bench/mach-zehnder</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/photonic_computing</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/photonic_computing/gates</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/photonic_computing/boson-sampling</loc></url>

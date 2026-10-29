@@ -42,6 +42,8 @@ const lessonHref = (lesson) => `${lesson.track.linkPrefix}${lesson.id}${lesson.t
  * course went on to phase_estimation. At either end of a course it steps into
  * the neighbouring course; past the last course it returns to /learn.
  */
+const tagOf = (course) => (course.code === 'Elective' ? course.short : course.code)
+
 function courseNeighbours(id) {
   const course = courseFor(id)
   if (!course) return null
@@ -52,19 +54,20 @@ function courseNeighbours(id) {
   let next = null
   if (i > 0) {
     prev = { path: lessonHref(lessons[i - 1]), label: lessons[i - 1].label, eyebrow: 'Previous lesson' }
-  } else if (at > 0 && !COURSES[at - 1].prelude) {
-    // Course 0 (the toolkit) leads into Course 1, but Course 1 does not lead
-    // back into it: the toolkit is read on demand, not as a step behind.
-    const before = courseLessons(COURSES[at - 1]).filter((l) => l.track)
-    const last = before[before.length - 1]
-    if (last) prev = { path: lessonHref(last), label: last.label, eyebrow: `End of course ${COURSES[at - 1].number}` }
+  } else {
+    // The nearest earlier course with a written lesson, since a course may be
+    // all "in preparation". The toolkit (QTM 01) leads on, but nothing steps
+    // back into it: it is read on demand, not as a step behind.
+    const before = COURSES.slice(0, at).reverse().find((c) => c.lessons.length)
+    const last = before && !before.prelude ? courseLessons(before).filter((l) => l.track).at(-1) : null
+    if (last) prev = { path: lessonHref(last), label: last.label, eyebrow: `End of ${tagOf(before)}` }
   }
   if (i >= 0 && i < lessons.length - 1) {
     next = { path: lessonHref(lessons[i + 1]), label: lessons[i + 1].label, eyebrow: 'Next lesson' }
-  } else if (COURSES[at + 1]) {
-    const following = COURSES[at + 1]
-    const first = courseLessons(following).find((l) => l.track)
-    if (first) next = { path: lessonHref(first), label: first.label, eyebrow: `Start course ${following.number}` }
+  } else {
+    const following = COURSES.slice(at + 1).find((c) => c.lessons.length)
+    const first = following ? courseLessons(following).find((l) => l.track) : null
+    if (first) next = { path: lessonHref(first), label: first.label, eyebrow: `Start ${tagOf(following)}` }
   }
   if (!next) next = { path: '/learn', label: 'All courses', eyebrow: 'Course complete' }
   return { course, index: i, prev, next }

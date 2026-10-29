@@ -2385,6 +2385,1156 @@ const PROBABILITY_FOR_QUANTUM_PAGES = [
   },
 ]
 
+// QTM 06 additions (2026-10-29). Each list is owned by its chapter file.
+// ELECTRONICS_FOR_QUANTUM_PAGES: owned by ElectronicsChapter.jsx.
+const ELECTRONICS_FOR_QUANTUM_PAGES = [
+  {
+    slug: 'logic',
+    label: 'Logic',
+    title: 'Why a quantum lab needs electronics, and adding with logic gates',
+    lede: 'The control and readout chain around a qubit, then truth tables, half adders and full adders.',
+    parts: [
+      { id: 'part-why', label: 'Why electronics' },
+      { id: 'part-logic', label: 'Logic gates' },
+    ],
+  },
+  {
+    slug: 'memory-and-resonance',
+    label: 'Flip-flops and RLC',
+    title: 'Flip-flops remember a bit, and an RLC circuit picks a frequency',
+    lede: 'Encoders, latches, flip-flops and shift registers, then resonance, Q and bandwidth.',
+    parts: [
+      { id: 'part-sequential', label: 'Memory and timing' },
+      { id: 'part-rlc', label: 'RLC circuits' },
+    ],
+  },
+  {
+    slug: 'filters-and-diodes',
+    label: 'Filters and diodes',
+    title: 'An RC filter shapes a signal, and a diode lets current one way',
+    lede: 'The RC low-pass and the Bode plot, then the diode equation, a rectifier and its ripple.',
+    parts: [
+      { id: 'part-rc', label: 'RC filters' },
+      { id: 'part-diode', label: 'Diodes' },
+    ],
+  },
+  {
+    slug: 'op-amps',
+    label: 'Op amps',
+    title: 'Op amps set gain with resistors, and the chapter on one page',
+    lede: 'The golden rules, inverting and non-inverting amplifiers, gain-bandwidth and the transimpedance amplifier, then a recap.',
+    parts: [
+      { id: 'part-opamp', label: 'Op amps' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// EXPERIMENTS_SHOWING_QUANTUM_PAGES: owned by QuantumExperimentsChapter.jsx.
+const EXPERIMENTS_SHOWING_QUANTUM_PAGES = [
+  {
+    slug: 'fitting-and-the-photoelectric-effect',
+    label: 'Fitting and light',
+    title: 'A line through readings, and light that frees electrons in lumps',
+    lede: 'How readings become a constant with an error bar, then the photoelectric effect and its threshold.',
+    parts: [
+      { id: 'part-lab-practice', label: 'Fitting a line' },
+      { id: 'part-photoelectric', label: 'Photoelectric effect' },
+    ],
+  },
+  {
+    slug: 'planck-and-franck-hertz',
+    label: 'Planck and Franck-Hertz',
+    title: 'Measuring h, and atoms that take energy only in fixed amounts',
+    lede: 'Planck’s constant from the stopping voltage, then the Franck-Hertz experiment in mercury vapour.',
+    parts: [
+      { id: 'part-planck', label: 'Measuring h' },
+      { id: 'part-franck-hertz', label: 'Franck-Hertz' },
+    ],
+  },
+  {
+    slug: 'spectra-and-momentum',
+    label: 'Spectra and momentum',
+    title: 'Hydrogen’s sharp lines, and light that carries momentum',
+    lede: 'The Balmer lines and the Rydberg constant, then Compton scattering of X-rays.',
+    parts: [
+      { id: 'part-balmer', label: 'Balmer lines' },
+      { id: 'part-compton', label: 'Compton scattering' },
+    ],
+  },
+  {
+    slug: 'band-gap-and-verdicts',
+    label: 'Band gap and verdicts',
+    title: 'A band gap from an absorption edge, and what the five results show',
+    lede: 'The band gap of a semiconductor from a Tauc plot, how to judge a result against the accepted value, and a recap.',
+    parts: [
+      { id: 'part-band-gap', label: 'Band gap' },
+      { id: 'part-together', label: 'What they show' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// OPTICAL_BENCH_PAGES: owned by OpticalBenchChapter.jsx.
+const OPTICAL_BENCH_PAGES = [
+  {
+    slug: 'the-bench',
+    label: 'The bench',
+    title: 'A level, safe, aligned beam, and what a polariser does to it',
+    lede: 'The optical table, two-mirror alignment and laser safety, the Gaussian beam, then polarisation and Malus’s law.',
+    parts: [
+      { id: 'part-bench', label: 'The bench and the beam' },
+      { id: 'part-polarisers', label: 'Polarisers' },
+    ],
+  },
+  {
+    slug: 'plates-and-splitters',
+    label: 'Plates and splitters',
+    title: 'Wave plates turn polarisation, beam splitters share power',
+    lede: 'Half and quarter wave plates, then beam splitters and the variable splitter made from a half wave plate and a polarising cube.',
+    parts: [
+      { id: 'part-waveplates', label: 'Wave plates' },
+      { id: 'part-splitters', label: 'Beam splitters' },
+    ],
+  },
+  {
+    slug: 'grating-and-michelson',
+    label: 'Grating and Michelson',
+    title: 'Measuring wavelength with angles and with fringes',
+    lede: 'The diffraction grating and its resolving power, then the Michelson interferometer, fringe counting and coherence length.',
+    parts: [
+      { id: 'part-grating', label: 'The grating' },
+      { id: 'part-michelson', label: 'Michelson' },
+    ],
+  },
+  {
+    slug: 'mach-zehnder',
+    label: 'Mach-Zehnder',
+    title: 'Two outputs that add to one, and the chapter on one page',
+    lede: 'The Mach-Zehnder interferometer, what lowers its visibility, single photons in it, then a recap.',
+    parts: [
+      { id: 'part-mach-zehnder', label: 'Mach-Zehnder' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// QTM 08 additions (2026-10-29). Each list is owned by its chapter file.
+// CLASSICAL_SENSING_AND_NOISE_PAGES: owned by ClassicalSensingChapter.jsx.
+const CLASSICAL_SENSING_AND_NOISE_PAGES = [
+  {
+    slug: 'sensors-and-photodiodes',
+    label: 'Photodetection',
+    title: 'A sensor has a bandwidth, and a photodiode turns light into current',
+    lede: 'What a sensor is and how averaging sets its bandwidth, then the photodiode and its responsivity.',
+    parts: [
+      { id: 'part-sensor', label: 'Sensors' },
+      { id: 'part-photodiode', label: 'Photodiodes' },
+    ],
+  },
+  {
+    slug: 'shot-and-johnson',
+    label: 'Shot and Johnson',
+    title: 'Photons bring shot noise, and the load brings Johnson noise',
+    lede: 'Poisson counts and the shot noise limit, then the thermal noise of the load and the current where shot noise wins.',
+    parts: [
+      { id: 'part-shot', label: 'Shot noise' },
+      { id: 'part-johnson', label: 'Johnson noise' },
+    ],
+  },
+  {
+    slug: 'telegraph-and-flicker',
+    label: 'Telegraph and 1/f',
+    title: 'One trap switches, and many traps make 1/f',
+    lede: 'Random telegraph noise and its Lorentzian spectrum, then the McWhorter picture of 1/f noise in detectors and qubits.',
+    parts: [
+      { id: 'part-telegraph', label: 'Telegraph noise' },
+      { id: 'part-flicker', label: '1/f noise' },
+    ],
+  },
+  {
+    slug: 'nep-and-lock-in',
+    label: 'NEP and lock-in',
+    title: 'The smallest detectable light, a lock-in, and the chapter on one page',
+    lede: 'Noise equivalent power and detectivity, modulation and the lock-in amplifier, then a recap.',
+    parts: [
+      { id: 'part-lockin', label: 'NEP and lock-in' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// QUANTUM_MEASUREMENT_THEORY_PAGES: owned by MeasurementTheoryChapter.jsx.
+const QUANTUM_MEASUREMENT_THEORY_PAGES = [
+  {
+    slug: 'generalised-measurement',
+    label: 'Generalised measurement',
+    title: 'States that overlap, and measurements with more outcomes than dimensions',
+    lede: 'Why two non-orthogonal states cannot be told apart for sure, then POVMs and Kraus operators.',
+    parts: [
+      { id: 'part-limits', label: 'Beyond projectors' },
+      { id: 'part-povm', label: 'POVMs' },
+    ],
+  },
+  {
+    slug: 'meters',
+    label: 'Meters',
+    title: 'A measurement is an interaction with a meter, and a meter can be gentle',
+    lede: 'The von Neumann model of a meter, then a weak measurement that learns a little and disturbs a little.',
+    parts: [
+      { id: 'part-meter', label: 'The meter' },
+      { id: 'part-weak', label: 'Weak measurement' },
+    ],
+  },
+  {
+    slug: 'continuous',
+    label: 'Continuous',
+    title: 'Watching a qubit continuously, and the price every measurement pays',
+    lede: 'Many weak readings in a row collapse a qubit gradually; information and disturbance come together.',
+    parts: [
+      { id: 'part-continuous', label: 'Continuous measurement' },
+      { id: 'part-disturbance', label: 'Error and disturbance' },
+    ],
+  },
+  {
+    slug: 'sql-and-qnd',
+    label: 'SQL and QND',
+    title: 'The standard quantum limit, and measurements that leave their answer alone',
+    lede: 'Imprecision against back-action for a free mass, quantum non-demolition measurement, and a recap.',
+    parts: [
+      { id: 'part-sql', label: 'Standard quantum limit' },
+      { id: 'part-qnd', label: 'QND measurement' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// STATES_OF_LIGHT_PAGES: owned by StatesOfLightChapter.jsx.
+const STATES_OF_LIGHT_PAGES = [
+  {
+    slug: 'one-mode',
+    label: 'One mode',
+    title: 'One mode of light is an oscillator, and its quanta are photons',
+    lede: 'The field of one mode and its vacuum noise, then Fock states with an exact number of photons.',
+    parts: [
+      { id: 'part-mode', label: 'One mode' },
+      { id: 'part-fock', label: 'Fock states' },
+    ],
+  },
+  {
+    slug: 'counting-photons',
+    label: 'Counting photons',
+    title: 'Laser light is Poisson, thermal light is noisier',
+    lede: 'Coherent states and shot noise, then the Bose-Einstein numbers of thermal light.',
+    parts: [
+      { id: 'part-coherent', label: 'Coherent states' },
+      { id: 'part-thermal', label: 'Thermal light' },
+    ],
+  },
+  {
+    slug: 'noise',
+    label: 'Noise',
+    title: 'Bunching, and a state drawn as a blob of noise',
+    lede: 'g2(0) separates thermal, laser and single-photon light, then the quadrature plane and the vacuum circle.',
+    parts: [
+      { id: 'part-bunching', label: 'Bunching' },
+      { id: 'part-quadratures', label: 'Quadratures' },
+    ],
+  },
+  {
+    slug: 'squeezing',
+    label: 'Squeezing',
+    title: 'Quieter than the vacuum in one direction, until loss lets it back in',
+    lede: 'Squeezed states and their photon numbers, how loss limits squeezing, squeezed light in LIGO, and a recap.',
+    parts: [
+      { id: 'part-squeezed', label: 'Squeezed states' },
+      { id: 'part-loss', label: 'Loss and LIGO' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// PHASE_SPACE_AND_TOMOGRAPHY_PAGES: owned by PhaseSpaceChapter.jsx.
+const PHASE_SPACE_AND_TOMOGRAPHY_PAGES = [
+  {
+    slug: 'the-picture',
+    label: 'The picture',
+    title: 'A state of light drawn in phase space, and the shadows it casts',
+    lede: 'Why a quantum state is a spread rather than a point, then the Wigner function and its marginals.',
+    parts: [
+      { id: 'part-point-and-blob', label: 'Point and blob' },
+      { id: 'part-wigner', label: 'The Wigner function' },
+    ],
+  },
+  {
+    slug: 'gaussians-and-negativity',
+    label: 'Gaussians and negativity',
+    title: 'Gaussian states stay positive, number states go negative',
+    lede: 'Vacuum, coherent, squeezed and thermal light as Gaussians, then the negative Wigner values of number states.',
+    parts: [
+      { id: 'part-gaussians', label: 'Gaussian states' },
+      { id: 'part-negativity', label: 'Negative values' },
+    ],
+  },
+  {
+    slug: 'cats-q-and-p',
+    label: 'Cats, Q and P',
+    title: 'Fringes that loss erases, and two more pictures of the same state',
+    lede: 'Cat states and how loss fades their fringes, then the Husimi Q and Glauber-Sudarshan P functions.',
+    parts: [
+      { id: 'part-cats', label: 'Cat states' },
+      { id: 'part-q-and-p', label: 'Q and P' },
+    ],
+  },
+  {
+    slug: 'tomography',
+    label: 'Tomography',
+    title: 'Rebuilding a state from homodyne data, and the chapter on one page',
+    lede: 'Homodyne histograms at many phases and maximum likelihood reconstruction, then a recap.',
+    parts: [
+      { id: 'part-tomography', label: 'Tomography' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// QUANTUM_PHOTODETECTION_PAGES: owned by PhotodetectionChapter.jsx.
+const QUANTUM_PHOTODETECTION_PAGES = [
+  {
+    slug: 'counting',
+    label: 'Counting',
+    title: 'A detector counts photons, and loses them binomially',
+    lede: 'Square-law detection and why the vacuum does not click, then efficiency as binomial thinning.',
+    parts: [
+      { id: 'part-square-law', label: 'Square-law detection' },
+      { id: 'part-thinning', label: 'Efficiency' },
+    ],
+  },
+  {
+    slug: 'detectors',
+    label: 'Detectors',
+    title: 'Real single-photon detectors, and g2 from two clicks',
+    lede: 'Efficiency, dark counts, dead time and jitter, then click detectors and the HBT measurement of g2.',
+    parts: [
+      { id: 'part-detectors', label: 'Real detectors' },
+      { id: 'part-hbt', label: 'Clicks and g2' },
+    ],
+  },
+  {
+    slug: 'homodyne',
+    label: 'Homodyne',
+    title: 'Reading a quadrature, and reading two at once',
+    lede: 'Balanced homodyne against the shot-noise level, then heterodyne and its extra unit of vacuum.',
+    parts: [
+      { id: 'part-homodyne', label: 'Homodyne' },
+      { id: 'part-heterodyne', label: 'Heterodyne' },
+    ],
+  },
+  {
+    slug: 'loss',
+    label: 'Loss',
+    title: 'What efficiency does to squeezing, and the chapter on one page',
+    lede: 'The squeezing a detector can show, detectors inside working sensors, then a recap.',
+    parts: [
+      { id: 'part-loss', label: 'Loss and sensors' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// QTM 05 additions (2026-10-29). Each list is owned by its chapter file.
+// PYTHON_AND_ALGORITHMS_PAGES: owned by PythonAlgorithmsChapter.jsx.
+const PYTHON_AND_ALGORITHMS_PAGES = [
+  {
+    slug: 'values-and-containers',
+    label: 'Values',
+    title: 'Every value has a type, and data lives in four containers',
+    lede: 'Types and Python’s complex numbers, then lists, tuples, sets and the dictionary of counts.',
+    parts: [
+      { id: 'part-values', label: 'Values and types' },
+      { id: 'part-containers', label: 'Data structures' },
+    ],
+  },
+  {
+    slug: 'functions-and-cost',
+    label: 'Cost',
+    title: 'Name a computation, then count what it costs',
+    lede: 'Functions and comprehensions, then counting steps and big O.',
+    parts: [
+      { id: 'part-functions', label: 'Functions' },
+      { id: 'part-cost', label: 'Cost' },
+    ],
+  },
+  {
+    slug: 'search-and-sort',
+    label: 'Search and sort',
+    title: 'Halve the list to search it, and split it to sort it',
+    lede: 'Linear and binary search, then insertion sort, merge sort and sorted() with a key.',
+    parts: [
+      { id: 'part-search', label: 'Searching' },
+      { id: 'part-sort', label: 'Sorting' },
+    ],
+  },
+  {
+    slug: 'arrays-and-simulators',
+    label: 'Arrays',
+    title: 'numpy arrays, a two-qubit simulator, and the chapter on one page',
+    lede: 'Vectorised arithmetic and the matrix product, a statevector simulator in a dozen lines, then a recap.',
+    parts: [
+      { id: 'part-numpy', label: 'numpy' },
+      { id: 'part-statevector', label: 'A simulator' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// QASM_AND_QISKIT_PAGES: owned by QasmQiskitChapter.jsx.
+const QASM_AND_QISKIT_PAGES = [
+  {
+    slug: 'circuits-as-text',
+    label: 'Circuits as text',
+    title: 'A circuit needs a written form, and OpenQASM 2 is the common one',
+    lede: 'Why an intermediate representation exists, then an OpenQASM 2 program read line by line.',
+    parts: [
+      { id: 'part-ir', label: 'Why OpenQASM' },
+      { id: 'part-qasm2', label: 'OpenQASM 2' },
+    ],
+  },
+  {
+    slug: 'qasm-3-and-qiskit',
+    label: 'Version 3 and Qiskit',
+    title: 'What OpenQASM 3 adds, and the same circuit built in Qiskit',
+    lede: 'Types, measurement as assignment and classical control, then QuantumCircuit, dumps and loads, size and depth.',
+    parts: [
+      { id: 'part-qasm3', label: 'OpenQASM 3' },
+      { id: 'part-qiskit', label: 'Qiskit' },
+    ],
+  },
+  {
+    slug: 'simulating',
+    label: 'Simulating',
+    title: 'Exact probabilities, seeded shots, and which digit is which qubit',
+    lede: 'Statevector and Qiskit’s little-endian labels, then Aer counts and how far a count wanders.',
+    parts: [
+      { id: 'part-statevector', label: 'Statevector' },
+      { id: 'part-shots', label: 'Shots' },
+    ],
+  },
+  {
+    slug: 'parameters-and-devices',
+    label: 'Parameters and devices',
+    title: 'One circuit for many angles, rewritten for a device, and the chapter on one page',
+    lede: 'Parameters and a sweep, then transpiling to basis gates and a coupling map, then a recap.',
+    parts: [
+      { id: 'part-parameters', label: 'Parameters' },
+      { id: 'part-transpile', label: 'Transpiling' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// QUTIP_SIMULATIONS_PAGES: owned by QutipChapter.jsx.
+const QUTIP_SIMULATIONS_PAGES = [
+  {
+    slug: 'objects',
+    label: 'Objects',
+    title: 'States, operators and composite systems as Qobj objects',
+    lede: 'Kets, bras and operators with their dims, then tensor products and the partial trace.',
+    parts: [
+      { id: 'part-qobj', label: 'Qobj' },
+      { id: 'part-tensor', label: 'Several systems' },
+    ],
+  },
+  {
+    slug: 'closed-systems',
+    label: 'Closed systems',
+    title: 'Energy levels, then a Rabi oscillation with sesolve',
+    lede: 'A driven qubit’s Hamiltonian and its eigenstates, then the Schrödinger equation solved in time.',
+    parts: [
+      { id: 'part-hamiltonian', label: 'Hamiltonians' },
+      { id: 'part-sesolve', label: 'sesolve' },
+    ],
+  },
+  {
+    slug: 'open-systems',
+    label: 'Open systems',
+    title: 'Relaxation and dephasing with mesolve, and a leaky cavity',
+    lede: 'Collapse operators for T1 and T2, then a damped cavity and how many levels it needs.',
+    parts: [
+      { id: 'part-mesolve', label: 'mesolve' },
+      { id: 'part-cavity', label: 'A damped cavity' },
+    ],
+  },
+  {
+    slug: 'coupled-systems',
+    label: 'Coupled systems',
+    title: 'A qubit in a cavity, habits that catch errors, and the chapter on one page',
+    lede: 'The Jaynes-Cummings model, how to check a simulation, then a recap.',
+    parts: [
+      { id: 'part-jc', label: 'A qubit in a cavity' },
+      { id: 'part-habits', label: 'Good practice' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// CIRQ_AND_PENNYLANE_PAGES: owned by CirqPennylaneChapter.jsx.
+const CIRQ_AND_PENNYLANE_PAGES = [
+  {
+    slug: 'cirq',
+    label: 'Cirq',
+    title: 'Why there are several frameworks, and a Bell pair in Cirq',
+    lede: 'What Qiskit, Cirq and PennyLane are each built for, one vocabulary in three spellings, then the Bell circuit written in Cirq.',
+    parts: [
+      { id: 'part-landscape', label: 'Three frameworks' },
+      { id: 'part-cirq', label: 'Cirq' },
+    ],
+  },
+  {
+    slug: 'pennylane',
+    label: 'PennyLane',
+    title: 'Two bit orders, and a Bell pair in PennyLane',
+    lede: 'Why Cirq and Qiskit print the same state with its bits reversed, moving a circuit between them by OpenQASM, then the Bell circuit in PennyLane.',
+    parts: [
+      { id: 'part-ordering', label: 'Bit order' },
+      { id: 'part-pennylane', label: 'PennyLane' },
+    ],
+  },
+  {
+    slug: 'gradients',
+    label: 'Gradients',
+    title: 'The gradient of a circuit, and training with it',
+    lede: 'The parameter-shift rule computes an exact derivative from two runs of a circuit; gradient descent uses it to train an angle.',
+    parts: [
+      { id: 'part-gradients', label: 'Parameter shift' },
+      { id: 'part-training', label: 'Training' },
+    ],
+  },
+  {
+    slug: 'noise-and-beyond',
+    label: 'Noise and beyond',
+    title: 'Noise in each framework, Julia and CUDA-Q, and the chapter on one page',
+    lede: 'The same noisy channel in Cirq and PennyLane, what Yao.jl and CUDA-Q add, then a recap.',
+    parts: [
+      { id: 'part-noise-and-beyond', label: 'Noise and beyond' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// QTM 04 additions (2026-10-29). Each list is owned by its chapter file.
+// SHANNON_ENTROPY_PAGES: owned by ShannonEntropyChapter.jsx.
+const SHANNON_ENTROPY_PAGES = [
+  {
+    slug: 'surprise-and-entropy',
+    label: 'Surprise and entropy',
+    title: 'A rare outcome carries more bits, and entropy is the average',
+    lede: 'Surprise as minus the log of a probability, then entropy as the average surprise and the binary entropy h(p).',
+    parts: [
+      { id: 'part-surprise', label: 'Surprise' },
+      { id: 'part-entropy', label: 'Entropy' },
+    ],
+  },
+  {
+    slug: 'questions-and-pairs',
+    label: 'Questions and pairs',
+    title: 'Entropy counts questions, and extends to two variables',
+    lede: 'The best yes or no question tree and its bound, then joint and conditional entropy and the chain rule.',
+    parts: [
+      { id: 'part-questions', label: 'Twenty questions' },
+      { id: 'part-joint', label: 'Joint and conditional' },
+    ],
+  },
+  {
+    slug: 'shared-information',
+    label: 'Shared information',
+    title: 'What one variable tells you about another, and the cost of a wrong model',
+    lede: 'Mutual information and the information diagram, then relative entropy and why it is not a distance.',
+    parts: [
+      { id: 'part-mutual', label: 'Mutual information' },
+      { id: 'part-relative', label: 'Relative entropy' },
+    ],
+  },
+  {
+    slug: 'in-practice',
+    label: 'In practice',
+    title: 'Text, a measured qubit, and why processing cannot add information',
+    lede: 'Entropy of English letters and of a qubit measurement, the data processing inequality, then a recap.',
+    parts: [
+      { id: 'part-practice', label: 'In practice' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// CHANNEL_CODING_PAGES: owned by ChannelCodingChapter.jsx.
+const CHANNEL_CODING_PAGES = [
+  {
+    slug: 'compression',
+    label: 'Compression',
+    title: 'A source needs its entropy in bits, and Huffman gets close',
+    lede: 'Prefix codes and the Kraft inequality, typical sequences and the source coding theorem, then Huffman’s code.',
+    parts: [
+      { id: 'part-source-codes', label: 'Source codes' },
+      { id: 'part-typical', label: 'Typical sequences' },
+      { id: 'part-huffman', label: 'Huffman' },
+    ],
+  },
+  {
+    slug: 'channels',
+    label: 'Channels',
+    title: 'A noisy channel carries at most its capacity',
+    lede: 'The binary symmetric and erasure channels, mutual information through them, and Shannon’s noisy channel coding theorem.',
+    parts: [
+      { id: 'part-channels', label: 'Noisy channels' },
+      { id: 'part-capacity', label: 'Capacity' },
+    ],
+  },
+  {
+    slug: 'codes',
+    label: 'Codes',
+    title: 'Repetition, the Hamming code, and the chapter on one page',
+    lede: 'Why repeating bits is not enough, how three parity checks locate one flip, then a recap.',
+    parts: [
+      { id: 'part-repetition', label: 'Repetition' },
+      { id: 'part-hamming', label: 'Hamming' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// ENTANGLEMENT_MEASURES_PAGES: owned by EntanglementMeasuresChapter.jsx.
+const ENTANGLEMENT_MEASURES_PAGES = [
+  {
+    slug: 'separable-and-locc',
+    label: 'Separable',
+    title: 'A mixture of products, and what local operations cannot create',
+    lede: 'Separable and entangled mixed states, then LOCC and the rule every entanglement measure obeys.',
+    parts: [
+      { id: 'part-separable', label: 'Separable' },
+      { id: 'part-locc', label: 'LOCC' },
+    ],
+  },
+  {
+    slug: 'pure-and-ppt',
+    label: 'Pure and PPT',
+    title: 'Ebits in a pure pair, and the partial transpose for mixed ones',
+    lede: 'The entanglement entropy as the measure for pure states, then the partial transpose test and the negativity.',
+    parts: [
+      { id: 'part-pure', label: 'Pure pairs' },
+      { id: 'part-ppt', label: 'Partial transpose' },
+    ],
+  },
+  {
+    slug: 'concurrence-and-werner',
+    label: 'Concurrence',
+    title: 'Wootters’ closed form, and the Werner pair’s three thresholds',
+    lede: 'The concurrence and the entanglement of formation, then entanglement, witnesses and Bell violation for the Werner pair.',
+    parts: [
+      { id: 'part-concurrence', label: 'Concurrence' },
+      { id: 'part-werner', label: 'Werner pair' },
+    ],
+  },
+  {
+    slug: 'distillation',
+    label: 'Distillation',
+    title: 'Many noisy pairs into fewer good ones, and the chapter on one page',
+    lede: 'One round of BBPSSW, distillable entanglement and entanglement cost, then a recap.',
+    parts: [
+      { id: 'part-distill', label: 'Distillation' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// QUANTUM_CHANNEL_CAPACITY_PAGES: owned by ChannelCapacityChapter.jsx.
+const QUANTUM_CHANNEL_CAPACITY_PAGES = [
+  {
+    slug: 'classical-bits',
+    label: 'Classical bits',
+    title: 'Capacity is the best rate, and χ sets it for bits through a quantum channel',
+    lede: 'What a capacity is, the binary symmetric channel, then the Holevo quantity and the HSW theorem.',
+    parts: [
+      { id: 'part-classical-capacity', label: 'Capacity' },
+      { id: 'part-holevo', label: 'Holevo quantity' },
+    ],
+  },
+  {
+    slug: 'four-channels',
+    label: 'Four channels',
+    title: 'Bits through four channels, and the coherent information of qubits',
+    lede: 'χ for dephasing, erasure, depolarising and amplitude damping, then S(B) − S(E) for sending qubits.',
+    parts: [
+      { id: 'part-classical-examples', label: 'Four channels' },
+      { id: 'part-coherent-information', label: 'Coherent information' },
+    ],
+  },
+  {
+    slug: 'qubits-and-entanglement',
+    label: 'Qubits',
+    title: 'Quantum capacity, and what shared entanglement adds',
+    lede: 'Degradable channels, the no-cloning zero and the depolarising gap, then the entanglement-assisted and private capacities.',
+    parts: [
+      { id: 'part-quantum-capacity', label: 'Quantum capacity' },
+      { id: 'part-assisted', label: 'With entanglement' },
+    ],
+  },
+  {
+    slug: 'loss',
+    label: 'Loss',
+    title: 'The repeaterless bound, and the chapter on one page',
+    lede: 'A lossy fibre, the bound −log₂(1 − η) and why repeaters exist, then a recap.',
+    parts: [
+      { id: 'part-loss', label: 'Loss' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// QTM 02 additions (2026-10-29). Each list is owned by its chapter file.
+// POSTULATES_AND_DIRAC_PAGES: owned by PostulatesChapter.jsx.
+const POSTULATES_AND_DIRAC_PAGES = [
+  {
+    slug: 'states-and-observables',
+    label: 'States and observables',
+    title: 'A state is a unit ket, and what you measure is a Hermitian operator',
+    lede: 'Kets, bras and inner products, then observables, their eigenvalues and the spectral decomposition.',
+    parts: [
+      { id: 'part-state', label: 'The state' },
+      { id: 'part-observables', label: 'Observables' },
+    ],
+  },
+  {
+    slug: 'measurement',
+    label: 'Measurement',
+    title: 'Probabilities from projections, and the mean of many runs',
+    lede: 'The Born rule and the projection postulate, then expectation values and spreads.',
+    parts: [
+      { id: 'part-born', label: 'Measurement' },
+      { id: 'part-expectation', label: 'Expectation' },
+    ],
+  },
+  {
+    slug: 'uncertainty-and-time',
+    label: 'Uncertainty and time',
+    title: 'Commutators bound the spreads, and the Hamiltonian moves the state',
+    lede: 'Compatible observables and Robertson’s relation, then the Schrödinger equation and stationary states.',
+    parts: [
+      { id: 'part-commutators', label: 'Uncertainty' },
+      { id: 'part-evolution', label: 'Time evolution' },
+    ],
+  },
+  {
+    slug: 'position-and-composites',
+    label: 'Position and composites',
+    title: 'Wavefunctions, composite systems, and the chapter on one page',
+    lede: 'The position basis and [x, p] = iħ, then two systems at once, then a recap.',
+    parts: [
+      { id: 'part-position', label: 'Position basis' },
+      { id: 'part-composite', label: 'Composite systems' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// ONE_DIMENSIONAL_POTENTIALS_PAGES: owned by OneDimensionalPotentialsChapter.jsx.
+const ONE_DIMENSIONAL_POTENTIALS_PAGES = [
+  {
+    slug: 'the-box',
+    label: 'The box',
+    title: 'The Schrödinger equation, and a particle in a box',
+    lede: 'The time-independent Schrödinger equation and the conditions on ψ, then the infinite square well and its quantised energies.',
+    parts: [
+      { id: 'part-tise', label: 'The equation' },
+      { id: 'part-infinite-well', label: 'Infinite well' },
+    ],
+  },
+  {
+    slug: 'bound-states',
+    label: 'Bound states',
+    title: 'States that move, and a well with finite walls',
+    lede: 'A superposition that sloshes, the finite square well and how many states it holds, and the wave inside the walls.',
+    parts: [
+      { id: 'part-superposition', label: 'Superposition' },
+      { id: 'part-finite-well', label: 'Finite well' },
+      { id: 'part-penetration', label: 'Into the walls' },
+    ],
+  },
+  {
+    slug: 'scattering',
+    label: 'Scattering',
+    title: 'Steps, barriers and tunnelling',
+    lede: 'Probability current and reflection from a step, then transmission through a barrier the particle cannot classically cross.',
+    parts: [
+      { id: 'part-step', label: 'The step' },
+      { id: 'part-tunnelling', label: 'Tunnelling' },
+    ],
+  },
+  {
+    slug: 'by-computer',
+    label: 'By computer',
+    title: 'Solving any potential on a grid, and the chapter on one page',
+    lede: 'The finite-difference method that turns the equation into a matrix, then a recap.',
+    parts: [
+      { id: 'part-numerical', label: 'On a grid' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// QUANTUM_HARMONIC_OSCILLATOR_PAGES: owned by HarmonicOscillatorChapter.jsx.
+const QUANTUM_HARMONIC_OSCILLATOR_PAGES = [
+  {
+    slug: 'the-ladder',
+    label: 'The ladder',
+    title: 'Every minimum is an oscillator, and its Hamiltonian factors',
+    lede: 'Why small motions are harmonic, then the ladder operators a and a† and the commutator [a, a†] = 1.',
+    parts: [
+      { id: 'part-near-a-minimum', label: 'Why oscillators' },
+      { id: 'part-ladder-operators', label: 'Ladder operators' },
+    ],
+  },
+  {
+    slug: 'levels-and-shapes',
+    label: 'Levels and shapes',
+    title: 'Evenly spaced levels, and the wavefunctions that go with them',
+    lede: 'The energies (n + ½)ħω and what a and a† do to each level, then the Gaussian ground state, Hermite states and the forbidden region.',
+    parts: [
+      { id: 'part-spectrum', label: 'Energy levels' },
+      { id: 'part-wavefunctions', label: 'Wavefunctions' },
+    ],
+  },
+  {
+    slug: 'uncertainty-and-coherence',
+    label: 'Uncertainty and coherence',
+    title: 'How wide each state is, and the state that swings',
+    lede: 'Spreads and the classical limit of number states, then coherent states and their Poisson photon numbers.',
+    parts: [
+      { id: 'part-classical-limit', label: 'Uncertainty' },
+      { id: 'part-coherent', label: 'Coherent states' },
+    ],
+  },
+  {
+    slug: 'in-hardware',
+    label: 'In hardware',
+    title: 'Resonators, trapped ions and the transmon, and the chapter on one page',
+    lede: 'Where the oscillator is built on purpose and why a qubit needs anharmonicity, then a recap.',
+    parts: [
+      { id: 'part-hardware', label: 'In hardware' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// APPROXIMATION_METHODS_PAGES: owned by ApproximationMethodsChapter.jsx.
+const APPROXIMATION_METHODS_PAGES = [
+  {
+    slug: 'first-order',
+    label: 'First order',
+    title: 'A solved problem plus something small, and the first correction',
+    lede: 'Splitting H into H0 and a perturbation λV, then the first-order energy as an average and the first-order state.',
+    parts: [
+      { id: 'part-why-approximate', label: 'Why approximate' },
+      { id: 'part-first-order', label: 'First order' },
+    ],
+  },
+  {
+    slug: 'second-order',
+    label: 'Second order',
+    title: 'Coupled levels repel, and how far the series can be trusted',
+    lede: 'The second-order energy and its sign, then two checks against exact answers: one perfect, one that turns.',
+    parts: [
+      { id: 'part-second-order', label: 'Second order' },
+      { id: 'part-checking', label: 'Checking' },
+    ],
+  },
+  {
+    slug: 'degeneracy-and-bounds',
+    label: 'Degeneracy and bounds',
+    title: 'Close levels are solved together, and no state lies below the ground',
+    lede: 'Why the formulas fail near degeneracy and how degenerate perturbation theory fixes it, then the variational principle and its proof.',
+    parts: [
+      { id: 'part-degenerate', label: 'Degeneracy' },
+      { id: 'part-variational-principle', label: 'Variational principle' },
+    ],
+  },
+  {
+    slug: 'variational-estimate',
+    label: 'Variational estimate',
+    title: 'A trial state with a parameter, minimised, and the chapter on one page',
+    lede: 'A Gaussian trial for the quartic potential, compared with the exact answer and with perturbation theory, then a recap.',
+    parts: [
+      { id: 'part-trial-state', label: 'Variational estimate' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// ANGULAR_MOMENTUM_AND_SPIN_PAGES: owned by AngularMomentumChapter.jsx.
+const ANGULAR_MOMENTUM_AND_SPIN_PAGES = [
+  {
+    slug: 'the-algebra',
+    label: 'The algebra',
+    title: 'Three commutators, and the ladder of allowed values',
+    lede: 'Why the components of angular momentum do not commute, then the values of j and m and the ladder operators that move between them.',
+    parts: [
+      { id: 'part-commutators', label: 'Commutators' },
+      { id: 'part-ladder', label: 'The ladder' },
+    ],
+  },
+  {
+    slug: 'orbital-and-spin',
+    label: 'Orbital and spin',
+    title: 'Whole numbers for orbits, one half for spin',
+    lede: 'Orbital angular momentum and the spherical harmonics, then spin one half, the Pauli matrices and a spin pointing in any direction.',
+    parts: [
+      { id: 'part-orbital', label: 'Orbital' },
+      { id: 'part-spin-half', label: 'Spin one half' },
+    ],
+  },
+  {
+    slug: 'spin-in-a-field',
+    label: 'Spin in a field',
+    title: 'Sorting spins with a magnet, and turning them with a field',
+    lede: 'Stern-Gerlach measurements along any axis, then Larmor precession and the resonance behind ESR, NMR and spin qubits.',
+    parts: [
+      { id: 'part-stern-gerlach', label: 'Stern-Gerlach' },
+      { id: 'part-larmor', label: 'Precession' },
+    ],
+  },
+  {
+    slug: 'two-spins',
+    label: 'Two spins',
+    title: 'Triplet and singlet, and the chapter on one page',
+    lede: 'Adding two spin halves into a total spin of one or zero, then a recap.',
+    parts: [
+      { id: 'part-addition', label: 'Adding spins' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// IDENTICAL_PARTICLES_PAGES: owned by IdenticalParticlesChapter.jsx.
+const IDENTICAL_PARTICLES_PAGES = [
+  {
+    slug: 'exchange',
+    label: 'Exchange',
+    title: 'Identical particles carry no labels, so their states are symmetric or antisymmetric',
+    lede: 'The exchange operator and its two eigenvalues, then bosons, fermions and the spin that decides between them.',
+    parts: [
+      { id: 'part-identical', label: 'Identical' },
+      { id: 'part-bosons-fermions', label: 'Bosons and fermions' },
+    ],
+  },
+  {
+    slug: 'exchange-term',
+    label: 'Exchange term',
+    title: 'Bosons bunch, fermions spread out, and spin decides which an electron pair does',
+    lede: 'The exchange term in the separation of two particles, then spin and space together for two electrons.',
+    parts: [
+      { id: 'part-exchange-force', label: 'Exchange term' },
+      { id: 'part-spin-space', label: 'Spin and space' },
+    ],
+  },
+  {
+    slug: 'many-particles',
+    label: 'Many particles',
+    title: 'One fermion per state, and how many particles a state holds when it is warm',
+    lede: 'The Pauli principle, Slater determinants and filling levels, then the Bose-Einstein and Fermi-Dirac laws.',
+    parts: [
+      { id: 'part-pauli', label: 'Pauli principle' },
+      { id: 'part-statistics', label: 'Statistics' },
+    ],
+  },
+  {
+    slug: 'two-photons',
+    label: 'Two photons',
+    title: 'Two identical photons at a beam splitter, and the chapter on one page',
+    lede: 'The Hong-Ou-Mandel dip and what its depth measures, then a recap.',
+    parts: [
+      { id: 'part-hom', label: 'Hong-Ou-Mandel' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// OPEN_QUANTUM_SYSTEMS_PAGES: owned by OpenQuantumSystemsChapter.jsx.
+const OPEN_QUANTUM_SYSTEMS_PAGES = [
+  {
+    slug: 'beyond-closed',
+    label: 'Beyond closed',
+    title: 'A unitary keeps purity, and an environment takes it away',
+    lede: 'What a closed system cannot describe, then the system and its environment as one closed whole, seen through a partial trace.',
+    parts: [
+      { id: 'part-closed-limits', label: 'Closed systems' },
+      { id: 'part-environment', label: 'Environment' },
+    ],
+  },
+  {
+    slug: 'decoherence-and-lindblad',
+    label: 'Decoherence',
+    title: 'Many small records, and the equation they add up to',
+    lede: 'Exponential decoherence and pointer states, then the Lindblad master equation and its jump operators.',
+    parts: [
+      { id: 'part-decoherence', label: 'Decoherence' },
+      { id: 'part-lindblad', label: 'Lindblad equation' },
+    ],
+  },
+  {
+    slug: 't1-and-t2',
+    label: 'T1 and T2',
+    title: 'Two time constants, and how each is measured',
+    lede: 'T1, T2 and Tφ from the closed-form solution, then inversion recovery, Ramsey fringes and the echo.',
+    parts: [
+      { id: 'part-t1-t2', label: 'T1 and T2' },
+      { id: 'part-measuring', label: 'Measuring them' },
+    ],
+  },
+  {
+    slug: 'driven-and-steady',
+    label: 'Steady state',
+    title: 'A driven, damped qubit settles, and the chapter on one page',
+    lede: 'The Bloch equations, a numerical solution and the steady state, then a recap.',
+    parts: [
+      { id: 'part-steady-state', label: 'Driven and damped' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// QTM 01 additions (2026-10-29). Each list is owned by its chapter file.
+// DIFFERENTIAL_EQUATIONS_PAGES: owned by DifferentialEquationsChapter.jsx.
+const DIFFERENTIAL_EQUATIONS_PAGES = [
+  {
+    slug: 'first-order',
+    label: 'First order',
+    title: 'An equation for a rate of change, and the decay it describes',
+    lede: 'What an ordinary differential equation and an initial value problem are, then exponential decay and a qubit’s T1.',
+    parts: [
+      { id: 'part-what-is-an-ode', label: 'What an ODE is' },
+      { id: 'part-decay', label: 'Decay' },
+    ],
+  },
+  {
+    slug: 'stepping-and-oscillating',
+    label: 'Stepping',
+    title: 'Solving by small steps, and the free oscillator',
+    lede: 'Euler and Runge-Kutta steps with their errors, then the oscillator with no friction and no drive.',
+    parts: [
+      { id: 'part-numerical', label: 'Numerical steps' },
+      { id: 'part-free', label: 'Free oscillator' },
+    ],
+  },
+  {
+    slug: 'damped-and-driven',
+    label: 'Damped and driven',
+    title: 'Friction takes energy out, a drive puts it back in',
+    lede: 'The three damping regimes and the Q factor, then the driven oscillator and resonance.',
+    parts: [
+      { id: 'part-damped', label: 'Damping' },
+      { id: 'part-driven', label: 'Driving and resonance' },
+    ],
+  },
+  {
+    slug: 'in-quantum-hardware',
+    label: 'In hardware',
+    title: 'Resonators, Rabi driving, and the chapter on one page',
+    lede: 'Where these equations appear in quantum technology, then a recap.',
+    parts: [
+      { id: 'part-quantum', label: 'In quantum hardware' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// WAVE_EQUATION_PAGES: owned by WaveEquationChapter.jsx.
+const WAVE_EQUATION_PAGES = [
+  {
+    slug: 'the-equation',
+    label: 'The equation',
+    title: 'A quantity that depends on place and time, and the equation a string obeys',
+    lede: 'What a partial differential equation is, then the wave equation derived from Newton’s law on a string.',
+    parts: [
+      { id: 'part-pde', label: 'Partial derivatives' },
+      { id: 'part-string', label: 'Deriving it' },
+    ],
+  },
+  {
+    slug: 'solving-it',
+    label: 'Solving it',
+    title: 'Shapes that travel, and the frequencies fixed ends allow',
+    lede: 'd’Alembert’s travelling-wave solution, then separation of variables and the normal modes of a string.',
+    parts: [
+      { id: 'part-travelling', label: 'Travelling waves' },
+      { id: 'part-modes', label: 'Normal modes' },
+    ],
+  },
+  {
+    slug: 'modes-and-light',
+    label: 'Modes and light',
+    title: 'Any shape is a sum of modes, and light is a wave too',
+    lede: 'The Fourier sine series of a plucked string, then electromagnetic waves from Maxwell’s equations.',
+    parts: [
+      { id: 'part-fourier', label: 'Fourier series' },
+      { id: 'part-em', label: 'EM waves' },
+    ],
+  },
+  {
+    slug: 'on-a-chip',
+    label: 'On a chip',
+    title: 'Resonators, cavities and the particle in a box, and the chapter on one page',
+    lede: 'Where the same boundary value problem sets the frequencies of quantum devices, then a recap.',
+    parts: [
+      { id: 'part-quantum', label: 'In quantum technology' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
+// STATISTICS_AND_NOISE_PAGES: owned by StatisticsNoiseChapter.jsx.
+const STATISTICS_AND_NOISE_PAGES = [
+  {
+    slug: 'continuous',
+    label: 'Continuous',
+    title: 'A density gives probability as an area, and the Gaussian is the one that matters most',
+    lede: 'Continuous random variables and their densities, then the Gaussian and the 68, 95, 99.7 rule.',
+    parts: [
+      { id: 'part-densities', label: 'Densities' },
+      { id: 'part-gaussian', label: 'The Gaussian' },
+    ],
+  },
+  {
+    slug: 'averages',
+    label: 'Averages',
+    title: 'Averages settle as one over root n, and sums become Gaussian',
+    lede: 'Sums of independent variables, the law of large numbers for a mean, a confidence interval, then the central limit theorem.',
+    parts: [
+      { id: 'part-sums', label: 'Sums and averages' },
+      { id: 'part-clt', label: 'Central limit' },
+    ],
+  },
+  {
+    slug: 'thermal',
+    label: 'Thermal',
+    title: 'Temperature sets the odds of every level, and makes every resistor noisy',
+    lede: 'The Boltzmann distribution and Gibbs averages, thermal qubits and resonators, then equipartition and Johnson noise.',
+    parts: [
+      { id: 'part-boltzmann', label: 'Boltzmann and Gibbs' },
+      { id: 'part-fluctuations', label: 'Thermal fluctuations' },
+    ],
+  },
+  {
+    slug: 'noise',
+    label: 'Noise',
+    title: 'Characterising noise with a spectrum and an Allan deviation, and the chapter on one page',
+    lede: 'White, flicker and random-walk noise, how to tell them apart, a drifting qubit, then a recap.',
+    parts: [
+      { id: 'part-noise', label: 'Characterising noise' },
+      { id: 'part-recap', label: 'Recap' },
+    ],
+  },
+]
+
 // Quantum Complexity (Course 12) and Alternative Models (Course 13).
 const QUERY_COMPLEXITY_PAGES = [
   {
@@ -3001,6 +4151,9 @@ const CHAPTER_PAGES = {
   matrices_and_operators: MATRICES_AND_OPERATORS_PAGES,
   tensor_products: TENSOR_PRODUCTS_PAGES,
   probability_for_quantum: PROBABILITY_FOR_QUANTUM_PAGES,
+  differential_equations: DIFFERENTIAL_EQUATIONS_PAGES,
+  wave_equation: WAVE_EQUATION_PAGES,
+  statistics_and_noise: STATISTICS_AND_NOISE_PAGES,
   query_complexity: QUERY_COMPLEXITY_PAGES,
   optimality_of_grover: OPTIMALITY_OF_GROVER_PAGES,
   complexity_classes: COMPLEXITY_CLASSES_PAGES,
@@ -3008,6 +4161,29 @@ const CHAPTER_PAGES = {
   dequantization: DEQUANTIZATION_PAGES,
   measurement_based_computing: MEASUREMENT_BASED_COMPUTING_PAGES,
   adiabatic_computing: ADIABATIC_COMPUTING_PAGES,
+  postulates_and_dirac: POSTULATES_AND_DIRAC_PAGES,
+  one_dimensional_potentials: ONE_DIMENSIONAL_POTENTIALS_PAGES,
+  quantum_harmonic_oscillator: QUANTUM_HARMONIC_OSCILLATOR_PAGES,
+  approximation_methods: APPROXIMATION_METHODS_PAGES,
+  angular_momentum_and_spin: ANGULAR_MOMENTUM_AND_SPIN_PAGES,
+  identical_particles: IDENTICAL_PARTICLES_PAGES,
+  open_quantum_systems: OPEN_QUANTUM_SYSTEMS_PAGES,
+  shannon_entropy: SHANNON_ENTROPY_PAGES,
+  channel_coding: CHANNEL_CODING_PAGES,
+  entanglement_measures: ENTANGLEMENT_MEASURES_PAGES,
+  quantum_channel_capacity: QUANTUM_CHANNEL_CAPACITY_PAGES,
+  python_and_algorithms: PYTHON_AND_ALGORITHMS_PAGES,
+  qasm_and_qiskit: QASM_AND_QISKIT_PAGES,
+  qutip_simulations: QUTIP_SIMULATIONS_PAGES,
+  cirq_and_pennylane: CIRQ_AND_PENNYLANE_PAGES,
+  classical_sensing_and_noise: CLASSICAL_SENSING_AND_NOISE_PAGES,
+  quantum_measurement_theory: QUANTUM_MEASUREMENT_THEORY_PAGES,
+  states_of_light: STATES_OF_LIGHT_PAGES,
+  phase_space_and_tomography: PHASE_SPACE_AND_TOMOGRAPHY_PAGES,
+  quantum_photodetection: QUANTUM_PHOTODETECTION_PAGES,
+  electronics_for_quantum: ELECTRONICS_FOR_QUANTUM_PAGES,
+  experiments_showing_quantum: EXPERIMENTS_SHOWING_QUANTUM_PAGES,
+  optical_bench: OPTICAL_BENCH_PAGES,
   photonic_computing: PHOTONIC_COMPUTING_PAGES,
   bosonic_codes: BOSONIC_CODES_PAGES,
 }

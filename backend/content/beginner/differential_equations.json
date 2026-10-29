@@ -1,0 +1,210 @@
+{
+  "id": "differential_equations",
+  "title": "Differential Equations",
+  "level": "beginner",
+  "chapter": "Rendered by src/components/chapters/DifferentialEquationsChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/toolkit/differentialEquations.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "oscillator_lab",
+    "section_title": "Oscillator bench",
+    "section_subtitle": "Set a damped, driven oscillator and its starting values, compare the exact solution with an Euler or RK4 run, and trace the resonance curve.",
+    "try_this": [
+      "With the drive off and no damping, run Euler at h = 0.1 and watch the dashed curve grow away from the exact one.",
+      "Set ω0 to 10 and drag the damping through 20 to see the three regimes.",
+      "Turn the drive on and move its frequency across ω0 to find the resonance."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "de_exp_1",
+      "title": "Euler adds energy to an oscillator",
+      "goal": "Compare Euler and RK4 on an oscillator with no damping and no drive, where the exact swing never changes.",
+      "predict": {
+        "question": "An oscillator with ω0 = 1 and no damping starts at x = 1. Euler's method with h = 0.1 runs for 10 s. What happens to the size of the swing in the Euler run?",
+        "options": [
+          "It grows above 1",
+          "It stays at 1",
+          "It shrinks below 1"
+        ],
+        "answer": "It grows above 1",
+        "explanation": "Each Euler step multiplies the energy by 1 + h²ω0², here 1.01. After 100 steps the swing has grown by 1.01 to the power 50, about 1.645. The exact swing stays at 1 because nothing removes or adds energy."
+      },
+      "steps": [
+        "Press Reset: ω0 = 1, no damping, drive off, x(0) = 1, v(0) = 0, Euler, h = 0.1.",
+        "Read the exact swing at t = 10: 1.000. Read the Euler swing at t = 10: 1.645.",
+        "Set h to 0.01. Read the Euler swing: 1.051. The growth falls from 64% to 5%, but it is still there.",
+        "Set h back to 0.1 and choose RK4. Read the RK4 swing: 1.000, and the error at t = 10 below 0.001."
+      ]
+    },
+    {
+      "id": "de_exp_2",
+      "title": "Three regimes of damping",
+      "goal": "Read the roots of the characteristic equation as the damping crosses 2ω0.",
+      "predict": {
+        "question": "With ω0 = 10, which damping rate brings x back to 0 fastest without overshooting: γ = 10, 20 or 25?",
+        "options": [
+          "γ = 20",
+          "γ = 25",
+          "γ = 10"
+        ],
+        "answer": "γ = 20",
+        "explanation": "γ = 2ω0 = 20 is critical damping. γ = 10 is underdamped, so it overshoots. γ = 25 is overdamped, and its slow root, −5, makes the return slower than the −10 of critical damping."
+      },
+      "steps": [
+        "Press Reset, choose RK4, and set ω0 to 10.",
+        "Set γ to 1. Read Underdamped, roots −0.50 ± 9.99i, and Q = 10.00.",
+        "Set γ to 20. Read Critically damped and the repeated root −10.00.",
+        "Set γ to 25. Read Overdamped and the roots −5.00 and −20.00. Compare the curve with the one at γ = 20: it returns more slowly."
+      ]
+    },
+    {
+      "id": "de_exp_3",
+      "title": "Resonance at Q = 10",
+      "goal": "Measure the steady amplitude and lag below, at and above the natural frequency.",
+      "predict": {
+        "question": "ω0 = 10 rad/s, γ = 1 and f = 1. Driven at ω = 10, how many times the static amplitude is the steady amplitude?",
+        "options": [
+          "10",
+          "100",
+          "2"
+        ],
+        "answer": "10",
+        "explanation": "At resonance A = f/(γω0) = 0.1, and the static amplitude is f/ω0² = 0.01, so the ratio is ω0/γ = Q = 10. 100 would be the ratio of ω0² to γ, which is not what A depends on."
+      },
+      "steps": [
+        "Press Reset, choose RK4, and set ω0 to 10, γ to 1, the drive f to 1 and x(0) to 0.",
+        "Set the drive ω to 0. Read A / static: 1.00.",
+        "Set ω to 5. Read A = 0.0133 and the lag 3.8°.",
+        "Set ω to 10. Read A = 0.1000, A / static = 10.00 and the lag 90.0°.",
+        "Set ω to 12. Read A = 0.0219 and the lag 164.7°: past resonance the response falls and moves almost opposite to the drive."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A qubit has T1 = 100 µs. What is the probability that a qubit prepared in |1⟩ is still in |1⟩ after 50 µs?",
+      "options": [
+        "0.607",
+        "0.5",
+        "0.368",
+        "0.393"
+      ],
+      "answer": "0.607",
+      "explanation": "P1(t) = exp(−t/T1) = exp(−0.5) = 0.607. 0.5 would need a wait of T1 ln 2 = 69.3 µs, and 0.368 is the value after a full T1.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "T1 = 100 µs. Compute P1 after a wait of 50 µs, using P1(t) = exp(−t/T1).",
+        "answer": 0.607,
+        "tolerance": 0.005,
+        "explanation": "exp(−50/100) = exp(−0.5) = 0.607."
+      }
+    },
+    {
+      "question": "Euler's method with step h = 0.5 solves dx/dt = −x from x(0) = 1. What value does it give at t = 1?",
+      "options": [
+        "0.25",
+        "0.368",
+        "0.5",
+        "0"
+      ],
+      "answer": "0.25",
+      "explanation": "Each step is x + h(−x) = 0.5x, so two steps give 1 × 0.5 × 0.5 = 0.25. 0.368 is the exact value exp(−1); Euler misses it by 0.118 at this step size.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "dx/dt = −x, x(0) = 1. Take two Euler steps of h = 0.5. What is x at t = 1?",
+        "answer": 0.25,
+        "tolerance": 0.005,
+        "explanation": "x1 = 1 − 0.5 × 1 = 0.5, then x2 = 0.5 − 0.5 × 0.5 = 0.25."
+      }
+    },
+    {
+      "question": "An oscillator x'' + 4x = 0 starts at x(0) = 3 with velocity v(0) = 8. What is its amplitude?",
+      "options": [
+        "5",
+        "7",
+        "3",
+        "11"
+      ],
+      "answer": "5",
+      "explanation": "ω0 = 2, so A = x(0) = 3 and B = v(0)/ω0 = 4, and the amplitude is √(3² + 4²) = 5. Adding 3 and 4 gives 7, but A and B are at right angles, like the sides of a right triangle.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "x'' + 4x = 0, x(0) = 3, v(0) = 8. Compute the amplitude C = √(x(0)² + (v(0)/ω0)²).",
+        "answer": 5,
+        "tolerance": 0.01,
+        "explanation": "ω0 = 2, so v(0)/ω0 = 4 and C = √(9 + 16) = 5."
+      }
+    },
+    {
+      "question": "For x'' + γx' + 100x = 0, which damping rate γ gives critical damping?",
+      "options": [
+        "20",
+        "10",
+        "100",
+        "5"
+      ],
+      "answer": "20",
+      "explanation": "The roots are −γ/2 ± √(γ²/4 − ω0²) with ω0 = 10. They meet when γ²/4 = ω0², so γ = 2ω0 = 20. 10 is ω0 itself, which is still underdamped.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "x'' + γx' + 100x = 0. Compute the critical damping rate γ = 2ω0.",
+        "answer": 20,
+        "tolerance": 0.01,
+        "explanation": "ω0 = √100 = 10, so γ = 2 × 10 = 20."
+      }
+    },
+    {
+      "question": "An oscillator has ω0 = 10 rad/s and damping rate γ = 0.5 per second. What is its quality factor Q?",
+      "options": [
+        "20",
+        "5",
+        "10",
+        "0.05"
+      ],
+      "answer": "20",
+      "explanation": "Q = ω0/γ = 10/0.5 = 20. Multiplying instead of dividing gives 5, and 0.05 is γ/ω0, the inverse of Q.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "ω0 = 10 rad/s and γ = 0.5 per second. Compute Q = ω0/γ.",
+        "answer": 20,
+        "tolerance": 0.01,
+        "explanation": "10 / 0.5 = 20."
+      }
+    },
+    {
+      "question": "A driven oscillator has ω0 = 10 rad/s and γ = 1 per second. Driven at ω = ω0, its steady amplitude is how many times its static amplitude f/ω0²?",
+      "options": [
+        "10",
+        "1",
+        "100",
+        "2"
+      ],
+      "answer": "10",
+      "explanation": "At resonance A = f/(γω0), and dividing by f/ω0² gives ω0/γ = Q = 10. The answer 1 is the ratio for a very slow drive, not for a drive at ω0.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "ω0 = 10, γ = 1. Compute the ratio of the amplitude at resonance, f/(γω0), to the static amplitude f/ω0².",
+        "answer": 10,
+        "tolerance": 0.01,
+        "explanation": "(f/(γω0)) / (f/ω0²) = ω0/γ = 10."
+      }
+    },
+    {
+      "question": "A qubit is driven on resonance with Rabi frequency Ω/2π = 10 MHz. How long is a π pulse, which takes it from |0⟩ to |1⟩?",
+      "options": [
+        "50 ns",
+        "100 ns",
+        "10 ns",
+        "25 ns"
+      ],
+      "answer": "50 ns",
+      "explanation": "P1 = sin²(Ωt/2) first reaches 1 at t = π/Ω = 1/(2 × 10 MHz) = 50 ns. 100 ns is one full Rabi period, which brings the qubit back to |0⟩.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Ω = 2π × 10 MHz. Compute the π pulse time π/Ω in nanoseconds.",
+        "answer": 50,
+        "tolerance": 0.5,
+        "explanation": "π / (2π × 10⁷ per second) = 1/(2 × 10⁷) s = 50 ns."
+      }
+    }
+  ]
+}

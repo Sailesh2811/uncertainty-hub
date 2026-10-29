@@ -10,11 +10,8 @@
 // sidebar. The sandbox, the notebook and the compiler are used *against*
 // whatever you happen to be working on, including nothing at all.
 export const TABS = [
-  // Q-Path leads: it is the one screen that answers "where am I and what is
-  // next", and it is where a returning reader should land. Learn stays beside
-  // it as the catalogue, and keeps the lesson routes, so a reader three pages
-  // into a chapter is still told which tab they are under.
-  { label: 'Q-Path', path: '/path', match: ['/path'] },
+  // Q-Path is switched off (2026-10-29) while Learn is reorganised around the
+  // AICTE curriculum; /path redirects to /learn and the page code is kept.
   { label: 'Learn', path: '/learn', match: ['/learn', '/lesson', '/track'] },
   { label: 'Projects', path: '/projects', match: ['/projects'] },
   { label: 'Labs', path: '/labs', match: ['/labs'] },

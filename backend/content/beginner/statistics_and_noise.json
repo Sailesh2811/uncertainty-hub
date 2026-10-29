@@ -1,0 +1,230 @@
+{
+  "id": "statistics_and_noise",
+  "title": "Statistics and Noise",
+  "level": "beginner",
+  "chapter": "Rendered by src/components/chapters/StatisticsNoiseChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/toolkit/statisticsNoise.js, which draws from the seeded generator in lib/quantum/densityMatrix.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "noise_lab",
+    "section_title": "Noise bench",
+    "section_subtitle": "Sum random numbers until they turn Gaussian, set a qubit's frequency and temperature, and measure the spectrum and Allan deviation of four kinds of noise.",
+    "try_this": [
+      "In Central limit, step n from 1 to 30 for the Exponential base and watch the skewness fall.",
+      "In Thermal, find the coldest temperature in the list at which a 5 GHz qubit is excited more than 1% of the time.",
+      "In Noise, choose Qubit drift and find the averaging time with the lowest Allan deviation."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "sn_exp_1",
+      "title": "Sums of a lopsided distribution turn Gaussian",
+      "goal": "Watch the standardised sum of exponential numbers lose its skew and approach the Gaussian as the number of terms grows.",
+      "predict": {
+        "question": "The exponential distribution has skewness 2. What is the skewness of a sum of 30 independent exponential numbers?",
+        "options": [
+          "About 2",
+          "About 0.4",
+          "Exactly 0"
+        ],
+        "answer": "About 0.4",
+        "explanation": "The skewness of a sum of n independent copies is the single skewness divided by √n, so 2/√30 = 0.37. It shrinks towards the Gaussian's 0 but never reaches it at any finite n."
+      },
+      "steps": [
+        "Choose Central limit. Choose the Exponential base, set n to 1 and keep seed 1.",
+        "Read Inside ±1: 0.869, and Skewness: 2.03. A Gaussian would give 0.683 and 0.",
+        "Set n to 5. Read Inside ±1: 0.703 and Skewness: 0.93.",
+        "Set n to 30. Read Inside ±1: 0.692 and Skewness: 0.36, close to the Gaussian.",
+        "Compare σ of the sums, 5.446, with the exact σ√n, 5.477."
+      ]
+    },
+    {
+      "id": "sn_exp_2",
+      "title": "How cold a qubit must be",
+      "goal": "See how the excited probability of a qubit depends on the ratio hf/kT, and why room temperature is hopeless.",
+      "predict": {
+        "question": "At 100 mK a 5 GHz qubit is excited with probability 0.083. You double the frequency to 10 GHz at the same temperature. What happens to the excited probability?",
+        "options": [
+          "It falls about 10 times",
+          "It halves",
+          "It stays the same"
+        ],
+        "answer": "It falls about 10 times",
+        "explanation": "Doubling f doubles hf/kT from 2.40 to 4.80, and the probability goes roughly as exp(−hf/kT). That is a further factor exp(−2.4), about 11, so 0.083 becomes 0.0082. The Boltzmann factor is exponential, not proportional."
+      },
+      "steps": [
+        "Choose Thermal. Set the frequency to 5.0 GHz and the temperature to 20 mK.",
+        "Read hf/k: 240 mK, hf/kT: 12.00, and Qubit p(excited): 6.2 × 10⁻⁶.",
+        "Set the temperature to 100 mK. Read hf/kT: 2.40, p(excited): 0.0832, and Resonator ⟨n⟩: 0.0998.",
+        "Set the frequency to 10.0 GHz. Read hf/kT: 4.80 and p(excited): 0.0082.",
+        "Set the frequency back to 5.0 GHz and the temperature to 300 K. Read p(excited): 0.4998, ⟨n⟩: 1,250, and the Johnson noise 0.91 µV."
+      ]
+    },
+    {
+      "id": "sn_exp_3",
+      "title": "Three noises and a drifting qubit",
+      "goal": "Tell white, flicker and random-walk noise apart by their slopes, then find the best averaging time for a drifting qubit frequency.",
+      "predict": {
+        "question": "For random-walk noise, what happens to the Allan deviation as you average over longer times?",
+        "options": [
+          "It grows",
+          "It falls as one over √τ",
+          "It stays flat"
+        ],
+        "answer": "It grows",
+        "explanation": "A random walk keeps moving, so neighbouring long averages differ more than short ones. Its Allan deviation rises as √τ, slope +½. Falling as one over √τ is white noise, and flat is flicker noise."
+      },
+      "steps": [
+        "Choose Noise. Choose White and keep seed 1. Read Spectrum slope: −0.04 and Allan slope: −0.53.",
+        "Choose Flicker (1/f). Read Spectrum slope: −1.11 and Allan slope: −0.06.",
+        "Choose Random walk. Read Spectrum slope: −1.99 and Allan slope: 0.44.",
+        "Choose Qubit drift. Read Allan deviation at 1 s: 2.006 kHz.",
+        "Read Lowest Allan deviation: 0.232 kHz at 128 s. Notice the curve rises again after it."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A reading is Gaussian with mean 100 and standard deviation 5. About what fraction of readings lie between 90 and 110?",
+      "options": [
+        "0.95",
+        "0.68",
+        "0.997",
+        "0.5"
+      ],
+      "answer": "0.95",
+      "explanation": "90 and 110 are 2 standard deviations either side of the mean, and a Gaussian holds 95.4% of its probability within 2σ. 0.68 is the share within 1σ, which would be 95 to 105.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "X is Gaussian with mean 100 and σ = 5. Give P(90 < X < 110) to two decimal places or better.",
+        "answer": 0.954,
+        "tolerance": 0.005,
+        "explanation": "90 to 110 is μ ± 2σ, which holds erf(2/√2) = 0.954 of the probability."
+      }
+    },
+    {
+      "question": "Two independent errors have standard deviations 3 µV and 4 µV. What is the standard deviation of their sum?",
+      "options": [
+        "5 µV",
+        "7 µV",
+        "1 µV",
+        "12 µV"
+      ],
+      "answer": "5 µV",
+      "explanation": "For independent errors the variances add: 9 + 16 = 25, and √25 = 5. Adding the standard deviations to get 7 is the common mistake; it would only be right if the errors always pushed the same way.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Independent errors of σ = 3 µV and σ = 4 µV are added. Give the σ of the sum in µV.",
+        "answer": 5,
+        "tolerance": 0.01,
+        "explanation": "√(3² + 4²) = √25 = 5 µV. Independent errors add in quadrature."
+      }
+    },
+    {
+      "question": "Each reading of a qubit frequency has a standard deviation of 10 kHz. What is the standard deviation of the average of 100 independent readings?",
+      "options": [
+        "1 kHz",
+        "0.1 kHz",
+        "10 kHz",
+        "100 kHz"
+      ],
+      "answer": "1 kHz",
+      "explanation": "The mean of n independent readings has standard deviation σ/√n = 10/√100 = 1 kHz. Dividing by n instead of √n gives 0.1 kHz, which is too optimistic.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "σ = 10 kHz per reading, n = 100 independent readings. Give the σ of their mean in kHz.",
+        "answer": 1,
+        "tolerance": 0.01,
+        "explanation": "σ/√n = 10/10 = 1 kHz."
+      }
+    },
+    {
+      "question": "You add 48 independent numbers, each uniform on 0 to 1 (variance 1/12). What is the standard deviation of the sum?",
+      "options": [
+        "2",
+        "4",
+        "0.29",
+        "48"
+      ],
+      "answer": "2",
+      "explanation": "Variances add: 48 × 1/12 = 4, and the standard deviation is √4 = 2. 4 is the variance, not the standard deviation, and 0.29 is the standard deviation of one number.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "48 independent numbers, each uniform on 0 to 1 with variance 1/12, are added. Give the σ of the sum.",
+        "answer": 2,
+        "tolerance": 0.01,
+        "explanation": "Variance 48/12 = 4, so σ = 2."
+      }
+    },
+    {
+      "question": "A two-level system in equilibrium has Boltzmann factor 1 for its lower level and 0.25 for its upper level. What is the probability of the upper level?",
+      "options": [
+        "0.2",
+        "0.25",
+        "0.8",
+        "0.75"
+      ],
+      "answer": "0.2",
+      "explanation": "Divide each factor by the partition function Z = 1 + 0.25 = 1.25: the upper level has 0.25/1.25 = 0.2. Reading the factor 0.25 as the probability forgets to normalise.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Boltzmann factors 1 (lower) and 0.25 (upper). Give the probability of the upper level.",
+        "answer": 0.2,
+        "tolerance": 0.005,
+        "explanation": "0.25/(1 + 0.25) = 0.2."
+      }
+    },
+    {
+      "question": "A 5 GHz resonator is in equilibrium at 300 K, where hf/kT is 0.0008. About how many thermal photons does it hold on average?",
+      "options": [
+        "About 1,250",
+        "About 0.5",
+        "About 6 × 10⁻⁶",
+        "About 12"
+      ],
+      "answer": "About 1,250",
+      "explanation": "⟨n⟩ = 1/(exp(hf/kT) − 1), and for small hf/kT this is close to kT/hf = 1/0.0008 = 1,250. That is why a resonator has to be cooled before it holds no photons. 6 × 10⁻⁶ is the answer at 20 mK.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "f = 5 GHz, T = 300 K, so hf/kT = 0.0008. Give the mean photon number 1/(exp(hf/kT) − 1).",
+        "answer": 1250,
+        "tolerance": 15,
+        "explanation": "1/(exp(0.0008) − 1) is about 1/0.0008 = 1,250."
+      }
+    },
+    {
+      "question": "What is the Johnson noise voltage of a 50 Ω resistor at 300 K, measured over a 1 MHz bandwidth?",
+      "options": [
+        "0.91 µV",
+        "8.3 × 10⁻¹³ V",
+        "9.1 µV",
+        "0.11 µV"
+      ],
+      "answer": "0.91 µV",
+      "explanation": "V rms = √(4kTRΔf) = √(4 × 1.381 × 10⁻²³ × 300 × 50 × 10⁶) = √(8.3 × 10⁻¹³) V = 0.91 µV. 8.3 × 10⁻¹³ is the mean squared voltage before the square root, 9.1 µV is the answer for 100 MHz, and 0.11 µV is the answer at 4 K.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "R = 50 Ω, T = 300 K, Δf = 1 MHz. Give √(4kTRΔf) in µV.",
+        "answer": 0.91,
+        "tolerance": 0.02,
+        "explanation": "√(8.28 × 10⁻¹³ V²) = 0.91 µV."
+      }
+    },
+    {
+      "question": "White frequency noise gives an Allan deviation of 4 kHz at an averaging time of 1 s. What is it at 100 s?",
+      "options": [
+        "0.4 kHz",
+        "0.04 kHz",
+        "4 kHz",
+        "40 kHz"
+      ],
+      "answer": "0.4 kHz",
+      "explanation": "For white noise the Allan deviation falls as one over √τ, so 4/√100 = 0.4 kHz. 0.04 kHz divides by τ instead of √τ; 4 kHz would be flicker noise, which averaging does not reduce.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "White noise: Allan deviation 4 kHz at τ = 1 s. Give it at τ = 100 s, in kHz.",
+        "answer": 0.4,
+        "tolerance": 0.01,
+        "explanation": "4/√100 = 0.4 kHz."
+      }
+    }
+  ]
+}

@@ -207,6 +207,24 @@
         "tolerance": 0.005,
         "explanation": "⟨+|ψ⟩ = 1.4/√2, and (1.4)²/2 = 1.96/2 = 0.98."
       }
+    },
+    {
+      "question": "Start from b₀ = |+⟩ = (1, 1)/√2 and v = |0⟩ = (1, 0). One Gram-Schmidt step subtracts the part of v along b₀ and normalises what is left. What do you get?",
+      "options": [
+        "|−⟩ = (1, −1)/√2",
+        "|1⟩ = (0, 1)",
+        "|+⟩ again",
+        "(½, −½), already normalised"
+      ],
+      "answer": "|−⟩ = (1, −1)/√2",
+      "explanation": "⟨+|0⟩ = 1/√2, so v − (1/√2)|+⟩ = (1, 0) − (½, ½) = (½, −½). Its length is 1/√2, so normalising gives (1, −1)/√2 = |−⟩. (½, −½) is orthogonal to |+⟩ but has length 1/√2, not 1, and |1⟩ is not orthogonal to |+⟩.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "b₀ = (1, 1)/√2 and v = (1, 0). Compute the bottom entry of the normalised vector v − ⟨b₀|v⟩b₀.",
+        "answer": -0.707,
+        "tolerance": 0.005,
+        "explanation": "v − (1/√2)b₀ = (½, −½). Dividing by its length 1/√2 gives (1, −1)/√2, whose bottom entry is −1/√2 ≈ −0.707."
+      }
     }
   ]
 }

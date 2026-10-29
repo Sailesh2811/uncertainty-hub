@@ -7,8 +7,8 @@ import {
 } from '../../lib/toolkit/probability.js'
 
 /*
- * The probability lab: the last lesson of the Mathematical Toolkit in one
- * bench.
+ * The probability lab: the fifth lesson of QTM 01, Mathematical Methods for
+ * Quantum Technologies, in one bench.
  *
  * Distributions mode: choose a distribution over 00, 01, 10, 11 (three
  * presets or four weights), draw N seeded shots, and read each outcome's

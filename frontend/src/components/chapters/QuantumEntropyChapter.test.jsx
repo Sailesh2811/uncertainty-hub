@@ -24,6 +24,7 @@ import {
   KETS, PAIRS, densityOf, rhoFromBloch, ketKron, mixEnsemble, schmidtPair, schmidt, partialTrace,
   shannon, binaryEntropy, vonNeumann, conditionalEntropy, mutualInformation, holevo, accessibleTwoPure,
   classicalMutualInformation, povmTable, TRINE, ketFromAngles, wernerState, partialTranspose, spectrum,
+  relativeEntropy, matScale, identity,
 } from '../../lib/quantum/densityMatrix.js'
 
 const render = (ui) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>)
@@ -167,6 +168,17 @@ describe('the numbers the chapter quotes', () => {
     close(holevo(TRINE.map((psi) => ({ p: 1 / 3, rho: densityOf(psi) }))), 1)
     const anti = TRINE.map((_, k) => ({ w: 2 / 3, phi: ketFromAngles((2 * Math.PI * k) / 3 + Math.PI, 0) }))
     expect(classicalMutualInformation([1 / 3, 1 / 3, 1 / 3], povmTable(TRINE, anti))).toBeCloseTo(0.585, 3)
+  })
+
+  it('part 07: Klein: relative entropy is 0 only for equal states, and I(A:B) is S(ρAB ‖ ρA ⊗ ρB)', () => {
+    const half = matScale(identity(2), 0.5)
+    close(relativeEntropy(half, half), 0)
+    close(relativeEntropy(densityOf(KETS['|0>']), half), 1)
+    expect(relativeEntropy(densityOf(KETS['|0>']), densityOf(KETS['|1>']))).toBe(Infinity)
+    const phi = densityOf(PAIRS['Φ+'])
+    const product = matScale(identity(4), 0.25)
+    close(relativeEntropy(phi, product), mutualInformation(phi))
+    close(relativeEntropy(phi, product), 2)
   })
 
   it('the lab: noisy Φ+ turns S(A|B) positive between q = 0.25 and 0.26, and stays entangled until 2/3', () => {

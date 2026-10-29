@@ -29,8 +29,10 @@ import ProbPaths from './figures/ProbPaths.jsx'
 import './chapters.css'
 
 /**
- * Probability for Quantum, the last lesson of the Mathematical Toolkit
- * (Course 0).
+ * Probability for Quantum, the fifth lesson of QTM 01, Mathematical Methods
+ * for Quantum Technologies (the course once called the Mathematical Toolkit).
+ * Gaussian variables and the central limit theorem are left to the course's
+ * last lesson, statistics_and_noise.
  *
  * Everything a quantum computer hands back is a list of shots, and every
  * claim about it is a probability. This chapter teaches the classical
@@ -731,7 +733,7 @@ export default function ProbabilityChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here, and so does the Mathematical Toolkit. The lab below samples two-bit distributions with error bars, tests independence, runs Bayes&apos; rule on a readout, and adds two amplitudes. The course capstone, the <Link to="/projects/statevector-simulator-from-scratch" className="lesson-link">statevector simulator project</Link>, uses all five toolkit lessons: complex amplitudes, kets, matrices, tensor products, and sampling shots with the Born rule.</>}
+        lede={<>The reading ends here. The lab below samples two-bit distributions with error bars, tests independence, runs Bayes&apos; rule on a readout, and adds two amplitudes. With this lesson you have everything the course capstone, the <Link to="/projects/statevector-simulator-from-scratch" className="lesson-link">statevector simulator project</Link>, needs: complex amplitudes, kets, matrices, tensor products, and sampling shots with the Born rule. The course goes on with <LessonLink id="differential_equations" />, which shows how a quantity, and later a state, changes in time.</>}
         settled={[
           'Check a distribution and compute its mean and variance.',
           'Put an error bar of √(p(1 − p)/N) on a frequency, and choose N.',
@@ -750,7 +752,15 @@ export default function ProbabilityChapter({ page = 0 }) {
           },
           {
             k: 'Mixed states',
-            v: 'When a state is itself uncertain, quantum and classical probability are combined in one object, the density matrix, taught in a later course.',
+            v: <>When a state is itself uncertain, quantum and classical probability are combined in one object, the density matrix. The <LessonLink id="density_matrices" /> lesson teaches it.</>,
+          },
+          {
+            k: 'The bell curve',
+            v: <>Why sums of many shots follow a Gaussian, and how thermal noise is described with the same tools, is the course&apos;s last lesson, <LessonLink id="statistics_and_noise" />.</>,
+          },
+          {
+            k: 'Further reading',
+            v: 'Kreyszig, Advanced Engineering Mathematics: the chapters on probability theory and on mathematical statistics, for random variables, the binomial distribution and confidence intervals. Arfken and Weber, Mathematical Methods for Physicists: the chapter on probability.',
           },
         ]}
       />

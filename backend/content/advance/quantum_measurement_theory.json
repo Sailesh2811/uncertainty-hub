@@ -1,0 +1,164 @@
+{
+  "id": "quantum_measurement_theory",
+  "title": "Quantum Measurement Theory",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/MeasurementTheoryChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/sensing/measurementTheory.js, which draws its trajectories from the seeded generator in lib/quantum/densityMatrix.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "measurement_theory_lab",
+    "section_title": "Measurement bench",
+    "section_subtitle": "Tell two overlapping states apart three ways, watch 200 qubits collapse under continuous monitoring, and track a free mass against the standard quantum limit.",
+    "try_this": [
+      "In Two states, set θ to 90° and compare the best guess with the never-wrong measurement.",
+      "In Trajectories, start at θ0 = 60° and compare the fraction that end above zero with the Born probability.",
+      "In SQL, move the imprecision to ten times the optimum and to a tenth of it, and compare the totals."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "mt_exp_1",
+      "title": "Two states that overlap",
+      "goal": "Compare three ways of telling |0⟩ from a second state, and see how the overlap limits all of them.",
+      "predict": {
+        "question": "A qubit is |0⟩ or |+⟩ with equal chance. What is the best chance of naming it correctly in one measurement?",
+        "options": [
+          "0.854",
+          "0.750",
+          "1"
+        ],
+        "answer": "0.854",
+        "explanation": "The overlap is s = 0.707, so Helstrom's bound is ½(1 + √(1 − 0.5)) = 0.854. A Z measurement gets 0.750, and no measurement reaches 1, because the states are not orthogonal."
+      },
+      "steps": [
+        "Choose Two states and set the angle θ to 90°.",
+        "Read the overlap 0.707, the Z guess 0.750 and the best guess 0.854.",
+        "Read the never-wrong measurement: right 0.293, unsure 0.707, wrong 0.000.",
+        "Set θ to 150°. Read the overlap 0.259, the Z guess 0.967 and the best guess 0.983.",
+        "Read the never-wrong success 0.741: as the overlap shrinks, being unsure gets rarer."
+      ]
+    },
+    {
+      "id": "mt_exp_2",
+      "title": "Trajectories that end in eigenstates",
+      "goal": "Watch 200 seeded qubits under continuous σz monitoring, and check that they end with the Born frequencies while their average loses coherence at the rate Γ.",
+      "predict": {
+        "question": "Qubits start at Bloch angle θ0 = 60°, so P(0) = cos²(30°). What fraction of trajectories should end near |0⟩?",
+        "options": [
+          "About 0.75",
+          "About 0.5",
+          "All of them"
+        ],
+        "answer": "About 0.75",
+        "explanation": "Each trajectory ends near |0⟩ or |1⟩ at random, and the fraction ending at |0⟩ is the Born probability cos²(θ0/2) = 0.75. A finite run of 200 scatters around it."
+      },
+      "steps": [
+        "Choose Trajectories. Keep the start angle at 90°, the rate at 1 per µs and seed 1.",
+        "Read the Born P(0) 0.500 and the fraction that end above zero, 0.495.",
+        "Keep the read time at 1.0 µs. Read the average coherence 0.194 beside the predicted 0.184, and readings right 0.921.",
+        "Set the start angle to 60°. Read the Born P(0) 0.750 and the fraction above zero, 0.785.",
+        "Read the mean ⟨σz⟩ at 1.0 µs, 0.520: the average stays near cos 60° = 0.5 while each trajectory runs to ±1.",
+        "Choose the rate 2 per µs and read readings right 0.977 at 1.0 µs: a faster measurement learns sooner."
+      ]
+    },
+    {
+      "id": "mt_exp_3",
+      "title": "The standard quantum limit",
+      "goal": "Move a position measurement's imprecision either side of its optimum and see the total noise rise both ways.",
+      "predict": {
+        "question": "A 40 kg mirror is tracked with ten times the optimum imprecision. How many times the SQL is the total?",
+        "options": [
+          "About 7",
+          "About 10",
+          "About 1.4"
+        ],
+        "answer": "About 7",
+        "explanation": "The optimum imprecision is the SQL divided by √2. Ten times it gives an imprecision of 7.07 times the SQL, while the back-action falls to a tenth of its optimum, so the total is √(100.01/2) = 7.07 times the SQL."
+      },
+      "steps": [
+        "Choose SQL and the 40 kg mirror. Keep the imprecision at 1.00 times the optimum.",
+        "Read the SQL 1.62 × 10⁻¹⁹ m and Total / SQL 1.00. The imprecision and the back-action are equal, 1.15 × 10⁻¹⁹ m each.",
+        "Drag the imprecision to 10.00. Read Total / SQL 7.07.",
+        "Drag it to 0.10. Read Total / SQL 7.07 again, now set by the back-action.",
+        "Choose the 1 ng membrane and read its SQL, 3.25 × 10⁻¹³ m: a lighter mass is kicked further."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A qubit is |0⟩ or |+⟩ with equal chance. What is the best probability of naming it correctly in one measurement?",
+      "options": [
+        "0.854",
+        "0.750",
+        "1",
+        "0.707"
+      ],
+      "answer": "0.854",
+      "explanation": "With overlap s = 0.707, Helstrom's bound is ½(1 + √(1 − s²)) = 0.854. 0.750 is only what a Z measurement achieves, and 1 would need orthogonal states. 0.707 is the overlap, not a probability of success."
+    },
+    {
+      "question": "Which conditions must the elements Em of a POVM satisfy?",
+      "options": [
+        "Each is positive, and together they add to the identity",
+        "Each is a projector, and they are orthogonal to each other",
+        "There are exactly as many as the dimension of the system",
+        "They add to zero, so the probabilities cancel"
+      ],
+      "answer": "Each is positive, and together they add to the identity",
+      "explanation": "Positivity makes every probability non-negative, and adding to the identity makes them sum to 1 for every state. Projectors that are orthogonal are the special case of a projective measurement; a POVM may have more elements than the dimension."
+    },
+    {
+      "question": "Two states have overlap 0.6. What is the success probability of the best measurement that is never wrong?",
+      "options": [
+        "0.4",
+        "0.6",
+        "0.9",
+        "0.8"
+      ],
+      "answer": "0.4",
+      "explanation": "Unambiguous discrimination succeeds with probability 1 − s = 0.4 and is unsure the rest of the time. 0.9 is Helstrom's best guess, which is right more often but sometimes wrong."
+    },
+    {
+      "question": "A meter reads σz with pointer peaks at ±1 and spread σ = 1. Averaged over all readings, what factor multiplies the coherence?",
+      "options": [
+        "0.607",
+        "0.841",
+        "0.368",
+        "1"
+      ],
+      "answer": "0.607",
+      "explanation": "The factor is exp(−1/2σ²) = exp(−0.5) = 0.607, the overlap of the two pointer states. 0.841 is Φ(1), the chance the sign of a reading is right, which measures information, not disturbance."
+    },
+    {
+      "question": "A qubit with P(0) = 0.8 is monitored continuously until it settles. In what fraction of runs does it end near |0⟩?",
+      "options": [
+        "0.8",
+        "0.5",
+        "1",
+        "0.64"
+      ],
+      "answer": "0.8",
+      "explanation": "Each trajectory ends in an eigenstate, and the fraction ending at |0⟩ is the Born probability, 0.8. Continuous measurement reproduces projective statistics; it does not push every run the same way."
+    },
+    {
+      "question": "A free mass is tracked over the same wait τ, but the mass is made four times larger. What happens to the standard quantum limit?",
+      "options": [
+        "It halves",
+        "It doubles",
+        "It is unchanged",
+        "It falls to a quarter"
+      ],
+      "answer": "It halves",
+      "explanation": "The SQL is √(ħτ/m), so four times the mass divides it by √4 = 2. The square root is the easy step to miss: the limit falls more slowly than the mass grows."
+    },
+    {
+      "question": "Which of these is a quantum non-demolition measurement?",
+      "options": [
+        "Reading σz of a qubit whose Hamiltonian is (ω/2)σz",
+        "Reading σz of a qubit whose Hamiltonian is (ω/2)σx",
+        "Counting photons with a detector that absorbs them",
+        "Reading a free mass's position twice, τ apart"
+      ],
+      "answer": "Reading σz of a qubit whose Hamiltonian is (ω/2)σz",
+      "explanation": "QND needs the observable to commute with the Hamiltonian, so its value is not changed between readings. σz commutes with (ω/2)σz but not with (ω/2)σx. An absorbing detector destroys what it counts, and a free mass's position changes because the back-action goes into its momentum."
+    }
+  ]
+}

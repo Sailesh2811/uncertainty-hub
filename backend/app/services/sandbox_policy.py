@@ -20,6 +20,8 @@ must not pay ~100 MB just to print a list of names.
 ALLOWED_IMPORT_ROOTS = frozenset({
     "qiskit", "qiskit_aer", "qiskit_ibm_runtime",
     "cirq", "pennylane", "pennylane_lightning",
+    # QuTiP for open-system simulation (QTM 05 Programming, 2026-10-29).
+    "qutip",
     "stim", "numpy", "scipy", "sympy", "networkx", "matplotlib",
     "math", "cmath", "random", "statistics", "fractions", "decimal", "numbers",
     "itertools", "functools", "collections", "typing", "dataclasses", "enum",

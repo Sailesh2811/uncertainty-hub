@@ -1,0 +1,163 @@
+{
+  "id": "open_quantum_systems",
+  "title": "Open Quantum Systems",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/OpenQuantumSystemsChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/qm/openSystems.js, which integrates the Lindblad master equation and holds its closed forms. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "lindblad_lab",
+    "section_title": "Lindblad bench",
+    "section_subtitle": "Set T1, Tφ, a drive and a starting state, watch ρ and the Bloch vector over time, then fit T1 and T2 to simulated shots.",
+    "try_this": [
+      "Start in |+⟩ with T1 = 50 µs and Tφ at ∞, and check that T2 = 100 µs.",
+      "Fit T1 and T2 with 50, 500 and 5,000 shots per point and compare each fit with the true value.",
+      "Drive a qubit in |0⟩ harder and harder and watch the steady ρ11 stop at 0.5."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "os_exp_1",
+      "title": "Relaxation, dephasing and T2",
+      "goal": "See T2 = 2T1 when there is no pure dephasing, then see pure dephasing shorten T2 without touching the populations.",
+      "predict": {
+        "question": "T1 = 50 µs and there is no pure dephasing (Tφ is ∞). What is T2?",
+        "options": [
+          "100 µs",
+          "50 µs",
+          "25 µs"
+        ],
+        "answer": "100 µs",
+        "explanation": "1/T2 = 1/(2T1) + 1/Tφ. With 1/Tφ = 0 this is 1/(2 × 50), so T2 = 100 µs. Relaxation destroys coherence at only half its own rate."
+      },
+      "steps": [
+        "Keep the defaults: T1 50 µs, Tφ ∞, no drive, start |+⟩. Read T2 = 100.0 µs.",
+        "Set the read time to 100 µs. Read ρ11 = 0.068, |ρ01| = 0.184 and purity 0.941.",
+        "Check |ρ01|: 0.5 × exp(−100/100) = 0.184.",
+        "Set Tφ to 100 µs. Read T2 = 50.0 µs and |ρ01| = 0.068.",
+        "Notice that ρ11 is still 0.068: pure dephasing changed the coherence and left the population alone."
+      ]
+    },
+    {
+      "id": "os_exp_2",
+      "title": "Fitting T1 and T2 to shots",
+      "goal": "Measure T1 and T2 the way a lab does, from counts, and see how the number of shots limits the fit.",
+      "predict": {
+        "question": "The true T2 is 50 µs. With only 50 shots per wait, how close will the fitted T2 be?",
+        "options": [
+          "Off by several µs or more",
+          "Within 0.1 µs",
+          "Exactly 50 µs"
+        ],
+        "answer": "Off by several µs or more",
+        "explanation": "Each point has a shot-noise error of about √(p(1 − p)/N), roughly 0.07 at 50 shots, which is as large as the signal in the tail of the decay. The fit inherits that noise."
+      },
+      "steps": [
+        "Keep T1 at 50 µs and Tφ at 100 µs, so the true T2 is 50.0 µs. Keep seed 1.",
+        "At 500 shots, read fitted T1 = 50.8 µs and fitted T2 = 52.5 µs.",
+        "Choose 50 shots. Read fitted T1 = 53.4 µs and fitted T2 = 76.6 µs.",
+        "Choose 5,000 shots. Read fitted T1 = 50.2 µs and fitted T2 = 49.7 µs.",
+        "Press New seed a few times at 50 shots and compare how far the fitted T2 jumps with how far it jumps at 5,000 shots."
+      ]
+    },
+    {
+      "id": "os_exp_3",
+      "title": "A drive that cannot win",
+      "goal": "Drive a decaying qubit and find the steady excited population, then compare it with a moment during the oscillation.",
+      "predict": {
+        "question": "A qubit with T1 = 20 µs is driven on resonance, harder and harder. What does its steady ρ11 approach?",
+        "options": [
+          "0.5",
+          "1",
+          "0"
+        ],
+        "answer": "0.5",
+        "explanation": "The drive rotates the qubit and relaxation pulls it down. In the steady state the balance leaves at most half the weight in |1⟩, however strong the drive."
+      },
+      "steps": [
+        "Press Reset. Set T1 to 20 µs and choose the start |0⟩. Keep Tφ at ∞ and the read time at 50 µs.",
+        "Set the drive to 10 kHz. Read the steady ρ11 = 0.380.",
+        "Set the drive to 50 kHz. Read the steady ρ11 = 0.494.",
+        "At the same drive, read ρ11 at t = 0.569: during the oscillation the qubit can pass 0.5, but it does not stay there.",
+        "Set the drive to 200 kHz. Read the steady ρ11 = 0.500."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A qubit in |1⟩ relaxes for a while and its purity falls from 1 to 0.535. Why can no unitary acting on the qubit alone describe this?",
+      "options": [
+        "A unitary keeps Tr ρ² fixed, so it can never lower the purity",
+        "A unitary can only act on pure states written as kets",
+        "A unitary always takes |1⟩ to |0⟩ too slowly",
+        "A unitary changes the trace of ρ"
+      ],
+      "answer": "A unitary keeps Tr ρ² fixed, so it can never lower the purity",
+      "explanation": "Tr(UρU†)² = Tr ρ², because U†U = I and the trace is unchanged by cycling its factors. Any process that lowers purity must involve something outside the qubit. A unitary also keeps the trace at 1, so that option is wrong too."
+    },
+    {
+      "question": "A system in |+⟩ interacts with one environment qubit, which turns by 60° only when the system is |1⟩. What is the system's coherence |ρ01| afterwards?",
+      "options": [
+        "0.25",
+        "0.5",
+        "0.433",
+        "0"
+      ],
+      "answer": "0.25",
+      "explanation": "The coherence is ½ times the overlap of the two environment states, ½ cos 60° = 0.25. 0.433 is ½ cos 30°, and 0 would need the two environment states to be orthogonal (90°)."
+    },
+    {
+      "question": "A qubit has T1 = 100 µs and pure dephasing time Tφ = 200 µs. What is T2?",
+      "options": [
+        "100 µs",
+        "200 µs",
+        "66.7 µs",
+        "150 µs"
+      ],
+      "answer": "100 µs",
+      "explanation": "1/T2 = 1/(2T1) + 1/Tφ = 0.005 + 0.005 = 0.01 per µs, so T2 = 100 µs. Adding the times, or using 1/T1 instead of 1/(2T1) (which gives 66.7 µs), are the usual slips."
+    },
+    {
+      "question": "Which statement about T1 and T2 is always true?",
+      "options": [
+        "T2 is at most 2T1",
+        "T2 is always shorter than T1",
+        "T2 is always equal to T1",
+        "T1 is at most 2T2"
+      ],
+      "answer": "T2 is at most 2T1",
+      "explanation": "1/T2 = 1/(2T1) + 1/Tφ and 1/Tφ is never negative, so T2 ≤ 2T1. T2 is often shorter than T1, but it can be up to twice as long when pure dephasing is weak."
+    },
+    {
+      "question": "The qubit frequency wanders slowly from shot to shot. Which experiment measures T2 without that wander?",
+      "options": [
+        "A Hahn echo: π/2, wait, π, wait, π/2",
+        "A Ramsey sequence: π/2, wait, π/2",
+        "Inversion recovery: π, wait, measure",
+        "A single measurement in the Z basis"
+      ],
+      "answer": "A Hahn echo: π/2, wait, π, wait, π/2",
+      "explanation": "The π pulse in the middle reverses the phase gathered so far, so a frequency offset that is constant during one shot cancels. Ramsey keeps the wander and measures the shorter T2*. Inversion recovery measures T1."
+    },
+    {
+      "question": "With the jump operator L = √Γ1 σ− and T1 = 50 µs, how fast does ρ11 change for ρ = |1⟩⟨1|?",
+      "options": [
+        "−0.02 per µs",
+        "−0.01 per µs",
+        "+0.02 per µs",
+        "−50 per µs"
+      ],
+      "answer": "−0.02 per µs",
+      "explanation": "The no-jump term −½{L†L, ρ} gives −Γ1|1⟩⟨1| and the jump term moves that weight to |0⟩, so dρ11/dt = −Γ1 = −1/50 = −0.02 per µs. −0.01 is the rate at which a coherence would fall from relaxation alone, which is half of Γ1."
+    },
+    {
+      "question": "A qubit with finite T1 is driven continuously on resonance, with a stronger and stronger drive. What does its steady excited population approach?",
+      "options": [
+        "0.5",
+        "1",
+        "0",
+        "It never settles"
+      ],
+      "answer": "0.5",
+      "explanation": "The steady state of the Bloch equations has ρ11 = (Ω²T1/2T2)/(1/T2² + Ω²T1/T2), which tends to ½ for a large Ω. A drive rotates the qubit; it cannot hold it in |1⟩ against decay. Reaching |1⟩ needs a timed π pulse."
+    }
+  ]
+}

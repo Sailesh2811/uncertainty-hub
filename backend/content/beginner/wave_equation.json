@@ -1,0 +1,212 @@
+{
+  "id": "wave_equation",
+  "title": "The Wave Equation",
+  "level": "beginner",
+  "chapter": "Rendered by src/components/chapters/WaveEquationChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/toolkit/waveEquation.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "wave_lab",
+    "section_title": "String and resonator bench",
+    "section_subtitle": "Pluck a 0.6 m string anywhere, build it from up to 30 modes, run it forward in time, and turn a resonator's length into its frequencies.",
+    "try_this": [
+      "Pluck the string in the middle and check that every even mode is missing.",
+      "Move the time slider to half a period and watch the shape turn upside down.",
+      "Find the resonator length on silicon that rings at 7 GHz."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "we_exp_1",
+      "title": "A pluck in the middle",
+      "goal": "Read the Fourier coefficients of a string plucked at its middle, and see the sum of modes approach the triangle.",
+      "predict": {
+        "question": "A string is plucked exactly at its middle. Which modes are missing from its motion?",
+        "options": [
+          "Every even mode",
+          "Every odd mode",
+          "None of them"
+        ],
+        "answer": "Every even mode",
+        "explanation": "The middle of the string is a node of every even mode, where sin(nπ/2) = 0, so a pluck there puts nothing into those modes. The odd modes all have a peak or a trough at the middle."
+      },
+      "steps": [
+        "Choose Pluck and set the pluck position a / L to 0.50.",
+        "Read b1 = 0.811, b2 = 0.000, b3 = −0.090 and b4 = 0.000, in units of the pluck height h.",
+        "Read the energy in mode 1: 0.811.",
+        "Set the modes in the sum to 1, 3, 10 and 30 in turn, and read the middle displacement each time: 0.811, 0.901, 0.960 and 0.986.",
+        "Notice that the solid curve gets closer to the dashed triangle as modes are added, and is sharpest at 30 modes."
+      ]
+    },
+    {
+      "id": "we_exp_2",
+      "title": "Half a period later",
+      "goal": "Run a plucked string forward in time, then move the pluck to a quarter of the length.",
+      "predict": {
+        "question": "A string plucked at its middle is released. What does it look like half a fundamental period later?",
+        "options": [
+          "The same triangle, upside down",
+          "Flat",
+          "The same triangle, the same way up"
+        ],
+        "answer": "The same triangle, upside down",
+        "explanation": "Only odd modes are present, and after half a fundamental period each odd mode's cosine is cos(nπ) = −1. Every term changes sign, so the whole shape turns over."
+      },
+      "steps": [
+        "Choose Pluck, set a / L to 0.50 and the modes to 30.",
+        "Keep t / T1 at 0.00 and read the middle displacement: 0.986.",
+        "Set t / T1 to 0.50. Read the middle displacement: −0.986.",
+        "Set t / T1 to 1.00 and check the middle displacement is back at 0.986.",
+        "Set t / T1 back to 0.00 and a / L to 0.25. Read b4 = 0.000, because the quarter point is a node of mode 4.",
+        "Read b1 = 0.764, b2 = 0.270 and the energy in mode 1: 0.540, less than for a middle pluck."
+      ]
+    },
+    {
+      "id": "we_exp_3",
+      "title": "Sizing a resonator",
+      "goal": "Turn a transmission line resonator's length and substrate into its mode frequencies.",
+      "predict": {
+        "question": "A 10 mm line on silicon rings at 5.95 GHz. To ring at 7 GHz instead, should it be longer or shorter?",
+        "options": [
+          "Shorter",
+          "Longer",
+          "The same length on a different substrate only"
+        ],
+        "answer": "Shorter",
+        "explanation": "The fundamental is f1 = c / (2L√εeff), so frequency goes as 1/L. A higher frequency needs a shorter line: 10 × 5.95 / 7 = 8.50 mm."
+      },
+      "steps": [
+        "Switch to Resonator. Choose Silicon line and set L to 10.0 mm.",
+        "Read εeff = 6.35, f1 = 5.95 GHz and f2 = 11.90 GHz.",
+        "Choose Vacuum. Read f1 = 14.99 GHz: without the substrate the wave travels faster.",
+        "Choose Silicon line again and set L to 8.5 mm. Read f1 = 7.00 GHz."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A string has tension 90 N and mass 0.001 kg per metre. What is the wave speed on it?",
+      "options": [
+        "300 m/s",
+        "90,000 m/s",
+        "9.5 m/s",
+        "90 m/s"
+      ],
+      "answer": "300 m/s",
+      "explanation": "c = √(T/μ) = √(90 / 0.001) = √90,000 = 300 m/s. 90,000 m/s forgets the square root.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "T = 90 N and μ = 0.001 kg/m. Compute the wave speed c in m/s.",
+        "answer": 300,
+        "tolerance": 0.5,
+        "explanation": "c = √(T/μ) = √90,000 = 300 m/s."
+      }
+    },
+    {
+      "question": "The 300 m/s string is 0.6 m long and fixed at both ends. What is its fundamental frequency?",
+      "options": [
+        "250 Hz",
+        "500 Hz",
+        "180 Hz",
+        "125 Hz"
+      ],
+      "answer": "250 Hz",
+      "explanation": "f1 = c/2L = 300 / 1.2 = 250 Hz. The fundamental fits half a wavelength between the ends, so λ = 2L = 1.2 m. 500 Hz takes λ = L, which is mode 2.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "c = 300 m/s and L = 0.6 m. Compute the fundamental frequency f1 in Hz.",
+        "answer": 250,
+        "tolerance": 0.5,
+        "explanation": "f1 = c / 2L = 300 / 1.2 = 250 Hz."
+      }
+    },
+    {
+      "question": "The tension on that string is made four times larger. What is the new fundamental?",
+      "options": [
+        "500 Hz",
+        "1000 Hz",
+        "354 Hz",
+        "250 Hz"
+      ],
+      "answer": "500 Hz",
+      "explanation": "c = √(T/μ), so four times the tension doubles c, and f1 = c/2L doubles from 250 Hz to 500 Hz. 1000 Hz treats the frequency as proportional to T itself.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "f1 is 250 Hz. The tension is multiplied by 4. Compute the new f1 in Hz.",
+        "answer": 500,
+        "tolerance": 0.5,
+        "explanation": "c grows as √T, so ×4 in T is ×2 in c and in f1: 500 Hz."
+      }
+    },
+    {
+      "question": "A bump at x = 0.30 m on the 300 m/s string is released from rest. Where is its right-moving half after 0.5 ms?",
+      "options": [
+        "0.45 m",
+        "0.30 m",
+        "0.60 m",
+        "0.15 m"
+      ],
+      "answer": "0.45 m",
+      "explanation": "Released from rest, the shape splits into halves moving at ±c. In 0.5 ms each moves 300 × 0.0005 = 0.15 m, so the right half is at 0.45 m. 0.15 m is where the left half is.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "x0 = 0.30 m, c = 300 m/s, t = 0.5 ms. Compute the position of the right-moving half in metres.",
+        "answer": 0.45,
+        "tolerance": 0.005,
+        "explanation": "x0 + ct = 0.30 + 300 × 0.0005 = 0.45 m."
+      }
+    },
+    {
+      "question": "A string is plucked at its middle to height h. What is its first Fourier sine coefficient b1?",
+      "options": [
+        "8h/π², about 0.811h",
+        "h",
+        "h/2",
+        "0"
+      ],
+      "answer": "8h/π², about 0.811h",
+      "explanation": "For a pluck at a = L/2, bₙ = (8h/n²π²) sin(nπ/2), so b1 = 8h/π² = 0.811h. It is less than h because the higher modes supply the rest of the sharp corner. 0 is b2, not b1.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A string is plucked at its middle to height h = 1. Compute b1 = 8/π² to three decimal places.",
+        "answer": 0.811,
+        "tolerance": 0.002,
+        "explanation": "b1 = 8/π² = 0.811."
+      }
+    },
+    {
+      "question": "A plane light wave has an electric field amplitude of 100 V/m. What is its magnetic field amplitude?",
+      "options": [
+        "0.334 µT",
+        "100 T",
+        "33.4 T",
+        "3 × 10¹⁰ T"
+      ],
+      "answer": "0.334 µT",
+      "explanation": "B0 = E0/c = 100 / (3.00 × 10⁸) = 3.34 × 10⁻⁷ T = 0.334 µT. Multiplying by c instead of dividing gives the impossible 3 × 10¹⁰ T.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "E0 = 100 V/m. Compute B0 = E0/c in microtesla (c = 2.998 × 10⁸ m/s).",
+        "answer": 0.334,
+        "tolerance": 0.002,
+        "explanation": "B0 = 100 / 2.998 × 10⁸ = 3.34 × 10⁻⁷ T = 0.334 µT."
+      }
+    },
+    {
+      "question": "A half-wave resonator on silicon has εeff = 6.35 and is 10 mm long. What is its fundamental frequency?",
+      "options": [
+        "5.95 GHz",
+        "14.99 GHz",
+        "2.36 GHz",
+        "11.90 GHz"
+      ],
+      "answer": "5.95 GHz",
+      "explanation": "f1 = c / (2L√εeff) = 2.998 × 10⁸ / (0.02 × 2.520) = 5.95 GHz. 14.99 GHz forgets the substrate, and 2.36 GHz divides by εeff instead of its square root. 11.90 GHz is mode 2.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "L = 10 mm and εeff = 6.35. Compute f1 = c / (2L√εeff) in GHz (c = 2.998 × 10⁸ m/s).",
+        "answer": 5.95,
+        "tolerance": 0.02,
+        "explanation": "f1 = 2.998 × 10⁸ / (0.020 × 2.520) = 5.95 GHz."
+      }
+    }
+  ]
+}

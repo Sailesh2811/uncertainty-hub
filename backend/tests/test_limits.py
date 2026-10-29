@@ -259,6 +259,7 @@ def test_default_cap_fits_the_whole_scientific_stack():
         # The lazy imports must fit inside the cap, since they load on first use.
         import pennylane
         import cirq
+        import qutip
 
         # And real work must still be possible afterwards.
         qc = qiskit.QuantumCircuit(10)

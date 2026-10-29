@@ -35,7 +35,7 @@ function Frame({ children, title }) {
   )
 }
 
-/** Course 1: a state vector on the Bloch sphere, and the odds of each outcome. */
+/** QTM 10.1: a state vector on the Bloch sphere, and the odds of each outcome. */
 function Foundations() {
   return (
     <Frame title="A qubit state on the Bloch sphere and its measurement probabilities">
@@ -64,59 +64,7 @@ function Foundations() {
   )
 }
 
-/** Course 2: Alice and Bob joined by a Bell pair, a classical channel beneath. */
-function Protocols() {
-  return (
-    <Frame title="Two parties sharing an entangled pair and a classical channel">
-      <text className="ca-label ca-mid ca-muted" x="120" y="22">|Φ⁺⟩</text>
-      <path className="ca-accent ca-thick" d="M72 54 C 98 30, 142 78, 168 54" />
-      <path className="ca-accent ca-thin" d="M72 54 C 98 78, 142 30, 168 54" />
-      <circle className="ca-accent-fill" cx="120" cy="54" r="3" />
-
-      <circle className="ca-accent-soft ca-line" cx="56" cy="54" r="16" />
-      <circle className="ca-accent-soft ca-line" cx="184" cy="54" r="16" />
-      <text className="ca-label ca-mid ca-strong" x="56" y="58">A</text>
-      <text className="ca-label ca-mid ca-strong" x="184" y="58">B</text>
-
-      <line className="ca-faint" x1="56" y1="70" x2="56" y2="104" />
-      <line className="ca-faint" x1="184" y1="70" x2="184" y2="104" />
-      <line className="ca-ink ca-dash" x1="56" y1="104" x2="180" y2="104" />
-      <polygon className="ca-ink-fill" points="184,104 177,100.5 177,107.5" />
-      <rect className="ca-card ca-line" x="94" y="94" width="52" height="20" rx="4" />
-      <text className="ca-label ca-mid" x="120" y="108">2 bits</text>
-    </Frame>
-  )
-}
-
-/** Course 3: Grover's amplitudes, one marked bar risen above the mean. */
-function Search() {
-  const base = 112
-  const bars = [16, 16, 16, 16, 16, 70, 16, 16]
-  const x0 = 36
-  const mean = base - 26
-  return (
-    <Frame title="Amplitudes after a Grover iteration, with the marked item amplified">
-      {bars.map((h, i) => (
-        <rect
-          key={i}
-          className={i === 5 ? 'ca-accent-fill' : 'ca-faint-fill'}
-          x={x0 + i * 22}
-          y={base - h}
-          width="14"
-          height={h}
-          rx="2"
-        />
-      ))}
-      <line className="ca-line" x1="28" y1={base} x2="212" y2={base} />
-      <line className="ca-signal ca-dash" x1="28" y1={mean} x2="212" y2={mean} />
-      <text className="ca-label ca-signal-text" x="28" y={mean - 5}>mean</text>
-      <text className="ca-label ca-mid ca-strong" x={x0 + 5 * 22 + 7} y={base - 76}>marked</text>
-      <text className="ca-label ca-mid ca-muted" x="120" y="126">8 items, one answer</text>
-    </Frame>
-  )
-}
-
-/** Course 4: three Fourier basis waves and the phase dial they are read on. */
+/** QTM 10.4: three Fourier basis waves and the phase dial they are read on. */
 function Fourier() {
   const wave = (k, y, amp) => {
     const pts = []
@@ -156,7 +104,7 @@ function Fourier() {
   )
 }
 
-/** Course 5: a parametrised circuit and an optimiser, closing a loop on θ. */
+/** Advanced algorithms: a parametrised circuit and an optimiser, closing a loop on θ. */
 function Applied() {
   return (
     <Frame title="The variational loop: a parametrised circuit tuned by a classical optimiser">
@@ -182,7 +130,7 @@ function Applied() {
   )
 }
 
-/** Course 6: a distance 3 surface code patch with one flagged syndrome. */
+/** QTM 10.5: a distance 3 surface code patch with one flagged syndrome. */
 function FaultTolerance() {
   const step = 26
   const x0 = 81
@@ -228,7 +176,7 @@ function FaultTolerance() {
   )
 }
 
-/** Course 7: a dilution refrigerator, stage by stage down to the chip. */
+/** QTM 10.2: a dilution refrigerator, stage by stage down to the chip. */
 function Hardware() {
   const cx = 112
   const stages = [
@@ -266,7 +214,7 @@ function Hardware() {
   )
 }
 
-/** Course 8: a mixed state inside the Bloch ball, and its density matrix. */
+/** QTM 04: a mixed state inside the Bloch ball, and its density matrix. */
 function Information() {
   return (
     <Frame title="A mixed state inside the Bloch ball, beside its density matrix">
@@ -422,33 +370,246 @@ function Complexity() {
   )
 }
 
-function Models() {
-  // A 3 by 4 cluster state: qubits on a grid, CZ bonds, the first column measured.
-  const cols = [40, 90, 140, 190]
-  const rows = [36, 68, 100]
+/** QTM 02: a potential well, its lowest levels and their wavefunctions. */
+function Mechanics() {
+  const wave = (n, y, amp) => {
+    const pts = []
+    for (let x = 0; x <= 100; x += 2) {
+      pts.push(`${70 + x},${(y - amp * Math.sin((x / 100) * Math.PI * n)).toFixed(1)}`)
+    }
+    return pts.join(' ')
+  }
   return (
-    <Frame title="A small cluster state: qubits on a grid joined by CZ bonds, measured column by column">
-      {rows.map((y) => <line key={`h${y}`} className="ca-line" x1={cols[0]} y1={y} x2={cols[3]} y2={y} />)}
-      {cols.map((x) => <line key={`v${x}`} className="ca-line" x1={x} y1={rows[0]} x2={x} y2={rows[2]} />)}
-      {rows.flatMap((y) => cols.map((x, i) => (
-        <circle key={`${x}-${y}`} className={i === 0 ? 'ca-accent-fill' : 'ca-card ca-line'} cx={x} cy={y} r="7" />
+    <Frame title="A potential well with its lowest energy levels and their wavefunctions">
+      <polyline className="ca-line ca-thick" points="40,20 70,20 70,112 170,112 170,20 200,20" fill="none" />
+      <line className="ca-faint ca-dash" x1="70" y1="96" x2="170" y2="96" />
+      <line className="ca-faint ca-dash" x1="70" y1="70" x2="170" y2="70" />
+      <line className="ca-faint ca-dash" x1="70" y1="40" x2="170" y2="40" />
+      <polyline className="ca-accent ca-thick" points={wave(1, 96, 12)} fill="none" />
+      <polyline className="ca-accent" points={wave(2, 70, 12)} fill="none" />
+      <polyline className="ca-faint ca-thick" points={wave(3, 40, 12)} fill="none" />
+      <text className="ca-label" x="178" y="99">E₁</text>
+      <text className="ca-label" x="178" y="73">E₂</text>
+      <text className="ca-label" x="178" y="43">E₃</text>
+      <text className="ca-label ca-mid ca-muted" x="120" y="126">ψₙ(x) in a box</text>
+    </Frame>
+  )
+}
+
+/** QTM 05: a few lines of code beside the circuit they build. */
+function Programming() {
+  const lines = [
+    { x: 20, w: 70, accent: false },
+    { x: 28, w: 52, accent: true },
+    { x: 28, w: 60, accent: true },
+    { x: 20, w: 44, accent: false },
+    { x: 20, w: 64, accent: false },
+  ]
+  return (
+    <Frame title="A short program beside the circuit it builds">
+      <rect className="ca-card ca-line" x="12" y="24" width="96" height="84" rx="5" />
+      {lines.map((l, i) => (
+        <rect
+          key={i}
+          className={l.accent ? 'ca-accent-fill' : 'ca-faint-fill'}
+          x={l.x}
+          y={36 + i * 14}
+          width={l.w}
+          height="5"
+          rx="2.5"
+        />
+      ))}
+      <line className="ca-faint ca-dash" x1="114" y1="66" x2="134" y2="66" />
+      <line className="ca-line" x1="140" y1="50" x2="226" y2="50" />
+      <line className="ca-line" x1="140" y1="82" x2="226" y2="82" />
+      <rect className="ca-card ca-accent" x="150" y="40" width="20" height="20" rx="2" />
+      <text className="ca-label ca-mid" x="160" y="54">H</text>
+      <line className="ca-accent ca-thick" x1="188" y1="50" x2="188" y2="82" />
+      <circle className="ca-accent-fill" cx="188" cy="50" r="3.5" />
+      <circle className="ca-accent-soft ca-line" cx="188" cy="82" r="7" />
+      <rect className="ca-signal-soft ca-signal" x="206" y="72" width="16" height="20" rx="2" />
+      <text className="ca-label ca-mid ca-muted" x="60" y="122">qc.h(0)</text>
+    </Frame>
+  )
+}
+
+/** QTM 06: a Mach-Zehnder interferometer on the bench. */
+function LabOne() {
+  return (
+    <Frame title="A Mach-Zehnder interferometer: two beam splitters, two mirrors and two detectors">
+      <line className="ca-accent ca-thick" x1="20" y1="96" x2="70" y2="96" />
+      <line className="ca-accent" x1="70" y1="96" x2="170" y2="96" />
+      <line className="ca-accent" x1="70" y1="96" x2="70" y2="36" />
+      <line className="ca-accent" x1="70" y1="36" x2="170" y2="36" />
+      <line className="ca-accent" x1="170" y1="96" x2="170" y2="36" />
+      <line className="ca-accent ca-thick" x1="170" y1="36" x2="214" y2="36" />
+      <line className="ca-accent" x1="170" y1="36" x2="170" y2="16" />
+      <line className="ca-line ca-thick" x1="60" y1="106" x2="80" y2="86" />
+      <line className="ca-line ca-thick" x1="160" y1="46" x2="180" y2="26" />
+      <line className="ca-ink ca-thick" x1="60" y1="46" x2="80" y2="26" />
+      <line className="ca-ink ca-thick" x1="160" y1="106" x2="180" y2="86" />
+      <rect className="ca-card ca-line" x="104" y="88" width="30" height="16" rx="2" />
+      <text className="ca-label ca-mid" x="119" y="100">φ</text>
+      <circle className="ca-signal-fill" cx="220" cy="36" r="6" />
+      <circle className="ca-signal-fill ca-dim" cx="170" cy="12" r="5" />
+      <text className="ca-label ca-muted" x="20" y="88">laser</text>
+      <text className="ca-label ca-mid ca-muted" x="120" y="126">two paths, one output</text>
+    </Frame>
+  )
+}
+
+/** QTM 09: two bands and the gap between them. */
+function Materials() {
+  const band = (y0, dir) => {
+    const pts = []
+    for (let i = 0; i <= 60; i += 1) {
+      const k = (i - 30) / 30
+      pts.push(`${60 + i * 2},${(y0 + dir * 26 * k * k).toFixed(1)}`)
+    }
+    return pts.join(' ')
+  }
+  return (
+    <Frame title="Two energy bands and the gap between them, filled up to the Fermi level">
+      <line className="ca-line" x1="44" y1="20" x2="44" y2="114" />
+      <line className="ca-line" x1="44" y1="114" x2="196" y2="114" />
+      <polyline className="ca-faint ca-thick" points={band(48, -1)} fill="none" />
+      <polyline className="ca-accent ca-thick" points={band(86, 1)} fill="none" />
+      <line className="ca-signal ca-dash" x1="44" y1="68" x2="196" y2="68" />
+      <text className="ca-label ca-signal-text" x="198" y="64">Fermi</text>
+      <line className="ca-ink" x1="120" y1="52" x2="120" y2="82" />
+      <text className="ca-label" x="126" y="60">gap</text>
+      <text className="ca-label" x="28" y="24">E</text>
+      <text className="ca-label ca-end" x="196" y="126">k</text>
+    </Frame>
+  )
+}
+
+/** Machine learning elective: two classes and a curved boundary. */
+function Qml() {
+  const a = [[44, 40], [62, 30], [56, 58], [80, 46], [38, 76], [70, 72]]
+  const b = [[150, 92], [176, 70], [190, 100], [164, 108], [200, 78], [130, 104]]
+  return (
+    <Frame title="Two classes of points, separated by a curved boundary a kernel draws">
+      <path className="ca-signal ca-thick" d="M110 16 C 100 56, 150 60, 150 72 S 98 98, 104 122" fill="none" />
+      {a.map(([x, y]) => <circle key={`a${x}`} className="ca-accent-fill" cx={x} cy={y} r="4.5" />)}
+      {b.map(([x, y]) => <circle key={`b${x}`} className="ca-card ca-line" cx={x} cy={y} r="4.5" />)}
+      <text className="ca-label ca-muted" x="190" y="30">k(x, x′)</text>
+    </Frame>
+  )
+}
+
+/** Post-quantum cryptography elective: a lattice and a short vector. */
+function Pqc() {
+  const pts = []
+  for (let i = -3; i <= 3; i += 1) {
+    for (let j = -2; j <= 2; j += 1) {
+      const x = 120 + i * 30 + j * 12
+      const y = 66 - j * 22
+      if (x > 14 && x < 226) pts.push([x, y])
+    }
+  }
+  return (
+    <Frame title="A lattice of points, with a short vector that is hard to find">
+      {pts.map(([x, y]) => <circle key={`${x}-${y}`} className="ca-ink-fill" cx={x} cy={y} r="2.4" />)}
+      <line className="ca-faint ca-thick" x1="120" y1="66" x2="210" y2="22" />
+      <line className="ca-accent ca-thick" x1="120" y1="66" x2="132" y2="44" />
+      <circle className="ca-accent-fill" cx="132" cy="44" r="4" />
+      <circle className="ca-signal-fill" cx="120" cy="66" r="3.5" />
+      <text className="ca-label ca-mid ca-muted" x="120" y="126">find the shortest vector</text>
+    </Frame>
+  )
+}
+
+/** Quantum optics elective: vacuum and a squeezed state in phase space. */
+function Optics() {
+  return (
+    <Frame title="A squeezed state in phase space: an ellipse narrower than the vacuum circle">
+      <line className="ca-line" x1="30" y1="66" x2="210" y2="66" />
+      <line className="ca-line" x1="120" y1="14" x2="120" y2="118" />
+      <circle className="ca-faint ca-dash" cx="120" cy="66" r="18" fill="none" />
+      <line className="ca-faint" x1="120" y1="66" x2="160" y2="40" />
+      <ellipse className="ca-accent-soft ca-accent ca-thick" cx="160" cy="40" rx="30" ry="9" transform="rotate(-20 160 40)" />
+      <circle className="ca-accent-fill" cx="160" cy="40" r="2.5" />
+      <text className="ca-label" x="212" y="62">x</text>
+      <text className="ca-label" x="124" y="18">p</text>
+      <text className="ca-label ca-muted" x="54" y="104">vacuum</text>
+      <line className="ca-faint" x1="88" y1="98" x2="108" y2="78" />
+    </Frame>
+  )
+}
+
+/** Solid state elective: a square lattice with its unit cell. */
+function SolidState() {
+  const xs = [48, 84, 120, 156, 192]
+  const ys = [30, 66, 102]
+  return (
+    <Frame title="A square crystal lattice with its unit cell outlined">
+      <rect className="ca-accent-soft ca-accent ca-thick" x="84" y="30" width="36" height="36" />
+      {ys.flatMap((y) => xs.map((x) => (
+        <circle key={`${x}-${y}`} className={x >= 84 && x <= 120 && y <= 66 ? 'ca-accent-fill' : 'ca-ink-fill'} cx={x} cy={y} r="4" />
       )))}
-      <text className="ca-label ca-mid" x="40" y="124">measured</text>
+      <line className="ca-line" x1="48" y1="114" x2="84" y2="114" />
+      <text className="ca-label ca-mid ca-muted" x="66" y="126">a</text>
+      <text className="ca-label ca-muted" x="128" y="50">unit cell</text>
+    </Frame>
+  )
+}
+
+/** Optimisation elective: a feasible polygon and the best corner. */
+function Optimisation() {
+  return (
+    <Frame title="A feasible region with the objective line touching its best corner">
+      <line className="ca-line" x1="36" y1="114" x2="210" y2="114" />
+      <line className="ca-line" x1="36" y1="114" x2="36" y2="16" />
+      <polygon className="ca-accent-soft ca-accent" points="36,114 36,58 92,36 156,62 170,114" />
+      <line className="ca-faint ca-dash" x1="60" y1="18" x2="200" y2="98" />
+      <line className="ca-signal ca-thick" x1="88" y1="10" x2="218" y2="84" />
+      <circle className="ca-signal-fill" cx="156" cy="62" r="4.5" />
+      <text className="ca-label" x="164" y="56">optimum</text>
+      <text className="ca-label ca-muted" x="52" y="96">feasible</text>
+    </Frame>
+  )
+}
+
+/** Optical communication elective: a pulse train through a fibre. */
+function OpticalComm() {
+  const pulse = (x0, amp, w) => {
+    const pts = []
+    for (let i = -20; i <= 20; i += 1) {
+      pts.push(`${(x0 + i).toFixed(1)},${(66 - amp * Math.exp(-(i * i) / (2 * w * w))).toFixed(1)}`)
+    }
+    return pts.join(' ')
+  }
+  return (
+    <Frame title="A pulse train entering a fibre and leaving it spread and weaker">
+      <rect className="ca-card ca-line" x="70" y="56" width="100" height="20" rx="10" />
+      <line className="ca-accent ca-dash" x1="76" y1="66" x2="164" y2="66" />
+      {[22, 46].map((x) => <polyline key={x} className="ca-accent ca-thick" points={pulse(x, 30, 3)} fill="none" />)}
+      {[188, 214].map((x) => <polyline key={x} className="ca-signal" points={pulse(x, 14, 7)} fill="none" />)}
+      <text className="ca-label ca-mid ca-muted" x="120" y="96">fibre</text>
+      <text className="ca-label ca-mid ca-muted" x="120" y="122">loss and dispersion</text>
     </Frame>
   )
 }
 
 const ART = {
   complexity: Complexity,
-  models: Models,
   toolkit: Toolkit,
   sensing: Sensing,
   compiling: Compiling,
   crypto: Crypto,
   foundations: Foundations,
-  protocols: Protocols,
-  search: Search,
   fourier: Fourier,
+  mechanics: Mechanics,
+  programming: Programming,
+  labone: LabOne,
+  materials: Materials,
+  qml: Qml,
+  pqc: Pqc,
+  optics: Optics,
+  solidstate: SolidState,
+  optimisation: Optimisation,
+  opticalcomm: OpticalComm,
   applied: Applied,
   faulttolerance: FaultTolerance,
   hardware: Hardware,

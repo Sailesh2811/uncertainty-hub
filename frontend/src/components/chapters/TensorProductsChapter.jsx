@@ -29,7 +29,8 @@ import TensorOrdering from './figures/TensorOrdering.jsx'
 import './chapters.css'
 
 /**
- * Tensor products, the fourth lesson of the Mathematical Toolkit.
+ * Tensor products, the fourth lesson of QTM 01, Mathematical Methods for
+ * Quantum Technologies (the course once called the Mathematical Toolkit).
  *
  * Vectors and matrices for one qubit are done. This chapter builds the
  * vectors and matrices of two qubits out of them, and stops at the first
@@ -752,6 +753,10 @@ export default function TensorProductsChapter({ page = 0 }) {
           {
             k: 'More than two qubits',
             v: 'The factor test here is for two qubits. For three or more, a state can factor in some groupings and not others, and the tool for that is the Schmidt decomposition, which needs the singular value decomposition of a matrix.',
+          },
+          {
+            k: 'Further reading',
+            v: 'Nielsen and Chuang, Quantum Computation and Quantum Information: section 2.1.7, on tensor products. Arfken and Weber, Mathematical Methods for Physicists: the chapter on determinants and matrices, where the same operation on matrices is called the direct product.',
           },
         ]}
       />

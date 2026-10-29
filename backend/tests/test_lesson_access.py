@@ -53,7 +53,7 @@ def test_the_free_lessons_open_the_curriculum():
     # The first two lessons, then the whole Mathematical Toolkit (Course 0).
     assert FREE_LESSONS[:2] == ("qubits_states", "single_gates")
     assert TRACK_ORDER["beginner"][:2] == list(FREE_LESSONS[:2])
-    assert FREE_LESSONS[2:] == {key: ids for key, _, ids in COURSES}["toolkit"]
+    assert FREE_LESSONS[2:] == {key: ids for key, _c, _t, ids, _p in COURSES}["toolkit"]
 
 
 def test_every_lesson_belongs_to_a_course():

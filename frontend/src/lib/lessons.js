@@ -18,6 +18,9 @@ export const BEGINNER_LESSONS = [
   { id: 'matrices_and_operators', label: 'Matrices and Operators' },
   { id: 'tensor_products', label: 'Tensor Products' },
   { id: 'probability_for_quantum', label: 'Probability for Quantum' },
+  { id: 'differential_equations', label: 'Differential Equations' },
+  { id: 'wave_equation', label: 'The Wave Equation' },
+  { id: 'statistics_and_noise', label: 'Statistics and Noise' },
 ]
 
 /**
@@ -33,6 +36,9 @@ export const PRELUDE_LESSONS = new Set([
   'matrices_and_operators',
   'tensor_products',
   'probability_for_quantum',
+  'differential_equations',
+  'wave_equation',
+  'statistics_and_noise',
 ])
 
 export const INTERMEDIATE_LESSONS = [
@@ -58,6 +64,27 @@ export const INTERMEDIATE_LESSONS = [
   { id: 'ramsey_interferometry', label: 'Ramsey Interferometry' },
   // Quantum Complexity (Course 12).
   { id: 'query_complexity', label: 'Query Complexity' },
+  // Principles of Quantum Mechanics (QTM 02, 2026-10-29), appended likewise.
+  { id: 'postulates_and_dirac', label: 'The Postulates in Dirac Notation' },
+  { id: 'one_dimensional_potentials', label: 'Potentials in One Dimension' },
+  { id: 'quantum_harmonic_oscillator', label: 'The Quantum Harmonic Oscillator' },
+  { id: 'angular_momentum_and_spin', label: 'Angular Momentum and Spin' },
+  { id: 'identical_particles', label: 'Identical Particles' },
+  // Classical and Quantum Information Theory (QTM 04, 2026-10-29).
+  { id: 'shannon_entropy', label: 'Shannon Entropy' },
+  { id: 'channel_coding', label: 'Channel Coding' },
+  // Programming for Quantum Technologies (QTM 05, 2026-10-29). Code labs.
+  { id: 'python_and_algorithms', label: 'Python, Data Structures and Algorithms' },
+  { id: 'qasm_and_qiskit', label: 'OpenQASM and Qiskit' },
+  { id: 'qutip_simulations', label: 'Simulating Quantum Systems in QuTiP' },
+  { id: 'cirq_and_pennylane', label: 'Cirq, PennyLane and Other Frameworks' },
+  // Introduction to Quantum Sensing (QTM 08, 2026-10-29).
+  { id: 'classical_sensing_and_noise', label: 'Classical Sensing and Noise' },
+  { id: 'states_of_light', label: 'States of Light' },
+  // Quantum Technology Lab 1 (QTM 06, 2026-10-29).
+  { id: 'electronics_for_quantum', label: 'Electronics for the Lab' },
+  { id: 'experiments_showing_quantum', label: 'Experiments That Show Quantum Nature' },
+  { id: 'optical_bench', label: 'The Optical Bench' },
 ]
 
 // The hardware track sits between algorithms and scaling: a reader who can run
@@ -104,6 +131,16 @@ export const ADVANCED_LESSONS = [
   // Alternative Models of Computation (Course 13).
   { id: 'measurement_based_computing', label: 'Cluster States and MBQC' },
   { id: 'adiabatic_computing', label: 'Adiabatic Computing and Annealing' },
+  // Principles of Quantum Mechanics (QTM 02, 2026-10-29).
+  { id: 'approximation_methods', label: 'Perturbation and Variational Methods' },
+  { id: 'open_quantum_systems', label: 'Open Quantum Systems' },
+  // Classical and Quantum Information Theory (QTM 04, 2026-10-29).
+  { id: 'entanglement_measures', label: 'Measuring Entanglement' },
+  { id: 'quantum_channel_capacity', label: 'Quantum Channel Capacity' },
+  // Introduction to Quantum Sensing (QTM 08, 2026-10-29).
+  { id: 'quantum_measurement_theory', label: 'Quantum Measurement Theory' },
+  { id: 'phase_space_and_tomography', label: 'Phase Space and Tomography' },
+  { id: 'quantum_photodetection', label: 'Quantum Photodetection' },
 ]
 
 export const RESEARCH_LESSONS = [

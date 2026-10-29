@@ -1,0 +1,162 @@
+{
+  "id": "entanglement_measures",
+  "title": "Measuring Entanglement",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/EntanglementMeasuresChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/info/entanglementMeasures.js, which computes the partial transpose, the negativity, Wootters' concurrence, the entanglement of formation, the largest CHSH value and the BBPSSW recurrence. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "entanglement_measure_lab",
+    "section_title": "Entanglement bench",
+    "section_subtitle": "Build a two-qubit state, read every measure of the lesson from it, then distil noisy pairs round by round.",
+    "try_this": [
+      "Compare Φ+ with the classical coins: both have S(A) = 1, but only one has a negative partial transpose eigenvalue.",
+      "Raise the Werner visibility from 0 to 1 and find where the verdict and the CHSH violation each switch on.",
+      "Choose Damped half and check that the concurrence is √(1 − p) for several values of p."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "em_exp_1",
+      "title": "One half cannot tell, the partial transpose can",
+      "goal": "See that the entropy of qubit A is the same for an entangled pair and a separable one, and that the partial transpose separates them.",
+      "predict": {
+        "question": "The classical coins, |00⟩ or |11⟩ by a fair coin, have S(A) = 1 bit, the same as Φ+. Are they entangled?",
+        "options": [
+          "No, they are separable",
+          "Yes, maximally",
+          "Yes, but only partly"
+        ],
+        "answer": "No, they are separable",
+        "explanation": "The state is ½|00⟩⟨00| + ½|11⟩⟨11|, a mixture of two product states, so it is separable by definition. For a mixed state the entropy of one half counts mixing as well as entanglement."
+      },
+      "steps": [
+        "Choose Φ+. Read S(A) = 1.000, partial transpose eigenvalues −0.500, 0.500, 0.500, 0.500, negativity 0.500 and concurrence 1.000.",
+        "Choose Classical coins. Read S(A) = 1.000, the same as Φ+.",
+        "Read the partial transpose eigenvalues 0.000, 0.000, 0.500, 0.500: none is negative.",
+        "Read negativity 0.000, concurrence 0.000 and the verdict Separable.",
+        "Read the largest CHSH S = 2.000: the coins reach the local limit and no further."
+      ]
+    },
+    {
+      "id": "em_exp_2",
+      "title": "The Werner pair's thresholds",
+      "goal": "Find the visibility where a Werner pair becomes entangled and the visibility where it starts to violate the CHSH inequality.",
+      "predict": {
+        "question": "A Werner pair has visibility v = 0.5. Which is true?",
+        "options": [
+          "Entangled, but no CHSH violation",
+          "Entangled and violates CHSH",
+          "Separable"
+        ],
+        "answer": "Entangled, but no CHSH violation",
+        "explanation": "A Werner pair is entangled for v > 1/3, so v = 0.5 is entangled. It violates CHSH only for v > 1/√2 ≈ 0.707; at v = 0.5 the largest CHSH value is 2√2 × 0.5 = 1.414, below the local limit 2."
+      },
+      "steps": [
+        "Choose Werner and set v to 0.30. Read concurrence 0.000, fidelity to Φ+ 0.475 and the verdict Separable.",
+        "Set v to 0.50. Read negativity 0.125, concurrence 0.250 and the verdict Entangled.",
+        "At v = 0.50, read the largest CHSH S = 1.414 and CHSH violation No.",
+        "Set v to 0.75. Read the largest CHSH S = 2.121 and CHSH violation Yes.",
+        "Notice that the fidelity to Φ+ at v = 0.50 is 0.625, above ½, so a fidelity witness already certifies the entanglement there."
+      ]
+    },
+    {
+      "id": "em_exp_3",
+      "title": "Distilling Werner pairs",
+      "goal": "Run BBPSSW from a fidelity of 0.75 and see what each round gains and costs, then try the separable edge.",
+      "predict": {
+        "question": "Two Werner pairs with fidelity 0.75 go through one BBPSSW round. What happens to the kept pair?",
+        "options": [
+          "Its fidelity rises a little, to about 0.79",
+          "It becomes a perfect Bell pair",
+          "Its fidelity falls"
+        ],
+        "answer": "Its fidelity rises a little, to about 0.79",
+        "explanation": "One round gives F′ = (F² + ((1 − F)/3)²)/success = 0.788 when F = 0.75. Each round helps a little, and reaching fidelity near 1 takes several rounds and many pairs."
+      },
+      "steps": [
+        "Switch to Distillation and set the starting fidelity to 0.75.",
+        "Read F after 1 round = 0.788 and kept per pair after 1 round = 0.361.",
+        "Read F after 5 rounds = 0.923 and kept per pair after 5 rounds = 0.0099: about one pair in a hundred survives.",
+        "Set the starting fidelity to 0.50. Read F after 5 rounds = 0.500: nothing improves at the separable edge."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which state is separable?",
+      "options": [
+        "½|00⟩⟨00| + ½|11⟩⟨11|",
+        "(|00⟩ + |11⟩)/√2",
+        "0.6|Φ+⟩⟨Φ+| + 0.4 I/4",
+        "cos 30°|00⟩ + sin 30°|11⟩"
+      ],
+      "answer": "½|00⟩⟨00| + ½|11⟩⟨11|",
+      "explanation": "It is a mixture of two product states, which is the definition of separable. Its outcomes are perfectly correlated, but correlation alone is not entanglement. The other three are entangled: Φ+ and the pure pair are not products, and the Werner pair with v = 0.6 is above the threshold 1/3."
+    },
+    {
+      "question": "What must an entanglement measure never do?",
+      "options": [
+        "Increase, on average, under local operations and classical communication",
+        "Change when one qubit is measured",
+        "Take a value above 1",
+        "Differ from the fidelity to Φ+"
+      ],
+      "answer": "Increase, on average, under local operations and classical communication",
+      "explanation": "Entanglement is what LOCC cannot create, so a measure must not grow under LOCC on average. A local measurement usually does change it, by lowering it. Fidelity to Φ+ is not a measure at all: a local Hadamard changes it without changing the entanglement."
+    },
+    {
+      "question": "A pure pair has Schmidt probabilities 0.75 and 0.25. About how many Bell pairs can 1,000 copies be concentrated into?",
+      "options": [
+        "811",
+        "750",
+        "500",
+        "1,000"
+      ],
+      "answer": "811",
+      "explanation": "The entanglement entropy is h(0.75) = 0.811 ebits, and concentration runs at that rate, so about 811 Bell pairs. 750 takes the larger probability as if it were the entanglement."
+    },
+    {
+      "question": "The partial transpose of a two-qubit state has eigenvalues −0.125, 0.375, 0.375 and 0.375. What is its negativity, and is it entangled?",
+      "options": [
+        "0.125, entangled",
+        "0, separable",
+        "0.375, entangled",
+        "0.125, separable"
+      ],
+      "answer": "0.125, entangled",
+      "explanation": "The negativity is the size of the negative part, 0.125. A separable state never has a negative partial transpose eigenvalue, so this state is entangled. This is the Werner pair with v = 0.5."
+    },
+    {
+      "question": "Qubit A of Φ+ suffers amplitude damping with p = 0.36. What is the concurrence?",
+      "options": [
+        "0.8",
+        "0.64",
+        "0.36",
+        "0"
+      ],
+      "answer": "0.8",
+      "explanation": "Damping one half of Φ+ leaves C = √(1 − p) = √0.64 = 0.8. 0.64 forgets the square root. Entanglement survives any damping short of p = 1."
+    },
+    {
+      "question": "A Werner pair has visibility v = 0.6. Which statement is right?",
+      "options": [
+        "It is entangled, a fidelity witness detects it, and it does not violate CHSH",
+        "It violates CHSH, because it is entangled",
+        "It is separable, because S is below 2",
+        "It is entangled, but no measurement can certify it"
+      ],
+      "answer": "It is entangled, a fidelity witness detects it, and it does not violate CHSH",
+      "explanation": "v = 0.6 is above 1/3, so it is entangled. F = (1 + 3v)/4 = 0.7 is above ½, so the fidelity witness certifies it. The largest CHSH value is 2√2 × 0.6 = 1.697, below 2. Entangled does not imply a Bell violation."
+    },
+    {
+      "question": "Why does BBPSSW distillation fail to improve Werner pairs with fidelity 0.5?",
+      "options": [
+        "At F = ½ the Werner pair is separable, and LOCC cannot create entanglement",
+        "The CNOTs add too much noise",
+        "The success probability is zero",
+        "Distillation only works on pure states"
+      ],
+      "answer": "At F = ½ the Werner pair is separable, and LOCC cannot create entanglement",
+      "explanation": "For a Werner pair F = (1 + 3v)/4, so F = ½ means v = 1/3, the separable edge. Distillation is LOCC, which can concentrate entanglement but not make it, so F′ = 0.5 again. The success probability there is 0.556, not zero."
+    }
+  ]
+}

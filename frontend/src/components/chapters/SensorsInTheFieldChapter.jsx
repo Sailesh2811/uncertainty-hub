@@ -29,8 +29,8 @@ import FieldWins from './figures/FieldWins.jsx'
 import './chapters.css'
 
 /**
- * Sensors in the Field, the last chapter of the Quantum Sensing and
- * Metrology course.
+ * Sensors in the Field, the last chapter of QTM 08 Introduction to Quantum
+ * Sensing.
  *
  * The course built Ramsey and echo sequences, the standard quantum limit and
  * entangled probes. This chapter takes three working instruments and puts
@@ -140,7 +140,9 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
             no photon at all. The effective readout contrast C summarises this:
             one shot resolves a phase of about 1/C. A typical value for a single
             NV is C ≈ 0.03, which means one shot is about thirty times noisier
-            than a perfect projective measurement.
+            than a perfect projective measurement. How a detector turns that
+            light into counts is the subject of{' '}
+            <LessonLink id="quantum_photodetection" />.
           </p>
           <p>
             One shot then resolves a field of 1/(γCτ). In one second there are
@@ -697,6 +699,20 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
             which is the subject of <LessonLink id="entangled_probes" />. Some
             instruments already use squeezed states; most do not yet.
           </p>
+          <p>
+            Single photons are a sensor too, in two different ways. A
+            photon-counting lidar measures distance from the return time of
+            very few photons, using single-photon detectors; the light is
+            classical and the quantum part is the detector. Quantum
+            illumination goes further: it sends one half of entangled photon
+            pairs at a faint target hidden in bright thermal light and keeps
+            the other half. Theory predicts up to a 6 dB gain in the error
+            exponent for deciding whether the target is there (Tan and
+            coauthors, 2008), and a laboratory experiment has shown a gain
+            (Zhang and coauthors, 2015). The gain survives the noise that
+            destroys the entanglement, which is unusual, but it is a research
+            result, not a deployed sensor.
+          </p>
         </Prose>
 
         <Figure
@@ -791,7 +807,7 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here, and so does the course. The lab below builds a magnetometer, a clock and a gravimeter from the formulas of this chapter. The course capstone, the <Link to="/projects/ramsey-magnetometer" className="lesson-link">Ramsey magnetometer project</Link>, builds one sensor end to end.</>}
+        lede={<>The reading ends here, and so does QTM 08. The lab below builds a magnetometer, a clock and a gravimeter from the formulas of this chapter. The course capstone, the <Link to="/projects/ramsey-magnetometer" className="lesson-link">Ramsey magnetometer project</Link>, builds one sensor end to end.</>}
         settled={[
           'Compute Ramsey and echo sensitivities of an NV and compare them with CW.',
           'Place NV, SQUID and atomic magnetometers by sensitivity, resolution and temperature.',
@@ -811,6 +827,10 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
           {
             k: 'Clocks as sensors',
             v: <>Comparing two optical clocks measures height through the gravitational redshift, about 10⁻¹⁶ per metre, and tests physics. The trapped atoms of the <LessonLink id="trapped_ions_and_atoms" /> lesson are the same atoms these clocks use.</>,
+          },
+          {
+            k: 'Further reading',
+            v: 'Degen, Reinhard and Cappellaro, Reviews of Modern Physics 89, 035002 (2017), the sections on spin qubits, atomic vapours, clocks and atom interferometers. Braginsky and Khalili, Quantum Measurement, on the limits of macroscopic detectors. Lloyd, Science 321, 1463 (2008), and Tan et al., Physical Review Letters 101, 253601 (2008), for quantum illumination.',
           },
         ]}
       />

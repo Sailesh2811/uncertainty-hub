@@ -53,9 +53,14 @@ const next = (c) => ({
 
 const panelTitle = () => document.querySelector('[role="dialog"] .learn-panel-title')?.textContent ?? null
 const dialog = () => document.querySelector('[role="dialog"]')
+const cardOf = (container, key) => container.querySelector(`.learn-course-card[data-course="${key}"]`)
 
-// Course 1. COURSES[0] is the toolkit (Course 0), which is read on demand.
+// QTM 10.1, where a new reader starts. COURSES[0] is the toolkit (QTM 01),
+// which is read on demand.
 const FOUNDATIONS = COURSES.find((c) => c.key === 'foundations')
+const FOURIER = COURSES.find((c) => c.key === 'fourier')
+// Rows in a dialog: written lessons are links, planned ones are not.
+const writtenRows = () => [...document.querySelectorAll('a.learn-lesson')]
 describe('Learn', () => {
   it('shows no count to a signed-in reader until the server has answered', () => {
     state.user = { id: 'u1' }
@@ -97,7 +102,7 @@ describe('Learn', () => {
   it('places the next lesson in its course, not its level', async () => {
     const { container } = await draw({ completed: [TRACKS[0].lessons[0].id] })
     expect(container.querySelector('.learn-next-meta').textContent).toBe(
-      'Course 1: Quantum Foundations · Lesson 2 of 5'
+      `QTM 10.1: ${FOUNDATIONS.title} · Lesson 2 of ${FOUNDATIONS.lessons.length}`
     )
   })
 
@@ -125,25 +130,35 @@ describe('Learn', () => {
     const { container } = await draw({ completed: COURSES[0].lessons })
     expect(dialog()).toBeNull()
     const cards = [...container.querySelectorAll('.learn-course-card')]
-    expect(cards[1].className).toContain('is-current')
+    expect(cardOf(container, 'foundations').className).toContain('is-current')
     expect(cards.filter((c) => c.className.includes('is-current'))).toHaveLength(1)
-    expect(cards[0].className).toContain('is-complete')
+    // The toolkit has every lesson written, so finishing them strikes it.
+    expect(cardOf(container, 'toolkit').className).toContain('is-complete')
+  })
+
+  it('does not strike a course whose written lessons are done while others are in preparation', async () => {
+    const pqc = COURSES.find((c) => c.key === 'pqc')
+    expect(pqc.planned.length).toBeGreaterThan(0)
+    const { container } = await draw({ completed: pqc.lessons })
+    expect(cardOf(container, 'pqc').className).not.toContain('is-complete')
   })
 
   it('opens the course a link names', async () => {
     await draw({ url: '/learn?course=fourier' })
-    expect(panelTitle()).toBe('Fourier, Phase and Shor')
+    expect(panelTitle()).toBe(FOURIER.title)
   })
 
   // /learn?level= was the old picker's URL and is still linked from outside.
   it('opens the first course teaching a level named by a stale link', async () => {
-    await draw({ url: '/learn?level=research' })
-    expect(panelTitle()).toBe('Multi-Qubit Systems and Protocols')
+    await draw({ url: '/learn?level=intermediate' })
+    const intermediate = TRACKS.find((t) => t.key === 'intermediate').lessons.map((l) => l.id)
+    const first = COURSES.find((c) => !c.prelude && c.lessons.some((id) => intermediate.includes(id)))
+    expect(panelTitle()).toBe(first.title)
   })
 
   it('opens a course dialog from its card, and closes it on Escape', async () => {
     const { container } = await draw()
-    fireEvent.click(container.querySelectorAll('.learn-course-card')[5])
+    fireEvent.click(cardOf(container, COURSES[5].key))
     expect(panelTitle()).toBe(COURSES[5].title)
     expect(dialog().getAttribute('aria-modal')).toBe('true')
     fireEvent.keyDown(document, { key: 'Escape' })
@@ -157,27 +172,49 @@ describe('Learn', () => {
     expect(panelTitle()).toBe(COURSES[COURSES.indexOf(FOUNDATIONS) + 1].title)
   })
 
-  it('offers every course as a card, and each one states its level span', async () => {
+  it('offers every course as a card, and each one states its billing and level span', async () => {
     const { container } = await draw({ url: '/learn?course=foundations' })
     const cards = container.querySelectorAll('.learn-course-card')
     expect(cards).toHaveLength(COURSES.length)
-    // One strip segment per lesson, so the card's infographic covers the course.
-    expect(cards[0].querySelectorAll('.learn-card-seg')).toHaveLength(COURSES[0].lessons.length)
+    // One strip segment per outline row, written or planned, so the card's
+    // infographic covers the whole syllabus.
+    const toolkit = COURSES[0]
+    expect(cardOf(container, 'toolkit').querySelectorAll('.learn-card-seg')).toHaveLength(toolkit.outline.length)
+    expect(cardOf(container, 'toolkit').querySelectorAll('.learn-card-seg.is-planned')).toHaveLength(toolkit.planned.length)
     expect(document.querySelector('.learn-panel-num').textContent).toBe(
-      'Course 1 · 5 lessons · Level 1'
+      `QTM 10.1 · Core · L:T:P 3:1:0 · 4 credits · ${FOUNDATIONS.lessons.length} lessons · Level 1 to 2`
     )
     cleanup()
-    // A subject course crosses levels, and the panel says so rather than
-    // picking one difficulty.
-    await draw({ url: '/learn?course=fourier' })
-    expect(document.querySelector('.learn-panel-num').textContent).toBe(
-      'Course 4 · 3 lessons · Level 2 to 4'
+    // A course with lessons in preparation says how many.
+    await draw({ url: '/learn?course=pqc' })
+    const pqc = COURSES.find((c) => c.key === 'pqc')
+    expect(document.querySelector('.learn-panel-num').textContent).toContain(
+      `${pqc.lessons.length} lesson${pqc.lessons.length === 1 ? '' : 's'}, ${pqc.planned.length} in preparation`
     )
+  })
+
+  it('groups the courses by semester, and lists the courses an institution runs', async () => {
+    const { container } = await draw()
+    const titles = [...container.querySelectorAll('.learn-section-title')].map((h) => h.textContent)
+    expect(titles).toEqual(['Semester 1', 'Semester 2', 'Specialisation electives', 'Semesters 3 and 4'])
+    const codes = [...container.querySelectorAll('.learn-institution-code')].map((c) => c.textContent)
+    expect(codes).toEqual(['QTM 03', 'QTM 07', 'QTM 13', 'QTM 14', 'QTM 15'])
+  })
+
+  it('shows the AICTE syllabus, planned lessons and references in a course', async () => {
+    await draw({ url: '/learn?course=pqc' })
+    const pqc = COURSES.find((c) => c.key === 'pqc')
+    expect(document.querySelectorAll('.learn-syllabus li')).toHaveLength(pqc.syllabus.length)
+    const planned = [...document.querySelectorAll('.learn-lesson.is-planned')]
+    expect(planned).toHaveLength(pqc.planned.length)
+    // A planned row is not a link: there is nothing to open yet.
+    for (const row of planned) expect(row.tagName).not.toBe('A')
+    expect(document.querySelectorAll('.learn-refs li')).toHaveLength(pqc.references.length)
   })
 
   it('marks each lesson row as complete or up next', async () => {
     await draw({ completed: [FOUNDATIONS.lessons[0]], user: null, url: '/learn?course=foundations' })
-    const rows = [...document.querySelectorAll('.learn-lesson')]
+    const rows = writtenRows()
     expect(rows).toHaveLength(FOUNDATIONS.lessons.length)
     expect(rows[0].className).toContain('is-done')
     expect(rows[1].className).toContain('is-next')
@@ -189,7 +226,7 @@ describe('Learn', () => {
     for (const course of COURSES) {
       cleanup()
       await draw({ url: `/learn?course=${course.key}`, user: null })
-      const rows = [...document.querySelectorAll('.learn-lesson')]
+      const rows = writtenRows()
       expect(rows).toHaveLength(course.lessons.length)
       for (const row of rows) {
         expect(row.className).not.toContain('is-locked')
@@ -202,8 +239,11 @@ describe('Learn', () => {
   it('badges each lesson with the level it is filed under', async () => {
     await draw({ url: '/learn?course=fourier' })
     const badges = [...document.querySelectorAll('.learn-lesson-level')].map((b) => b.textContent)
-    // qft and phase_estimation are level 2, shors_algorithm is level 4.
-    expect(badges).toEqual(['Level 2', 'Level 2', 'Level 4'])
+    // A course spans levels (qft is level 2, shors_algorithm level 4), and
+    // each row wears its own.
+    const part = { beginner: 1, intermediate: 2, hardware: 3, advance: 4, research: 5 }
+    expect(badges).toEqual(courseLessons(FOURIER).map((l) => `Level ${part[l.level]}`))
+    expect(new Set(badges).size).toBeGreaterThan(1)
   })
 
   it('ends a course on its capstone project', async () => {
@@ -216,7 +256,7 @@ describe('Learn', () => {
     for (const course of COURSES) {
       cleanup()
       await draw({ url: `/learn?course=${course.key}` })
-      const rows = [...document.querySelectorAll('.learn-lesson-title')]
+      const rows = writtenRows().map((row) => row.querySelector('.learn-lesson-title'))
       expect(rows.length).toBe(course.lessons.length)
       courseLessons(course).forEach((lesson, i) => {
         expect(rows[i].textContent).toContain(lesson.label)
