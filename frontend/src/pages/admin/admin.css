@@ -60,7 +60,7 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 6px;
+  border-radius: 10px;
   background: var(--accent-dim);
   color: var(--accent);
   flex-shrink: 0;
@@ -98,7 +98,7 @@
   align-items: center;
   gap: 10px;
   padding: 9px 11px;
-  border-radius: 6px;
+  border-radius: 10px;
   border: 1px solid transparent;
   color: var(--text-secondary);
   font-size: var(--text-sm);
@@ -140,7 +140,7 @@
   gap: 8px;
   min-height: 40px;
   padding: 8px 10px;
-  border-radius: 6px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface-soft);
   color: var(--text-secondary);
@@ -448,7 +448,7 @@
   gap: 7px;
   min-height: 36px;
   padding: 8px 13px;
-  border-radius: 6px;
+  border-radius: 10px;
   border: 1px solid var(--accent);
   background: var(--accent);
   color: var(--text-inverse);
@@ -491,7 +491,7 @@
 
 .admin-select {
   padding: 7px 10px;
-  border-radius: 6px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface-soft);
   color: var(--text-primary);
@@ -505,7 +505,7 @@
   align-items: center;
   gap: 7px;
   padding: 6px 10px;
-  border-radius: 6px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface-soft);
   color: var(--text-muted);
@@ -747,7 +747,7 @@
 
 .admin-daylist li {
   padding: 3px 8px;
-  border-radius: 7px;
+  border-radius: 10px;
   background: var(--surface-soft);
   border: 1px solid var(--border);
   font-size: var(--text-xs);
@@ -836,7 +836,7 @@
 
 .admin-input {
   padding: 8px 10px;
-  border-radius: 6px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface-soft);
   color: var(--text-primary);

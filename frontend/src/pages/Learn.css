@@ -11,7 +11,7 @@
   --ln-pad: clamp(1.25rem, 2.5vw, 2.25rem);
   --ln-max: 104rem;
   --ln-hair: color-mix(in srgb, var(--border-strong) 70%, transparent);
-  --ln-radius: 6px;
+  --ln-radius: 14px;
 }
 
 .learn-page {
@@ -439,7 +439,7 @@ a.learn-result-hit:focus-visible {
   place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--surface-soft);
   color: var(--_track-color);
 }
@@ -616,7 +616,9 @@ a.learn-result-hit:focus-visible {
   font-size: var(--bill-2);
   line-height: 0.8;
   color: var(--accent);
-  min-width: 2ch;
+  /* Wide enough for "10.5", so titles start on the same x across a row
+     whether the card is numbered 01, 10.1 or E. */
+  min-width: 2.7ch;
 }
 
 /* Room for the longest title and subtitle in a row, so the topic lists start
@@ -879,7 +881,7 @@ a.learn-result-hit:focus-visible {
   width: min(56rem, 100%);
   max-height: min(92vh, 60rem);
   margin: 0;
-  border-radius: 12px;
+  border-radius: 16px;
   box-shadow: var(--shadow-lg);
   animation: learn-dialog-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -1030,7 +1032,7 @@ a.learn-result-hit:focus-visible {
   .learn-dialog-scrim { place-items: end center; padding: 0; }
   .learn-panel.learn-dialog {
     max-height: 94vh;
-    border-radius: 12px 12px 0 0;
+    border-radius: 16px 16px 0 0;
     /* On a phone the header and the topics scroll together; pinning the
        header left less than half the sheet for the list. */
     overflow-y: auto;

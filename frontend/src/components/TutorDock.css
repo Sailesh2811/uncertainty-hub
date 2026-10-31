@@ -10,7 +10,7 @@
   gap: 0.5rem;
   min-height: 44px;
   padding: 0.6rem 1rem;
-  border-radius: 4px;
+  border-radius: 8px;
   border: 1.5px solid var(--cta);
   background: var(--cta);
   color: var(--on-accent);
@@ -92,25 +92,25 @@ body:has(.project-workspace) .tutor-fab {
 .tutor-sub { font-size: var(--text-2xs); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tutor-head-actions { display: inline-flex; align-items: center; gap: 0.4rem; }
 .tutor-link { border: 0; background: none; color: var(--text-secondary); font-size: var(--text-xs); cursor: pointer; text-decoration: underline; min-height: 32px; padding: 0 0.4rem; }
-.tutor-icon { border: 0; border-radius: 4px; background: none; color: var(--text-secondary); cursor: pointer; display: inline-grid; place-items: center; width: 36px; height: 36px; }
+.tutor-icon { border: 0; border-radius: 8px; background: none; color: var(--text-secondary); cursor: pointer; display: inline-grid; place-items: center; width: 36px; height: 36px; }
 .tutor-icon:hover { background: var(--accent-dim); color: var(--text-primary); }
 
 .tutor-body { flex: 1; overflow-y: auto; padding: 0.9rem; display: flex; flex-direction: column; gap: 0.6rem; }
 .tutor-intro p { margin: 0 0 0.6rem; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.6; }
 .tutor-starters { display: flex; flex-direction: column; gap: 0.4rem; }
-.tutor-starter { text-align: left; padding: 0.55rem 0.8rem; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-secondary); font-size: var(--text-sm); cursor: pointer; }
+.tutor-starter { text-align: left; padding: 0.55rem 0.8rem; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-secondary); font-size: var(--text-sm); cursor: pointer; }
 .tutor-starter:hover { border-color: var(--accent); color: var(--accent-strong); }
 
-.tutor-msg { max-width: 92%; padding: 0.6rem 0.8rem; border-radius: 12px; font-size: var(--text-sm); line-height: 1.6; white-space: pre-wrap; }
+.tutor-msg { max-width: 92%; padding: 0.6rem 0.8rem; border-radius: 16px; font-size: var(--text-sm); line-height: 1.6; white-space: pre-wrap; }
 .tutor-msg.is-user { align-self: flex-end; background: rgba(var(--accent-rgb), 0.12); color: var(--text-primary); border-bottom-right-radius: 4px; }
 .tutor-msg.is-assistant { align-self: flex-start; background: var(--surface-soft); border: 1px solid var(--border); color: var(--text-secondary); border-bottom-left-radius: 4px; }
 .tutor-msg.is-assistant p { margin: 0; }
 .tutor-error { margin: 0; font-size: var(--text-2xs); color: var(--danger); }
 
 .tutor-form { display: flex; gap: 0.5rem; padding: 0.7rem; border-top: 1px solid var(--border); background: var(--bg-card); }
-.tutor-input { flex: 1; resize: none; padding: 0.55rem 0.7rem; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-primary); font: inherit; font-size: var(--text-sm); line-height: 1.4; }
+.tutor-input { flex: 1; resize: none; padding: 0.55rem 0.7rem; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-primary); font: inherit; font-size: var(--text-sm); line-height: 1.4; }
 .tutor-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-.tutor-send { width: 44px; border-radius: 4px; border: 1px solid var(--cta); background: var(--cta); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.tutor-send { width: 44px; border-radius: 8px; border: 1px solid var(--cta); background: var(--cta); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .tutor-send:disabled { background: var(--surface-muted); border-color: var(--border); color: var(--text-muted); cursor: default; }
 
 /* What the next message costs, under the input. */

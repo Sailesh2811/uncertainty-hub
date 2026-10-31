@@ -111,7 +111,7 @@
   flex-shrink: 0;
   min-height: 40px;
   padding: 9px 16px;
-  border-radius: 4px;
+  border-radius: 8px;
   font-family: var(--font-sans);
   font-weight: 600;
   font-size: var(--text-sm);
@@ -146,7 +146,7 @@
   flex: 1;
   min-width: 220px;
   padding: 10px 14px;
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--surface-soft);
   border: 1px solid var(--border);
   color: var(--text-muted);
@@ -267,7 +267,7 @@
   font-size: 11px;
   font-weight: 600;
   padding: 3px 8px;
-  border-radius: 7px;
+  border-radius: 10px;
   color: var(--text-secondary);
   background: var(--surface-muted);
   border: 1px solid var(--border);
@@ -286,7 +286,7 @@
   color: hsl(var(--tag-hue, 217) 65% var(--tag-l));
   background: hsl(var(--tag-hue, 217) 55% 50% / 0.12);
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: 10px;
 }
 
 .nb-card-time {
@@ -498,7 +498,7 @@
   line-height: 1.55;
   background: var(--surface-soft);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 14px;
   padding: 12px 14px;
   overflow-x: auto;
   white-space: pre;
@@ -516,7 +516,7 @@
 
 .nb-report-figure {
   max-width: 100%;
-  border-radius: 10px;
+  border-radius: 14px;
   border: 1px solid var(--border);
   background: var(--bg-card);
 }
@@ -529,7 +529,7 @@
   margin: 18px 0 0;
   padding: 12px 14px;
   border: 1px dashed var(--border-strong);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--surface-soft);
 }
 
@@ -658,7 +658,7 @@
   align-items: center;
   gap: 8px;
   padding: 7px 10px;
-  border-radius: 9px;
+  border-radius: 12px;
   color: var(--text-secondary);
   text-decoration: none;
   font-size: 13.5px;
@@ -713,7 +713,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   background: none;
   color: var(--text-muted);
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: 10px;
 }
 
 .nb-attach-detach:hover { color: var(--danger); background: var(--surface-soft); }
@@ -808,7 +808,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   align-items: center;
   gap: 6px;
   padding: 6px 11px;
-  border-radius: 8px;
+  border-radius: 12px;
   border: 1px solid var(--border-strong);
   background: var(--surface-soft);
   color: var(--text-primary);
@@ -848,7 +848,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   font-size: 12px;
   background: var(--surface-soft);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 10px;
   overflow-x: auto;
   white-space: pre;
@@ -898,7 +898,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   align-items: center;
   gap: 5px;
   padding: 3px 8px;
-  border-radius: 4px;
+  border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--surface-soft);
   font-size: var(--text-xs);
@@ -929,7 +929,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   min-height: 28px;
   padding: 2px 10px;
   border: 1px solid var(--danger-border);
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--bg-card);
   color: var(--danger);
   font-family: var(--font-sans);
@@ -972,7 +972,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   width: 100%;
   background: transparent;
   border: none;
-  border-radius: 4px;
+  border-radius: 8px;
   outline-offset: 4px;
   font-family: var(--font-display);
   font-size: 32px;
@@ -1133,7 +1133,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   padding: 8px 16px;
   border-left: 3px solid var(--accent);
   background: var(--accent-dim);
-  border-radius: 0 8px 8px 0;
+  border-radius: 0 12px 12px 0;
   font-size: 15px;
   color: var(--text-secondary);
   font-style: italic;
@@ -1148,7 +1148,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 .nb-md-pre {
   background: var(--surface-code);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 14px;
   padding: 14px 16px;
   overflow-x: auto;
   margin: 10px 0;
@@ -1164,7 +1164,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   font-family: var(--font-mono);
   font-size: 0.88em;
   padding: 1px 6px;
-  border-radius: 5px;
+  border-radius: 8px;
   background: var(--surface-muted);
   color: var(--accent-strong);
 }
@@ -1183,7 +1183,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 /* ── Code block ── */
 .nb-code {
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
   overflow: hidden;
   background: var(--surface-code);
   margin: 4px 0;
@@ -1214,7 +1214,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   font-weight: 700;
   color: var(--text-primary);
   padding: 6px 11px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--surface-muted);
   border: 1px solid var(--border);
 }
@@ -1226,7 +1226,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   z-index: 20;
   min-width: 150px;
   padding: 5px;
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--bg-card);
   border: 1px solid var(--border);
   box-shadow: 0 12px 30px rgba(var(--shadow-ink-rgb), 0.45);
@@ -1243,7 +1243,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   font-size: 13px;
   color: var(--text-secondary);
   padding: 7px 10px;
-  border-radius: 7px;
+  border-radius: 10px;
 }
 
 .nb-fw-item:hover {
@@ -1289,7 +1289,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   color: var(--text-inverse);
   background: var(--cta, var(--accent));
   padding: 6px 13px;
-  border-radius: 8px;
+  border-radius: 12px;
 }
 
 .nb-run-btn:hover {
@@ -1308,7 +1308,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   font-weight: 600;
   color: var(--text-secondary);
   padding: 6px 9px;
-  border-radius: 8px;
+  border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface-muted);
 }
@@ -1372,7 +1372,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 
 .nb-code-plot {
   max-width: 100%;
-  border-radius: 8px;
+  border-radius: 12px;
   border: 1px solid var(--border);
   /* Plots arrive as transparent PNGs drawn in dark ink: the plate stays white
      in both themes, or the figure greys out. */
@@ -1382,7 +1382,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 /* ── Circuit block ── */
 .nb-circuit {
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--bg-card);
   overflow: hidden;
   margin: 4px 0;
@@ -1411,7 +1411,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 .nb-circuit-name {
   background: transparent;
   border: none;
-  border-radius: 4px;
+  border-radius: 8px;
   font-size: 13.5px;
   font-weight: 600;
   color: var(--text-primary);
@@ -1505,7 +1505,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 
 .nb-overview-card {
   padding: 14px 16px;
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--surface-soft);
   border: 1px solid var(--border);
 }
@@ -1612,7 +1612,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   margin: 0 0 18px;
   padding: 14px 16px;
   border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--border));
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--surface-soft);
 }
 
@@ -1638,7 +1638,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   flex-shrink: 0;
   width: 26px;
   height: 26px;
-  border-radius: 8px;
+  border-radius: 12px;
   border: 0;
   background: transparent;
   color: var(--text-muted);
@@ -1699,7 +1699,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 .nb-md-blockmath.math-text-block {
   margin: 12px 0;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 14px;
   background: rgba(var(--accent-rgb), 0.055);
   border: 1px solid rgba(var(--accent-rgb), 0.14);
 }
@@ -1812,7 +1812,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  border-radius: 8px;
+  border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface-soft);
   color: var(--text-muted);
@@ -1950,7 +1950,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   max-width: 100%;
   height: auto;
   margin: 12px 0;
-  border-radius: 10px;
+  border-radius: 14px;
   border: 1px solid var(--border);
 }
 
@@ -1959,7 +1959,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   gap: 6px;
   margin: 14px 0;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: 16px;
   border: 1px solid rgba(var(--accent-rgb), 0.22);
   background: rgba(var(--accent-rgb), 0.07);
   color: var(--text-secondary);
@@ -2047,7 +2047,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   overflow-wrap: anywhere;
   padding: 12px;
   border: 1px solid #d4d4d8;
-  border-radius: 8px;
+  border-radius: 12px;
   background: #f4f4f5;
   color: #18181b;
   font-family: var(--font-mono);
@@ -2130,7 +2130,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 
 /* ── ProseMirror editable surface (.nb-prose) ──────────────────────────────── */
 .nb-prose {
-  border-radius: 4px;
+  border-radius: 8px;
   outline-offset: 2px;
   padding: 12px 14px;
   min-height: 60px;
@@ -2164,7 +2164,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   font-size: 0.9em;
   color: var(--accent-strong);
   background: var(--surface-muted);
-  border-radius: 5px;
+  border-radius: 8px;
   padding: 1px 5px;
 }
 .nb-prose blockquote {
@@ -2178,7 +2178,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   background: var(--surface-code);
   color: var(--text-primary);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 14px;
   padding: 12px 14px;
   overflow-x: auto;
 }
@@ -2189,14 +2189,14 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 .nb-prose .tiptap-mathematics-render { cursor: pointer; }
 .nb-prose .inline-math .tiptap-mathematics-render {
   padding: 0 2px;
-  border-radius: 4px;
+  border-radius: 8px;
 }
 .nb-prose .block-math {
   display: block;
   margin: 12px 0;
   padding: 10px 12px;
   text-align: center;
-  border-radius: 10px;
+  border-radius: 14px;
   background: rgba(var(--accent-rgb), 0.055);
   border: 1px solid rgba(var(--accent-rgb), 0.14);
   overflow-x: auto;
@@ -2207,7 +2207,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 .ProseMirror-selectednode > .tiptap-mathematics-render,
 .nb-prose .inline-math.ProseMirror-selectednode {
   outline: 2px solid var(--accent);
-  border-radius: 4px;
+  border-radius: 8px;
 }
 
 /* ── Notebook single-note editor: an academic reading column inside the app ──── */
@@ -2265,7 +2265,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   justify-content: center;
   width: 34px;
   height: 34px;
-  border-radius: 9px;
+  border-radius: 12px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
@@ -2285,7 +2285,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   z-index: 30;
   min-width: 210px;
   padding: 6px;
-  border-radius: 12px;
+  border-radius: 16px;
   border: 1px solid var(--border);
   background: var(--bg-card);
   box-shadow: 0 18px 40px rgba(var(--shadow-ink-rgb), 0.4);
@@ -2296,7 +2296,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   gap: 10px;
   width: 100%;
   padding: 9px 10px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: transparent;
   border: 0;
   color: var(--text-secondary);
@@ -2387,7 +2387,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   overflow-y: auto;
   padding: 6px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--bg-card);
   box-shadow: 0 18px 48px rgba(var(--shadow-ink-rgb), 0.46);
 }
@@ -2399,7 +2399,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   width: 100%;
   padding: 7px 9px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 12px;
   background: transparent;
   color: var(--text-secondary);
   text-align: left;
@@ -2413,7 +2413,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   width: 30px;
   height: 30px;
   flex: none;
-  border-radius: 7px;
+  border-radius: 10px;
   background: var(--surface-soft);
   color: var(--accent-strong);
 }
@@ -2442,7 +2442,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   min-width: 30px;
   padding: 0 7px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 10px;
   background: transparent;
   color: var(--text-secondary);
   font-size: 13px;
@@ -2463,7 +2463,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   width: 250px;
   padding: 10px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--bg-card);
   box-shadow: 0 16px 42px rgba(var(--shadow-ink-rgb), 0.5);
 }
@@ -2473,7 +2473,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 .nb-bm-sym {
   height: 30px;
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: 10px;
   background: var(--surface-soft);
   color: var(--text-primary);
   font-size: 13px;
@@ -2484,7 +2484,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 /* In-editor node styling (TipTap .nb-prose) */
 .nb-prose a.nb-wiki-link { cursor: pointer; text-decoration: none; }
 .nb-prose mark, .nb-md-mark { padding: 0 2px; border-radius: 3px; background: var(--mark-bg); color: var(--mark-text); }
-.nb-prose img { max-width: 100%; margin: 8px 0; border-radius: 10px; }
+.nb-prose img { max-width: 100%; margin: 8px 0; border-radius: 14px; }
 .nb-prose img.ProseMirror-selectednode { outline: 2px solid var(--accent); }
 
 .nb-prose ul[data-type="taskList"] { list-style: none; padding-left: 2px; margin: 6px 0; }
@@ -2498,7 +2498,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   margin: 12px 0;
   padding: 12px 14px 12px 42px;
   border: 1px solid rgba(var(--accent-rgb), 0.24);
-  border-radius: 12px;
+  border-radius: 16px;
   background: rgba(var(--accent-rgb), 0.07);
   color: var(--text-secondary);
 }
@@ -2558,7 +2558,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 .nb-cmd-kbd, .nb-shortcuts-keys kbd {
   padding: 2px 6px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 10px;
   background: var(--surface-soft);
   color: var(--text-muted);
   font-size: 11px;
@@ -2581,7 +2581,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   width: 100%;
   padding: 9px 10px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 12px;
   background: transparent;
   color: var(--text-secondary);
   text-align: left;
@@ -2595,7 +2595,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   width: 32px;
   height: 32px;
   flex: none;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--surface-soft);
   color: var(--accent-strong);
 }
@@ -2672,7 +2672,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   padding: 5px 8px;
   border: 0;
   border-left: 2px solid transparent;
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 10px 10px 0;
   background: transparent;
   color: var(--text-secondary);
   font-size: 12.5px;
@@ -2735,7 +2735,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 .nb-circuit-stat-muted { color: var(--text-muted); }
 .nb-circuit-stat-action {
   display: inline-flex; align-items: center; gap: 5px; margin-left: auto;
-  padding: 4px 10px; border: 1px solid var(--border); border-radius: 8px;
+  padding: 4px 10px; border: 1px solid var(--border); border-radius: 12px;
   background: transparent; color: var(--text-secondary); font-size: 12px; cursor: pointer;
 }
 .nb-circuit-stat-action:hover { border-color: var(--accent); color: var(--accent-strong); }
@@ -2760,7 +2760,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 
 /* ── Notebook: Monaco code editor shell ────────────────────────────────────── */
 .nb-code-editor-monaco {
-  border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
   background: var(--surface-code); /* matches the Monaco canvas so corners don't flash */
 }
 
@@ -2776,7 +2776,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 }
 .nb-toast {
   display: flex; align-items: flex-start; gap: 10px;
-  padding: 11px 12px 11px 13px; border-radius: 12px;
+  padding: 11px 12px 11px 13px; border-radius: 16px;
   background: var(--surface-soft);
   border: 1px solid var(--border); backdrop-filter: blur(14px);
   box-shadow: 0 12px 34px rgba(var(--shadow-ink-rgb), 0.42);
@@ -2794,7 +2794,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 .nb-toast-action {
   flex: 0 0 auto;
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: 10px;
   background: var(--surface-soft);
   color: var(--accent-strong);
   font: inherit;
@@ -2823,14 +2823,14 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 }
 .nb-confirm-glyph {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 38px; height: 38px; border-radius: 10px; margin-bottom: 12px;
+  width: 38px; height: 38px; border-radius: 14px; margin-bottom: 12px;
 }
 .nb-confirm-glyph-danger { background: rgba(var(--danger-rgb), 0.14); color: var(--danger); }
 .nb-confirm-title { margin: 0 0 6px; font-size: 16px; font-weight: 700; color: var(--text-primary); }
 .nb-confirm-message { margin: 0 0 18px; font-size: 13.5px; line-height: 1.5; color: var(--text-secondary); }
 .nb-confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
 .nb-confirm-cancel, .nb-confirm-ok {
-  padding: 8px 16px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+  padding: 8px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer;
   border: 1px solid var(--border);
 }
 .nb-confirm-cancel { background: transparent; color: var(--text-secondary); }
@@ -2857,7 +2857,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 .nb-backlinks-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .nb-backlink {
   display: flex; align-items: center; gap: 10px; width: 100%;
-  padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px;
+  padding: 9px 12px; border: 1px solid var(--border); border-radius: 14px;
   background: var(--surface-soft); color: var(--text-primary);
   cursor: pointer; text-align: left; font: inherit;
 }
@@ -2871,7 +2871,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 /* ── Notebook: storage-full warning banner ─────────────────────────────────── */
 .nb-storage-warn {
   display: flex; align-items: center; gap: 10px; margin: 4px 0 18px;
-  padding: 11px 14px; border-radius: 12px;
+  padding: 11px 14px; border-radius: 16px;
   border: 1px solid var(--warning-border); background: var(--warning-soft);
   color: var(--text-secondary); font-size: 13px;
 }
@@ -2953,7 +2953,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 .nb-nodeview.ProseMirror-selectednode .nb-nodeview-gutter { opacity: 1; pointer-events: auto; }
 .nb-nodeview-handle, .nb-nodeview-del {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 26px; height: 26px; border-radius: 7px;
+  width: 26px; height: 26px; border-radius: 10px;
   border: 1px solid var(--border); background: var(--surface-overlay);
   color: var(--text-muted); cursor: pointer; box-shadow: 0 4px 12px rgba(var(--shadow-ink-rgb), 0.3);
 }
@@ -2961,7 +2961,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 .nb-nodeview-handle:hover { color: var(--text-primary); border-color: var(--accent); }
 .nb-nodeview-del:hover { color: var(--danger); border-color: rgba(var(--danger-rgb), 0.6); }
 .nb-nodeview.ProseMirror-selectednode {
-  outline: 2px solid rgba(var(--accent-rgb), 0.5); outline-offset: 4px; border-radius: 12px;
+  outline: 2px solid rgba(var(--accent-rgb), 0.5); outline-offset: 4px; border-radius: 16px;
 }
 .nb-nodeview-body { position: relative; }
 
@@ -2986,7 +2986,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 }
 .nb-mathed-preview {
   min-height: 62px; display: flex; align-items: center; justify-content: center;
-  padding: 12px 14px; margin-bottom: 12px; border-radius: 10px;
+  padding: 12px 14px; margin-bottom: 12px; border-radius: 14px;
   border: 1px solid var(--border); background: var(--surface-soft);
   overflow-x: auto; color: var(--text-primary);
 }
@@ -2994,7 +2994,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 .nb-mathed-preview-empty { color: var(--text-muted); font-size: 13px; font-style: italic; }
 .nb-mathed-input {
   width: 100%; resize: vertical; box-sizing: border-box;
-  padding: 10px 12px; border-radius: 10px;
+  padding: 10px 12px; border-radius: 14px;
   border: 1px solid var(--border); background: var(--surface-soft);
   color: var(--text-primary); font-family: var(--font-mono); font-size: 13px; line-height: 1.5;
 }
@@ -3007,7 +3007,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 .nb-mathed-sym {
   min-width: 30px; height: 30px; padding: 0 7px;
   display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 7px; border: 1px solid var(--border);
+  border-radius: 10px; border: 1px solid var(--border);
   background: transparent; color: var(--text-secondary);
   font-size: 14px; cursor: pointer;
 }
@@ -3016,18 +3016,18 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 .nb-mathed-spacer { flex: 1 1 auto; }
 .nb-mathed-del {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 8px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+  padding: 8px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer;
   border: 1px solid var(--border); background: transparent; color: var(--text-muted);
 }
 .nb-mathed-del:hover { color: var(--danger); border-color: rgba(var(--danger-rgb), 0.5); }
 .nb-mathed-cancel {
-  padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+  padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer;
   border: 1px solid var(--border); background: transparent; color: var(--text-secondary);
 }
 .nb-mathed-cancel:hover { color: var(--text-primary); border-color: var(--accent); }
 .nb-mathed-ok {
   display: inline-flex; align-items: center; gap: 7px;
-  padding: 8px 16px; border-radius: 9px; font-size: 13px; font-weight: 650; cursor: pointer;
+  padding: 8px 16px; border-radius: 12px; font-size: 13px; font-weight: 650; cursor: pointer;
   border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
 }
 .nb-mathed-ok:hover { filter: brightness(1.08); }
@@ -3156,7 +3156,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   gap: 12px;
   padding: 46px 24px 40px;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--surface-soft);
 }
 
@@ -3195,7 +3195,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   gap: 6px;
   padding: 16px;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--bg-card);
   text-align: left;
   transition: border-color 0.15s ease;
@@ -3248,7 +3248,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 .nb-empty-hints code {
   flex: none;
   padding: 3px 8px;
-  border-radius: 7px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface-soft);
   color: var(--accent-strong);
@@ -3290,7 +3290,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   gap: 7px;
   min-height: 32px;
   padding: 6px 12px;
-  border-radius: 10px;
+  border-radius: 14px;
   border: 1px solid var(--border);
   background: var(--surface-soft);
   color: var(--text-secondary);
@@ -3372,7 +3372,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   padding: 2px;
   background: var(--surface-soft);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 12px;
 }
 
 .nb-view-btn {
@@ -3384,7 +3384,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   padding: 0;
   background: transparent;
   border: 0;
-  border-radius: 6px;
+  border-radius: 10px;
   color: var(--text-muted);
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
@@ -3455,7 +3455,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   font-size: 0.92rem;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 12px;
 }
 
 .nb-prose th, .nb-prose td {
@@ -3509,7 +3509,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   margin: var(--space-md) 0;
   padding: 10px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--bg-card);
 }
 
@@ -3533,7 +3533,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   padding: 4px 10px;
   background: var(--surface-soft);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 10px;
   color: var(--text-secondary);
   font-size: 0.76rem;
   font-weight: 600;
@@ -3568,7 +3568,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   max-width: 100%;
   background: #FFFFFF;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 10px;
   cursor: crosshair;
   touch-action: none;
 }
@@ -3579,7 +3579,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   max-width: 100%;
   background: #FFFFFF;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 10px;
   cursor: pointer;
 }
 
@@ -3589,7 +3589,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   margin: var(--space-md) 0;
   padding: 12px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--bg-card);
 }
 
@@ -3610,7 +3610,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   padding: 5px 8px;
   background: var(--surface-soft);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 10px;
   color: var(--text-primary);
   font-size: 0.8rem;
   font-family: var(--font-sans);
@@ -3626,7 +3626,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   padding: 4px 8px;
   background: var(--surface-soft);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 10px;
   color: var(--text-secondary);
   font-size: 0.72rem;
   font-weight: 600;
@@ -3645,7 +3645,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   padding: 8px 10px;
   background: var(--surface-code);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 10px;
   color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: 0.78rem;
@@ -3668,7 +3668,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   justify-content: center;
   background: #FFFFFF;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 10px;
   padding: 6px;
 }
 
@@ -3705,7 +3705,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   padding: 4px 10px;
   background: transparent;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 10px;
   color: var(--text-secondary);
   font-size: 0.75rem;
   font-weight: 600;
@@ -3722,7 +3722,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   padding: 4px 8px;
   background: transparent;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 10px;
   color: var(--text-muted);
   cursor: pointer;
 }
@@ -3751,7 +3751,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   display: block;
   max-width: 100%;
   border: 1px solid #d0d0d0;
-  border-radius: 4px;
+  border-radius: 8px;
   margin-top: 6px;
 }
 
@@ -3807,7 +3807,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   margin: 0;
   padding: 10px 12px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 10px;
   background: var(--surface-soft);
   font-family: var(--font-mono);
   font-size: 0.78rem;
@@ -3898,7 +3898,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   align-items: center;
   gap: 6px;
   padding: 6px 11px;
-  border-radius: 8px;
+  border-radius: 12px;
   border: 1px solid var(--border-strong);
   background: var(--surface-soft);
   color: var(--text-primary);
@@ -3987,7 +3987,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   padding: 7px 9px;
   background: var(--bg-card);
   border: 1px solid var(--border-strong);
-  border-radius: 10px;
+  border-radius: 14px;
   box-shadow: var(--shadow-md);
   color: var(--text-muted);
 }
@@ -4033,7 +4033,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   flex-shrink: 0;
   padding: 0;
   border: none;
-  border-radius: 6px;
+  border-radius: 10px;
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;

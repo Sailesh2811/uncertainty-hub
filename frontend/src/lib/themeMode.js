@@ -13,10 +13,14 @@
  * over LF line endings.
  *
  * Storage key `qcb-theme` holds `'light' | 'dark'`. An unset key falls through
- * to the system preference, so a new reader on a dark-mode OS lands in dark.
+ * to `DEFAULT_MODE`, which is dark: the brand is champagne peach on black, and
+ * a new reader lands in it whatever their OS prefers. The toggle is one click
+ * and the choice is kept. (It used to follow the OS preference; the bootstrap
+ * in index.html must agree with this file, and its CSP hash changes with it.)
  */
 
 const KEY = 'qcb-theme'
+const DEFAULT_MODE = 'dark'
 
 /** Read the saved preference, or null if the reader hasn't chosen yet. */
 export function readStoredMode() {
@@ -28,10 +32,10 @@ export function readStoredMode() {
   }
 }
 
-/** Current system preference, or 'light' outside the browser. */
+/** The mode a reader who has not chosen gets. The OS preference is read for
+ *  completeness but does not decide: see the header note. */
 export function readSystemMode() {
-  if (typeof window === 'undefined' || !window.matchMedia) return 'light'
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  return DEFAULT_MODE
 }
 
 /** Mode currently applied to <html>, falling back to the computed default. */
@@ -60,7 +64,7 @@ export function setMode(mode) {
     document.documentElement.setAttribute('data-theme', applied)
     // Keeps the mobile browser chrome bar in step with the page floor.
     const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', applied === 'dark' ? '#0F0F10' : '#F7F8FA')
+    if (meta) meta.setAttribute('content', applied === 'dark' ? '#000000' : '#F8EEDF')
     window.dispatchEvent(new CustomEvent('qcb-theme-change', { detail: applied }))
   }
   return applied

@@ -105,7 +105,7 @@ export function buildQccd(): THREE.Group {
     group.add(box, frame);
     const text = labelSprite(
       z.kind === "loading" ? "loading" : z.kind === "storage" ? "storage" : z.kind === "gate" ? "gate zone" : z.kind === "x-junction" ? "X junction" : "Y junction",
-      { height: 0.5, color: "#0b0f2a" },
+      { height: 0.5, color: "#141008" },
     );
     text.position.set(z.at[0], 1.0, z.at[1]);
     group.add(text);

@@ -598,7 +598,7 @@
   padding: 9px 16px;
   border: 1px solid transparent;
   border-bottom: none;
-  border-radius: 9px 9px 0 0;
+  border-radius: 12px 12px 0 0;
   font-size: 0.86rem;
   font-weight: 600;
   color: var(--text-secondary);
@@ -735,7 +735,7 @@
   justify-content: center;
   width: 18px;
   height: 34px;
-  border-radius: 5px;
+  border-radius: 8px;
   color: var(--text-muted);
   background: var(--bg-card);
   border: 1px solid var(--pw-hair-strong);
@@ -838,7 +838,7 @@
   align-items: center;
   gap: 2px;
   padding: 2px;
-  border-radius: 7px;
+  border-radius: 10px;
   border: 1px solid var(--pw-hair-strong);
   background: var(--bg-card);
 }
@@ -847,7 +847,7 @@
   min-height: 28px;
   padding: 4px 10px;
   border: none;
-  border-radius: 5px;
+  border-radius: 8px;
   background: transparent;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
@@ -1216,7 +1216,7 @@
     gap: 7px;
     min-height: 44px;
     padding: 9px 10px;
-    border-radius: 4px;
+    border-radius: 8px;
     border: 1px solid transparent;
     background: transparent;
     font-size: var(--text-sm);
@@ -1375,7 +1375,7 @@
   gap: 9px;
   margin: 0 16px 12px;
   padding: 10px 13px;
-  border-radius: 10px;
+  border-radius: 14px;
   font-size: 0.84rem;
   line-height: 1.55;
   color: var(--text-secondary);
@@ -1391,7 +1391,7 @@
 
 .gct-solution {
   margin: 0 16px 12px;
-  border-radius: 10px;
+  border-radius: 14px;
   border: 1px solid color-mix(in srgb, var(--_level-color) 32%, var(--border));
   background: var(--surface-soft);
   overflow: hidden;
@@ -1420,7 +1420,7 @@
   align-items: center;
   gap: 6px;
   padding: 5px 11px;
-  border-radius: 8px;
+  border-radius: 12px;
   font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
@@ -1463,7 +1463,7 @@
   flex-direction: column;
   margin: 0 16px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
   overflow: hidden;
   background: var(--surface-code);
   box-shadow: 0 12px 32px -20px rgba(var(--shadow-ink-rgb), 0.9);
@@ -1512,7 +1512,7 @@
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: 12px;
   font-size: 0.78rem;
   font-weight: 500;
   color: var(--text-secondary);
@@ -1539,7 +1539,7 @@
   align-items: center;
   gap: 7px;
   padding: 6px 12px;
-  border-radius: 8px;
+  border-radius: 12px;
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--on-accent);
@@ -1564,7 +1564,7 @@
   font-size: 0.7rem;
   font-weight: 600;
   padding: 1px 5px;
-  border-radius: 5px;
+  border-radius: 8px;
   border: 1px solid color-mix(in srgb, var(--on-accent) 45%, transparent);
   color: var(--on-accent);
 }
@@ -1583,7 +1583,7 @@
   margin: 13px 16px 0;
   border: 1px solid var(--border);
   border-bottom: none;
-  border-radius: 12px 12px 0 0;
+  border-radius: 16px 16px 0 0;
   overflow: hidden;
   background: var(--surface-code);
 }
@@ -1665,7 +1665,7 @@
   gap: 9px;
   margin-bottom: var(--space-md);
   padding: 11px 13px;
-  border-radius: 10px;
+  border-radius: 14px;
   font-size: 0.86rem;
   font-weight: 600;
 }
@@ -1688,7 +1688,7 @@
   align-items: center;
   gap: 5px;
   padding: 6px 12px;
-  border-radius: 8px;
+  border-radius: 12px;
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--on-accent);
@@ -1706,7 +1706,7 @@
   margin: 12px 16px 0;
   padding: 9px 12px;
   border: 1px solid var(--warning-border);
-  border-radius: var(--pw-radius, 4px);
+  border-radius: var(--pw-radius, 8px);
   background: var(--warning-soft);
   color: var(--text-primary);
   font-size: var(--text-xs);
@@ -1736,7 +1736,7 @@
   align-items: center;
   gap: 6px;
   padding: 8px 14px;
-  border-radius: 9px;
+  border-radius: 12px;
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--text-secondary);
@@ -1790,7 +1790,7 @@
   font-family: var(--font-mono);
   font-size: 0.82em;
   padding: 1px 5px;
-  border-radius: 5px;
+  border-radius: 8px;
   background: var(--surface-soft);
 }
 
@@ -1817,7 +1817,7 @@
   justify-content: center;
   width: 24px;
   height: 24px;
-  border-radius: 6px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface-soft);
   color: var(--text-secondary);
@@ -1861,7 +1861,7 @@
   width: 38px;
   height: 38px;
   flex-shrink: 0;
-  border-radius: 9px;
+  border-radius: 12px;
   font-family: var(--font-mono);
   font-size: 1rem;
   font-weight: 800;
@@ -1896,7 +1896,7 @@
   justify-content: center;
   width: 26px;
   height: 26px;
-  border-radius: 7px;
+  border-radius: 10px;
   font-family: var(--font-mono);
   font-weight: 800;
   font-size: 0.9rem;
@@ -1917,7 +1917,7 @@
   gap: var(--space-md);
   flex-wrap: wrap;
   padding: var(--space-sm) var(--space-md);
-  border-radius: 12px;
+  border-radius: 16px;
   border: 1px solid var(--border);
   background: var(--surface-soft);
   box-shadow: var(--card-shadow);
@@ -1958,7 +1958,7 @@
   align-items: center;
   gap: 7px;
   padding: 9px 15px;
-  border-radius: 9px;
+  border-radius: 12px;
   font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
@@ -2011,7 +2011,7 @@
   font-size: 0.82rem;
   font-weight: 700;
   padding: 3px 9px;
-  border-radius: 7px;
+  border-radius: 10px;
   color: var(--text-primary);
   background: var(--surface-soft);
   border: 1px solid var(--border);
@@ -2024,7 +2024,7 @@
 
 .qrng-histogram {
   padding: var(--space-md);
-  border-radius: 12px;
+  border-radius: 16px;
   border: 1px solid var(--border);
   background: var(--bg-card);
   box-shadow: var(--card-shadow);
@@ -2061,7 +2061,7 @@
   display: flex;
   align-items: flex-end;
   min-height: 0;
-  border-radius: 4px;
+  border-radius: 8px;
   /* A flat groove: the bar is the data, so the fill is solid (a fade to
      transparent took the foot of every bar below 3:1 against the screen). */
   background: color-mix(in srgb, var(--border) 35%, transparent);
@@ -2069,7 +2069,7 @@
 
 .qrng-bar-fill {
   width: 100%;
-  border-radius: 4px 4px 0 0;
+  border-radius: 8px 8px 0 0;
   background: var(--_level-color);
   transition: height 0.25s ease;
   min-height: 2px;
@@ -2092,7 +2092,7 @@
   font-size: 0.85rem;
   color: var(--text-muted);
   border: 1px dashed var(--border);
-  border-radius: 10px;
+  border-radius: 14px;
 }
 
 /* ---- QRNG mission banner ---- */
@@ -2101,7 +2101,7 @@
   align-items: center;
   gap: 12px;
   padding: var(--space-sm) var(--space-md);
-  border-radius: 12px;
+  border-radius: 16px;
   border: 1px solid color-mix(in srgb, var(--_level-color) 30%, var(--border));
   background: color-mix(in srgb, var(--_level-color) 7%, var(--bg-card));
 }
@@ -2113,7 +2113,7 @@
   width: 32px;
   height: 32px;
   flex-shrink: 0;
-  border-radius: 9px;
+  border-radius: 12px;
   color: color-mix(in srgb, var(--_level-color) 60%, var(--text-primary));
   background: color-mix(in srgb, var(--_level-color) 14%, transparent);
 }
@@ -2289,7 +2289,7 @@
 /* ---- QRNG commissioning stages ---- */
 .qrng-stage {
   padding: var(--space-md);
-  border-radius: 12px;
+  border-radius: 16px;
   border: 1px solid var(--border);
   background: var(--bg-card);
   box-shadow: var(--card-shadow);
@@ -2312,7 +2312,7 @@
   width: 22px;
   height: 22px;
   flex-shrink: 0;
-  border-radius: 7px;
+  border-radius: 10px;
   font-size: 0.72rem;
   font-weight: 800;
   color: color-mix(in srgb, var(--_level-color) 60%, var(--text-primary));
@@ -2432,7 +2432,7 @@
   gap: 8px;
   margin: 0;
   padding: 9px 12px;
-  border-radius: 10px;
+  border-radius: 14px;
   font-size: 0.76rem;
   line-height: 1.5;
   color: var(--text-secondary);
@@ -2541,7 +2541,7 @@
   gap: 10px;
   flex-wrap: wrap;
   padding: 11px 14px;
-  border-radius: 12px;
+  border-radius: 16px;
   border: 1px solid color-mix(in srgb, var(--_level-color) 40%, var(--border));
   background: color-mix(in srgb, var(--_level-color) 7%, var(--bg-card));
 }
@@ -2601,7 +2601,7 @@
   gap: 3px;
   text-align: left;
   padding: 9px 11px;
-  border-radius: 10px;
+  border-radius: 14px;
   border: 1px dashed var(--border);
   background: transparent;
   cursor: pointer;
@@ -2636,7 +2636,7 @@
 .qrng-stage-empty {
   margin: 0;
   padding: 11px 13px;
-  border-radius: 10px;
+  border-radius: 14px;
   border: 1px dashed var(--border);
   font-size: 0.76rem;
   line-height: 1.5;
@@ -2664,7 +2664,7 @@
 /* ---- The attacker ---- */
 .qrng-attack {
   padding: var(--space-md);
-  border-radius: 12px;
+  border-radius: 16px;
   border: 1px dashed color-mix(in srgb, var(--danger) 40%, var(--border));
   background: color-mix(in srgb, var(--danger) 4%, var(--bg-card));
   display: flex;
@@ -2912,7 +2912,7 @@
 .qrng-dice-note code {
   font-family: var(--font-mono);
   padding: 1px 4px;
-  border-radius: 4px;
+  border-radius: 8px;
   background: color-mix(in srgb, var(--danger) 12%, transparent);
 }
 
@@ -3052,7 +3052,7 @@
   grid-template-columns: minmax(150px, 0.7fr) minmax(0, 2fr);
   gap: 14px 18px;
   padding: 14px;
-  border-radius: 10px;
+  border-radius: 14px;
   border: 1px solid var(--border-strong);
   background: var(--surface-canvas);
   box-shadow: inset 0 2px 8px color-mix(in srgb, var(--text-primary) 10%, transparent);
@@ -3096,7 +3096,7 @@
   justify-content: center;
   width: 22px;
   height: 22px;
-  border-radius: 5px;
+  border-radius: 8px;
   border: 1px solid var(--border);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
@@ -3177,7 +3177,7 @@
 
 /* Modules: a tab strip, one panel, Back/Next. */
 .qrng-modules {
-  border-radius: 12px;
+  border-radius: 16px;
   border: 1px solid var(--border);
   background: var(--bg-card);
   box-shadow: var(--card-shadow);
@@ -3246,7 +3246,7 @@
   width: 26px;
   height: 26px;
   flex-shrink: 0;
-  border-radius: 6px;
+  border-radius: 10px;
   border: 1.5px solid var(--border-strong);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
@@ -3318,7 +3318,7 @@
 .qrng-bit.bell-bit {
   width: 44px;
   height: 44px;
-  border-radius: 9px;
+  border-radius: 12px;
   font-size: 1.4rem;
 }
 
@@ -3544,7 +3544,7 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: 9px;
+  border-radius: 12px;
   border: 1.5px dashed var(--border-strong);
   background: var(--bg-card);
   font-family: var(--font-mono);
@@ -3598,7 +3598,7 @@
   flex-direction: column;
   gap: 10px;
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: 14px;
   border: 1px solid var(--border);
   background: var(--surface-soft);
 }
@@ -3686,7 +3686,7 @@
   gap: 2px;
   align-items: flex-start;
   padding: 9px 14px;
-  border-radius: 10px;
+  border-radius: 14px;
   border: 1.5px solid var(--border);
   background: var(--surface-soft);
   color: var(--text-secondary);
@@ -3745,7 +3745,7 @@
 .bell-amp-track {
   flex: 1;
   height: 14px;
-  border-radius: 7px;
+  border-radius: 10px;
   background: var(--meter-track);
   border: 1px solid var(--border);
   overflow: hidden;
@@ -3754,7 +3754,7 @@
 .bell-amp-fill {
   display: block;
   height: 100%;
-  border-radius: 7px;
+  border-radius: 10px;
   background: var(--_level-color);
   transition: width 0.25s ease;
 }
@@ -3898,7 +3898,7 @@
   gap: 2px;
   min-width: 0;
   padding: 7px 9px;
-  border-radius: 8px;
+  border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text-secondary);
@@ -3986,7 +3986,7 @@
   justify-content: center;
   width: 26px;
   height: 26px;
-  border-radius: 6px;
+  border-radius: 10px;
   border: 1.5px solid var(--_level-color);
   background: var(--bg-card);
   font-family: var(--font-mono);
@@ -4004,7 +4004,7 @@
   gap: 2px;
   min-width: 62px;
   padding: 0 6px;
-  border-radius: 8px;
+  border-radius: 12px;
   border: 1.5px solid var(--_level-color);
   background: color-mix(in srgb, var(--_level-color) 12%, var(--bg-card));
   font-family: var(--font-mono);
@@ -4168,7 +4168,7 @@
   margin: 0;
   padding: 0 12px;
   border: 1px dashed var(--border);
-  border-radius: 8px;
+  border-radius: 12px;
   font-size: var(--text-xs);
   color: var(--text-muted);
 }
@@ -4185,7 +4185,7 @@
 
 .oracle-outcomes .qrng-bar-col.is-hit .qrng-bar-label {
   padding: 1px 2px;
-  border-radius: 4px;
+  border-radius: 8px;
   outline: 1.5px solid var(--_level-color);
   color: var(--text-primary);
   font-weight: 700;
@@ -4239,7 +4239,7 @@
   gap: 2px;
   min-width: 0;
   padding: 6px 2px;
-  border-radius: 7px;
+  border-radius: 10px;
   border: 1px dashed var(--border);
   background: var(--surface-soft);
   font: inherit;
@@ -4322,7 +4322,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   justify-content: center;
   gap: 2px;
   margin: 3px 0;
-  border-radius: 8px;
+  border-radius: 12px;
   border: 1.5px solid var(--_level-color);
   background: color-mix(in srgb, var(--_level-color) 12%, var(--bg-card));
   font-family: var(--font-mono);
@@ -4865,7 +4865,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   max-width: 520px;
   height: auto;
   border: 1px solid var(--border-strong);
-  border-radius: 6px;
+  border-radius: 10px;
   cursor: crosshair;
 }
 
@@ -5267,7 +5267,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   justify-content: center;
   width: 24px;
   height: 24px;
-  border-radius: 6px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface-soft);
   color: var(--text-secondary);
@@ -5287,7 +5287,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   flex-direction: column;
   gap: 2px;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: 16px;
   border: 1px solid var(--border);
   background: var(--bg-card);
 }
@@ -5325,7 +5325,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   font-size: 0.78rem;
   font-weight: 700;
   padding: 4px 10px;
-  border-radius: 8px;
+  border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface-soft);
   color: var(--text-secondary);
@@ -5383,7 +5383,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   font-family: var(--font-mono);
   font-size: 0.82em;
   padding: 1px 5px;
-  border-radius: 5px;
+  border-radius: 8px;
   background: var(--surface-soft);
   color: var(--text-primary);
 }
@@ -5399,7 +5399,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   flex-direction: column;
   gap: 3px;
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: 14px;
   border: 1px solid var(--border);
   background: var(--surface-soft);
 }
@@ -5521,7 +5521,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
 .mit-bar {
   width: 100%;
   max-width: 44px;
-  border-radius: 4px 4px 0 0;
+  border-radius: 8px 8px 0 0;
   background: color-mix(in srgb, var(--_level-color) 80%, var(--surface-canvas));
 }
 
@@ -5836,7 +5836,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
 
 .vqe-chart {
   padding: var(--space-md);
-  border-radius: 12px;
+  border-radius: 16px;
   border: 1px solid var(--border);
   background: var(--bg-card);
   display: flex;
@@ -5873,7 +5873,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   gap: var(--space-xs);
   align-items: center;
   padding: 0.4rem 0.55rem;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--surface-soft);
 }
 
@@ -5950,7 +5950,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   align-items: center;
   gap: 4px;
   padding: 0.5rem 0.3rem;
-  border-radius: 10px;
+  border-radius: 14px;
   border: 1px solid var(--border);
   background: var(--surface-soft);
   opacity: 0.55;
@@ -6165,7 +6165,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   display: flex;
   gap: 2px;
   height: 22px;
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--surface-muted);
   overflow: hidden;
 }
@@ -6278,7 +6278,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   padding: 2px 8px;
-  border-radius: 4px;
+  border-radius: 8px;
   border: 1px solid var(--border);
   background: transparent;
   color: var(--text-secondary);
@@ -6460,7 +6460,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   font-weight: 400;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  border-radius: 4px;
+  border-radius: 8px;
   padding: 4px 9px;
   color: var(--text-secondary);
   background: var(--surface-soft);
@@ -6515,7 +6515,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   justify-content: center;
   width: 26px;
   height: 26px;
-  border-radius: 7px;
+  border-radius: 10px;
   color: color-mix(in srgb, var(--_level-color, var(--track-research)) 60%, var(--text-primary));
   background: var(--bg-primary);
   border: 1px solid var(--border-strong);
@@ -6612,7 +6612,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
 
 .rw-card {
   padding: var(--space-md);
-  border-radius: 12px;
+  border-radius: 16px;
   border: 1px solid var(--border);
   background: var(--bg-card);
 }
@@ -6644,7 +6644,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   justify-content: space-between;
   gap: 12px;
   padding: var(--space-md);
-  border-radius: 12px;
+  border-radius: 16px;
   border: 1px solid var(--border);
   background: var(--bg-card);
   text-decoration: none;
@@ -6773,7 +6773,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   justify-content: space-between;
   gap: 12px;
   padding: 10px 14px;
-  border-radius: 10px;
+  border-radius: 14px;
   border: 1px solid var(--border);
   background: var(--bg-card);
   font-size: 0.84rem;
@@ -6880,7 +6880,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   grid-template-rows: repeat(3, 16px);
   gap: 3px;
   padding: 6px;
-  border-radius: 10px;
+  border-radius: 14px;
   border: 1px solid var(--border);
   background: var(--bg-card);
   transition: border-color 0.2s, box-shadow 0.2s;
@@ -6936,7 +6936,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
 .rw-note {
   margin: 12px 0 0;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 14px;
   border: 1px solid var(--border);
   border-left: 3px solid var(--_level-color, var(--track-research));
   background: color-mix(in srgb, var(--_level-color, var(--track-research)) 5%, var(--bg-card));
@@ -6998,7 +6998,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   align-items: flex-start;
   gap: 8px;
   padding: 11px 14px;
-  border-radius: 10px;
+  border-radius: 14px;
   font-size: 0.86rem;
   line-height: 1.5;
   border: 1px solid var(--border);
@@ -7221,7 +7221,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
 }
 
 .rw-notebook {
-  border-radius: 12px;
+  border-radius: 16px;
   border: 1px solid var(--border);
   background: var(--bg-card);
   overflow: hidden;
@@ -7253,7 +7253,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   margin: var(--space-md) var(--space-md) 0;
   padding: 8px 10px;
   border: 1px solid var(--danger-border);
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--danger-soft);
   color: var(--text-primary);
   font-size: var(--text-xs);
@@ -7266,7 +7266,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   gap: 4px;
   min-height: 28px;
   padding: 3px 9px;
-  border-radius: 7px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text-secondary);
@@ -7302,7 +7302,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   width: 100%;
   resize: vertical;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 14px;
   border: 1px solid var(--border);
   background: var(--surface-soft);
   color: var(--text-primary);
@@ -7448,7 +7448,7 @@ circle.pulse-drag-line, circle.pulse-calibrated-line { fill: var(--_level-color,
   min-height: 32px;
   padding: 4px 8px;
   border: 1px solid var(--border-strong);
-  border-radius: 6px;
+  border-radius: 10px;
   background: var(--bg-card);
   color: var(--text-primary);
   font-family: var(--font-mono);
@@ -7461,7 +7461,7 @@ circle.pulse-drag-line, circle.pulse-calibrated-line { fill: var(--_level-color,
   width: 96px;
   padding: 5px 8px;
   border: 1px solid var(--border-strong);
-  border-radius: 6px;
+  border-radius: 10px;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   background: var(--bg-card);
@@ -7494,7 +7494,7 @@ circle.pulse-drag-line, circle.pulse-calibrated-line { fill: var(--_level-color,
   gap: 10px;
   padding: 6px 8px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 10px;
   font-size: var(--text-xs);
 }
 .ftq-log-main { min-width: 0; color: var(--text-secondary); line-height: 1.45; }
@@ -7521,7 +7521,7 @@ circle.pulse-drag-line, circle.pulse-calibrated-line { fill: var(--_level-color,
   font-size: var(--text-2xs);
 }
 .ftq-amp-ket { color: var(--text-primary); }
-.ftq-amp-track { height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
+.ftq-amp-track { height: 8px; border-radius: 8px; background: var(--border); overflow: hidden; }
 .ftq-amp-track > span { display: block; height: 100%; background: var(--_level-color, var(--track-research)); transform-origin: left center; }
 .ftq-amp-val { color: var(--text-primary); text-align: right; }
 .ftq-amp-ideal { color: var(--text-muted); }
@@ -7704,7 +7704,7 @@ circle.pulse-drag-line, circle.pulse-calibrated-line { fill: var(--_level-color,
   padding: 6px 8px;
   text-align: left;
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: 10px;
   background: var(--bg-card);
   cursor: pointer;
   font: inherit;
@@ -7953,7 +7953,7 @@ circle.pulse-drag-line, circle.pulse-calibrated-line { fill: var(--_level-color,
   padding: 7px 9px;
   text-align: left;
   border: 1px dashed var(--border);
-  border-radius: 7px;
+  border-radius: 10px;
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
@@ -8044,7 +8044,7 @@ circle.pulse-drag-line, circle.pulse-calibrated-line { fill: var(--_level-color,
 .surface-lab-board,
 .surface-lab-readout {
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--bg-card);
   padding: 16px;
 }
@@ -8165,7 +8165,7 @@ circle.pulse-drag-line, circle.pulse-calibrated-line { fill: var(--_level-color,
 .surface-lab-verdict {
   margin: 14px 0 0;
   padding: 10px 12px;
-  border-radius: 6px;
+  border-radius: 10px;
   border-left: 3px solid var(--success);
   background: var(--surface-soft);
   font-size: 13.5px;
@@ -8190,7 +8190,7 @@ circle.pulse-drag-line, circle.pulse-calibrated-line { fill: var(--_level-color,
   gap: 6px;
   padding: 10px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 12px;
 }
 
 .ftlab-chart .ftqc-bar-column { min-height: 160px; }
@@ -8233,7 +8233,7 @@ circle.pulse-drag-line, circle.pulse-calibrated-line { fill: var(--_level-color,
   padding: 8px 10px;
   border-left: 3px solid var(--success);
   background: var(--surface-soft);
-  border-radius: 6px;
+  border-radius: 10px;
   font-size: 13px;
   line-height: 1.55;
   color: var(--text-primary);
@@ -8258,7 +8258,7 @@ circle.pulse-drag-line, circle.pulse-calibrated-line { fill: var(--_level-color,
   height: 120px;
   padding: 8px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--surface-soft);
 }
 

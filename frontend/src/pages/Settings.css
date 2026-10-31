@@ -83,7 +83,7 @@
   width: 36px;
   height: 36px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 8px;
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
@@ -115,8 +115,8 @@
   font-weight: 600;
   cursor: pointer;
 }
-.settings-choice-item:first-of-type { margin-left: 0; border-radius: 4px 0 0 4px; }
-.settings-choice-item:last-of-type { border-radius: 0 4px 4px 0; }
+.settings-choice-item:first-of-type { margin-left: 0; border-radius: 8px 0 0 8px; }
+.settings-choice-item:last-of-type { border-radius: 0 8px 8px 0; }
 .settings-choice-item:hover { background: var(--soft-hover); }
 .settings-choice-item.is-on {
   z-index: 1;

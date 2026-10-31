@@ -19,18 +19,22 @@ fix this file.** Never add a colour, font, radius or shadow anywhere else.
 
 ## 1. World rules
 
-- **Two themes from one set of token names.** Light (default): paper floor,
-  white sheets, night ink, cobalt accent. Dark (`:root[data-theme="dark"]`,
-  added 2026-10-16, kept by the owner): the elevation ladder inverts
-  (navy-black floor, cards lifted into visible navy) and the accent moves one
-  step up the ramp so links still clear 4.5:1. The mode is set on `<html>` by
-  the bootstrap in `index.html` and the header toggle (`lib/themeMode.js`).
+- **Two themes from one set of token names, two colours.** Champagne peach
+  #FDE0B4 and pure black #000000 (2026-10-31). Night (default,
+  `:root[data-theme="dark"]`): pure black floor, warm near-black cards
+  (#141210), warm ivory prose (#EDE3D4), peach accent and bill band. Day
+  (`:root`): champagne paper (#F8EEDF floor, #FFFBF5 sheet), pure black ink,
+  the accent is the ink and peach is its tint. The mode is set on `<html>`
+  by the bootstrap in `index.html` and the header toggle
+  (`lib/themeMode.js`); unset means night.
   Component rules reference tokens and never test the mode; a per-file
   `[data-theme="dark"]` override is a last resort and carries a comment
   saying why the token could not do it.
 - **Two grounds, one pair of colours.** *Billing* surfaces ("what next"
-  bands): cobalt ground (`--bill-ground`) with white ink. *Reading* surfaces:
-  white sheet, night ink prose, cobalt for headings, links, active state.
+  bands) are the inverse of the sheet: black with peach ink by day, peach
+  with black ink by night (`--bill-ground`, `--bill-ink`). *Reading*
+  surfaces: the sheet, its ink, and the accent for headings, links and the
+  active state.
 - **Hierarchy is size.** Groups are separated by rules (`--rule`,
   `--sheet-rule`) and size steps, not by cards, shadows, icon tiles or
   eyebrow labels.
@@ -41,8 +45,8 @@ fix this file.** Never add a colour, font, radius or shadow anywhere else.
 - **Nothing sits behind text.** No ambient doodles or dot grid on reading
   pages.
 
-Colour budget by area: 75 to 85% paper, 10 to 15% night ink, 5 to 8% cobalt,
-under 2% cyan.
+Colour budget by area: 75 to 85% ground, 10 to 15% ink, 5 to 8% accent
+(black by day, peach by night), under 2% cyan.
 
 ## 2. Typography
 
@@ -85,17 +89,17 @@ Mono is for code and measured values only, never as a costume for
 
 | Job | Tokens |
 |---|---|
-| Floor, sheet, insets | `--bg-primary` #F6F7FB, `--bg-card` #FFFFFF, `--surface-soft`, `--surface-muted`, `--bg-secondary` |
-| Ink | `--text-primary` #0B0F2A, `--text-secondary`, `--text-muted` (AA on every surface), `--text-inverse` |
+| Floor, sheet, insets | `--bg-primary` #F8EEDF / #000000, `--bg-card` #FFFBF5 / #141210, `--surface-soft`, `--surface-muted`, `--bg-secondary` |
+| Ink | `--text-primary` #000000 / #EDE3D4, `--text-secondary`, `--text-muted` (AA on every surface), `--text-inverse` |
 | Lines | `--border`, `--border-strong`, `--border-hover`, `--rule` |
-| Interactive, primary action | `--accent` #2A3CF0, `--accent-strong` (hover/pressed go darker), `--accent-dim` |
-| Focus ring, glow only | `--accent-electric` (never text) |
+| Interactive, primary action | `--accent` #000000 / #FDE0B4, `--accent-strong` (hover), `--accent-dim` (a peach wash in both), `--on-accent` (peach / black) |
+| Focus ring, glow only | `--accent-electric` toasted peach #C97B2E / #FFC98A (never text); `--accent-rgb` is the toasted peach by day so tints read warm |
 | Billing band | `--bill-ground`, `--bill-ground-deep`, `--bill-ink`, `--bill-ink-2` |
-| Correct / success | `--success` teal #0F766E, `-soft`, `-border` |
-| Warning | `--warning` #9A5B0B, `-soft`, `-border` |
-| Error | `--danger` #B42318, `-soft`, `-border` |
-| Measured or collapsed state | `--signal` cyan #0E7490, `-soft`, `-border` |
-| Difficulty level | `--track-beginner` to `--track-research` (one blue, five luminances) |
+| Correct / success | `--success` green #196B43 / #7CCB94, `-soft`, `-border` |
+| Warning | `--warning` burnt orange #A64B00 / #F7975A (never amber: that is the accent's tint), `-soft`, `-border` |
+| Error | `--danger` #B3261E / #F0727A, `-soft`, `-border` |
+| Measured or collapsed state | `--signal` cyan #0C6B85 / #3BC5E0, `-soft`, `-border` |
+| Difficulty level | `--track-beginner` to `--track-research` (one warm hue, five luminances) |
 | Charts, up to six series | `--viz-1` to `--viz-6` |
 | Gates | `--gate-{h,x,y,z,cnot,measure}-*` (hue encodes operation kind) |
 | Bloch sphere | `--bloch-*` (Z axis is cyan: it is the measurement axis) |
@@ -122,8 +126,14 @@ it (`--text-tertiary` does not exist; use `--text-muted`).
 - Page: `--page-padding-x` clamp(24px, 4vw, 48px), `--page-padding-y` 40px,
   `--page-max-width` 1680px, `--sidebar-width` 280px.
 - Reading column: 68ch. Labs and workspaces may use the full width.
-- Radii: `--card-radius` 12px for panels that already exist; controls 4 to
-  8px. Do not round everything; a reading sheet has square structure.
+- Radii (softened 2026-10-31 at the owner's request): `--card-radius` 16px
+  for cards, panels and dialogs; page surfaces carry their own token at
+  14px (`--ln-radius`, `--pr-radius`, `--bn-radius`, `--am-radius`,
+  `--lab-radius`), chapter callouts `--ch-radius` 10px, circuit UI
+  `--cs-radius` 8px; buttons, inputs and tabs 8 to 12px; chips and tags 8px.
+  Hairlines (1 to 3px), circles (50%) and pills (999px) stay as they are.
+  Still do not round everything: a ruled list or table keeps square
+  structure.
 - Shadows (`--shadow-sm/md/lg`) are navy-tinted, never black, and only for
   things that float (menus, dialogs, popovers). Never as structure.
 - Scrim behind modals: `--scrim`.
@@ -141,8 +151,8 @@ Reuse before writing. `components/ui/` has `Button`, `IconButton`, `Badge`,
 
 | Component | Rules |
 |---|---|
-| Button | One primary (filled cobalt) per view. Secondary is outlined; tertiary is a text link. Verb labels ("Run circuit", not "Submit"). Disabled buttons say why nearby. |
-| Link | Cobalt, underlined in prose. A link that leaves the SPA (labs) is a plain `<a href>` with a trailing slash. |
+| Button | One primary (filled with the accent: black by day, peach by night) per view. Secondary is outlined; tertiary is a text link. Verb labels ("Run circuit", not "Submit"). Disabled buttons say why nearby. |
+| Link | The accent, underlined in prose. A link that leaves the SPA (labs) is a plain `<a href>` with a trailing slash. |
 | Nav | Five tabs (`lib/nav.js`). Active tab inverted. No more than five top-level items. |
 | Sidebar / rail | Lists with no order between items (tools) or a section rail for a chapter. Collapses below 900px. |
 | Course / path entries | A list with level words and struck completed lessons, not a card grid. The next lesson is billed largest. |

@@ -635,7 +635,7 @@ function buildPressureScale(): THREE.Object3D {
     const tick = slab({ width: 0.8, height: 0.04, depth: 0.22, material: "darkSteel" });
     tick.position.set(X - 0.05, y, 0.02);
     g.add(tick);
-    const text = labelSprite(e === 3 ? "1000 mbar" : e === 0 ? "1 mbar" : `1e${e < 0 ? "-" : ""}${Math.abs(e)} mbar`, { color: "#0b0f2a", height: 0.4, align: "right" });
+    const text = labelSprite(e === 3 ? "1000 mbar" : e === 0 ? "1 mbar" : `1e${e < 0 ? "-" : ""}${Math.abs(e)} mbar`, { color: "#141008", height: 0.4, align: "right" });
     text.position.set(X - 0.55, y, 0.1);
     g.add(text);
   }

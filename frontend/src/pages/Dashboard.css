@@ -213,6 +213,10 @@
   background: var(--bill-ground);
   color: var(--bill-ink);
   scroll-margin-top: var(--space-md);
+  /* The band is a card like its neighbours; the progress strip at its foot
+     is clipped to the same curve. */
+  border-radius: var(--card-radius);
+  overflow: hidden;
 }
 
 .record-resume-text {
@@ -455,7 +459,7 @@
 
 .record-course summary {
   display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr) auto auto;
+  grid-template-columns: 3.4rem minmax(0, 1fr) auto auto;
   grid-template-areas:
     "num id count chev"
     "num bar bar bar";
@@ -548,7 +552,7 @@
 
 @container (min-width: 44rem) {
   .record-course summary {
-    grid-template-columns: 2.75rem minmax(0, 1fr) 11rem 3.5rem 1.25rem;
+    grid-template-columns: 3.6rem minmax(0, 1fr) 11rem 3.5rem 1.25rem;
     grid-template-areas: "num id bar count chev";
     gap: 1rem;
   }
