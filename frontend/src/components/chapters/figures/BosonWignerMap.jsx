@@ -1,6 +1,7 @@
 /**
  * A Wigner function drawn as a grid of cells: positive values in the chapter
- * accent, negative values in the warning hue, opacity proportional to |W|
+ * accent, negative values in --text-secondary (grey in both themes, the
+ * convention phase_space_and_tomography uses), opacity proportional to |W|
  * against a fixed scale of 1/π (the largest value any state can reach), so
  * two maps can be compared by eye. Not a figure on its own: the cat and GKP
  * figures and the lab draw through it.
@@ -28,7 +29,7 @@ export default function BosonWignerMap({ grid, size = 220, label, marks = [] }) 
           y={6 + (ps.length - 1 - q) * cell}
           width={cell + 0.3}
           height={cell + 0.3}
-          fill={w > 0 ? 'var(--ch-accent)' : 'var(--warning)'}
+          fill={w > 0 ? 'var(--ch-accent)' : 'var(--text-secondary)'}
           fillOpacity={o}
         />,
       )

@@ -1,0 +1,163 @@
+{
+  "id": "classical_sensing_and_noise",
+  "title": "Classical Sensing and Noise",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/ClassicalSensingChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/sensing/classicalNoise.js, which takes Johnson noise and the physical constants from src/lib/toolkit/statisticsNoise.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "photodetector_noise_lab",
+    "section_title": "Photodetector noise bench",
+    "section_subtitle": "Build a photodiode readout and read every noise term, watch one trap switch and many traps make 1/f, then escape 1/f with a lock-in.",
+    "try_this": [
+      "Light the 1550 nm diode with 1 µW and find which noise dominates on a 1 kΩ load, then on a 1 MΩ load.",
+      "Set a trap's rates and read its corner frequency, then add traps until their sum is close to 1/f.",
+      "Move the modulation frequency past the 1/f corner and watch the noise fall."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "cs_exp_1",
+      "title": "Johnson limited or shot noise limited",
+      "goal": "Find which noise dominates a 1 µW photocurrent, and change the load until shot noise wins.",
+      "predict": {
+        "question": "1 µW of 1550 nm light gives 1 µA on a 1 kΩ load at 300 K. Which noise is larger in 1 MHz?",
+        "options": [
+          "Johnson noise",
+          "Shot noise",
+          "They are equal"
+        ],
+        "answer": "Johnson noise",
+        "explanation": "Shot noise wins only above the crossover current 2kT/(eR), which is 51.7 µA for 1 kΩ at 300 K. 1 µA is far below it, so the load's Johnson noise, 4.07 nA, is larger than the shot noise, 566 pA."
+      },
+      "steps": [
+        "Open Detector. Keep 1 µW, 1550 nm, η 0.80, 1 kΩ, 300 K and 1 MHz.",
+        "Read the photocurrent 1 µA, the shot noise 566 pA and the Johnson noise 4.07 nA.",
+        "Read the SNR 47.7 dB and the dominant noise Johnson. Read the crossover current 51.7 µA.",
+        "Choose the 1 MΩ load. Read the Johnson noise 129 pA, the SNR 64.7 dB and the dominant noise Shot.",
+        "Choose 1 kΩ again and set the temperature to 4 K. Notice the dominant noise is now Shot: the crossover fell to 689 nA."
+      ]
+    },
+    {
+      "id": "cs_exp_2",
+      "title": "One trap, then many",
+      "goal": "Read a telegraph trap's corner and duty cycle, then see how many traps it takes to make 1/f noise.",
+      "predict": {
+        "question": "A trap jumps up at 100 per second and down at 300 per second. Where is the corner of its spectrum?",
+        "options": [
+          "63.7 Hz",
+          "400 Hz",
+          "15.9 Hz"
+        ],
+        "answer": "63.7 Hz",
+        "explanation": "The corner is (γu + γd)/2π = 400/2π = 63.7 Hz. It depends on the sum of the two rates, not on either alone. 15.9 Hz is 100/2π, the up rate by itself."
+      },
+      "steps": [
+        "Open Telegraph. Keep the up rate 100 and the down rate 300 per second, seed 1.",
+        "Read the corner 63.7 Hz and the expected fraction up 0.250.",
+        "Read the fraction up in this 2 s trace, 0.239, and the switches, 284 against 300 expected.",
+        "Press New seed twice and compare the fraction up with 0.250.",
+        "Under Traps, choose 1 and read 5.05. Choose 5 and read 1.12. Choose 9 and read 1.03: nine traps are within 3% of a pure 1/f."
+      ]
+    },
+    {
+      "id": "cs_exp_3",
+      "title": "Escaping 1/f with a lock-in",
+      "goal": "Compare the noise on a slow signal with the noise on the same signal modulated above the 1/f corner.",
+      "predict": {
+        "question": "The 1/f corner is 1 kHz. You modulate the signal at exactly 1 kHz. Compared with measuring near 1 Hz, how much lower is the noise?",
+        "options": [
+          "About 22 times",
+          "About 1,000 times",
+          "No lower"
+        ],
+        "answer": "About 22 times",
+        "explanation": "S(f) = Sw(1 + fc/f) is 1,001 Sw at 1 Hz and 2 Sw at the corner. The rms noise goes as the square root: √(1001/2) = 22.4. At the corner 1/f noise still equals the white floor, so going higher gains a little more."
+      },
+      "steps": [
+        "Open Lock-in. Keep the corner at 1 kHz and the time constant at 100 ms. Read the lock-in bandwidth 2.5 Hz.",
+        "Read the noise near 1 Hz, 500 nV.",
+        "With fm at 10 kHz, read the noise at fm 16.6 nV and Noise lower by 30.17×.",
+        "Set fm to 1 kHz and read 22.37×.",
+        "Set fm to 100 Hz and read 9.54×. Then set the corner to 100 Hz and notice how much the 100 Hz modulation now gains."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A photodiode has quantum efficiency 0.8 at 1550 nm, where e/hν is 1.250 A/W. What is its responsivity?",
+      "options": [
+        "1.000 A/W",
+        "0.800 A/W",
+        "1.250 A/W",
+        "1.563 A/W"
+      ],
+      "answer": "1.000 A/W",
+      "explanation": "R = ηe/hν = 0.8 × 1.250 = 1.000 A/W. Answering 0.8 A/W confuses the quantum efficiency, electrons per photon, with amperes per watt; the two differ by e/hν, which depends on the wavelength."
+    },
+    {
+      "question": "You average a white-noise signal for four times as long. What happens to the rms noise?",
+      "options": [
+        "It halves",
+        "It falls four times",
+        "It stays the same",
+        "It doubles"
+      ],
+      "answer": "It halves",
+      "explanation": "The bandwidth Δf = 1/(2τ) falls four times, and white noise goes as √Δf, so it halves. It does not fall four times: noise adds in quadrature, so the rms grows with the square root of the bandwidth."
+    },
+    {
+      "question": "A shot-noise-limited photocurrent is made 100 times larger. How does its SNR change?",
+      "options": [
+        "It rises 100 times (20 dB)",
+        "It rises 10 times (10 dB)",
+        "It stays the same",
+        "It falls 10 times"
+      ],
+      "answer": "It rises 100 times (20 dB)",
+      "explanation": "SNR = I/(2eΔf) is proportional to I. The shot noise grows as √I, ten times, but the signal grows a hundred times, so the power ratio grows a hundred times. Ten times would be the ratio of amplitudes, not of powers."
+    },
+    {
+      "question": "What is the crossover current, above which shot noise beats the Johnson noise of a 1 kΩ load at 300 K?",
+      "options": [
+        "51.7 µA",
+        "51.7 nA",
+        "4.07 nA",
+        "1 mA"
+      ],
+      "answer": "51.7 µA",
+      "explanation": "Setting 2eI equal to 4kT/R gives I = 2kT/(eR) = 51.7 µA for 1 kΩ at 300 K. 51.7 nA is the crossover for a 1 MΩ load, and 4.07 nA is the Johnson noise current itself in 1 MHz, not a crossover."
+    },
+    {
+      "question": "A telegraph trap jumps up at 100 per second and down at 300 per second. What fraction of the time is it up?",
+      "options": [
+        "0.25",
+        "0.75",
+        "0.33",
+        "0.5"
+      ],
+      "answer": "0.25",
+      "explanation": "The fraction up is γu/(γu + γd) = 100/400 = 0.25. It leaves the up state quickly (down rate 300) and the down state slowly (up rate 100), so it spends most of its time down. 0.75 swaps the two rates."
+    },
+    {
+      "question": "Why do many traps with rates spread evenly in log rate produce 1/f noise?",
+      "options": [
+        "Their Lorentzians, each flat then falling as 1/f², overlap and add to a spectrum falling as 1/f between the slowest and fastest corners",
+        "Each trap produces 1/f noise on its own",
+        "The traps cancel each other's noise except at low frequency",
+        "1/f noise comes only from the amplifier, not from traps"
+      ],
+      "answer": "Their Lorentzians, each flat then falling as 1/f², overlap and add to a spectrum falling as 1/f between the slowest and fastest corners",
+      "explanation": "One trap gives a Lorentzian, not 1/f. Spreading the corners evenly over decades of rate lets each trap fill in the gap between its neighbours, so the sum falls as 1/f. With one trap per decade the sum is already within 12% of 1/f."
+    },
+    {
+      "question": "Noise has a 1/f corner at 1 kHz on a white floor. You can measure a slow signal near 1 Hz or chop it and measure at 10 kHz with a lock-in. By about how much does chopping lower the rms noise?",
+      "options": [
+        "About 30 times",
+        "About 1,000 times",
+        "About 10,000 times",
+        "Not at all, the lock-in removes all noise anyway"
+      ],
+      "answer": "About 30 times",
+      "explanation": "The density is Sw(1 + fc/f): 1,001 Sw at 1 Hz and 1.1 Sw at 10 kHz. The rms noise goes as the square root of the density, √(1001/1.1) = 30.2. A thousand is the ratio of the densities, not of the rms noise, and a lock-in still sees the noise at its own frequency."
+    }
+  ]
+}

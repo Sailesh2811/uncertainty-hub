@@ -11,7 +11,7 @@
   --ln-pad: clamp(1.25rem, 2.5vw, 2.25rem);
   --ln-max: 104rem;
   --ln-hair: color-mix(in srgb, var(--border-strong) 70%, transparent);
-  --ln-radius: 6px;
+  --ln-radius: 14px;
 }
 
 .learn-page {
@@ -439,7 +439,7 @@ a.learn-result-hit:focus-visible {
   place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--surface-soft);
   color: var(--_track-color);
 }
@@ -616,7 +616,9 @@ a.learn-result-hit:focus-visible {
   font-size: var(--bill-2);
   line-height: 0.8;
   color: var(--accent);
-  min-width: 2ch;
+  /* Wide enough for "10.5", so titles start on the same x across a row
+     whether the card is numbered 01, 10.1 or E. */
+  min-width: 2.7ch;
 }
 
 /* Room for the longest title and subtitle in a row, so the topic lists start
@@ -879,7 +881,7 @@ a.learn-result-hit:focus-visible {
   width: min(56rem, 100%);
   max-height: min(92vh, 60rem);
   margin: 0;
-  border-radius: 12px;
+  border-radius: 16px;
   box-shadow: var(--shadow-lg);
   animation: learn-dialog-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -1030,7 +1032,7 @@ a.learn-result-hit:focus-visible {
   .learn-dialog-scrim { place-items: end center; padding: 0; }
   .learn-panel.learn-dialog {
     max-height: 94vh;
-    border-radius: 12px 12px 0 0;
+    border-radius: 16px 16px 0 0;
     /* On a phone the header and the topics scroll together; pinning the
        header left less than half the sheet for the list. */
     overflow-y: auto;
@@ -1328,3 +1330,140 @@ a.learn-result-hit:focus-visible {
 .learn-dialog-access p { margin: 0; }
 .learn-dialog-access strong { color: var(--text-primary); }
 .learn-dialog-access-error { flex-basis: 100%; color: var(--danger); }
+
+/* ── The AICTE curriculum (2026-10-29) ─────────────────────────────────────
+   A section per semester and one for the electives. Planned lessons are
+   drawn quieter by a colour step and a dashed segment, never by opacity on
+   the row, so their text keeps its contrast. */
+
+.learn-sections {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.75rem, 4vw, 2.75rem);
+}
+
+.learn-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.learn-section-title {
+  margin: 0;
+  font-family: var(--font-bill);
+  font-size: var(--bill-4);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: var(--bill-tracking);
+  color: var(--text-primary);
+}
+
+.learn-section-blurb {
+  margin: 0;
+  max-width: 62ch;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.learn-card-billing {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.learn-card-number { white-space: nowrap; }
+
+.learn-card-topic.is-planned {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.learn-card-seg.is-planned {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.learn-lesson.is-planned { cursor: default; }
+.learn-lesson.is-planned:hover { background: transparent; }
+.learn-lesson.is-planned .learn-lesson-title {
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.learn-syllabus,
+.learn-see-also,
+.learn-refs {
+  margin: 0;
+  padding: 0.7rem clamp(1rem, 2.6vw, 1.75rem) 0.9rem calc(clamp(1rem, 2.6vw, 1.75rem) + 1.1rem);
+  display: grid;
+  gap: 0.35rem;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.learn-see-also { list-style: none; padding-left: clamp(1rem, 2.6vw, 1.75rem); }
+.learn-see-also li { display: flex; flex-wrap: wrap; gap: 0.2rem 0.6rem; align-items: baseline; }
+.learn-see-also a { color: var(--accent); }
+.learn-see-also-where {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.learn-refs { font-family: var(--font-serif); }
+
+.learn-dialog-cap svg { vertical-align: -1px; margin-right: 0.3rem; }
+
+.learn-institution {
+  list-style: none;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--ln-hair);
+}
+
+.learn-institution-item {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0.3rem 1rem;
+  align-items: start;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--ln-hair);
+}
+
+.learn-institution-code {
+  font-family: var(--font-bill);
+  font-size: var(--bill-6);
+  line-height: 1.1;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.learn-institution-text { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+
+.learn-institution-title {
+  font-family: var(--font-bill);
+  font-size: var(--bill-6);
+  line-height: 1.1;
+  letter-spacing: var(--bill-tracking);
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.learn-institution-meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.learn-institution-note { font-size: var(--text-sm); color: var(--text-secondary); }
+
+.learn-institution-go { grid-column: 2; justify-self: start; }
+
+@media (min-width: 720px) {
+  .learn-institution-item { grid-template-columns: 5rem minmax(0, 1fr) auto; align-items: center; }
+  .learn-institution-go { grid-column: 3; }
+}

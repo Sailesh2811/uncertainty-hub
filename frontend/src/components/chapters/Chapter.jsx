@@ -531,6 +531,33 @@ export function Takeaway({ children }) {
 }
 
 /**
+ * A short program shown as text, for the QTM 05 Programming chapters.
+ *
+ * `code` is the program, `output` (optional) what it prints, and `title` a
+ * one-line label such as the file name or what the program does. It sits in a
+ * Split beside the Prose that explains it, like a figure, but it is not a
+ * numbered figure: code is read line by line, not looked at. Text inside
+ * <pre>/<code> is exempt from the raw-maths check in chapterLayout.test.jsx,
+ * so `x**2` and `qt.sigmaz()` may be written as they are typed; the title is
+ * set in <code> too, so a file name such as `bell_pair.py` is not read as maths.
+ */
+export function CodeListing({ title, code, output, language = 'python' }) {
+  const labelId = useId()
+  return (
+    <div className="chapter-code" role="group" aria-labelledby={title ? labelId : undefined}>
+      {title && <p className="chapter-code-title" id={labelId}><code>{title}</code></p>}
+      <pre className="chapter-code-body"><code data-language={language}>{String(code).replace(/\n$/, '')}</code></pre>
+      {output != null && (
+        <>
+          <p className="chapter-code-output-label">Prints</p>
+          <pre className="chapter-code-output"><code>{String(output).replace(/\n$/, '')}</code></pre>
+        </>
+      )}
+    </div>
+  )
+}
+
+/**
  * The last thing on the page before the lab: what this chapter settled, and —
  * just as important — what it deliberately did not.
  *

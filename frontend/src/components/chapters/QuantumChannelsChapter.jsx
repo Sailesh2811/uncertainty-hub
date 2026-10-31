@@ -28,8 +28,9 @@ import QcClone from './figures/QcClone.jsx'
 import './chapters.css'
 
 /**
- * Quantum channels, the second chapter of the Quantum Information Theory
- * course.
+ * Quantum channels, in QTM 04 Classical and Quantum Information Theory: the
+ * first quantum chapter after the classical pair (shannon_entropy,
+ * channel_coding), and the one distance_measures and quantum_entropy assume.
  *
  * The noise lesson described four noise processes as rules on the Bloch
  * vector. The density matrices lesson supplied ρ. This chapter writes every
@@ -298,6 +299,14 @@ export default function QuantumChannelsChapter({ page = 0 }) {
             with a large enough environment. This is called the Stinespring
             picture. It explains why channels are the right description: noise
             is ordinary quantum evolution of a system we cannot see all of.
+          </p>
+          <p>
+            Trace out the qubit instead of E and you get a second channel, the
+            complementary channel: it gives what the environment ends up
+            holding. For a pure input the pair stays pure, so the qubit and E
+            end with the same nonzero eigenvalues. Damping with p = 1/4 on |1⟩
+            leaves the qubit with eigenvalues 1/4 and 3/4, and E with 3/4 and
+            1/4. Whatever the qubit loses, E has.
           </p>
         </Prose>
 
@@ -722,7 +731,7 @@ export default function QuantumChannelsChapter({ page = 0 }) {
         settled={[
           'Apply a channel from its Kraus operators and check completeness.',
           'Write a qubit channel as r → M r + c and draw its ellipsoid.',
-          'Build a channel from a unitary on the qubit and its environment.',
+          'Build a channel from a unitary on the qubit and its environment, and read off its complementary channel.',
           'Recognise two Kraus sets that are the same channel.',
           'Test a map for complete positivity on half of Φ+.',
           'Prove no-cloning from linearity.',
@@ -734,11 +743,15 @@ export default function QuantumChannelsChapter({ page = 0 }) {
           },
           {
             k: 'How much a channel destroys',
-            v: 'Entropy measures how mixed a state is and how much information a channel loses. That comes two lessons on.',
+            v: <>Entropy measures how mixed a state is and how much information a channel loses. That comes two lessons on, in <LessonLink id="quantum_entropy" />, and <LessonLink id="quantum_channel_capacity" /> uses the complementary channel to count what a channel can still carry.</>,
           },
           {
             k: 'Undoing a channel',
             v: <>Some channels can be reversed on part of the state space. That is what <LessonLink id="quantum_error_correction" /> does: it picks a subspace on which the likely Kraus operators can be told apart and undone.</>,
+          },
+          {
+            k: 'Further reading',
+            v: 'Nielsen and Chuang, Quantum Computation and Quantum Information, Sections 8.2 (the operator-sum form, the environment picture, freedom in the Kraus operators) and 8.3 (the standard qubit channels). Wilde, Quantum Information Theory, on Choi, Stinespring and complementary channels. Manenti and Motta, Quantum Information Science, on open systems and noise.',
           },
         ]}
       />

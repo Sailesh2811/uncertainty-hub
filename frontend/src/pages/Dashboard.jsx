@@ -75,11 +75,11 @@ function Figure({ value, label, sub, to }) {
   )
 }
 
-/** "Course 1: Quantum Foundations, lesson 2 of 5", from the course model. */
+/** "QTM 10.1: Quantum Computation 1, lesson 2 of 7", from the course model. */
 function resumeMeta(next) {
   const course = courseFor(next.id)
   if (!course) return next.track.topic
-  return `Course ${course.number}: ${course.title} · lesson ${course.lessons.indexOf(next.id) + 1} of ${course.lessons.length}`
+  return `${course.code === 'Elective' ? course.short : course.code}: ${course.title} · lesson ${course.lessons.indexOf(next.id) + 1} of ${course.lessons.length}`
 }
 
 /**
@@ -528,13 +528,13 @@ export default function Dashboard() {
           </header>
 
           <ul className="record-courses">
-            {COURSES.map(course => {
+            {COURSES.filter(course => course.lessons.length).map(course => {
               const lessons = courseLessons(course)
               const done = lessons.filter(l => completed.has(l.id)).length
               const span = courseSpan(course).map(k => LEVEL_WORD[k] || k)
               const levels = span.length > 1 ? `${span[0]} to ${span[span.length - 1]}` : span[0]
               const isCurrent = currentCourse?.key === course.key
-              const isDone = done === lessons.length
+              const isDone = done === lessons.length && !course.planned.length
               return (
                 <li key={course.key}>
                   <details
@@ -542,7 +542,7 @@ export default function Dashboard() {
                     open={isCurrent || undefined}
                   >
                     <summary>
-                      <span className="record-course-num">{course.number}</span>
+                      <span className="record-course-num">{course.code === 'Elective' ? 'E' : course.code.replace('QTM ', '')}</span>
                       <span className="record-course-id">
                         <span className="record-course-title">
                           {course.title}

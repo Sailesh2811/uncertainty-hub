@@ -1,5 +1,6 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import { Link } from 'react-router-dom'
 import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
@@ -27,7 +28,10 @@ import VariationalRecap from './figures/VariationalRecap.jsx'
 import './chapters.css'
 
 /**
- * Quantum Chemistry, the research track's fourth hand-built chapter.
+ * Quantum Chemistry, lesson 3 of the Advanced Quantum Algorithms elective
+ * (AICTE, 2026-10), written as the research track's fourth hand-built
+ * chapter. The elective's capstone, the VQE ground state project, is this
+ * lesson's calculation run end to end.
  *
  * This is the application everyone reaches for first when asked what a
  * quantum computer is for, which is exactly why it deserves a chapter that
@@ -77,7 +81,7 @@ const RECAP = [
 const RECORD = [
   { k: 'Assumes', v: <>The loop from <LessonLink id="vqe" />, and its idea that a Hamiltonian is a matrix whose lowest eigenvalue you want. <LessonLink id="hamiltonian_simulation" /> for a Hamiltonian written as a sum of Pauli terms</> },
   { k: 'Figures', v: '5: four computed from a real electronic structure calculation run in the page, and a closing recap table' },
-  { k: 'Ends with', v: 'A guided lab and this course\'s open research questions' },
+  { k: 'Ends with', v: 'A guided lab and this lesson\'s open research questions' },
 ]
 
 export default function QuantumChemistryChapter({ page = 0 }) {
@@ -473,7 +477,7 @@ export default function QuantumChemistryChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede="Every open question below is one this chapter's own figures ran into directly, which is why it belongs here rather than in a closing paragraph."
+        lede={<>Every open question below is one this chapter's own figures ran into directly, which is why it belongs here rather than in a closing paragraph. The elective capstone, the <Link to="/projects/vqe-ground-state-chemistry" className="lesson-link">VQE ground state project</Link>, runs this calculation for H2 and LiH. Next in the elective is <LessonLink id="quantum_walks" />.</>}
         settled={[
           'Write down a molecular Hamiltonian and say what the Born-Oppenheimer approximation removed from it.',
           'Name correlation energy as the target, and show with a real calculation that the mean-field answer misses it by more than chemistry can tolerate.',
@@ -497,6 +501,10 @@ export default function QuantumChemistryChapter({ page = 0 }) {
           {
             k: 'Fault-tolerant resource estimates',
             v: 'The estimates for a useful instance have fallen by several orders of magnitude over the past decade and are still large. Where they settle decides when, and whether, this becomes practical.',
+          },
+          {
+            k: 'Further reading',
+            v: 'McArdle et al., "Quantum computational chemistry", Reviews of Modern Physics 92, 015003 (2020); Szabo and Ostlund, Modern Quantum Chemistry, for Hartree-Fock and correlation energy; Peruzzo et al., Nature Communications 5, 4213 (2014), the first VQE experiment.',
           },
         ]}
       />

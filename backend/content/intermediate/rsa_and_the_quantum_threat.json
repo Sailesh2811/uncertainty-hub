@@ -1,0 +1,163 @@
+{
+  "id": "rsa_and_the_quantum_threat",
+  "title": "RSA and the Quantum Threat",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/RsaThreatChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/pqc/rsa.js, which takes the classical half of Shor's algorithm from lib/quantum/shor.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "rsa_lab",
+    "section_title": "RSA bench",
+    "section_subtitle": "Make toy RSA keys, factor moduli three ways, and attack textbook RSA. Every key here is a toy and not secure.",
+    "try_this": [
+      "Build the textbook key from p = 61, q = 53 and e = 17, and encrypt the message 65.",
+      "Factor 3233 by trial division, by Pollard rho, and from the order of a = 3.",
+      "Multiply a ciphertext by 2 to the e and see what the receiver decrypts."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "rsa_exp_1",
+      "title": "Build and use the textbook key",
+      "goal": "Make an RSA key from two small primes, encrypt and sign a message, and see when a choice of e has no key.",
+      "predict": {
+        "question": "The public key is N = 3233 and e = 17. Which number must the owner keep secret?",
+        "options": [
+          "d, the private exponent",
+          "N, the modulus",
+          "e, the public exponent"
+        ],
+        "answer": "d, the private exponent",
+        "explanation": "N and e are published so anyone can encrypt. d undoes the encryption, so it stays private, along with p, q and φ(N), from any of which d follows."
+      },
+      "steps": [
+        "Choose the Keys bench. Set p = 61, q = 53 and e = 17, and type the message 65.",
+        "Read the modulus N = 3,233, φ(N) = 3,120 and the private exponent d = 2,753.",
+        "Read the ciphertext c = 2,790 and check that it decrypts to 65.",
+        "Read the signature s = 588 and check that Signature verifies reads Yes.",
+        "Set e = 3. Read the No key message: 3 shares a factor with φ(N) = 3120, so it has no inverse."
+      ]
+    },
+    {
+      "id": "rsa_exp_2",
+      "title": "Factor 3233 three ways",
+      "goal": "Compare trial division, Pollard rho and Shor's reduction from an order, and see one way the reduction fails.",
+      "predict": {
+        "question": "For N = 3233, the base a = 2 has the even order 780. Does it give the factors?",
+        "options": [
+          "No, because 2 to the 390 is −1 mod 3233",
+          "Yes, every even order gives the factors",
+          "No, because 780 is too large"
+        ],
+        "answer": "No, because 2 to the 390 is −1 mod 3233",
+        "explanation": "An even order is needed but not enough. 2 to the 390 mod 3233 is 3232, which is −1, so a to the r/2 + 1 is 0 and the gcds give only 1 and N. Another base is tried."
+      },
+      "steps": [
+        "Choose the Attack bench and the modulus 3233 = 61 × 53.",
+        "Read 27 trial divisions and 6 Pollard rho steps, and the factor found, 53.",
+        "Under Shor's reduction keep a = 2. Read the order r = 780, a to the r/2 mod N = 3232, and Factors from the gcds: none.",
+        "Set a = 3. Read r = 260, a to the r/2 mod N = 794, and the factors 53 × 61. Read Bases that work: 1950 of 3119.",
+        "Choose the modulus 1,000,036,000,099. Read 500,002 trial divisions against 478 Pollard rho steps, and notice that the lab offers no base: its orders are too long to step through."
+      ]
+    },
+    {
+      "id": "rsa_exp_3",
+      "title": "Attack textbook RSA",
+      "goal": "See why RSA without padding is unsafe: a guessable message can be found, and a ciphertext can be changed without being read.",
+      "predict": {
+        "question": "The ciphertext of 65 is multiplied by 2 to the 17 mod 3233. What does the receiver decrypt?",
+        "options": [
+          "130",
+          "65",
+          "Nothing sensible: tampering breaks decryption"
+        ],
+        "answer": "130",
+        "explanation": "(2 × 65) to the e is 2 to the e times 65 to the e, so multiplying the ciphertext by 2 to the e multiplies the message by 2. Textbook RSA is malleable; padding is what stops this."
+      },
+      "steps": [
+        "Choose the Flaws bench. Under the secret message choose Yes (1).",
+        "Read the ciphertext seen, 1, and the attacker's matching guess, 1.",
+        "Choose Bid 42. Read the ciphertext 2,557 and the matching guess 42.",
+        "Set the multiplier k = 2. Read the original ciphertext of 65, 2,790, the tampered ciphertext 3,017, and Receiver decrypts 130.",
+        "Set k = 10. Read the tampered ciphertext 2,655 and Receiver decrypts 650."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "An RSA key has N = 3233, φ(N) = 3120 and e = 17. What is the private exponent d?",
+      "options": [
+        "2753",
+        "3120",
+        "17",
+        "3233"
+      ],
+      "answer": "2753",
+      "explanation": "d is the inverse of e mod φ(N): 17 × 2753 = 46,801 = 15 × 3120 + 1. Using N instead of φ(N) is the common slip; the inverse is taken mod φ(N)."
+    },
+    {
+      "question": "Textbook RSA encrypts the same message twice with the same key. What do the two ciphertexts look like?",
+      "options": [
+        "They are identical",
+        "They are different random-looking numbers",
+        "The second is the square of the first",
+        "They differ by N"
+      ],
+      "answer": "They are identical",
+      "explanation": "Textbook RSA is deterministic: c = m to the e mod N has no randomness, so an attacker can encrypt guesses and compare. OAEP padding adds randomness so the same message never encrypts the same way twice."
+    },
+    {
+      "question": "An attacker learns the primes p and q behind a public key. What can they do?",
+      "options": [
+        "Compute d, then decrypt messages and forge signatures",
+        "Only verify signatures, which anyone can already do",
+        "Nothing, because d is never sent",
+        "Decrypt messages but not sign them"
+      ],
+      "answer": "Compute d, then decrypt messages and forge signatures",
+      "explanation": "From p and q they get φ(N) = (p − 1)(q − 1), and d = e⁻¹ mod φ(N) by extended Euclid. d does both jobs: decrypting and signing. That is why factoring N breaks RSA completely."
+    },
+    {
+      "question": "In Shor's reduction for N = 21, the base a = 2 has order r = 6. Which factors do the two gcds give?",
+      "options": [
+        "3 and 7",
+        "2 and 21",
+        "1 and 21",
+        "None, because 6 is even"
+      ],
+      "answer": "3 and 7",
+      "explanation": "2 to the 3 = 8. gcd(8 − 1, 21) = 7 and gcd(8 + 1, 21) = 3. An even order is what the method needs; it fails only when r is odd or a to the r/2 is −1 mod N."
+    },
+    {
+      "question": "341 = 11 × 31 passes Fermat's test with base 2. What does Miller-Rabin with base 2 conclude?",
+      "options": [
+        "Composite, because it finds a square root of 1 other than ±1",
+        "Probably prime, like Fermat's test",
+        "Composite, because 2 divides 341",
+        "It cannot decide with only one base"
+      ],
+      "answer": "Composite, because it finds a square root of 1 other than ±1",
+      "explanation": "340 = 4 × 85 and 2 to the 85 mod 341 = 32, then 32 squared mod 341 = 1. A prime has no square root of 1 other than 1 and −1, so 341 is composite. Fermat's test only looks at the final 1 and misses this."
+    },
+    {
+      "question": "Doubling an RSA key from 1024 to 2048 bits makes Shor's algorithm about how much more expensive?",
+      "options": [
+        "About 8 times",
+        "About a billion times",
+        "About 2 times",
+        "It makes Shor's algorithm impossible"
+      ],
+      "answer": "About 8 times",
+      "explanation": "Shor's gate count grows as the cube of the key length, and 2 cubed is 8. The number field sieve's work grows by about a billion over the same step, which is why longer keys stop classical attackers but not quantum ones."
+    },
+    {
+      "question": "Which of these would a large quantum computer break?",
+      "options": [
+        "RSA, Diffie-Hellman and elliptic curve cryptography",
+        "Only RSA",
+        "AES-256",
+        "SHA-256 hash functions"
+      ],
+      "answer": "RSA, Diffie-Hellman and elliptic curve cryptography",
+      "explanation": "Shor's period finding solves factoring and discrete logarithms, and these three rest on one or the other. AES-256 and SHA-256 face only Grover's square-root speed-up, so AES-256 keeps about 128 bits of security."
+    }
+  ]
+}

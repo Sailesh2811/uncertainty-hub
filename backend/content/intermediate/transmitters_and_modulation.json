@@ -1,0 +1,164 @@
+{
+  "id": "transmitters_and_modulation",
+  "title": "Transmitters and Modulation",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/TransmittersChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/comm/transmitters.js (LEDs, the laser rate equations, linewidth, the Mach-Zehnder modulator, constellations and symbol error rates). The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "transmitter_lab",
+    "section_title": "Transmitter bench",
+    "section_subtitle": "Drive a laser and step its current, bias a Mach-Zehnder modulator, and send noisy symbols of five formats.",
+    "try_this": [
+      "On the laser bench, step from 0 mA and then from 28 mA to 30 mA, and compare the delay and the ringing.",
+      "On the modulator bench, keep the bias at 2 V and raise the swing from 2 V to 4 V.",
+      "On the constellation bench, send 16-QAM and 64-QAM at the same SNR and count the wrong symbols."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "tx_exp_1",
+      "title": "Threshold, delay and ringing",
+      "goal": "Find the threshold on the LI curve, then see how the bias current before a step changes the delay and the ringing.",
+      "predict": {
+        "question": "You step the drive to 30 mA, once from 0 mA and once from a bias of 10 mA, still below the 14.29 mA threshold. How does the delay before the light appears change?",
+        "options": [
+          "It is shorter from 10 mA",
+          "It is the same from both",
+          "It is longer from 10 mA"
+        ],
+        "answer": "It is shorter from 10 mA",
+        "explanation": "Light appears only once the carrier density reaches threshold. Starting from 10 mA, the carriers are already part of the way there, so they reach threshold sooner: the formula gives 0.48 ns against 1.29 ns from zero."
+      },
+      "steps": [
+        "Open the laser bench. Set the current to 10 mA. Read power 0.00 mW: the threshold is 14.29 mA.",
+        "Set the current to 30 mA. Read power 3.77 mW, which is 5.76 dBm.",
+        "Keep Step to at 30 mA and set the bias to 0 mA. Read half power at 1.42 ns, threshold reached by formula at 1.29 ns, and peak power 23.62 mW.",
+        "Set the bias to 10 mA. Read half power at 0.61 ns and the formula 0.48 ns.",
+        "Set the bias to 28 mA. Read half power: already lasing, and ringing 3.98 GHz, equal to the small-signal fR of 3.98 GHz.",
+        "Set Step to 40 mA with the bias at 28 mA. Read ringing 5.07 GHz against the small-signal fR of 5.09 GHz: more photons, faster ringing."
+      ]
+    },
+    {
+      "id": "tx_exp_2",
+      "title": "Biasing a modulator",
+      "goal": "See how the bias, the swing and the visibility of a Mach-Zehnder modulator set the extinction ratio.",
+      "predict": {
+        "question": "A modulator with visibility 0.99 is biased at quadrature, 2 V, and driven with the full 4 V swing. What extinction ratio does it reach?",
+        "options": [
+          "About 23 dB",
+          "Infinite",
+          "About 7.7 dB"
+        ],
+        "answer": "About 23 dB",
+        "explanation": "With perfect visibility the full swing would reach zero transmission and an infinite ratio. With v = 0.99 the null leaks 0.005, so the best ratio is (1 + v)/(1 − v) = 199, which is 23.0 dB."
+      },
+      "steps": [
+        "Open the modulator bench. Set the bias to 2 V, the swing to 2 V and the visibility to v = 1. Read levels 0.854 and 0.146 and an extinction ratio of 7.7 dB.",
+        "Set the swing to 4 V. Read levels 1.000 and 0.000 and an infinite extinction ratio.",
+        "Choose v = 0.99. Read levels 0.995 and 0.005 and 23.0 dB.",
+        "Choose v = 0.95. Read 15.9 dB.",
+        "Choose v = 1 again, set the bias to 4 V and the swing to 4 V. Read both levels 0.500 and 0.0 dB: equal powers. The two fields have opposite signs, which is how a modulator biased at its null makes BPSK."
+      ]
+    },
+    {
+      "id": "tx_exp_3",
+      "title": "Noise on a constellation",
+      "goal": "Send seeded symbols through noise and compare the measured symbol error rate with the theory, for formats that carry more bits.",
+      "predict": {
+        "question": "At the same SNR of 18 dB, you send 4,000 symbols of 16-QAM and 4,000 of 64-QAM. How do their wrong-symbol counts compare?",
+        "options": [
+          "64-QAM makes over a hundred times as many",
+          "They make about the same number",
+          "16-QAM makes more"
+        ],
+        "answer": "64-QAM makes over a hundred times as many",
+        "explanation": "At the same average energy, 64-QAM packs its points closer: the minimum distance is 0.309 against 0.632. Noise that rarely pushes a 16-QAM symbol across a boundary often pushes a 64-QAM one. Seed 1 gives 3 wrong for 16-QAM and 559 for 64-QAM."
+      },
+      "steps": [
+        "Open the constellation bench. Choose 16-QAM, SNR 14 dB and seed 1. Read 138 of 4,000 wrong, a measured rate of 0.03450 against the theory 0.0372.",
+        "Set the SNR to 18 dB. Read 3 of 4,000 wrong, 0.00075 against 5.73 × 10⁻⁴.",
+        "Choose seed 3. Read 4 of 4,000: at such small counts the measurement scatters.",
+        "Choose seed 1 and 64-QAM at 18 dB. Read 559 of 4,000, 0.13975 against the theory 0.140.",
+        "Choose QPSK at 8 dB. Read 48 of 4,000, 0.01200 against 0.0120."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Why does a laser's output rise steeply only above a threshold current?",
+      "options": [
+        "Below threshold the gain from stimulated emission does not yet cover the cavity losses",
+        "Below threshold the current is too small to make any electron-hole pairs",
+        "The facets only start reflecting above threshold",
+        "Spontaneous emission switches off above threshold"
+      ],
+      "answer": "Below threshold the gain from stimulated emission does not yet cover the cavity losses",
+      "explanation": "Pairs recombine at any current, but mostly by spontaneous emission in random directions. Lasing starts when the gain from stimulated emission equals the cavity loss rate, 1/τp. Above that the carrier density stops rising and each extra electron makes light in the mode."
+    },
+    {
+      "question": "The lesson's laser has a threshold of 14.29 mA and a slope of 0.240 mW per mA. What power does it give at 30 mA?",
+      "options": [
+        "3.77 mW",
+        "7.20 mW",
+        "0.240 mW",
+        "14.3 mW"
+      ],
+      "answer": "3.77 mW",
+      "explanation": "Only the current above threshold makes laser light: 0.240 × (30 − 14.29) = 3.77 mW. Multiplying the slope by the full 30 mA, 7.20 mW, forgets the threshold."
+    },
+    {
+      "question": "A laser biased at 28 mA is stepped to 30 mA. Its output rings at 3.98 GHz. Stepping to 40 mA instead, the ringing is faster. Why?",
+      "options": [
+        "The relaxation frequency grows as the square root of the photon density, which is larger at 40 mA",
+        "A larger step always rings faster, whatever the final current",
+        "The carrier lifetime gets shorter at 40 mA",
+        "The photon lifetime grows at 40 mA"
+      ],
+      "answer": "The relaxation frequency grows as the square root of the photon density, which is larger at 40 mA",
+      "explanation": "The small-signal formula is fR = √(A S0/τp)/2π, and S0 grows with I − Ith. At 40 mA it gives 5.09 GHz. A large step from zero rings slower than the formula, not faster, because the formula holds only for small changes."
+    },
+    {
+      "question": "The modified Schawlow-Townes linewidth of a laser is 10.6 MHz at 3.77 mW. What is it at four times the power?",
+      "options": [
+        "About 2.6 MHz",
+        "About 42 MHz",
+        "About 5.3 MHz",
+        "Still 10.6 MHz"
+      ],
+      "answer": "About 2.6 MHz",
+      "explanation": "The linewidth falls as 1/P: more photons in the cavity make each random spontaneous photon matter less. Four times the power gives a quarter of the linewidth. Halving it (5.3 MHz) would be a 1/√P law, which is not what the formula says."
+    },
+    {
+      "question": "Why do long, fast fibre links use an external Mach-Zehnder modulator rather than switching the laser current?",
+      "options": [
+        "Switching the current chirps the frequency, and the chirp spreads pulses in the fibre",
+        "A laser cannot be switched faster than 1 MHz",
+        "An external modulator adds optical power",
+        "External modulation makes the laser linewidth zero"
+      ],
+      "answer": "Switching the current chirps the frequency, and the chirp spreads pulses in the fibre",
+      "explanation": "In a directly modulated laser the carrier density changes with the current, which shifts the refractive index and so the frequency: a chirp of several GHz on each edge. Dispersion turns that into spread pulses. The modulator leaves the laser on steadily and changes only the light passing through."
+    },
+    {
+      "question": "At the same average symbol energy, which format has the largest minimum distance between points?",
+      "options": [
+        "BPSK",
+        "QPSK",
+        "16-QAM",
+        "OOK"
+      ],
+      "answer": "BPSK",
+      "explanation": "BPSK puts its two points at +1 and −1, a distance of 2. QPSK and OOK have 1.414 and 16-QAM 0.632. OOK spends half its symbols at zero, so for the same average energy its two points are closer than BPSK's."
+    },
+    {
+      "question": "A dual-polarisation 16-QAM signal runs at 60 GBd. What is its raw bit rate, before error-correction overhead?",
+      "options": [
+        "480 Gb/s",
+        "240 Gb/s",
+        "960 Gb/s",
+        "120 Gb/s"
+      ],
+      "answer": "480 Gb/s",
+      "explanation": "Bit rate = symbol rate × bits per symbol × polarisations = 60 × 4 × 2 = 480 Gb/s. Forgetting the second polarisation gives 240 Gb/s. After error correction and framing, such a signal carries about 400 Gb/s of data."
+    }
+  ]
+}

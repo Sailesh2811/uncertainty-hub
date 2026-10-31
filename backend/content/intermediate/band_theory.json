@@ -1,0 +1,119 @@
+{
+  "id": "band_theory",
+  "title": "Band Theory",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/BandTheoryChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/materials/bands.js (band gaps with temperature, effective densities of states, intrinsic and doped carrier densities, the p-n junction, GaAs quantum wells, detector cutoffs and dot charging energies). The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "band_structure_lab",
+    "section_title": "Band structure bench",
+    "section_subtitle": "Count the carriers in silicon, germanium and gallium arsenide, bias a p-n junction, and shape a quantum well.",
+    "try_this": [
+      "On the Carriers bench, compare ni for the three materials at 300 K.",
+      "Dope silicon with 10¹⁶ donors and cool it from 300 K to 4 K.",
+      "On the Junction bench, apply a reverse bias and watch the depletion width grow.",
+      "On the Quantum well bench, narrow the well from 20 nm to 2 nm and count the levels."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "bt_exp_1",
+      "title": "The gap sets the carriers",
+      "goal": "See how the band gap and the temperature set the intrinsic carrier density of a pure semiconductor.",
+      "predict": {
+        "question": "At 300 K, which pure crystal has the most free electrons per cm³: germanium (gap 0.66 eV), silicon (1.12 eV) or gallium arsenide (1.42 eV)?",
+        "options": ["Germanium", "Silicon", "Gallium arsenide", "All three about the same"],
+        "answer": "Germanium",
+        "explanation": "The density falls as exp(−Eg/2kT), so the smallest gap wins by a wide margin. Germanium has about 2,100 times more carriers than silicon, and silicon about 3,850 times more than gallium arsenide."
+      },
+      "steps": [
+        "Open the Carriers bench. Set donors to None and the temperature to 300 K.",
+        "Choose Silicon. Read Eg = 1.1245 eV and ni = 8.14 × 10⁹ per cm³.",
+        "Choose Germanium. Read ni = 1.72 × 10¹³ per cm³.",
+        "Choose Gallium arsenide. Read ni = 2.11 × 10⁶ per cm³.",
+        "Choose Silicon again and set 400 K. Read Eg = 1.0969 eV and ni = 4.29 × 10¹² per cm³, about 530 times the 300 K value.",
+        "Set 77 K. Read ni: below 1 per cm³. Cold, pure silicon has no free carriers at all."
+      ]
+    },
+    {
+      "id": "bt_exp_2",
+      "title": "Donors and freeze-out",
+      "goal": "See how donors set the electron density at room temperature, and how they take their electrons back in the cold.",
+      "predict": {
+        "question": "Silicon with 10¹⁶ phosphorus donors per cm³ holds 10¹⁶ free electrons at 300 K. You cool it to 4 K. What happens to the free electron density?",
+        "options": ["It falls to essentially zero", "It stays at 10¹⁶", "It doubles", "It falls to the intrinsic density at 300 K"],
+        "answer": "It falls to essentially zero",
+        "explanation": "Each donor binds its electron by 45 meV, which is 131 kT at 4 K. With so little thermal energy the electrons fall back onto their donors: freeze-out. The doping has not changed, only the number of donors that are ionised."
+      },
+      "steps": [
+        "Open the Carriers bench. Choose Silicon, 300 K and 10¹⁶ donors.",
+        "Read n = 9.96 × 10¹⁵ per cm³, holes p = 6648 per cm³, Ec − EF = 0.205 eV and 99.6% of donors ionised.",
+        "Set 77 K. Read n = 3.64 × 10¹⁵ per cm³ and 36.4% ionised: most donors now hold their electrons.",
+        "Set 4 K. Read n: below 1 per cm³, and 0.0% ionised.",
+        "Set 400 K. Read 99.8% ionised and n = 9.98 × 10¹⁵ per cm³: the donors are fully ionised again."
+      ]
+    },
+    {
+      "id": "bt_exp_3",
+      "title": "Squeezing a quantum well",
+      "goal": "See how the width of a GaAs quantum well sets the number and energy of its electron levels.",
+      "predict": {
+        "question": "A GaAs well between Al0.3Ga0.7As barriers is narrowed from 20 nm to 5 nm. What happens to its lowest electron level and to the number of bound levels?",
+        "options": ["The lowest level rises and there are fewer levels", "The lowest level falls and there are more levels", "The lowest level rises and there are more levels", "Nothing changes, because the barrier height is the same"],
+        "answer": "The lowest level rises and there are fewer levels",
+        "explanation": "Confinement energy grows as the box shrinks, roughly as 1/L². The well depth is fixed by the band offset, so higher levels are pushed out over the top of the barrier and fewer remain bound."
+      },
+      "steps": [
+        "Open the Quantum well bench. Choose x = 0.3 and read the well depth 243.2 meV.",
+        "Set the width to 20 nm. Read 5 bound levels and E1 = 10.5 meV.",
+        "Set 10 nm. Read 3 levels, E1 = 32.5 meV and E2 = 124.8 meV. Compare the infinite well E1 = 56.1 meV.",
+        "Set 5 nm. Read 2 levels and E1 = 82.2 meV.",
+        "Set 2 nm. Read 1 level at E1 = 175.5 meV.",
+        "Keep 10 nm and choose x = 0.1. Read the depth 81.1 meV and E1 = 23.1 meV: a shallower well lets the electron leak further into the barriers."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A crystal's electrons exactly fill its valence band, and the gap to the next band is 5.5 eV. Why does it not conduct?",
+      "options": ["A full band has no empty states for a field to push electrons into", "Its electrons are each bound to one atom", "Its electrons are too heavy to move", "It has no electrons in its valence band"],
+      "answer": "A full band has no empty states for a field to push electrons into",
+      "explanation": "Band electrons are spread over the whole crystal, so they are not stuck to atoms. A current needs electrons to shift into slightly different states, and in a full band every state is taken. With a 5.5 eV gap, heat lifts essentially none across."
+    },
+    {
+      "question": "Band A is sharply curved at its bottom and band B is nearly flat. Which has the lighter effective mass?",
+      "options": ["Band A", "Band B", "They are equal", "It depends on how many electrons are in the band"],
+      "answer": "Band A",
+      "explanation": "m* = ħ²/(d²E/dk²), so a large curvature means a small mass. A flat band, with small curvature, gives a heavy electron. Filling does not change the curvature at the band edge."
+    },
+    {
+      "question": "At 300 K, how does the intrinsic carrier density of germanium (gap 0.66 eV) compare with silicon's (1.12 eV)?",
+      "options": ["About 2,000 times larger", "About twice as large", "About the same", "About 2,000 times smaller"],
+      "answer": "About 2,000 times larger",
+      "explanation": "ni goes as exp(−Eg/2kT). The 0.46 eV smaller gap lowers Eg/2kT by about 9, a factor of several thousand, partly offset by germanium's smaller effective masses, which give it fewer band states. In this lesson's model germanium has 1.72 × 10¹³ per cm³ and silicon 8.14 × 10⁹. A factor of two would follow only if ni were proportional to 1/Eg."
+    },
+    {
+      "question": "Silicon at 300 K is doped with 10¹⁶ donors per cm³, and ni = 8.14 × 10⁹ per cm³. About how many holes per cm³ does it have?",
+      "options": ["About 7 × 10³", "About 8 × 10⁹", "About 10¹⁶", "None at all"],
+      "answer": "About 7 × 10³",
+      "explanation": "The mass action law np = ni² holds in a doped crystal. With n ≈ 10¹⁶, p = (8.14 × 10⁹)²/10¹⁶ = 6.6 × 10³. Doping with donors does not leave the hole density at ni; it pushes it far below."
+    },
+    {
+      "question": "Why are dopant electrons in silicon of no use as carriers at the 10 to 100 mK of a dilution refrigerator?",
+      "options": ["They freeze out onto their donors", "The band gap closes", "They all fall into the valence band", "The donors leave the crystal"],
+      "answer": "They freeze out onto their donors",
+      "explanation": "A phosphorus donor binds its electron by 45 meV, thousands of kT at these temperatures, so the electrons stay bound. This is why silicon quantum dots gather electrons with gates rather than relying on dopants. The gap does not close; it grows slightly as the crystal cools."
+    },
+    {
+      "question": "A silicon p-n junction has 10¹⁷ acceptors per cm³ on the p side and 10¹⁶ donors on the n side. Where does most of the depletion region lie?",
+      "options": ["On the n side", "On the p side", "Equally on both sides", "Outside the junction entirely"],
+      "answer": "On the n side",
+      "explanation": "The two sides hold equal and opposite charge, so Na xp = Nd xn. The lightly doped n side must be ten times wider: 0.306 µm against 0.031 µm. The heavily doped side needs only a thin layer to supply the same charge."
+    },
+    {
+      "question": "A quantum network sends photons at 1550 nm. Which detector material can absorb them?",
+      "options": ["InGaAs, with a 0.75 eV gap", "Silicon, with a 1.12 eV gap", "Gallium arsenide, with a 1.42 eV gap", "Any of these, if cooled enough"],
+      "answer": "InGaAs, with a 0.75 eV gap",
+      "explanation": "A 1550 nm photon carries 0.80 eV. It is absorbed only by a material whose gap is smaller: InGaAs, cutoff 1653 nm. Silicon stops at 1107 nm and GaAs at 873 nm, and cooling widens a gap slightly rather than narrowing it."
+    }
+  ]
+}

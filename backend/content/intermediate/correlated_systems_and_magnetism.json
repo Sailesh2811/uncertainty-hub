@@ -1,0 +1,117 @@
+{
+  "id": "correlated_systems_and_magnetism",
+  "title": "Correlated Systems and Magnetism",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/MagnetismChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/materials/magnetism.js (Zeeman splitting, Curie and Pauli paramagnetism, mean-field ferromagnetism, the Hall effect, two-band magnetoresistance, Faraday isolators, Kerr contrast and the two-site Hubbard model). The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "magnetotransport_lab",
+    "section_title": "Magnetism bench",
+    "section_subtitle": "Line up free spins and read a ferromagnet's magnetisation, measure a Hall voltage and a magnetoresistance, size a Faraday isolator, and solve two electrons on two sites.",
+    "try_this": [
+      "On the magnetisation bench, cool a paramagnet from 300 K to 1 K at 1 T and watch M/Ms jump.",
+      "On the Faraday isolator bench, set the error to 0, 1 and 5 degrees and read the isolation.",
+      "On the Hubbard dimer bench, raise U/t from 0 to 20 and compare J with 4t²/U."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "mg_exp_1",
+      "title": "Free spins and ordered spins",
+      "goal": "See how far a field lines up free spins at different temperatures, then read the spontaneous magnetisation of real ferromagnets.",
+      "predict": {
+        "question": "Gadolinium is a ferromagnet with a Curie temperature of 292 K. With no field, what is its spontaneous magnetisation at 300 K?",
+        "options": ["Zero", "About half of saturation", "Almost full saturation", "Negative"],
+        "answer": "Zero",
+        "explanation": "300 K is above gadolinium's Curie temperature. Above Tc the mean-field equation has only the solution m = 0, so with no field there is no spontaneous magnetisation. Gadolinium is a ferromagnet only on a cool day."
+      },
+      "steps": [
+        "Open the magnetisation bench and choose Paramagnet. Set the field to 1 T and the temperature to 300 K. Read μB B / kT = 0.0022 and M/Ms = 0.0022.",
+        "Set the temperature to 1 K. Read μB B / kT = 0.6717 and M/Ms = 0.5861.",
+        "Set the field to 5 T and the temperature to 2 K. Read M/Ms = 0.9328: nearly every spin is along the field.",
+        "Choose Ferromagnet, then Iron at 300 K. Read the Curie temperature 1,043 K, T/Tc = 0.288 and spontaneous m = 0.9981.",
+        "Choose Gadolinium at 300 K. Read T/Tc = 1.027 and spontaneous m = 0.0000.",
+        "Choose Nickel at 600 K. Read T/Tc = 0.957 and spontaneous m = 0.3532: close to Tc the magnetisation falls fast."
+      ]
+    },
+    {
+      "id": "mg_exp_2",
+      "title": "Hall voltages and magnetoresistance",
+      "goal": "Measure Hall voltages in a metal and a semiconductor, flip the carrier sign, and see when a field changes the resistance.",
+      "predict": {
+        "question": "A metal has only one kind of carrier. By how much does a 1 T field change its resistance, in the Drude model?",
+        "options": ["Not at all", "By about 1%", "By about 100%", "It doubles for every tesla"],
+        "answer": "Not at all",
+        "explanation": "With one kind of carrier the Hall field builds up until it exactly cancels the magnetic force, so the carriers move straight along the bar as if there were no field. Magnetoresistance needs at least two kinds of carrier that one Hall field cannot balance at once."
+      },
+      "steps": [
+        "Open the Hall bar bench. Choose the Copper film with Electrons and set the field to 1 T. Read the Hall voltage −0.737 µV and the Hall coefficient −7.37 × 10⁻¹¹ m³/C.",
+        "Choose the Silicon plate and set the field to 0.1 T. Read the Hall voltage −62.4 mV, from a thousandth of the current.",
+        "Choose Holes. Read the Hall voltage 62.4 mV: the same size, now positive.",
+        "Open the Magnetoresistance bench. Choose One band at 1 T and read 0.0%.",
+        "Choose Compensated. At 1 T read 100.0%; at 2 T read 400.0%.",
+        "Choose Half as many holes at 1 T and read 80.0%."
+      ]
+    },
+    {
+      "id": "mg_exp_3",
+      "title": "Two electrons, two sites",
+      "goal": "Watch on-site repulsion pin one electron to each site and turn the singlet-triplet gap into superexchange.",
+      "predict": {
+        "question": "You raise U/t from 10 to 20 with t = 1 eV. What happens to the exchange J?",
+        "options": ["It roughly halves", "It roughly doubles", "It stays the same", "It changes sign"],
+        "answer": "It roughly halves",
+        "explanation": "For large U the exchange is J ≈ 4t²/U, so doubling U halves J: 0.385 eV at U = 10t and 0.198 eV at U = 20t. Its sign does not change; the singlet stays below the triplet."
+      },
+      "steps": [
+        "Open the Hubbard dimer bench and set U/t to 0. Read the lowest singlet −2.000 eV, J = 2.000 eV and both on one site 0.500.",
+        "Set U/t to 4. Read J = 0.828 eV and 4t²/U = 1.000 eV: the large-U formula is still far off.",
+        "Set U/t to 10. Read J = 0.385 eV against 4t²/U = 0.400 eV, and both on one site 0.036.",
+        "Set U/t to 20. Read J = 0.198 eV against 0.200 eV, and both on one site 0.010."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A g = 2 electron spin sits in a field of 1 T. What is its Zeeman splitting, as a frequency?",
+      "options": ["About 28 GHz", "About 28 MHz", "About 28 THz", "About 2.8 GHz"],
+      "answer": "About 28 GHz",
+      "explanation": "The splitting is 2μB B = 0.116 meV at 1 T, which is a photon of 28.0 GHz. 28 MHz would be a thousand times too small: that is the scale of nuclear spins, which have far smaller moments because a nucleus is far heavier than an electron."
+    },
+    {
+      "question": "Free spins one half sit in 1 T at 300 K. Roughly what share of saturation is their magnetisation?",
+      "options": ["About 0.2%", "About 50%", "About 99%", "About 20%"],
+      "answer": "About 0.2%",
+      "explanation": "M/Ms = tanh(μB B/kT) and μB B/kT is only 0.00224 at 1 T and 300 K, so M/Ms is 0.00224. The Zeeman splitting is far smaller than kT. Near-saturation needs about a kelvin per tesla, not room temperature."
+    },
+    {
+      "question": "Why do the spins of iron stay parallel up to 1043 K?",
+      "options": ["Exchange: Coulomb repulsion made spin dependent by the Pauli principle", "The magnetic dipole force between neighbouring moments", "The Earth's magnetic field", "Gravity between the atoms"],
+      "answer": "Exchange: Coulomb repulsion made spin dependent by the Pauli principle",
+      "explanation": "Two Bohr magnetons 0.3 nm apart have a dipole energy of only about 0.023 K, far too weak for order at 1043 K. Exchange is electrostatic: the Pauli principle ties the spin state to how close the electrons can get, so the repulsion depends on the spins."
+    },
+    {
+      "question": "In mean-field theory with no applied field, what happens to the spontaneous magnetisation above the Curie temperature?",
+      "options": ["It is zero", "It is full saturation", "It grows with temperature", "It is negative"],
+      "answer": "It is zero",
+      "explanation": "Above Tc the curve tanh((Tc/T) m) starts flatter than the line y = m, so the only crossing is m = 0. A field still magnetises the material, following Curie-Weiss, χ = C/(T − Tc), but nothing orders on its own."
+    },
+    {
+      "question": "A Hall measurement on a doped semiconductor gives a positive Hall voltage, with the sign convention where electrons give a negative one. What are the main carriers?",
+      "options": ["Holes", "Electrons", "Both equally", "Phonons"],
+      "answer": "Holes",
+      "explanation": "The magnetic force pushes carriers of either sign to the same edge, so the sign of the charge there is the sign of the carriers. Positive means holes, a p-type sample. Equal numbers of both would nearly cancel the Hall voltage, not make it positive."
+    },
+    {
+      "question": "Two magnetic layers with spin polarisation P = 0.5 each are separated by a thin insulator. What tunnelling magnetoresistance does Jullière's model give?",
+      "options": ["About 67%", "About 25%", "About 50%", "About 200%"],
+      "answer": "About 67%",
+      "explanation": "TMR = 2P1P2/(1 − P1P2) = 2 × 0.25 / 0.75 = 0.667. Using P² alone, 25%, forgets the factor of two and the denominator."
+    },
+    {
+      "question": "Two electrons on two sites have hopping t = 1 eV and on-site repulsion U = 20 eV. About how large is the exchange J between their spins, and which spin state is lower?",
+      "options": ["0.2 eV, singlet lower", "0.2 eV, triplet lower", "20 eV, singlet lower", "2 eV, triplet lower"],
+      "answer": "0.2 eV, singlet lower",
+      "explanation": "For U much larger than t, J ≈ 4t²/U = 4/20 = 0.2 eV; the exact value is 0.198 eV. Hopping lowers the energy only for opposite spins, which is why the singlet is lower and the coupling is antiferromagnetic. 2 eV is the U = 0 value."
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "id": "material_growth",
+  "title": "Growing Quantum Materials",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/MaterialGrowthChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/materials/growth.js (kinetic theory and vacuum, a gallium effusion cell, RHEED, Matthews-Blakeslee critical thickness, Grove's CVD model, the Scheil profile, the silicon spin bath). The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "growth_lab",
+    "section_title": "Growth bench",
+    "section_subtitle": "Pump a chamber down, grow GaAs with a gallium cell and watch RHEED, strain an InGaAs layer, run a CVD reactor across its two regimes, and pull a doped silicon boule.",
+    "try_this": [
+      "On the Vacuum bench, step from Atmosphere to Ultra-high vacuum and watch the monolayer time.",
+      "On the MBE bench, switch between layer by layer and random deposition and compare the RHEED traces.",
+      "On the Czochralski bench, compare boron and phosphorus at 0.9 solidified."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "gr_exp_1",
+      "title": "Why epitaxy needs ultra-high vacuum",
+      "goal": "See how the mean free path and the monolayer time of nitrogen change as a chamber pumps down, and find the pressure where a surface stays clean.",
+      "predict": {
+        "question": "At high vacuum, 10⁻⁴ Pa, a nitrogen molecule flies about 68 m between collisions. Roughly how long does a clean surface stay clean there?",
+        "options": ["A few seconds", "About an hour", "About a year"],
+        "answer": "A few seconds",
+        "explanation": "The monolayer time depends on how often molecules hit the surface, not on how rarely they hit each other. At 10⁻⁴ Pa about 2.9 × 10¹⁸ molecules strike each square metre per second, enough to cover the surface in 3.48 s. A long mean free path makes a beam possible but does not make the surface clean."
+      },
+      "steps": [
+        "Open the Vacuum bench and choose Atmosphere. Read the mean free path 68.1 nm and the monolayer time 3.48 ns.",
+        "Choose Rough vacuum. Read the mean free path 6.81 mm and the monolayer time 348 µs. Beam across 0.2 m reads No.",
+        "Choose High vacuum. Read the mean free path 68.1 m, arrivals 2.87 × 10¹⁸ per m² per s and the monolayer time 3.48 s. Beam across 0.2 m now reads Yes.",
+        "Choose Ultra-high vacuum. Read the mean free path 681 km and the monolayer time 9.66 h.",
+        "Notice that each step down in pressure multiplies both numbers by the same factor: both scale as one over the pressure."
+      ]
+    },
+    {
+      "id": "gr_exp_2",
+      "title": "Count layers with RHEED, then strain a well",
+      "goal": "Set the growth rate with the gallium cell, read it off the RHEED period, and find how thick a strained InGaAs layer can be.",
+      "predict": {
+        "question": "You raise the gallium cell from 1200 K to 1250 K. What happens to the RHEED period?",
+        "options": ["It shortens to about a third", "It stays the same", "It doubles"],
+        "answer": "It shortens to about a third",
+        "explanation": "The gallium vapour pressure, and with it the growth rate, roughly triples for a 50 K rise. One RHEED oscillation is one monolayer, so the period is one over the rate and falls from 2.52 s to 0.894 s. The arsenic beam does not set the rate, because extra arsenic leaves the surface."
+      },
+      "steps": [
+        "Open the MBE bench. Choose 1200 K and Layer by layer.",
+        "Read the vapour pressure 0.109 Pa, the gallium flux 2.49 × 10¹⁸ per m² per s, the growth rate 0.397 ML/s, 0.404 µm/h and the RHEED period 2.52 s.",
+        "Read the background gas per gallium atom at 10⁻⁸ Pa: 1.16 × 10⁻⁴.",
+        "Choose 1250 K. Read the growth rate 1.12 ML/s and the RHEED period 0.894 s.",
+        "Choose Random deposition. The trace decays and the RHEED period reads no oscillation.",
+        "Open the Strain bench and choose x = 0.2. Read the lattice constant 0.5734 nm, the mismatch 1.43% and the critical thickness 34.1 nm.",
+        "Choose x = 0.3. Read the mismatch 2.15% and the critical thickness 20.6 nm."
+      ]
+    },
+    {
+      "id": "gr_exp_3",
+      "title": "The two regimes of CVD",
+      "goal": "Run the CVD reactor from cold to hot and see where temperature control matters and where it does not.",
+      "predict": {
+        "question": "At 800 K the rate rises by a few percent for every kelvin. At 1200 K, how much does one kelvin change it?",
+        "options": ["Far less, under a tenth of a percent", "About the same", "Far more"],
+        "answer": "Far less, under a tenth of a percent",
+        "explanation": "At 1200 K the surface reaction is already faster than the gas can bring in precursor, so the rate sits near the transport limit and barely depends on temperature. The exponential temperature dependence only shows when the reaction is the slow step."
+      },
+      "steps": [
+        "Open the CVD bench and set the temperature to 800 K.",
+        "Read the rate 1.27 nm/min, the regime Reaction limited and the change per kelvin 2.69%. Read the rise that doubles a pure reaction rate: 25.5 K.",
+        "Set 1000 K. Read the rate 50.0 nm/min and the regime Crossover: half the transport limit.",
+        "Set 1200 K. Read the rate 94.8 nm/min, the regime Transport limited and the change per kelvin 0.0630%.",
+        "Open the Czochralski bench. Choose Boron and set the fraction solidified to 0.9. Read Cs/C0 here 1.27 and here over seed 1.58.",
+        "Choose Phosphorus. Read Cs/C0 here 1.56 and here over seed 4.47."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A chamber is pumped from 10⁻⁴ Pa to 10⁻⁸ Pa. By what factor does the monolayer time of the residual gas change?",
+      "options": ["It grows 10,000 times", "It grows 4 times", "It grows 100 times", "It does not change"],
+      "answer": "It grows 10,000 times",
+      "explanation": "The monolayer time is the number of surface sites divided by the arrival rate, and the arrival rate is proportional to pressure. Four decades of pressure give four decades of time: 3.48 s becomes 9.66 h. The factor 4 comes from counting decades instead of multiplying by them."
+    },
+    {
+      "question": "In MBE growth of GaAs under an arsenic beam several times larger than the gallium beam, what sets the growth rate?",
+      "options": ["The gallium flux", "The arsenic flux", "The substrate temperature alone", "The chamber pressure"],
+      "answer": "The gallium flux",
+      "explanation": "Every gallium atom that arrives stays and bonds, while arsenic without a gallium partner leaves the hot surface again. So each monolayer uses 6.26 × 10¹⁸ gallium atoms per square metre, and the gallium cell temperature sets the rate. Raising the arsenic beam only keeps the surface arsenic rich."
+    },
+    {
+      "question": "You count 10 RHEED oscillations in 25.2 s during layer by layer growth of GaAs. What is the growth rate?",
+      "options": ["0.397 monolayers per second", "2.52 monolayers per second", "10 monolayers per second", "0.0397 monolayers per second"],
+      "answer": "0.397 monolayers per second",
+      "explanation": "In layer by layer growth the specular intensity peaks once each time a layer completes, so one oscillation is one monolayer: 10 in 25.2 s is 0.397 per second. 2.52 is the period in seconds, not the rate."
+    },
+    {
+      "question": "InAs deposited on GaAs forms islands after about 1.7 monolayers. What is this growth mode called, and what are the islands used as?",
+      "options": ["Stranski-Krastanov growth; self-assembled quantum dots", "Frank-van der Merwe growth; quantum wells", "Volmer-Weber growth; Josephson junctions", "Step flow growth; graphene sheets"],
+      "answer": "Stranski-Krastanov growth; self-assembled quantum dots",
+      "explanation": "The film first wets the substrate as a strained layer, then the 7.16% mismatch makes islands cheaper than a thicker flat film. That wetting layer followed by islands is Stranski-Krastanov growth. Capped with GaAs, each island traps carriers as a quantum dot. Frank-van der Merwe is pure layer by layer growth, which makes wells, not dots."
+    },
+    {
+      "question": "A CVD process is reaction limited. Which control matters most for an even film?",
+      "options": ["A uniform substrate temperature", "A uniform gas flow over the wafer", "A higher pressure", "A longer run"],
+      "answer": "A uniform substrate temperature",
+      "explanation": "When the surface reaction is the slow step, the rate follows exp(−Ea/kT). In our model a 5 K difference at 800 K makes a film 14.3% thicker. Gas flow matters in the transport-limited regime, where the reaction is fast and the rate is set by how fast precursor arrives."
+    },
+    {
+      "question": "Why is pulsed laser deposition the usual choice for complex oxide films such as cuprate superconductors?",
+      "options": ["The laser pulse removes all elements of the target together, so the film keeps the target's composition", "It works only in ultra-high vacuum, so the film has no oxygen", "It is the fastest method for silicon", "The laser melts the substrate into a single crystal"],
+      "answer": "The laser pulse removes all elements of the target together, so the film keeps the target's composition",
+      "explanation": "A short ultraviolet pulse heats a thin layer of the target so fast that every element leaves at once in the plume. That stoichiometric transfer is hard to get from separate sources of four or five elements. PLD for oxides usually runs in an oxygen background, not without oxygen."
+    },
+    {
+      "question": "A silicon boule is pulled from a well-mixed melt doped with phosphorus (k = 0.35). Compared with the seed end, how does the phosphorus concentration at 90% solidified compare?",
+      "options": ["About 4.5 times higher", "The same", "About 4.5 times lower", "About 1.6 times higher"],
+      "answer": "About 4.5 times higher",
+      "explanation": "With k below 1 the crystal rejects phosphorus into the melt, which gets richer as it shrinks. The Scheil profile k (1 − fs) to the power k − 1 gives 0.35 at the seed and 1.56 at 90%, a ratio of 4.47. The 1.6 times answer is boron, whose k = 0.8 is close to 1."
+    }
+  ]
+}

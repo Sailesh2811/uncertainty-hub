@@ -1,0 +1,165 @@
+{
+  "id": "states_of_light",
+  "title": "States of Light",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/StatesOfLightChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/sensing/lightStates.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "light_states_lab",
+    "section_title": "Light states bench",
+    "section_subtitle": "Build Fock, coherent, thermal and squeezed light, read their photon numbers, g2(0) and quadrature noise, and send them through a loss.",
+    "try_this": [
+      "Give a Fock, a coherent and a thermal state the same mean of 4 photons and compare their variances.",
+      "Squeeze by 6 dB and turn the squeeze angle from 0° to 90°: watch the quiet quadrature move from x to p.",
+      "Lower the efficiency η and watch the squeezing fall while g2(0) stays the same."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "sol_exp_1",
+      "title": "Same brightness, three kinds of light",
+      "goal": "Give a Fock, a coherent and a thermal state the same mean photon number, and compare how much their counts fluctuate.",
+      "predict": {
+        "question": "Each state holds 4 photons on average. Which has the largest photon-number variance?",
+        "options": [
+          "The thermal state",
+          "The coherent state",
+          "The Fock state",
+          "All three are the same"
+        ],
+        "answer": "The thermal state",
+        "explanation": "Thermal light has variance n̄ + n̄² = 4 + 16 = 20. A coherent state is Poisson, variance 4, and a Fock state has variance 0. The mean does not fix the noise."
+      },
+      "steps": [
+        "Choose Fock and set n to 4. Read the mean 4.000, the variance 0.00 and g2(0) 0.75.",
+        "Choose Coherent and set |α| to 2.0. Read the mean 4.000, the variance 4.00 and g2(0) 1.00.",
+        "Choose Thermal and set n̄ to 4.0. Read the mean 4.000, the variance 20.00 and g2(0) 2.00.",
+        "Compare the three bar charts: the thermal bars fall from n = 0, the coherent bars peak near 4, and the Fock state is one bar.",
+        "Compare Var(x) for the three: 4.500, 0.500 and 4.500. Only the coherent state has the vacuum's quadrature noise."
+      ]
+    },
+    {
+      "id": "sol_exp_2",
+      "title": "Turning a squeezed ellipse",
+      "goal": "See that squeezing moves noise from one quadrature into the other, and that the squeeze angle chooses which quadrature is quiet.",
+      "predict": {
+        "question": "A squeezed vacuum at 6 dB has Var(x) = 0.126 at θ = 0°. You turn the squeeze angle to θ = 90°. What is Var(x) now?",
+        "options": [
+          "1.991, the anti-squeezed value",
+          "0.126, unchanged",
+          "0.500, the vacuum value"
+        ],
+        "answer": "1.991, the anti-squeezed value",
+        "explanation": "Turning the ellipse by 90° swaps its axes, so x now lies along the noisy axis with variance e²ʳ/2 = 1.991, and p becomes the quiet one. The squeezing itself, 6.00 dB in the quietest direction, does not change."
+      },
+      "steps": [
+        "Choose Squeezed, set the squeezing to 6 dB and θ to 0°.",
+        "Read Var(x) 0.126, Var(p) 1.991 and the quietest quadrature 6.00 dB.",
+        "Read the mean photon number 0.558 and g2(0) 4.79, and notice that only even bars appear.",
+        "Set θ to 90°. Read Var(x) 1.991 and Var(p) 0.126: the quiet quadrature is now p.",
+        "Set θ to 45°. Read Var(x) 1.058 and Var(p) 1.058, while the quietest quadrature still reads 6.00 dB."
+      ]
+    },
+    {
+      "id": "sol_exp_3",
+      "title": "What loss does to squeezing and to g2(0)",
+      "goal": "Send squeezed light through a loss and watch the squeezing fall towards the vacuum, then check that g2(0) survives loss for every kind of light.",
+      "predict": {
+        "question": "6 dB of squeezing passes a loss that keeps 60% of the light (η = 0.60). About how much squeezing is left?",
+        "options": [
+          "About 2.6 dB",
+          "About 3.6 dB, 60% of 6",
+          "About 6 dB, unchanged",
+          "None at all"
+        ],
+        "answer": "About 2.6 dB",
+        "explanation": "The variance becomes ηV + (1 − η)/2 = 0.6 × 0.126 + 0.4 × 0.5 = 0.275, which is 10 log₁₀(0.5/0.275) = 2.59 dB below the vacuum. Loss mixes in vacuum noise, and that costs more than a proportional share of the squeezing."
+      },
+      "steps": [
+        "Choose Squeezed, set 6 dB and θ to 0°, and keep η at 1.00. Read the quietest quadrature 6.00 dB.",
+        "Set η to 0.90. Read 4.87 dB and Var(x) 0.163.",
+        "Set η to 0.60. Read 2.59 dB and Var(x) 0.275.",
+        "Raise the squeezing to 12 dB at η = 0.60. Read only 3.59 dB: doubling the squeezing gained about one decibel.",
+        "Choose Thermal with n̄ = 4.0 and set η to 0.50. Read the mean 2.000 and g2(0) 2.00, the same g2(0) as with no loss."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Thermal light in one mode has a mean of 4 photons. What is the variance of its photon number?",
+      "options": [
+        "20",
+        "4",
+        "16",
+        "0"
+      ],
+      "answer": "20",
+      "explanation": "Thermal light has variance n̄ + n̄² = 4 + 16 = 20. Answering 4 uses the Poisson rule, which is for coherent (laser) light. Same mean, five times the variance."
+    },
+    {
+      "question": "The relative shot noise of a laser measurement is too large by a factor of 2. How many more photons must be counted to halve it?",
+      "options": [
+        "4 times as many",
+        "2 times as many",
+        "√2 times as many",
+        "8 times as many"
+      ],
+      "answer": "4 times as many",
+      "explanation": "For a coherent state Δn/n̄ = 1/√n̄. Halving it needs √n̄ to double, which is four times the photons. Doubling the photons only divides the noise by √2."
+    },
+    {
+      "question": "What is the average electric field ⟨x⟩ of the Fock state |3⟩?",
+      "options": [
+        "0",
+        "√3",
+        "3.5",
+        "3"
+      ],
+      "answer": "0",
+      "explanation": "a|3⟩ is proportional to |2⟩, which is orthogonal to |3⟩, so ⟨3|a|3⟩ = 0 and ⟨x⟩ = 0. The field still fluctuates, with Var(x) = 3 + ½ = 3.5, but it has no average: a definite photon number means an undefined phase."
+    },
+    {
+      "question": "A source is tested with two detectors behind a 50:50 beam splitter and gives g2(0) = 0.05. What does that show?",
+      "options": [
+        "It almost always emits one photon at a time, which no classical light can do",
+        "It is a laser",
+        "It is thermal light",
+        "Its photons arrive in bunches"
+      ],
+      "answer": "It almost always emits one photon at a time, which no classical light can do",
+      "explanation": "Classical light always gives g2(0) ≥ 1: 2 for thermal light and 1 for a laser. A value near 0 means the two detectors almost never click together, so the source rarely holds two photons at once. Bunching would give a value above 1."
+    },
+    {
+      "question": "A squeezed state is quoted as 3 dB of squeezing. What is the variance of its quiet quadrature? (The vacuum has 0.5.)",
+      "options": [
+        "0.25",
+        "0.5",
+        "0.125",
+        "1.0"
+      ],
+      "answer": "0.25",
+      "explanation": "3 dB is a factor of 10⁰·³ ≈ 2 below the vacuum, so the variance is 0.5/2 = 0.25. The other quadrature grows to about 1.0, keeping the product at ¼. 0.125 would be 6 dB."
+    },
+    {
+      "question": "Which photon numbers can be found in a squeezed vacuum?",
+      "options": [
+        "Only even numbers: 0, 2, 4, ...",
+        "Only odd numbers: 1, 3, 5, ...",
+        "Every number, in a Poisson distribution",
+        "Only 0"
+      ],
+      "answer": "Only even numbers: 0, 2, 4, ...",
+      "explanation": "Squeezed light is made by a nonlinear crystal that turns one pump photon into a pair, so photons appear two at a time. A squeezed vacuum is not empty and not Poisson: at 6 dB it holds 0.558 photons on average, all in pairs."
+    },
+    {
+      "question": "Squeezed light reaches a detector through a line that keeps 75% of the light (η = 0.75). What is the most squeezing any source could show there?",
+      "options": [
+        "About 6 dB",
+        "Unlimited, with a strong enough squeezer",
+        "About 1.25 dB",
+        "About 7.5 dB"
+      ],
+      "answer": "About 6 dB",
+      "explanation": "Loss turns a variance V into ηV + (1 − η)/2. Even V = 0 leaves (1 − η)/2 = 0.125, which is 10 log₁₀(1/(1 − η)) = 10 log₁₀(4) = 6.0 dB below the vacuum. A stronger squeezer cannot beat that; only less loss can."
+    }
+  ]
+}

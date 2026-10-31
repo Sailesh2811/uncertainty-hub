@@ -1,6 +1,6 @@
 /**
- * Complex numbers for the Complex Numbers lesson (Course 0, the Mathematical
- * Toolkit).
+ * Complex numbers for the Complex Numbers lesson (QTM 01, Mathematical
+ * Methods for Quantum Technologies).
  *
  * Small and self-contained on purpose: a complex number is a plain object
  * { re, im }, every operation is written out the way the chapter teaches it,

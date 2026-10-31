@@ -1,0 +1,159 @@
+{
+  "id": "classical_ml_basics",
+  "title": "Statistical Learning Basics",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/StatisticalLearningChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/ml/statLearning.js, which trains every model in the browser from seeded data. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "learning_basics_lab",
+    "section_title": "Learning bench",
+    "section_subtitle": "Fit polynomials with and without ridge and watch the validation error, then train logistic regression, two SVMs and k-means on four datasets and score them on fresh points.",
+    "try_this": [
+      "In Regression, raise the degree to 9 and compare the training and validation errors.",
+      "In Classification, choose Circles and switch from Linear SVM to RBF SVM.",
+      "In Classification, run k-means on Blobs and then on Moons."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "ml_exp_1",
+      "title": "Overfitting and ridge",
+      "goal": "See training error fall while validation error rises, then bring the validation error down with ridge regularisation.",
+      "predict": {
+        "question": "A degree 9 polynomial is fitted to 10 training points with no regularisation. How does its validation error compare with a degree 3 fit?",
+        "options": [
+          "Much larger",
+          "About the same",
+          "Much smaller"
+        ],
+        "answer": "Much larger",
+        "explanation": "Ten coefficients pass through all ten training points, so the training error is 0.000, but the curve swings between them and the validation error is 2.238 against 0.060 for degree 3. Fitting the training points exactly means fitting their noise."
+      },
+      "steps": [
+        "Choose Regression. Keep λ = 0 and set the degree to 1. Read the training error 0.390 and the validation error 0.291.",
+        "Set the degree to 3. Read 0.061 and 0.060.",
+        "Set the degree to 9. Read the training error 0.000 and the validation error 2.238. Notice the curve swinging between the filled points.",
+        "Keep degree 9 and choose λ = 0.01. Read the training error 0.047 and the validation error 0.053, lower than degree 3."
+      ]
+    },
+    {
+      "id": "ml_exp_2",
+      "title": "What a kernel buys",
+      "goal": "Compare straight-line classifiers with an RBF kernel SVM on data no line can separate.",
+      "predict": {
+        "question": "One class sits on a circle and the other inside it. Roughly what test accuracy will a linear SVM reach?",
+        "options": [
+          "About 50%, chance",
+          "About 75%",
+          "About 100%"
+        ],
+        "answer": "About 50%, chance",
+        "explanation": "Any straight line leaves points of both classes on each side, so the best line is close to guessing: 51.2% on the test points. The RBF kernel draws a closed boundary and reaches 100.0%."
+      },
+      "steps": [
+        "Choose Classification and the Circles dataset.",
+        "Choose Logistic. Read the test accuracy 50.0%.",
+        "Choose Linear SVM. Read the test accuracy 51.2% and the support vectors 76: nearly every point is on the wrong side or inside the margin.",
+        "Choose RBF SVM. Read the test accuracy 100.0% and the support vectors 25."
+      ]
+    },
+    {
+      "id": "ml_exp_3",
+      "title": "Clusters without labels",
+      "goal": "Run k-means on round and on curved clusters, and compare it with a supervised model.",
+      "predict": {
+        "question": "k-means looks for round groups around centres. On the two interleaved moons, how will its test accuracy compare with the blobs?",
+        "options": [
+          "Lower than on the blobs",
+          "The same as on the blobs",
+          "Higher than on the blobs"
+        ],
+        "answer": "Lower than on the blobs",
+        "explanation": "Each moon is curved and wraps around the end of the other, so cutting the plane between two centres splits them badly: 73.8% on the test points against 98.8% for the blobs. A supervised RBF SVM, which sees the labels, reaches 100.0% on the moons."
+      },
+      "steps": [
+        "Choose Classification, the Blobs dataset and k-means. Read the cluster purity 93.8% and the test accuracy 98.8%.",
+        "Choose Moons. Read the cluster purity 85.0% and the test accuracy 73.8%. Notice the straight cut between the two crosses.",
+        "Choose RBF SVM. Read the test accuracy 100.0%: with the labels, the boundary can follow the curves."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "The points (0, 1), (1, 2), (2, 2), (3, 4) are fitted by the line ŷ = 1 + x. What is its mean squared error?",
+      "options": [
+        "0.25",
+        "0.175",
+        "1",
+        "0.5"
+      ],
+      "answer": "0.25",
+      "explanation": "The predictions are 1, 2, 3, 4, so the residuals are 0, 0, 1, 0 and the MSE is 1/4 = 0.25. The value 0.175 belongs to the least-squares line ŷ = 0.9 + 0.9x, not to this guess."
+    },
+    {
+      "question": "A degree 9 polynomial has training error 0.000 and validation error 2.238; a degree 3 polynomial has 0.061 and 0.060. Which should you choose, and why?",
+      "options": [
+        "Degree 3, because its validation error is lower",
+        "Degree 9, because its training error is zero",
+        "Degree 9, because more parameters are always better",
+        "Either, because the training errors are both small"
+      ],
+      "answer": "Degree 3, because its validation error is lower",
+      "explanation": "A model is chosen by its error on data it was not fitted to. Zero training error only shows that ten parameters can pass through ten points; the validation error shows the degree 9 curve predicts new points badly."
+    },
+    {
+      "question": "A logistic regression gives a point the score z = 0. What probability of class 1 does it predict?",
+      "options": [
+        "0.5",
+        "0",
+        "1",
+        "0.693"
+      ],
+      "answer": "0.5",
+      "explanation": "σ(0) = 1/(1 + 1) = 0.5: the point is on the decision boundary. 0.693 is ln 2, the cross-entropy such a point costs, not its probability."
+    },
+    {
+      "question": "A readout classifier tested on 100 shots gives TP 40, FN 10, FP 5, TN 45. What is its recall?",
+      "options": [
+        "0.8",
+        "0.889",
+        "0.85",
+        "0.9"
+      ],
+      "answer": "0.8",
+      "explanation": "Recall is TP/(TP + FN) = 40/50 = 0.8: the share of real positives found. 0.889 is the precision, 40/45, and 0.85 is the accuracy."
+    },
+    {
+      "question": "What does k-means need that a supervised classifier does not, and what does it not need?",
+      "options": [
+        "It needs the number of clusters k, and it does not need labels",
+        "It needs labels, and it does not need k",
+        "It needs both labels and k",
+        "It needs neither"
+      ],
+      "answer": "It needs the number of clusters k, and it does not need labels",
+      "explanation": "k-means is unsupervised: it groups points by distance alone. You must choose k, and it returns k clusters whatever the data contain."
+    },
+    {
+      "question": "In a trained support vector machine, which training points determine the boundary?",
+      "options": [
+        "Only the support vectors, the points on or inside the margin",
+        "Every training point equally",
+        "Only the points furthest from the boundary",
+        "Only the misclassified points"
+      ],
+      "answer": "Only the support vectors, the points on or inside the margin",
+      "explanation": "The boundary is a weighted sum over the support vectors alone. Moving any other point, without crossing the margin, leaves it unchanged. The far points matter least, not most."
+    },
+    {
+      "question": "With the feature map φ(x) = (x₁², √2 x₁x₂, x₂²), what is φ(x) · φ(z) for x = (1, 2) and z = (3, 1)?",
+      "options": [
+        "25",
+        "5",
+        "14",
+        "10"
+      ],
+      "answer": "25",
+      "explanation": "This map is the quadratic kernel: φ(x) · φ(z) = (x · z)² = 5² = 25. Building the features gives (1, 2√2, 4) · (9, 3√2, 1) = 9 + 12 + 4 = 25 as well. 5 is x · z before squaring."
+    }
+  ]
+}

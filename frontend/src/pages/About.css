@@ -21,7 +21,7 @@
   --lab-max: 104rem;
   --lab-hair: color-mix(in srgb, var(--border-strong) 70%, transparent);
   --lab-hair-strong: var(--border-strong);
-  --lab-radius: 4px;
+  --lab-radius: 14px;
 
   position: relative;
   max-width: var(--lab-max);
@@ -87,7 +87,7 @@
   background: rgba(var(--accent-rgb), 0.06);
   border: 1px solid rgba(var(--accent-rgb), 0.16);
   border-left: 2px solid var(--accent);
-  border-radius: 4px;
+  border-radius: 8px;
 }
 
 .about-lab .lab-eq-display > .katex-display {
@@ -380,7 +380,7 @@
 
 /* In dark mode the pool is both weaker and a different colour: a trace, so
    the machine sits in light rather than inside a headlight, and drawn from
-   the figure family (violet) rather than the chrome's gold, which is
+   the figure family rather than the chrome's peach, which is
    reserved for things the reader can act on. */
 :root[data-theme="dark"] .about-lab .cryo-viewport {
   background:
@@ -444,7 +444,7 @@
   /* --border-soft has never existed; both of these resolved to nothing, so the
      grid lost its outline and its 1px gap fill. */
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--border);
   backdrop-filter: blur(8px);
 }

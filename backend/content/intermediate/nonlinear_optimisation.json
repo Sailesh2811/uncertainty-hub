@@ -1,0 +1,163 @@
+{
+  "id": "nonlinear_optimisation",
+  "title": "Nonlinear Optimisation",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/NonlinearOptimisationChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/optimisation/nonlinear.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "descent_lab",
+    "section_title": "Descent bench",
+    "section_subtitle": "Race four descent methods on a stretched bowl and on Rosenbrock's valley, check the KKT conditions at any point and compare a penalty with the augmented Lagrangian, then spend a small budget of evaluations with Bayesian optimisation against random search.",
+    "try_this": [
+      "On the bowl, raise κ from 10 to 100 with gradient descent and compare the steps, then switch to momentum.",
+      "Move the point to the corner (2, 0) and read which multiplier goes negative.",
+      "Set the budget to 6, then to 10, and compare how often each method finds the minimum over 20 seeds."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "nonlinear_exp_1",
+      "title": "The condition number sets the pace",
+      "goal": "Measure how the steps gradient descent needs grow with the condition number, and what momentum and Newton do about it.",
+      "predict": {
+        "question": "On the bowl, gradient descent with step 1/L needs 132 steps at κ = 10. Roughly how many does it need at κ = 100?",
+        "options": [
+          "About 140, almost the same",
+          "About 400, three times as many",
+          "About 1,400, ten times as many"
+        ],
+        "answer": "About 1,400, ten times as many",
+        "explanation": "With step 1/L the gentle direction shrinks by 1 − 1/κ per step, so the steps grow in proportion to κ. Ten times the condition number gives ten times the steps: 1,375."
+      },
+      "steps": [
+        "Open the Descent bench. Choose Bowl, κ = 10 and Gradient. Read the steps to within 10⁻⁶: 132.",
+        "Choose Bowl, κ = 100. Read 1,375 steps, and notice the path drops to the x axis and then crawls along it.",
+        "Choose Momentum. Read 95 steps.",
+        "Choose Line search. Read 620 steps, and 4,705 evaluations spent testing steps.",
+        "Choose Newton. Read 1 step: on a quadratic, one Newton step lands on the minimum.",
+        "Choose Rosenbrock and step through the methods: Gradient 34,374, Line search 14,446, Momentum 3,241, Newton 21."
+      ]
+    },
+    {
+      "id": "nonlinear_exp_2",
+      "title": "Reading the multipliers",
+      "goal": "Check the KKT conditions at three points, then compare a pure penalty with the augmented Lagrangian.",
+      "predict": {
+        "question": "At the corner (2, 0) both x + y ≤ 2 and y ≥ 0 are active. What does the KKT check find there?",
+        "options": [
+          "It holds: two active constraints pin the minimum",
+          "It fails: one multiplier comes out negative",
+          "It fails: the point is not feasible"
+        ],
+        "answer": "It fails: one multiplier comes out negative",
+        "explanation": "Stationarity solves with multipliers 0 and −2, and the −2 belongs to y ≥ 0. A negative multiplier means stepping up off that edge, into the allowed region, lowers f, which it does: f falls from 1 at the corner to 0.5 at (1.5, 0.5)."
+      },
+      "steps": [
+        "Open the Constraints bench. Keep x = 1.50 and y = 0.50. Read f = 0.500, multipliers (1.00, 0.00, 0.00) and the verdict KKT holds: the minimum.",
+        "Set x = 2.00 and y = 0.00. Read the active constraints x + y ≤ 2 and y ≥ 0, multipliers (0.00, 0.00, −2.00), and Every μ ≥ 0: no.",
+        "Set x = 1.00 and y = 0.50. Read no active constraints and Stationary: no.",
+        "Below, keep ρ = 10. Read the penalty miss 0.118 and condition number 7.8, and the augmented Lagrangian misses 0.118, 1.38 × 10⁻², 1.63 × 10⁻³, 1.92 × 10⁻⁴, 2.25 × 10⁻⁵, 2.65 × 10⁻⁶.",
+        "Choose ρ = 1000. Read the penalty miss 1.33 × 10⁻³ and condition number 667.8. Compare with round 4 at ρ = 10, which missed by only 1.92 × 10⁻⁴."
+      ]
+    },
+    {
+      "id": "nonlinear_exp_3",
+      "title": "Ten expensive evaluations",
+      "goal": "Compare Bayesian optimisation with random search on the same budget, for one seed and over 20 seeds.",
+      "predict": {
+        "question": "With a budget of 10 evaluations, how often does Bayesian optimisation get within 0.01 of the true minimum over 20 seeds?",
+        "options": [
+          "About as often as random search",
+          "Every time, 20 of 20",
+          "Never: 10 evaluations are too few"
+        ],
+        "answer": "Every time, 20 of 20",
+        "explanation": "After a few exploring evaluations the surrogate finds the deepest valley, and expected improvement keeps evaluating there. Random search gets within 0.01 on only 3 of the 20 seeds. With just 6 evaluations the advantage disappears: 1 against 2."
+      },
+      "steps": [
+        "Open the Bayesian optimisation bench. Keep budget 10 and seed 2. Read the true minimum −0.779 at x = 1.826.",
+        "Read the Bayesian optimisation best, −0.776, and the random search best, −0.715.",
+        "Read Within 0.01 over 20 seeds: Bayesian 20 of 20, random 3 of 20.",
+        "Set the budget to 6. Read the Bayesian best −0.180 for seed 2, and over 20 seeds Bayesian 1 of 20, random 2 of 20."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Gradient descent with step 1/L runs on f = ½(x² + κy²) with κ = 50. By what factor does the error in x shrink each step?",
+      "options": [
+        "0.98",
+        "0.5",
+        "0.02",
+        "50"
+      ],
+      "answer": "0.98",
+      "explanation": "With step 1/L = 1/50 the x part becomes x − x/50 = 0.98x. The factor is 1 − 1/κ, so a large κ means a factor close to 1 and slow progress. 0.02 is the amount removed each step, not what remains."
+    },
+    {
+      "question": "Near a minimum, Newton's method has error 10⁻³ at one step. Roughly what error do you expect at the next step?",
+      "options": [
+        "About 10⁻⁶",
+        "About 10⁻⁴",
+        "About 0.5 × 10⁻³",
+        "About 10⁻²"
+      ],
+      "answer": "About 10⁻⁶",
+      "explanation": "Newton converges quadratically: the next error is about a constant times the square of the current one, so the correct digits roughly double. A tenfold drop per step would be linear convergence, which is what gradient descent gives."
+    },
+    {
+      "question": "At a point where the gradient is zero, the Hessian has eigenvalues 3 and −1. What is the point?",
+      "options": [
+        "A saddle point",
+        "A local minimum",
+        "A local maximum",
+        "The global minimum"
+      ],
+      "answer": "A saddle point",
+      "explanation": "A positive eigenvalue means f curves up in one direction and a negative one means it curves down in another, so f rises one way and falls the other: a saddle. A minimum needs every eigenvalue non-negative."
+    },
+    {
+      "question": "At a candidate point the KKT stationarity equation can only be solved with a multiplier of −2 on an active inequality constraint. What does that tell you?",
+      "options": [
+        "The point is not a minimum: moving off that constraint into the allowed region lowers f",
+        "The point is a minimum, and the constraint is pushing hard",
+        "The point breaks the constraint",
+        "The constraint should be dropped from the problem"
+      ],
+      "answer": "The point is not a minimum: moving off that constraint into the allowed region lowers f",
+      "explanation": "KKT needs every multiplier to be non-negative. A negative one means the constraint is holding the point where it does not need to be: leaving the edge, which is allowed, goes downhill. The point is feasible, so it does not break the constraint."
+    },
+    {
+      "question": "Why does dual ascent let a large separable problem be solved as many small ones?",
+      "options": [
+        "Given the price y, each part minimises its own term alone, and only the totals go back to update the price",
+        "It removes the shared constraint from the problem",
+        "Each part uses Newton's method, which is faster",
+        "The dual function is always linear"
+      ],
+      "answer": "Given the price y, each part minimises its own term alone, and only the totals go back to update the price",
+      "explanation": "Putting the shared constraint into the objective with a multiplier makes the Lagrangian a sum of separate terms, so each part solves its own small problem. The constraint is not removed: the price update enforces it over the rounds."
+    },
+    {
+      "question": "Why is the augmented Lagrangian preferred to a pure quadratic penalty?",
+      "options": [
+        "It meets the constraint at a moderate ρ by updating the multiplier, so the inner problems stay well conditioned",
+        "It needs no unconstrained solves at all",
+        "It works only for linear constraints, where it is exact",
+        "It uses a smaller penalty, so it is less accurate but faster"
+      ],
+      "answer": "It meets the constraint at a moderate ρ by updating the multiplier, so the inner problems stay well conditioned",
+      "explanation": "A pure penalty needs ρ → ∞, and its Hessian's condition number grows like ρ (668 at ρ = 1,000 in the lesson). The augmented Lagrangian keeps ρ at 10 and still gets closer, because the multiplier update does the work. It is not less accurate: it ends more accurate."
+    },
+    {
+      "question": "In Bayesian optimisation, point A has a surrogate mean clearly worse than the best value so far but a large uncertainty; point B has a mean only a little worse than the best but almost no uncertainty. Which has the larger expected improvement?",
+      "options": [
+        "A, because its uncertainty leaves a real chance of a large improvement",
+        "B, because its mean is closer to the best",
+        "Neither: expected improvement ignores uncertainty",
+        "Both are always equal"
+      ],
+      "answer": "A, because its uncertainty leaves a real chance of a large improvement",
+      "explanation": "Expected improvement adds a term proportional to the standard deviation, so an uncertain point can win even with a worse mean. B is so certain that it almost surely will not beat the best. In the lesson's example the uncertain point scores 0.0429 against 0.00024. That is how the method explores instead of only refining the best guess."
+    }
+  ]
+}

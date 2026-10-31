@@ -1,0 +1,136 @@
+{
+  "id": "topological_matter",
+  "title": "Topological Matter",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/TopologicalMatterChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/materials/topology.js (winding numbers, the Berry phase of a spin, Aharonov-Bohm, the SSH chain, the Qi-Wu-Zhang Chern insulator and its strip, the quantum Hall resistance, the Kitaev chain). The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "berry_phase_lab",
+    "section_title": "Topology bench",
+    "section_subtitle": "Take a spin round a cone, cut an SSH chain to find its edge states, and count the Chern number of a two-dimensional band.",
+    "try_this": [
+      "On the Berry phase bench, set θ to 60° and compare the product of 3, 8 and 32 overlaps with the exact −90°.",
+      "On the SSH bench, move v from 0.5 to 1.5 and watch the two energies at zero leave.",
+      "On the Chern bench, set m to 1 and then 3, and see the lines across the gap of the strip appear and vanish."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "tm_exp_1",
+      "title": "The phase a loop leaves behind",
+      "goal": "Check that a spin's Berry phase is minus half the solid angle, and that the gauge-invariant product of overlaps converges to it.",
+      "predict": {
+        "question": "At a cone angle of 60°, you compute the product of overlaps with 3 points, then 8, then 32. What happens to the result?",
+        "options": [
+          "It moves toward −90° as the number of points grows",
+          "It is exactly −90° for every number of points",
+          "It moves away from −90° as the number of points grows",
+          "It is random, because each state has an arbitrary phase"
+        ],
+        "answer": "It moves toward −90° as the number of points grows",
+        "explanation": "The product of overlaps is gauge invariant, so the arbitrary phases cancel and the result is not random. With few points the loop is cut into a polygon, which encloses less of the sphere; more points follow the circle better and the result approaches −Ω/2 = −90°."
+      },
+      "steps": [
+        "Open the Berry phase bench. Set the cone angle θ to 60°.",
+        "Read the solid angle Ω = 1.000 and the exact phase −90.0°.",
+        "Choose N = 3 and read the product of overlaps: −57.3°. Choose N = 8: −86.4°. Choose N = 32: −89.8°.",
+        "Set θ to 90°, the equator. With N = 3 and with N = 32, read −180.0° both times.",
+        "Set θ to 30° and read the exact phase −24.1°."
+      ]
+    },
+    {
+      "id": "tm_exp_2",
+      "title": "Edge states of the SSH chain",
+      "goal": "See that zero-energy end states exist only when the winding number is 1, and how far they reach into the chain.",
+      "predict": {
+        "question": "An open chain of 10 cells has w = 1. You raise the intracell hopping v from 0.5 to 1.5. What happens to the energy nearest zero?",
+        "options": [
+          "It rises from almost zero to the bulk band edge",
+          "It stays at zero, because the chain has ends either way",
+          "It falls from the band edge to zero",
+          "It does not change, because the bulk gap is the same"
+        ],
+        "answer": "It rises from almost zero to the bulk band edge",
+        "explanation": "At v = 0.5 the winding number is 1, so each end carries a zero-energy state. At v = 1.5 the winding number is 0 and there are no end states, so the nearest energy is a bulk state. Having ends is not enough: the bulk invariant decides, even though the bulk gap is 1.00 in both cases."
+      },
+      "steps": [
+        "Open the SSH chain bench. Set v to 0.5.",
+        "Read the winding number 1, the bulk gap 1.00, the smallest |E| 7.32 × 10⁻⁴, the weight on site 1 0.375 and the edge decay length 1.44 cells.",
+        "Set v to 0.75. Read the smallest |E| 0.0249: the ends reach further and overlap more.",
+        "Set v to 1. Read the winding number undefined and the bulk gap 0.00.",
+        "Set v to 1.5. Read the winding number 0, the bulk gap 1.00 and the smallest |E| 0.584."
+      ]
+    },
+    {
+      "id": "tm_exp_3",
+      "title": "Counting a Chern number",
+      "goal": "Find the phases of the QWZ model from its Chern number, and see edge states appear on a strip exactly when the Chern number is not zero.",
+      "predict": {
+        "question": "The QWZ model at m = 1 has Chern number 1. You change m to 3, which keeps the bulk gap at 2.00. What happens to the strip spectrum?",
+        "options": [
+          "The lines crossing the gap disappear",
+          "The lines crossing the gap stay, since the gap is unchanged",
+          "A second pair of lines appears",
+          "The strip becomes a metal"
+        ],
+        "answer": "The lines crossing the gap disappear",
+        "explanation": "On the way from m = 1 to m = 3 the gap closes at m = 2 and the Chern number drops to 0. Edge channels follow the Chern number, not the size of the gap, so at m = 3 the strip has none, even though its bulk gap is the same 2.00 as at m = 1."
+      },
+      "steps": [
+        "Open the Chern insulator bench. Set m to 1.",
+        "Read the Chern number 1, the bulk gap 2.00 and the smallest |E| on the strip 0.000.",
+        "Set m to −1. Read the Chern number −1 and the smallest |E| 0.000.",
+        "Set m to 2. Read the Chern number undefined, gap closed, and the bulk gap 0.00.",
+        "Set m to 3. Read the Chern number 0, the bulk gap 2.00 and the smallest |E| on the strip 1.049."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A closed curve winds once around a point P. You stretch and bend it smoothly, never letting it touch P. What is the winding number afterwards?",
+      "options": ["1", "0", "It depends on how much you stretched it", "2"],
+      "answer": "1",
+      "explanation": "A winding number is a topological invariant: it can only change when the curve crosses P, where the direction from P is undefined. Stretching changes lengths and angles, but not the number of turns."
+    },
+    {
+      "question": "A spin-1/2 follows a magnetic field that sweeps once around the equator of the sphere, a cone of half-angle 90°. What is its Berry phase?",
+      "options": ["−180°", "−90°", "−360°", "0°"],
+      "answer": "−180°",
+      "explanation": "The equator encloses half the sphere, Ω = 2π, and γ = −Ω/2 = −π, which is −180°. Taking −90° confuses the half-angle with the phase; the phase is set by the solid angle."
+    },
+    {
+      "question": "A metal ring of radius 1 µm shows Aharonov-Bohm oscillations. Roughly what field step moves the pattern through one period?",
+      "options": ["1.32 mT", "5.27 mT", "0.66 mT", "13.2 T"],
+      "answer": "1.32 mT",
+      "explanation": "One period adds a flux h/e = 4.14 × 10⁻¹⁵ Wb through the area π(1 µm)² = 3.14 × 10⁻¹² m², so ΔB = 1.32 mT. 5.27 mT is the period of a ring half the radius; 0.66 mT would be for Cooper pairs, h/2e."
+    },
+    {
+      "question": "Which SSH chain, with intracell hopping v and intercell hopping w, has zero-energy states at its ends?",
+      "options": ["v = 0.5, w = 1", "v = 1.5, w = 1", "v = 1, w = 1", "All of them, since every open chain has ends"],
+      "answer": "v = 0.5, w = 1",
+      "explanation": "For v < w the loop d(k) = v + w eⁱᵏ encloses the origin, the winding number is 1, and bulk-boundary correspondence puts a zero mode at each end. For v > w the winding is 0 and there are none. Ends alone are not enough."
+    },
+    {
+      "question": "Why does a rough, disordered end of a topological SSH chain still carry a zero-energy state?",
+      "options": [
+        "The state is forced by the bulk winding number, not by the details of the end",
+        "Disorder always creates states at zero energy",
+        "The rough end is smoothed out by the electrons",
+        "It does not: a rough end destroys the edge state"
+      ],
+      "answer": "The state is forced by the bulk winding number, not by the details of the end",
+      "explanation": "Bulk-boundary correspondence ties the number of end states to the change in the bulk invariant across the boundary. As long as the disorder keeps the chiral symmetry and the bulk gap open, the zero mode survives. Disorder by itself does not create protected zero modes."
+    },
+    {
+      "question": "For the QWZ model, what is the Chern number of the lower band at m = 1.5?",
+      "options": ["1", "0", "−1", "2"],
+      "answer": "1",
+      "explanation": "The Chern number can change only where the gap closes, at m = −2, 0 and 2. The whole range 0 < m < 2 has Chern number 1. Answering 0 because 1.5 is close to the boundary at 2 forgets that it is a whole number that jumps only at the boundary."
+    },
+    {
+      "question": "A quantum Hall sample sits on the ν = 2 plateau. What is its Hall resistance?",
+      "options": ["12906.404 Ω", "25812.807 Ω", "51625.615 Ω", "6453.202 Ω"],
+      "answer": "12906.404 Ω",
+      "explanation": "The Hall resistance is h/(νe²) = 25812.807 Ω/ν, so ν = 2 gives 12906.404 Ω. Multiplying by ν instead of dividing gives 51625.615 Ω; 6453.202 Ω is the ν = 4 plateau."
+    }
+  ]
+}

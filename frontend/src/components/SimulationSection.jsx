@@ -65,6 +65,67 @@ const KetLab = lazy(() => import('./simulators/KetLab'))
 const MatrixLab = lazy(() => import('./simulators/MatrixLab'))
 const TensorLab = lazy(() => import('./simulators/TensorLab'))
 const ProbabilityLab = lazy(() => import('./simulators/ProbabilityLab'))
+const OscillatorLab = lazy(() => import('./simulators/OscillatorLab'))
+const WaveLab = lazy(() => import('./simulators/WaveLab'))
+const NoiseLab = lazy(() => import('./simulators/NoiseLab'))
+const PostulatesLab = lazy(() => import('./simulators/PostulatesLab'))
+const PotentialWellLab = lazy(() => import('./simulators/PotentialWellLab'))
+const QuantumOscillatorLab = lazy(() => import('./simulators/QuantumOscillatorLab'))
+const PerturbationLab = lazy(() => import('./simulators/PerturbationLab'))
+const SpinLab = lazy(() => import('./simulators/SpinLab'))
+const IdenticalParticlesLab = lazy(() => import('./simulators/IdenticalParticlesLab'))
+const LindbladLab = lazy(() => import('./simulators/LindbladLab'))
+const EntropySourceLab = lazy(() => import('./simulators/EntropySourceLab'))
+const ChannelCodingLab = lazy(() => import('./simulators/ChannelCodingLab'))
+const EntanglementMeasureLab = lazy(() => import('./simulators/EntanglementMeasureLab'))
+const CapacityLab = lazy(() => import('./simulators/CapacityLab'))
+const CodeExerciseLab = lazy(() => import('./simulators/CodeExerciseLab'))
+const PhotodetectorNoiseLab = lazy(() => import('./simulators/PhotodetectorNoiseLab'))
+const MeasurementTheoryLab = lazy(() => import('./simulators/MeasurementTheoryLab'))
+const LightStatesLab = lazy(() => import('./simulators/LightStatesLab'))
+const WignerLab = lazy(() => import('./simulators/WignerLab'))
+const PhotodetectionLab = lazy(() => import('./simulators/PhotodetectionLab'))
+const ElectronicsBenchLab = lazy(() => import('./simulators/ElectronicsBenchLab'))
+const QuantumExperimentsLab = lazy(() => import('./simulators/QuantumExperimentsLab'))
+const OpticalBenchLab = lazy(() => import('./simulators/OpticalBenchLab'))
+const FieldModesLab = lazy(() => import('./simulators/FieldModesLab'))
+const CoherenceLab = lazy(() => import('./simulators/CoherenceLab'))
+const LightMatterLab = lazy(() => import('./simulators/LightMatterLab'))
+const MasterEquationLab = lazy(() => import('./simulators/MasterEquationLab'))
+const LearningBasicsLab = lazy(() => import('./simulators/LearningBasicsLab'))
+const NeuralNetLab = lazy(() => import('./simulators/NeuralNetLab'))
+const QuantumKernelLab = lazy(() => import('./simulators/QuantumKernelLab'))
+const QnnLab = lazy(() => import('./simulators/QnnLab'))
+const RsaLab = lazy(() => import('./simulators/RsaLab'))
+const LatticeLab = lazy(() => import('./simulators/LatticeLab'))
+const CodeHashLab = lazy(() => import('./simulators/CodeHashLab'))
+const IsogenyMultivariateLab = lazy(() => import('./simulators/IsogenyMultivariateLab'))
+const PqcDeploymentLab = lazy(() => import('./simulators/PqcDeploymentLab'))
+const SimplexLab = lazy(() => import('./simulators/SimplexLab'))
+const BranchBoundLab = lazy(() => import('./simulators/BranchBoundLab'))
+const DescentLab = lazy(() => import('./simulators/DescentLab'))
+const OptimisationCaseLab = lazy(() => import('./simulators/OptimisationCaseLab'))
+const CrystalLab = lazy(() => import('./simulators/CrystalLab'))
+const PhononLab = lazy(() => import('./simulators/PhononLab'))
+const BandLab = lazy(() => import('./simulators/BandLab'))
+const LinkBudgetLab = lazy(() => import('./simulators/LinkBudgetLab'))
+const TransmitterLab = lazy(() => import('./simulators/TransmitterLab'))
+const ReceiverLab = lazy(() => import('./simulators/ReceiverLab'))
+const FibreLab = lazy(() => import('./simulators/FibreLab'))
+const BandStructureLab = lazy(() => import('./simulators/BandStructureLab'))
+const MagnetotransportLab = lazy(() => import('./simulators/MagnetotransportLab'))
+const JosephsonLab = lazy(() => import('./simulators/JosephsonLab'))
+const GrapheneLab = lazy(() => import('./simulators/GrapheneLab'))
+const BerryPhaseLab = lazy(() => import('./simulators/BerryPhaseLab'))
+const GrowthLab = lazy(() => import('./simulators/GrowthLab'))
+const TuringMachineLab = lazy(() => import('./simulators/TuringMachineLab'))
+const NisqBudgetLab = lazy(() => import('./simulators/NisqBudgetLab'))
+const PolarisationQubitLab = lazy(() => import('./simulators/PolarisationQubitLab'))
+const QkdProtocolsLab = lazy(() => import('./simulators/QkdProtocolsLab'))
+const QuantumMemoryLab = lazy(() => import('./simulators/QuantumMemoryLab'))
+const QuantumLinkLab = lazy(() => import('./simulators/QuantumLinkLab'))
+const RfBenchLab = lazy(() => import('./simulators/RfBenchLab'))
+const PhotonBenchLab = lazy(() => import('./simulators/PhotonBenchLab'))
 const QueryLab = lazy(() => import('./simulators/QueryLab'))
 const LowerBoundLab = lazy(() => import('./simulators/LowerBoundLab'))
 const ComplexityLab = lazy(() => import('./simulators/ComplexityLab'))
@@ -179,6 +240,263 @@ const TOPIC_LABS = {
   },
   probability_for_quantum: {
     Component: ProbabilityLab,
+    includeStandard: false,
+  },
+  differential_equations: {
+    Component: OscillatorLab,
+    includeStandard: false,
+  },
+  wave_equation: {
+    Component: WaveLab,
+    includeStandard: false,
+  },
+  statistics_and_noise: {
+    Component: NoiseLab,
+    includeStandard: false,
+  },
+  postulates_and_dirac: {
+    Component: PostulatesLab,
+    includeStandard: false,
+  },
+  one_dimensional_potentials: {
+    Component: PotentialWellLab,
+    includeStandard: false,
+  },
+  quantum_harmonic_oscillator: {
+    Component: QuantumOscillatorLab,
+    includeStandard: false,
+  },
+  approximation_methods: {
+    Component: PerturbationLab,
+    includeStandard: false,
+  },
+  angular_momentum_and_spin: {
+    Component: SpinLab,
+    includeStandard: false,
+  },
+  identical_particles: {
+    Component: IdenticalParticlesLab,
+    includeStandard: false,
+  },
+  open_quantum_systems: {
+    Component: LindbladLab,
+    includeStandard: false,
+  },
+  shannon_entropy: {
+    Component: EntropySourceLab,
+    includeStandard: false,
+  },
+  channel_coding: {
+    Component: ChannelCodingLab,
+    includeStandard: false,
+  },
+  entanglement_measures: {
+    Component: EntanglementMeasureLab,
+    includeStandard: false,
+  },
+  quantum_channel_capacity: {
+    Component: CapacityLab,
+    includeStandard: false,
+  },
+  // QTM 05: every Programming lesson runs its exercises in the shared code lab.
+  python_and_algorithms: {
+    Component: CodeExerciseLab,
+    includeStandard: false,
+  },
+  qasm_and_qiskit: {
+    Component: CodeExerciseLab,
+    includeStandard: false,
+  },
+  qutip_simulations: {
+    Component: CodeExerciseLab,
+    includeStandard: false,
+  },
+  cirq_and_pennylane: {
+    Component: CodeExerciseLab,
+    includeStandard: false,
+  },
+  classical_sensing_and_noise: {
+    Component: PhotodetectorNoiseLab,
+    includeStandard: false,
+  },
+  quantum_measurement_theory: {
+    Component: MeasurementTheoryLab,
+    includeStandard: false,
+  },
+  states_of_light: {
+    Component: LightStatesLab,
+    includeStandard: false,
+  },
+  phase_space_and_tomography: {
+    Component: WignerLab,
+    includeStandard: false,
+  },
+  quantum_photodetection: {
+    Component: PhotodetectionLab,
+    includeStandard: false,
+  },
+  electronics_for_quantum: {
+    Component: ElectronicsBenchLab,
+    includeStandard: false,
+  },
+  experiments_showing_quantum: {
+    Component: QuantumExperimentsLab,
+    includeStandard: false,
+  },
+  optical_bench: {
+    Component: OpticalBenchLab,
+    includeStandard: false,
+  },
+  field_quantisation: {
+    Component: FieldModesLab,
+    includeStandard: false,
+  },
+  optical_coherence: {
+    Component: CoherenceLab,
+    includeStandard: false,
+  },
+  light_matter_interaction: {
+    Component: LightMatterLab,
+    includeStandard: false,
+  },
+  master_equation: {
+    Component: MasterEquationLab,
+    includeStandard: false,
+  },
+  classical_ml_basics: {
+    Component: LearningBasicsLab,
+    includeStandard: false,
+  },
+  neural_networks: {
+    Component: NeuralNetLab,
+    includeStandard: false,
+  },
+  quantum_kernels_and_qsvm: {
+    Component: QuantumKernelLab,
+    includeStandard: false,
+  },
+  quantum_neural_networks: {
+    Component: QnnLab,
+    includeStandard: false,
+  },
+  rsa_and_the_quantum_threat: {
+    Component: RsaLab,
+    includeStandard: false,
+  },
+  lattice_cryptography: {
+    Component: LatticeLab,
+    includeStandard: false,
+  },
+  code_and_hash_cryptography: {
+    Component: CodeHashLab,
+    includeStandard: false,
+  },
+  isogeny_and_multivariate: {
+    Component: IsogenyMultivariateLab,
+    includeStandard: false,
+  },
+  nist_standards_and_attacks: {
+    Component: PqcDeploymentLab,
+    includeStandard: false,
+  },
+  linear_programming: {
+    Component: SimplexLab,
+    includeStandard: false,
+  },
+  integer_programming: {
+    Component: BranchBoundLab,
+    includeStandard: false,
+  },
+  nonlinear_optimisation: {
+    Component: DescentLab,
+    includeStandard: false,
+  },
+  optimisation_applications: {
+    Component: OptimisationCaseLab,
+    includeStandard: false,
+  },
+  crystal_structure: {
+    Component: CrystalLab,
+    includeStandard: false,
+  },
+  phonons: {
+    Component: PhononLab,
+    includeStandard: false,
+  },
+  electrons_in_solids: {
+    Component: BandLab,
+    includeStandard: false,
+  },
+  optical_links: {
+    Component: LinkBudgetLab,
+    includeStandard: false,
+  },
+  transmitters_and_modulation: {
+    Component: TransmitterLab,
+    includeStandard: false,
+  },
+  receivers_and_noise: {
+    Component: ReceiverLab,
+    includeStandard: false,
+  },
+  fibres_and_multiplexing: {
+    Component: FibreLab,
+    includeStandard: false,
+  },
+  band_theory: {
+    Component: BandStructureLab,
+    includeStandard: false,
+  },
+  correlated_systems_and_magnetism: {
+    Component: MagnetotransportLab,
+    includeStandard: false,
+  },
+  superconductivity: {
+    Component: JosephsonLab,
+    includeStandard: false,
+  },
+  two_dimensional_materials: {
+    Component: GrapheneLab,
+    includeStandard: false,
+  },
+  topological_matter: {
+    Component: BerryPhaseLab,
+    includeStandard: false,
+  },
+  material_growth: {
+    Component: GrowthLab,
+    includeStandard: false,
+  },
+  turing_machines_and_reversibility: {
+    Component: TuringMachineLab,
+    includeStandard: false,
+  },
+  nisq_and_roadmap: {
+    Component: NisqBudgetLab,
+    includeStandard: false,
+  },
+  polarisation_optics_and_detectors: {
+    Component: PolarisationQubitLab,
+    includeStandard: false,
+  },
+  more_qkd_protocols: {
+    Component: QkdProtocolsLab,
+    includeStandard: false,
+  },
+  quantum_memories: {
+    Component: QuantumMemoryLab,
+    includeStandard: false,
+  },
+  quantum_links: {
+    Component: QuantumLinkLab,
+    includeStandard: false,
+  },
+  rf_and_noise_lab: {
+    Component: RfBenchLab,
+    includeStandard: false,
+  },
+  photon_experiments_lab: {
+    Component: PhotonBenchLab,
     includeStandard: false,
   },
   query_complexity: {

@@ -30,9 +30,10 @@ import ProtocolRecap from './figures/ProtocolRecap.jsx'
 import './chapters.css'
 
 /**
- * Dequantization and Honest Baselines, the last lesson of the complexity
- * course and a research-track chapter: it completes on reading and ends on
- * open questions.
+ * Dequantization and Honest Baselines, the last lesson of the Advanced
+ * Quantum Algorithms elective (AICTE, 2026-10; written for the earlier
+ * complexity course), and a research-track chapter: it completes on reading
+ * and ends on open questions.
  *
  * The argument runs in four steps.
  *
@@ -64,7 +65,7 @@ const Ten = ({ e }) => <>10<sup>{e}</sup></>
 const FIGURES = ['matrix', 'scaling', 'lengthsq', 'rowspace', 'gap', 'endtoend', 'landscape']
 
 const RECORD = [
-  { k: 'Assumes', v: <><LessonLink id="complexity_classes" /> and <LessonLink id="hhl_algorithm" /> from this course. Matrices, rank and projections are used as in the Mathematical Toolkit; singular values are explained as they come</> },
+  { k: 'Assumes', v: <><LessonLink id="complexity_classes" /> and <LessonLink id="hhl_algorithm" /> from the core computation course. Matrices, rank and projections are used as in QTM 01 Mathematical Methods; singular values are explained as they come</> },
   { k: 'Figures', v: '7, each computed from the sampling or cost formula it shows' },
   { k: 'Practice', v: 'Six worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and this field\'s open research questions' },
@@ -764,7 +765,7 @@ export default function DequantizationChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The last lesson of this course. The lab below samples rows by length, builds a toy recommender from them and compares the published costs. The course capstone, the <Link to="/projects/hhl-linear-systems" className="lesson-link">HHL linear systems project</Link>, solves a small system and tests every condition its speedup needs. The open questions below are stated as of 2026.</>}
+        lede={<>The elective ends here. The lab below samples rows by length, builds a toy recommender from them and compares the published costs. The elective capstone, the <Link to="/projects/vqe-ground-state-chemistry" className="lesson-link">VQE ground state project</Link>, applies this lesson's test to a variational result: same input, best classical method, full cost. A related project, the <Link to="/projects/hhl-linear-systems" className="lesson-link">HHL linear systems project</Link>, solves a small system and tests every condition its speedup needs. The open questions below are stated as of 2026.</>}
         settled={[
           'State what the quantum recommendation algorithm computes and the data structure it assumes.',
           'Explain what Tang\'s algorithm matches, and its cost in rank and precision.',
@@ -779,11 +780,15 @@ export default function DequantizationChapter({ page = 0 }) {
           },
           {
             k: 'Quantum data',
-            v: 'Learning from quantum experiments has proved exponential separations. Part 05 named the result; its proofs use different tools from this chapter.',
+            v: <>Learning from quantum experiments has proved exponential separations. Part 05 named the result; its proofs use different tools from this chapter. The machine learning elective applies the same honest test to quantum models in <LessonLink id="quantum_kernels_and_qsvm" /> and <LessonLink id="quantum_neural_networks" />.</>,
           },
           {
             k: 'Practical benchmarks',
             v: 'Measured running times of quantum-inspired classical algorithms against standard numerical methods are a separate question from their asymptotic cost, and part 02 showed they can lose at today\'s sizes.',
+          },
+          {
+            k: 'Further reading',
+            v: 'Tang, "A quantum-inspired classical algorithm for recommendation systems", STOC 2019; Kerenidis and Prakash, "Quantum recommendation systems", ITCS 2017; Aaronson, "Read the fine print", Nature Physics 11, 291 (2015).',
           },
         ]}
       />

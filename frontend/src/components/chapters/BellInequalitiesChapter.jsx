@@ -29,8 +29,9 @@ import BellDetection from './figures/BellDetection.jsx'
 import './chapters.css'
 
 /**
- * Bell inequalities, the last chapter of the Quantum Information Theory
- * course.
+ * Bell inequalities, the last chapter of QTM 02 Principles of Quantum
+ * Mechanics (2026-10-29): the foundations and entanglement line of the AICTE
+ * syllabus. It once closed the Quantum Information Theory course.
  *
  * The entanglement chapter played the CHSH game and found 85% against a
  * classical 75%. This chapter turns the game into the inequality, proves the
@@ -57,7 +58,7 @@ import './chapters.css'
 const FIGURES = ['correlator', 'strategies', 'angles', 'ladder', 'noise', 'ghz', 'detect']
 
 const RECORD = [
-  { k: 'Assumes', v: <><LessonLink id="entanglement" />, <LessonLink id="density_matrices" />, <LessonLink id="quantum_channels" /> and <LessonLink id="quantum_entropy" />: the CHSH game, Bell states, ρ, noisy pairs and the partial transpose test.</> },
+  { k: 'Assumes', v: <><LessonLink id="entanglement" />, <LessonLink id="angular_momentum_and_spin" />, <LessonLink id="density_matrices" />, <LessonLink id="quantum_channels" /> and <LessonLink id="quantum_entropy" />: the CHSH game, Bell states, ρ, noisy pairs and the partial transpose test.</> },
   { k: 'Figures', v: '7, each computed from the correlations it shows' },
   { k: 'Practice', v: 'Seven worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
@@ -65,6 +66,7 @@ const RECORD = [
 
 const RECAP = [
   { claim: 'For Φ+ measured along Bloch angles a and b in the x-z plane, the correlator is E = cos(a − b).', rests: 'E = Tr ρ(A ⊗ B) with A = cos a Z + sin a X. A local hidden direction gives the straight line 1 − 2|Δ|/180° instead (Fig. 1).' },
+  { claim: 'EPR asked whether outcomes are fixed in advance by local hidden variables; Bell showed experiment can decide.', rests: 'For the singlet at 0°, 60°, 120°, Bell’s 1964 inequality |E(a, b) − E(a, c)| ≤ 1 + E(b, c) reads 1 ≤ 0.5, which fails.' },
   { claim: 'Every local model satisfies |S| ≤ 2, where S = E(a0, b0) + E(a0, b1) + E(a1, b0) − E(a1, b1).', rests: 'Each prepared list gives A0(B0 + B1) + A1(B0 − B1) = ±2, and averages stay within 2 (Fig. 2).' },
   { claim: 'A Bell pair at angles 0°, 90°, 45°, −45° reaches S = 2√2; the game win rate is ½ + S/8.', rests: 'Four correlators of size cos 45° with the right signs (Fig. 3).' },
   { claim: 'No quantum state reaches more than 2√2.', rests: 'Tsirelson: C² = 4I − [A0, A1] ⊗ [B0, B1], and each commutator has size at most 2. A PR box would reach 4 without signalling (Fig. 4).' },
@@ -125,6 +127,17 @@ export default function BellInequalitiesChapter({ page = 0 }) {
             E = 1 means the answers always agree, −1 that they always differ,
             and 0 that they are unrelated. For Φ+ the correlator is
             E = cos(a − b): it depends only on the angle Δ between the two axes.
+          </p>
+          <p>
+            Why test this at all? In 1935 Einstein, Podolsky and Rosen (EPR)
+            argued that if measuring one qubit lets you predict the other with
+            certainty, the answer must have existed before the measurement.
+            Quantum mechanics does not list such answers, so they called it
+            incomplete and expected hidden variables: extra values, carried by
+            each particle, that fix every outcome in advance. A theory is local
+            when one side&apos;s result cannot depend on the other side&apos;s
+            setting. In 1964 John Bell showed that the question can be settled
+            by experiment.
           </p>
           <p>
             A local model can produce correlations too. Suppose the pair
@@ -208,6 +221,21 @@ export default function BellInequalitiesChapter({ page = 0 }) {
             a round when their answers agree, except when both questions were
             1, where they must differ. So the win rate is ½ + S/8, and
             |S| ≤ 2 is the 75% ceiling.
+          </p>
+          <p>
+            Bell&apos;s own 1964 inequality came first. It is written for the
+            singlet Ψ−, the pair whose two spins add to total spin zero (see{' '}
+            <LessonLink id="angular_momentum_and_spin" />), for which
+            E(a, b) = −cos(a − b). If outcomes are fixed in advance and the
+            answers at equal settings are always opposite, then for any three
+            settings
+          </p>
+          <MathText value="|E(a, b) - E(a, c)| \;\le\; 1 + E(b, c)" display />
+          <p>
+            At a = 0°, b = 60° and c = 120° the singlet gives 1 on the left
+            and 0.5 on the right. Bell&apos;s form needs perfect
+            anticorrelation, which no real source gives exactly. CHSH (1969)
+            drops that assumption, which is why experiments test CHSH.
           </p>
         </Prose>
 
@@ -627,8 +655,8 @@ export default function BellInequalitiesChapter({ page = 0 }) {
             A violation certifies that the outcomes were not written in
             advance, without trusting the devices. That is the basis of
             device-independent key distribution and of randomness that can be
-            certified by its statistics alone. The capstone of this course,
-            the <Link to="/projects/quantum-state-tomography" className="lesson-link">state tomography project</Link>,
+            certified by its statistics alone. The{' '}
+            <Link to="/projects/quantum-state-tomography" className="lesson-link">state tomography project</Link>{' '}
             measures the noisy Bell pair such tests rely on.
           </RealWorld>
         </Rail>
@@ -648,7 +676,7 @@ export default function BellInequalitiesChapter({ page = 0 }) {
         index={8}
         eyebrow="The chapter on one page"
         title="What the chapter showed, and what each claim rests on"
-        lede="Seven claims, each next to the formula or the figure that supports it."
+        lede="Eight claims, each next to the formula or the figure that supports it."
       >
         <Split>
         <div className="fig-nm-recap">
@@ -689,13 +717,14 @@ export default function BellInequalitiesChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here, and so does the course. The lab below lets you choose angles, add noise and lose detections, then play the CHSH game a thousand rounds at a time. The course capstone, the <Link to="/projects/quantum-state-tomography" className="lesson-link">state tomography project</Link>, rebuilds noisy Bell pairs from real counts.</>}
+        lede={<>The reading ends here, and so does QTM 02, Principles of Quantum Mechanics. The lab below lets you choose angles, add noise and lose detections, then play the CHSH game a thousand rounds at a time. The course capstone, the <Link to="/projects/bell-state-entanglement-chsh" className="lesson-link">Bell state and CHSH project</Link>, prepares a Bell pair and runs this test in code.</>}
         settled={[
           'Compute correlators and the CHSH value S of a two-qubit state.',
           'Prove |S| ≤ 2 for every local model.',
           'Choose the angles that give 2√2, and prove Tsirelson\'s bound.',
           'Say how much noise and detector loss a violation tolerates.',
           'Run the GHZ argument.',
+          'State the EPR question, and check Bell\'s 1964 inequality on the singlet.',
         ]}
         deferred={[
           {
@@ -709,6 +738,14 @@ export default function BellInequalitiesChapter({ page = 0 }) {
           {
             k: 'Why 2√2',
             v: 'Information causality and other principles have been proposed to explain why nature stops at Tsirelson\'s bound rather than at 4. None is settled.',
+          },
+          {
+            k: 'What a violation does not decide',
+            v: 'A violation rules out local hidden variables, not every reading of quantum mechanics. Bohmian mechanics keeps hidden variables by making them non-local. The Copenhagen and many-worlds readings have no hidden variables at all. All three predict the same statistics, so Bell tests do not choose between them.',
+          },
+          {
+            k: 'Further reading',
+            v: 'Einstein, Podolsky and Rosen, Physical Review 47, 777 (1935). Bell, Physics 1, 195 (1964). Clauser, Horne, Shimony and Holt, Physical Review Letters 23, 880 (1969). Griffiths, Introduction to Quantum Mechanics, 3rd ed., §12.2 (Bell\'s theorem). Nielsen and Chuang, Quantum Computation and Quantum Information, §2.6 (EPR and the Bell inequality).',
           },
         ]}
       />

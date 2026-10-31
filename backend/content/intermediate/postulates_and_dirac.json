@@ -1,0 +1,164 @@
+{
+  "id": "postulates_and_dirac",
+  "title": "The Postulates in Dirac Notation",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/PostulatesChapter.jsx rather than from this file. The chapter's figures and the lab compute with src/lib/qm/postulates.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "postulates_lab",
+    "section_title": "Postulates bench",
+    "section_subtitle": "Prepare a qubit or a three-level state, measure an observable with the Born rule and collapse, compare two observables against Robertson's bound, and evolve the state under a Hamiltonian.",
+    "try_this": [
+      "Measure A on |0⟩ several times after resetting, and compare how often 2 and −3 appear with 0.8 and 0.2.",
+      "Find a state where ΔX ΔY is exactly equal to its bound, and one where it is above it.",
+      "Choose a Hamiltonian that has your state as an eigenvector, and watch the probabilities stay fixed as t moves."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "pd_exp_1",
+      "title": "Outcomes, probabilities and collapse",
+      "goal": "Read the possible results of an observable, their probabilities, and the state after a measurement, for a qubit and for a three-level state with a repeated eigenvalue.",
+      "predict": {
+        "question": "A qubit in |0⟩ is measured with A, whose eigenvectors are (2, 1)/√5 for 2 and (1, −2)/√5 for −3. What is the probability of the result 2?",
+        "options": [
+          "0.8",
+          "0.5",
+          "0.2"
+        ],
+        "answer": "0.8",
+        "explanation": "p(2) = |⟨a₁|0⟩|² = (2/√5)² = 4/5 = 0.8. A result of 0.5 would assume both outcomes are equally likely, which nothing here says."
+      },
+      "steps": [
+        "Choose Qubit, set θ to 0° and φ to 0°, and choose the observable A.",
+        "Read the outcomes: 2 with probability 0.800 and −3 with probability 0.200.",
+        "Read ⟨A⟩ = 1.000 and ΔA = 2.000. Notice that 1 is not one of the outcomes.",
+        "Press Measure and read the result. Press Measure again: the result repeats, and its probability now reads 1.000.",
+        "Press Reset. Choose Three levels, the state (|0⟩ + |1⟩ + √2|2⟩)/2 and the observable D.",
+        "Read p(+1) = 0.500 with the state after (0.707, 0.707, 0.000), and p(−1) = 0.500 with the state after (0.000, 0.000, 1.000)."
+      ]
+    },
+    {
+      "id": "pd_exp_2",
+      "title": "Robertson's bound for X and Y",
+      "goal": "Compare ΔX ΔY with its bound ½|⟨[X, Y]⟩| = |⟨Z⟩| in three states, and see that commuting observables have a bound of zero.",
+      "predict": {
+        "question": "At θ = 60° and φ = 45°, how does ΔX ΔY compare with the bound |⟨Z⟩|?",
+        "options": [
+          "It is above the bound",
+          "It is equal to the bound",
+          "It is below the bound"
+        ],
+        "answer": "It is above the bound",
+        "explanation": "ΔX ΔY = 0.625 and |⟨Z⟩| = cos 60° = 0.5. The relation only promises the product is at least the bound; it is met with equality when φ = 0°, not here."
+      },
+      "steps": [
+        "Choose Qubit, set θ to 0° and φ to 0°. Choose the observable X and the second observable Y.",
+        "Read ΔA = 1.000 and ΔB = 1.000, then ΔA ΔB = 1.000 and the bound 1.000: the relation holds with equality.",
+        "Set θ to 60° and φ to 45°. Read ΔA ΔB = 0.625 and the bound 0.500.",
+        "Set θ to 90° and φ to 0°. Read ΔA = 0.000, ΔA ΔB = 0.000 and the bound 0.000.",
+        "Choose Z as the second observable and read Commute? no. Then choose Z as the observable too, and read Commute? yes and the bound 0.000."
+      ]
+    },
+    {
+      "id": "pd_exp_3",
+      "title": "A precessing state and a stationary one",
+      "goal": "Evolve |+⟩ under H = (ω/2)Z and watch X probabilities change while Z probabilities do not, then drive |0⟩ to |1⟩ with H = (ω/2)X.",
+      "predict": {
+        "question": "|+⟩ evolves under H = (ω/2)Z. What happens to the probabilities of a Z measurement as time passes?",
+        "options": [
+          "They stay at 0.5 and 0.5",
+          "They swing between 1 and 0",
+          "They decay to 1 and 0"
+        ],
+        "answer": "They stay at 0.5 and 0.5",
+        "explanation": "|0⟩ and |1⟩ are eigenvectors of Z, so each amplitude only gains a phase and its size does not change. The X probabilities swing, because the relative phase between the two amplitudes grows."
+      },
+      "steps": [
+        "Choose Qubit, set θ to 90° and φ to 0° (the state |+⟩). Choose the observable X and the Hamiltonian Z.",
+        "With t at 0, read p(+1) at t = 1.000.",
+        "Set t to 0.25 µs and read p(+1) at t = 0.500. Set t to 0.5 µs and read p(+1) at t = 0.000.",
+        "Choose the observable Z. Move t from 0 to 1 µs: p(+1) at t and p(−1) at t read 0.500 at every time.",
+        "Set θ to 0° (the state |0⟩), choose the Hamiltonian X and keep the observable Z. Set t to 0.5 µs and read p(−1) at t = 1.000: the qubit is in |1⟩."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "|ψ⟩ = (3|0⟩ + 4i|1⟩)/5. What are the entries of the bra ⟨ψ|?",
+      "options": [
+        "(3/5, −4i/5)",
+        "(3/5, 4i/5)",
+        "(−3/5, −4i/5)",
+        "(4i/5, 3/5)"
+      ],
+      "answer": "(3/5, −4i/5)",
+      "explanation": "The bra is the row of complex conjugates of the ket's amplitudes, so 4i/5 becomes −4i/5. Keeping 4i/5 forgets the conjugate, and then ⟨ψ|ψ⟩ would come out as 9/25 − 16/25, which is not a length."
+    },
+    {
+      "question": "The observable A has rows (1, 2) and (2, −2), with eigenvalues 2 and −3. Which results can a measurement of A return?",
+      "options": [
+        "Only 2 or −3",
+        "Any number from −3 to 2",
+        "1 and −2, the diagonal entries",
+        "2, −3 and their average"
+      ],
+      "answer": "Only 2 or −3",
+      "explanation": "The possible results of measuring an observable are its eigenvalues and nothing else. The diagonal entries 1 and −2 are the expectation values in |0⟩ and |1⟩, averages over many runs, not single results."
+    },
+    {
+      "question": "A qubit in |0⟩ is measured with A, whose eigenvector for 2 is (2, 1)/√5. What is the probability of reading 2?",
+      "options": [
+        "0.8",
+        "0.2",
+        "0.5",
+        "0.89"
+      ],
+      "answer": "0.8",
+      "explanation": "p(2) = |⟨a₁|0⟩|² = (2/√5)² = 4/5 = 0.8. The other result, −3, has probability 0.2. 0.89 is the amplitude 2/√5 itself: a probability is the squared size of an amplitude, not the amplitude."
+    },
+    {
+      "question": "For |0⟩ and the same observable A, ⟨A⟩ = 1. What does this number mean?",
+      "options": [
+        "The average of the results over many copies of |0⟩ is 1, although no single run returns 1",
+        "Most runs return 1",
+        "The measurement returns 1 with probability 1",
+        "A measurement of A leaves the state unchanged"
+      ],
+      "answer": "The average of the results over many copies of |0⟩ is 1, although no single run returns 1",
+      "explanation": "⟨A⟩ = 2(0.8) + (−3)(0.2) = 1 is a mean over many runs. Each run returns an eigenvalue, 2 or −3, so 1 never appears on its own. An expectation value need not be a possible result."
+    },
+    {
+      "question": "Three levels, D = diag(1, 1, −1), state (|0⟩ + |1⟩ + √2|2⟩)/2. The result is +1. What is the state right after?",
+      "options": [
+        "(|0⟩ + |1⟩)/√2",
+        "|0⟩ or |1⟩, each with probability one half",
+        "|0⟩",
+        "The state is unchanged"
+      ],
+      "answer": "(|0⟩ + |1⟩)/√2",
+      "explanation": "+1 is a repeated eigenvalue, so the projector keeps the whole plane spanned by |0⟩ and |1⟩. The state after is (|0⟩ + |1⟩)/2 rescaled to unit length. Picking one of |0⟩ or |1⟩ would be a measurement of a different observable, one that tells the two levels apart."
+    },
+    {
+      "question": "A system starts in an eigenvector of its Hamiltonian H. What happens to it under the Schrödinger equation?",
+      "options": [
+        "It only gains an overall phase, so every measurement probability stays the same",
+        "It moves to the other eigenvectors at the rate of its energy",
+        "It decays to the lowest energy state",
+        "Its probabilities oscillate at the frequency E/ħ"
+      ],
+      "answer": "It only gains an overall phase, so every measurement probability stays the same",
+      "explanation": "e^(−iHt/ħ) multiplies |E⟩ by e^(−iEt/ħ), a global phase. No probability changes, which is why |E⟩ is called stationary. Oscillations need a superposition of two energies; decay needs an environment, which an isolated system does not have."
+    },
+    {
+      "question": "[X, Y] = 2iZ. For a qubit in |0⟩, what is the lower bound Robertson's relation puts on ΔX ΔY?",
+      "options": [
+        "1",
+        "0",
+        "1/2",
+        "2"
+      ],
+      "answer": "1",
+      "explanation": "The bound is ½|⟨[X, Y]⟩| = ½|⟨2iZ⟩| = |⟨Z⟩|, and ⟨Z⟩ = 1 in |0⟩. The actual spreads are ΔX = ΔY = 1, so the bound is met exactly. Answering 1/2 uses ħ/2 from the position and momentum relation, which has a different commutator."
+    }
+  ]
+}

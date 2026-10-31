@@ -1,0 +1,158 @@
+{
+  "id": "optimisation_applications",
+  "title": "Optimisation in Practice",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/OptimisationApplicationsChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/optimisation/applications.js, which takes the binary portfolio, its QUBO and every QAOA number from lib/quantum/portfolio.js, the module the portfolio-optimization-quantum-finance capstone uses. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "optimisation_case_lab",
+    "section_title": "Optimisation bench",
+    "section_subtitle": "Solve a portfolio, a travelling salesman tour and a capacity plan exactly, then put classical and quantum solvers on the same instance.",
+    "try_this": [
+      "On the Portfolio bench, set the penalty to λ = 0.01 and read which basket the QUBO prefers.",
+      "On the TSP bench, raise the penalty weight from A = 1 to A = 4 and count the runs that find the shortest tour.",
+      "On the Capacity bench, double the fixed costs and see the plan switch to one site."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "oa_exp_1",
+      "title": "Risk aversion, then a penalty that is too weak",
+      "goal": "See how the Markowitz weights move with risk aversion, and find the penalty at which the hold-two QUBO stops preferring an invalid basket.",
+      "predict": {
+        "question": "As the risk aversion q rises from 1 to 10, what happens to the weight in BOND, the least volatile asset?",
+        "options": [
+          "It rises, from a short position to more than half the portfolio",
+          "It falls towards zero",
+          "It stays the same, because the budget fixes it"
+        ],
+        "answer": "It rises, from a short position to more than half the portfolio",
+        "explanation": "A larger q weighs variance more, and BOND is the least volatile asset and hedges the others. The weight goes from −1.173 at q = 1 to 0.575 at q = 10. The budget fixes the sum of the weights, not any one of them."
+      },
+      "steps": [
+        "Open the Portfolio bench. Set the risk aversion to q = 1 and read the BOND weight: −1.173, a short position.",
+        "Set q = 10 and read the BOND weight: 0.575.",
+        "Set the penalty to λ = 0.01. Read the lowest-energy basket: TECH + GOLD + BOND, 3 assets, which breaks the budget.",
+        "Set the penalty to λ = 0.03. Read the lowest-energy basket: BANK + BOND, the best valid basket."
+      ]
+    },
+    {
+      "id": "oa_exp_2",
+      "title": "The penalty weight in the travelling salesman QUBO",
+      "goal": "Run simulated annealing on the 25-variable TSP QUBO at several penalty weights and count valid and shortest tours.",
+      "predict": {
+        "question": "Every run is already valid at A = 1. If you raise the penalty weight to A = 4, how many of 40 runs will end on the shortest tour?",
+        "options": [
+          "Fewer than at A = 1",
+          "More than at A = 1",
+          "The same as at A = 1"
+        ],
+        "answer": "Fewer than at A = 1",
+        "explanation": "A larger penalty makes the distances small by comparison and raises the walls between valid tours, so annealing settles on the first valid tour it reaches. The shortest-tour count falls from 6 at A = 1 to 2 at A = 4."
+      },
+      "steps": [
+        "Open the TSP bench with 5 cities and seed 1. Read the shortest tour: 13.48, from 12 distinct tours.",
+        "Set the penalty weight to A = 0.5. Read the valid runs: 0 of 40.",
+        "Set A = 0.75. Read 34 of 40 valid and 13 of 40 shortest.",
+        "Set A = 1. Read 40 of 40 valid and 6 of 40 shortest.",
+        "Set A = 4. Read 40 of 40 valid and 2 of 40 shortest."
+      ]
+    },
+    {
+      "id": "oa_exp_3",
+      "title": "Every solver on the same portfolio",
+      "goal": "Compare QAOA with a random valid basket and with simulated annealing by the chance that one sample is the optimum.",
+      "predict": {
+        "question": "With the penalty at λ = 0.1, does depth-1 QAOA with the X mixer find the optimal basket more often than picking a valid basket at random?",
+        "options": [
+          "No, it finds it less often",
+          "Yes, about twice as often",
+          "Yes, almost always"
+        ],
+        "answer": "No, it finds it less often",
+        "explanation": "A random valid basket is the optimum 1 time in 10, a chance of 0.100. Depth-1 QAOA with the X mixer gives 0.028, because about two thirds of its samples break the budget. Quantum is not automatically better; it has to be measured."
+      },
+      "steps": [
+        "Open the Portfolio bench and set the penalty to λ = 0.1.",
+        "In the solver table, read Random valid basket: 0.100, 44 samples for 99%.",
+        "Read QAOA X, p = 1: 0.028, 162 samples for 99%.",
+        "Read QAOA XY, p = 2: 0.195, 22 samples, and One annealing run: 0.290, 14 samples.",
+        "Open the Capacity bench. At fixed costs × 1 read North and South, total 82.20. At × 2 read Centre, total 138.82."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A mean-variance portfolio of four assets has the budget constraint that the weights add to 1. How many equations does its KKT system have?",
+      "options": [
+        "5",
+        "4",
+        "8",
+        "1"
+      ],
+      "answer": "5",
+      "explanation": "One stationarity equation per weight, 2qΣw − μ + ν1 = 0, gives four, and the budget gives one more. The unknowns are the four weights and the multiplier ν. Answering 4 forgets the constraint and its multiplier."
+    },
+    {
+      "question": "In the hold-two-of-five QUBO with penalty λ = 0.01, the lowest-energy basket is TECH + GOLD + BOND. What does that tell you?",
+      "options": [
+        "The penalty is too weak: raise λ above about 0.024",
+        "Three assets is the true optimum, so the budget should be three",
+        "The QUBO is wrong and cannot be fixed"
+      ],
+      "answer": "The penalty is too weak: raise λ above about 0.024",
+      "explanation": "Holding the third asset gains more than the penalty λ costs. Above about 0.0243 the best valid basket, BANK + BOND, comes out lowest. The budget is part of the problem, so changing it to fit the solver answers a different question."
+    },
+    {
+      "question": "How many distinct tours does a travelling salesman with 6 cities have, counting a tour and its reverse as one?",
+      "options": [
+        "60",
+        "720",
+        "120",
+        "36"
+      ],
+      "answer": "60",
+      "explanation": "Fix the starting city, leaving 5! = 120 orders, and divide by 2 for the two directions: 60. 720 is 6!, which counts every starting point and direction separately."
+    },
+    {
+      "question": "The TSP QUBO uses a binary variable for each city at each stop. How many variables does it need for 6 cities?",
+      "options": [
+        "36",
+        "6",
+        "60",
+        "720"
+      ],
+      "answer": "36",
+      "explanation": "n cities and n stops give n² variables: 36. Only 6! = 720 of the 2³⁶ bitstrings are valid tours, which is why the penalty weight matters so much."
+    },
+    {
+      "question": "North + South costs 60 s + 22.20 and Centre alone costs 50 s + 38.82, where s scales the fixed costs. Which plan is cheaper at s = 2?",
+      "options": [
+        "Centre alone, 138.82 against 142.20",
+        "North and South, 142.20 against 138.82",
+        "They cost the same"
+      ],
+      "answer": "Centre alone, 138.82 against 142.20",
+      "explanation": "At s = 2, North + South costs 120 + 22.20 = 142.20 and Centre 100 + 38.82 = 138.82. The plans tie at s ≈ 1.66; above it one big site wins because one fixed cost outweighs the longer deliveries."
+    },
+    {
+      "question": "At λ = 0.1, depth-1 QAOA with the X mixer returns the optimal basket with chance 0.028 per sample, and a random valid basket is optimal with chance 0.100. What is the fair conclusion?",
+      "options": [
+        "On this instance it does worse than picking a valid basket at random",
+        "It has a quantum advantage because it is a quantum algorithm",
+        "The comparison is unfair because random guessing knows the budget"
+      ],
+      "answer": "On this instance it does worse than picking a valid basket at random",
+      "explanation": "Measured on the same instance, 0.028 is below 0.100, largely because most X-mixer samples break the budget. Knowing the constraint is allowed for any solver; the XY mixer uses it too and reaches 0.195 at depth 2."
+    },
+    {
+      "question": "With the X mixer, QAOA's approximation ratio rises from 0.715 at λ = 0.03 to 0.874 at λ = 1, while its chance of the optimum stays near 0.03. Why?",
+      "options": [
+        "The ratio averages energy over all bitstrings, so it rewards avoiding badly penalised baskets",
+        "A larger penalty makes QAOA find the optimum more often",
+        "The ratio is a probability, so it should match the chance of the optimum"
+      ],
+      "answer": "The ratio averages energy over all bitstrings, so it rewards avoiding badly penalised baskets",
+      "explanation": "A larger λ makes wrong-size baskets very costly, so steering away from them lifts the average a lot, even if the optimum is found no more often. The ratio is not a probability; report the chance of the optimum and the share of valid samples as well."
+    }
+  ]
+}

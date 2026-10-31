@@ -1,0 +1,164 @@
+{
+  "id": "isogeny_and_multivariate",
+  "title": "Isogeny and Multivariate Cryptography",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/IsogenyMultivariateChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/pqc/isogenyMultivariate.js, which computes a toy elliptic curve over F97, Velu isogenies, the precomputed p = 431 supersingular 2-isogeny graph, a complete toy SIDH exchange and a toy oil-and-vinegar key over GF(31). Everything is toy sized and not secure. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "isogeny_multivariate_lab",
+    "section_title": "Isogeny and multivariate bench",
+    "section_subtitle": "Run a toy elliptic-curve exchange, a toy SIDH exchange on the p = 431 graph, and a toy oil-and-vinegar signature. All toy sized, none secure.",
+    "try_this": [
+      "On the Curve bench, keep a = 17 and b = 42 and check that both sides compute (61, 63).",
+      "On the SIDH bench, set a = 7 and then a = 15 and compare Alice's walk, her published j and the shared key.",
+      "On the Oil and vinegar bench, switch between the unbalanced and balanced keys and read whether the oil space is invariant."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "iso_exp_1",
+      "title": "A toy elliptic-curve exchange, and breaking it by counting",
+      "goal": "See two parties agree on a point, then recover a secret by trying every multiplier.",
+      "predict": {
+        "question": "Alice's secret is a = 90. A brute-force attacker computes G, 2G, 3G, and so on until one equals Alice's public point. How many tries does that take?",
+        "options": [
+          "90",
+          "About 10, the square root of 103",
+          "103, the size of the group"
+        ],
+        "answer": "90",
+        "explanation": "Counting up from G reaches aG after exactly a tries, so 90. Smarter classical methods take about the square root of the group size, and Shor's algorithm takes polynomial time, but this toy group is small enough for plain counting."
+      },
+      "steps": [
+        "Open the Curve bench. Keep a = 17 and b = 42.",
+        "Read Alice sends aG = (8, 76) and Bob sends bG = (88, 64).",
+        "Read that Alice computes a(bG) = (61, 63) and Bob computes b(aG) = (61, 63): the same point.",
+        "Read that brute force finds a after 17 tries.",
+        "Set a = 90. Read Alice sends aG = (74, 45), the shared point (50, 64), and brute force after 90 tries."
+      ]
+    },
+    {
+      "id": "iso_exp_2",
+      "title": "Toy SIDH, and what the published images reveal",
+      "goal": "Run SIDH on the p = 431 graph and see that the public curve alone does not pin Alice's secret, while her published images do.",
+      "predict": {
+        "question": "With a = 7, Alice's walk ends at a curve with j = 150. How many of the 16 possible secrets reproduce both that curve and her published torsion-point images?",
+        "options": [
+          "1",
+          "2",
+          "16"
+        ],
+        "answer": "1",
+        "explanation": "Two secrets, 7 and 15, reach a curve with j = 150, so the curve alone leaves two candidates. Only the true secret also reproduces the published images of Bob's points. At real size no one can try every secret; the 2022 attack used the images through Kani's theorem instead."
+      },
+      "steps": [
+        "Open the SIDH bench. Keep a = 7 and b = 2.",
+        "Read Alice's walk 4 → 19 → 234 → 189 → 150 and Bob's walk 4 → 102 → 143 → 234. (4 is 1728 mod 431.)",
+        "Read that Alice's key and Bob's key are both 304 + 67i.",
+        "Read Secrets reaching Alice's j: 7, 15, and Secrets reproducing her images: 7.",
+        "Set a = 15. Read that Alice's walk is the same, ending at 150, but both keys are now 304 + 364i, and only 15 reproduces her images."
+      ]
+    },
+    {
+      "id": "iso_exp_3",
+      "title": "Signing with oil and vinegar, and the balanced weakness",
+      "goal": "Sign a target with a toy key, check it with the public key, and compare balanced and unbalanced keys.",
+      "predict": {
+        "question": "For which key shape does the oil space map into itself under S₁⁻¹S₂, the structure Kipnis and Shamir used?",
+        "options": [
+          "Balanced, with as many vinegar as oil variables",
+          "Unbalanced, with twice as many vinegar as oil variables",
+          "Both shapes equally"
+        ],
+        "answer": "Balanced, with as many vinegar as oil variables",
+        "explanation": "With v = o the oil space is an invariant subspace of S₁⁻¹S₂ and can be found from the public key. With v = 4 and o = 2 the image of the oil space is larger, so this route is closed, which is why UOV uses more vinegar than oil."
+      },
+      "steps": [
+        "Open the Oil and vinegar bench. Keep the unbalanced key and the target (7, 19).",
+        "Read the vinegar (19, 0, 16, 30), the linear system [3, 14] [14, 11] = (16, 24) and the oil (20, 19).",
+        "Read the signature (2, 25, 30, 1, 28, 7) and Public key check P(s) = t: yes.",
+        "Read the forger's guesses: 455, against about 961 expected.",
+        "Read Span of O and its image: 4 and Oil space invariant: no.",
+        "Switch to the balanced key. Read the signature (15, 4, 30, 3), Span of O and its image: 2 and Oil space invariant: yes."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "On a curve over F97 the line through G = (0, 14) and H = (1, 43) has slope 29. What is the x coordinate of G + H?",
+      "options": [
+        "64",
+        "29",
+        "70",
+        "1"
+      ],
+      "answer": "64",
+      "explanation": "x = λ² − x₁ − x₂ = 841 − 0 − 1 = 840, which is 64 mod 97. 70 is the y coordinate, and 29 is the slope, not a coordinate."
+    },
+    {
+      "question": "Why does Shor's algorithm break elliptic-curve Diffie-Hellman but not isogeny-based schemes in general?",
+      "options": [
+        "Elliptic-curve Diffie-Hellman rests on a discrete logarithm in a group of points, which Shor solves; isogeny schemes hide a map between curves, and no fast quantum algorithm is known for finding one",
+        "Isogeny schemes use larger primes than elliptic-curve Diffie-Hellman",
+        "Shor's algorithm only works on curves over prime fields, and isogeny schemes use a field with p² elements",
+        "Isogeny schemes do not use elliptic curves at all"
+      ],
+      "answer": "Elliptic-curve Diffie-Hellman rests on a discrete logarithm in a group of points, which Shor solves; isogeny schemes hide a map between curves, and no fast quantum algorithm is known for finding one",
+      "explanation": "The difference is the hard problem, not the size of the numbers or the field. Isogeny schemes do use elliptic curves, but their secret is a path between curves, not a multiple of a point."
+    },
+    {
+      "question": "How many supersingular j-invariants are there for p = 431?",
+      "options": [
+        "37",
+        "431",
+        "36",
+        "16"
+      ],
+      "answer": "37",
+      "explanation": "431 leaves remainder 11 on division by 12, so the count is ⌊431/12⌋ + 2 = 35 + 2 = 37. The count grows like p/12, not like p."
+    },
+    {
+      "question": "What did SIDH publish that the 2022 attacks of Castryck and Decru, and of Maino, Martindale and Robert, used?",
+      "options": [
+        "The images of the other party's torsion points under the secret isogeny",
+        "The secret kernel point",
+        "A list of every curve on the secret path",
+        "Nothing beyond the end curve: the attack solved the general isogeny path problem"
+      ],
+      "answer": "The images of the other party's torsion points under the secret isogeny",
+      "explanation": "SIDH had to send those images so the other party could place its kernel. The attack turned them into a way to recover the secret. It did not solve the general problem of finding a path between two curves."
+    },
+    {
+      "question": "Which isogeny-based schemes were not affected by the 2022 attack on SIDH?",
+      "options": [
+        "CSIDH and SQIsign, which publish no torsion-point images",
+        "SIKE, because it used larger parameters",
+        "None: the attack ended isogeny-based cryptography",
+        "Only schemes whose prime is below 2⁴³⁴"
+      ],
+      "answer": "CSIDH and SQIsign, which publish no torsion-point images",
+      "explanation": "The attack needs the torsion-point images. SIKE is SIDH in standard form and fell with it. CSIDH has its own, separate, quantum subexponential weakness that sets its parameter sizes."
+    },
+    {
+      "question": "In oil-and-vinegar signing, what happens once the signer fixes the vinegar variables?",
+      "options": [
+        "The equations become linear in the oil variables, so the signer solves a small linear system",
+        "The equations become linear in the vinegar variables",
+        "The public key becomes readable",
+        "The signer must then guess the oil variables"
+      ],
+      "answer": "The equations become linear in the oil variables, so the signer solves a small linear system",
+      "explanation": "The secret forms have no oil-times-oil terms, so with the vinegar fixed each term is a constant or a constant times one oil variable. That is the trapdoor; it is hidden in the public key by a secret change of variables."
+    },
+    {
+      "question": "Why does UOV use more vinegar than oil variables, and what happened to Rainbow?",
+      "options": [
+        "With equal numbers the oil space is an invariant subspace found from the public key (Kipnis and Shamir); Rainbow, a layered variant, was broken by Beullens in 2022 while UOV stands",
+        "More vinegar makes signing faster; Rainbow was withdrawn for being slow",
+        "Equal numbers make signatures too long; Rainbow was standardised by NIST",
+        "More vinegar makes the field larger; Rainbow was broken by Shor's algorithm"
+      ],
+      "answer": "With equal numbers the oil space is an invariant subspace found from the public key (Kipnis and Shamir); Rainbow, a layered variant, was broken by Beullens in 2022 while UOV stands",
+      "explanation": "Balanced oil and vinegar leaks its oil space through linear algebra on the public key. Rainbow's layers added structure that Beullens exploited with a classical attack. Neither break used a quantum computer."
+    }
+  ]
+}

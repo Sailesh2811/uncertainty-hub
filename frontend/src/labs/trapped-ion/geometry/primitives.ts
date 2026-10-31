@@ -290,7 +290,7 @@ export function labelSprite(
   canvas.height = 40 * scale;
   const ctx = canvas.getContext("2d")!;
   ctx.font = `600 ${28 * scale}px ui-sans-serif, system-ui, sans-serif`;
-  ctx.fillStyle = options.color ?? "#0b0f2a";
+  ctx.fillStyle = options.color ?? "#141008";
   ctx.textBaseline = "middle";
   const align = options.align ?? "center";
   ctx.textAlign = align;

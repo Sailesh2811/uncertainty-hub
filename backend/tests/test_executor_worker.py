@@ -113,3 +113,17 @@ def test_import_guard_frame_is_not_shown(plot_dir):
     assert result["success"] is False
     assert "executor_worker.py" not in result["stderr"]
     assert 'File "<string>", line 2' in result["stderr"]
+
+
+def test_qutip_runs_an_open_system(plot_dir):
+    # QTM 05 teaches QuTiP; a damped qubit relaxes towards |0>, so <Z> rises to 1.
+    code = (
+        "import qutip as qt" + chr(10)
+        + "import numpy as np" + chr(10)
+        + "t = np.linspace(0, 20, 3)" + chr(10)
+        + "r = qt.mesolve(0 * qt.sigmaz(), qt.basis(2, 1), t, [qt.destroy(2)], e_ops=[qt.sigmaz()])" + chr(10)
+        + "print(round(float(r.expect[0][-1]), 3))" + chr(10)
+    )
+    result = run(code, plot_dir)
+    assert result["success"] is True, result["stderr"]
+    assert result["stdout"].strip() == "1.0"

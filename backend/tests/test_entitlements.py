@@ -50,6 +50,27 @@ def test_bought_pieces_open_only_themselves():
     assert ent.lab("trapped-ion") and not ent.lab("neutral-atom")
 
 
+def test_a_course_bought_before_the_aicte_reorganisation_still_opens_its_lessons():
+    # "search" was retired; a reader who bought it keeps exactly its lessons.
+    ent = Entitlements()
+    ent.unlocks["course"].add("search")
+    assert ent.lesson("grovers_algorithm") and ent.lesson("quantum_walks")
+    assert not ent.lesson("shors_algorithm")
+    # A reused key opens both its old lessons and the new course under it.
+    ent = Entitlements()
+    ent.unlocks["course"].add("crypto")
+    assert ent.lesson("post_quantum_cryptography")  # the old Course 9
+    assert ent.lesson("quantum_teleportation")  # QTM 11 now
+
+
+def test_only_a_course_with_written_lessons_is_for_sale():
+    from app.services.course_certificates import COURSES
+    for key, _c, _t, lessons, _p in COURSES:
+        assert valid_item("course", key) == bool(lessons)
+    assert valid_item("course", "materials")
+    assert valid_item("course", "mechanics")
+
+
 def test_with_billing_off_everything_opens(monkeypatch):
     monkeypatch.setattr(entitlements, "paywall_active", lambda: False)
     ent = entitlements.load(object())

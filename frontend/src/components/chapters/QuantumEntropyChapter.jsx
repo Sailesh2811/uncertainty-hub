@@ -28,13 +28,16 @@ import EntChain from './figures/EntChain.jsx'
 import './chapters.css'
 
 /**
- * Quantum entropy, the fourth chapter of the Quantum Information Theory
- * course.
+ * Quantum entropy, in QTM 04 Classical and Quantum Information Theory, after
+ * the Shannon Entropy lesson and the channels and distance chapters it leans
+ * on.
  *
  * The superdense coding chapter stated the Holevo bound and the networking
- * chapter used the binary entropy h(p). This chapter builds entropy from
- * Shannon's definition, carries it to density matrices, uses it to measure
- * entanglement, and proves the Holevo bound from one cited inequality.
+ * chapter used the binary entropy h(p). This chapter recaps Shannon's
+ * definition (taught in full in shannon_entropy), carries it to density
+ * matrices, uses it to measure the entanglement of pure pairs, and proves the
+ * Holevo bound from one cited inequality, with the quantum relative entropy
+ * and Klein's inequality alongside.
  *
  * Eight parts on four pages:
  *
@@ -54,7 +57,7 @@ import './chapters.css'
 const FIGURES = ['shannon', 'vn', 'recipe', 'schmidt', 'conditional', 'holevo', 'chain']
 
 const RECORD = [
-  { k: 'Assumes', v: <><LessonLink id="density_matrices" />, <LessonLink id="quantum_channels" /> and <LessonLink id="distance_measures" />: ρ and its eigenvalues, the partial trace, channels, and the best guess between two states.</> },
+  { k: 'Assumes', v: <><LessonLink id="shannon_entropy" />, <LessonLink id="density_matrices" />, <LessonLink id="quantum_channels" /> and <LessonLink id="distance_measures" />: entropy in bits, ρ and its eigenvalues, the partial trace, channels, and the best guess between two states.</> },
   { k: 'Figures', v: '7, each computed from the states it shows' },
   { k: 'Practice', v: 'Seven worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
@@ -111,6 +114,13 @@ export default function QuantumEntropyChapter({ page = 0 }) {
       >
         <Split>
         <Prose>
+          <p>
+            The <LessonLink id="shannon_entropy" /> lesson builds this in full,
+            with joint and conditional entropy. Here is the short version this
+            chapter needs. When X names the random outcome, the entropy is
+            written H(X); written as a function of the list of probabilities
+            p, it is H(p). Both mean the same number.
+          </p>
           <p>
             Someone draws one of several outcomes, with probabilities p₁, p₂,
             and so on, and you must find out which by asking yes or no
@@ -398,7 +408,9 @@ export default function QuantumEntropyChapter({ page = 0 }) {
             by part 04 equals S(ρ<sub>B</sub>). It is 0 for a product state and
             1 bit for a Bell state such as Φ+. It counts entanglement in units
             of Bell pairs: a pair with 1 bit of it can be used for one
-            teleportation.
+            teleportation. It works only for pure pairs; the{' '}
+            <LessonLink id="entanglement_measures" /> lesson measures mixed
+            ones.
           </p>
           <p>
             Classically, a pair of random variables always has at least as much
@@ -573,6 +585,15 @@ export default function QuantumEntropyChapter({ page = 0 }) {
             rather than prove.
           </p>
           <p>
+            The same fact has a cleaner form. The quantum relative entropy
+            S(ρ‖σ) = Tr ρ log₂ ρ − Tr ρ log₂ σ measures how far ρ is from σ in
+            bits. Klein&apos;s inequality says it is never negative, and is 0
+            only when ρ = σ. Mutual information is one case:
+            I(A:B) = S(ρ<sub>AB</sub>‖ρ<sub>A</sub> ⊗ ρ<sub>B</sub>), which is
+            why it is never negative. Data processing is the statement that no
+            channel increases S(ρ‖σ) (Lindblad 1975, Uhlmann 1977).
+          </p>
+          <p>
             Step 3. After the measurement, Q holds only Bob's classical
             outcome Y, so the mutual information is the classical I(X:Y).
             Putting the links together:
@@ -675,13 +696,14 @@ export default function QuantumEntropyChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here. The lab below splits pairs and measures their entropies, adds noise to a Bell pair, and sends bits through qubits. The next lesson, <LessonLink id="bell_inequalities" />, tests correlations that no classical plan can produce.</>}
+        lede={<>The reading ends here. The lab below splits pairs and measures their entropies, adds noise to a Bell pair, and sends bits through qubits. The next lesson, <LessonLink id="entanglement_measures" />, measures the entanglement of mixed pairs, where the entropy of a half no longer works.</>}
         settled={[
           'Compute Shannon and von Neumann entropy.',
           'Explain why a mixture holds less than its recipe.',
           'Find Schmidt coefficients and entanglement entropy.',
           'Compute a conditional entropy and read its sign.',
           'Compute the Holevo quantity and follow the proof of the bound.',
+          'State Klein’s inequality and read mutual information as a relative entropy.',
         ]}
         deferred={[
           {
@@ -690,11 +712,15 @@ export default function QuantumEntropyChapter({ page = 0 }) {
           },
           {
             k: 'Channel capacities',
-            v: 'How many bits a noisy channel carries per use, and how many qubits, are both entropy questions. The quantum capacity needs coding over many uses at once.',
+            v: <>How many bits a noisy channel carries per use, and how many qubits, are both entropy questions. The quantum capacity needs coding over many uses at once. <LessonLink id="quantum_channel_capacity" /> answers both.</>,
           },
           {
             k: 'Mixed-state entanglement',
-            v: 'For mixed pairs the entropy of a half no longer measures entanglement. Measures such as the entanglement of formation exist, and the partial transpose test from the channels lesson detects entanglement for two qubits.',
+            v: <>For mixed pairs the entropy of a half no longer measures entanglement. <LessonLink id="entanglement_measures" /> teaches the measures that do, including the entanglement of formation and the partial transpose test from the channels lesson.</>,
+          },
+          {
+            k: 'Further reading',
+            v: 'Nielsen and Chuang, Quantum Computation and Quantum Information, Sections 11.1 to 11.4 (Shannon and von Neumann entropy, relative entropy, subadditivity and strong subadditivity) and 12.1 (the Holevo bound). Manenti and Motta, Quantum Information Science, on entropy. Wilde, Quantum Information Theory, on quantum entropy and its inequalities.',
           },
         ]}
       />

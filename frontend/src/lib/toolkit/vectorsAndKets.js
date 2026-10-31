@@ -1,6 +1,6 @@
 /**
- * Vectors and kets: the maths of the second lesson of the Mathematical
- * Toolkit course.
+ * Vectors and kets: the maths of the second lesson of QTM 01, Mathematical
+ * Methods for Quantum Technologies.
  *
  * Small and self-contained on purpose. A complex number is { re, im }, a ket
  * is an array of complex numbers (one entry per basis state), and a real
@@ -110,6 +110,16 @@ export const project = (psi, b) => scaleKet(inner(b, psi), b)
 export function gram(vectors) {
   const [a, b] = vectors
   return { aa: inner(a, a), bb: inner(b, b), ab: inner(a, b) }
+}
+
+/**
+ * One Gram-Schmidt step: the part of v orthogonal to the unit vector b0,
+ * normalised. Null when v lies along b0, so nothing is left.
+ */
+export function gramSchmidtStep(b0, v, tol = 1e-12) {
+  const rest = addKet(v, scaleKet(cscale(inner(b0, v), -1), b0))
+  if (norm(rest) < tol) return null
+  return normalise(rest)
 }
 
 export function isOrthonormal(vectors, tol = 1e-9) {

@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
 import LessonLink from '../LessonLink.jsx'
@@ -29,8 +28,9 @@ import AdiaTrotter from './figures/AdiaTrotter.jsx'
 import './chapters.css'
 
 /**
- * Adiabatic computing and annealing, the second lesson of Alternative Models
- * of Computation.
+ * Adiabatic computing and annealing, lesson 5 of the Advanced Quantum
+ * Algorithms elective (AICTE, 2026-10); written for the earlier Alternative
+ * Models of Computation course.
  *
  * Eight parts on four pages:
  *
@@ -54,7 +54,7 @@ import './chapters.css'
 const FIGURES = ['lz', 'spectrum', 'gap', 'search', 'thermal', 'qubo', 'trotter']
 
 const RECORD = [
-  { k: 'Assumes', v: <><LessonLink id="measurement_based_computing" /> for the idea of a model of computation other than circuits. From earlier courses: Hamiltonians and e<sup>−iHt</sup> from <LessonLink id="hamiltonian_simulation" />, and search from <LessonLink id="grovers_algorithm" />.</> },
+  { k: 'Assumes', v: <>From earlier in this elective: Hamiltonians and e<sup>−iHt</sup> from <LessonLink id="hamiltonian_simulation" />, and computing by letting a Hamiltonian act from <LessonLink id="quantum_walks" />. From the core course: search from <LessonLink id="grovers_algorithm" />.</> },
   { k: 'Figures', v: '7, each computed by exact evolution of a small system' },
   { k: 'Practice', v: 'Seven worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
@@ -572,7 +572,9 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
             zᵢ = ±1, and replacing zᵢ by Zᵢ gives the diagonal Hamiltonian H<sub>P</sub>.
             So the two forms are the same problem written in different
             variables. The <LessonLink id="qaoa" /> lesson wrote MaxCut this
-            way; this part does two other problems.
+            way; this part does two other problems, and{' '}
+            <LessonLink id="optimisation_applications" /> writes portfolios
+            and travelling salesman tours the same way.
           </p>
           <p>
             Unconstrained means every bit string is allowed. A real problem
@@ -792,7 +794,7 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The lab below runs every problem of the chapter: a two-level sweep, the three-qubit Ising instance, the partitioning instance and search over N items, with the run time and the schedule yours to set. The course capstone, the <Link to="/projects/cluster-state-mbqc" className="lesson-link">cluster state project</Link>, returns to measurement-based computing.</>}
+        lede={<>The lab below runs every problem of the chapter: a two-level sweep, the three-qubit Ising instance, the partitioning instance and search over N items, with the run time and the schedule yours to set. Next in the elective is <LessonLink id="measurement_based_computing" />, a model that computes by measurement alone.</>}
         settled={[
           'State the adiabatic theorem and compute a Landau-Zener jump.',
           'Write H(s) and read its spectrum and minimum gap.',
@@ -811,7 +813,11 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
           },
           {
             k: 'Other models',
-            v: <>The next lesson, <LessonLink id="photonic_computing" />, computes with light, and the last, <LessonLink id="bosonic_codes" />, stores a qubit in an oscillator.</>,
+            v: <><LessonLink id="measurement_based_computing" />, next in this elective, computes by measurement alone. The Quantum Optics elective adds <LessonLink id="photonic_computing" />, which computes with light, and <LessonLink id="bosonic_codes" />, which stores a qubit in an oscillator.</>,
+          },
+          {
+            k: 'Further reading',
+            v: 'Albash and Lidar, "Adiabatic quantum computation", Reviews of Modern Physics 90, 015002 (2018); Farhi et al., "Quantum computation by adiabatic evolution", arXiv:quant-ph/0001106 (2000); Roland and Cerf, Physical Review A 65, 042308 (2002), for the local schedule; Lucas, "Ising formulations of many NP problems", Frontiers in Physics 2, 5 (2014).',
           },
         ]}
       />

@@ -22,7 +22,7 @@ import { lessonPlace } from './useChapterPage.js'
 import { CHAPTER_LESSON_IDS } from './chapterRegistry.js'
 import {
   C, ket, KET0, KET1, PLUS, MINUS, PLUS_I, MINUS_I, addVec, scaleVec, vecLength, inner, innerNoConj, norm, normalise,
-  BASES, coordinates, squaredOverlaps, project, isOrthonormal, gram, scaleKet, addKet, cabs2,
+  BASES, coordinates, squaredOverlaps, project, isOrthonormal, gram, scaleKet, addKet, cabs2, gramSchmidtStep,
 } from '../../lib/toolkit/vectorsAndKets.js'
 
 const render = (ui) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>)
@@ -111,7 +111,7 @@ describe('VectorsAndKetsChapter', () => {
     expect(json.chapter).toMatch(/VectorsAndKetsChapter\.jsx/)
     expect(json.simulation.type).toBe('ket_lab')
     expect(json.guided_experiments).toHaveLength(3)
-    expect(json.quiz).toHaveLength(7)
+    expect(json.quiz).toHaveLength(8)
     for (const q of json.quiz) {
       expect(q.options).toContain(q.answer)
       expect(q.drill.type).toBe('numeric')
@@ -179,6 +179,20 @@ describe('the numbers the chapter quotes', () => {
     expect(w[1].re).toBeCloseTo(0.894, 3)
   })
 
+  it('part 05: one Gram-Schmidt step from |+⟩ and |0⟩ gives |−⟩, via (½, −½)', () => {
+    const rest = addKet(KET0, scaleKet(-inner(PLUS, KET0).re, PLUS))
+    close(rest[0].re, 0.5)
+    close(rest[1].re, -0.5)
+    close(inner(PLUS, KET0).re, 1 / Math.SQRT2)
+    const b1 = gramSchmidtStep(PLUS, KET0)
+    for (let i = 0; i < 2; i += 1) {
+      close(b1[i].re, MINUS[i].re)
+      close(b1[i].im, 0)
+    }
+    expect(isOrthonormal([PLUS, b1])).toBe(true)
+    expect(gramSchmidtStep(PLUS, scaleKet(2, PLUS))).toBeNull()
+  })
+
   it('part 05: X is orthonormal; (1, 1), (1, −1) rebuilds 2ψ; |0⟩, |+⟩ rebuilds (1.3, 0.7)', () => {
     const g = gram(BASES.X.vectors)
     close(g.aa.re, 1)
@@ -242,6 +256,7 @@ describe('the numbers the chapter quotes', () => {
       inner(PLUS, MINUS).re,
       inner(PLUS, KET0).re,
       squaredOverlaps(ket(0.6, 0.8), BASES.X.vectors)[0],
+      gramSchmidtStep(PLUS, KET0)[1].re,
     ]
     json.quiz.forEach((q, i) => expect(Math.abs(q.drill.answer - want[i])).toBeLessThanOrEqual(q.drill.tolerance))
   })

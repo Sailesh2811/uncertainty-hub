@@ -1,0 +1,165 @@
+{
+  "id": "two_dimensional_materials",
+  "title": "Two-Dimensional Materials",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/TwoDMaterialsChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/materials/twoD.js (light through layers, honeycomb tight binding, the Dirac cone, density of states and gating, bilayer and twisted bilayer graphene, TMD valleys, excitons). The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "graphene_lab",
+    "section_title": "Graphene bench",
+    "section_subtitle": "Draw graphene's bands with a hopping and a mass, gate it, twist two layers towards the magic angle, and bind excitons in three and two dimensions.",
+    "try_this": [
+      "On the Bands bench, raise the mass from 0 to 3 eV and watch a gap open at K.",
+      "On the Gating bench, move the Fermi level and compare the voltage on 90 nm and 300 nm of oxide.",
+      "On the Twist bench, slide the twist from 5° down to 1.1° and read the verdict.",
+      "On the Excitons bench, compare GaAs with a monolayer TMD, then change the dielectric constant."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "td_exp_1",
+      "title": "Where the bands touch, and how a mass opens them",
+      "goal": "Read the band energies at Γ, M and K from tight binding, and see what a sublattice mass does.",
+      "predict": {
+        "question": "You keep t = 2.7 eV and raise the mass Δ from 0 to 1 eV. What happens?",
+        "options": [
+          "A 2 eV gap opens at K and the energy at Γ barely changes",
+          "Every energy shifts up by 1 eV",
+          "A 1 eV gap opens at Γ and K is unchanged",
+          "Nothing changes, because t sets the bands"
+        ],
+        "answer": "A 2 eV gap opens at K and the energy at Γ barely changes",
+        "explanation": "With a mass the energy is √(Δ² + t²|f|²). At K, |f| = 0, so the energies are ±Δ and the gap is 2Δ = 2 eV. At Γ, t|f| = 8.1 eV is much larger than Δ, so the square root moves only from 8.10 to 8.16 eV."
+      },
+      "steps": [
+        "Open the Bands bench. Set the hopping t to 2.7 eV and the mass Δ to 0.",
+        "Read E at Γ = ±8.10, E at M = ±2.70 and the gap at K = 0.00. The cone velocity from t is 8.74 × 10⁵ m/s.",
+        "Set t to 3.0 eV. Read E at Γ = ±9.00 and E at M = ±3.00; the gap at K stays 0.00 and the velocity rises to 9.71.",
+        "Set t back to 2.7 eV and Δ to 1.0 eV. Read the gap at K = 2.00, E at Γ = ±8.16 and E at M = ±2.88.",
+        "Set Δ to 3.0 eV, close to boron nitride. Read the gap at K = 6.00."
+      ]
+    },
+    {
+      "id": "td_exp_2",
+      "title": "Twisting towards the magic angle",
+      "goal": "See how the moiré period and the coupling α grow as the twist shrinks, and where the bands go flat.",
+      "predict": {
+        "question": "You reduce the twist from 5° to 1.1°. How do the moiré period L and the coupling α change?",
+        "options": [
+          "Both grow by about 4.5 times",
+          "L grows and α shrinks",
+          "L shrinks and α grows",
+          "Both stay the same, because the atoms are the same"
+        ],
+        "answer": "Both grow by about 4.5 times",
+        "explanation": "L = a/(2 sin(θ/2)) and α = w/(ħv × 2|K| sin(θ/2)) both go as 1/sin(θ/2), which for small angles is nearly 1/θ. Going from 5° to 1.1° multiplies both by about 4.5."
+      },
+      "steps": [
+        "Open the Twist bench. Set the twist θ to 5°. Read L = 2.82 nm, 526 atoms per moiré cell and α = 0.129, with the verdict Bands still dispersive.",
+        "Set θ to 2°. Read L = 7.05 nm, 3,283 atoms and α = 0.322.",
+        "Set θ to 1.1°. Read L = 12.81 nm, 10,853 atoms and α = 0.585, with the verdict Near the first magic angle: flat bands.",
+        "Set θ to 0.8°. Read α = 0.804 and the verdict Past the first magic angle."
+      ]
+    },
+    {
+      "id": "td_exp_3",
+      "title": "Excitons in three and two dimensions",
+      "goal": "Compare a bulk exciton with a flat one, and see how strongly the surroundings change the binding.",
+      "predict": {
+        "question": "The same electron and hole are squeezed from a bulk crystal into a perfectly flat layer, with the same μ and ε. How does the ground-state binding change?",
+        "options": [
+          "It becomes four times larger",
+          "It halves",
+          "It doubles",
+          "It stays the same"
+        ],
+        "answer": "It becomes four times larger",
+        "explanation": "In 3D the levels are R/n², so the ground state is bound by R. In 2D they are R/(n − 1/2)², so n = 1 gives R/(1/4) = 4R. The radius halves at the same time."
+      },
+      "steps": [
+        "Open the Excitons bench. Choose GaAs, bulk. Read μ = 0.058, ε = 12.9, R = 4.74 meV, the 3D radius 11.77 nm and the 2D binding 4R = 18.97 meV.",
+        "Read 4R / kT at 300 K = 0.7: even a flat GaAs exciton is broken up by heat at room temperature.",
+        "Choose Monolayer TMD in hBN. Read μ = 0.250, ε = 4.5, R = 0.168 eV and 4R = 0.672 eV, with 4R / kT = 26.0.",
+        "Set the dielectric ε to 9.0. Read R = 41.99 meV and 4R = 0.168 eV: doubling ε divides the binding by four."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "In nearest-neighbour tight binding, where in the Brillouin zone do graphene's two π bands touch?",
+      "options": [
+        "At the corners K and K′",
+        "At the centre Γ",
+        "At the edge midpoints M",
+        "Nowhere: there is always a gap"
+      ],
+      "answer": "At the corners K and K′",
+      "explanation": "The energy is ±t|f(k)|, and f adds three unit phases that cancel exactly at K and K′. At Γ the phases add to 3, giving ±3t, the band edges, not a touching point. At M, |f| = 1 and the bands are flat there, which gives the van Hove peaks in the density of states."
+    },
+    {
+      "question": "With a hopping t = 2.7 eV, what are graphene's π band energies at Γ?",
+      "options": [
+        "±8.1 eV",
+        "±2.7 eV",
+        "0 eV",
+        "±5.4 eV"
+      ],
+      "answer": "±8.1 eV",
+      "explanation": "At Γ all three neighbour phases equal 1, so |f| = 3 and E = ±3t = ±8.1 eV. ±2.7 eV is the value at M, where |f| = 1, and zero is the value at K."
+    },
+    {
+      "question": "A gate doubles the electron density n in graphene. By what factor does the Fermi level above the Dirac point change?",
+      "options": [
+        "√2",
+        "2",
+        "4",
+        "It does not change"
+      ],
+      "answer": "√2",
+      "explanation": "On the cone n = EF²/π(ħv)², so EF ∝ √n. Doubling n raises EF by √2 = 1.41. A factor of 2 would hold for a constant density of states, but graphene's grows with energy."
+    },
+    {
+      "question": "In bilayer graphene a voltage U between the layers opens a gap Uγ1/√(γ1² + U²). What does the gap approach when U is made very large?",
+      "options": [
+        "γ1, about 0.39 eV",
+        "U itself, without limit",
+        "Zero",
+        "2U"
+      ],
+      "answer": "γ1, about 0.39 eV",
+      "explanation": "For large U the square root tends to U, and the ratio tends to γ1. For small U the gap is close to U, which is why it is tempting to think it grows without limit; it saturates at the interlayer hopping."
+    },
+    {
+      "question": "Two graphene layers are twisted by a small angle. If the angle is halved, what happens to the moiré period?",
+      "options": [
+        "It roughly doubles",
+        "It halves",
+        "It stays the same",
+        "It roughly quadruples"
+      ],
+      "answer": "It roughly doubles",
+      "explanation": "L = a/(2 sin(θ/2)) ≈ a/θ for small angles, so halving θ doubles L. The number of atoms in a moiré cell goes as L² and does quadruple, which is the easy mix-up."
+    },
+    {
+      "question": "Why does a single layer of MoS₂ emit light far more brightly than bulk MoS₂?",
+      "options": [
+        "Its gap changes from indirect to direct, at K and K′",
+        "Its gap closes, making it a metal",
+        "It has more atoms per unit area",
+        "Spin-orbit coupling disappears in one layer"
+      ],
+      "answer": "Its gap changes from indirect to direct, at K and K′",
+      "explanation": "Bulk MoS₂ has an indirect gap near 1.29 eV, so emitting a photon needs a phonon too, and emission is weak. In the monolayer the gap is direct near 1.88 eV. The gap does not close, and spin-orbit coupling is still there: it splits the valence band at K and K′."
+    },
+    {
+      "question": "In the hydrogen model of an exciton, how strongly is the ground state bound in a perfectly flat layer compared with three dimensions, for the same μ and ε?",
+      "options": [
+        "Four times as strongly",
+        "Twice as strongly",
+        "Equally",
+        "Half as strongly"
+      ],
+      "answer": "Four times as strongly",
+      "explanation": "The 2D levels are R/(n − 1/2)², so n = 1 gives 4R against R in 3D, and the radius halves. Real monolayer TMDs bind less than this ideal value because screening in a thin layer depends on distance, but still by a few hundred meV."
+    }
+  ]
+}

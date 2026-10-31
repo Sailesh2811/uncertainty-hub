@@ -7,7 +7,8 @@ import {
 } from '../../lib/toolkit/tensorProducts.js'
 
 /*
- * The tensor product lab, for the Mathematical Toolkit.
+ * The tensor product lab, for QTM 01, Mathematical Methods for Quantum
+ * Technologies.
  *
  * Three panels share one ordering switch (textbook: q0 written first;
  * Qiskit, as this app's simulator: q0 written last):

@@ -1,0 +1,164 @@
+{
+  "id": "shannon_entropy",
+  "title": "Shannon Entropy",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/ShannonEntropyChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/info/shannon.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "entropy_source_lab",
+    "section_title": "Entropy bench",
+    "section_subtitle": "Build a source and its best question tree, take a joint table apart into its entropies, and measure the entropy of a text.",
+    "try_this": [
+      "Choose Skewed and compare the average number of questions with the entropy.",
+      "Choose Copy in Two variables and read I(X:Y).",
+      "Type a word made of one repeated letter in Text mode and read its entropy."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "shannon_exp_1",
+      "title": "Questions against entropy",
+      "goal": "Compare the best question tree's average with the entropy for four sources.",
+      "predict": {
+        "question": "For the Skewed source (0.7, 0.1, 0.1, 0.1), how does the best tree's average number of questions compare with H?",
+        "options": [
+          "Equal to H",
+          "Above H, by less than one question",
+          "Below H"
+        ],
+        "answer": "Above H, by less than one question",
+        "explanation": "No tree averages fewer questions than H, and the best one is always within one question of it. They are equal only when every probability is a power of ½, and 0.1 is not. The lab gives 1.500 questions against H = 1.357 bits."
+      },
+      "steps": [
+        "In Source mode, choose Halves. Read Entropy H = 1.750 and Average questions = 1.750.",
+        "Read the codewords: a is 1, b is 01, c is 001, d is 000, so a needs 1 question and c and d need 3.",
+        "Choose Skewed. Read Entropy H = 1.357 and Average questions = 1.500, an extra 0.143.",
+        "Choose Fair four. Read 2.000 for both, the most four symbols can have.",
+        "Choose Certain. Read 0.000 for both: a certain outcome needs no questions."
+      ]
+    },
+    {
+      "id": "shannon_exp_2",
+      "title": "Taking a joint table apart",
+      "goal": "Read the entropies of four joint tables and see where the mutual information comes from.",
+      "predict": {
+        "question": "Y is an exact copy of a fair bit X. What is I(X:Y)?",
+        "options": [
+          "0 bits",
+          "0.5 bits",
+          "1 bit",
+          "2 bits"
+        ],
+        "answer": "1 bit",
+        "explanation": "Knowing Y removes all uncertainty about X, so I(X:Y) = H(X) − H(X | Y) = 1 − 0 = 1 bit. It cannot be 2 bits, because I(X:Y) is never more than H(X)."
+      },
+      "steps": [
+        "Switch to Two variables and choose Independent. Read H(X, Y) = 2.000 and I(X:Y) = 0.000.",
+        "Choose Weather. Read H(X, Y) = 1.722, H(Y) = 1.000 and H(X | Y) = 0.722, and check that 1.000 + 0.722 = 1.722.",
+        "Read I(X:Y) = 0.278 for Weather.",
+        "Choose Noisy copy. Read H(X | Y) = 0.469 and I(X:Y) = 0.531.",
+        "Choose Copy. Read H(X | Y) = 0.000 and I(X:Y) = 1.000."
+      ]
+    },
+    {
+      "id": "shannon_exp_3",
+      "title": "The entropy of a text",
+      "goal": "Measure the letter entropy of three samples and of a text you type.",
+      "predict": {
+        "question": "The text abababab... uses a and b equally often. What is its entropy in bits per letter?",
+        "options": [
+          "0 bits",
+          "1 bit",
+          "4.70 bits"
+        ],
+        "answer": "1 bit",
+        "explanation": "Two letters, each with frequency ½, give −2 × ½ log₂ ½ = 1 bit per letter. Letter frequencies alone do not see that the pattern is perfectly predictable; only conditioning on the previous letter would bring the entropy to 0."
+      },
+      "steps": [
+        "Switch to Text and choose English. Read Letters = 207, Distinct letters = 21 and Bits per letter = 4.01.",
+        "Read log₂ of distinct = 4.39 and log₂ 26 = 4.70, both above 4.01 because the letters are not equally common.",
+        "Choose abab. Read Bits per letter = 1.00.",
+        "Choose Vowels. Read Bits per letter = 2.32, equal to log₂ of distinct, because the five vowels are equally common.",
+        "Clear the text and type aaaa. Read Bits per letter = 0.00."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "An outcome has probability 1/8. What is its surprise?",
+      "options": [
+        "3 bits",
+        "8 bits",
+        "0.125 bits",
+        "0.375 bits"
+      ],
+      "answer": "3 bits",
+      "explanation": "The surprise is −log₂ (1/8) = log₂ 8 = 3 bits. 0.375 bits is the outcome's contribution to an entropy, p times its surprise, not the surprise itself."
+    },
+    {
+      "question": "A source emits a, b, c, d with probabilities 1/2, 1/4, 1/8, 1/8. What is its entropy?",
+      "options": [
+        "1.75 bits",
+        "2 bits",
+        "1 bit",
+        "4 bits"
+      ],
+      "answer": "1.75 bits",
+      "explanation": "H = ½ × 1 + ¼ × 2 + ⅛ × 3 + ⅛ × 3 = 1.75 bits. 2 bits would be the entropy if the four outcomes were equally likely."
+    },
+    {
+      "question": "A source has 6 possible outcomes. What is the largest entropy it can have?",
+      "options": [
+        "log₂ 6 ≈ 2.585 bits",
+        "6 bits",
+        "3 bits",
+        "1 bit"
+      ],
+      "answer": "log₂ 6 ≈ 2.585 bits",
+      "explanation": "Entropy is at most log₂ n for n outcomes, reached when all are equally likely. 3 bits is the number of questions a tree needs for the worst face, not the entropy."
+    },
+    {
+      "question": "Huffman's best question tree for a source averages L questions. Which is always true?",
+      "options": [
+        "H ≤ L < H + 1",
+        "L = H",
+        "L < H",
+        "L ≥ 2H"
+      ],
+      "answer": "H ≤ L < H + 1",
+      "explanation": "No strategy beats H on average, and the best tree loses less than one question. L = H only when every probability is a power of ½."
+    },
+    {
+      "question": "H(X, Y) = 1.722 bits and H(Y) = 1 bit. What is H(X | Y)?",
+      "options": [
+        "0.722 bits",
+        "2.722 bits",
+        "1.722 bits",
+        "0.278 bits"
+      ],
+      "answer": "0.722 bits",
+      "explanation": "The chain rule gives H(X | Y) = H(X, Y) − H(Y) = 0.722 bits. 0.278 bits is the mutual information when H(X) is also 1 bit, a different quantity."
+    },
+    {
+      "question": "A fair bit is sent and each received bit is flipped with probability 0.1. How much information does a received bit carry about the sent one?",
+      "options": [
+        "1 − h(0.1) ≈ 0.531 bits",
+        "0.9 bits",
+        "0.1 bits",
+        "1 bit"
+      ],
+      "answer": "1 − h(0.1) ≈ 0.531 bits",
+      "explanation": "I(X:Y) = H(X) − H(X | Y) = 1 − h(0.1) = 1 − 0.469 = 0.531 bits. 0.9 bits assumes the receiver knows which bits were flipped, which it does not."
+    },
+    {
+      "question": "Which statement about the relative entropy D(p ‖ q) is true?",
+      "options": [
+        "It is never negative, and is 0 only when p = q",
+        "It is symmetric: D(p ‖ q) = D(q ‖ p)",
+        "It is always at most 1 bit",
+        "It can be negative when q is closer to uniform"
+      ],
+      "answer": "It is never negative, and is 0 only when p = q",
+      "explanation": "Gibbs' inequality makes D(p ‖ q) ≥ 0 with equality only for p = q. It is not symmetric: for p = (0.5, 0.5) and q = (0.9, 0.1) the two orders give 0.737 and 0.531 bits. It can also be infinite."
+    }
+  ]
+}

@@ -428,6 +428,24 @@ export const binaryEntropy = (p) => shannon([p, 1 - p])
 /** S(ρ) = −Σ λ log₂ λ over the eigenvalues. */
 export const vonNeumann = (rho) => shannon(spectrum(rho).map((v) => Math.max(0, v)))
 
+/**
+ * Quantum relative entropy S(ρ‖σ) = Tr ρ log₂ ρ − Tr ρ log₂ σ, in bits.
+ * Klein's inequality: S(ρ‖σ) ≥ 0, with equality only when ρ = σ. It is
+ * infinite when ρ has weight on a direction σ gives probability zero.
+ */
+export function relativeEntropy(rho, sigma) {
+  const { values, vectors } = hermitianEigen(sigma)
+  let cross = 0
+  for (let j = 0; j < values.length; j++) {
+    const v = vectors.map((row) => row[j])
+    const w = probabilityOf(rho, v)
+    if (w <= 1e-12) continue
+    if (values[j] <= 1e-12) return Infinity
+    cross += w * Math.log2(values[j])
+  }
+  return -vonNeumann(rho) - cross
+}
+
 /** S(A|B) = S(AB) − S(B) for a two-qubit ρ. Negative only for entangled states. */
 export function conditionalEntropy(rho) {
   return vonNeumann(rho) - vonNeumann(partialTrace(rho, 'B'))

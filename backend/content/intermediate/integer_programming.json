@@ -1,0 +1,161 @@
+{
+  "id": "integer_programming",
+  "title": "Integer Programming",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/IntegerProgrammingChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/optimisation/integer.js, which solves every linear program exactly in fractions. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "branch_bound_lab",
+    "section_title": "Branch-and-bound bench",
+    "section_subtitle": "Round an LP optimum on the plane, step through branch and bound in depth-first or best-first order, and add Gomory cuts one at a time.",
+    "try_this": [
+      "On the Plane bench, read the four roundings of the LP optimum and find which ones break a constraint.",
+      "On the Tree bench, solve the knapsack depth-first and then best-first, and compare the node counts.",
+      "On the Cuts bench, add cuts until the LP optimum is a whole-number point."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "bb_exp_1",
+      "title": "Rounding misses the optimum",
+      "goal": "Round the LP optimum of the running example and compare every rounding with the true integer optimum.",
+      "predict": {
+        "question": "The LP optimum is (2.25, 3.75). What happens to its nearest whole point, (2, 4)?",
+        "options": [
+          "It is the integer optimum",
+          "It breaks the constraint 5x + 9y ≤ 45",
+          "It breaks the constraint x + y ≤ 6"
+        ],
+        "answer": "It breaks the constraint 5x + 9y ≤ 45",
+        "explanation": "5 · 2 + 9 · 4 = 46, which is more than 45, while 2 + 4 = 6 still fits x + y ≤ 6. The integer optimum is (0, 5), worth 40, nowhere near the LP point."
+      },
+      "steps": [
+        "Open the Plane bench and choose Roundings.",
+        "Read the LP optimum: (2.25, 3.75), value 41.25.",
+        "Read the rounding (2, 4): infeasible. Check by hand that 5 · 2 + 9 · 4 = 46 is more than 45.",
+        "Read the two feasible roundings: (2, 3) worth 34 and (3, 3) worth 39.",
+        "Read the integer optimum: (0, 5), worth 40. Compare it with the bound 41.25."
+      ]
+    },
+    {
+      "id": "bb_exp_2",
+      "title": "Depth-first against best-first",
+      "goal": "Solve the same knapsack in two node orders and count the nodes each needs.",
+      "predict": {
+        "question": "On the six-item knapsack, which order solves fewer nodes before it can prove the answer?",
+        "options": [
+          "Depth-first, because it reaches whole solutions quickly",
+          "Best-first, because it always opens the node with the highest bound",
+          "Both the same, because they prove the same answer"
+        ],
+        "answer": "Best-first, because it always opens the node with the highest bound",
+        "explanation": "Depth-first leaves item 5 out first and searches that whole half, finding 19 and 25, before it puts item 5 in: 23 nodes. Best-first tries item 5 at its third node, finds 27 and prunes the rest: 5 nodes."
+      },
+      "steps": [
+        "Open the Tree bench. Choose Knapsack and Depth-first.",
+        "Read the nodes solved: 23. Read where the optimum 27 was found: node 23, after incumbents 19 and 25.",
+        "Choose Best-first. Read the nodes solved: 5. Read where 27 was found: node 3.",
+        "Choose Running example. Read 9 nodes for Depth-first and 9 for Best-first: here the order makes no difference."
+      ]
+    },
+    {
+      "id": "bb_exp_3",
+      "title": "Three cuts to the integer optimum",
+      "goal": "Add Gomory cuts to the running example until the LP optimum is a whole-number point.",
+      "predict": {
+        "question": "How many Gomory cuts does the running example need before its LP optimum is a whole-number point?",
+        "options": [
+          "1",
+          "3",
+          "10"
+        ],
+        "answer": "3",
+        "explanation": "The cuts 4x + 7y ≤ 35, 3x + 5y ≤ 25 and 2x + 3y ≤ 15 move the LP optimum to (2.33, 3.67), then (2.5, 3.5), then (0, 5), with values 41, 40.5 and 40."
+      },
+      "steps": [
+        "Open the Cuts bench. Read the LP optimum (2.25, 3.75) and its value 41.25.",
+        "Press Add a cut. Read the cut 4x + 7y ≤ 35, the new optimum (2.33, 3.67) and its value 41.",
+        "Press Add a cut again. Read 3x + 5y ≤ 25, the optimum (2.5, 3.5) and its value 40.5.",
+        "Press Add a cut a third time. Read 2x + 3y ≤ 15, the optimum (0, 5), its value 40, and Whole numbers: yes."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "The LP relaxation of maximise 5x + 8y with x + y ≤ 6 and 5x + 9y ≤ 45 has optimum (2.25, 3.75). What is true of its nearest whole point, (2, 4)?",
+      "options": [
+        "It breaks 5x + 9y ≤ 45, since 5 · 2 + 9 · 4 = 46",
+        "It is the integer optimum",
+        "It is feasible but not optimal",
+        "It breaks x + y ≤ 6"
+      ],
+      "answer": "It breaks 5x + 9y ≤ 45, since 5 · 2 + 9 · 4 = 46",
+      "explanation": "46 is more than 45, so (2, 4) is not allowed at all; 2 + 4 = 6 does satisfy x + y ≤ 6. The integer optimum is (0, 5), worth 40. Rounding is the tempting move, and it fails twice here: the nearest point is infeasible and the best feasible rounding, (3, 3), scores only 39."
+    },
+    {
+      "question": "A maximisation whose objective coefficients are all whole numbers has an LP relaxation worth 41.25. What can you say about its integer optimum?",
+      "options": [
+        "It is at most 41",
+        "It is exactly 41.25",
+        "It is at least 41.25",
+        "It is at most 42"
+      ],
+      "answer": "It is at most 41",
+      "explanation": "Every whole-number point is a point of the relaxation, so it scores at most 41.25. With whole-number coefficients it also scores a whole number, so at most 41. The real answer for this example is 40. The relaxation is an upper bound, not a value the integer program reaches."
+    },
+    {
+      "question": "Branch and bound has an incumbent worth 25. A node's LP value is 25.8, and every objective coefficient is a whole number. What happens to the node?",
+      "options": [
+        "It is pruned, since it can hold at most 25",
+        "It must be branched, since 25.8 is more than 25",
+        "It becomes the new incumbent",
+        "It is infeasible"
+      ],
+      "answer": "It is pruned, since it can hold at most 25",
+      "explanation": "Any whole-number point inside scores a whole number no more than 25.8, so at most 25, which cannot beat the incumbent. Comparing 25.8 with 25 directly misses that the values are whole numbers; with fractional coefficients the node would have to be branched."
+    },
+    {
+      "question": "A setup cost is modelled with x ≤ M y and y binary. Raising M from 10 to 40, both valid, changes what?",
+      "options": [
+        "Only the LP bound, from 22 to 47; the integer answer stays 20",
+        "The integer answer, from 20 to 47",
+        "Nothing at all",
+        "It makes the model infeasible"
+      ],
+      "answer": "Only the LP bound, from 22 to 47; the integer answer stays 20",
+      "explanation": "Any M at least as large as the biggest possible x gives the same whole-number solutions. But the relaxation pays only 20x/M of the setup, so a larger M makes it look cheaper and the bound weaker: 22 at M = 10, 47 at M = 40, and the search takes 7 nodes instead of 3."
+    },
+    {
+      "question": "What must a Gomory cut do?",
+      "options": [
+        "Remove the current LP optimum and keep every whole-number point",
+        "Remove every fractional point at once",
+        "Keep the current LP optimum and remove whole-number points",
+        "Fix one variable to a whole number"
+      ],
+      "answer": "Remove the current LP optimum and keep every whole-number point",
+      "explanation": "The cut Σ f(aⱼ) vⱼ ≥ f(b) holds at every whole-number point and fails where all vⱼ are 0, the LP optimum. It removes a slice, not every fractional point: the running example needs three cuts. Fixing a variable is branching, not cutting."
+    },
+    {
+      "question": "On the six-item knapsack, depth-first solved 23 nodes and best-first 5. What is depth-first's real advantage?",
+      "options": [
+        "It needs little memory and finds whole solutions early",
+        "It always solves fewer nodes",
+        "Its bounds are tighter",
+        "It never prunes a node it should have branched"
+      ],
+      "answer": "It needs little memory and finds whole solutions early",
+      "explanation": "Depth-first keeps only one path of open nodes and reaches a whole solution after a few steps, which gives an incumbent to prune with. It does not always solve fewer nodes: here it took 23 against 5. Both orders use the same LP bounds and both are exact."
+    },
+    {
+      "question": "A knapsack has 6 items and capacity 14. How many cells does the dynamic-programming table fill?",
+      "options": [
+        "90",
+        "84",
+        "64",
+        "15"
+      ],
+      "answer": "90",
+      "explanation": "One row per item and one column for each capacity from 0 to 14: 6 × 15 = 90. Forgetting the column for capacity 0 gives 84, and 64 = 2⁶ counts every subset, which is what the table avoids. The table grows with the capacity, which is why it is called pseudo-polynomial."
+    }
+  ]
+}

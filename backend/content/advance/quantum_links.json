@@ -1,0 +1,162 @@
+{
+  "id": "quantum_links",
+  "title": "Fibre, Free Space and Satellite Links",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/QuantumLinksChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/qcomm/links.js (fibre transmittance, the PLOB and TGW bounds, decoy BB84 at modern parameters, a twin-field model, free-space beams with turbulence, background light and filtering, and satellite downlink and uplink budgets). The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "quantum_link_lab",
+    "section_title": "Link bench",
+    "section_subtitle": "Compare decoy BB84 and twin-field QKD with the PLOB bound over fibre, spread a beam through turbulence and fight sky light with filters, and follow a satellite pass from the horizon to the zenith in both directions.",
+    "try_this": [
+      "On the Fibre bench, find the first length where decoy BB84 gives no key, and read the twin-field rate there.",
+      "On the Free space bench, choose Day and 850 nm, then switch the filtering from Wide to Narrow and the wavelength to 1550 nm, watching the QBER.",
+      "On the Satellite bench, compare the downlink and uplink totals at 90° and at 10° elevation."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "ql_exp_1",
+      "title": "Fibre against the repeaterless bound",
+      "goal": "Read decoy BB84 and the twin-field model against the PLOB bound as the fibre gets longer, and find where each stops.",
+      "predict": {
+        "question": "At 300 km of 0.2 dB/km fibre, how does the twin-field model compare with the PLOB bound for a single channel?",
+        "options": [
+          "Well below it, like decoy BB84",
+          "Exactly on it",
+          "About four times above it"
+        ],
+        "answer": "About four times above it",
+        "explanation": "Twin-field clicks need one photon to cross half the link, so the rate scales as the square root of η. At 300 km each half transmits 10⁻³ while the whole link transmits 10⁻⁶, and the model gives 6.39 × 10⁻⁶ bits per pulse against a bound of 1.44 × 10⁻⁶. The bound is not broken: it covers one channel, and twin field uses two that meet in the middle."
+      },
+      "steps": [
+        "Open the Fibre bench and set the fibre length to 200 km. Read the transmittance η 1.00 × 10⁻⁴, the PLOB bound 1.44 × 10⁻⁴, decoy BB84 1.02 × 10⁻⁵ at a best μ of 0.78, its share of PLOB 7.07% and the twin field 6.39 × 10⁻⁵.",
+        "Set the length to 300 km. Read decoy BB84 8.04 × 10⁻⁸, its share 5.57%, the twin field 6.39 × 10⁻⁶ and twin field over PLOB 4.43.",
+        "Set the length to 350 km. Read decoy BB84 none: dark clicks have ended the key. Read the twin field 2.02 × 10⁻⁶.",
+        "Set the length to 675 km and read the twin field 2.35 × 10⁻¹¹. Set it to 700 km and read the twin field none: the reach is twice that of decoy BB84."
+      ]
+    },
+    {
+      "id": "ql_exp_2",
+      "title": "A beam through the air, and the sky behind it",
+      "goal": "See how range and turbulence set the loss of a free-space link, then how sky light, wavelength and filtering set its error rate.",
+      "predict": {
+        "question": "A telescope looks at the daytime sky at 850 nm with the wide filter, and the signal is μ = 0.5 through 15 dB. Roughly what QBER do you expect?",
+        "options": [
+          "About 2%",
+          "About 17%",
+          "About 50%"
+        ],
+        "answer": "About 50%",
+        "explanation": "With the wide filter the daytime sky delivers 11.4 photons per gate, against a signal of 1.58 × 10⁻². Almost every click is background, and a background click is a random bit, wrong half the time, so the QBER is 49.93%. About 2% is what the same filter gives at night; about 17% is daylight with the narrow filter."
+      },
+      "steps": [
+        "Open the Free space bench. Choose Range 10 km and Turbulence Still air. Read the beam radius at the telescope 11.1 cm and the geometric loss 0.9 dB.",
+        "Choose Turbulence r0 = 5 cm. Read the beam radius 22.6 cm and the geometric loss 4.9 dB.",
+        "Choose Range 144 km and Turbulence r0 = 2 cm. Read the beam radius 7.25 m, the geometric loss 34.2 dB and with air 48.6 dB.",
+        "Choose Sky Night, Wavelength 850 nm, Filtering Wide and set the link loss to 15 dB. Read the background per gate 2.28 × 10⁻⁴, the signal per gate 1.58 × 10⁻², the QBER 1.70% and the key survives.",
+        "Choose Sky Day. Read the background 11.4, the QBER 49.93% and the key none. Choose Filtering Narrow: read the background 7.60 × 10⁻³ and the QBER 16.91%.",
+        "Choose Wavelength 1550 nm. Read the background 1.39 × 10⁻³, the QBER 4.95% and the key survives. Set the link loss to 20 dB: read the QBER 11.64% and the key none."
+      ]
+    },
+    {
+      "id": "ql_exp_3",
+      "title": "A satellite pass in both directions",
+      "goal": "Follow a 500 km satellite from zenith to low elevation, compare the downlink with the uplink, and split the difference into its two causes.",
+      "predict": {
+        "question": "With the satellite straight overhead, how much more does the uplink lose than the downlink?",
+        "options": [
+          "Nothing: light paths are reversible",
+          "About 13 dB",
+          "About 40 dB"
+        ],
+        "answer": "About 13 dB",
+        "explanation": "The satellite's telescope has a quarter of the ground telescope's radius, so it catches 16 times less of a wide beam: 12.0 dB. Turbulence next to the ground transmitter spreads the uplink beam a little more: 1.2 dB at zenith. Together 13.0 dB. Reversibility would hold only with identical telescopes and no air."
+      },
+      "steps": [
+        "Open the Satellite bench. Set the elevation to 90° and choose Downlink. Read the slant range 500 km, the beam radius on arrival 2.50 m, the geometric loss 9.6 dB, the total 10.1 dB and fibre of the same length 100 dB.",
+        "Choose Uplink. Read the total 23.2 dB, the uplink extra for the telescope 12.0 dB and for turbulence 1.2 dB.",
+        "Set the elevation to 20°. Read the slant range 1193 km, the Fried parameter r0 9.9 cm, the uplink total 33.8 dB and fibre of the same length 239 dB. Choose Downlink and read the total 18.4 dB.",
+        "Set the elevation to 10°. Read the slant range 1695 km, the downlink total 22.9 dB and the uplink extra for turbulence 5.7 dB, larger because the beam now crosses more air."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Fibre loses 0.2 dB per kilometre. What fraction of photons survives 150 km?",
+      "options": [
+        "10⁻³",
+        "0.3",
+        "10⁻³⁰",
+        "0.97"
+      ],
+      "answer": "10⁻³",
+      "explanation": "150 km at 0.2 dB/km is 30 dB, and 30 dB is a factor of 10³. A common slip is to treat 30 dB as 30% or to multiply 0.2 by 150 and read it as a fraction; decibels are ten times a power of ten."
+    },
+    {
+      "question": "Over a single lossy channel of transmittance η = 10⁻⁴, what is the most secret key any protocol can extract per pulse, by the PLOB bound?",
+      "options": [
+        "About 1.44 × 10⁻⁴ bits",
+        "About 10⁻⁸ bits",
+        "About 0.5 bits",
+        "There is no limit with good enough detectors"
+      ],
+      "answer": "About 1.44 × 10⁻⁴ bits",
+      "explanation": "The bound is −log2(1 − η), which is about 1.44η when η is small. It is a property of the channel, so no detector, source or post-processing gets past it. Decoy BB84 reaches about 7% of it at this transmittance."
+    },
+    {
+      "question": "Why does the twin-field key rate fall as the square root of the link transmittance?",
+      "options": [
+        "Each click at the middle station needs one photon to cross only half the link",
+        "Charlie amplifies the signals before measuring them",
+        "Alice and Bob send entangled photons",
+        "The phase slices remove half the loss"
+      ],
+      "answer": "Each click at the middle station needs one photon to cross only half the link",
+      "explanation": "Charlie sits at L/2 and a click needs a single photon from either side, so the click rate follows η(L/2), which is the square root of η(L). Nothing is amplified, which no-cloning forbids, and the phase slices cost rate rather than saving loss."
+    },
+    {
+      "question": "Far from the transmitter, a free-space link loses 20 dB geometrically at 100 km. What does it lose at 200 km, ignoring the air?",
+      "options": [
+        "26 dB",
+        "40 dB",
+        "20 dB",
+        "23 dB"
+      ],
+      "answer": "26 dB",
+      "explanation": "In the far field the beam radius grows in proportion to distance, and a telescope much smaller than the beam catches a fraction proportional to 1/w². Doubling the distance quarters the fraction: 6 dB more. 40 dB is what doubling would cost if the loss were exponential like fibre."
+    },
+    {
+      "question": "The Fried parameter at a site is 10 cm at 500 nm, looking straight up. About what is it at 1550 nm?",
+      "options": [
+        "38.9 cm",
+        "3.2 cm",
+        "31 cm",
+        "10 cm"
+      ],
+      "answer": "38.9 cm",
+      "explanation": "r0 grows as the wavelength to the power 6/5: 10 cm × 3.1 to the 1.2 is 38.9 cm. A fixed path difference in the air is a smaller phase at a longer wavelength, so the wavefront stays flat over a wider patch. Scaling linearly gives 31 cm, which underestimates it."
+    },
+    {
+      "question": "A receiver narrows its field of view from 100 to 20 µrad, its filter from 3 to 0.2 nm and its gate from 2 to 0.5 ns. By what factor does the background per gate fall?",
+      "options": [
+        "1500",
+        "24",
+        "300",
+        "60"
+      ],
+      "answer": "1500",
+      "explanation": "The solid angle goes as the square of the field of view, a factor 25; the filter gives 15 and the gate 4, and the three multiply: 25 × 15 × 4 = 1500. Forgetting to square the angle gives 300, and adding the factors instead of multiplying gives 24."
+    },
+    {
+      "question": "With the same beam quality in both directions, why does a ground-to-satellite uplink lose more than the downlink?",
+      "options": [
+        "The receiving telescope in orbit is smaller, and turbulence spreads the beam at the start of its path",
+        "Light travels more slowly upward",
+        "The slant range is longer going up",
+        "Detectors cannot work in space"
+      ],
+      "answer": "The receiving telescope in orbit is smaller, and turbulence spreads the beam at the start of its path",
+      "explanation": "In the illustrative model the 0.15 m radius telescope in orbit catches 16 times less than the 0.6 m one on the ground, 12.0 dB, and turbulence next to the ground transmitter adds 1.2 dB at zenith and 5.7 dB at 10°. The slant range is the same in both directions, so geometry alone would be reciprocal."
+    }
+  ]
+}

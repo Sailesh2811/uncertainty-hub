@@ -59,9 +59,9 @@ describe('Projects', () => {
 
   it('marks the project that caps each course', async () => {
     const { container } = await draw()
-    for (const course of COURSES) {
+    for (const course of COURSES.filter((c) => c.capstone)) {
       const bar = card(container, course.capstone).querySelector('.practical-bar')
-      expect(bar.textContent).toContain(`Capstone of Course ${course.number}`)
+      expect(bar.textContent).toContain(`Capstone of ${course.code === 'Elective' ? course.short : course.code}`)
     }
   })
 

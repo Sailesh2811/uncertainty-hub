@@ -29,8 +29,9 @@ import MbqcCarve from './figures/MbqcCarve.jsx'
 import './chapters.css'
 
 /**
- * Cluster States and MBQC, the first chapter of Alternative Models of
- * Computation.
+ * Cluster States and MBQC, lesson 6 of the Advanced Quantum Algorithms
+ * elective (AICTE, 2026-10); written as the first chapter of the earlier
+ * Alternative Models of Computation course.
  *
  * A computation without gates: prepare one large entangled state, then
  * measure its qubits one at a time, each in a basis chosen from the earlier
@@ -307,7 +308,7 @@ export default function MeasurementBasedChapter({ page = 0 }) {
           <p>
             The sign inside the basis is a convention, and papers differ. With
             e<sup>+iθ</sup> in the basis instead, the same step applies Rz(−θ). This
-            chapter, its lab and the course project all use e<sup>−iθ</sup>.
+            chapter, its lab and the cluster-state project all use e<sup>−iθ</sup>.
           </p>
           <p>
             This is one-bit teleportation. The{' '}
@@ -764,7 +765,7 @@ export default function MeasurementBasedChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The lab below builds a linear cluster, measures it one qubit at a time with seeded outcomes, and lets you switch adaptation off to watch the output go wrong. The course capstone, the <Link to="/projects/cluster-state-mbqc" className="lesson-link">cluster-state MBQC project</Link>, runs a full computation by measurement alone.</>}
+        lede={<>The lab below builds a linear cluster, measures it one qubit at a time with seeded outcomes, and lets you switch adaptation off to watch the output go wrong. A related project, the <Link to="/projects/cluster-state-mbqc" className="lesson-link">cluster-state MBQC project</Link>, runs a full computation by measurement alone. Next in the elective is <LessonLink id="dequantization" />, which asks of every claimed speedup what the best classical method can do.</>}
         settled={[
           'Build a graph state and write its stabilizers.',
           <>Derive X<sup>m</sup> H Rz(θ)|ψ⟩ for one measurement.</>,
@@ -784,6 +785,10 @@ export default function MeasurementBasedChapter({ page = 0 }) {
           {
             k: 'Blind computing',
             v: 'Broadbent, Fitzsimons and Kashefi (2009) used MBQC so that a client can have a server compute on a cluster without the server learning the angles, and so without learning the program.',
+          },
+          {
+            k: 'Further reading',
+            v: 'Raussendorf and Briegel, "A one-way quantum computer", Physical Review Letters 86, 5188 (2001); Briegel et al., "Measurement-based quantum computation", Nature Physics 5, 19 (2009); Nielsen, "Cluster-state quantum computation", Reports on Mathematical Physics 57, 147 (2006).',
           },
         ]}
       />

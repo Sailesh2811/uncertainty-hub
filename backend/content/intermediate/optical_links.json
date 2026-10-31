@@ -1,0 +1,164 @@
+{
+  "id": "optical_links",
+  "title": "Optical Links",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/OpticalLinksChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/comm/links.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "link_budget_lab",
+    "section_title": "Link budget bench",
+    "section_subtitle": "Build a fibre span and find how long it can be, place channels on the ITU grid, and send a beam across open air and compare it with fibre.",
+    "try_this": [
+      "On the fibre budget bench, lengthen the span until the verdict changes, then read the longest span.",
+      "On the grid bench, count the C-band channels at 100, 50 and 12.5 GHz spacing.",
+      "On the free-space bench, remove the air loss and find a range where free space beats fibre."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "optical_links_exp_1",
+      "title": "How long can the span be?",
+      "goal": "Close the power budget of an 80 km span, then see how the span length, the receiver and the wavelength move the limit.",
+      "predict": {
+        "question": "Swapping the APD receiver (−24 dBm) for a PIN receiver (−18 dBm) costs 6 dB of sensitivity. By about how much does the longest span shrink at 1550 nm?",
+        "options": [
+          "About 27 km",
+          "About 6 km",
+          "About 60 km"
+        ],
+        "answer": "About 27 km",
+        "explanation": "Each kilometre costs about 0.22 dB: 0.2 dB of fibre plus a 0.1 dB splice every 5 km. 6 dB divided by 0.22 dB per km is about 27 km, so the longest span falls from 91 km to 64 km."
+      },
+      "steps": [
+        "Open the Fibre budget bench with 1550 nm, the APD receiver, a launch of 0 dBm and a span of 80 km. Read a total loss of 18.5 dB, a received power of −18.5 dBm and a margin of 5.5 dB.",
+        "Read the verdict: closes, 2.5 dB to spare. Read the longest span: 91.0 km.",
+        "Slide the span to 100 km. Read a margin of 1.1 dB and the verdict short of the 3 dB margin by 1.9 dB.",
+        "Slide the span back to 80 km and choose the PIN receiver. Read a margin of −0.5 dB and a longest span of 64.0 km.",
+        "Choose the APD receiver again and 1310 nm. Read a longest span of 54.2 km.",
+        "Choose 1550 nm and raise the launch to 5 dBm. Read a longest span of 114.0 km."
+      ]
+    },
+    {
+      "id": "optical_links_exp_2",
+      "title": "Channels on the grid",
+      "goal": "Find channels on the ITU DWDM grid and count how many fit in the C band at each spacing.",
+      "predict": {
+        "question": "The C band holds 44 channels at 100 GHz spacing. About how many does it hold at 50 GHz?",
+        "options": [
+          "About 87",
+          "About 44",
+          "About 22"
+        ],
+        "answer": "About 87",
+        "explanation": "Halving the spacing doubles the number of channels that fit in the same 4.38 THz of band, less one at the edge: 87."
+      },
+      "steps": [
+        "Open the Grid bench at 100 GHz with channel n = 0. Read 193.1000 THz, 1552.52 nm, band C.",
+        "Read 44 channels in the C band and a spacing near 1550 nm of 0.801 nm.",
+        "Slide n to 10. Read 194.1000 THz and 1544.53 nm: a higher n is a higher frequency and a shorter wavelength.",
+        "Choose 50 GHz. Read 87 channels and a spacing of 0.401 nm. Channel 10 is now at 193.6000 THz, 1548.51 nm.",
+        "Choose 12.5 GHz. Read 351 channels and a spacing of 0.100 nm."
+      ]
+    },
+    {
+      "id": "optical_links_exp_3",
+      "title": "Free space against fibre",
+      "goal": "See where a free-space link loses more than fibre and where it loses less, and how much a bigger receiver helps.",
+      "predict": {
+        "question": "At 150 km in the far field, the receiver radius doubles from 5 cm to 10 cm. By about how much does the geometric loss fall?",
+        "options": [
+          "About 6 dB",
+          "About 3 dB",
+          "About 20 dB"
+        ],
+        "answer": "About 6 dB",
+        "explanation": "When the beam is much wider than the receiver, the caught fraction is about 2r²/w², proportional to the receiver's area. Doubling r quadruples the area, a factor of 4, which is 6 dB."
+      },
+      "steps": [
+        "Open the Free space bench with 1550 nm, a 5 cm waist, a 5 cm receiver, 0.2 dB/km of air and a range of 10 km. Read a divergence of 9.87 µrad and a beam radius at the receiver of 11.1 cm.",
+        "Read a geometric loss of 4.7 dB, an air loss of 2.0 dB and a total of 6.7 dB, against 2.0 dB for fibre. Lower loss: fibre.",
+        "Choose no air loss and slide the range to 150 km. Read a beam radius of 1.48 m and a geometric loss of 26.4 dB, against 30.0 dB for fibre. Lower loss: free space.",
+        "Choose the 10 cm receiver. Read a geometric loss of 20.4 dB.",
+        "Choose the 20 cm receiver. Read 14.5 dB: each doubling of the radius saves about 6 dB."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A transmitter launches 0 dBm into a link with 20 dB of loss. What power arrives?",
+      "options": [
+        "−20 dBm, which is 0.01 mW",
+        "20 dBm, which is 100 mW",
+        "0 dBm, which is 1 mW",
+        "−2 dBm, which is 0.63 mW"
+      ],
+      "answer": "−20 dBm, which is 0.01 mW",
+      "explanation": "Losses in dB are subtracted from a power in dBm: 0 − 20 = −20 dBm. A 20 dB loss leaves 10 raised to −2, one hundredth, so 1 mW becomes 0.01 mW. Adding the loss, or dividing the dB by ten, are the common slips."
+    },
+    {
+      "question": "Why do long fibre links use wavelengths near 1550 nm?",
+      "options": [
+        "Silica fibre loses least there, about 0.2 dB/km",
+        "Light travels fastest in glass at 1550 nm",
+        "Rayleigh scattering is strongest there",
+        "Lasers can only be made at 1550 nm"
+      ],
+      "answer": "Silica fibre loses least there, about 0.2 dB/km",
+      "explanation": "Rayleigh scattering falls as 1/λ⁴ and infrared absorption rises past 1.6 µm, so the total loss of silica has its minimum near 1550 nm. Speed is not the reason, and Rayleigh scattering is weakest, not strongest, at long wavelengths."
+    },
+    {
+      "question": "Near 1550 nm, about how far apart in wavelength are neighbouring channels on the 100 GHz ITU grid?",
+      "options": [
+        "0.08 nm",
+        "0.8 nm",
+        "8 nm",
+        "100 nm"
+      ],
+      "answer": "0.8 nm",
+      "explanation": "Δλ = λ²Δf/c = (1550 nm)² × 100 GHz / c = 0.80 nm. The grid is defined in frequency, so the wavelength spacing is computed from it, not set directly."
+    },
+    {
+      "question": "A span launches 0 dBm and has 18.5 dB of loss. The receiver needs −24 dBm and the design requires a 3 dB margin. What is the margin, and does the link close?",
+      "options": [
+        "5.5 dB, so it closes",
+        "−18.5 dB, so it fails",
+        "2.5 dB, so it fails",
+        "24 dB, so it closes"
+      ],
+      "answer": "5.5 dB, so it closes",
+      "explanation": "The received power is 0 − 18.5 = −18.5 dBm. The margin is −18.5 − (−24) = 5.5 dB, more than the 3 dB required. 2.5 dB is the spare above the required margin, not the margin itself."
+    },
+    {
+      "question": "A source 0.1 nm wide sends pulses through 80 km of fibre with a dispersion of 17 ps/(nm km). How much does each pulse spread?",
+      "options": [
+        "13.6 ps",
+        "136 ps",
+        "1.36 ns",
+        "17 ps"
+      ],
+      "answer": "136 ps",
+      "explanation": "The spread is |D| L Δλ = 17 × 80 × 0.1 = 136 ps. That is longer than a 100 ps bit at 10 Gb/s, so this span cannot carry 10 Gb/s even though its power budget closes."
+    },
+    {
+      "question": "In the far field, how does the geometric loss of a free-space link change when the distance is multiplied by ten?",
+      "options": [
+        "It rises by about 20 dB",
+        "It rises by about 10 dB",
+        "It rises by 2 dB per kilometre",
+        "It does not change"
+      ],
+      "answer": "It rises by about 20 dB",
+      "explanation": "Far from the waist the beam radius grows in proportion to the distance, so the caught fraction falls as 1/L². Ten times the distance is a hundred times less power, 20 dB. A fixed loss per kilometre describes fibre, not a beam in vacuum."
+    },
+    {
+      "question": "Why can a quantum signal not use the optical amplifiers a classical link places every 80 km or so?",
+      "options": [
+        "An amplifier would have to copy an unknown quantum state, which is impossible",
+        "Optical amplifiers only work in the O band",
+        "Quantum signals travel too fast for an amplifier",
+        "Amplifiers give too little gain for single photons"
+      ],
+      "answer": "An amplifier would have to copy an unknown quantum state, which is impossible",
+      "explanation": "An amplifier makes more photons in the state of the ones that arrive. For an unknown quantum state that is a copy, and the no-cloning theorem forbids it. The limit is fundamental, so quantum links use repeaters or satellites instead."
+    }
+  ]
+}

@@ -79,9 +79,9 @@ export default function Certificate() {
         {!coursesError && courses === null && <StatusMessage kind="loading">Checking your courses.</StatusMessage>}
         {!coursesError && courses !== null && (
           <ul className="cc-list">
-            {courses.map(c => (
+            {courses.filter(c => c.total > 0).map(c => (
               <li key={c.key} className={`cc-item ${c.eligible ? 'is-earned' : ''}`}>
-                <span className="cc-item-num">{c.number}</span>
+                <span className="cc-item-num">{c.code === 'Elective' ? 'E' : (c.code || '').replace('QTM ', '')}</span>
                 <Link to={`/certificate/${c.key}`} className="cc-item-title">
                   {c.title}
                   {c.eligible && <span className="sr-only"> (earned)</span>}
@@ -90,7 +90,7 @@ export default function Certificate() {
                 <span className="cc-item-state">
                   {c.eligible
                     ? <><Award size={14} aria-hidden="true" /> Earned</>
-                    : `${c.done} of ${c.total} lessons`}
+                    : `${c.done} of ${c.total} lessons${c.planned ? `, ${c.planned} in preparation` : ''}`}
                 </span>
               </li>
             ))}

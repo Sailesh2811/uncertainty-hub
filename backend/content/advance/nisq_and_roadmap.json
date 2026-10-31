@@ -1,0 +1,136 @@
+{
+  "id": "nisq_and_roadmap",
+  "title": "NISQ Processors and the Roadmap",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/NisqRoadmapChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/ft/roadmap.js (the error budget of a brickwork circuit, the depth limit and the cost of error mitigation, the measured suppression factor Λ projected to a target, and RSA-2048 priced with the surface code model of figures/faultTolerance.js). The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "nisq_budget_lab",
+    "section_title": "NISQ budget bench",
+    "section_subtitle": "Decide whether a circuit can run on a noisy chip, find its largest usable depth, and turn a measured Λ into a code distance and a qubit count.",
+    "try_this": [
+      "On the Circuit bench, widen a depth 20 circuit from 10 to 100 qubits and watch the verdict change.",
+      "On the Circuit bench, at width 50, step the two-qubit error down and watch the largest usable depth.",
+      "On the Fault tolerance bench, compare Λ = 2.14 with Λ = 4 at the same target."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "nr_exp_1",
+      "title": "The error budget of a circuit",
+      "goal": "Turn gate counts and error rates into a circuit fidelity, and see how fast it falls as the circuit widens.",
+      "predict": {
+        "question": "A depth 20 circuit on 20 qubits keeps a fidelity of about 0.25. You widen it to 100 qubits at the same depth. What happens to the fidelity?",
+        "options": ["It falls below 0.001", "It falls to about 0.05", "It stays about the same"],
+        "answer": "It falls below 0.001",
+        "explanation": "Fidelity is close to e to the minus the expected number of faults, and the faults grow in proportion to the number of gates. Five times the width means five times the gates: 1.4 expected faults become 7, and e to the −7 is about 0.0009. Dividing the fidelity by five instead treats it as linear in the gate count, when it is exponential."
+      },
+      "steps": [
+        "Open the Circuit bench. Choose width 20, set the depth to 20 layers and choose a two-qubit error of 0.5%.",
+        "Read 400 one-qubit gates, 200 two-qubit gates, expected faults 1.40 and circuit fidelity 0.246. The verdict reads Needs mitigation and the mitigation shots read 16.6 times.",
+        "Choose width 10 and set the depth to 10 layers. Read expected faults 0.40, fidelity 0.670 and the verdict Runs directly.",
+        "Choose width 100 and set the depth to 20 layers. Read expected faults 7.00, fidelity 0.000896 and the verdict Lost in noise.",
+        "Notice that the fidelity is close to e to the minus the expected faults in every case."
+      ]
+    },
+    {
+      "id": "nr_exp_2",
+      "title": "How deep can a 50 qubit circuit go?",
+      "goal": "Find the largest depth that keeps a signal, and how it moves with the two-qubit error.",
+      "predict": {
+        "question": "At width 50 and two-qubit error 0.2%, the largest depth that keeps F at or above 0.01 is 54 layers. If the error halves to 0.1%, roughly how deep can the circuit go?",
+        "options": ["About 80 layers", "About 108 layers", "About 54 layers"],
+        "answer": "About 80 layers",
+        "explanation": "Halving the two-qubit error halves only that part of the cost of a layer. The one-qubit gates and the readout still cost the same, so the depth grows by about half rather than doubling: 82 layers. Doubling to 108 would be right only if the two-qubit gates were the whole budget."
+      },
+      "steps": [
+        "On the Circuit bench, choose width 50 and a two-qubit error of 0.5%.",
+        "Read the largest depth with F ≥ 0.5: 1, and the largest depth with F ≥ 0.01: 27.",
+        "Choose 0.2%. Read the largest depth with F ≥ 0.01: 54.",
+        "Choose 0.1%. Read the largest depth with F ≥ 0.01: 82.",
+        "Choose 1%. Read the largest depth with F ≥ 0.01: 14."
+      ]
+    },
+    {
+      "id": "nr_exp_3",
+      "title": "What a better Λ buys",
+      "goal": "Project the code distance a target logical error needs from the 2024 measurement, and see how much a larger Λ saves.",
+      "predict": {
+        "question": "At the measured Λ = 2.14, one logical error per million cycles needs distance 27, about 1,458 physical qubits per logical qubit. If Λ were 4, about how many would it need?",
+        "options": ["About half as many", "About the same", "About a tenth as many"],
+        "answer": "About half as many",
+        "explanation": "Each step of two in distance divides the error by Λ, so a larger Λ reaches the target in fewer steps: distance 19 instead of 27. The qubits per logical qubit go as the distance squared, 722 against 1,458, about half. A tenth would need a much larger change in distance."
+      },
+      "steps": [
+        "Open the Fault tolerance bench. Choose Λ = 2.14 and a target of 10⁻⁶ per cycle.",
+        "Read code distance 27, physical qubits per logical 1,458, projected error per cycle 7.10 × 10⁻⁷ and qubits for 100 logical 145,800.",
+        "Choose Λ = 4. Read code distance 19, physical qubits per logical 722 and projected error per cycle 3.49 × 10⁻⁷.",
+        "Choose a target of 10⁻⁹ per cycle. Read code distance 29 and physical qubits per logical 1,682.",
+        "Choose Λ = 2.14 again. Read code distance 45 and physical qubits per logical 4,050."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does the N in NISQ, noisy, mean in practice?",
+      "options": [
+        "Errors are not corrected, so every gate adds error that stays",
+        "The qubits are measured with noisy detectors only",
+        "The processor has fewer than fifty qubits",
+        "Results must be averaged over many shots"
+      ],
+      "answer": "Errors are not corrected, so every gate adds error that stays",
+      "explanation": "A NISQ processor runs circuits on physical qubits with no error correction, so errors accumulate through the circuit. Readout noise is part of it but not the whole meaning, and intermediate scale refers to tens to hundreds of qubits or more, not fewer than fifty. Averaging over shots is true of every quantum computer, including fault tolerant ones."
+    },
+    {
+      "question": "A circuit has 400 one-qubit gates at 0.05% error, 200 two-qubit gates at 0.5% error and 20 readouts at 1% error. What is its circuit fidelity, approximately?",
+      "options": ["About 0.25", "About 0.986", "About 0.6", "About 0.014"],
+      "answer": "About 0.25",
+      "explanation": "The expected number of faults is 0.2 + 1.0 + 0.2 = 1.4, and the fidelity is close to e to the −1.4, or 0.246. The answer 0.986 reads the 1.4 expected faults as a 1.4% error, and 0.014 reads them as the fidelity itself. Fidelity falls exponentially with the expected number of faults: one expected fault already leaves only 37%."
+    },
+    {
+      "question": "Error mitigation recovers an expectation value from a circuit with fidelity F = 0.03. Roughly how many times more shots does it need than a noiseless circuit?",
+      "options": ["About 1,100", "About 33", "About 3", "None: mitigation removes the errors"],
+      "answer": "About 1,100",
+      "explanation": "The noise shrinks the signal by about F, and estimating it to the same precision costs about 1/F² times the shots: 1/0.03² is about 1,100. 33 is 1/F, which forgets that precision improves only as the square root of the shots. Mitigation estimates a noiseless result on average; it does not remove errors from individual runs."
+    },
+    {
+      "question": "A classical algorithm reproduced the XEB score of an early random circuit sampling experiment in hours. What does that show?",
+      "options": [
+        "That sampling at that size and fidelity was within classical reach",
+        "That random circuit sampling is classically easy at every size",
+        "That the quantum device was not quantum",
+        "That XEB cannot measure fidelity"
+      ],
+      "answer": "That sampling at that size and fidelity was within classical reach",
+      "explanation": "Classical replies exploited the specific circuit size and the low fidelity, about 0.2%, of the experiment. They do not show the task is easy as it grows; the classical cost still rises exponentially. The device was quantum, and XEB did estimate its fidelity; the question was only whether a classical computer could match that score."
+    },
+    {
+      "question": "A surface code experiment measures a logical error of 0.143% per cycle at distance 7 and Λ = 2.14. What logical error does that project at distance 9?",
+      "options": ["About 0.067%", "About 0.306%", "About 0.143%", "About 0.0143%"],
+      "answer": "About 0.067%",
+      "explanation": "Each step of two in distance divides the logical error by Λ, so 0.143% / 2.14 is about 0.067%. 0.306% is the projection for distance 5, a step the wrong way. A factor of ten per step would need Λ = 10."
+    },
+    {
+      "question": "Why does the course's model give about 9 million qubits for RSA-2048 when Gidney and Ekerå (2019) gave about 20 million, though both use distance 27?",
+      "options": [
+        "The model counts only the code patches, not the magic state factories and routing",
+        "The model uses a higher physical error rate",
+        "The paper uses a larger code distance",
+        "The paper factors a larger number"
+      ],
+      "answer": "The model counts only the code patches, not the magic state factories and routing",
+      "explanation": "Both arrive at distance 27 from the same logical counts. The model pays about 2d² physical qubits per logical qubit and nothing else; the paper also pays for the factories that make T gates and the space patches need to interact, which roughly doubles the count."
+    },
+    {
+      "question": "A company's roadmap promises a machine running 100 million logical gates by a stated year. Which measured number most directly tests whether the plan is on track?",
+      "options": [
+        "The logical error per operation and the Λ achieved on current chips",
+        "The number of physical qubits on its largest chip",
+        "The date the roadmap was announced",
+        "Its largest quantum advantage claim"
+      ],
+      "answer": "The logical error per operation and the Λ achieved on current chips",
+      "explanation": "100 million gates need a logical error well below 10⁻⁸ per gate, and Λ says how many physical qubits that will take. A large physical qubit count without a good Λ adds error faster than it helps, and an advantage claim on a sampling task says nothing about logical error."
+    }
+  ]
+}

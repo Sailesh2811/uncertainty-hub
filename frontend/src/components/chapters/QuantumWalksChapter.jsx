@@ -31,7 +31,8 @@ import SearchRecap from './figures/SearchRecap.jsx'
 import './chapters.css'
 
 /**
- * Quantum walks, an advanced chapter.
+ * Quantum walks, lesson 4 of the Advanced Quantum Algorithms elective
+ * (AICTE, 2026-10), written as an advanced chapter.
  *
  * Every earlier advanced chapter answered one question with a fixed circuit:
  * a ground state energy, a good graph coloring. This one is about a
@@ -80,7 +81,7 @@ const RECAP = [
 ]
 
 const RECORD = [
-  { k: 'Assumes', v: <><LessonLink id="superposition" />, <LessonLink id="single_gates" /> for unitary operators, <LessonLink id="multi_qubit_system" />, and <LessonLink id="grovers_algorithm" />, the lesson before this one, for the speedup a walk search is measured against</> },
+  { k: 'Assumes', v: <><LessonLink id="superposition" />, <LessonLink id="single_gates" /> for unitary operators, <LessonLink id="multi_qubit_system" />, and <LessonLink id="grovers_algorithm" /> for the speedup a walk search is measured against. <LessonLink id="hamiltonian_simulation" />, earlier in this elective, helps with part 06 but is not required</> },
   { k: 'Figures', v: '9: eight live figures computed from a line, a path and the complete graph, and a one page recap' },
   { k: 'Practice', v: 'One worked example, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
@@ -787,7 +788,7 @@ export default function QuantumWalksChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede="A coin qubit and a shift, kept unmeasured long enough to interfere, is the entire mechanism. Everything measured in this chapter, the asymmetric spread and the search speedup alike, traces back to that one decision."
+        lede={<>A coin qubit and a shift, kept unmeasured long enough to interfere, is the entire mechanism. Everything measured in this chapter, the asymmetric spread and the search speedup alike, traces back to that one decision. Next in the elective is <LessonLink id="adiabatic_computing" />, which also computes by letting a Hamiltonian act, but slowly.</>}
         settled={[
           'Explain why a coin qubit, kept unmeasured, is what keeps a quantum walk\'s shift reversible.',
           'Walk a Hadamard coin walk by hand for three steps, and name where it first disagrees with the classical one.',
@@ -810,7 +811,11 @@ export default function QuantumWalksChapter({ page = 0 }) {
           },
           {
             k: 'Circuits for continuous-time walks',
-            v: <>Part 06 evaluated {'e^{-iAt}'} directly rather than building it from gates. Doing that for a graph too large to diagonalise by hand is exactly the subject of <LessonLink id="hamiltonian_simulation" />, in a later course, aimed at a different H.</>,
+            v: <>Part 06 evaluated {'e^{-iAt}'} directly rather than building it from gates. Doing that for a graph too large to diagonalise by hand is exactly the subject of <LessonLink id="hamiltonian_simulation" />, earlier in this elective, aimed at a different H.</>,
+          },
+          {
+            k: 'Further reading',
+            v: 'Kempe, "Quantum random walks: an introductory overview", Contemporary Physics 44, 307 (2003); Aharonov, Davidovich and Zagury, Physical Review A 48, 1687 (1993); Childs and Goldstone, "Spatial search by quantum walk", Physical Review A 70, 022314 (2004); Childs et al., "Exponential algorithmic speedup by a quantum walk", STOC 2003, for the glued trees.',
           },
         ]}
       />

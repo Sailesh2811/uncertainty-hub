@@ -1,0 +1,161 @@
+{
+  "id": "more_qkd_protocols",
+  "title": "B92, COW and DPS",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/MoreQkdProtocolsChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/qcomm/protocols.js (B92 conclusive results and the unambiguous discrimination attack, seeded COW and DPS runs with an eavesdropper, and key rate against distance for decoy BB84, DPS, COW and B92 on the GYS link of lib/quantum/qkdPipeline.js). The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "qkd_protocols_lab",
+    "section_title": "Protocol bench",
+    "section_subtitle": "Run B92 over fibre with and without an unambiguous discrimination attack, let Eve read COW time bins and watch the monitoring visibility, attack DPS with intercept and resend, and compare four key rates against distance.",
+    "try_this": [
+      "On the B92 bench, switch the USD attack on at 20 km and at 30 km and compare Received with Bob expects.",
+      "On the COW bench, let Eve read every slot and compare the data QBER with the visibility.",
+      "On the Rates bench, find the distance where B92 stops giving a key."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "bcd_exp_1",
+      "title": "B92 and the lossy line",
+      "goal": "Run B92 at 45° over 20 km and 30 km of fibre, then switch on the unambiguous discrimination attack and decide whether Bob can see it.",
+      "predict": {
+        "question": "Eve's USD attack delivers about 29% of Alice's photons to Bob. At 30 km of fibre Bob expects about 23%. Can Bob catch her by counting photons?",
+        "options": [
+          "Yes, the attack always lowers the count",
+          "No, she delivers more than he expects and can add loss to match",
+          "Yes, the attack doubles the QBER"
+        ],
+        "answer": "No, she delivers more than he expects and can add loss to match",
+        "explanation": "Unambiguous discrimination succeeds with probability 1 − s = 0.293 at 45°. Beyond 25.4 km the fibre transmits less than that, so Eve can supply every photon Bob expects. Her resent states are correct, so the QBER does not rise either."
+      },
+      "steps": [
+        "Open the B92 bench. Set Angle 45°, Distance 20 km and Eve Off. Read Bob expects 3,802, Received 3,842, Conclusive 1,042 and QBER 5.2%.",
+        "Set Eve to USD attack. Read Received 2,915, Conclusive 802, QBER 6.2%, Bits Eve knows 802 and the verdict caught by the count.",
+        "Set Distance 30 km. Read Bob expects 2,344 and the verdict invisible: Eve still delivers 2,915 and knows every bit.",
+        "Read USD hides beyond 25.4 km. Set Angle 22.5° and read 53.3 km."
+      ]
+    },
+    {
+      "id": "bcd_exp_2",
+      "title": "COW: the bits look fine, the phase does not",
+      "goal": "Let Eve read a growing share of COW slots and compare the data line QBER with the monitoring line visibility.",
+      "predict": {
+        "question": "Eve reads the arrival time of every COW slot and resends a pulse in the bin she saw. What happens to the data line QBER?",
+        "options": [
+          "It rises to about 25%",
+          "It stays near 1%",
+          "It rises to 50%"
+        ],
+        "answer": "It stays near 1%",
+        "explanation": "Eve resends in the right time bin, so the arrival times Bob reads are correct. Her fresh pulses have no phase relation to their neighbours, and that shows only on the monitoring line, as a fall in visibility."
+      },
+      "steps": [
+        "Open the COW bench with Eve reads None. Read Data clicks 23,232, Data QBER 0.93% and Visibility 0.970.",
+        "Set Eve reads 25%. Read Visibility 0.767.",
+        "Set Eve reads 50%. Read Visibility 0.562.",
+        "Set Eve reads All. Read Data QBER 0.96%, Visibility 0.024 and Data clicks 9,384."
+      ]
+    },
+    {
+      "id": "bcd_exp_3",
+      "title": "DPS errors and four rates",
+      "goal": "Measure the QBER that intercept and resend causes in DPS, then compare key rates of the four protocols on one link.",
+      "predict": {
+        "question": "Eve intercepts every DPS photon and resends a pair of pulses with the right phase difference. About what QBER does Bob see?",
+        "options": [
+          "About 1%",
+          "About 25%",
+          "About 50%"
+        ],
+        "answer": "About 25%",
+        "explanation": "Her two pulses make three time slots in Bob's interferometer. Half the time the photon lands in the middle slot and gives the right bit; half the time it lands in an edge slot and picks a detector at random. Half of a half is 25%."
+      },
+      "steps": [
+        "Open the DPS bench with Eve attacks None. Read Clicks, all kept 3,965 and QBER 0.98%.",
+        "Set Eve attacks 50%. Read QBER 13.75%.",
+        "Set Eve attacks All. Read QBER 24.47%.",
+        "Open the Rates bench at 50 km. Read Decoy BB84 2.23 × 10⁻⁴, DPS 7.38 × 10⁻⁵, COW 3.06 × 10⁻⁴ and B92 no key.",
+        "Read the reaches: Decoy BB84 142 km, DPS 95 km, COW 160 km, B92 25 km. Only the decoy BB84 rate is proved against all attacks."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "In B92 Alice sends two polarisation states 45° apart. What fraction of the photons Bob receives give a conclusive result, with ideal optics?",
+      "options": [
+        "0.25",
+        "0.5",
+        "0.293",
+        "0.75"
+      ],
+      "answer": "0.25",
+      "explanation": "Bob uses the right test half the time, and the photon then lands on the complement with probability sin²45° = 0.5, so ½ × 0.5 = 0.25. The value 0.5 is the sifting fraction of BB84, and 0.293 is the best possible unambiguous discrimination, which Bob's two random tests do not reach."
+    },
+    {
+      "question": "What is the best probability of unambiguously discriminating two equally likely pure states with overlap s?",
+      "options": [
+        "1 − s",
+        "1 − s²",
+        "s",
+        "½(1 − s)"
+      ],
+      "answer": "1 − s",
+      "explanation": "The Ivanovic, Dieks and Peres limit is 1 − s. For s = 0.707 that is 0.293. The other expressions confuse the overlap with a probability or halve the result as if a basis had to be guessed."
+    },
+    {
+      "question": "Why is B92 with two states 45° apart insecure beyond about 25 km of 0.21 dB/km fibre in the single photon model?",
+      "options": [
+        "Beyond that loss the fibre transmits less than 1 − s, so Eve's USD attack can supply every photon Bob expects",
+        "The QBER from misalignment passes 11%",
+        "Dark counts exceed signal counts",
+        "The polarisation drifts too much in long fibre"
+      ],
+      "answer": "Beyond that loss the fibre transmits less than 1 − s, so Eve's USD attack can supply every photon Bob expects",
+      "explanation": "Eve resends only the photons she identified, over a lossless line, and her resent states are correct. Once the honest transmittance is below 1 − s = 0.293 (5.33 dB, 25.4 km), Bob cannot tell her apart from loss. The other options describe noise, not this attack."
+    },
+    {
+      "question": "In B92 a misalignment of 3.3% gives a QBER of about 6.2% at 45°. Why is the QBER larger than the misalignment?",
+      "options": [
+        "Bob keeps only a small share of the correct clicks but every flipped click that lands on a complement",
+        "B92 sends twice as many photons",
+        "The two states are orthogonal",
+        "Eve is always present"
+      ],
+      "answer": "Bob keeps only a small share of the correct clicks but every flipped click that lands on a complement",
+      "explanation": "Errors divided by kept results: wrong conclusive results are 0.0165 per photon and right ones 0.250, giving 6.2%. Discarding most correct clicks concentrates the errors. The states are not orthogonal, and no Eve is needed."
+    },
+    {
+      "question": "In COW, how does Bob detect an Eve who reads the arrival time of each slot and resends a pulse in the same bin?",
+      "options": [
+        "The visibility on the monitoring line falls, because her fresh pulses have no phase relation to their neighbours",
+        "The data line QBER rises to 25%",
+        "Bob sees clicks in both bins of every slot",
+        "He cannot detect her"
+      ],
+      "answer": "The visibility on the monitoring line falls, because her fresh pulses have no phase relation to their neighbours",
+      "explanation": "The data line only reads times, which Eve reproduces correctly, so its QBER stays near 1%. The monitoring interferometer compares the phase of neighbouring pulses, including across bit boundaries, and in the lab the visibility falls from 0.970 to 0.024 when she reads every slot."
+    },
+    {
+      "question": "A DPS pulse train has phases 0, π, π, 0. Which bits does Bob read?",
+      "options": [
+        "1, 0, 1",
+        "0, 1, 0",
+        "1, 1, 0, 1",
+        "0, 0, 1"
+      ],
+      "answer": "1, 0, 1",
+      "explanation": "Each pair of neighbours gives one bit: 0 and π differ (D2, bit 1), π and π agree (D1, bit 0), π and 0 differ (bit 1). Four pulses give three bits, not four, and equal phases mean 0, not 1."
+    },
+    {
+      "question": "On the same link, a COW rate bound against the beam splitting attack sits above the decoy BB84 rate. What is the right conclusion?",
+      "options": [
+        "Nothing about which is better: the COW curve is an upper bound against one attack, while the BB84 rate is proved against all attacks",
+        "COW is the better protocol on this link",
+        "The proof for BB84 must be too pessimistic",
+        "The beam splitting attack is the strongest attack on COW"
+      ],
+      "answer": "Nothing about which is better: the COW curve is an upper bound against one attack, while the BB84 rate is proved against all attacks",
+      "explanation": "A bound against fewer attacks can only be higher. Under general attacks the rate of the original COW protocol falls at least as fast as the square of the transmittance. Comparing the curves compares a proof with an upper bound."
+    }
+  ]
+}

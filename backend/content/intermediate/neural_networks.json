@@ -1,0 +1,160 @@
+{
+  "id": "neural_networks",
+  "title": "Neural Networks",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/NeuralNetworksChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/ml/neuralNets.js, which trains small networks in the browser with a seeded generator. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "neural_net_lab",
+    "section_title": "Neural network bench",
+    "section_subtitle": "Train networks on XOR, moons and spirals and watch the boundary form, slide kernels over a picture, and train a Q-learning agent on a grid.",
+    "try_this": [
+      "In Playground, train XOR with no hidden layer, then with one layer of 4, and compare the loss.",
+      "In Convolution, choose Your own and build a kernel that responds to the bright bar.",
+      "In Q-learning, raise the episodes until the greedy path reaches the goal, then try a new seed."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "nn_exp_1",
+      "title": "XOR needs a hidden layer",
+      "goal": "Train the same XOR data with no hidden layer and with one, and read what the loss says.",
+      "predict": {
+        "question": "With no hidden layer, the network trains on XOR for 300 epochs. What happens to the loss?",
+        "options": [
+          "It falls close to 0",
+          "It settles at about 0.693, the loss of answering 0.5 for every point",
+          "It grows without limit"
+        ],
+        "answer": "It settles at about 0.693, the loss of answering 0.5 for every point",
+        "explanation": "One neuron draws one line, and no line separates XOR. The best it can do on the cross-entropy loss is to answer 0.5 everywhere, which costs ln 2 = 0.693 per point. With a hidden layer the loss falls to 0.0215."
+      },
+      "steps": [
+        "Choose Playground. Keep Data XOR, Hidden No hidden layer, Activation tanh and Optimiser SGD.",
+        "Press Train. Read Loss before 0.7534, Loss after 0.6931 and Parameters 3.",
+        "Set Hidden to 1 layer of 4 and press Train. Read Loss after 0.0215, Accuracy 100% and Parameters 17.",
+        "Look at the decision map: the class 1 region is now a band between two boundaries, as in the hand-built network of part 02."
+      ]
+    },
+    {
+      "id": "nn_exp_2",
+      "title": "Depth on the spirals",
+      "goal": "See how much network the spirals need, and how the activation changes the result.",
+      "predict": {
+        "question": "With Adam, one hidden layer of 8 tanh units reaches 69% on the spirals. What does adding a second layer of 8 do?",
+        "options": [
+          "Accuracy rises to above 95%",
+          "Accuracy stays near 69%",
+          "Accuracy falls, because more layers are harder to train"
+        ],
+        "answer": "Accuracy rises to above 95%",
+        "explanation": "Each spiral winds one and a half times around the other, and the boundary must wind with it. A second layer combines the first layer's bends into a curve that can follow it: 97% with tanh, 100% with ReLU."
+      },
+      "steps": [
+        "Choose Data Spirals, Hidden 1 layer of 8, Activation tanh and Optimiser Adam. Press Train.",
+        "Read Loss after 0.5300 and Accuracy 69%.",
+        "Set Hidden to 2 layers of 8 and press Train. Read Loss after 0.0608, Accuracy 97% and Parameters 105.",
+        "Set Activation to ReLU and press Train. Read Loss after 0.0560 and Accuracy 100%."
+      ]
+    },
+    {
+      "id": "nn_exp_3",
+      "title": "Q-learning finds the shortest path",
+      "goal": "Train an agent on the grid and compare its learned value of the start with the optimal value.",
+      "predict": {
+        "question": "The start is 6 moves from the goal, the goal pays 1, and γ = 0.9. What value should a fully trained agent give the start?",
+        "options": [
+          "0.590",
+          "1",
+          "0.9"
+        ],
+        "answer": "0.590",
+        "explanation": "A reward d moves away is worth γ to the power d − 1 now. Six moves away gives 0.9 to the power 5 = 0.590."
+      },
+      "steps": [
+        "Choose Q-learning. Keep seed 1 and Episodes at 10.",
+        "Read Value of the start 0.000 and Greedy path no path yet: the reward has not yet flowed back to the start.",
+        "Set Episodes to 50. Read Value of the start 0.590, Optimal value 0.590 and Greedy path 6 moves.",
+        "Look at the grid: the cell right of the start still reads 0.264. The agent learned well only along the path it explored."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A sigmoid neuron has weights w = (2, −1) and bias b = 0.5. The input is x = (1, 3). What is its output?",
+      "options": [
+        "0.378",
+        "0.622",
+        "−0.5",
+        "0.5"
+      ],
+      "answer": "0.378",
+      "explanation": "z = 2 × 1 − 1 × 3 + 0.5 = −0.5, and the sigmoid of −0.5 is 0.378. −0.5 is z itself, before the activation; 0.622 is the sigmoid of +0.5."
+    },
+    {
+      "question": "Why can a single neuron not compute XOR of two bits?",
+      "options": [
+        "Its decision boundary is one straight line, and no line separates the XOR classes",
+        "It has too few weights to store four outputs",
+        "The sigmoid cannot output exactly 0 or 1",
+        "XOR needs a negative weight, which a neuron cannot have"
+      ],
+      "answer": "Its decision boundary is one straight line, and no line separates the XOR classes",
+      "explanation": "A neuron says class 1 on one side of the line w · x + b = 0. XOR puts its two classes on the two diagonals of a square, and the four inequalities a line would need contradict each other. A hidden layer adds a second line."
+    },
+    {
+      "question": "A network has a sigmoid output and cross-entropy loss. For an input with target 1 the output is 0.512. What is the output error δ that backpropagation starts from?",
+      "options": [
+        "−0.488",
+        "0.512",
+        "0.250",
+        "0.669"
+      ],
+      "answer": "−0.488",
+      "explanation": "With a sigmoid output and cross-entropy loss the output error is a − y = 0.512 − 1 = −0.488. 0.669 is the loss, −ln 0.512, not its gradient; 0.250 is the largest slope a sigmoid can have."
+    },
+    {
+      "question": "A convolutional layer has eight 3 × 3 kernels, each with one bias. How many parameters does it have?",
+      "options": [
+        "80",
+        "72",
+        "78,500",
+        "It depends on the size of the picture"
+      ],
+      "answer": "80",
+      "explanation": "Each kernel has 9 weights and 1 bias, so 8 × 10 = 80, whatever the size of the picture, because the same kernel is used at every position. 72 forgets the biases; 78,500 is a dense layer of 100 units on a 28 × 28 picture."
+    },
+    {
+      "question": "Why do gradients vanish in a simple recurrent network trained on long sequences?",
+      "options": [
+        "The gradient is a product of one factor per step, and factors below 1 shrink it geometrically",
+        "The hidden state is reset to zero at every step",
+        "Each step uses different weights, so they cancel",
+        "tanh outputs are always positive"
+      ],
+      "answer": "The gradient is a product of one factor per step, and factors below 1 shrink it geometrically",
+      "explanation": "Backpropagating through time multiplies one factor per step, the recurrent weight times the slope of tanh. With w = 0.5 ten steps give 1.62 × 10⁻³. The weights are the same at every step, which is exactly why the factors repeat."
+    },
+    {
+      "question": "Class 0 points sit at (1, 1), (2, 1) and (1, 2); class 1 points at (4, 4), (5, 4), (4, 5) and (3, 2). How does k-nearest neighbours classify (2.5, 2.5) with k = 1 and with k = 3?",
+      "options": [
+        "Class 1 with k = 1, class 0 with k = 3",
+        "Class 0 with both",
+        "Class 1 with both",
+        "Class 0 with k = 1, class 1 with k = 3"
+      ],
+      "answer": "Class 1 with k = 1, class 0 with k = 3",
+      "explanation": "The nearest point, (3, 2) at 0.707, is class 1. The next two, (2, 1) and (1, 2) at 1.581, are class 0, so k = 3 votes two to one for class 0. A single nearby outlier decides k = 1."
+    },
+    {
+      "question": "In Q-learning with discount γ = 0.9, a reward of 1 is paid on reaching the goal. What is the optimal value of a cell 6 moves from the goal?",
+      "options": [
+        "0.590",
+        "0.531",
+        "0.9",
+        "1"
+      ],
+      "answer": "0.590",
+      "explanation": "Each move before the reward multiplies its value by γ, and the reward arrives on the sixth move, so the value is 0.9 to the power 5 = 0.590. 0.531 is 0.9 to the power 6, which counts one move too many."
+    }
+  ]
+}

@@ -250,6 +250,7 @@ def test_subscription_verify_checks_the_signature_first():
     ("notebook", billing.CODE_RUN),
     ("project", billing.COURSEWORK_RUN),
     ("assessment", billing.COURSEWORK_RUN),
+    ("lesson", billing.COURSEWORK_RUN),
     ("anything-else", billing.CODE_RUN),  # an unknown surface is never free
 ])
 def test_execute_meters_every_run(surface, tool):

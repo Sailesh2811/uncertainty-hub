@@ -1,0 +1,163 @@
+{
+  "id": "linear_programming",
+  "title": "Linear Programming",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/LinearProgrammingChapter.jsx rather than from this file. The chapter, its figures and the lab compute with src/lib/optimisation/linear.js, an exact-fraction simplex solver with Big M, two-phase, Bland's rule, the dual, the dual simplex and sensitivity. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "simplex_lab",
+    "section_title": "Simplex bench",
+    "section_subtitle": "Solve two-variable problems on a graph, step the simplex method tableau by tableau, and solve the factory beside its dual.",
+    "try_this": [
+      "On the Graphical bench, set the factory's c2 to 2 and find the two corners that tie.",
+      "On the Tableau bench, run the factory with the largest coefficient rule and then with Bland's rule, and count the pivots.",
+      "On the Duality bench, raise plant 2's hours from 12 to 14 and then to 20, and compare the rise in profit with the shadow price."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "lp_exp_1",
+      "title": "The best corner, and a tie",
+      "goal": "Read the factory's optimum off its corners, then change one profit until two corners tie.",
+      "predict": {
+        "question": "With profits 3 and 2 instead of 3 and 5, the profit line is parallel to plant 3's boundary. How many corners are optimal?",
+        "options": [
+          "One",
+          "Two",
+          "All five"
+        ],
+        "answer": "Two",
+        "explanation": "When the profit line lies along an edge of the region, both ends of that edge reach the best value. Here (4, 3) and (2, 6) both earn 18, and so does every point between them."
+      },
+      "steps": [
+        "Open the Graphical bench and choose Factory.",
+        "Read Simplex reports: Optimal, Corner points: 5, Best Z: 36 and Best corners: (2, 6).",
+        "Drag Objective coefficient c2 down to 2.",
+        "Read Best Z: 18 and Best corners: (4, 3) and (2, 6).",
+        "Drag c2 back to 5 and Right-hand side b2 up to 20. Read Best Z: 45 and Best corners: (0, 9)."
+      ]
+    },
+    {
+      "id": "lp_exp_2",
+      "title": "Two rules, one optimum",
+      "goal": "Step the simplex method through the factory with the largest coefficient rule, then count the pivots Bland's rule needs.",
+      "predict": {
+        "question": "The largest coefficient rule takes 2 pivots on the factory. How many does Bland's rule take?",
+        "options": [
+          "2",
+          "3",
+          "5"
+        ],
+        "answer": "3",
+        "explanation": "Bland's rule takes the lowest-numbered improving variable, x1, first. That walks (0, 0), (4, 0), (4, 3), (2, 6), three pivots, to the same optimum Z = 36. It is slower here, but it never cycles."
+      },
+      "steps": [
+        "Open the Tableau bench. Choose Factory, Largest coefficient and Big M.",
+        "On tableau 0, read Entering: x2. Leaving: s2.",
+        "Press Next tableau. Read Point (decision variables): (0, 6) and Z row value: 30.",
+        "Press Next tableau. Read Point: (2, 6), Z row value: 36 and Pivots in all: 2.",
+        "Choose Bland. Read Pivots in all: 3, and step through to the same point (2, 6)."
+      ]
+    },
+    {
+      "id": "lp_exp_3",
+      "title": "What one more hour is worth",
+      "goal": "Change plant 2's hours and compare the change in the best profit with plant 2's shadow price.",
+      "predict": {
+        "question": "Plant 2's shadow price is 3/2. If its hours rise from 12 to 14, how much does the best profit rise?",
+        "options": [
+          "3",
+          "3/2",
+          "10"
+        ],
+        "answer": "3",
+        "explanation": "Inside its range, each extra hour of plant 2 adds the shadow price, 3/2. Two hours add 2 × 3/2 = 3, so Z goes from 36 to 39. Adding the profit of a whole batch, 5, per hour would be the wrong move."
+      },
+      "steps": [
+        "Open the Duality bench. Read Primal optimum Z: 36, Dual optimum W: 36 and Shadow prices: (0, 3/2, 1).",
+        "Read Range for b2: 6 to 18.",
+        "Drag Plant 2 hours b2 to 14. Read Primal optimum Z: 39 and Dual optimum W: 39.",
+        "Drag b2 to 20. Read Primal optimum Z: 45, not 48: past 18 hours the shadow price no longer holds.",
+        "Read Shadow prices: (0, 0, 5/2). Plant 2 is now worth 0 and plant 3 is the limit."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "For the profit Z = 3x1 + 5x2, what does the corner (4, 3) earn?",
+      "options": [
+        "36",
+        "27",
+        "12",
+        "29"
+      ],
+      "answer": "27",
+      "explanation": "Z = 3 × 4 + 5 × 3 = 12 + 15 = 27. 36 is the best corner, (2, 6), not this one."
+    },
+    {
+      "question": "Why does the graphical method only need to check the corners of the feasible region?",
+      "options": [
+        "Because the region's centre is never feasible",
+        "Because if a linear program has an optimum, a corner of the region is optimal",
+        "Because the constraints are all tight at every corner",
+        "Because the objective is largest where the most resources are used"
+      ],
+      "answer": "Because if a linear program has an optimum, a corner of the region is optimal",
+      "explanation": "The profit line slides out parallel to itself, and the last point of a polygon it touches is a corner (or an edge whose ends are corners). Using the most resources is not the rule: the factory's optimum leaves plant 1 with 2 idle hours."
+    },
+    {
+      "question": "In the factory's first tableau the Z row reads −3 under x1 and −5 under x2. With the largest coefficient rule, which variable enters?",
+      "options": [
+        "x1",
+        "s2",
+        "x2",
+        "s3"
+      ],
+      "answer": "x2",
+      "explanation": "The most negative Z-row entry, −5, enters: each unit of x2 adds 5 to the profit. The slacks are already basic, so they cannot enter."
+    },
+    {
+      "question": "x2 is entering. Its ratios are 12/2 = 6 in row s2 and 18/2 = 9 in row s3, and row s1 has 0 in its column. Which variable leaves?",
+      "options": [
+        "s2",
+        "s3",
+        "s1",
+        "x1"
+      ],
+      "answer": "s2",
+      "explanation": "The smallest ratio, 6, leaves: plant 2 runs out first. Taking the larger ratio, 9, would push s2 negative. A zero entry gives no ratio at all."
+    },
+    {
+      "question": "What are the artificial variables in Big M and two-phase for?",
+      "options": [
+        "They measure the unused hours of each resource",
+        "They make the problem unbounded so the method can move",
+        "They give a starting basis when the origin is not feasible, and must be driven to 0",
+        "They stand for extra products the factory could make"
+      ],
+      "answer": "They give a starting basis when the origin is not feasible, and must be driven to 0",
+      "explanation": "With ≥ or = rows the slack start does not exist. Artificials supply one, and Big M or phase one forces them to 0. If one stays positive, the problem is infeasible. Unused hours are slacks, not artificials."
+    },
+    {
+      "question": "The factory's shadow price for plant 2 is 3/2. What does it mean?",
+      "options": [
+        "One more hour of plant 2 raises the best profit by 3/2, while the optimal basis stays the same",
+        "An hour of plant 2 costs 3/2 to run",
+        "Plant 2 is used for 3/2 of every batch",
+        "The best profit falls by 3/2 for each hour of plant 2"
+      ],
+      "answer": "One more hour of plant 2 raises the best profit by 3/2, while the optimal basis stays the same",
+      "explanation": "A shadow price is the change in the optimum per extra unit of a resource, and it holds over a range: for plant 2 from 6 to 18 hours. It is a value, not a cost of running the plant."
+    },
+    {
+      "question": "During a pivot, a column with a negative Z-row entry has no positive entry anywhere in it. What does the simplex method conclude?",
+      "options": [
+        "The problem is infeasible",
+        "The current tableau is optimal",
+        "The method is cycling",
+        "The problem is unbounded"
+      ],
+      "answer": "The problem is unbounded",
+      "explanation": "The variable raises Z, and with no positive entry no ratio limits it, so it can grow for ever. Infeasible is a different signal: an artificial variable left positive."
+    }
+  ]
+}

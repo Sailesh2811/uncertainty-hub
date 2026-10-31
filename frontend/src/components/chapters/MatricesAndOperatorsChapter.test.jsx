@@ -24,6 +24,7 @@ import {
   C, mat, X, Y, Z, H, S, T, I2, SYM, SAMPLE, STRETCH, SHEAR, SIX_EIGHT, PLUS, KET0, KET1,
   matVec, matMul, matScale, adjoint, transpose, isHermitian, isUnitary, eigen, eigenvalues, characteristic,
   expectation, readings, commutator, commutes, pauliProduct, phaseLabel, rotation, maxDiff, cabs2, inner, realState, applyReal,
+  hermitianFunction, cmul, expi,
 } from '../../lib/toolkit/matricesAndOperators.js'
 
 const render = (ui) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>)
@@ -113,7 +114,7 @@ describe('MatricesAndOperatorsChapter', () => {
     expect(json.chapter).toMatch(/MatricesAndOperatorsChapter\.jsx/)
     expect(json.simulation.type).toBe('matrix_lab')
     expect(json.guided_experiments).toHaveLength(3)
-    expect(json.quiz).toHaveLength(7)
+    expect(json.quiz).toHaveLength(8)
     for (const q of json.quiz) {
       expect(q.options).toContain(q.answer)
       expect(q.drill.type).toBe('numeric')
@@ -217,6 +218,24 @@ describe('the numbers the chapter quotes', () => {
     close(rx.rows[1].p, 0.02, 9)
     // The figure's preset angle gives the same state.
     same(realState(Math.atan2(0.8, 0.6) * 180 / Math.PI), SIX_EIGHT)
+  })
+
+  it('part 06: f(A) through the eigenvalues; A² of [[2,1],[1,2]] has 9 and 1; e^{−iHt} is unitary', () => {
+    const sq = hermitianFunction(SYM, (l) => cmul(l, l))
+    same(sq, matMul(SYM, SYM))
+    same(sq, mat([[5, 4], [4, 5]]))
+    const [l1, l2] = eigenvalues(sq)
+    close(l1.re, 9, 9)
+    close(l2.re, 1, 9)
+    // The appended quiz drill: the larger eigenvalue of A² is 9.
+    const json = JSON.parse(readFileSync(contentPath(), 'utf8'))
+    close(json.quiz[7].drill.answer, l1.re, 9)
+    // e^{−iZt/2} is diag(e^{−it/2}, e^{it/2}), unitary for any t.
+    const t = 0.7
+    const U = hermitianFunction(Z, (l) => expi(-l.re * t / 2))
+    same(U, mat([[expi(-t / 2), 0], [0, expi(t / 2)]]))
+    expect(isUnitary(U)).toBe(true)
+    expect(isUnitary(hermitianFunction(SYM, (l) => expi(-l.re * t)))).toBe(true)
   })
 
   it('part 07: XY = iZ, YX = −iZ, [X, Y] = 2iZ, [X, Z] = −2iY; XS ≠ SX', () => {

@@ -2,7 +2,7 @@ import { createElement, useCallback, useEffect, useMemo, useRef, useState } from
 import { useDialog } from '../lib/useDialog.js'
 import { createPortal } from 'react-dom'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, Hammer, Lock, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Check, Clock, Hammer, Lock, X } from 'lucide-react'
 import ContentSearch from '../components/ContentSearch.jsx'
 import { tokenize, matches, resultLabel } from '../lib/contentSearch.js'
 import { TRACKS } from '../lib/lessons.js'
@@ -12,7 +12,19 @@ import { PASS_MARK } from '../lib/progress.js'
 import { useCompleted } from '../lib/useCompleted.js'
 import { lessonIcon } from '../lib/lessonIcons.js'
 import { LEVELS, LESSON_BLURBS } from '../lib/learningPath.js'
-import { COURSES, courseFor, courseLessons, courseSpan, courseProgress } from '../lib/courses.js'
+import {
+  COURSES,
+  INSTITUTION_COURSES,
+  PROGRAMME,
+  SECTIONS,
+  courseBilling,
+  courseFor,
+  courseLessons,
+  courseOutline,
+  coursesIn,
+  courseSpan,
+  courseProgress,
+} from '../lib/courses.js'
 import { useSessionUser } from '../lib/useSessionUser.js'
 import CourseArt from '../components/CourseArt.jsx'
 import { chapterPagesFor, chapterPagePath } from '../components/chapters/chapterPages.js'
@@ -38,13 +50,15 @@ import './Learn.css'
  *                          you able to do, every topic with its state, and the
  *                          capstone project.
  *
- * The picker used to be the four levels, which is how the content is filed and
- * not how anyone chooses what to learn: subjects run vertically through the
- * levels, so a reader after error correction met it in three separate places
- * and level 2 alone was ten lessons of four unrelated subjects. It is now the
- * six subject courses in lib/courses.js. The levels have not gone anywhere:
- * they are still the difficulty ladder, still the key the server files content
- * under, and each lesson row wears its own level badge.
+ * Since 2026-10-29 the grid is the AICTE Model Curriculum for the M.Tech in
+ * Quantum Technologies (lib/courses.js): a section per semester and one for
+ * the specialisation electives, each course billed with its code, L:T:P and
+ * credits, its syllabus, the lessons that teach it, the ones still in
+ * preparation (shown, never opened), and the books the curriculum names. The
+ * courses an institution runs itself (seminars, projects) are listed under
+ * their semester so the programme reads whole. The levels have not gone
+ * anywhere: they are still the difficulty ladder, still the key the server
+ * files content under, and each lesson row wears its own level badge.
  *
  * Hue is left alone on purpose. A course does not get a colour of its own,
  * because in this app hue means difficulty (see GATE_COLORS in
@@ -59,6 +73,12 @@ import './Learn.css'
  */
 
 const COURSE_KEYS = new Set(COURSES.map((c) => c.key))
+
+/** "QTM 02", or the short name for an elective, which has no code. */
+const courseTag = (course) => (course.code === 'Elective' ? course.short : course.code)
+
+/** The course that lists a lesson id, written or planned. */
+const outlineOwner = (id) => COURSES.find((c) => c.outline.includes(id)) ?? null
 const PASS_PERCENT = Math.round(PASS_MARK * 100)
 const lessonHref = (track, id) => `${track.linkPrefix}${id}${track.suffix || ''}`
 
@@ -167,13 +187,14 @@ export default function Learn() {
       <header className="learn-masthead">
         <div className="learn-masthead-top">
           <div>
-            <h1 className="learn-title">{COURSES.length} courses, from one qubit to open research</h1>
+            <p className="learn-eyebrow">{PROGRAMME.body}</p>
+            <h1 className="learn-title">{PROGRAMME.title}</h1>
           </div>
           <p className="learn-standfirst">
-            {progress.total} lessons, grouped by subject rather than by difficulty.
-            Each course follows one idea to its edge, mixes reading with a lab you
-            can change, and ends in a project you build yourself. Open a course to
-            see its topics.
+            The courses follow the AICTE model curriculum: {PROGRAMME.semesters} semesters,
+            at least {PROGRAMME.credits} credits, core courses, labs and specialisation
+            electives. {progress.total} lessons are written and more are in preparation.
+            Open a course to see its syllabus, its lessons and the books it follows.
           </p>
         </div>
 
@@ -181,7 +202,7 @@ export default function Learn() {
           <span className="learn-contents-cap">Contents</span>
           {COURSES.map((c) => (
             <button key={c.key} type="button" onClick={() => openCourse(c.key)}>
-              {c.number} · {c.short}
+              {c.code === 'Elective' ? c.short : `${c.code} · ${c.short}`}
             </button>
           ))}
         </nav>
@@ -214,22 +235,43 @@ export default function Learn() {
             onClear={() => setQuery('')}
           />
         ) : (
-          <ul className="learn-course-grid">
-            {COURSES.map((c) => (
-              <li key={c.key}>
-                <CourseCard
-                  course={c}
-                  completed={completed}
-                  isReachable={isReachable}
-                  known={progressKnown}
-                  current={c.key === nextCourseKey}
-                  next={c.key === nextCourseKey ? progress.next : null}
-                  onOpen={() => openCourse(c.key)}
-                  buttonRef={(el) => { cardRefs.current[c.key] = el }}
-                />
-              </li>
-            ))}
-          </ul>
+          <div className="learn-sections">
+            {SECTIONS.map((section) => {
+              const courses = coursesIn(section.key)
+              const runByInstitution = INSTITUTION_COURSES.filter((c) => c.semester === section.key)
+              return (
+                <section
+                  key={section.key}
+                  className="learn-section"
+                  aria-labelledby={`learn-section-${section.key}`}
+                >
+                  <header className="learn-section-head">
+                    <h3 id={`learn-section-${section.key}`} className="learn-section-title">{section.title}</h3>
+                    <p className="learn-section-blurb">{section.blurb}</p>
+                  </header>
+                  {courses.length > 0 && (
+                    <ul className="learn-course-grid">
+                      {courses.map((c) => (
+                        <li key={c.key}>
+                          <CourseCard
+                            course={c}
+                            completed={completed}
+                            isReachable={isReachable}
+                            known={progressKnown}
+                            current={c.key === nextCourseKey}
+                            next={c.key === nextCourseKey ? progress.next : null}
+                            onOpen={() => openCourse(c.key)}
+                            buttonRef={(el) => { cardRefs.current[c.key] = el }}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {runByInstitution.length > 0 && <InstitutionCourses items={runByInstitution} />}
+                </section>
+              )
+            })}
+          </div>
         )}
       </section>
 
@@ -308,7 +350,7 @@ function NextStep({ progress, user, known, completed, isReachable }) {
     title = next.label
     blurb = LESSON_BLURBS[next.id]
     meta = course
-      ? `Course ${course.number}: ${course.title} · Lesson ${index + 1} of ${course.lessons.length}`
+      ? `${courseTag(course)}: ${course.title} · Lesson ${index + 1} of ${course.lessons.length}`
       : null
     action = done === 0 ? 'Start the first lesson' : 'Continue learning'
     to = lessonPosition(next.id)?.path ?? lessonHref(next.track, next.id)
@@ -358,8 +400,8 @@ function NextStep({ progress, user, known, completed, isReachable }) {
           aria-valuemax={reachable}
           aria-label={`${done} of ${reachable} lessons complete`}
         >
-          {COURSES.map((c) => (
-            <span key={c.key} className="learn-all-course" title={`Course ${c.number}: ${c.title}`}>
+          {COURSES.filter((c) => c.lessons.length).map((c) => (
+            <span key={c.key} className="learn-all-course" title={`${courseTag(c)}: ${c.title}`}>
               {courseLessons(c).map((l) => (
                 <span
                   key={l.id}
@@ -436,7 +478,7 @@ function LessonResults({ lessons, completed, isReachable, onClear }) {
                 <span className="learn-result-blurb">{lesson.blurb}</span>
               ) : null}
               <span className="learn-result-meta">
-                Course {lesson.course.number} · {lesson.course.short}
+                {lesson.course.code === 'Elective' ? 'Elective' : lesson.course.code} · {lesson.course.short}
                 {lesson.level ? ` · ${LEVELS[lesson.level].part}` : ''}
               </span>
             </span>
@@ -498,10 +540,17 @@ const TOPICS_ON_CARD = 4
  */
 function CourseCard({ course, completed, isReachable, known, current, next, onOpen, buttonRef }) {
   const lessons = courseLessons(course)
+  const outline = courseOutline(course)
   const stats = courseProgress(course, completed, { isReachable })
-  const finished = known && stats.done === stats.reachable && stats.done > 0
+  // A course with lessons still in preparation is never struck as complete.
+  const finished = known && stats.planned === 0 && stats.done === stats.reachable && stats.done > 0
   const state = finished ? ' is-complete' : current ? ' is-current' : ''
-  const more = lessons.length - TOPICS_ON_CARD
+  const more = outline.length - TOPICS_ON_CARD
+  const span = spanLabel(course)
+  const counts = [
+    stats.total ? `${stats.total} ${stats.total === 1 ? 'lesson' : 'lessons'}` : null,
+    stats.planned ? `${stats.planned} in preparation` : null,
+  ].filter(Boolean).join(', ')
   const nextIndex = next ? course.lessons.indexOf(next.id) : -1
   const locked = stats.total - stats.reachable
   const lockedNote = locked === 0 ? '' : locked === stats.total ? 'Locked' : `${locked} locked`
@@ -510,10 +559,11 @@ function CourseCard({ course, completed, isReachable, known, current, next, onOp
     <button
       type="button"
       ref={buttonRef}
+      data-course={course.key}
       className={`learn-course-card${state}`}
       onClick={onOpen}
       aria-haspopup="dialog"
-      aria-label={`Course ${course.number}: ${course.title}. ${stats.total} lessons, ${spanLabel(course)}.${
+      aria-label={`${courseTag(course)}: ${course.title}. ${counts}${span ? `, ${span}` : ''}.${
         known ? ` ${stats.done} of ${stats.total} complete.` : ''
       }${lockedNote ? ` ${lockedNote}.` : ''} Show topics`}
     >
@@ -522,14 +572,14 @@ function CourseCard({ course, completed, isReachable, known, current, next, onOp
           <CourseArt course={course} />
         </span>
         <span className="learn-card-caption">
-          <span className="learn-card-fig">Fig. {course.number}</span> {course.figure}
+          <span className="learn-card-fig">{courseTag(course)}</span> {course.figure}
         </span>
       </span>
 
       <span className="learn-card-body">
         <span className="learn-card-head">
           <span className="learn-card-number" aria-hidden="true">
-            {String(course.number).padStart(2, '0')}
+            {course.code === 'Elective' ? 'E' : course.code.replace('QTM ', '')}
           </span>
           <span className="learn-card-titles">
             <span className="learn-card-title">
@@ -537,31 +587,35 @@ function CourseCard({ course, completed, isReachable, known, current, next, onOp
               {finished && <span className="sr-only"> (complete)</span>}
             </span>
             <span className="learn-card-sub">{course.subtitle}</span>
+            <span className="learn-card-billing">{courseBilling(course)}</span>
           </span>
         </span>
 
         <span className="learn-card-topics">
           {/* Every topic is rendered; past TOPICS_ON_CARD they are hidden by CSS
               except on the full-width card, which has room for all of them. */}
-          {lessons.map((l, i) => (
+          {outline.map((l, i) => (
             <span
               key={l.id}
               className={`learn-card-topic${completed.has(l.id) ? ' is-done' : ''}${
-                i >= TOPICS_ON_CARD ? ' is-extra' : ''
-              }`}
+                l.planned ? ' is-planned' : ''
+              }${i >= TOPICS_ON_CARD ? ' is-extra' : ''}`}
             >
               {l.label}
               {completed.has(l.id) && <span className="sr-only"> (complete)</span>}
+              {l.planned && <span className="sr-only"> (in preparation)</span>}
             </span>
           ))}
           {more > 0 && <span className="learn-card-more">and {more} more</span>}
         </span>
 
         <span className="learn-card-strip" aria-hidden="true">
-          {lessons.map((l) => (
+          {outline.map((l) => (
             <span
               key={l.id}
-              className={`learn-card-seg${completed.has(l.id) ? ' is-done' : !isReachable(l.id) ? ' is-locked' : ''}`}
+              className={`learn-card-seg${
+                l.planned ? ' is-planned' : completed.has(l.id) ? ' is-done' : !isReachable(l.id) ? ' is-locked' : ''
+              }`}
               style={{ '--_track-color': l.track?.color }}
             />
           ))}
@@ -579,7 +633,7 @@ function CourseCard({ course, completed, isReachable, known, current, next, onOp
         </span>
       ) : (
         <span className="learn-card-bar">
-          <span>{stats.total} lessons · {spanLabel(course)}</span>
+          <span>{stats.total ? `${counts}${span ? ` · ${span}` : ''}` : 'In preparation'}</span>
           <span className="learn-card-count">
             {lockedNote && (
               <span className="learn-card-locked">
@@ -587,7 +641,7 @@ function CourseCard({ course, completed, isReachable, known, current, next, onOp
                 {known && ' · '}
               </span>
             )}
-            {!known ? ' ' : finished ? `Complete · ${stats.done}/${stats.total}` : `${stats.done}/${stats.total}`}
+            {!known || !stats.total ? ' ' : finished ? `Complete · ${stats.done}/${stats.total}` : `${stats.done}/${stats.total}`}
           </span>
         </span>
       )}
@@ -650,6 +704,7 @@ function CourseAccess({ course, ent }) {
 function CourseDialog({ course, completed, isReachable, ent, onClose, onSwitch }) {
   const panelRef = useRef(null)
   const lessons = courseLessons(course)
+  const outline = courseOutline(course)
   const position = COURSES.indexOf(course)
   const previous = COURSES[position - 1]
   const following = COURSES[position + 1]
@@ -679,9 +734,16 @@ function CourseDialog({ course, completed, isReachable, ent, onClose, onSwitch }
     action = { label: 'Start the course', to: lessonHref(upNextLesson.track, upNextLesson.id) }
   } else if (upNextLesson) {
     action = { label: `Continue: ${upNextLesson.label}`, to: lessonPosition(upNextLesson.id)?.path ?? lessonHref(upNextLesson.track, upNextLesson.id) }
-  } else {
+  } else if (course.capstone && lessons.length) {
     action = { label: 'Build the project', to: `/projects/${course.capstone}` }
   }
+  const span = spanLabel(course)
+  const billing = [
+    course.code === 'Elective' ? null : course.code,
+    courseBilling(course),
+    `${lessons.length} ${lessons.length === 1 ? 'lesson' : 'lessons'}${stats.planned ? `, ${stats.planned} in preparation` : ''}`,
+    span || null,
+  ].filter(Boolean).join(' · ')
 
   return createPortal(
     <div className="learn-dialog-scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -698,9 +760,7 @@ function CourseDialog({ course, completed, isReachable, ent, onClose, onSwitch }
             <CourseArt course={course} />
           </div>
           <div className="learn-dialog-intro">
-            <p className="learn-panel-num">
-              Course {course.number} · {lessons.length} lessons · {spanLabel(course)}
-            </p>
+            <p className="learn-panel-num">{billing}</p>
             <h2 id={titleId} className="learn-panel-title">{course.title}</h2>
             <p className="learn-panel-sub">{course.subtitle}</p>
             <div className="learn-dialog-progress">
@@ -712,10 +772,12 @@ function CourseDialog({ course, completed, isReachable, ent, onClose, onSwitch }
                 aria-valuemax={stats.total}
                 aria-label={`${stats.done} of ${stats.total} lessons complete`}
               >
-                {lessons.map((l) => (
+                {outline.map((l) => (
                   <span
                     key={l.id}
-                    className={`learn-card-seg${completed.has(l.id) ? ' is-done' : !isReachable(l.id) ? ' is-locked' : ''}`}
+                    className={`learn-card-seg${
+                      l.planned ? ' is-planned' : completed.has(l.id) ? ' is-done' : !isReachable(l.id) ? ' is-locked' : ''
+                    }`}
                     style={{ '--_track-color': l.track?.color }}
                   />
                 ))}
@@ -768,12 +830,38 @@ function CourseDialog({ course, completed, isReachable, ent, onClose, onSwitch }
                 <dt>By the end</dt>
                 <dd>{course.after}</dd>
               </div>
+              {course.creditsNote && (
+                <div>
+                  <dt>Credits</dt>
+                  <dd>{course.creditsNote}</dd>
+                </div>
+              )}
             </dl>
           </div>
 
-          <h3 className="learn-dialog-cap">Topics in this course</h3>
+          <h3 className="learn-dialog-cap">AICTE syllabus</h3>
+          <ul className="learn-syllabus">
+            {course.syllabus.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+
+          <h3 className="learn-dialog-cap">Lessons</h3>
           <ol className="learn-lessons">
-            {lessons.map((lesson, i) => {
+            {outline.map((lesson, i) => {
+              if (lesson.planned) {
+                return (
+                  <li key={lesson.id}>
+                    <div className="learn-lesson is-planned">
+                      <span className="learn-lesson-num">{String(i + 1).padStart(2, '0')}</span>
+                      <span className="learn-lesson-mark" aria-hidden="true"><Clock size={14} /></span>
+                      <span className="learn-lesson-text">
+                        <span className="learn-lesson-title">{lesson.label}</span>
+                        <span className="learn-lesson-blurb">{lesson.covers}</span>
+                      </span>
+                      <span className="learn-lesson-state">In preparation</span>
+                    </div>
+                  </li>
+                )
+              }
               const done = completed.has(lesson.id)
               const locked = !isReachable(lesson.id)
               const next = lesson.id === upNext
@@ -825,33 +913,101 @@ function CourseDialog({ course, completed, isReachable, ent, onClose, onSwitch }
             })}
           </ol>
 
-          <div className="learn-panel-foot">
-            <p>
-              <span className="learn-panel-foot-cap">
-                <Hammer size={12} aria-hidden="true" /> Finish with a project
-              </span>
-              {course.capstoneTitle}
-            </p>
-            <Link to={`/projects/${course.capstone}`} className="btn-secondary">
-              Open the project <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          </div>
+          {course.seeAlso.length > 0 && (
+            <>
+              <h3 className="learn-dialog-cap">Also on this syllabus, taught in another course</h3>
+              <ul className="learn-see-also">
+                {course.seeAlso.map((id) => {
+                  const owner = outlineOwner(id)
+                  const written = owner?.lessons.includes(id)
+                  const lesson = written ? courseLessons(owner).find((l) => l.id === id) : null
+                  const label = lesson?.label ?? courseOutline(owner).find((l) => l.id === id)?.label ?? id
+                  return (
+                    <li key={id}>
+                      {lesson?.track ? (
+                        <Link to={lessonHref(lesson.track, id)}>{label}</Link>
+                      ) : (
+                        <span>{label}</span>
+                      )}
+                      <span className="learn-see-also-where">
+                        {owner ? courseTag(owner) : ''}{written ? '' : ', in preparation'}
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
+            </>
+          )}
+
+          {course.references.length > 0 && (
+            <>
+              <h3 className="learn-dialog-cap">
+                <BookOpen size={12} aria-hidden="true" /> References named by the curriculum
+              </h3>
+              <ol className="learn-refs">
+                {course.references.map((ref) => <li key={ref}>{ref}</li>)}
+              </ol>
+            </>
+          )}
+
+          {course.capstone && (
+            <div className="learn-panel-foot">
+              <p>
+                <span className="learn-panel-foot-cap">
+                  <Hammer size={12} aria-hidden="true" /> Finish with a project
+                </span>
+                {course.capstoneTitle}
+              </p>
+              <Link to={`/projects/${course.capstone}`} className="btn-secondary">
+                Open the project <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+          )}
         </div>
 
         <nav className="learn-dialog-nav" aria-label="Other courses">
           {previous ? (
             <button type="button" className="btn-quiet" onClick={() => onSwitch(previous.key)}>
-              <ArrowLeft size={14} aria-hidden="true" /> Course {previous.number}
+              <ArrowLeft size={14} aria-hidden="true" /> {courseTag(previous)}
             </button>
           ) : <span />}
           {following && (
             <button type="button" className="btn-quiet learn-dialog-next" onClick={() => onSwitch(following.key)}>
-              Course {following.number}: {following.title} <ArrowRight size={14} aria-hidden="true" />
+              {courseTag(following)}: {following.title} <ArrowRight size={14} aria-hidden="true" />
             </button>
           )}
         </nav>
       </div>
     </div>,
     document.body
+  )
+}
+
+/**
+ * The AICTE courses an institution runs itself: seminars, technical
+ * communication and the projects. No lessons; a line on what they are and,
+ * where it helps, the part of the site to use for them.
+ */
+function InstitutionCourses({ items }) {
+  return (
+    <ul className="learn-institution" aria-label="Run by your institution">
+      {items.map((item) => (
+        <li key={item.code} className="learn-institution-item">
+          <span className="learn-institution-code">{item.code}</span>
+          <span className="learn-institution-text">
+            <span className="learn-institution-title">{item.title}</span>
+            <span className="learn-institution-meta">
+              L:T:P {item.ltp} · {item.credits} {item.credits === 1 ? 'credit' : 'credits'} · run by your institution
+            </span>
+            <span className="learn-institution-note">{item.note}</span>
+          </span>
+          {item.to && (
+            <Link to={item.to} className="btn-quiet learn-institution-go">
+              {item.cta} <ArrowRight size={13} aria-hidden="true" />
+            </Link>
+          )}
+        </li>
+      ))}
+    </ul>
   )
 }

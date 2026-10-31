@@ -1,0 +1,166 @@
+{
+  "id": "electrons_in_solids",
+  "title": "Electrons in Solids",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/ElectronsInSolidsChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/solid/electrons.js (Drude, the free electron gas, Bloch states on plane waves, Kronig-Penney, tight binding). The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "band_lab",
+    "section_title": "Band bench",
+    "section_subtitle": "Open gaps with Kronig-Penney barriers, fill a tight-binding band with electrons, and read the Fermi gas of three metals.",
+    "try_this": [
+      "On the Kronig-Penney bench, set V0 to 0 and then to 4 eV, and watch the gaps open.",
+      "On the tight-binding bench, change the electrons per atom from 1 to 2 and read the verdict.",
+      "On the Fermi gas bench, compare the Fermi energies of sodium, copper and aluminium."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "es_exp_1",
+      "title": "Barriers open gaps",
+      "goal": "See how the barrier height and width set the bands and gaps of the Kronig-Penney crystal.",
+      "predict": {
+        "question": "You raise the barrier height V0 from 1 eV to 8 eV, keeping 0.1 nm barriers. What happens to the first gap and to band 1?",
+        "options": [
+          "The gap widens and band 1 narrows",
+          "The gap narrows and band 1 widens",
+          "Both widen",
+          "Neither changes"
+        ],
+        "answer": "The gap widens and band 1 narrows",
+        "explanation": "Higher barriers isolate the wells. An electron tunnels less easily to the next well, so each well level spreads into a narrower band, and the forbidden ranges between bands grow."
+      },
+      "steps": [
+        "Open the Kronig-Penney bench. Keep the barrier width at 0.1 nm.",
+        "Set the barrier V0 to 1 eV. Read gap 1 = 0.363 eV and band 1 width = 1.330 eV.",
+        "Set V0 to 4 eV. Read band 1 from 0.612 to 1.552 eV, width 0.940 eV, and gap 1 = 1.318 eV.",
+        "Set V0 to 8 eV. Read gap 1 = 2.311 eV and band 1 width = 0.623 eV.",
+        "Set V0 back to 4 eV and the barrier width to 0.2 nm. Read band 1 from 1.162 to 1.833 eV, width 0.671 eV: wider barriers also narrow the band."
+      ]
+    },
+    {
+      "id": "es_exp_2",
+      "title": "Filling decides metal or insulator",
+      "goal": "Fill one tight-binding band with different numbers of electrons per atom, and read the bandwidth and effective mass.",
+      "predict": {
+        "question": "A band holds two electrons per atom. With exactly two electrons per atom and no other band nearby, is the solid a metal or an insulator?",
+        "options": [
+          "An insulator: the band is full",
+          "A metal: there are many electrons",
+          "A metal: the band is half full"
+        ],
+        "answer": "An insulator: the band is full",
+        "explanation": "A current needs electrons to move into slightly different states. In a full band every state is taken, so a small field can change nothing. Many electrons in a full band carry no net current."
+      },
+      "steps": [
+        "Open the Tight binding bench. Set the hopping t to 1 eV.",
+        "Read the bandwidth 4t = 4.00 eV and the effective mass 0.423 m.",
+        "Choose ν = 1. Read the Fermi level 0.000 eV and the verdict Partly filled band: metal.",
+        "Choose ν = 0.5. Read the Fermi level −1.414 eV.",
+        "Choose ν = 2. Read the Fermi level band full and the verdict Full band: insulator.",
+        "Set t to 0.5 eV. Read the bandwidth 2.00 eV and the effective mass 0.847 m: a narrower band means a heavier electron."
+      ]
+    },
+    {
+      "id": "es_exp_3",
+      "title": "A deep, cold Fermi sea",
+      "goal": "Compare the Fermi energies of three metals with thermal energy, and see why the electron heat capacity is small.",
+      "predict": {
+        "question": "Copper's Fermi temperature is about 81,600 K. At room temperature, roughly what share of the classical heat capacity of 1.5k per electron do the electrons actually have?",
+        "options": [
+          "About 1%",
+          "About 50%",
+          "About 100%",
+          "About 10%"
+        ],
+        "answer": "About 1%",
+        "explanation": "Only electrons within about kT of EF can take heat, a share of order T over TF. The formula (π²/2)(T/TF)k gives 0.0181k at 300 K, about 1.2% of 1.5k."
+      },
+      "steps": [
+        "Open the Fermi gas bench. Choose Copper and 300 K.",
+        "Read kF = 13.6 per nm, EF = 7.03 eV, vF = 1.57 and TF = 81,600 K.",
+        "Read kT = 0.0259 eV and the heat capacity per electron 0.0181.",
+        "Choose 3,000 K. Read kT = 0.2585 eV and the heat capacity 0.1814: ten times the temperature, ten times the heat capacity.",
+        "Choose Sodium at 300 K and read EF = 3.24 eV. Choose Aluminium and read EF = 11.67 eV."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "In the Drude model, what happens to the conductivity of a metal if the relaxation time τ doubles while the electron density stays the same?",
+      "options": [
+        "It doubles",
+        "It halves",
+        "It stays the same",
+        "It quadruples"
+      ],
+      "answer": "It doubles",
+      "explanation": "σ = ne²τ/m is proportional to τ. Longer between collisions means more drift, so more current for the same field. Halving would follow if τ were in the denominator, which it is for the resistivity, not the conductivity."
+    },
+    {
+      "question": "Why is the heat capacity of the electrons in a metal about a hundred times smaller than the classical value of 1.5k per electron?",
+      "options": [
+        "Only electrons within about kT of the Fermi energy can take up heat",
+        "Electrons are bound to the ions and cannot move",
+        "The electrons are already at the speed of light",
+        "Collisions remove the heat as fast as it arrives"
+      ],
+      "answer": "Only electrons within about kT of the Fermi energy can take up heat",
+      "explanation": "The Pauli principle fills every state below EF. An electron deep in the sea has no empty state a little above it, so only the few near EF, a share of order T/TF, can change energy. The electrons are free to move; that is why the metal conducts."
+    },
+    {
+      "question": "What does Bloch's theorem say about an energy eigenstate in a crystal with lattice spacing a?",
+      "options": [
+        "ψ(x + a) equals ψ(x) times a phase factor with angle ka",
+        "ψ(x + a) equals ψ(x) exactly",
+        "ψ is zero at every ion",
+        "ψ is localised on one atom"
+      ],
+      "answer": "ψ(x + a) equals ψ(x) times a phase factor with angle ka",
+      "explanation": "Shifting by one cell is a symmetry, so an eigenstate can only gain a phase: ψ(x + a) is ψ(x) times the phase factor of angle ka, which is the same as ψ being a plane wave of wavevector k times a periodic function u(x). The density |ψ|² repeats exactly, but ψ itself repeats only when ka is a multiple of 2π, so the second option is a special case."
+    },
+    {
+      "question": "In the Kronig-Penney model, the barriers are made higher while their width stays fixed. What happens?",
+      "options": [
+        "The gaps widen and the bands become narrower",
+        "The gaps close and the bands become wider",
+        "The bands shift down but keep their widths",
+        "Nothing, because the period a is unchanged"
+      ],
+      "answer": "The gaps widen and the bands become narrower",
+      "explanation": "Higher barriers make tunnelling between wells weaker, so each band, which comes from many wells sharing one level, spreads less. In the lab, raising V0 from 1 to 8 eV widens gap 1 from 0.363 to 2.311 eV and narrows band 1 from 1.330 to 0.623 eV."
+    },
+    {
+      "question": "A weak periodic potential has a Fourier component U = 0.3 eV at G = 2π/a. Roughly how wide is the gap it opens at the zone edge k = π/a?",
+      "options": [
+        "0.6 eV",
+        "0.3 eV",
+        "0.15 eV",
+        "No gap opens for a weak potential"
+      ],
+      "answer": "0.6 eV",
+      "explanation": "At k = π/a the waves at k and k − G have equal energy, and U couples them. Two degenerate states coupled by U split by 2|U|, so the gap is about 0.6 eV; the computed value is 0.600 eV. Answering 0.3 eV forgets that the levels move apart by U each."
+    },
+    {
+      "question": "A crystal has one atom per cell, one electron per atom and one isolated band. Is it a metal or an insulator?",
+      "options": [
+        "A metal, because the band is half filled",
+        "An insulator, because every electron is in the band",
+        "An insulator, because there is a gap above the band",
+        "A semiconductor, because it has one electron per atom"
+      ],
+      "answer": "A metal, because the band is half filled",
+      "explanation": "Each band holds two electrons per cell, so one electron per cell fills it half way. Empty states sit right above the top electrons, and a small field can move electrons into them. A gap above the band only matters once the band is full."
+    },
+    {
+      "question": "Silicon has a 1.12 eV gap and diamond a 5.5 eV gap. Why does silicon have thermal carriers at room temperature while diamond has essentially none?",
+      "options": [
+        "The carrier density scales as exp(−Eg/2kT), which is 3.9 × 10⁻¹⁰ for silicon and 6.3 × 10⁻⁴⁷ for diamond",
+        "Diamond has no electrons in its upper band at any temperature",
+        "Silicon's band is half filled, so it is a metal",
+        "Diamond's atoms are too far apart for bands to form"
+      ],
+      "answer": "The carrier density scales as exp(−Eg/2kT), which is 3.9 × 10⁻¹⁰ for silicon and 6.3 × 10⁻⁴⁷ for diamond",
+      "explanation": "Both are full-band materials with a gap; the only difference is its size. Because the gap sits in an exponent, a gap five times larger gives 37 orders of magnitude fewer carriers. Silicon's band is full, not half filled, so it is not a metal."
+    }
+  ]
+}

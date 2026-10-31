@@ -1,0 +1,219 @@
+{
+  "id": "qasm_and_qiskit",
+  "title": "OpenQASM and Qiskit",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/QasmQiskitChapter.jsx rather than from this file. The chapter's programs and their printed outputs live in src/lib/programming/qasmListings.json, re-run against the sandbox by backend/tests/test_qasm_listings.py; its numbers come from src/lib/programming/qasm.js. The exercises below run in the shared code lab (CodeExerciseLab.jsx), and backend/tests/test_code_exercises.py runs every solution. See chapterRegistry.js.",
+  "simulation": {
+    "type": "code_exercise_lab",
+    "section_title": "Code lab: OpenQASM and Qiskit",
+    "section_subtitle": "Five short programs to finish and run on the server: an OpenQASM file, Qiskit bit order, seeded shots, a parameter, and a circuit routed onto a line of qubits.",
+    "try_this": [
+      "In exercise 2, flip each of the three qubits in turn and read which digit of the label changes.",
+      "In exercise 3, change seed_simulator and run again: the counts move, the outcomes do not.",
+      "In exercise 5, run the starter and the fixed circuit and compare the CX counts."
+    ],
+    "exercises": [
+      {
+        "id": "bell_from_text",
+        "title": "Finish a program written in OpenQASM",
+        "task": "The OpenQASM text puts qubit q[0] into an equal superposition. Add one line of OpenQASM so the program makes the Bell state: it should print 00 0.5 and 11 0.5.",
+        "starter": "from qiskit import qasm2\nfrom qiskit.quantum_info import Statevector\n\nPROGRAM = \"\"\"OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[2];\nh q[0];\n\"\"\"\n\nqc = qasm2.loads(PROGRAM)\nfor label, p in Statevector.from_instruction(qc).probabilities_dict().items():\n    print(label, round(float(p), 4))\n",
+        "expect": [
+          "00 0.5",
+          "11 0.5"
+        ],
+        "hint": "A Bell state needs a CNOT after the Hadamard. In OpenQASM 2 it is written cx, with the control first: cx q[0],q[1]; and every statement ends in a semicolon.",
+        "solution": "from qiskit import qasm2\nfrom qiskit.quantum_info import Statevector\n\nPROGRAM = \"\"\"OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[2];\nh q[0];\ncx q[0],q[1];\n\"\"\"\n\nqc = qasm2.loads(PROGRAM)\nfor label, p in Statevector.from_instruction(qc).probabilities_dict().items():\n    print(label, round(float(p), 4))\n"
+      },
+      {
+        "id": "bit_order",
+        "title": "Which digit is which qubit",
+        "task": "The circuit flips qubit 0 of three and prints 001. Change it so that its only outcome is labelled 100.",
+        "starter": "from qiskit import QuantumCircuit\nfrom qiskit.quantum_info import Statevector\n\nqc = QuantumCircuit(3)\nqc.x(0)\n\nfor label, p in Statevector.from_instruction(qc).probabilities_dict().items():\n    print(label, round(float(p), 4))\n",
+        "expect": [
+          "100 1.0"
+        ],
+        "hint": "Qiskit writes qubit 0 as the rightmost digit and qubit 2 as the leftmost.",
+        "solution": "from qiskit import QuantumCircuit\nfrom qiskit.quantum_info import Statevector\n\nqc = QuantumCircuit(3)\nqc.x(2)\n\nfor label, p in Statevector.from_instruction(qc).probabilities_dict().items():\n    print(label, round(float(p), 4))\n"
+      },
+      {
+        "id": "ghz_shots",
+        "title": "Seeded shots of a GHZ state",
+        "task": "Add one gate so that the three qubits always agree: the only outcomes should be 000 and 111, out of 1,000 shots.",
+        "starter": "from qiskit import QuantumCircuit\nfrom qiskit_aer import AerSimulator\n\nqc = QuantumCircuit(3, 3)\nqc.h(0)\nqc.cx(0, 1)\nqc.measure([0, 1, 2], [0, 1, 2])\n\ncounts = AerSimulator(seed_simulator=7).run(qc, shots=1000).result().get_counts()\nfor label in sorted(counts):\n    print(label, counts[label])\nprint(\"total\", sum(counts.values()))\n",
+        "expect": [
+          "000 ",
+          "111 ",
+          "total 1000"
+        ],
+        "hint": "The CNOT copies qubit 0 onto qubit 1. Copy qubit 1 onto qubit 2 the same way, before the measurements.",
+        "solution": "from qiskit import QuantumCircuit\nfrom qiskit_aer import AerSimulator\n\nqc = QuantumCircuit(3, 3)\nqc.h(0)\nqc.cx(0, 1)\nqc.cx(1, 2)\nqc.measure([0, 1, 2], [0, 1, 2])\n\ncounts = AerSimulator(seed_simulator=7).run(qc, shots=1000).result().get_counts()\nfor label in sorted(counts):\n    print(label, counts[label])\nprint(\"total\", sum(counts.values()))\n"
+      },
+      {
+        "id": "sweep_angle",
+        "title": "Find the angle",
+        "task": "Rx(θ) leaves |0⟩ with probability cos²(θ/2). Change value so the program prints p0 = 0.2500.",
+        "starter": "import numpy as np\nfrom qiskit import QuantumCircuit\nfrom qiskit.circuit import Parameter\nfrom qiskit.quantum_info import Statevector\n\ntheta = Parameter(\"θ\")\nqc = QuantumCircuit(1)\nqc.rx(theta, 0)\n\nvalue = np.pi / 3          # change this value\nbound = qc.assign_parameters({theta: value})\np0 = Statevector.from_instruction(bound).probabilities()[0]\nprint(f\"p0 = {p0:.4f}\")\n",
+        "expect": [
+          "p0 = 0.2500"
+        ],
+        "hint": "cos²(θ/2) = 1/4 means cos(θ/2) = 1/2, so θ/2 = π/3.",
+        "solution": "import numpy as np\nfrom qiskit import QuantumCircuit\nfrom qiskit.circuit import Parameter\nfrom qiskit.quantum_info import Statevector\n\ntheta = Parameter(\"θ\")\nqc = QuantumCircuit(1)\nqc.rx(theta, 0)\n\nvalue = 2 * np.pi / 3      # cos²(θ/2) = 1/4, so θ/2 = π/3\nbound = qc.assign_parameters({theta: value})\np0 = Statevector.from_instruction(bound).probabilities()[0]\nprint(f\"p0 = {p0:.4f}\")\n"
+      },
+      {
+        "id": "route_on_a_line",
+        "title": "Write a circuit the device can run",
+        "task": "On a line of qubits 0, 1, 2 only neighbours share a CX. Rewrite one gate so the circuit still makes a GHZ state but the transpiled circuit uses 2 CX, not 5.",
+        "starter": "from qiskit import QuantumCircuit, transpile\nfrom qiskit.transpiler import CouplingMap\n\nqc = QuantumCircuit(3)\nqc.h(0)\nqc.cx(0, 1)\nqc.cx(0, 2)\n\nline = CouplingMap([[0, 1], [1, 0], [1, 2], [2, 1]])   # 0, 1, 2 in a line\nout = transpile(qc, basis_gates=[\"rz\", \"sx\", \"x\", \"cx\"],\n                coupling_map=line, initial_layout=[0, 1, 2],\n                optimization_level=1, seed_transpiler=11)\nprint(\"cx\", out.count_ops().get(\"cx\", 0))\n",
+        "expect": [
+          "cx 2"
+        ],
+        "hint": "Qubits 0 and 2 are not neighbours. Once qubit 1 holds a copy of qubit 0, qubit 1 can pass it on to qubit 2.",
+        "solution": "from qiskit import QuantumCircuit, transpile\nfrom qiskit.transpiler import CouplingMap\n\nqc = QuantumCircuit(3)\nqc.h(0)\nqc.cx(0, 1)\nqc.cx(1, 2)\n\nline = CouplingMap([[0, 1], [1, 0], [1, 2], [2, 1]])   # 0, 1, 2 in a line\nout = transpile(qc, basis_gates=[\"rz\", \"sx\", \"x\", \"cx\"],\n                coupling_map=line, initial_layout=[0, 1, 2],\n                optimization_level=1, seed_transpiler=11)\nprint(\"cx\", out.count_ops().get(\"cx\", 0))\n"
+      }
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "qk_exp_1",
+      "title": "Qubit 0 is the rightmost digit",
+      "goal": "See which digit of a Qiskit label belongs to which qubit, using exercise 2.",
+      "predict": {
+        "question": "In exercise 2 you change qc.x(0) to qc.x(2) on three qubits. Which label does the program print?",
+        "options": [
+          "100",
+          "001",
+          "010"
+        ],
+        "answer": "100",
+        "explanation": "Qiskit writes the highest-numbered qubit on the left and qubit 0 on the right. Flipping qubit 2 sets the leftmost digit, so the label is 100. Reading the label left to right as q0, q1, q2 gives 001, which is the classic mistake."
+      },
+      "steps": [
+        "Open exercise 2 and run the starter. Read 001 1.0.",
+        "Change qc.x(0) to qc.x(1) and run. Read 010 1.0.",
+        "Change it to qc.x(2) and run. Read 100 1.0, and check that the lab reports a match.",
+        "Notice that the digit that moved is counted from the right: qubit 0 is the last digit."
+      ]
+    },
+    {
+      "id": "qk_exp_2",
+      "title": "Counts move with the seed, outcomes do not",
+      "goal": "Finish exercise 3, then change the seed and compare two runs of 1,000 shots.",
+      "predict": {
+        "question": "After you add the missing gate in exercise 3, about how many of the 1,000 shots read 000?",
+        "options": [
+          "About 500, but rarely exactly 500",
+          "Exactly 500",
+          "About 250"
+        ],
+        "answer": "About 500, but rarely exactly 500",
+        "explanation": "A GHZ state gives 000 or 111, each with probability 0.5, so the expected count is 500. The count spreads by √(1000 × 0.5 × 0.5) ≈ 16, so a run lands near 500 but almost never on it. 250 would be right only if four outcomes were equally likely."
+      },
+      "steps": [
+        "Open exercise 3 and run the starter. Read the outcomes 000 and 011: the third qubit never moves.",
+        "Add qc.cx(1, 2) after qc.cx(0, 1) and run. Read 000 537, 111 463 and total 1000.",
+        "Compare 537 with 500: it is 37 away, about 2.3 spreads of 16. A run lands that far from 500, on either side, about one time in fifty, so this is unusual but not a fault.",
+        "Change seed_simulator=7 to seed_simulator=8 and run again. Read 000 515 and 111 485: the counts change, the outcomes stay 000 and 111."
+      ]
+    },
+    {
+      "id": "qk_exp_3",
+      "title": "What a missing link costs",
+      "goal": "Count the CX gates the transpiler adds when a CX acts on qubits that are not neighbours, using exercise 5.",
+      "predict": {
+        "question": "Exercise 5 transpiles h(0), cx(0, 1), cx(0, 2) onto the line 0, 1, 2. How many CX does the transpiled circuit use?",
+        "options": [
+          "5",
+          "2",
+          "3"
+        ],
+        "answer": "5",
+        "explanation": "cx(0, 1) runs as written. Qubits 0 and 2 are not neighbours, so the router adds a SWAP, and a SWAP is three CX. Two written plus three added is 5."
+      },
+      "steps": [
+        "Open exercise 5 and run the starter. Read cx 5.",
+        "Change qc.cx(0, 2) to qc.cx(1, 2) and run. Read cx 2.",
+        "Notice that both circuits make the same GHZ state: only the second one fits the device as written."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "In an OpenQASM 2 program, what does the line creg c[2]; declare?",
+      "options": [
+        "A classical register of 2 bits named c",
+        "A quantum register of 2 qubits named c",
+        "A CNOT gate between qubits 0 and 2",
+        "A register that is 2 bits long and holds the circuit depth"
+      ],
+      "answer": "A classical register of 2 bits named c",
+      "explanation": "creg declares classical bits, where measurement results are written. Quantum registers are declared with qreg. The number in brackets is how many bits the register holds."
+    },
+    {
+      "question": "A two-qubit Qiskit circuit applies X to qubit 0 and nothing else. Which label does Statevector print for its outcome?",
+      "options": [
+        "01",
+        "10",
+        "00",
+        "11"
+      ],
+      "answer": "01",
+      "explanation": "Qiskit labels are little-endian: qubit 0 is the rightmost digit. The flipped qubit 0 makes the last digit 1, so the label is 01. Reading left to right as q0 q1 gives 10, which is the common mistake."
+    },
+    {
+      "question": "What does a barrier do in a circuit?",
+      "options": [
+        "It stops the compiler moving gates across it, and changes no state",
+        "It measures every qubit it touches",
+        "It resets the qubits it touches to |0⟩",
+        "It makes the qubits it touches wait for a fixed time on hardware"
+      ],
+      "answer": "It stops the compiler moving gates across it, and changes no state",
+      "explanation": "A barrier is an instruction to the compiler, not an operation on the qubits. It keeps the gates on each side apart during optimisation. It does not measure, reset or delay anything."
+    },
+    {
+      "question": "How does OpenQASM 3 write the measurement of qubit q[0] into bit c[0]?",
+      "options": [
+        "c[0] = measure q[0];",
+        "measure q[0] -> c[0];",
+        "measure(q[0], c[0]);",
+        "c[0] <- q[0];"
+      ],
+      "answer": "c[0] = measure q[0];",
+      "explanation": "OpenQASM 3 writes a measurement as an assignment to a bit. measure q[0] -> c[0]; is the OpenQASM 2 form, which the chapter compares it with."
+    },
+    {
+      "question": "A circuit gives 0 with probability 0.5. You run 1,000 shots. About how far does the count of 0 typically land from 500?",
+      "options": [
+        "About 16",
+        "About 50",
+        "About 1",
+        "About 250"
+      ],
+      "answer": "About 16",
+      "explanation": "The spread of a count is √(N p (1 − p)) = √(1000 × 0.25) ≈ 15.8. So counts like 482, 514 and 497 are all normal for a fair outcome. 250 is the variance, not the spread."
+    },
+    {
+      "question": "A single qubit starts in |0⟩ and Rx(θ) is applied with θ = π/2. What is the probability of reading 0?",
+      "options": [
+        "0.5",
+        "0.75",
+        "1",
+        "0"
+      ],
+      "answer": "0.5",
+      "explanation": "After Rx(θ), P(0) = cos²(θ/2). With θ = π/2 that is cos²(π/4) = 0.5. 0.75 is the value at θ = π/3."
+    },
+    {
+      "question": "A device has qubits 0, 1 and 2 in a line, with CX only between neighbours. A circuit has one cx(0, 2). In the simplest routing, how many CX does that one gate become?",
+      "options": [
+        "4",
+        "1",
+        "3",
+        "2"
+      ],
+      "answer": "4",
+      "explanation": "The router adds a SWAP to make the qubits neighbours, and a SWAP is three CX. The CX itself still runs, so one written CX becomes four. That is why the chapter's fan circuit went from 2 CX to 5."
+    }
+  ]
+}

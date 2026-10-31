@@ -1,0 +1,165 @@
+{
+  "id": "receivers_and_noise",
+  "title": "Receivers and Noise",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/ReceiversChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/comm/receivers.js, which imports the photodiode and shot-noise physics of lib/sensing/classicalNoise.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "receiver_lab",
+    "section_title": "Receiver bench",
+    "section_subtitle": "Find a receiver's noise, Q and sensitivity, tune an avalanche photodiode's gain, and watch bandwidth close an eye diagram.",
+    "try_this": [
+      "On the receiver bench, change the bit rate from 10 to 40 Gb/s and read how the sensitivity moves.",
+      "On the APD bench, drag the gain from 1 to 60 and find where Q is largest.",
+      "On the eye bench, narrow the bandwidth from 0.7 B to 0.25 B and count the errors."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "rx_exp_1",
+      "title": "What sets a receiver's sensitivity",
+      "goal": "See that thermal noise limits a PIN receiver, and how bit rate, resistor and temperature move its sensitivity.",
+      "predict": {
+        "question": "The bit rate goes from 10 Gb/s to 40 Gb/s, four times faster. How does the sensitivity change?",
+        "options": [
+          "It gets worse by about 3 dB",
+          "It gets worse by about 6 dB",
+          "It does not change"
+        ],
+        "answer": "It gets worse by about 3 dB",
+        "explanation": "The receiver is thermal-noise limited, and thermal noise current grows as the square root of the bandwidth. Four times the bandwidth doubles the noise current, so twice the power is needed: 3 dB. The bench reads −24.58 dBm at 10 Gb/s and −21.54 dBm at 40 Gb/s."
+      },
+      "steps": [
+        "Choose the Receiver bench. Keep 10 Gb/s, 300 K and 500 Ω, and set the average power to −25 dBm.",
+        "Read Q = 5.45 and the bit error rate 2.48 × 10⁻⁸. Read the largest noise: thermal.",
+        "Read the sensitivity at Q = 6: −24.58 dBm.",
+        "Choose 40 Gb/s. Read the sensitivity: −21.54 dBm, about 3 dB worse.",
+        "Choose 10 Gb/s again and the 1,000 Ω resistor. Read the sensitivity: −26.07 dBm.",
+        "Choose 77 K. Read the sensitivity: −28.98 dBm. Cooling the front end lowers its thermal noise."
+      ]
+    },
+    {
+      "id": "rx_exp_2",
+      "title": "The best avalanche gain",
+      "goal": "Find the gain that maximises Q, and see why too much gain hurts.",
+      "predict": {
+        "question": "At −30 dBm with kA = 0.7, compare Q at gain M = 60 with Q at M = 10.",
+        "options": [
+          "Q is lower at M = 60",
+          "Q is higher at M = 60",
+          "Q is the same at both"
+        ],
+        "answer": "Q is lower at M = 60",
+        "explanation": "Gain lifts the signal above the fixed thermal noise, but the excess noise F(M) grows with M and multiplies the shot noise. Past the best gain the shot noise wins and Q falls: 8.89 at M = 10, 5.02 at M = 60."
+      },
+      "steps": [
+        "Choose the APD bench. Keep −30 dBm and kA = 0.7, with the gain at 1.",
+        "Read Q at this gain: 1.73, the same as the PIN receiver.",
+        "Drag the gain to 10. Read the excess noise 7.57 and Q 8.89.",
+        "Drag the gain to 60. Read Q 5.02: lower than at 10.",
+        "Read the best gain 10.5 and Q at the best gain 8.90.",
+        "Choose kA = 0.2. Read the best gain 16.7 and Q 12.07: a quieter avalanche allows more gain."
+      ]
+    },
+    {
+      "id": "rx_exp_3",
+      "title": "Bandwidth and the eye",
+      "goal": "See inter-symbol interference close the eye, and compare measured and predicted bit error rates.",
+      "predict": {
+        "question": "The noise stays at σ = 0.15. You narrow the receiver's bandwidth from 0.7 B to 0.25 B. What happens to the errors?",
+        "options": [
+          "They rise, roughly twenty times",
+          "They fall, because there is less noise",
+          "They stay the same, because the noise is the same"
+        ],
+        "answer": "They rise, roughly twenty times",
+        "explanation": "With the noise held fixed, a slower receiver lets each bit spill into the next, so some samples sit nearer the threshold and the same noise pushes more of them across. The bench counts 19 errors at 0.7 B and 380 at 0.25 B."
+      },
+      "steps": [
+        "Choose the Eye bench. Keep 0.7 B, σ = 0.15 and seed 1.",
+        "Read the eye opening 0.975, 19 errors, measured BER 4.75 × 10⁻⁴ and predicted 5.01 × 10⁻⁴.",
+        "Choose 0.25 B. Notice the eye droop from the middle. Read the opening 0.584 and 380 errors.",
+        "Read the measured BER 9.50 × 10⁻³ beside the predicted 9.80 × 10⁻³.",
+        "Choose 0.7 B and σ = 0.1. Read 0 errors and the predicted BER 4.12 × 10⁻⁷: too rare to see in 40,000 bits."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A receiver reads Q = 6. Roughly what is its bit error rate?",
+      "options": [
+        "One error in a million bits",
+        "One error in a billion bits",
+        "One error in a thousand bits",
+        "One error in six bits"
+      ],
+      "answer": "One error in a billion bits",
+      "explanation": "BER = ½ erfc(Q/√2) gives 9.87 × 10⁻¹⁰ at Q = 6. The tail of a Gaussian falls very fast: Q = 3 is about one in a thousand, so doubling Q does far more than double the reliability."
+    },
+    {
+      "question": "Near its sensitivity, which noise limits a PIN receiver at 10 Gb/s?",
+      "options": [
+        "Thermal noise of the front end",
+        "Shot noise of the signal",
+        "Shot noise of the dark current",
+        "1/f noise of the laser"
+      ],
+      "answer": "Thermal noise of the front end",
+      "explanation": "At −24.58 dBm the thermal noise is 0.576 µA against 0.106 µA of signal shot noise and 4.00 nA from the dark current. Shot noise only overtakes thermal noise above about −10 dBm, far more light than this receiver needs."
+    },
+    {
+      "question": "A thermal-limited receiver has a sensitivity of −24.6 dBm at 10 Gb/s. What is it at 40 Gb/s?",
+      "options": [
+        "About −18.6 dBm",
+        "About −24.6 dBm",
+        "About −21.6 dBm",
+        "About −30.6 dBm"
+      ],
+      "answer": "About −21.6 dBm",
+      "explanation": "Sensitivity is Qσ/R, and the thermal noise current σ grows as the square root of the bandwidth. Four times the bit rate doubles σ, so it needs twice the power: 3 dB more. Answering −18.6 dBm assumes noise grows in proportion to bandwidth, which is true of the noise power, not the noise current."
+    },
+    {
+      "question": "Why does an avalanche photodiode have a best gain, rather than doing better the more gain you give it?",
+      "options": [
+        "Its gain also multiplies the thermal noise of the amplifier",
+        "Its responsivity falls as the gain rises",
+        "The decision circuit saturates above a gain of ten",
+        "Its excess noise grows with gain and multiplies the shot noise, which eventually outgrows the signal gain"
+      ],
+      "answer": "Its excess noise grows with gain and multiplies the shot noise, which eventually outgrows the signal gain",
+      "explanation": "The signal grows as M and the shot noise as M√F(M). Thermal noise is not multiplied at all, which is why gain helps at first. Once shot noise dominates, more gain makes Q worse: at −30 dBm with kA = 0.7, Q peaks at 8.90 at M = 10.5 and falls to 5.02 at M = 60."
+    },
+    {
+      "question": "A perfect photon counter receives on-off keyed light. About how many photons per bit, on average, does it need for a bit error rate of 10⁻⁹?",
+      "options": [
+        "About 1",
+        "About 10",
+        "About 2,700",
+        "About 1,000,000"
+      ],
+      "answer": "About 10",
+      "explanation": "Only a 1 that by chance contains no photon is misread, with Poisson probability exp(−Np). Half the bits are 1s, so BER = ½ exp(−Np) = 10⁻⁹ gives Np = 20 photons in a 1, and 10 per bit on average. About 2,700 is what the PIN receiver in this chapter actually needs."
+    },
+    {
+      "question": "An eye diagram is wide open but its traces are thick and fuzzy. What is the main problem?",
+      "options": [
+        "Inter-symbol interference from too little bandwidth",
+        "The threshold is set too high",
+        "Random noise on the levels",
+        "The bit rate is too low"
+      ],
+      "answer": "Random noise on the levels",
+      "explanation": "Inter-symbol interference pulls the 1s and 0s toward each other and closes the eye from the inside. An eye that is still open but blurred has clean levels with noise on top."
+    },
+    {
+      "question": "In a coherent receiver, raising the local oscillator power from −20 dBm to 0 dBm takes a −40 dBm signal from 7.60 dB to 20.15 dB SNR. Why does raising it further barely help?",
+      "options": [
+        "Once the local oscillator's shot noise swamps the thermal noise, signal and noise both grow with it, so the SNR reaches the shot-noise limit",
+        "The photodiode saturates above 0 dBm",
+        "The local oscillator adds thermal noise that grows with its power",
+        "Coherent receivers cannot use more than 1 mW of light"
+      ],
+      "answer": "Once the local oscillator's shot noise swamps the thermal noise, signal and noise both grow with it, so the SNR reaches the shot-noise limit",
+      "explanation": "The beat signal grows as √PLO in current, so as PLO in power, and so does the LO's shot noise. When that shot noise dominates, their ratio no longer depends on PLO: the SNR tends to ηPs/(hνΔf), 20.96 dB here."
+    }
+  ]
+}

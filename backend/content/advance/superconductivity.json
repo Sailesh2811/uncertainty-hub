@@ -1,0 +1,121 @@
+{
+  "id": "superconductivity",
+  "title": "Superconductivity",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/SuperconductivityChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/materials/superconductivity.js (the London depth, the BCS gap equation solved numerically, the density of states, Ginzburg-Landau lengths, flux quanta and vortices, the RCSJ junction, the SQUID and kinetic inductance), which reads the junction and transmon closed forms from scMath.js and transmonMath.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "josephson_lab",
+    "section_title": "Josephson bench",
+    "section_subtitle": "Read the BCS gap at any temperature, sweep a Josephson junction with and without microwaves, and tune a transmon with a SQUID.",
+    "try_this": [
+      "On the gap bench, choose Aluminium and slide T/Tc from 0 to 0.9, and watch how slowly the gap falls at first.",
+      "On the junction bench, choose Microwaves, iac = 1, and move the bias from 1.0 to 1.6: the voltage does not move.",
+      "On the SQUID bench, set the flux to half a quantum and compare the asymmetries d = 0, 0.2 and 0.5."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "sc_exp_1",
+      "title": "The gap against temperature",
+      "goal": "See that the BCS gap holds almost its full size until close to Tc, and that the material sets only its scale.",
+      "predict": {
+        "question": "Aluminium is held at half its critical temperature. How much of its zero temperature gap is left?",
+        "options": ["About 96%", "About 71%", "About 50%", "None of it"],
+        "answer": "About 96%",
+        "explanation": "The gap equation keeps Δ close to Δ(0) at low temperature, because few quasiparticles are excited while kT is much smaller than Δ. It falls steeply only near Tc, as the square root of 1 − T/Tc. Guessing 50% assumes a straight line from Δ(0) to zero."
+      },
+      "steps": [
+        "Open the Gap bench and choose Aluminium.",
+        "Set T/Tc to 0. Read Δ(T) = 179.4 µeV, Δ/Δ(0) = 1.000 and 2Δ/h = 86.7 GHz.",
+        "Set T/Tc to 0.5. Read T = 0.59 K, Δ/Δ(0) = 0.957 and Δ(T) = 171.6 µeV.",
+        "Set T/Tc to 0.9. Read Δ/Δ(0) = 0.526 and Δ(T) = 94.4 µeV.",
+        "Set T/Tc to 1. Read Δ(T) = 0.0 µeV: the superconductor is gone.",
+        "Choose Niobium and set T/Tc to 0. Read Δ(T) = 1406.0 µeV and 2Δ/h = 679.9 GHz, the same curve with a larger scale."
+      ],
+      "observation": "The gap is 0.957 of its full size at Tc/2 and still 0.526 at 0.9 Tc. Every BCS metal follows the same curve; niobium's gap is 7.8 times aluminium's because its Tc is."
+    },
+    {
+      "id": "sc_exp_2",
+      "title": "A junction's current-voltage curve",
+      "goal": "Read the overdamped curve, see microwaves lock the voltage to Shapiro steps, and see hysteresis in an underdamped junction.",
+      "predict": {
+        "question": "Microwaves at the junction's characteristic frequency are on, with iac = 1. You raise the bias from 1.2 to 1.6 Ic. What does the mean voltage do?",
+        "options": ["It stays at exactly 1.000", "It rises along the no-drive curve", "It falls to zero", "It doubles"],
+        "answer": "It stays at exactly 1.000",
+        "explanation": "On a Shapiro step the phase turns exactly once per drive period, so the mean voltage is locked to hf/2e, which is 1 in these units. Extra bias changes the phase lag, not the voltage. Without the drive, the voltage would follow √(i² − 1) instead."
+      },
+      "steps": [
+        "Open the Junction bench and choose No drive.",
+        "Set the bias to 0.5. Read V (sweep up) = 0.000: below Ic the pairs carry the current with no voltage.",
+        "Set the bias to 1.5, then 2.0. Read 1.118 and 1.732, which is √(i² − 1).",
+        "Choose Microwaves, iac = 1. Set the bias to 1.2, then 1.6. Read V (sweep up) = 1.000 both times, and the step readout on step 1.",
+        "Set the bias to 1.8. Read 1.417: between steps the voltage moves again.",
+        "Choose Underdamped, βc = 4 and set the bias to 0.8. Read V (sweep up) = 0.000 and V (sweep down) = 0.737."
+      ],
+      "observation": "The overdamped junction follows √(i² − 1). Microwaves hold the voltage at exactly 1.000 from a bias of 1.00 to 1.65. The underdamped junction has two voltages at the same bias, depending on which way it was swept."
+    },
+    {
+      "id": "sc_exp_3",
+      "title": "Tuning a transmon with flux",
+      "goal": "See how a SQUID's critical current, and the frequency of a transmon built on it, follow the applied flux and the junction asymmetry.",
+      "predict": {
+        "question": "A transmon's junction is a symmetric SQUID. You apply half a flux quantum. What happens?",
+        "options": ["Its EJ falls to zero and it is no longer a transmon", "Its frequency doubles", "Nothing changes, because the response is periodic", "Its frequency falls to 5.068 GHz"],
+        "answer": "Its EJ falls to zero and it is no longer a transmon",
+        "explanation": "For a symmetric SQUID the two arms cancel exactly at Φ0/2, so the critical current and EJ go to zero. With EJ below EC the circuit is not a transmon at all. 5.068 GHz is the frequency at a quarter of a quantum, not a half."
+      },
+      "steps": [
+        "Open the SQUID bench and choose d = 0. Set the flux to 0. Read Ic/2Ic0 = 1.000, EJ = 20.00 GHz and f01 = 6.075 GHz.",
+        "Set the flux to 0.25. Read Ic/2Ic0 = 0.707, EJ = 14.14 GHz and f01 = 5.068 GHz.",
+        "Set the flux to 0.5. Read Ic/2Ic0 = 0.000 and f01 not a transmon.",
+        "Keep the flux at 0.5 and choose d = 0.2. Read Ic/2Ic0 = 0.200, EJ/EC = 16.0 and f01 = 2.578 GHz.",
+        "Choose d = 0.5. Read Ic/2Ic0 = 0.500, EJ/EC = 40.0 and f01 = 4.222 GHz."
+      ],
+      "observation": "Flux tunes a symmetric SQUID transmon from 6.075 GHz down to nothing at Φ0/2. Asymmetry keeps a floor: 2.578 GHz for d = 0.2 and 4.222 GHz for d = 0.5, trading tuning range for less sensitivity to flux."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does a superconductor do that a perfect conductor, with zero resistance and nothing else, would not?",
+      "options": ["It expels a magnetic field even when cooled in one", "Its resistance is exactly zero rather than very small", "It carries a current in a ring without a battery", "It works only below a critical temperature"],
+      "answer": "It expels a magnetic field even when cooled in one",
+      "explanation": "Zero resistance only stops the field inside from changing, so a perfect conductor cooled in a field keeps it. A superconductor pushes it out: the Meissner effect. Persistent currents and a transition temperature would follow from zero resistance alone."
+    },
+    {
+      "question": "The superconducting electron density ns of a metal quadruples. What happens to its London penetration depth?",
+      "options": ["It halves", "It doubles", "It falls to a quarter", "It does not change"],
+      "answer": "It halves",
+      "explanation": "λ = √(m/μ0 ns e²) goes as one over the square root of ns, so four times the density gives half the depth. Falling to a quarter would be true if λ went as 1/ns."
+    },
+    {
+      "question": "A weak-coupling BCS superconductor has Tc = 9.25 K. What is its zero temperature gap Δ(0)?",
+      "options": ["About 1.41 meV", "About 0.80 meV", "About 2.81 meV", "About 9.25 meV"],
+      "answer": "About 1.41 meV",
+      "explanation": "Δ(0) = 1.764 kTc = 1.764 × 8.617 × 10⁻⁵ eV/K × 9.25 K = 1.41 meV. 2.81 meV is 2Δ, the energy to break a pair and the SIS onset, not the gap itself."
+    },
+    {
+      "question": "An aluminium SIS tunnel junction with Δ = 179.4 µeV on each side is cooled far below Tc. At what bias does the quasiparticle current switch on?",
+      "options": ["0.359 mV", "0.179 mV", "0.283 mV", "86.7 mV"],
+      "answer": "0.359 mV",
+      "explanation": "An electron must break a pair, leaving quasiparticles on both sides, which costs 2Δ, so the onset is at 2Δ/e = 0.359 mV. 0.179 mV is the NIS onset with one superconductor, and 0.283 mV is the IcRn product, which sets the Josephson current, not the quasiparticle onset."
+    },
+    {
+      "question": "Lead has a Ginzburg-Landau parameter κ = λ/ξ of about 0.446. What kind of superconductor is it?",
+      "options": ["Type I", "Type II", "It is not a superconductor", "Type II, but only near Tc"],
+      "answer": "Type I",
+      "explanation": "The dividing line is κ = 1/√2 = 0.707. Below it a normal-superconducting boundary costs energy, so lead expels the field completely and then turns normal all at once. Above it, as for niobium at 1.026, vortices let field in."
+    },
+    {
+      "question": "A Josephson junction is held at a steady 20 µV. At what frequency does its supercurrent oscillate?",
+      "options": ["9.67 GHz", "4.84 GHz", "483.6 GHz", "20 GHz"],
+      "answer": "9.67 GHz",
+      "explanation": "f = 2eV/h = 483.6 GHz per mV × 0.020 mV = 9.67 GHz. 4.84 GHz is the frequency at 10 µV, and 483.6 GHz is the constant itself, for a full millivolt."
+    },
+    {
+      "question": "A DC SQUID with two identical junctions, each with critical current Ic0, has half a flux quantum through its loop. What is its critical current?",
+      "options": ["Zero", "2Ic0", "Ic0", "It depends only on the loop area"],
+      "answer": "Zero",
+      "explanation": "Ic(Φ) = 2Ic0 |cos(πΦ/Φ0)|, and at Φ = Φ0/2 the cosine is zero: the currents through the two arms cancel. 2Ic0 is the value at zero flux. Real SQUIDs keep a small floor because their junctions are never exactly equal."
+    }
+  ]
+}

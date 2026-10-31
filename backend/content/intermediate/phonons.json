@@ -1,0 +1,163 @@
+{
+  "id": "phonons",
+  "title": "Phonons",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/PhononsChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/solid/phonons.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "phonon_lab",
+    "section_title": "Phonon bench",
+    "section_subtitle": "Follow any mode of a monatomic or diatomic chain along its dispersion curve, check the allowed modes of a finite ring against its dynamical matrix, and read the heat capacity of five real solids in the Debye and Einstein models.",
+    "try_this": [
+      "On the chain bench, slide k to π/a on the monatomic chain and watch the group velocity reach zero.",
+      "Choose the diatomic chain, set M1/M2 to 1 and see the gap close.",
+      "On the heat capacity bench, compare copper and diamond at 300 K."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "phonons_exp_1",
+      "title": "Two branches and a gap",
+      "goal": "Read the dispersion of the monatomic chain, then see the diatomic chain split into an acoustic and an optical branch with a gap between them.",
+      "predict": {
+        "question": "In the diatomic chain with M1 = 2M2, how do the two atoms of a cell move in the optical mode at k = 0?",
+        "options": [
+          "Together, the same distance in the same direction",
+          "Opposite each other, the light atom twice as far",
+          "Opposite each other, the heavy atom twice as far"
+        ],
+        "answer": "Opposite each other, the light atom twice as far",
+        "explanation": "In the optical mode at k = 0 the centre of mass of each cell stays still, so M1u + M2v = 0 and v/u = −M1/M2 = −2. The light atom moves twice as far as the heavy one, in the opposite direction."
+      },
+      "steps": [
+        "Open the Chain bench with the Monatomic chain at k = 0.50π/a. Read ω = 1.414 and a group velocity of 0.707.",
+        "Slide k to 1.00π/a. Read ω = 2.000 and a group velocity of 0.000: the wave stands still at the zone edge.",
+        "Choose Diatomic and keep M1/M2 at 2.0. Read the gap at the zone edge: 1.000 to 1.414.",
+        "Choose Optical and slide k to 0.00π/a. Read ω = 1.732 and, for atom 2 against atom 1, 2.00 times as far, 180° apart.",
+        "Choose Acoustic. Read 1.00 times as far, 0° apart: the two atoms move together.",
+        "Set M1/M2 to 1.0 and read the gap: closed."
+      ]
+    },
+    {
+      "id": "phonons_exp_2",
+      "title": "A finite ring has N modes per branch",
+      "goal": "Count the modes of a ring of atoms, and check the dispersion formula against the ring's dynamical matrix.",
+      "predict": {
+        "question": "A diatomic ring has 8 cells, so 16 atoms. How many normal modes does it have?",
+        "options": [
+          "8",
+          "16",
+          "32"
+        ],
+        "answer": "16",
+        "explanation": "Each atom in a 1D chain has one way to move, so 16 atoms give 16 modes: 8 allowed k on each of the two branches."
+      },
+      "steps": [
+        "Open the Ring bench with the Monatomic chain and N = 8. Read 8 allowed k per branch, 8 modes, and the lowest nonzero ω, 0.765.",
+        "Read the check: matrix against formula agree to below 10⁻⁶.",
+        "Choose N = 16. Read 16 modes and the lowest nonzero ω, 0.390: a longer ring allows longer, slower waves.",
+        "Choose N = 8 and Diatomic. Read 8 allowed k per branch and 16 modes, and that the matrix and formula still agree to below 10⁻⁶."
+      ]
+    },
+    {
+      "id": "phonons_exp_3",
+      "title": "When Dulong-Petit holds, and the T³ law",
+      "goal": "Compare heat capacities with the classical 3R and see the T³ law and Einstein's freeze-out at low temperature.",
+      "predict": {
+        "question": "Diamond has a Debye temperature of about 2230 K. At 300 K, is its heat capacity close to the Dulong-Petit value 3R?",
+        "options": [
+          "Yes, every solid is near 3R at room temperature",
+          "No, it is well below 3R",
+          "It is above 3R"
+        ],
+        "answer": "No, it is well below 3R",
+        "explanation": "300 K is only 0.135 of diamond's Debye temperature, so most of its modes are frozen out. The Debye model gives 0.166 of 3R, about 4.1 J/(mol K) against 24.94."
+      },
+      "steps": [
+        "Open the Heat capacity bench with Copper, Debye and 300 K. Read T/θ = 0.875, C/3R = 0.9376 and 23.4 J/(mol K), against Dulong-Petit 24.94 J/(mol K).",
+        "Choose 20 K. Read C/3R = 0.0154 and 0.385 J/(mol K), and the T³ law, also 0.385 J/(mol K).",
+        "Choose Einstein. Read C per mole 2.6 × 10⁻⁴ J/(mol K): Einstein's single frequency freezes out far too fast.",
+        "Choose Debye, Diamond and 300 K. Read T/θ = 0.135, C/3R = 0.1657 and 4.133 J/(mol K).",
+        "Choose Lead. Read C/3R = 0.9939: a soft, heavy solid is near 3R at room temperature."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A chain has springs C = 4 and masses M = 1 (in consistent units). What is the highest frequency it can carry?",
+      "options": [
+        "2",
+        "4",
+        "8",
+        "There is no highest frequency"
+      ],
+      "answer": "4",
+      "explanation": "The top of the band is 2√(C/M) = 2 × 2 = 4, reached at the zone edge k = π/a. A discrete chain has a highest frequency because its shortest wave has neighbours moving exactly opposite; a continuous string would have none."
+    },
+    {
+      "question": "Which wavevector in the first Brillouin zone describes the same motion as k = 2.5π/a?",
+      "options": [
+        "0.5π/a",
+        "−0.5π/a",
+        "π/a",
+        "None: 2.5π/a is a new, shorter mode"
+      ],
+      "answer": "0.5π/a",
+      "explanation": "Subtracting 2π/a gives 0.5π/a, and wavevectors that differ by 2π/a move every atom identically. The tempting answer that 2.5π/a is a shorter new mode forgets that only the atoms move."
+    },
+    {
+      "question": "What is the group velocity of a wave at the edge of the zone, k = π/a, in the monatomic chain?",
+      "options": [
+        "Zero",
+        "The speed of sound a√(C/M)",
+        "Twice the speed of sound",
+        "Its phase velocity, 2a√(C/M)/π"
+      ],
+      "answer": "Zero",
+      "explanation": "The group velocity a√(C/M) cos(ka/2) is zero at ka = π: the curve is flat there. Neighbouring atoms move exactly opposite and the wave stands still. The phase velocity ω/k is not zero, which is why the last option tempts."
+    },
+    {
+      "question": "A diatomic chain has M1 = 2, M2 = 1 and C = 1. Between which frequencies is the gap at the zone edge?",
+      "options": [
+        "1 and 1.414",
+        "0 and 1",
+        "1.414 and 1.732",
+        "There is no gap"
+      ],
+      "answer": "1 and 1.414",
+      "explanation": "The branches end at √(2C/M1) = 1 and √(2C/M2) = 1.414, and no wave travels with a frequency between them. 1.732 is the top of the optical branch, at k = 0, not an edge of the gap."
+    },
+    {
+      "question": "In the optical mode at k = 0 of a diatomic chain, how do the two atoms of a cell move?",
+      "options": [
+        "Opposite each other, keeping the centre of mass still",
+        "Together, like a sound wave",
+        "Only the heavy atom moves",
+        "Only the light atom moves"
+      ],
+      "answer": "Opposite each other, keeping the centre of mass still",
+      "explanation": "In the optical mode at k = 0 the atoms move against each other with M1u + M2v = 0, so the lighter atom moves further. Moving together is the acoustic mode. One sublattice standing still happens only at the zone edge."
+    },
+    {
+      "question": "Silicon has two atoms in each primitive cell. How many phonon branches does it have in three dimensions?",
+      "options": [
+        "3 acoustic and 3 optical",
+        "2 acoustic and 4 optical",
+        "6 acoustic and no optical",
+        "1 acoustic and 1 optical"
+      ],
+      "answer": "3 acoustic and 3 optical",
+      "explanation": "With p atoms per cell there are 3p branches: always 3 acoustic (one longitudinal, two transverse) and 3p − 3 optical. For p = 2 that is 3 and 3. The 1D diatomic chain has 1 and 1 because each atom moves in only one direction."
+    },
+    {
+      "question": "How does the heat capacity of an insulating crystal fall at temperatures far below its Debye temperature?",
+      "options": [
+        "As T³",
+        "Exponentially, as Einstein's model says",
+        "It stays at the Dulong-Petit value 3R",
+        "Linearly in T"
+      ],
+      "answer": "As T³",
+      "explanation": "The acoustic branches reach down to zero frequency, so the lowest modes stay active however cold it gets, and Debye's ω² density of states gives C ∝ T³. Einstein's model, with one frequency for every atom, falls exponentially, which is too fast. A linear term appears in metals, from electrons, not phonons."
+    }
+  ]
+}

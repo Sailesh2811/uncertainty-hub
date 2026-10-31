@@ -1,0 +1,165 @@
+{
+  "id": "identical_particles",
+  "title": "Identical Particles",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/IdenticalParticlesChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/qm/identicalParticles.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "identical_particles_lab",
+    "section_title": "Identical particles bench",
+    "section_subtitle": "Put two particles in a box as distinguishable particles, bosons or fermions, compare the three occupation laws, and scan a Hong-Ou-Mandel dip.",
+    "try_this": [
+      "Put two particles in levels 1 and 2 and compare how far apart bosons and fermions sit.",
+      "Find the value of u where the Bose-Einstein occupation passes 1.",
+      "Scan the delay and watch the coincidence rate fall to 0 for identical photons."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "ip_exp_1",
+      "title": "Bunching and anti-bunching in a box",
+      "goal": "Compare the separation of distinguishable particles, bosons and fermions in the same two levels, then find a pair of levels where the difference disappears.",
+      "predict": {
+        "question": "One particle is in level 1 and one in level 2. Which kind sits furthest apart on average?",
+        "options": [
+          "Fermions",
+          "Bosons",
+          "Distinguishable particles",
+          "All three are the same"
+        ],
+        "answer": "Fermions",
+        "explanation": "The exchange term 2|⟨x⟩12|² is added for fermions and subtracted for bosons, so fermions sit furthest apart and bosons closest."
+      },
+      "steps": [
+        "Choose Box. Keep Level a at 1 and Level b at 2.",
+        "In the comparison table, read the separation (rms): 0.321 for Distinguishable, 0.196 for Bosons, 0.410 for Fermions.",
+        "Read the chance both are in the same half: 0.500, 0.860 and 0.140.",
+        "Read the exchange term: 0.0649.",
+        "Set Level b to 3. Read the exchange term 0.0000 and the rms separation 0.332 for all three kinds.",
+        "Set Level b to 1 and choose Fermions. Notice the map is empty: two fermions cannot share a level."
+      ]
+    },
+    {
+      "id": "ip_exp_2",
+      "title": "Three occupation laws",
+      "goal": "Compare the Bose-Einstein, Fermi-Dirac and Maxwell-Boltzmann occupations near u = 0 and at large u.",
+      "predict": {
+        "question": "At u = 0.1, which law gives the largest mean occupation?",
+        "options": [
+          "Bose-Einstein",
+          "Fermi-Dirac",
+          "Maxwell-Boltzmann"
+        ],
+        "answer": "Bose-Einstein",
+        "explanation": "1/(eᵘ − 1) grows without limit as u approaches 0. At u = 0.1 it is 9.508, while Fermi-Dirac can never pass 1."
+      },
+      "steps": [
+        "Choose Occupation. Keep u at 1.0.",
+        "Read Bose-Einstein 0.582, Fermi-Dirac 0.269 and Maxwell-Boltzmann 0.368.",
+        "Set u to 0.1. Read Bose-Einstein 9.508, Fermi-Dirac 0.475 and Maxwell-Boltzmann 0.905.",
+        "Set u to 4.0. Read 0.019, 0.018 and 0.018: the three laws agree when states are sparsely filled."
+      ]
+    },
+    {
+      "id": "ip_exp_3",
+      "title": "Scan a Hong-Ou-Mandel dip",
+      "goal": "Measure how the coincidence rate depends on the delay, on polarisation and on the kind of particle.",
+      "predict": {
+        "question": "Two identical photons reach a 50:50 beam splitter at the same moment with the same polarisation. What is the chance of one photon at each output?",
+        "options": [
+          "0",
+          "0.25",
+          "0.5",
+          "1"
+        ],
+        "answer": "0",
+        "explanation": "Both transmitted and both reflected have amplitudes ½ and −½. For identical photons they end in the same state and cancel, so the photons always leave together."
+      },
+      "steps": [
+        "Choose Hong-Ou-Mandel. Keep Photons, delay 0.0 and angle 0°.",
+        "Read the coincidence probability 0.000 and both at one output 1.000.",
+        "Set the delay to 1.0. Read the overlap 0.368 and the coincidence probability 0.316.",
+        "Set the delay back to 0.0 and the angle to 45°. Read the overlap 0.500 and the coincidence probability 0.250.",
+        "Set the angle back to 0°. Choose Fermions and read 1.000. Choose Distinguishable and read 0.500."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Why can the exchange operator P12 have only the eigenvalues +1 and −1?",
+      "options": [
+        "Exchanging twice gives back the original state, so P12² = 1",
+        "Because probabilities must lie between 0 and 1",
+        "Because P12 is a rotation by 180°",
+        "Because identical particles have the same spin"
+      ],
+      "answer": "Exchanging twice gives back the original state, so P12² = 1",
+      "explanation": "If P12ψ = λψ, applying it again gives λ²ψ, which must equal ψ. So λ² = 1 and λ = ±1. The eigenvalue is not a probability, so the range 0 to 1 is not the reason."
+    },
+    {
+      "question": "One particle is in level 1 and one in level 2 of a box, ψn(x) = √2 sin(nπx). For two bosons, what is |ψ|² at (x1, x2) = (0.25, 0.75)?",
+      "options": [
+        "0",
+        "2",
+        "4",
+        "1"
+      ],
+      "answer": "0",
+      "explanation": "The two products are ψ1(0.25)ψ2(0.75) = −√2 and ψ2(0.25)ψ1(0.75) = √2. Bosons add them: 0. Fermions subtract them, giving −2 and density 4. 2 is the distinguishable answer, which ignores the second term."
+    },
+    {
+      "question": "Which of these is a boson?",
+      "options": [
+        "A helium-4 atom",
+        "An electron",
+        "A helium-3 atom",
+        "A proton"
+      ],
+      "answer": "A helium-4 atom",
+      "explanation": "Helium-4 is made of 6 fermions (2 protons, 2 neutrons, 2 electrons), an even number, so its total spin is an integer and it is a boson. Helium-3 has 5 fermions and is a fermion. Electrons and protons have spin ½."
+    },
+    {
+      "question": "Compared with distinguishable particles in the same two box levels 1 and 2, identical fermions are found:",
+      "options": [
+        "Further apart on average",
+        "Closer together on average",
+        "At the same average separation",
+        "Always at the same point"
+      ],
+      "answer": "Further apart on average",
+      "explanation": "The exchange term 2|⟨x⟩12|² = 0.0649 is added for fermions, raising the rms separation from 0.321 to 0.410. Bosons subtract it and come closer, 0.196. No force is involved, only the antisymmetry of the state."
+    },
+    {
+      "question": "Two electrons are in a triplet spin state. What must their spatial wavefunction be?",
+      "options": [
+        "Antisymmetric",
+        "Symmetric",
+        "Either, since spin and space are independent",
+        "Zero"
+      ],
+      "answer": "Antisymmetric",
+      "explanation": "The whole state of two electrons must be antisymmetric. The triplet is symmetric, so the space part has to be antisymmetric. The singlet, which is antisymmetric, goes with a symmetric space part."
+    },
+    {
+      "question": "Five non-interacting spin-½ fermions are in a box with levels En = n²E1. What is the ground-state energy?",
+      "options": [
+        "19 E1",
+        "5 E1",
+        "55 E1",
+        "9 E1"
+      ],
+      "answer": "19 E1",
+      "explanation": "Two fit in each level: 2 × 1 + 2 × 4 + 1 × 9 = 19 E1. 5 E1 puts all five in level 1, which only bosons can do. 55 E1 is one per level, spinless fermions. 9 E1 is the Fermi energy, not the total."
+    },
+    {
+      "question": "Two photons with overlap M meet at a 50:50 beam splitter, one in each input. What is the chance of one photon at each output?",
+      "options": [
+        "(1 − M)/2",
+        "(1 + M)/2",
+        "1/2 whatever M is",
+        "M/2"
+      ],
+      "answer": "(1 − M)/2",
+      "explanation": "The two ways to get a coincidence, both transmitted and both reflected, have amplitudes ½ and −½. Their interference is weighted by the overlap M, giving (1 − M)/2: zero for identical photons and ½ for distinguishable ones. (1 + M)/2 is the answer for fermions."
+    }
+  ]
+}

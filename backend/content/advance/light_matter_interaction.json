@@ -1,0 +1,160 @@
+{
+  "id": "light_matter_interaction",
+  "title": "Light and Matter",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/LightMatterChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/optics/lightMatter.js, which reuses the Rabi formula of lib/toolkit/differentialEquations.js and the qubit master equation of lib/qm/openSystems.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "light_matter_lab",
+    "section_title": "Light and matter bench",
+    "section_subtitle": "Drive a two-level atom with and without the rotating wave approximation, watch a damped atom saturate, and see an atom in a cavity collapse and revive.",
+    "try_this": [
+      "On the Rabi bench, set Ω/ω0 to 0.30, switch on the exact evolution, and compare the exact resonance with the Bloch-Siegert estimate.",
+      "On the Bloch bench, raise s from 1 to 20 on resonance and notice the steady population never passes 0.5.",
+      "On the Jaynes-Cummings bench, choose Coherent with n̄ = 16 and find the revival."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "lm_exp_1",
+      "title": "Rabi oscillation and what the RWA leaves out",
+      "goal": "Read Rabi's formula off the bench, then switch on the exact evolution and see the wobble and the Bloch-Siegert shift grow with the drive.",
+      "predict": {
+        "question": "You keep the atom on resonance and raise the drive from Ω/ω0 = 0.1 to 0.3. What happens to the gap between the exact evolution and the RWA?",
+        "options": [
+          "It grows about three times, because it scales as Ω/(4ω0)",
+          "It stays the same, because both curves still reach 1",
+          "It shrinks, because a stronger drive is closer to the RWA"
+        ],
+        "answer": "It grows about three times, because it scales as Ω/(4ω0)",
+        "explanation": "The counter-rotating terms oscillate at 2ω and add a wobble of size about Ω/(4ω0). Three times the drive gives about three times the wobble: 0.026 becomes 0.079 over one Rabi period."
+      },
+      "steps": [
+        "Choose the Rabi bench. Set Ω/ω0 to 0.10 and the detuning to 0.00. Read the peak 1.000 and the π pulse time 31.42.",
+        "Set the detuning to 0.10. Read the generalised Rabi frequency 0.141 and the peak 0.500.",
+        "Set the detuning back to 0.00 and tick Show the exact evolution. Read the largest gap from the RWA over one Rabi period, 0.026, and the exact resonance 1.0025.",
+        "Set Ω/ω0 to 0.30. Read the largest gap 0.079, the exact resonance 1.0216 and the Bloch-Siegert estimate 1.0225."
+      ]
+    },
+    {
+      "id": "lm_exp_2",
+      "title": "A damped atom saturates and broadens",
+      "goal": "Drive an atom with decay rate Γ harder and harder, and read how its steady population and its line width change.",
+      "predict": {
+        "question": "On resonance, the saturation parameter goes from s = 3 to s = 20. What happens to the steady excited population?",
+        "options": [
+          "It rises from 0.375 to 0.476, still below one half",
+          "It rises past one half, towards 1",
+          "It stays at 0.375, because the atom is already saturated"
+        ],
+        "answer": "It rises from 0.375 to 0.476, still below one half",
+        "explanation": "On resonance ρee = (s/2)/(1 + s), which approaches ½ but never reaches it. Driving harder keeps as many atoms emitting as absorbing."
+      },
+      "steps": [
+        "Choose the Bloch bench. Set s to 1.0 and the detuning to 0.0. Watch the curve settle and read the steady ρee 0.250.",
+        "Set s to 3.0. Read the steady ρee 0.375 and the line width 2.000 Γ.",
+        "Set the detuning to 1.0, half the line width. Read the steady ρee 0.188, half the peak.",
+        "Set the detuning back to 0.0 and s to 20.0. Read the steady ρee 0.476 and check it is still below 0.5."
+      ]
+    },
+    {
+      "id": "lm_exp_3",
+      "title": "Photon by photon: the Jaynes-Cummings ladder and a revival",
+      "goal": "See the swap frequency grow as √(n + 1) with the photon number, then see a coherent field's oscillation collapse and revive.",
+      "predict": {
+        "question": "An atom starts excited in a cavity with 3 photons, on resonance. Compared with an empty cavity, how fast does it swap its excitation with the cavity?",
+        "options": [
+          "Twice as fast, because the frequency is 2g√(n + 1)",
+          "Four times as fast, because there are four excitations",
+          "Just as fast, because the coupling g does not change"
+        ],
+        "answer": "Twice as fast, because the frequency is 2g√(n + 1)",
+        "explanation": "The block {|e, n⟩, |g, n + 1⟩} is split by 2g√(n + 1). For n = 0 that is 2g; for n = 3 it is 2g√4 = 4g, twice as fast."
+      },
+      "steps": [
+        "Choose the Jaynes-Cummings bench and Fock |n⟩. Set n to 0. Read the swap frequency 2.000 g and the swap period 3.142.",
+        "Set n to 3. Read the swap frequency 4.000 g and the swap period 1.571.",
+        "Choose Coherent and set n̄ to 16. Notice the oscillation die away within a few units of 1/g. Read the collapse time 1.458.",
+        "Read the revival estimate 25.13 and the revival peak 25.98, and find the revival on the plot."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "On the Lorentz model, what is the absorption at a detuning of half the linewidth, Δ = γ/2, compared with the peak?",
+      "options": [
+        "Half the peak",
+        "A quarter of the peak",
+        "The peak itself",
+        "Zero"
+      ],
+      "answer": "Half the peak",
+      "explanation": "A = (γ/2)²/(Δ² + (γ/2)²), which is ½ at Δ = γ/2. That is what a full width at half maximum of γ means: the line is at half height γ/2 either side of the peak. A quarter is the value at Δ = √3 γ/2, further out."
+    },
+    {
+      "question": "A two-level atom is driven with Rabi frequency Ω at detuning Δ = Ω. What is the largest probability of finding it excited?",
+      "options": [
+        "0.5",
+        "1",
+        "0.2",
+        "0.25"
+      ],
+      "answer": "0.5",
+      "explanation": "Rabi's formula gives a peak of Ω²/(Ω² + Δ²) = Ω²/(2Ω²) = ½. Detuning does not stop the oscillation; it speeds it up to √2 Ω and makes it shallower."
+    },
+    {
+      "question": "When is the rotating wave approximation a good approximation?",
+      "options": [
+        "When Ω and Δ are small compared with the transition frequency ω0",
+        "When the drive is exactly on resonance",
+        "When the atom starts in its ground state",
+        "When the field is quantised"
+      ],
+      "answer": "When Ω and Δ are small compared with the transition frequency ω0",
+      "explanation": "The dropped terms oscillate at 2ω and average out over the slow motion only if that motion is slow, so Ω, Δ ≪ ω0. Being on resonance does not help: the wobble and the Bloch-Siegert shift are there on resonance too."
+    },
+    {
+      "question": "A drive has Ω/ω0 = 0.1. Where is the exact resonance?",
+      "options": [
+        "At 1.0025 ω0, shifted up by Ω²/(4ω0)",
+        "At exactly ω0",
+        "At 0.9975 ω0, shifted down by Ω²/(4ω0)",
+        "At 1.1 ω0, shifted up by Ω"
+      ],
+      "answer": "At 1.0025 ω0, shifted up by Ω²/(4ω0)",
+      "explanation": "The counter-rotating terms push the levels apart, so the resonance moves up by Ω²/(4ω0) = 0.0025 ω0, the Bloch-Siegert shift. A downward shift is what you get if you judge resonance by the largest transfer from |g⟩, which the wobble biases."
+    },
+    {
+      "question": "An atom with decay rate Γ is driven on resonance at saturation parameter s = 3. What is its steady excited population?",
+      "options": [
+        "0.375",
+        "0.75",
+        "0.5",
+        "0.25"
+      ],
+      "answer": "0.375",
+      "explanation": "ρee = (s/2)/(1 + s) = 1.5/4 = 0.375. It can never pass 0.5; 0.75 would need the drive to hold more atoms up than down, which a steady drive cannot do."
+    },
+    {
+      "question": "In the Jaynes-Cummings model on resonance, what is the splitting of the block {|e, 3⟩, |g, 4⟩}?",
+      "options": [
+        "4g",
+        "2g",
+        "8g",
+        "6g"
+      ],
+      "answer": "4g",
+      "explanation": "The splitting is 2g√(n + 1) = 2g√4 = 4g. 2g is the vacuum Rabi splitting, n = 0; the splitting grows as the square root of the photon number, not in proportion to it."
+    },
+    {
+      "question": "An atom starts excited in a coherent field with mean photon number 16, on resonance. Roughly when does its Rabi oscillation revive?",
+      "options": [
+        "Near 2π√16/g, about 25/g",
+        "Near 1/g",
+        "Never, once it has collapsed",
+        "Near 2π × 16/g, about 100/g"
+      ],
+      "answer": "Near 2π√16/g, about 25/g",
+      "explanation": "Neighbouring photon numbers oscillate at frequencies that differ by about g/√n̄, so they come back into step after 2π√n̄/g ≈ 25/g. About 1/g is the collapse time, and a classical field with no whole-number photons would never revive."
+    }
+  ]
+}

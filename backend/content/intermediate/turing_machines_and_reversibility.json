@@ -1,0 +1,162 @@
+{
+  "id": "turing_machines_and_reversibility",
+  "title": "Turing Machines and Reversible Computing",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/TuringMachinesChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/complexity/turing.js (a deterministic Turing machine with four example machines, growth rates, brute force SAT and the 3-colouring reduction, Landauer's bound, reversible gates and Bennett's compute, copy, uncompute). The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "turing_machine_lab",
+    "section_title": "Machine bench",
+    "section_subtitle": "Step a Turing machine through its rule table and count its steps, watch a machine that never halts, and build a reversible full adder from Toffoli and CNOT gates while the bench counts the garbage.",
+    "try_this": [
+      "On the Turing machine bench, run the palindrome check on 0110 and on 0100 and compare the results.",
+      "Choose Runs for ever and press Run twice: the step count grows, the result stays running.",
+      "On the Reversible adder bench, compare the garbage count of Compute and copy with Compute, copy, uncompute."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "tu_exp_1",
+      "title": "Counting the steps of a machine",
+      "goal": "Run binary increment and the palindrome check, read their step counts, and see how the palindrome check grows with the length of its input.",
+      "predict": {
+        "question": "The palindrome machine takes 15 steps on 0000. About how many steps will it take on 00000000, twice as long?",
+        "options": [
+          "About 30",
+          "About 45",
+          "About 225"
+        ],
+        "answer": "About 45",
+        "explanation": "Each round trip crosses the remaining string, so the count is (n + 1)(n + 2)/2: 15 at n = 4 and 45 at n = 8. Twice the length gives three times the steps here, and the ratio climbs towards four for longer strings, the signature of O(n²). Doubling to 30 would be linear growth; 225 is 15 squared, which has no meaning here."
+      },
+      "steps": [
+        "Open the Turing machine bench, choose Binary increment and input 1011. Press Run. Read the tape 1100, steps 8 and result done.",
+        "Choose input 111 and press Run. Read the tape 1000 and steps 8.",
+        "Choose Palindrome check and input 0110. Press Run. Read the result accept after 15 steps.",
+        "Choose input 0100 and press Run. Read the result reject after 13 steps.",
+        "Choose input 00000000 and press Run. Read the result accept after 45 steps, three times the 15 of a four-symbol palindrome."
+      ]
+    },
+    {
+      "id": "tu_exp_2",
+      "title": "A machine that never halts",
+      "goal": "Run unary addition to completion, then run a machine that never halts and see that a step cap cannot tell you it will never stop.",
+      "predict": {
+        "question": "You run the Runs for ever machine for 1,000 steps and it has not halted. What can you conclude?",
+        "options": [
+          "It will never halt",
+          "It has not halted yet, and nothing more",
+          "It will halt within the next 1,000 steps"
+        ],
+        "answer": "It has not halted yet, and nothing more",
+        "explanation": "A machine can halt at step 1,001 or never. Here we know from its rule table that it never halts, but running it cannot show that, and the halting problem says no program can decide it for every machine."
+      },
+      "steps": [
+        "Choose Unary addition and input 111+11. Press Run. Read the tape 11111, steps 8 and result done.",
+        "Choose input 1+1 and press Run. Read the tape 11 after 5 steps.",
+        "Choose Runs for ever and press Run. Read steps 1,000 and result running.",
+        "Press Run again. Read steps 2,000 and result running: more steps give no verdict."
+      ]
+    },
+    {
+      "id": "tu_exp_3",
+      "title": "Removing garbage by uncomputing",
+      "goal": "Build a reversible full adder, see the garbage it leaves, and remove it by running the compute gates backwards.",
+      "predict": {
+        "question": "Compute and copy puts the sum and carry on s and co, with 3 garbage wires. You add the four compute gates again in reverse order. How many garbage wires are left?",
+        "options": [
+          "3",
+          "1",
+          "0"
+        ],
+        "answer": "0",
+        "explanation": "Each Toffoli and CNOT is its own inverse, so applying the compute gates last to first undoes them, and b, c and d return to their starting values. The copies on s and co are untouched because no compute gate writes to them. This is Bennett's compute, copy, uncompute."
+      },
+      "steps": [
+        "Open the Reversible adder bench and choose the preset Compute. Read gates 4, Toffolis 2, sum and carry on s, co no, and garbage wires 3 (b, c, d).",
+        "Choose Compute and copy. Read gates 6, sum and carry on s, co yes, and garbage wires still 3.",
+        "Now press, in this order, CNOT b → c, Toffoli b, c → d, CNOT a → b and Toffoli a, b → d. Read gates 10, Toffolis 4, garbage wires 0 and which none.",
+        "Set inputs a, b and c to 1. Read the wires a b c d s co as 1 1 1 0 1 1: sum 1 and carry 1, since 1 + 1 + 1 is binary 11.",
+        "Choose the preset Compute, copy, uncompute and check it gives the same report: 10 gates and 0 garbage wires."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "The binary increment machine is run on 1011. What does the tape hold when it halts, and after how many steps?",
+      "options": [
+        "1100, after 8 steps",
+        "1100, after 4 steps",
+        "1012, after 5 steps",
+        "10110, after 8 steps"
+      ],
+      "answer": "1100, after 8 steps",
+      "explanation": "Four steps move to the end, one turns left at the blank, two turn the trailing 1s into 0s, and one writes the final 1. Counting only the four digits misses the walk to the end and the carries."
+    },
+    {
+      "question": "A machine takes 3n² + 5n + 7 steps on inputs of length n. What is its running time in big-O notation?",
+      "options": [
+        "O(n²)",
+        "O(3n²)",
+        "O(n)",
+        "O(n² + n + 1)"
+      ],
+      "answer": "O(n²)",
+      "explanation": "Big-O keeps the fastest-growing term and drops its constant, because constants depend on the machine. O(3n²) is the same class written with a constant that adds nothing; O(n) is too small, since n² eventually outgrows any multiple of n."
+    },
+    {
+      "question": "What does it mean for a decision problem to be in NP?",
+      "options": [
+        "Every yes instance has a certificate that a polynomial-time machine can check",
+        "It cannot be solved in polynomial time",
+        "It needs exponential memory",
+        "It can only be solved by a quantum computer"
+      ],
+      "answer": "Every yes instance has a certificate that a polynomial-time machine can check",
+      "explanation": "NP stands for nondeterministic polynomial, which is the same as checkable in polynomial time. It does not mean not polynomial: every problem in P is also in NP, and whether P = NP is open."
+    },
+    {
+      "question": "What did Turing prove about the halting problem?",
+      "options": [
+        "No Turing machine decides, for every machine and input, whether the machine halts",
+        "Every machine halts if run long enough",
+        "Deciding halting takes exponential time",
+        "Only quantum computers can decide halting"
+      ],
+      "answer": "No Turing machine decides, for every machine and input, whether the machine halts",
+      "explanation": "Given a supposed decider, one builds a machine that does the opposite of what the decider predicts about itself, which is a contradiction. The problem is undecidable, not slow; and since quantum computers compute the same functions as Turing machines, they cannot decide it either."
+    },
+    {
+      "question": "What is the least heat released by erasing one bit at 300 K?",
+      "options": [
+        "2.87 × 10⁻²¹ J",
+        "4.14 × 10⁻²¹ J",
+        "1.91 × 10⁻²⁵ J",
+        "Zero, if the erasing is done slowly"
+      ],
+      "answer": "2.87 × 10⁻²¹ J",
+      "explanation": "Landauer's bound is kT ln 2 = 1.380649 × 10⁻²³ × 300 × 0.693 = 2.87 × 10⁻²¹ J. 4.14 × 10⁻²¹ J is kT without the ln 2, and 1.91 × 10⁻²⁵ J is the bound at 20 mK. Going slowly approaches the bound but cannot beat it; only a reversible operation avoids it."
+    },
+    {
+      "question": "Graph 3-colouring of the complete graph on four vertices (6 edges) is reduced to SAT with one variable per vertex and colour. How many clauses does the formula have?",
+      "options": [
+        "34",
+        "12",
+        "22",
+        "18"
+      ],
+      "answer": "34",
+      "explanation": "V clauses say each vertex has a colour, 3V say no vertex has two, and 3E say the ends of each edge differ: 4 + 12 + 18 = 34. Twelve is the number of variables, and 18 counts only the edge clauses."
+    },
+    {
+      "question": "A quantum oracle for f is built from Toffoli and CNOT gates. Why must its garbage be uncomputed rather than left on extra qubits?",
+      "options": [
+        "Garbage entangled with the input stops the terms of the superposition from interfering",
+        "Extra qubits make the circuit irreversible",
+        "Garbage qubits would release Landauer heat",
+        "The oracle would compute the wrong value of f"
+      ],
+      "answer": "Garbage entangled with the input stops the terms of the superposition from interfering",
+      "explanation": "With garbage g(x) the state is a sum of |x⟩|f(x)⟩|g(x)⟩, and terms with different garbage cannot cancel or add. The circuit stays reversible and f(x) is still correct; what breaks is the interference the algorithm relies on."
+    }
+  ]
+}
