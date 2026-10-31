@@ -118,11 +118,24 @@ def client_key(scope, proxy_hops: Optional[int] = None) -> str:
         if forwarded:
             parts = [p.strip() for p in forwarded.split(",") if p.strip()]
             if len(parts) >= proxy_hops:
-                return parts[-proxy_hops]
+                return _strip_port(parts[-proxy_hops])
     client = scope.get("client")
     if client and client[0]:
         return str(client[0])
     return "unknown"
+
+
+def _strip_port(entry: str) -> str:
+    """The address alone. Azure Static Web Apps writes `ip:port` into
+    X-Forwarded-For (seen live: `112.133.220.140:59570`), and a key that
+    carries the source port is a fresh bucket per connection, which a browser
+    opens several of and a script opens at will. IPv6 arrives as `[addr]:port`
+    or bare `addr`, which has colons of its own and keeps them."""
+    if entry.startswith("["):
+        return entry[1:].split("]", 1)[0]
+    if entry.count(":") == 1:
+        return entry.split(":", 1)[0]
+    return entry
 
 
 def _header(scope, name: str) -> Optional[str]:
