@@ -157,6 +157,14 @@ class WorkerProcess:
 
 DEFAULT_POOL_SIZE = 2
 
+# How long the pool may sit with no run before its workers are stopped.
+# Each warm worker holds a few hundred MB of imported numerics, and a
+# deployment nobody is compiling on at 3 am should not hold that for the
+# container's whole life: the pool was already started on first use (see
+# execute()), so this is the matching half, and the next run after a quiet
+# spell pays the same interpreter start-up the first run did. 0 disables it.
+DEFAULT_IDLE_SECONDS = 900
+
 
 def _configured_pool_size():
     try:
@@ -166,15 +174,27 @@ def _configured_pool_size():
     return max(1, size)
 
 
+def _configured_idle_seconds():
+    try:
+        seconds = float(os.environ.get("EXECUTOR_IDLE_SECONDS", DEFAULT_IDLE_SECONDS))
+    except ValueError:
+        return DEFAULT_IDLE_SECONDS
+    return max(0.0, seconds)
+
+
 class WorkerPool:
-    def __init__(self, size=None, max_jobs=50):
+    def __init__(self, size=None, max_jobs=50, idle_seconds=None):
         self.size = _configured_pool_size() if size is None else size
         self.max_jobs = max_jobs
+        self.idle_seconds = _configured_idle_seconds() if idle_seconds is None else idle_seconds
         self.queue = asyncio.Queue()
         self.all_workers = []
         self._started = False
         self._stopped = False
         self._start_lock = asyncio.Lock()
+        self._last_used = time.monotonic()
+        self._in_flight = 0
+        self._reaper = None
 
     async def start(self):
         """Spawn the workers. Idempotent and safe under concurrent callers."""
@@ -187,6 +207,42 @@ class WorkerPool:
                 self.all_workers.append(worker)
                 await self.queue.put(worker)
             self._started = True
+            self._last_used = time.monotonic()
+            if self.idle_seconds > 0 and (self._reaper is None or self._reaper.done()):
+                self._reaper = asyncio.create_task(self._reap_when_idle())
+
+    async def _reap_when_idle(self):
+        """Stop the workers once nothing has run for `idle_seconds`.
+
+        Checks at most once a minute. A worker is stopped only when every one
+        of them is back in the queue, so a run in progress is never cut; a
+        run that arrives during the stop waits on `_start_lock` and then
+        starts a fresh pool.
+        """
+        step = min(60.0, self.idle_seconds)
+        while not self._stopped:
+            await asyncio.sleep(step)
+            idle_for = time.monotonic() - self._last_used
+            if idle_for < self.idle_seconds or self._in_flight:
+                continue
+            async with self._start_lock:
+                # Every worker back in the queue: none is mid-run and none
+                # is being recycled in the background.
+                if not self._started or self._in_flight or self.queue.qsize() != len(self.all_workers):
+                    continue
+                await self._stop_workers()
+                self._started = False
+            return
+
+    async def _stop_workers(self):
+        while not self.queue.empty():
+            try:
+                self.queue.get_nowait()
+            except asyncio.QueueEmpty:
+                break
+        for worker in self.all_workers:
+            await worker.kill()
+        self.all_workers.clear()
 
     async def execute(self, code, plot_dir, timeout=30, cancel_event=None):
         """Run `code` on a free worker.
@@ -197,16 +253,28 @@ class WorkerPool:
         if self._stopped:
             raise RuntimeError("WorkerPool has been shut down")
 
-        # Workers are spawned on first use rather than at boot. Each one holds
-        # ~100 MB resident, and a deployment nobody is compiling on should not
-        # pay for them. Cost: the first request after a cold start waits for
-        # the interpreters to come up.
-        if not self._started:
+        # Counted before the start check, so the idle reaper, which refuses
+        # to stop the pool while anything is in flight, cannot empty the
+        # queue between this line and the get() below.
+        self._in_flight += 1
+        self._last_used = time.monotonic()
+        try:
+            # Workers are spawned on first use rather than at boot, and
+            # stopped again after EXECUTOR_IDLE_SECONDS without a run. Each one
+            # holds a few hundred MB resident, and a deployment nobody is
+            # compiling on should not pay for them. Cost: the first request
+            # after a cold start or a quiet spell waits for the interpreters to
+            # come up. start() is idempotent and takes the same lock the
+            # reaper holds while stopping, so calling it every time is what
+            # makes the handoff safe.
             await self.start()
 
-        queued_at = time.perf_counter()
-        worker = await self.queue.get()
-        queued_ms = int((time.perf_counter() - queued_at) * 1000)
+            queued_at = time.perf_counter()
+            worker = await self.queue.get()
+            queued_ms = int((time.perf_counter() - queued_at) * 1000)
+        except BaseException:
+            self._in_flight -= 1
+            raise
         try:
             result = await worker.execute(code, plot_dir, timeout, cancel_event=cancel_event)
             if isinstance(result, dict):
@@ -244,7 +312,10 @@ class WorkerPool:
                     print(f"Error restarting worker after failure: {restart_error}", file=sys.stderr)
             await self.queue.put(worker)
             raise e
-            
+        finally:
+            self._in_flight -= 1
+            self._last_used = time.monotonic()
+
     async def _recycle_and_return_worker(self, worker):
         try:
             await worker.restart()
@@ -256,17 +327,9 @@ class WorkerPool:
     async def shutdown(self):
         self._stopped = True
         self._started = False
-        # Empty the queue
-        while not self.queue.empty():
-            try:
-                self.queue.get_nowait()
-            except asyncio.QueueEmpty:
-                break
-                
-        # Kill all workers
-        for worker in self.all_workers:
-            await worker.kill()
-        self.all_workers.clear()
+        if self._reaper is not None and not self._reaper.done():
+            self._reaper.cancel()
+        await self._stop_workers()
 
 
 # Global pool instance

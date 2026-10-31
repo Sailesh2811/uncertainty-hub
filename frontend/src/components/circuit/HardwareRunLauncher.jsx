@@ -86,18 +86,26 @@ export default function HardwareRunLauncher({ circuit }) {
   )
   const openJobDep = openJob ? openJob.id + ':' + openJob.status : ''
 
-  // Poll only while there is an open job; the interval clears itself on any
-  // status change. Kept simple: no visibilitychange gating because 15 s while
-  // the tab is hidden is cheap and preserves the badge on return.
+  // Poll only while there is an open job, and only while the tab is visible;
+  // the interval clears itself on any status change. A hidden tab asks
+  // nothing (the server would ask IBM on every poll), and coming back to it
+  // reloads at once, so the badge is current on return.
   useEffect(() => {
     if (!status?.enabled || !user) return undefined
     let alive = true
     const load = () => listHardwareJobs().then(j => { if (alive) setJobs(j) }).catch(() => {})
     load()
+    let onShow = null
     if (openJobDep) {
-      timer.current = setInterval(load, POLL_MS)
+      timer.current = setInterval(() => { if (document.visibilityState === 'visible') load() }, POLL_MS)
+      onShow = () => { if (document.visibilityState === 'visible') load() }
+      document.addEventListener('visibilitychange', onShow)
     }
-    return () => { alive = false; if (timer.current) clearInterval(timer.current) }
+    return () => {
+      alive = false
+      if (timer.current) clearInterval(timer.current)
+      if (onShow) document.removeEventListener('visibilitychange', onShow)
+    }
     // openJobDep in the dep list resets the poller when a job moves from
     // running -> done, so the last poll after completion picks up the counts.
   }, [status?.enabled, user, openJobDep])
