@@ -96,3 +96,15 @@ def test_client_key_takes_the_entry_the_ingress_appended():
     assert client_key(scope, proxy_hops=0) == "10.0.0.1"
     assert client_key({"headers": [], "client": ("10.0.0.1", 1234)}) == "10.0.0.1"
     assert client_key({"headers": [], "client": None}) == "unknown"
+
+
+def test_client_key_drops_the_port_the_static_web_app_appends():
+    # Azure Static Web Apps writes ip:port; the port must not reach the key, or
+    # every connection is its own bucket. IPv6 keeps its own colons.
+    def scope(forwarded):
+        return {"headers": [(b"x-forwarded-for", forwarded.encode())], "client": ("10.0.0.1", 1)}
+
+    assert client_key(scope("112.133.220.140:59570, 20.1.2.3"), proxy_hops=2) == "112.133.220.140"
+    assert client_key(scope("[2001:db8::7]:4321, 20.1.2.3"), proxy_hops=2) == "2001:db8::7"
+    assert client_key(scope("2001:db8::7, 20.1.2.3"), proxy_hops=2) == "2001:db8::7"
+    assert client_key(scope("203.0.113.7"), proxy_hops=1) == "203.0.113.7"
