@@ -108,12 +108,12 @@ run by the institution and links the Notebook as the place to write.
 - Refs: Wiseman and Milburn; Braginsky and Khalili; Manenti and Motta
 
 **QTM 09 Introduction to Quantum Materials** (3:1:0)
-- *band_theory*: metals, semiconductors, insulators; semiconductor devices for QT
-- *correlated_systems_and_magnetism*: para- and ferromagnetism, Hall effect, magnetoresistance, Faraday and Kerr
-- *superconductivity*: BCS, Ginzburg-Landau, DC and AC Josephson effects, superconducting devices
-- *two_dimensional_materials*: graphene, TMDs
-- *topological_matter*: topology basics, Berry phase, Aharonov-Bohm effect, topological phases
-- *material_growth*: MBE, CVD and MOVPE, PLD, crystal growth
+- **band_theory**: metals, semiconductors, insulators; semiconductor devices for QT
+- **correlated_systems_and_magnetism**: para- and ferromagnetism, Hall effect, magnetoresistance, Faraday and Kerr
+- **superconductivity**: BCS, Ginzburg-Landau, DC and AC Josephson effects, superconducting devices
+- **two_dimensional_materials**: graphene, TMDs
+- **topological_matter**: topology basics, Berry phase, Aharonov-Bohm effect, topological phases
+- **material_growth**: MBE, CVD and MOVPE, PLD, crystal growth
 - Refs: Marder 2e; Tinkham
 
 **QTM 10 Introduction to Quantum Computation** (3:1:0). Our deepest subject,
@@ -121,26 +121,26 @@ so it is five separate courses, QTM 10.1 to 10.5 (owner's decision,
 2026-10-29), each with its own certificate:
 - 10.1 Qubits and gates: **single_gates**, **multi_qubit_system**, **gate_decomposition** (universality, Solovay-Kitaev)
 - 10.2 Physical qubits: **qubit_modalities**, **superconducting_chip**, **trapped_ions_and_atoms**, **diamond_and_spin_qubits** (quantum dots added), **cryogenics_and_control**
-- 10.3 Computation and complexity: *turing_machines_and_reversibility*, **query_complexity** (Bernstein-Vazirani, Simon), **deutsch_jozsa**, **grovers_algorithm**, **optimality_of_grover**, **complexity_classes**
+- 10.3 Computation and complexity: **turing_machines_and_reversibility**, **query_complexity** (Bernstein-Vazirani, Simon), **deutsch_jozsa**, **grovers_algorithm**, **optimality_of_grover**, **complexity_classes**
 - 10.4 Fourier and factoring: **qft**, **phase_estimation**, **shors_algorithm**
-- 10.5 Near-term and error correction: **vqe**, **qaoa**, **hhl_algorithm**, **noise_model**, **quantum_error_correction**, **surface_code**, **fault_tolerant_quantum_computing**, *nisq_and_roadmap* (advantage claims, roadmaps)
+- 10.5 Near-term and error correction: **vqe**, **qaoa**, **hhl_algorithm**, **noise_model**, **quantum_error_correction**, **surface_code**, **fault_tolerant_quantum_computing**, **nisq_and_roadmap** (advantage claims, roadmaps)
 - Refs: Manenti and Motta; Nielsen and Chuang; Pathak; Gaitan; McMahon; Wong
 
 **QTM 11 Introduction to Quantum Communication** (3:1:0)
-- *polarisation_optics_and_detectors*: wave plates, PBS, QAM, homodyne and heterodyne, PMTs and APDs
+- **polarisation_optics_and_detectors**: wave plates, PBS, QAM, homodyne and heterodyne, PMTs and APDs
 - **superdense_coding**, **quantum_teleportation**
 - **quantum_key_distribution** (BB84), **entanglement_based_qkd** (E91, BBM92)
-- *more_qkd_protocols*: B92, COW, DPS
+- **more_qkd_protocols**: B92, COW, DPS
 - **qkd_in_practice**
-- *quantum_memories*
+- **quantum_memories**
 - **quantum_repeaters**
-- *quantum_links*: free space, satellite and fibre implementations; the quantum internet
+- **quantum_links**: free space, satellite and fibre implementations; the quantum internet
 - Refs: Nielsen and Chuang; Pathak
 
 **QTM 12 Quantum Technology Lab 2** (lab)
 - **running_on_hardware**, **transpilation_and_routing**, **pulse_level_control**, **benchmarking**
-- *rf_and_noise_lab*: IQ modulation, noise spectra, FPGA correlation measurements
-- *photon_experiments_lab*: heralded and entangled photons, Hong-Ou-Mandel, Grangier, Bell test, QRNG, BB84 bench
+- **rf_and_noise_lab**: IQ modulation, noise spectra, FPGA correlation measurements
+- **photon_experiments_lab**: heralded and entangled photons, Hong-Ou-Mandel, Grangier, Bell test, QRNG, BB84 bench
 - Refs: Bachor and Ralph
 
 ### Semesters 3 and 4
@@ -155,34 +155,36 @@ lessons. The page links the 29 projects as the project bank.
 **adiabatic_computing**, **measurement_based_computing**, **dequantization**.
 Refs: Nielsen and Chuang; Lipton and Regan; Mermin; Wittek.
 
-**Classical and Quantum-assisted Machine Learning**: *classical_ml_basics*
-(regression, classification, SVMs, backpropagation), *neural_networks*
+**Classical and Quantum-assisted Machine Learning**: **classical_ml_basics**
+(regression, classification, SVMs, backpropagation), **neural_networks**
 (CNN, RNN, GNN, KNN, generative and agentic AI), **quantum_machine_learning**,
-*quantum_kernels_and_qsvm*, *quantum_neural_networks* (QCNN, QRNN, quantum
-backpropagation and its use cases). Refs: Bishop; Schuld and Petruccione.
+**quantum_kernels_and_qsvm**, **quantum_neural_networks** (QCNN, QRNN, quantum
+backpropagation and its use cases). Refs: Bishop; Schuld and Petruccione. **Done 2026-10-30**: four lessons with in-browser JS learners in `lib/ml/`; quantum_machine_learning reviewed as the overview.
 
-**Post-Quantum Cryptography**: *rsa_and_the_quantum_threat*,
-**post_quantum_cryptography**, *lattice_cryptography*,
-*code_and_hash_cryptography*, *isogeny_and_multivariate*,
-*nist_standards_and_attacks*. Refs: Bernstein, Buchmann and Dahmen; Stinson
-and Paterson; Stallings.
+**Post-Quantum Cryptography**: **rsa_and_the_quantum_threat**,
+**post_quantum_cryptography**, **lattice_cryptography**,
+**code_and_hash_cryptography**, **isogeny_and_multivariate**,
+**nist_standards_and_attacks**. Refs: Bernstein, Buchmann and Dahmen; Stinson
+and Paterson; Stallings. **Done 2026-10-30**: five lessons with toy, labelled-insecure labs in `lib/pqc/`; post_quantum_cryptography reviewed as the overview.
 
-**Quantum Optics**: *field_quantisation*, *optical_coherence* (HBT,
+**Quantum Optics**: **field_quantisation**, **optical_coherence** (HBT,
 bunching, HOM, coherence functions, operator ordering),
-*light_matter_interaction* (Rabi, Jaynes-Cummings), *master_equation* (Fermi
+**light_matter_interaction** (Rabi, Jaynes-Cummings), **master_equation** (Fermi
 golden rule, Born-Markov Lindblad), **photonic_computing**, **bosonic_codes**.
-Refs: Gerry and Knight; Walls and Milburn; Fox; Ficek and Wahiddin; Agarwal.
+Refs: Gerry and Knight; Walls and Milburn; Fox; Ficek and Wahiddin; Agarwal. **Done 2026-10-30**: four advance lessons, physics in `lib/optics/`; photonic_computing and bosonic_codes reviewed.
 
-**Solid State Physics**: *crystal_structure* (Bravais lattices, Wigner-Seitz,
-reciprocal space, Brillouin zones), *phonons*, *electrons_in_solids* (Drude,
-Bloch, density of states). Refs: Kittel; Ashcroft and Mermin; Marder.
+**Solid State Physics**: **crystal_structure** (Bravais lattices, Wigner-Seitz,
+reciprocal space, Brillouin zones), **phonons**, **electrons_in_solids** (Drude,
+Bloch, density of states). Refs: Kittel; Ashcroft and Mermin; Marder. **Done 2026-10-30**: three lessons in `lib/solid/`, each checked against direct diagonalisation or brute force.
 
-**Optimization Problems**: *linear_programming*, *integer_programming*,
-*nonlinear_optimisation*, *optimisation_applications* (portfolio, TSP,
-capacity planning, and where QAOA and annealing fit).
+**Optimization Problems**: **linear_programming**, **integer_programming**,
+**nonlinear_optimisation**, **optimisation_applications** (portfolio, TSP,
+capacity planning, and where QAOA and annealing fit). **Done 2026-10-30**: four lessons in `lib/optimisation/`, exact-fraction LP and IP solvers, honest solver comparison on the capstone's portfolio.
 
-**Optical Communication**: *optical_links*, *transmitters_and_modulation*,
-*receivers_and_noise*, *fibres_and_multiplexing*.
+**Optical Communication**: **optical_links**, **transmitters_and_modulation**,
+**receivers_and_noise**, **fibres_and_multiplexing**. **Done 2026-10-30**: four lessons in `lib/comm/`.
+
+**Advanced Quantum Algorithms** reviewed 2026-10-30: syllabus review card, honest use cases, cross-links to the ML, Programming and Optimisation lessons, course framing fixed, Further reading added. All seven electives are complete.
 
 Unplaced today, kept as an elective-adjacent extra under Fault Tolerance
 in QTM 10.5: **topological_quantum_computing**.
@@ -209,9 +211,9 @@ against its syllabus line and references as it is touched:
 2. QTM 01 Mathematical Methods (the three new lessons). **Done 2026-10-29**: differential_equations, wave_equation, statistics_and_noise written (beginner level, free, prelude), and the five older lessons audited against the syllabus (Argand plane, completeness and Gram-Schmidt, functions of a matrix and e^{-iHt}, Further reading on every exit). QTM 01 now issues its certificate.
 3. QTM 08 Sensing, then the Quantum Optics elective (they share states of light). **QTM 08 done 2026-10-29**: five new lessons, physics in `lib/sensing/`, one shared quadrature convention (x = (a + a†)/√2, vacuum variance ½, as in the oscillator lesson); the four existing lessons refined; outline reordered so Ramsey precedes Quantum Limits. QTM 08 now issues its certificate.
 4. QTM 04 Information Theory. **Done 2026-10-29**: shannon_entropy, channel_coding (intermediate), entanglement_measures, quantum_channel_capacity (advance), physics in `lib/info/`; quantum_entropy, distance_measures, quantum_channels audited (relative entropy and Klein, complementary channel). Outline reordered to channels, distance, entropy, the order the chapters build in. QTM 04 now issues its certificate.
-5. QTM 11 Communication
-6. QTM 10 additions
-7. QTM 09 Materials, then Solid State Physics
+5. QTM 11 Communication. **Done 2026-10-31**: polarisation_optics_and_detectors (intermediate), more_qkd_protocols, quantum_memories, quantum_links (advance), physics in `lib/qcomm/`, sharing the key-rate model in `lib/quantum/qkdPipeline.js`. QTM 11 now issues its certificate.
+6. QTM 10 additions. **Done 2026-10-31**: turing_machines_and_reversibility (QTM 10.3, intermediate, `lib/complexity/`) and nisq_and_roadmap (QTM 10.5, advance, `lib/ft/`, reusing the fault tolerance lesson's resource model).
+7. QTM 09 Materials, then Solid State Physics. **QTM 09 done 2026-10-30**: six lessons (three intermediate, three advance), physics in `lib/materials/`; superconductivity reads `scMath.js` and `transmonMath.js` so it agrees with Superconducting Chip.
 8. QTM 05 Programming. **Done 2026-10-29** (moved ahead at the owner's request): four intermediate code-lab lessons on the shared `CodeExerciseLab`; QuTiP added to the sandbox; in-lesson runs meter as coursework (`lesson` surface).
-9. QTM 06 and QTM 12 virtual labs. **QTM 06 done 2026-10-29**: three intermediate lessons whose labs are virtual benches (seeded noisy readings, a readings table copied as CSV, a fit against the accepted value); physics in `lib/lab/`. QTM 12 still to do.
+9. QTM 06 and QTM 12 virtual labs. **QTM 06 done 2026-10-29**: three intermediate lessons whose labs are virtual benches (seeded noisy readings, a readings table copied as CSV, a fit against the accepted value); physics in `lib/lab/`. **QTM 12 done 2026-10-31**: rf_and_noise_lab and photon_experiments_lab (hardware track), physics in `lib/lab/`. With it no course has a lesson in preparation; `PLANNED_LESSONS` is empty and the planned-row tests use made-up fixtures.
 10. ML, PQC, Optimisation, Optical Communication electives

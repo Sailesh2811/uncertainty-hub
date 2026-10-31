@@ -1,0 +1,162 @@
+{
+  "id": "quantum_neural_networks",
+  "title": "Quantum Neural Networks",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/QuantumNeuralNetworksChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/ml/qnn.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "qnn_lab",
+    "section_title": "QNN bench",
+    "section_subtitle": "Fit cosines with one to three uploads, train a QNN beside a classical network of the same size, and measure how gradients fade as qubits are added.",
+    "try_this": [
+      "Fit 0.8 cos 2x with one upload, then with two, and compare the loss after training.",
+      "Train the QNN and the classical network on the circle task and compare their test accuracy with the standard error.",
+      "Measure the gradient variance at 2 and 6 qubits for a deep circuit with a global cost, then for a shallow circuit with a local cost."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "qnn_exp_1",
+      "title": "Uploads set the frequencies",
+      "goal": "See that a model cannot fit a frequency its circuit does not upload, however long it trains.",
+      "predict": {
+        "question": "A one-qubit model uploads x once and trains for 150 steps on 0.8 cos 2x. What does its loss end at?",
+        "options": [
+          "0.000: training finds a fit",
+          "0.320: the error of outputting zero",
+          "About 0.16: half the error"
+        ],
+        "answer": "0.320: the error of outputting zero",
+        "explanation": "One upload gives frequencies 0 and 1 only, and cos 2x has no part at either. The best the model can do is output zero, whose error is the mean of (0.8 cos 2x)², 0.32. More steps do not help; another upload does."
+      },
+      "steps": [
+        "Choose the Fit bench, the target 0.8 cos 2x, uploads L = 1 and 150 training steps.",
+        "Read 6 angles, 192 circuit runs per step, and the loss after 0.320. Read Frequency 2 at 0.000.",
+        "Set uploads L = 2. Read 9 angles, 288 circuit runs per step, the loss after 0.000 and Frequency 2 at 0.800.",
+        "Set the training steps to 25. Read the loss after 0.003: two uploads fit quickly.",
+        "Set the steps back to 150 and choose the target 0.8 cos 3x. Read the loss after 0.320 with L = 2, then 0.000 with L = 3."
+      ]
+    },
+    {
+      "id": "qnn_exp_2",
+      "title": "A QNN beside a classical network",
+      "goal": "Train both models the same way on the same data and judge the gap against its standard error.",
+      "predict": {
+        "question": "A QNN with 18 angles and a classical network with 17 weights are trained on the same 40 points. How will their test accuracy on 200 new points compare?",
+        "options": [
+          "The QNN wins by more than 0.1",
+          "Within a couple of hundredths of each other",
+          "The classical network wins by more than 0.1"
+        ],
+        "answer": "Within a couple of hundredths of each other",
+        "explanation": "Both have enough capacity for a circle, and both see the same data. They land at 0.890 and 0.910, a gap of 0.020 against a standard error of about 0.021: a tie."
+      },
+      "steps": [
+        "Choose the Classifier bench with QNN layers L = 3 and hidden units H = 4.",
+        "Read 18 QNN angles, QNN train accuracy 1.000 and QNN test accuracy 0.890, with 1440 circuit runs per step.",
+        "Read 17 classical weights, classical train accuracy 0.875 and classical test accuracy 0.910.",
+        "Read the standard error of a test score, 0.020. The gap of 0.020 is about one standard error.",
+        "Set L = 1 and H = 2. Read QNN test accuracy 0.755 and classical test accuracy 0.790: both are too small, and still within two standard errors."
+      ]
+    },
+    {
+      "id": "qnn_exp_3",
+      "title": "When the gradient fades",
+      "goal": "Measure the gradient variance as qubits are added, for a deep circuit with a global cost and a shallow circuit with a local one.",
+      "predict": {
+        "question": "A shallow circuit (2 layers) reads a local cost, ⟨Z0⟩. Going from 2 to 6 qubits, what happens to its gradient variance?",
+        "options": [
+          "It falls about 17 times",
+          "It stays about the same",
+          "It falls to zero"
+        ],
+        "answer": "It stays about the same",
+        "explanation": "A local cost after a shallow circuit depends on only a few nearby qubits, so adding qubits elsewhere does not spread its output. It reads 0.3448 at 2 qubits and 0.3804 at 6. A deep circuit with a global cost is the one that falls about 17 times."
+      },
+      "steps": [
+        "Choose the Trainability bench with depth Deep (3n layers) and cost Global.",
+        "Set 2 qubits and read the gradient variance 0.2771. Set 6 qubits and read 0.0158, a ratio to 2 qubits of 0.057.",
+        "Choose cost Local, still deep. Read 0.0691 at 6 qubits: it falls, but less.",
+        "Choose depth Shallow (2 layers) and cost Local. Read 0.3448 at 2 qubits and 0.3804 at 6: no fall at all."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A one-qubit model uploads its input x three times through RX(x). What is the highest frequency its output can contain?",
+      "options": [
+        "1",
+        "3",
+        "6",
+        "8"
+      ],
+      "answer": "3",
+      "explanation": "Each upload adds one to the reachable frequency, so L uploads give frequencies up to L. Six would double count: squaring the amplitudes is already included in the bound. Trainable angles cannot add a higher frequency."
+    },
+    {
+      "question": "For a rotation gate RY(θ), the parameter-shift rule gives the derivative of an expectation value f as which expression?",
+      "options": [
+        "[f(θ + π/2) − f(θ − π/2)] / 2",
+        "[f(θ + h) − f(θ)] / h for a tiny h",
+        "f(θ + π) − f(θ)",
+        "f(θ + π/2) · f(θ − π/2)"
+      ],
+      "answer": "[f(θ + π/2) − f(θ − π/2)] / 2",
+      "explanation": "The shift rule runs the circuit at θ plus and minus π/2 and halves the difference, and the result is exact. A finite difference with a tiny h is only approximate, and on hardware shot noise swamps it."
+    },
+    {
+      "question": "A QNN has 18 rotation angles and trains on 40 data points with the parameter-shift rule. How many circuit runs does one gradient step need?",
+      "options": [
+        "58",
+        "720",
+        "1,440",
+        "36"
+      ],
+      "answer": "1,440",
+      "explanation": "Each angle needs two runs at each data point: 2 × 18 × 40 = 1,440. Counting only 2 × 18 = 36 forgets that every data point needs its own gradient."
+    },
+    {
+      "question": "A model with two uploads is trained to fit 0.8 cos 3x. What loss does it end at, and why?",
+      "options": [
+        "0.000, because training always converges",
+        "0.320, because frequency 3 is out of reach and the best fit is zero",
+        "0.640, because the model outputs the wrong sign",
+        "0.160, because it fits half of the target"
+      ],
+      "answer": "0.320, because frequency 3 is out of reach and the best fit is zero",
+      "explanation": "Two uploads give frequencies up to 2, and cos 3x has no part there. The best output is zero, whose mean squared error is 0.8² × ½ = 0.32."
+    },
+    {
+      "question": "What makes a QCNN convolutional?",
+      "options": [
+        "It measures every qubit after each layer",
+        "The same small block of gates, with the same angles, acts on every neighbouring pair, and pooling then reduces the qubits",
+        "It uses only CNOT gates",
+        "It encodes images pixel by pixel"
+      ],
+      "answer": "The same small block of gates, with the same angles, acts on every neighbouring pair, and pooling then reduces the qubits",
+      "explanation": "Sharing one block across positions is the convolution, and pooling halves the qubits each layer. Measuring every qubit would destroy the state the next layer needs."
+    },
+    {
+      "question": "Which circuit keeps its gradient variance roughly constant as qubits are added?",
+      "options": [
+        "A deep circuit with a global cost",
+        "A deep circuit with a local cost",
+        "A shallow circuit with a local cost",
+        "A shallow circuit with a global cost"
+      ],
+      "answer": "A shallow circuit with a local cost",
+      "explanation": "A shallow circuit read on one qubit depends only on nearby qubits, so its variance stays near 0.37 from 2 to 6 qubits. A global cost falls even when the circuit is shallow, because it reads every qubit."
+    },
+    {
+      "question": "A QNN scores 0.890 and a classical network of the same size 0.910 on the same 200 test points. What should you conclude?",
+      "options": [
+        "The classical network is better",
+        "The QNN is better, because it fit its training data perfectly",
+        "Neither is shown better: the gap is about one standard error",
+        "Quantum models cannot learn this task"
+      ],
+      "answer": "Neither is shown better: the gap is about one standard error",
+      "explanation": "The standard error of an accuracy near 0.9 on 200 points is √(0.9 × 0.1/200) ≈ 0.021, and the gap is 0.020. Training accuracy measures fitting, not how well a model generalises."
+    }
+  ]
+}

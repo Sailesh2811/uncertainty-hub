@@ -32,7 +32,8 @@ import VariationalRecap from './figures/VariationalRecap.jsx'
 import './chapters.css'
 
 /**
- * Hamiltonian simulation, the first advanced chapter.
+ * Hamiltonian simulation, lesson 2 of the Advanced Quantum Algorithms
+ * elective (AICTE, 2026-10), written as the first advanced chapter.
  *
  * Every algorithm before this one in the course answers a single question
  * with a single measurement: a bit, a factor, a ground state energy. This
@@ -101,7 +102,7 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
       <ChapterCover
         lessonId="hamiltonian_simulation"
         title="Hamiltonian Simulation"
-        lede="Take a description of how a physical system's energy is arranged, and build a circuit that shows how the system actually changes over time. It is the algorithm Feynman had in mind when he first argued a quantum computer would be worth building, and the one place in this course where the target is a moving state rather than a single number."
+        lede="Take a description of how a physical system's energy is arranged, and build a circuit that shows how the system actually changes over time. It is the algorithm Feynman had in mind when he first argued a quantum computer would be worth building, and the first lesson in this elective whose target is a moving state rather than a single number."
         meta={RECORD}
       >
         <div className="chapter-outcomes">
@@ -870,7 +871,7 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede="The Pauli decomposition first met in the VQE chapter has a second use now: not a set of measurements, but a set of pieces to exponentiate and multiply. The same idea, pointed at a different question."
+        lede={<>The Pauli decomposition first met in the VQE chapter has a second use now: not a set of measurements, but a set of pieces to exponentiate and multiply. The same idea, pointed at a different question. Next in the elective is <LessonLink id="quantum_chemistry" />, which builds the Hamiltonians these circuits would simulate.</>}
         settled={[
           'State U(t) = e^{-iHt}, and say why H being Hermitian is what makes it unitary.',
           'Build the exact circuit for exponentiating one Pauli term, single-qubit or multi-qubit.',
@@ -881,7 +882,7 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
         deferred={[
           {
             k: 'QAOA',
-            v: <>A different use of the same product-formula idea, alternating a problem Hamiltonian and a mixing Hamiltonian to search for a good combinatorial solution rather than to track real time evolution. <LessonLink id="qaoa" />, earlier in this course, runs exactly that alternation; reading its layers as coarse Trotter steps is the connection left to make.</>,
+            v: <>A different use of the same product-formula idea, alternating a problem Hamiltonian and a mixing Hamiltonian to search for a good combinatorial solution rather than to track real time evolution. <LessonLink id="qaoa" />, in the core computation course, runs exactly that alternation; reading its layers as coarse Trotter steps is the connection left to make.</>,
           },
           {
             k: 'Qubitization and LCU',
@@ -894,6 +895,14 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
           {
             k: 'Mapping a molecule to qubits',
             v: 'Where a real chemistry Hamiltonian\'s Pauli terms actually come from: the Jordan-Wigner or Bravyi-Kitaev transform, the same one the VQE chapter gestures at.',
+          },
+          {
+            k: 'Systems that are not isolated',
+            v: <>Every H here is closed. A system coupled to its surroundings follows a master equation instead (<LessonLink id="open_quantum_systems" />, <LessonLink id="master_equation" />), and simulating that on a quantum computer needs methods beyond product formulas.</>,
+          },
+          {
+            k: 'Further reading',
+            v: 'Lloyd, "Universal quantum simulators", Science 273, 1073 (1996); Nielsen and Chuang, section 4.7; Childs et al., "Theory of Trotter error with commutator scaling", Physical Review X 11, 011020 (2021).',
           },
         ]}
       />

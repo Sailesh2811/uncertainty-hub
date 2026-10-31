@@ -398,6 +398,196 @@ export const LESSON_SEO = {
     title: 'The Optical Bench: Polarisation Optics and Interferometers',
     description: 'Learn the optical bench: lasers and alignment, beam splitters, polarisers and Malus’s law, half and quarter wave plates with Jones matrices, diffraction gratings, and Michelson and Mach-Zehnder interferometers with fringe visibility.',
   },
+  field_quantisation: {
+    name: 'Quantising the Field',
+    title: 'Quantising the Electromagnetic Field: Modes and Photons',
+    description: 'Learn how the electromagnetic field is quantised: modes of a cavity from Maxwell’s equations, one quantum oscillator per mode, the field operators, photons, vacuum fluctuations, mode density, and the Casimir force.',
+  },
+  optical_coherence: {
+    name: 'Optical Coherence',
+    title: 'Optical Coherence: g1, g2, Bunching and Antibunching',
+    description: 'Learn optical coherence: the first order function g1 and fringe visibility, coherence time and spectrum, normal ordering, the second order function g2 with delay, bunching, antibunching from one emitter, and Hong-Ou-Mandel interference.',
+  },
+  light_matter_interaction: {
+    name: 'Light and Matter',
+    title: 'Light and Matter: Rabi Oscillations and Jaynes-Cummings',
+    description: 'Learn how light and matter interact: the classical Lorentz oscillator, the semiclassical Rabi model and rotating wave approximation, the optical Bloch equations, and the Jaynes-Cummings model with dressed states, collapse and revival.',
+  },
+  master_equation: {
+    name: 'The Master Equation',
+    title: 'The Master Equation: Golden Rule to Lindblad',
+    description: 'Learn where the master equation comes from: Fermi’s golden rule, the spontaneous emission rate and the Einstein A coefficient, the Born and Markov approximations, deriving the Lindblad form, and a damped cavity and atom.',
+  },
+  classical_ml_basics: {
+    name: 'Statistical Learning Basics',
+    title: 'Statistical Learning Basics: Regression, Classification, SVMs',
+    description: 'Learn the foundations of machine learning: linear and logistic regression, loss functions and gradient descent, overfitting and validation, supervised and unsupervised learning, k-means, support vector machines and the kernel trick.',
+  },
+  neural_networks: {
+    name: 'Neural Networks',
+    title: 'Neural Networks: Backpropagation, CNNs, RNNs and GNNs',
+    description: 'Learn neural networks: neurons and activations, backpropagation derived and run, training and regularisation, convolutional, recurrent and graph networks, nearest neighbours, reinforcement learning, and generative and agentic AI.',
+  },
+  quantum_kernels_and_qsvm: {
+    name: 'Quantum Kernels and the QSVM',
+    title: 'Quantum Kernels and the Quantum Support Vector Machine',
+    description: 'Learn quantum kernel methods: encoding data with a feature-map circuit, the kernel as a state overlap estimated by shots, the quantum SVM, kernel concentration and exponential concentration, and honest comparisons with classical kernels.',
+  },
+  quantum_neural_networks: {
+    name: 'Quantum Neural Networks',
+    title: 'Quantum Neural Networks: QCNN, QRNN and Their Training',
+    description: 'Learn quantum neural networks: parameterised circuits as models, data re-uploading, parameter-shift training, quantum convolutional and recurrent networks, barren plateaus, and honest use cases in images, voice and satellite data.',
+  },
+  rsa_and_the_quantum_threat: {
+    name: 'RSA and the Quantum Threat',
+    title: 'RSA and the Quantum Threat: From Modular Arithmetic to Shor',
+    description: 'Learn RSA from the start: modular arithmetic, Euler’s theorem, key generation, encryption and signatures, why factoring is hard classically, how Shor’s algorithm factors, the resources needed, and harvest now, decrypt later.',
+  },
+  lattice_cryptography: {
+    name: 'Lattice-Based Cryptography',
+    title: 'Lattice Cryptography: Learning With Errors, Kyber, Dilithium',
+    description: 'Learn lattice-based cryptography: lattices and bases, the shortest vector problem, LLL reduction, learning with errors, Regev encryption, module LWE, and how ML-KEM (Kyber) and ML-DSA (Dilithium) build on them.',
+  },
+  code_and_hash_cryptography: {
+    name: 'Code- and Hash-Based Cryptography',
+    title: 'Code- and Hash-Based Cryptography: McEliece and SPHINCS+',
+    description: 'Learn code-based and hash-based cryptography: decoding random codes, the McEliece and Niederreiter schemes, Lamport one-time signatures, Winternitz chains, Merkle trees, and stateless SLH-DSA (SPHINCS+).',
+  },
+  isogeny_and_multivariate: {
+    name: 'Isogeny and Multivariate Cryptography',
+    title: 'Isogeny and Multivariate Cryptography, and How SIDH Fell',
+    description: 'Learn isogeny-based and multivariate cryptography: elliptic curves and isogeny graphs, SIDH and its 2022 break, CSIDH and SQIsign, multivariate quadratic systems, oil and vinegar, and the attack that broke Rainbow.',
+  },
+  nist_standards_and_attacks: {
+    name: 'NIST Standards in Use',
+    title: 'Post-Quantum Standards: FIPS 203, 204, 205 and Migration',
+    description: 'Learn the NIST post-quantum standards FIPS 203, 204 and 205, security levels, side-channel and implementation attacks, hybrid key exchange in TLS, certificates and authentication, sizes and speeds, and planning a migration.',
+  },
+  linear_programming: {
+    name: 'Linear Programming',
+    title: 'Linear Programming: Modelling, Simplex and Duality',
+    description: 'Learn linear programming: modelling decisions as an LP, the graphical method and corner points, the simplex method step by step, Big M and two-phase starts, duality and shadow prices, the dual and revised simplex, and sensitivity.',
+  },
+  integer_programming: {
+    name: 'Integer Programming',
+    title: 'Integer Programming: Branch and Bound and Cutting Planes',
+    description: 'Learn integer programming: modelling with integer and binary variables, why rounding an LP fails, LP relaxations and bounds, branch and bound as a tree, Gomory cutting planes, branch and cut, and the knapsack problem.',
+  },
+  nonlinear_optimisation: {
+    name: 'Nonlinear Optimisation',
+    title: 'Nonlinear Optimisation: Gradients, Newton, KKT and Beyond',
+    description: 'Learn nonlinear optimisation: convexity, gradient descent and step size, Newton-Raphson, constraints and the KKT conditions, Lagrange duality and dual ascent, the augmented Lagrangian, and Bayesian optimisation for expensive functions.',
+  },
+  optimisation_applications: {
+    name: 'Optimisation in Practice',
+    title: 'Optimisation in Practice: Portfolios, TSP and Quantum Solvers',
+    description: 'Apply optimisation to portfolio selection, the travelling salesman and capacity planning, write each as a QUBO, and test QAOA and quantum annealing honestly against classical solvers on the same instances.',
+  },
+  crystal_structure: {
+    name: 'Crystal Structure',
+    title: 'Crystal Structure: Bravais Lattices and Reciprocal Space',
+    description: 'Learn crystal structure: crystalline and amorphous solids, Bravais lattices and unit cells, the Wigner-Seitz cell, Miller indices, the reciprocal lattice, Bragg and Laue diffraction, and Brillouin zones.',
+  },
+  phonons: {
+    name: 'Phonons',
+    title: 'Phonons: Lattice Vibrations, Dispersion and Heat Capacity',
+    description: 'Learn phonons: atoms on springs, the monatomic chain and its dispersion relation, group velocity and the speed of sound, the diatomic chain with acoustic and optical branches, quantised vibrations, and Einstein and Debye heat capacities.',
+  },
+  electrons_in_solids: {
+    name: 'Electrons in Solids',
+    title: 'Electrons in Solids: Drude, Bloch and Band Theory',
+    description: 'Learn how electrons move in solids: the Drude model and conductivity, the free electron gas and Fermi energy, the density of states, Bloch’s theorem, the Kronig-Penney model, band gaps, and metals, semiconductors and insulators.',
+  },
+  optical_links: {
+    name: 'Optical Links',
+    title: 'Optical Links: Bands, the ITU Grid and the Power Budget',
+    description: 'Learn optical links end to end: free space and fibre, the O, C and L bands, the ITU wavelength grid, decibels and dBm, a link power budget with losses and margin, and free space beam spread and geometric loss.',
+  },
+  transmitters_and_modulation: {
+    name: 'Transmitters and Modulation',
+    title: 'Optical Transmitters: Lasers, Modulation and QAM',
+    description: 'Learn optical transmitters: LEDs and semiconductor lasers, threshold and the LI curve, rate equations, linewidth and chirp, direct and external modulation with a Mach-Zehnder modulator, and ASK, PSK and QAM constellations.',
+  },
+  receivers_and_noise: {
+    name: 'Receivers and Noise',
+    title: 'Optical Receivers: Noise, Bit Error Rate and Sensitivity',
+    description: 'Learn optical receivers: PIN photodiodes and avalanche photodiodes, noise equivalent power, transimpedance amplifiers, the Q factor and bit error rate, receiver sensitivity, eye diagrams, and coherent detection.',
+  },
+  fibres_and_multiplexing: {
+    name: 'Fibres and Multiplexing',
+    title: 'Optical Fibres: Modes, Dispersion and Multiplexing',
+    description: 'Learn optical fibres: total internal reflection, the wave equation in a fibre, single and multimode fibre and the V number, attenuation, chromatic and modal dispersion, and polarisation, wavelength and time division multiplexing.',
+  },
+  band_theory: {
+    name: 'Band Theory',
+    title: 'Band Theory: Metals, Semiconductors and Quantum Devices',
+    description: 'Learn band theory for quantum technologies: tight binding bands, metals, semiconductors and insulators, effective mass, doping and carriers, the p-n junction, heterostructures and quantum wells, and devices quantum labs rely on.',
+  },
+  correlated_systems_and_magnetism: {
+    name: 'Correlated Systems and Magnetism',
+    title: 'Magnetism and Correlated Electrons: Hall, MR, Faraday, Kerr',
+    description: 'Learn magnetism and correlated electrons: Curie paramagnetism, exchange and mean field ferromagnetism, the Hall effect and carrier density, magnetoresistance, Faraday and Kerr rotation, and the Hubbard model and Mott insulators.',
+  },
+  superconductivity: {
+    name: 'Superconductivity',
+    title: 'Superconductivity: BCS, Ginzburg-Landau, Josephson Junctions',
+    description: 'Learn superconductivity: zero resistance and the Meissner effect, London penetration depth, Cooper pairs and the BCS gap, Ginzburg-Landau theory, flux quantisation, the DC and AC Josephson effects, SQUIDs and the junction in every transmon.',
+  },
+  two_dimensional_materials: {
+    name: 'Two-Dimensional Materials',
+    title: 'Two-Dimensional Materials: Graphene and TMDs',
+    description: 'Learn two-dimensional materials: the honeycomb lattice and tight binding bands, Dirac cones and massless electrons, bilayer and twisted graphene, transition metal dichalcogenides, valleys and excitons, and quantum emitters in 2D hosts.',
+  },
+  topological_matter: {
+    name: 'Topological Matter',
+    title: 'Topological Matter: Berry Phase, Chern Numbers and Edge States',
+    description: 'Learn topological matter: topological invariants, the Berry phase and curvature, the Aharonov-Bohm effect, the SSH chain and its edge states, Chern insulators and the quantum Hall effect, topological insulators and Majorana modes.',
+  },
+  material_growth: {
+    name: 'Growing Quantum Materials',
+    title: 'Growing Quantum Materials: MBE, CVD, MOVPE, PLD and Crystals',
+    description: 'Learn how quantum materials are made: vacuum and flux, molecular beam epitaxy with RHEED oscillations, CVD and MOVPE, pulsed laser deposition, Czochralski and float zone crystal growth, lattice mismatch, defects and isotopic purification.',
+  },
+  turing_machines_and_reversibility: {
+    name: 'Turing Machines and Reversible Computing',
+    title: 'Turing Machines, P vs NP and Reversible Computing',
+    description: 'Learn the classical theory quantum computing builds on: Turing machines, decidability, big-O, the classes P, NP and PSPACE with SAT and reductions, Landauer’s bound, and reversible computing with Toffoli and Fredkin gates.',
+  },
+  nisq_and_roadmap: {
+    name: 'NISQ Processors and the Roadmap',
+    title: 'NISQ, Quantum Advantage Claims and the Fault Tolerance Roadmap',
+    description: 'Learn where quantum computing stands: NISQ processors and their error budgets, quantum advantage claims and their classical replies, the first logical qubits below threshold, and resource estimates for useful fault tolerant algorithms.',
+  },
+  polarisation_optics_and_detectors: {
+    name: 'Polarisation Optics and Detectors',
+    title: 'Polarisation Optics and Detectors for Quantum Communication',
+    description: 'Learn the hardware of a quantum link: polarisation qubits on the Poincare sphere, wave plates and polarising beam splitters, QAM, homodyne and heterodyne detection, and photomultiplier and avalanche photodiode statistics.',
+  },
+  more_qkd_protocols: {
+    name: 'B92, COW and DPS',
+    title: 'B92, COW and DPS: More Quantum Key Distribution Protocols',
+    description: 'Learn three QKD protocols beyond BB84: B92 with two nonorthogonal states and unambiguous discrimination, coherent one-way with its time-bin monitor, and differential phase shift, with key rates against distance and their security proofs.',
+  },
+  quantum_memories: {
+    name: 'Quantum Memories',
+    title: 'Quantum Memories: EIT, Atomic Frequency Combs and DLCZ',
+    description: 'Learn how a photon is stored in matter and read back: efficiency, storage time, bandwidth and multimode capacity, electromagnetically induced transparency and slow light, photon echoes and atomic frequency combs, and DLCZ for repeaters.',
+  },
+  quantum_links: {
+    name: 'Fibre, Free Space and Satellite Links',
+    title: 'Quantum Links: Fibre, Free Space, Satellites and the Internet',
+    description: 'Learn how quantum signals travel: fibre loss and the PLOB bound on repeaterless key rates, twin-field QKD, free space link budgets and turbulence, satellite downlinks and uplinks from Micius, and the stages of a quantum internet.',
+  },
+  rf_and_noise_lab: {
+    name: 'RF, IQ and Noise Measurements',
+    title: 'RF Lab: IQ Modulation, Noise Spectra and Correlation',
+    description: 'A virtual RF and microwave bench for quantum hardware: IQ modulation and demodulation, image rejection and IQ imbalance, resonator readout in the IQ plane, noise spectral density and Allan deviation, and FPGA cross-correlation.',
+  },
+  photon_experiments_lab: {
+    name: 'Single and Entangled Photon Experiments',
+    title: 'Photon Lab: Heralding, HOM, Bell Tests, Tomography and QRNG',
+    description: 'Virtual single and entangled photon experiments: heralded photons from SPDC and the Grangier test, the Hong-Ou-Mandel dip, a CHSH Bell test with accidentals, polarisation tomography, a quantum random number generator and BB84.',
+  },
   photonic_computing: {
     name: 'Linear Optics, KLM and Boson Sampling',
     title: 'Photonic Quantum Computing: Linear Optics and Boson Sampling',

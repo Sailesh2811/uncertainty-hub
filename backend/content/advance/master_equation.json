@@ -1,0 +1,161 @@
+{
+  "id": "master_equation",
+  "title": "The Master Equation",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/MasterEquationChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/optics/masterEquation.js, which builds on src/lib/qm/openSystems.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "master_equation_lab",
+    "section_title": "Master equation bench",
+    "section_subtitle": "Compute golden-rule rates, solve an emitter and its bath exactly beside the Lindblad prediction, and turn a cavity's Q and volume into a Purcell factor.",
+    "try_this": [
+      "In Golden rule, double the coupling and watch the rate grow four times.",
+      "In System and bath, read P(e) at 50 ns and compare it with the Lindblad value.",
+      "In Purcell, raise Q and the volume together and notice the factor does not change."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "me_exp_1",
+      "title": "How the golden-rule rate scales",
+      "goal": "See how the decay rate depends on the coupling and on the density of modes.",
+      "predict": {
+        "question": "You double the coupling g to every mode and keep the mode spacing. What happens to the decay rate Γ?",
+        "options": [
+          "It doubles",
+          "It grows four times",
+          "It does not change"
+        ],
+        "answer": "It grows four times",
+        "explanation": "Γ = 2π|V|²ρ goes as the square of the coupling. Doubling g multiplies Γ by four, from 0.0790 to 0.3158 per ns."
+      },
+      "steps": [
+        "Choose Golden rule. Keep g/2π = 10 MHz and δ/2π = 50 MHz.",
+        "Read Γ = 0.0790 per ns and the lifetime 12.7 ns.",
+        "Set g/2π to 20 MHz. Read Γ = 0.3158 per ns and the lifetime 3.2 ns.",
+        "Set g/2π back to 10 MHz and δ/2π to 25 MHz. Read Γ = 0.1579 per ns and the lifetime 6.3 ns: twice the modes per MHz, twice the rate."
+      ]
+    },
+    {
+      "id": "me_exp_2",
+      "title": "Where the Lindblad equation fails",
+      "goal": "Compare the exact decay of an emitter coupled to a comb of modes with the Lindblad prediction, before and after the bath's memory returns.",
+      "predict": {
+        "question": "The bath modes are 50 MHz apart, so the emitted field comes back after 20 ns. At 50 ns, how does the exact P(e) compare with the Lindblad value?",
+        "options": [
+          "About the same, both close to 0",
+          "Much larger than the Lindblad value",
+          "Exactly 0"
+        ],
+        "answer": "Much larger than the Lindblad value",
+        "explanation": "After 20 ns the field returns and re-excites the emitter. At 50 ns the exact P(e) is 0.831 while exp(−Γt) is 0.019. The Lindblad equation assumes the bath never gives back what it took."
+      },
+      "steps": [
+        "Choose System and bath. Keep N = 41, g/2π = 10 MHz, δ/2π = 50 MHz and t = 10 ns.",
+        "Read the exact P(e) = 0.456 and the Lindblad value 0.454.",
+        "Set t to 50 ns. Read the exact P(e) = 0.831 and the Lindblad value 0.019.",
+        "Read the revival time 20.0 ns and the memory time 0.49 ns.",
+        "Set N to 1 and t to 25 ns. Read the exact P(e) = 0.000: one mode gives a vacuum Rabi oscillation, not a decay."
+      ]
+    },
+    {
+      "id": "me_exp_3",
+      "title": "A cavity speeds up emission",
+      "goal": "Compute the Purcell factor for a cavity and see which of its properties it depends on.",
+      "predict": {
+        "question": "You raise the quality factor Q ten times and the mode volume V ten times. What happens to the Purcell factor?",
+        "options": [
+          "It grows ten times",
+          "It falls ten times",
+          "It stays the same"
+        ],
+        "answer": "It stays the same",
+        "explanation": "F = (3/4π²)(λ/n)³ Q/V depends only on Q/V. Raising both by ten leaves F at 76.0."
+      },
+      "steps": [
+        "Choose Purcell. Set Q to 1,000 and V to 1 (λ/n)³, with a free-space lifetime of 1 ns.",
+        "Read F = 76.0, the new lifetime 13.0 ps and 98.7% into the mode.",
+        "Set Q to 10,000. Read F = 759.9 and the lifetime 1.3 ps.",
+        "Set V to 10 (λ/n)³. Read F = 76.0 again."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "An emitter couples with g/2π = 10 MHz to a comb of modes spaced δ/2π = 50 MHz apart. What is the golden-rule decay rate?",
+      "options": [
+        "About 0.079 per ns, a lifetime of 12.7 ns",
+        "About 0.0126 per ns, a lifetime of 79 ns",
+        "About 0.2 per ns, a lifetime of 5 ns",
+        "About 0.63 per ns, a lifetime of 1.6 ns"
+      ],
+      "answer": "About 0.079 per ns, a lifetime of 12.7 ns",
+      "explanation": "Γ = 2πg²/δ with g = 0.0628 and δ = 0.314 rad/ns gives 0.0790 per ns. A common slip is to use g/δ without squaring the coupling."
+    },
+    {
+      "question": "To first order, the probability of reaching one detuned state grows as t² near resonance. Why does the total probability of leaving into a continuum grow only linearly?",
+      "options": [
+        "The peak's height grows as t² but its width shrinks as 1/t, so its area grows as t",
+        "Higher-order terms cancel the t² growth",
+        "The coupling falls with time",
+        "Only one final state is ever reached"
+      ],
+      "answer": "The peak's height grows as t² but its width shrinks as 1/t, so its area grows as t",
+      "explanation": "Summing over a continuum measures the area under 4V² sin²(Δt/2)/Δ², which is 2πV²t. It is not a higher-order effect; it is the narrowing of the first-order peak."
+    },
+    {
+      "question": "Two transitions have the same dipole, but one has half the frequency of the other. How do their spontaneous emission rates compare?",
+      "options": [
+        "The lower one is 8 times slower",
+        "The lower one is 2 times slower",
+        "The lower one is 4 times slower",
+        "They are equal"
+      ],
+      "answer": "The lower one is 8 times slower",
+      "explanation": "A21 = ω³|d|²/(3πε0ħc³) goes as ω³. Half the frequency gives one eighth of the rate. The ω³ comes from the mode density, ω², and the coupling squared, ω."
+    },
+    {
+      "question": "An emitter sits at the field maximum of a resonant cavity with Q = 1,000 and V = (λ/n)³. What is the Purcell factor?",
+      "options": [
+        "About 76",
+        "About 1,000",
+        "About 7.6",
+        "About 760"
+      ],
+      "answer": "About 76",
+      "explanation": "F = (3/4π²)(λ/n)³ Q/V = 0.0760 × 1,000 = 76.0. The prefactor 3/4π² is easy to forget, which gives 1,000."
+    },
+    {
+      "question": "The Markov approximation in the derivation of the Lindblad equation assumes what?",
+      "options": [
+        "The bath's correlations decay much faster than the system changes",
+        "The bath has no modes near the system's frequency",
+        "The system and bath never become entangled",
+        "The coupling is strong"
+      ],
+      "answer": "The bath's correlations decay much faster than the system changes",
+      "explanation": "Markov compares two time scales: the bath's memory time and 1/Γ. The weak-coupling assumption is the separate Born approximation, and the system does become correlated with the bath."
+    },
+    {
+      "question": "An emitter is coupled to a comb of modes spaced δ apart. What happens near t = 2π/δ?",
+      "options": [
+        "The emitted field returns and the decay stops being exponential",
+        "The emitter has fully decayed",
+        "The decay rate doubles",
+        "Nothing; the decay stays exponential forever"
+      ],
+      "answer": "The emitted field returns and the decay stops being exponential",
+      "explanation": "At 2π/δ every mode is back in phase, which for a long line is the round trip of the light. The bath's memory returns and the emitter can be re-excited, as in the 50 ns reading of the lab."
+    },
+    {
+      "question": "A cavity starts in the Fock state |4⟩ and leaks into a cold bath. At κt = ln 2, what are the mean and variance of the photon number?",
+      "options": [
+        "Mean 2, variance 1",
+        "Mean 2, variance 2",
+        "Mean 4, variance 0",
+        "Mean 2, variance 0"
+      ],
+      "answer": "Mean 2, variance 1",
+      "explanation": "Each photon survives independently with probability ½, so the number is binomial(4, ½): mean 2, variance 4 × ½ × ½ = 1. Variance 2 is the answer for a coherent state with the same mean, which stays Poisson."
+    }
+  ]
+}

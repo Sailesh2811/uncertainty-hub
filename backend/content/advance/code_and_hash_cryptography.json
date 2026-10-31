@@ -1,0 +1,163 @@
+{
+  "id": "code_and_hash_cryptography",
+  "title": "Code- and Hash-Based Cryptography",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/CodeHashCryptoChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/pqc/codeHash.js: toy McEliece on Hamming codes (reusing lib/info/coding.js), a pure-JS SHA-256, Lamport, Winternitz and Merkle. Every key is a toy with no security. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "code_hash_lab",
+    "section_title": "Code and hash bench",
+    "section_subtitle": "Encrypt with a toy McEliece key and break it without the key, sign with a Lamport key and forge after reuse, and climb a Merkle tree.",
+    "try_this": [
+      "On the McEliece bench, move the error to position 7 and run the attack: count the candidate words it tests.",
+      "On the Lamport bench, sign the second message and watch the forgeable fraction jump from 1/256 to 1/16.",
+      "On the Merkle bench, switch to h = 10 and compare the signature size with h = 3."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "chc_exp_1",
+      "title": "Decrypt with the secret, then break the toy without it",
+      "goal": "Encrypt a message with a toy McEliece key, decrypt it with the secret, then recover it with no secret at all by trying error positions.",
+      "predict": {
+        "question": "The toy code has length 7 and one error. At most how many candidate words must an attacker without the key test?",
+        "options": [
+          "8",
+          "128",
+          "About 2 to the power 143"
+        ],
+        "answer": "8",
+        "explanation": "With one error, the attacker tries the ciphertext as it is, then flips each of the 7 positions and checks whether the result is a codeword of G'. That is at most 8 tests. 128 counts all 7-bit words, and 2 to the power 143 is the work for real parameters with 64 errors."
+      },
+      "steps": [
+        "Choose the McEliece bench and the [7,4] code. Keep the message 1011 and the error at position 5.",
+        "Read the public key size, 28 bits, and the ciphertext 0110001.",
+        "Read the decryption with the secret: 1011.",
+        "Press Attack without the key. Read 6 candidate words tested and the recovered message 1011.",
+        "Choose the [15,11] code and read the public key size, 165 bits. Choose [63,57] and read 3,591 bits: the key grows with the code, while one error stays easy to find."
+      ]
+    },
+    {
+      "id": "chc_exp_2",
+      "title": "One signature is safe, two let a forger in",
+      "goal": "Sign with a toy Lamport key, check the signature against another message, then sign a second message with the same key and forge a third.",
+      "predict": {
+        "question": "After the key signs both Pay Bob 10 and Pay Bob 20, what fraction of 8-bit digests can a forger sign?",
+        "options": [
+          "1/256",
+          "1/16",
+          "1/2"
+        ],
+        "answer": "1/16",
+        "explanation": "The two digests, 01011111 and 11011000, differ in 4 rows, so both secrets are known there. The other 4 rows are still pinned, and a forged digest must match them: 1 in 2 to the power 4, which is 1/16. With one signature every row is pinned, which gives 1/256."
+      },
+      "steps": [
+        "Choose the Lamport bench. Read the digest of Pay Bob 10, 01011111, and that the signature verifies: yes.",
+        "Read the same signature checked against Pay Bob 11: no.",
+        "Read the rows with both secrets known, 0 of 8, and the digests forgeable, 1/256.",
+        "Press Also sign Pay Bob 20 with the same key. Read 4 of 8 rows known and 1/16 forgeable.",
+        "Press Try to forge. Read the forged message Pay Mallory 41, the 41 messages tried, and that the forgery verifies: yes."
+      ]
+    },
+    {
+      "id": "chc_exp_3",
+      "title": "Climbing a Merkle tree",
+      "goal": "Check that an authentication path climbs from a leaf to the root, that the wrong leaf fails, and how a taller tree changes the signature.",
+      "predict": {
+        "question": "A tree of height 10 has 1,024 leaves. How many hashes are in one authentication path?",
+        "options": [
+          "10",
+          "512",
+          "1,023"
+        ],
+        "answer": "10",
+        "explanation": "The path holds one sibling per level, and a tree of height h has h levels below the root. 1,023 is the number of inner hashes in the whole tree, which the verifier never needs."
+      },
+      "steps": [
+        "Choose the Merkle bench, h = 3 and leaf 5. Read the root 72305523 and the path 984a2755 14ad473a 25976b81.",
+        "Read that the path climbs to the root: yes.",
+        "Press Present the wrong leaf. Read: no. Press it again to restore the right leaf.",
+        "Read the signatures this tree allows, 8, and the signature size, 2,244 bytes.",
+        "Choose h = 10. Read 10 hashes in the path, 1,024 signatures and 2,468 bytes: 128 times the signatures for 224 more bytes."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "In McEliece, why can the key owner decrypt quickly when an attacker cannot?",
+      "options": [
+        "The owner knows S, G and P, so after undoing P they can decode with the secret code's fast decoder",
+        "The owner knows the error vector e, which is part of the private key",
+        "The public key G' cannot be used to encrypt, only the private G",
+        "The attacker lacks a quantum computer, which decoding requires"
+      ],
+      "answer": "The owner knows S, G and P, so after undoing P they can decode with the secret code's fast decoder",
+      "explanation": "The trapdoor is the code's structure. Undoing P turns the errors into another set of t flips in the secret code, which its decoder removes, and S⁻¹ recovers m. The error vector is chosen fresh for each message, not stored in the key, and anyone can encrypt with G'."
+    },
+    {
+      "question": "Classic McEliece mceliece348864 has n = 3488 and k = 2720. How large is its public key, stored as k(n − k) bits?",
+      "options": [
+        "96 bytes",
+        "1,184 bytes",
+        "261,120 bytes",
+        "1,357,824 bytes"
+      ],
+      "answer": "261,120 bytes",
+      "explanation": "2720 × 768 bits / 8 = 261,120 bytes. 96 bytes is its ciphertext, (n − k)/8. 1,184 bytes is ML-KEM-768's key, and 1,357,824 bytes is the largest McEliece set, mceliece8192128."
+    },
+    {
+      "question": "A Lamport signature signs a 256-bit digest with 32-byte secrets. How large is the signature?",
+      "options": [
+        "256 bytes",
+        "8,192 bytes",
+        "16,384 bytes",
+        "32 bytes"
+      ],
+      "answer": "8,192 bytes",
+      "explanation": "One secret is revealed per digest bit: 256 × 32 = 8,192 bytes. 16,384 bytes is the public key, which holds both hashes for every bit."
+    },
+    {
+      "question": "A Lamport key with a 256-bit digest has signed two different messages. About how many digest bits must a forger still match?",
+      "options": [
+        "None: two signatures reveal the whole key",
+        "About 64",
+        "About 128",
+        "All 256"
+      ],
+      "answer": "About 128",
+      "explanation": "In each row the two digests agree with probability 1/2, and only those rows stay pinned: 256 × 2⁻¹ = 128. The protection halves with each further reuse, to 64 after three and 32 after four, which is why a one-time key must sign once."
+    },
+    {
+      "question": "WOTS+ with w = 16 signs a 32-byte hash. How many chains does a signature reveal?",
+      "options": [
+        "64",
+        "67",
+        "256",
+        "512"
+      ],
+      "answer": "67",
+      "explanation": "64 chains carry the 4-bit digits of the 256-bit hash, and the checksum, at most 64 × 15 = 960, needs 3 more. 64 forgets the checksum, which is what stops a forger hashing a digit forward. 512 is Lamport's secret count."
+    },
+    {
+      "question": "A Merkle tree has height 10. How many signatures can it make, and how many hashes are in each authentication path?",
+      "options": [
+        "1,024 signatures, 10 hashes",
+        "10 signatures, 1,024 hashes",
+        "1,024 signatures, 1,023 hashes",
+        "Unlimited signatures, 10 hashes"
+      ],
+      "answer": "1,024 signatures, 10 hashes",
+      "explanation": "One one-time key per leaf gives 2¹⁰ = 1,024 signatures, and the path holds one sibling per level, 10 in all. 1,023 is the number of inner nodes, which a verifier never needs. Using a leaf twice would reuse a one-time key, so the count is a hard limit."
+    },
+    {
+      "question": "Why is SLH-DSA called stateless, and what does it pay for that?",
+      "options": [
+        "It picks its leaf from the message in a very large hypertree and signs with a few-time scheme, so it needs no counter; its signatures are several kilobytes larger",
+        "It uses no hash functions, so there is nothing to remember; it pays with a larger public key",
+        "It signs each message with a fresh lattice key; it pays with slower verification",
+        "It stores its counter inside the public key; it pays with a public key of several megabytes"
+      ],
+      "answer": "It picks its leaf from the message in a very large hypertree and signs with a few-time scheme, so it needs no counter; its signatures are several kilobytes larger",
+      "explanation": "Stateful schemes such as XMSS and LMS must never repeat a leaf, so a lost or copied counter is a security failure. SLH-DSA chooses a leaf from the message itself in a tree so large that repeats are rare, and its FORS layer tolerates them. SLH-DSA-SHA2-128s signatures are 7,856 bytes, against 2,468 for a height-10 stateful scheme. It is built only from hash functions."
+    }
+  ]
+}

@@ -55,10 +55,9 @@ COURSES = (
         "quantum_measurement_theory", "states_of_light", "phase_space_and_tomography",
         "quantum_photodetection", "entangled_probes", "sensors_in_the_field",
     ), ()),
-    ("materials", "QTM 09", "Introduction to Quantum Materials", (), (
-        "band_theory", "correlated_systems_and_magnetism", "superconductivity",
-        "two_dimensional_materials", "topological_matter", "material_growth",
-    )),
+    ("materials", "QTM 09", "Introduction to Quantum Materials", (
+        "band_theory", "correlated_systems_and_magnetism", "superconductivity", "two_dimensional_materials", "topological_matter", "material_growth",
+    ), ()),
     ("foundations", "QTM 10.1", "Quantum Computation 1: Qubits, Gates and Correlations", (
         "qubits_states", "single_gates", "superposition", "measurement",
         "entanglement", "multi_qubit_system", "gate_decomposition",
@@ -68,69 +67,43 @@ COURSES = (
         "diamond_and_spin_qubits", "cryogenics_and_control",
     ), ()),
     ("complexity", "QTM 10.3", "Quantum Computation 3: Oracles, Search and Complexity", (
-        "deutsch_jozsa", "query_complexity", "grovers_algorithm",
-        "optimality_of_grover", "complexity_classes",
-    ), (
-        "turing_machines_and_reversibility",
-    )),
+        "turing_machines_and_reversibility", "deutsch_jozsa", "query_complexity", "grovers_algorithm", "optimality_of_grover", "complexity_classes",
+    ), ()),
     ("fourier", "QTM 10.4", "Quantum Computation 4: Fourier, Factoring and Variational Algorithms", (
         "qft", "phase_estimation", "shors_algorithm", "vqe", "qaoa", "hhl_algorithm",
     ), ()),
     ("faulttolerance", "QTM 10.5", "Quantum Computation 5: Error Correction and the Road Ahead", (
-        "noise_model", "quantum_error_correction", "surface_code",
-        "fault_tolerant_quantum_computing", "topological_quantum_computing",
-    ), (
-        "nisq_and_roadmap",
-    )),
+        "noise_model", "quantum_error_correction", "surface_code", "fault_tolerant_quantum_computing", "topological_quantum_computing", "nisq_and_roadmap",
+    ), ()),
     ("crypto", "QTM 11", "Introduction to Quantum Communication", (
-        "superdense_coding", "quantum_teleportation", "quantum_key_distribution",
-        "entanglement_based_qkd", "qkd_in_practice", "quantum_repeaters",
-        "quantum_networking",
-    ), (
-        "polarisation_optics_and_detectors", "more_qkd_protocols", "quantum_memories",
-        "quantum_links",
-    )),
+        "polarisation_optics_and_detectors", "superdense_coding", "quantum_teleportation", "quantum_key_distribution", "entanglement_based_qkd", "more_qkd_protocols", "qkd_in_practice", "quantum_memories", "quantum_repeaters", "quantum_networking", "quantum_links",
+    ), ()),
     ("compiling", "QTM 12", "Quantum Technology Lab 2", (
-        "running_on_hardware", "transpilation_and_routing", "pulse_level_control",
-        "benchmarking",
-    ), (
-        "rf_and_noise_lab", "photon_experiments_lab",
-    )),
+        "running_on_hardware", "transpilation_and_routing", "pulse_level_control", "benchmarking", "rf_and_noise_lab", "photon_experiments_lab",
+    ), ()),
     ("applied", "Elective", "Advanced Quantum Algorithms", (
         "variational_quantum_algorithms", "hamiltonian_simulation",
         "quantum_chemistry", "quantum_walks", "adiabatic_computing",
         "measurement_based_computing", "dequantization",
     ), ()),
     ("qml", "Elective", "Classical and Quantum-Assisted Machine Learning", (
-        "quantum_machine_learning",
-    ), (
-        "classical_ml_basics", "neural_networks", "quantum_kernels_and_qsvm",
-        "quantum_neural_networks",
-    )),
+        "classical_ml_basics", "neural_networks", "quantum_machine_learning", "quantum_kernels_and_qsvm", "quantum_neural_networks",
+    ), ()),
     ("pqc", "Elective", "Post-Quantum Cryptography", (
-        "post_quantum_cryptography",
-    ), (
-        "rsa_and_the_quantum_threat", "lattice_cryptography",
-        "code_and_hash_cryptography", "isogeny_and_multivariate",
-        "nist_standards_and_attacks",
-    )),
+        "rsa_and_the_quantum_threat", "post_quantum_cryptography", "lattice_cryptography", "code_and_hash_cryptography", "isogeny_and_multivariate", "nist_standards_and_attacks",
+    ), ()),
     ("optics", "Elective", "Quantum Optics", (
-        "photonic_computing", "bosonic_codes",
-    ), (
-        "field_quantisation", "optical_coherence", "light_matter_interaction",
-        "master_equation",
-    )),
-    ("solidstate", "Elective", "Solid State Physics", (), (
+        "field_quantisation", "optical_coherence", "light_matter_interaction", "master_equation", "photonic_computing", "bosonic_codes",
+    ), ()),
+    ("solidstate", "Elective", "Solid State Physics", (
         "crystal_structure", "phonons", "electrons_in_solids",
-    )),
-    ("optimisation", "Elective", "Optimization Problems", (), (
-        "linear_programming", "integer_programming", "nonlinear_optimisation",
-        "optimisation_applications",
-    )),
-    ("opticalcomm", "Elective", "Optical Communication", (), (
-        "optical_links", "transmitters_and_modulation", "receivers_and_noise",
-        "fibres_and_multiplexing",
-    )),
+    ), ()),
+    ("optimisation", "Elective", "Optimization Problems", (
+        "linear_programming", "integer_programming", "nonlinear_optimisation", "optimisation_applications",
+    ), ()),
+    ("opticalcomm", "Elective", "Optical Communication", (
+        "optical_links", "transmitters_and_modulation", "receivers_and_noise", "fibres_and_multiplexing",
+    ), ()),
 )
 
 

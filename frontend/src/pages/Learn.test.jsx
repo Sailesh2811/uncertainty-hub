@@ -27,6 +27,19 @@ vi.mock('../lib/progress.js', () => ({
   getProgressDB: () => Promise.resolve(state.completed),
 }))
 
+// Every lesson in the curriculum is written now, so no real course has a row
+// in preparation. The page still draws one, so QTM 11 gets a made-up planned
+// lesson here. The course objects are the module's own, so the page's helpers
+// see the row too.
+vi.mock('../lib/courses.js', async (importOriginal) => {
+  const real = await importOriginal()
+  const comms = real.COURSES.find((c) => c.key === 'crypto')
+  comms.outline.push('fixture_planned_lesson')
+  comms.planned.push('fixture_planned_lesson')
+  real.PLANNED_LESSONS.fixture_planned_lesson = { title: 'A Lesson Not Yet Written', covers: 'Nothing yet.' }
+  return real
+})
+
 const { default: Learn } = await import('./Learn.jsx')
 
 const ALL = TRACKS.flatMap((t) => t.lessons.map((l) => l.id))
@@ -61,6 +74,11 @@ const FOUNDATIONS = COURSES.find((c) => c.key === 'foundations')
 const FOURIER = COURSES.find((c) => c.key === 'fourier')
 // Rows in a dialog: written lessons are links, planned ones are not.
 const writtenRows = () => [...document.querySelectorAll('a.learn-lesson')]
+// The two tests that open every course in turn render the whole curriculum,
+// which grows with each course written; at 94 lessons that passed the default
+// 5 s alone. The limit is for the sweep, not a sign of a slow page.
+const SWEEP_TIMEOUT = 30_000
+
 describe('Learn', () => {
   it('shows no count to a signed-in reader until the server has answered', () => {
     state.user = { id: 'u1' }
@@ -137,10 +155,10 @@ describe('Learn', () => {
   })
 
   it('does not strike a course whose written lessons are done while others are in preparation', async () => {
-    const pqc = COURSES.find((c) => c.key === 'pqc')
-    expect(pqc.planned.length).toBeGreaterThan(0)
-    const { container } = await draw({ completed: pqc.lessons })
-    expect(cardOf(container, 'pqc').className).not.toContain('is-complete')
+    const comms = COURSES.find((c) => c.key === 'crypto')
+    expect(comms.planned.length).toBeGreaterThan(0)
+    const { container } = await draw({ completed: comms.lessons })
+    expect(cardOf(container, 'crypto').className).not.toContain('is-complete')
   })
 
   it('opens the course a link names', async () => {
@@ -186,10 +204,10 @@ describe('Learn', () => {
     )
     cleanup()
     // A course with lessons in preparation says how many.
-    await draw({ url: '/learn?course=pqc' })
-    const pqc = COURSES.find((c) => c.key === 'pqc')
+    await draw({ url: '/learn?course=crypto' })
+    const comms = COURSES.find((c) => c.key === 'crypto')
     expect(document.querySelector('.learn-panel-num').textContent).toContain(
-      `${pqc.lessons.length} lesson${pqc.lessons.length === 1 ? '' : 's'}, ${pqc.planned.length} in preparation`
+      `${comms.lessons.length} lesson${comms.lessons.length === 1 ? '' : 's'}, ${comms.planned.length} in preparation`
     )
   })
 
@@ -202,14 +220,14 @@ describe('Learn', () => {
   })
 
   it('shows the AICTE syllabus, planned lessons and references in a course', async () => {
-    await draw({ url: '/learn?course=pqc' })
-    const pqc = COURSES.find((c) => c.key === 'pqc')
-    expect(document.querySelectorAll('.learn-syllabus li')).toHaveLength(pqc.syllabus.length)
+    await draw({ url: '/learn?course=crypto' })
+    const comms = COURSES.find((c) => c.key === 'crypto')
+    expect(document.querySelectorAll('.learn-syllabus li')).toHaveLength(comms.syllabus.length)
     const planned = [...document.querySelectorAll('.learn-lesson.is-planned')]
-    expect(planned).toHaveLength(pqc.planned.length)
+    expect(planned).toHaveLength(comms.planned.length)
     // A planned row is not a link: there is nothing to open yet.
     for (const row of planned) expect(row.tagName).not.toBe('A')
-    expect(document.querySelectorAll('.learn-refs li')).toHaveLength(pqc.references.length)
+    expect(document.querySelectorAll('.learn-refs li')).toHaveLength(comms.references.length)
   })
 
   it('marks each lesson row as complete or up next', async () => {
@@ -234,7 +252,7 @@ describe('Learn', () => {
       }
     }
     for (const id of ALL) expect(isLessonFree(id)).toBe(true)
-  })
+  }, SWEEP_TIMEOUT)
 
   it('badges each lesson with the level it is filed under', async () => {
     await draw({ url: '/learn?course=fourier' })
@@ -262,7 +280,7 @@ describe('Learn', () => {
         expect(rows[i].textContent).toContain(lesson.label)
       })
     }
-  })
+  }, SWEEP_TIMEOUT)
 
   it('draws a figure on every course card', async () => {
     // Adding a course means drawing its figure in components/CourseArt.jsx.

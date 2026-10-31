@@ -632,9 +632,9 @@ export default function QuantumExperimentsChapter({ page = 0 }) {
             In a solid the allowed electron energies form bands. In a
             semiconductor, a filled band and an empty band are separated by
             a band gap E<sub>g</sub> with no allowed energies. A photon can
-            lift an electron across the gap only if hf ≥ E<sub>g</sub>. QTM
-            09&apos;s band theory lesson, in preparation, explains where the
-            bands come from.
+            lift an electron across the gap only if hf ≥ E<sub>g</sub>. The
+            {' '}<LessonLink id="band_theory" /> lesson in QTM 09 explains
+            where the bands come from.
           </p>
           <p>
             So a semiconductor wafer is transparent below the gap and
@@ -846,7 +846,7 @@ export default function QuantumExperimentsChapter({ page = 0 }) {
         deferred={[
           {
             k: 'Where the levels come from',
-            v: <>Discrete levels follow from the Schrödinger equation; the <LessonLink id="postulates_and_dirac" /> and <LessonLink id="one_dimensional_potentials" /> lessons start that story. The hydrogen atom in three dimensions and band theory in solids are taught in QTM 09, in preparation.</>,
+            v: <>Discrete levels follow from the Schrödinger equation; the <LessonLink id="postulates_and_dirac" /> and <LessonLink id="one_dimensional_potentials" /> lessons start that story. Band theory in solids is taught in QTM 09, starting with <LessonLink id="band_theory" />.</>,
           },
           {
             k: 'Single photons',

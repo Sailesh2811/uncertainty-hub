@@ -1,0 +1,162 @@
+{
+  "id": "fibres_and_multiplexing",
+  "title": "Fibres and Multiplexing",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/FibresChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/comm/fibres.js (total internal reflection, slab modes, the V number, attenuation, modal, chromatic and polarisation mode dispersion, the ITU grid). The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "fibre_lab",
+    "section_title": "Fibre bench",
+    "section_subtitle": "Redesign a waveguide and read its V number, budget the dispersion of a link, and count channels on the ITU grid.",
+    "try_this": [
+      "On the Waveguide bench, switch from 1550 nm to 850 nm and watch the fibre become multimode.",
+      "On the Dispersion bench, narrow the source from 0.1 nm to 0.01 nm and read the new bit-rate limit.",
+      "On the WDM bench, halve the grid spacing and switch on two polarisations."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "fb_exp_1",
+      "title": "When a single-mode fibre stops being single-mode",
+      "goal": "Read the V number of a single-mode fibre at three wavelengths, then widen its core.",
+      "predict": {
+        "question": "A fibre is single-mode at 1550 nm. You use it at 850 nm instead. What happens?",
+        "options": [
+          "It carries a few modes",
+          "It stays single-mode",
+          "It guides no light at all"
+        ],
+        "answer": "It carries a few modes",
+        "explanation": "V = (2πa/λ) NA grows as the wavelength shrinks. At 850 nm V rises above 2.405, so higher modes are guided. Every single-mode fibre becomes multimode at short enough wavelengths."
+      },
+      "steps": [
+        "Open the Waveguide bench. Keep n1 = 1.468, n2 = 1.463, core radius 4.10 µm and 1550 nm.",
+        "Read NA = 0.121, acceptance angle 7.0°, V = 2.01 and Single-mode, with a cut-off wavelength of 1,297 nm and a mode field diameter of 10.3 µm.",
+        "Choose 1310 nm. Read V = 2.38: still below 2.405, still single-mode.",
+        "Choose 850 nm. Read V = 3.67 and Multimode, about 7 modes.",
+        "Drag the core radius to 25.00 µm. Read V = 22.37 and about 250 modes: a wide core makes a multimode fibre."
+      ]
+    },
+    {
+      "id": "fb_exp_2",
+      "title": "How a source's width limits the bit rate",
+      "goal": "Budget the chromatic dispersion of a 100 km link and see what the source width and the fibre type change.",
+      "predict": {
+        "question": "You narrow the source from 0.1 nm to 0.01 nm, keeping 100 km of standard fibre. How does the pulse spread change?",
+        "options": [
+          "It becomes ten times smaller",
+          "It becomes a hundred times smaller",
+          "It stays the same"
+        ],
+        "answer": "It becomes ten times smaller",
+        "explanation": "The spread is |D| L Δλ, proportional to the spectral width Δλ. A source ten times narrower spreads pulses ten times less, so it allows a bit rate ten times higher."
+      },
+      "steps": [
+        "Open the Dispersion bench. Choose Standard single-mode, 100 km, source linewidth 0.1 nm and 10 Gb/s.",
+        "Read D = 17.46 ps/(nm km), a spread of 174.6 ps, a bit-rate limit of 2.86 Gb/s and the verdict Too fast for this spread. The 25 ps pulse is 3.70 times wider.",
+        "Choose a source linewidth of 0.01 nm. Read a spread of 17.5 ps, a limit of 28.64 Gb/s and the verdict Fits.",
+        "Choose Dispersion-shifted. Read D = 0.00, no limit from D and the verdict Fits: its zero of dispersion sits at 1550 nm."
+      ]
+    },
+    {
+      "id": "fb_exp_3",
+      "title": "Counting channels and capacity",
+      "goal": "Count ITU grid channels in the C and L bands and add polarisation multiplexing.",
+      "predict": {
+        "question": "You halve the grid spacing in the C band from 100 GHz to 50 GHz. What happens to the number of channels?",
+        "options": [
+          "It about doubles",
+          "It stays the same",
+          "It halves"
+        ],
+        "answer": "It about doubles",
+        "explanation": "The band has a fixed width, 4.38 THz for the C band. Halving the spacing fits about twice as many grid frequencies into it."
+      },
+      "steps": [
+        "Open the WDM bench. Choose C band, 100 GHz, 10 Gb/s per polarisation and One polarisation.",
+        "Read 44 channels and a total capacity of 440 Gb/s.",
+        "Choose 50 GHz. Read 87 channels and 870 Gb/s.",
+        "Choose 100 Gb/s per polarisation and Two (PM). Read 17.40 Tb/s: 87 channels of 200 Gb/s.",
+        "Choose L band. Read 142 channels and 28.40 Tb/s: the L band is wider than the C band."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A fibre has a core of index 1.48 and a cladding of index 1.46. What is its numerical aperture?",
+      "options": [
+        "About 0.24",
+        "About 0.02",
+        "About 0.99",
+        "About 1.47"
+      ],
+      "answer": "About 0.24",
+      "explanation": "NA = √(n1² − n2²) = √(2.1904 − 2.1316) = √0.0588 = 0.2425. Subtracting the indices directly gives 0.02, which is the index step, not the NA."
+    },
+    {
+      "question": "A step-index fibre has V = 1.99 at 1550 nm. What can you say about it at that wavelength?",
+      "options": [
+        "It is single-mode",
+        "It carries about two modes",
+        "It carries no guided mode",
+        "It carries about 1.99² / 2 ≈ 2 modes in each polarisation"
+      ],
+      "answer": "It is single-mode",
+      "explanation": "A step-index fibre is single-mode whenever V is below 2.405. The V²/2 count is a rough rule for multimode fibre with large V, not for V near 2."
+    },
+    {
+      "question": "Why is the loss of silica fibre lowest near 1550 nm?",
+      "options": [
+        "Rayleigh scattering falls as 1/λ⁴ while infrared absorption rises steeply beyond about 1.6 µm",
+        "Glass is perfectly transparent at 1550 nm",
+        "Lasers at 1550 nm are brighter",
+        "The water peak sits at 1550 nm"
+      ],
+      "answer": "Rayleigh scattering falls as 1/λ⁴ while infrared absorption rises steeply beyond about 1.6 µm",
+      "explanation": "Scattering dominates at short wavelengths and molecular absorption at long ones, and the minimum lies between them, near 1550 nm. Glass is never perfectly transparent; the loss there is about 0.17 dB/km. The water peak is near 1383 nm."
+    },
+    {
+      "question": "A source with a 0.1 nm spectral width drives 100 km of fibre with D = 17.5 ps/(nm km). About how much does chromatic dispersion spread each pulse?",
+      "options": [
+        "175 ps",
+        "17.5 ps",
+        "1.75 ns",
+        "17.5 ns"
+      ],
+      "answer": "175 ps",
+      "explanation": "Δτ = |D| L Δλ = 17.5 × 100 × 0.1 = 175 ps. Forgetting the 0.1 nm width gives 1.75 ns; forgetting the length gives 1.75 ps."
+    },
+    {
+      "question": "A fibre has a PMD coefficient of 0.1 ps/√km. What is the mean PMD spread over 400 km?",
+      "options": [
+        "2 ps",
+        "40 ps",
+        "4 ps",
+        "0.4 ps"
+      ],
+      "answer": "2 ps",
+      "explanation": "PMD grows as the square root of length: 0.1 × √400 = 0.1 × 20 = 2 ps. Multiplying by the length itself gives 40 ps, which treats the random delays as if they all added in the same direction."
+    },
+    {
+      "question": "A WDM system in the C band moves from a 100 GHz grid to a 50 GHz grid. What happens to the number of channels?",
+      "options": [
+        "It about doubles, from 44 to 87",
+        "It halves, from 44 to 22",
+        "It stays at 44, since the band is fixed",
+        "It rises by 50"
+      ],
+      "answer": "It about doubles, from 44 to 87",
+      "explanation": "The C band is a fixed 4.38 THz wide, so halving the spacing fits about twice as many grid frequencies. Each channel then has half the spectrum, so the capacity per channel may have to fall."
+    },
+    {
+      "question": "Why can a quantum key distribution link not use an erbium-doped fibre amplifier to reach farther?",
+      "options": [
+        "An amplifier would have to copy unknown quantum states, which the no-cloning theorem forbids, so it adds noise that destroys them",
+        "EDFAs do not work at 1550 nm",
+        "Single photons travel too fast for the amplifier",
+        "Amplifiers only work with multimode fibre"
+      ],
+      "answer": "An amplifier would have to copy unknown quantum states, which the no-cloning theorem forbids, so it adds noise that destroys them",
+      "explanation": "Amplification makes extra photons in the same state, which would copy the quantum state; no-cloning says that cannot be done without disturbing it. EDFAs work very well at 1550 nm for classical light, which is exactly why classical links use them and quantum links cannot."
+    }
+  ]
+}

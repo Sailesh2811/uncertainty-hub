@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
 import LessonLink from '../LessonLink.jsx'
@@ -30,10 +29,12 @@ import ProtocolRecap from './figures/ProtocolRecap.jsx'
 import './chapters.css'
 
 /**
- * Post-Quantum Cryptography, the last lesson of the cryptography course and a
- * research-track chapter: it completes on reading and ends on open questions.
+ * Post-Quantum Cryptography, the overview lesson of the Post-Quantum
+ * Cryptography elective (after rsa_and_the_quantum_threat, before the four
+ * family lessons and nist_standards_and_attacks), and a research-track
+ * chapter: it completes on reading and ends on open questions.
  *
- * The course so far built keys from physics. This chapter is about the other
+ * QKD (QTM 11) builds keys from physics. This chapter is about the other
  * answer to Shor's algorithm, the one actually being deployed: classical
  * public-key schemes built on problems nobody knows how to solve quickly with
  * a quantum computer. The argument runs in four steps.
@@ -56,7 +57,7 @@ import './chapters.css'
 const FIGURES = ['dh', 'mosca', 'grover', 'lwe', 'failure', 'sizes', 'hybrid']
 
 const RECORD = [
-  { k: 'Assumes', v: <><LessonLink id="quantum_key_distribution" /> and <LessonLink id="quantum_repeaters" /> from this course. Shor&apos;s and Grover&apos;s algorithms are used as results, not re-derived; modular arithmetic is explained as it comes</> },
+  { k: 'Assumes', v: <><LessonLink id="rsa_and_the_quantum_threat" /> for RSA and why Shor breaks it, and <LessonLink id="quantum_key_distribution" /> for the comparison in part 07. Shor&apos;s and Grover&apos;s algorithms are used as results, not re-derived; modular arithmetic is explained as it comes</> },
   { k: 'Figures', v: '7, each computed from the arithmetic it shows' },
   { k: 'Practice', v: 'Seven worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and this field\'s open research questions' },
@@ -85,7 +86,7 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
       <ChapterCover
         lessonId="post_quantum_cryptography"
         title="Post-Quantum Cryptography"
-        lede="A large quantum computer would break the public-key cryptography that protects almost every connection on the internet. This course has shown one response: keys from physics. This chapter is the other response, the one being deployed now: classical schemes built on problems a quantum computer is not known to solve quickly."
+        lede="A large quantum computer would break the public-key cryptography that protects almost every connection on the internet. Quantum key distribution is one response: keys from physics. This chapter is the other response, the one being deployed now: classical schemes built on problems a quantum computer is not known to solve quickly."
         meta={RECORD}
       >
         <div className="chapter-outcomes">
@@ -200,8 +201,8 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
             the smallest r with f(x + r) = f(x) for every x. Factoring N reduces
             to the period of a<sup>x</sup> mod N. The discrete logarithm reduces to the
             period of a function of two variables built from g and A. That
-            lesson shows the reduction for factoring; the point here is only
-            the consequence. Both problems fall to the same algorithm, so RSA,
+            lesson and <LessonLink id="rsa_and_the_quantum_threat" /> show the
+            reduction for factoring; the point here is only the consequence. Both problems fall to the same algorithm, so RSA,
             Diffie-Hellman and elliptic-curve cryptography all fall together.
           </p>
           <p>
@@ -530,6 +531,11 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
             (far below one in a billion) while the noise keeps the problem
             hard.
           </p>
+          <p>
+            <LessonLink id="lattice_cryptography" /> takes this further: the
+            lattices behind the problem, the attacks that set real parameters,
+            and how module learning with errors builds ML-KEM and ML-DSA.
+          </p>
         </Prose>
 
         <Figure
@@ -596,6 +602,22 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
             March 2025 NIST selected HQC, based on error-correcting codes, as a
             backup KEM, so that not every key exchange depends on lattices; its
             final standard is expected around 2027.
+          </p>
+          <p>
+            Lattices are one of five families of post-quantum schemes. Each
+            rests on a different problem that is believed hard for quantum
+            computers as well as classical ones:
+          </p>
+          <ul>
+            <li><b>Lattices:</b> learning with errors and related problems. ML-KEM, ML-DSA and FN-DSA. See <LessonLink id="lattice_cryptography" />.</li>
+            <li><b>Codes:</b> decoding a random-looking error-correcting code. Classic McEliece, proposed in 1978, and HQC. See <LessonLink id="code_and_hash_cryptography" />.</li>
+            <li><b>Hashes:</b> inverting a hash function. SLH-DSA. Same lesson.</li>
+            <li><b>Isogenies:</b> finding a map between two elliptic curves. SIKE, a candidate in the competition, was broken in 2022 by a classical attack. See <LessonLink id="isogeny_and_multivariate" />.</li>
+            <li><b>Multivariate:</b> solving systems of quadratic equations. The Rainbow signature, a finalist, was also broken in 2022 by a classical attack. Same lesson.</li>
+          </ul>
+          <p>
+            The two breaks of 2022 are why the standards spread their bets
+            across assumptions rather than trusting one family.
           </p>
           <p>
             The cost is size. A classical X25519 key exchange sends a 32-byte
@@ -675,11 +697,13 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
             IR 8547, published as an initial public draft in November 2024,
             proposes to deprecate RSA and elliptic-curve schemes at
             the 112-bit security level after 2030, and to disallow RSA and
-            elliptic-curve schemes at every security level after 2035.
+            elliptic-curve schemes at every security level after 2035.{' '}
+            <LessonLink id="nist_standards_and_attacks" /> plans such a
+            migration in detail.
           </p>
           <p>
-            Where does QKD fit? <LessonLink id="quantum_key_distribution" /> and
-            the rest of this course showed what it guarantees: a key whose
+            Where does QKD fit? <LessonLink id="quantum_key_distribution" />{' '}
+            showed what it guarantees: a key whose
             secrecy follows from physics rather than from a hard problem. It
             also needs dedicated optical links, trusted nodes beyond a few
             hundred kilometres, and an authenticated classical channel, which
@@ -762,7 +786,7 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The last lesson of this course. The lab below runs the toy LWE scheme, the Mosca calculator and the size comparison. The course capstone, the <Link to="/projects/bb84-quantum-key-distribution" className="lesson-link">BB84 project</Link>, runs the other answer to Shor end to end. The open questions below are as they stood in October 2026.</>}
+        lede={<>The overview of this elective ends here. The lab below runs the toy LWE scheme, the Mosca calculator and the size comparison. Next, <LessonLink id="lattice_cryptography" /> opens the family this chapter used most; the code, hash, isogeny and multivariate families follow, and <LessonLink id="nist_standards_and_attacks" /> closes the elective with the standards, the attacks and migration. The open questions below are as they stood in October 2026.</>}
         settled={[
           'Say which hard problem RSA, Diffie-Hellman and elliptic curves rest on, and why Shor breaks all three.',
           'Apply Mosca\'s inequality to decide whether a migration is already late.',
@@ -773,15 +797,19 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
         deferred={[
           {
             k: 'Lattice cryptanalysis',
-            v: 'The security of ML-KEM and ML-DSA rests on the best known lattice attacks. Choosing parameters from those attacks is a field of its own, and this chapter only named it.',
+            v: <>The security of ML-KEM and ML-DSA rests on the best known lattice attacks. Choosing parameters from those attacks is a field of its own; <LessonLink id="lattice_cryptography" /> begins it.</>,
           },
           {
             k: 'Implementations',
-            v: 'Timing and power side channels, and decryption-failure attacks, target implementations rather than the mathematics. Constant-time code for these schemes is an active area.',
+            v: <>Timing and power side channels, and decryption-failure attacks, target implementations rather than the mathematics. Constant-time code for these schemes is an active area, and <LessonLink id="nist_standards_and_attacks" /> covers the attacks.</>,
           },
           {
             k: 'Quantum resource estimates',
             v: 'The numbers in part 02 come from specific architectures and error models. Better algorithms and codes have lowered them before, and estimates for elliptic curves are a separate line of work.',
+          },
+          {
+            k: 'Further reading',
+            v: 'D. J. Bernstein and T. Lange, Post-quantum cryptography, Nature 549, 188 (2017), a short survey of the families. D. J. Bernstein, J. Buchmann and E. Dahmen (eds.), Post-Quantum Cryptography, Springer, a chapter per family. NIST IR 8413, the status report on the third round of the standardisation process (2022), for why each candidate was chosen or dropped. FIPS 203, 204 and 205 (August 2024), the standards themselves. Regev (2005) for learning with errors, and Gidney (2025) for the resource estimate in part 02.',
           },
         ]}
       />

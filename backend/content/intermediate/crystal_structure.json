@@ -1,0 +1,163 @@
+{
+  "id": "crystal_structure",
+  "title": "Crystal Structure",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/CrystalStructureChapter.jsx rather than from this file. The chapter, its figures and the lab compute with src/lib/solid/crystal.js: 2D Bravais lattices, Wigner-Seitz cells and Brillouin zones, cubic cells, structure factors and powder patterns, and the Ewald construction. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "crystal_lab",
+    "section_title": "Crystal bench",
+    "section_subtitle": "Build any plane lattice with its Wigner-Seitz cell and Brillouin zone, predict the powder pattern of a cubic crystal, and find reflections with the Ewald circle.",
+    "try_this": [
+      "On the Lattice bench, compare the Brillouin zone areas of the square and hexagonal lattices.",
+      "On the Diffraction bench, give copper's lattice constant to the SC, BCC and FCC structures in turn and see where the first line moves.",
+      "On the Ewald bench, drag the incidence angle until the (1, 0) point lands on the circle."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "cs_exp_1",
+      "title": "Real space and k-space",
+      "goal": "See that a smaller cell in real space gives a larger Brillouin zone, and that the two areas always multiply to (2π)².",
+      "predict": {
+        "question": "The hexagonal lattice with a = 1 has a smaller primitive cell (0.866) than the square lattice (1). Is its first Brillouin zone larger or smaller than the square lattice's zone of 39.48?",
+        "options": [
+          "Larger",
+          "Smaller",
+          "The same"
+        ],
+        "answer": "Larger",
+        "explanation": "The zone is a primitive cell of the reciprocal lattice, and its area is (2π)² divided by the real cell area. A smaller real cell gives a larger zone: 39.48 / 0.866 = 45.59."
+      },
+      "steps": [
+        "Open the Lattice bench and choose Square.",
+        "Read Wigner-Seitz sides: 4, Primitive cell area: 1.000 and Brillouin zone area: 39.48.",
+        "Choose Hexagonal. Read Wigner-Seitz sides: 6, Primitive cell area: 0.866 and Brillouin zone area: 45.59.",
+        "Choose Rectangular with Side ratio b/a at 1.5. Read Primitive cell area: 1.500 and Brillouin zone area: 26.32.",
+        "Drag Side ratio b/a to 2.0. Read Primitive cell area: 2.000 and Brillouin zone area: 19.74. Check that Cell area × zone area stays at 39.48 throughout."
+      ]
+    },
+    {
+      "id": "cs_exp_2",
+      "title": "Where the first line falls",
+      "goal": "Give copper's lattice constant to three cubic structures and see which families each one loses.",
+      "predict": {
+        "question": "Copper is FCC. Which family of planes gives its first diffraction line?",
+        "options": [
+          "(100)",
+          "(110)",
+          "(111)"
+        ],
+        "answer": "(111)",
+        "explanation": "In FCC a line appears only when h, k and l are all even or all odd. (100) and (110) mix even and odd, so the waves from the four atoms in the cell cancel, and (111) comes first."
+      },
+      "steps": [
+        "Open the Diffraction bench, choose Copper and keep X-rays at Cu Kα.",
+        "Read First line: (111), First line at 2θ: 43.32° and Missing before it: (100), (110).",
+        "Choose Structure: BCC. Read First line: (110) at 35.08° and Missing before it: (100).",
+        "Choose Structure: Simple cubic. Read First line: (100) at 24.61° and Missing before it: none.",
+        "Choose Structure: FCC again and read a from the first line: 3.615 Å."
+      ]
+    },
+    {
+      "id": "cs_exp_3",
+      "title": "Silicon's missing (200)",
+      "goal": "Find the line the diamond structure removes, and move the whole pattern by changing the X-rays.",
+      "predict": {
+        "question": "Silicon is FCC with a two-atom basis (the diamond structure). FCC allows (200). Does silicon show a (200) line?",
+        "options": [
+          "Yes, because FCC allows it",
+          "No, the second atom of the basis cancels it",
+          "Only with molybdenum X-rays"
+        ],
+        "answer": "No, the second atom of the basis cancels it",
+        "explanation": "The second atom sits a quarter of the way along the cube diagonal. For (200) its wave arrives exactly out of step with the first atom's, so the two cancel. All-even families survive only when h + k + l is a multiple of 4."
+      },
+      "steps": [
+        "On the Diffraction bench, choose Silicon. The structure switches to Diamond.",
+        "Read First line: (111) at 28.44° and Lines below 150°: 8. In the table, the next line is (220) at 47.30°, with no (200).",
+        "Choose Structure: FCC. Notice (200) appears at 32.96°.",
+        "Choose Structure: Diamond again, then X-rays: Mo Kα.",
+        "Read First line at 2θ: 13.01°, Lines below 150°: 9 and a from the first line: 5.431 Å."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "How many atoms does the conventional cell of a body-centred cubic (BCC) crystal hold?",
+      "options": [
+        "1",
+        "2",
+        "4",
+        "9"
+      ],
+      "answer": "2",
+      "explanation": "The 8 corner atoms are each shared by 8 cubes, giving 1, and the centre atom belongs wholly to the cell, giving 1 more. Answering 9 counts every drawn atom as if none were shared."
+    },
+    {
+      "question": "How many Bravais lattices are there in three dimensions?",
+      "options": [
+        "5",
+        "7",
+        "14",
+        "32"
+      ],
+      "answer": "14",
+      "explanation": "Fourteen, grouped into 7 crystal systems. 5 is the count in two dimensions, and 7 is the number of crystal systems, not lattices."
+    },
+    {
+      "question": "Copper is FCC with a = 3.615 Å. What is the spacing of its (111) planes?",
+      "options": [
+        "2.087 Å",
+        "3.615 Å",
+        "1.808 Å",
+        "6.261 Å"
+      ],
+      "answer": "2.087 Å",
+      "explanation": "For a cubic crystal d = a / √(h² + k² + l²) = 3.615 / √3 = 2.087 Å. 1.808 Å is the (200) spacing, a/2, and 6.261 Å multiplies by √3 instead of dividing."
+    },
+    {
+      "question": "With copper Kα X-rays (λ = 1.5406 Å), at what angle 2θ does copper's first diffraction line appear?",
+      "options": [
+        "43.32°",
+        "21.66°",
+        "24.61°",
+        "50.45°"
+      ],
+      "answer": "43.32°",
+      "explanation": "The first allowed family in FCC is (111), with d = 2.087 Å. Bragg's law gives sin θ = 0.369, θ = 21.66° and 2θ = 43.32°. 21.66° is θ, not 2θ, and 24.61° is where a simple cubic (100) line would be."
+    },
+    {
+      "question": "Which of these reflections is missing for a BCC crystal?",
+      "options": [
+        "(100)",
+        "(110)",
+        "(200)",
+        "(211)"
+      ],
+      "answer": "(100)",
+      "explanation": "In BCC a line appears only when h + k + l is even, because the corner and centre atoms then scatter in step. For (100) the sum is 1, so their waves cancel. (110), (200) and (211) all have even sums."
+    },
+    {
+      "question": "What is the reciprocal lattice of a face-centred cubic (FCC) lattice?",
+      "options": [
+        "Body-centred cubic",
+        "Face-centred cubic",
+        "Simple cubic",
+        "Hexagonal"
+      ],
+      "answer": "Body-centred cubic",
+      "explanation": "The reciprocal of FCC with constant a is BCC with constant 4π/a, and the reciprocal of BCC is FCC. Only simple cubic is its own reciprocal type, which is why guessing FCC is the common slip."
+    },
+    {
+      "question": "A one-dimensional chain of atoms has spacing a. Where are the edges of its first Brillouin zone?",
+      "options": [
+        "At k = ±π/a",
+        "At k = ±2π/a",
+        "At k = ±a/2",
+        "At k = ±1/a"
+      ],
+      "answer": "At k = ±π/a",
+      "explanation": "The reciprocal lattice points are at multiples of 2π/a, and the zone edge is halfway to the nearest one, at π/a. ±2π/a is the nearest reciprocal point itself, and ±a/2 is a length, not a wavevector."
+    }
+  ]
+}

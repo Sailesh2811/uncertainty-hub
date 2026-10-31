@@ -63,8 +63,11 @@ def test_a_course_bought_before_the_aicte_reorganisation_still_opens_its_lessons
     assert ent.lesson("quantum_teleportation")  # QTM 11 now
 
 
-def test_a_course_with_no_lessons_yet_is_not_for_sale():
-    assert not valid_item("course", "materials")
+def test_only_a_course_with_written_lessons_is_for_sale():
+    from app.services.course_certificates import COURSES
+    for key, _c, _t, lessons, _p in COURSES:
+        assert valid_item("course", key) == bool(lessons)
+    assert valid_item("course", "materials")
     assert valid_item("course", "mechanics")
 
 

@@ -85,6 +85,32 @@ export const INTERMEDIATE_LESSONS = [
   { id: 'electronics_for_quantum', label: 'Electronics for the Lab' },
   { id: 'experiments_showing_quantum', label: 'Experiments That Show Quantum Nature' },
   { id: 'optical_bench', label: 'The Optical Bench' },
+  // Classical and Quantum-Assisted Machine Learning (Elective, 2026-10-29).
+  { id: 'classical_ml_basics', label: 'Statistical Learning Basics' },
+  { id: 'neural_networks', label: 'Neural Networks' },
+  // Post-Quantum Cryptography (Elective, 2026-10-29).
+  { id: 'rsa_and_the_quantum_threat', label: 'RSA and the Quantum Threat' },
+  // Optimization Problems (Elective, 2026-10-29).
+  { id: 'linear_programming', label: 'Linear Programming' },
+  { id: 'integer_programming', label: 'Integer Programming' },
+  { id: 'nonlinear_optimisation', label: 'Nonlinear Optimisation' },
+  // Solid State Physics (Elective, 2026-10-29).
+  { id: 'crystal_structure', label: 'Crystal Structure' },
+  { id: 'phonons', label: 'Phonons' },
+  { id: 'electrons_in_solids', label: 'Electrons in Solids' },
+  // Optical Communication (Elective, 2026-10-29).
+  { id: 'optical_links', label: 'Optical Links' },
+  { id: 'transmitters_and_modulation', label: 'Transmitters and Modulation' },
+  { id: 'receivers_and_noise', label: 'Receivers and Noise' },
+  { id: 'fibres_and_multiplexing', label: 'Fibres and Multiplexing' },
+  // Introduction to Quantum Materials (QTM 09, 2026-10-29).
+  { id: 'band_theory', label: 'Band Theory' },
+  { id: 'correlated_systems_and_magnetism', label: 'Correlated Systems and Magnetism' },
+  { id: 'material_growth', label: 'Growing Quantum Materials' },
+  // Quantum Computation 3 (QTM 10.3, 2026-10-29).
+  { id: 'turing_machines_and_reversibility', label: 'Turing Machines and Reversible Computing' },
+  // Introduction to Quantum Communication (QTM 11, 2026-10-29).
+  { id: 'polarisation_optics_and_detectors', label: 'Polarisation Optics and Detectors' },
 ]
 
 // The hardware track sits between algorithms and scaling: a reader who can run
@@ -102,6 +128,9 @@ export const HARDWARE_LESSONS = [
   { id: 'sensors_in_the_field', label: 'Sensors in the Field' },
   // Alternative Models of Computation (Course 13).
   { id: 'photonic_computing', label: 'Linear Optics, KLM and Boson Sampling' },
+  // Quantum Technology Lab 2 (QTM 12, 2026-10-29).
+  { id: 'rf_and_noise_lab', label: 'RF, IQ and Noise Measurements' },
+  { id: 'photon_experiments_lab', label: 'Single and Entangled Photon Experiments' },
 ]
 
 export const ADVANCED_LESSONS = [
@@ -141,6 +170,31 @@ export const ADVANCED_LESSONS = [
   { id: 'quantum_measurement_theory', label: 'Quantum Measurement Theory' },
   { id: 'phase_space_and_tomography', label: 'Phase Space and Tomography' },
   { id: 'quantum_photodetection', label: 'Quantum Photodetection' },
+  // Quantum Optics (Elective, 2026-10-29).
+  { id: 'field_quantisation', label: 'Quantising the Field' },
+  { id: 'optical_coherence', label: 'Optical Coherence' },
+  { id: 'light_matter_interaction', label: 'Light and Matter' },
+  { id: 'master_equation', label: 'The Master Equation' },
+  // Classical and Quantum-Assisted Machine Learning (Elective, 2026-10-29).
+  { id: 'quantum_kernels_and_qsvm', label: 'Quantum Kernels and the QSVM' },
+  { id: 'quantum_neural_networks', label: 'Quantum Neural Networks' },
+  // Post-Quantum Cryptography (Elective, 2026-10-29).
+  { id: 'lattice_cryptography', label: 'Lattice-Based Cryptography' },
+  { id: 'code_and_hash_cryptography', label: 'Code- and Hash-Based Cryptography' },
+  { id: 'isogeny_and_multivariate', label: 'Isogeny and Multivariate Cryptography' },
+  { id: 'nist_standards_and_attacks', label: 'NIST Standards in Use' },
+  // Optimization Problems (Elective, 2026-10-29).
+  { id: 'optimisation_applications', label: 'Optimisation in Practice' },
+  // Introduction to Quantum Materials (QTM 09, 2026-10-29).
+  { id: 'superconductivity', label: 'Superconductivity' },
+  { id: 'two_dimensional_materials', label: 'Two-Dimensional Materials' },
+  { id: 'topological_matter', label: 'Topological Matter' },
+  // Quantum Computation 5 (QTM 10.5, 2026-10-29).
+  { id: 'nisq_and_roadmap', label: 'NISQ Processors and the Roadmap' },
+  // Introduction to Quantum Communication (QTM 11, 2026-10-29).
+  { id: 'more_qkd_protocols', label: 'B92, COW and DPS' },
+  { id: 'quantum_memories', label: 'Quantum Memories' },
+  { id: 'quantum_links', label: 'Fibre, Free Space and Satellite Links' },
 ]
 
 export const RESEARCH_LESSONS = [

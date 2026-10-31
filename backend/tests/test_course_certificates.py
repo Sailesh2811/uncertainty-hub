@@ -1,5 +1,6 @@
 """Course certificates: earned by every lesson of the course, dated by the last."""
 
+from app.services import course_certificates as certs
 from app.services.course_certificates import COURSES, course_report, serial_for
 from app.services.lesson_content import _lesson_paths
 
@@ -16,7 +17,6 @@ def by_key(report):
 
 # Looked up by key, not position: Course 0 (the toolkit) sits first.
 LESSONS = {key: ids for key, _c, _t, ids, _p in COURSES}
-PLANNED = {key: ids for key, _c, _t, _l, ids in COURSES}
 
 
 def test_every_lesson_sits_in_exactly_one_course():
@@ -36,18 +36,33 @@ def test_a_course_is_earned_only_when_all_its_lessons_are_done():
     assert done["eligible"] and done["done"] == done["total"] == len(foundations)
 
 
-def test_a_course_with_lessons_in_preparation_is_not_certified():
+# Every planned lesson is written now (2026-10-31), so no real course has a
+# row in preparation. The rule still stands for the next lesson the curriculum
+# plans, so a made-up course holds it: one written lesson, one planned.
+FIXTURE = ("fixture", "QTM 99", "A Course Still Being Written", ("qubits_states",), ("not_written_yet",))
+
+
+def with_fixture(monkeypatch):
+    monkeypatch.setattr(certs, "COURSES", COURSES + (FIXTURE,))
+
+
+def test_no_real_course_is_still_in_preparation():
+    assert all(not planned for *_rest, planned in COURSES)
+
+
+def test_a_course_with_lessons_in_preparation_is_not_certified(monkeypatch):
     # Finishing every written lesson of a course that is still being written
     # must not certify the course: the planned lessons are part of it.
-    key = next(k for k, ids in PLANNED.items() if ids and LESSONS[k])
-    c = by_key(course_report(UID, rows(LESSONS[key])))[key]
-    assert c["done"] == c["total"] and not c["eligible"] and c["serial"] is None
-    assert c["planned"] == len(PLANNED[key])
+    with_fixture(monkeypatch)
+    c = by_key(course_report(UID, rows(FIXTURE[3])))["fixture"]
+    assert c["done"] == c["total"] == 1 and not c["eligible"] and c["serial"] is None
+    assert c["planned"] == 1
 
 
-def test_a_course_with_no_lessons_yet_is_never_eligible():
-    key = next(k for k, ids in LESSONS.items() if not ids)
-    c = by_key(course_report(UID, []))[key]
+def test_a_course_with_lessons_in_preparation_is_never_eligible(monkeypatch):
+    # Every written lesson done is not enough while a planned row remains.
+    with_fixture(monkeypatch)
+    c = by_key(course_report(UID, rows(FIXTURE[3])))["fixture"]
     assert not c["eligible"] and c["issued_on"] is None
 
 

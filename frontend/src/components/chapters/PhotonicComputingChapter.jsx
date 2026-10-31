@@ -30,8 +30,10 @@ import PhotFusion from './figures/PhotFusion.jsx'
 import './chapters.css'
 
 /**
- * Linear Optics, KLM and Boson Sampling, the third lesson of the Alternative
- * Models of Computation course.
+ * Linear Optics, KLM and Boson Sampling, the fifth lesson of the Quantum
+ * Optics elective, after master_equation and before bosonic_codes. Modes and
+ * photons come from field_quantisation, and the HOM dip with delay from
+ * optical_coherence; this chapter links both rather than re-deriving them.
  *
  * Kinds of Qubits said photons do not interact and that their two-qubit
  * gates are probabilistic. This chapter shows why, with the optics written
@@ -57,7 +59,7 @@ import './chapters.css'
 const FIGURES = ['splitter', 'mesh', 'hom', 'dual-rail', 'cz', 'permanent', 'sampler', 'fusion']
 
 const RECORD = [
-  { k: 'Assumes', v: <>One-qubit gates and the Bloch sphere, and for part 07 the cluster states of <LessonLink id="measurement_based_computing" />.</> },
+  { k: 'Assumes', v: <>Modes and photons from <LessonLink id="field_quantisation" />, two-photon interference from <LessonLink id="optical_coherence" />, one-qubit gates and the Bloch sphere, and for part 07 the cluster states of <LessonLink id="measurement_based_computing" />.</> },
   { k: 'Figures', v: '8, each computed live from the linear optics it shows' },
   { k: 'Practice', v: 'Seven worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
@@ -118,7 +120,10 @@ export default function PhotonicComputingChapter({ page = 0 }) {
             An optical mode is a single pattern of the electromagnetic field: a
             beam along one path with one polarisation, frequency and shape. Each
             mode can hold any number of photons. The state |n⟩ of a mode means it
-            holds exactly n photons; |0⟩ is the empty mode, the vacuum.
+            holds exactly n photons; |0⟩ is the empty mode, the vacuum. The{' '}
+            <LessonLink id="field_quantisation" /> lesson derives modes and
+            photon numbers from Maxwell&apos;s equations; here they are taken
+            as given.
           </p>
           <p>
             Linear optics means beam splitters, phase shifters and mirrors. None
@@ -279,7 +284,9 @@ export default function PhotonicComputingChapter({ page = 0 }) {
             the coherence time, is set by the length of the photon. Plotting
             P<sub>c</sub> against δ gives a dip, the Hong-Ou-Mandel dip. Its
             depth measures how identical the photons are, which is how photon
-            sources are tested.
+            sources are tested. The <LessonLink id="optical_coherence" /> lesson
+            derives the same dip from the coherence functions of the two
+            photons; this part needs only the two histories.
           </p>
         </Prose>
 
@@ -883,7 +890,7 @@ export default function PhotonicComputingChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here. The lab below runs a beam splitter with partly distinguishable photons, a boson sampler with exact permanents, and a dual-rail gate. The next lesson, <LessonLink id="bosonic_codes" />, keeps light but uses one mode differently: a qubit hidden in the many photon states of a single oscillator. The course capstone, the <Link to="/projects/cluster-state-mbqc" className="lesson-link">cluster state project</Link>, computes by measurement alone.</>}
+        lede={<>The reading ends here. The lab below runs a beam splitter with partly distinguishable photons, a boson sampler with exact permanents, and a dual-rail gate. The next lesson, <LessonLink id="bosonic_codes" />, keeps light but uses one mode differently: a qubit hidden in the many photon states of a single oscillator. A related project, the <Link to="/projects/cluster-state-mbqc" className="lesson-link">cluster state project</Link>, computes by measurement alone.</>}
         settled={[
           'Write splitters and phases as unitaries on modes, and count the splitters a network needs.',
           'Compute Hong-Ou-Mandel coincidences from a permanent, for any overlap.',
@@ -904,6 +911,10 @@ export default function PhotonicComputingChapter({ page = 0 }) {
           {
             k: 'Photons between machines',
             v: <>Photons are also how separate quantum processors and network nodes are linked, through the same Bell measurement used for fusion. See <LessonLink id="quantum_repeaters" /> and <LessonLink id="qubit_modalities" /> for the platform comparison.</>,
+          },
+          {
+            k: 'Further reading',
+            v: 'Kok et al., Linear optical quantum computing with photonic qubits, Rev. Mod. Phys. 79, 135 (2007), the review. Knill, Laflamme and Milburn, Nature 409, 46 (2001). Reck et al., Phys. Rev. Lett. 73, 58 (1994), and Clements et al., Optica 3, 1460 (2016), for meshes. Aaronson and Arkhipov, The computational complexity of linear optics, Theory of Computing 9, 143 (2013). Bartolucci et al., Fusion-based quantum computation, Nature Communications 14, 912 (2023). Gerry and Knight, Introductory Quantum Optics, on beam splitters and HOM interference.',
           },
         ]}
       />

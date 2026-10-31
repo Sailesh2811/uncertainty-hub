@@ -1,0 +1,160 @@
+{
+  "id": "photon_experiments_lab",
+  "title": "Single and Entangled Photon Experiments",
+  "level": "hardware",
+  "chapter": "Rendered by src/components/chapters/PhotonExperimentsChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/lab/photons.js (a windowed coincidence model of a heralded pair source with seeded Poisson counts, the Grangier anticorrelation parameter, Hong-Ou-Mandel scans, a CHSH test with accidentals, two-photon tomography, a beam splitter random number generator and BB84 on the bench). The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "photon_bench_lab",
+    "section_title": "Photon bench",
+    "section_subtitle": "Six virtual benches with real counting statistics: a heralded pair source with the Grangier gate, a Hong-Ou-Mandel scan, a CHSH Bell test, two-photon tomography, a random number generator and BB84.",
+    "try_this": [
+      "On the Source bench, step the pump from 1 to 100 mW and watch the CAR fall while the Grangier α rises.",
+      "On the Tomography bench, compare linear inversion with maximum likelihood at 50, 200 and 1000 coincidences per setting.",
+      "On the QRNG bench, unbalance the splitter and read how many Toeplitz bits survive.",
+      "Choose Run 2 or Run 3 on any bench to see how much the counts scatter from run to run."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "pbx_exp_1",
+      "title": "Calibrate a pair source, then run the Grangier test",
+      "goal": "Find the accidentals, the CAR, both arm efficiencies and the pair rate from one second of counts, and compute α from heralded counts on a beam splitter.",
+      "predict": {
+        "question": "The pump power is raised ten times, from 10 mW to 100 mW. What happens to the coincidence-to-accidental ratio?",
+        "options": [
+          "It rises about ten times",
+          "It stays about the same",
+          "It falls about ten times"
+        ],
+        "answer": "It falls about ten times",
+        "explanation": "True coincidences grow in proportion to the pump, but accidentals are the product of the two singles rates, so they grow as the pump squared. Their ratio falls as one over the pump: 495 at 10 mW and 50 at 100 mW on this bench."
+      },
+      "steps": [
+        "Open the Source bench, keep Run 1 and set the pump to 10 mW. Read the herald singles N1 250,921, the idler singles N2 200,963, the coincidences Nc 50,047, the accidentals 100.9 and the CAR 495.",
+        "Read the herald arm efficiency 0.249, the idler arm efficiency 0.199 and the pair rate 1.01 × 10⁶ /s. Compare them with the source values 0.25, 0.20 and 10⁶ pairs per second.",
+        "Read the Grangier counts: heralds 2,505,901, herald and A 250,896, herald and B 250,310, and herald, A and B 86. Read α 0.0034 ± 0.0004, far below the classical bound of 1.",
+        "Set the pump to 100 mW. Read the CAR 50 and α 0.0341 ± 0.0004: more pump gives more pairs per window, and two pairs can fire both A and B."
+      ]
+    },
+    {
+      "id": "pbx_exp_2",
+      "title": "Measure a Hong-Ou-Mandel dip",
+      "goal": "Read the visibility and width of the dip, then change how alike the photons are and how long they are.",
+      "predict": {
+        "question": "The 3 nm filters are replaced by 10 nm filters, with the photons still identical. What happens to the dip?",
+        "options": [
+          "It becomes wider and shallower",
+          "It becomes narrower and keeps its depth",
+          "It does not change"
+        ],
+        "answer": "It becomes narrower and keeps its depth",
+        "explanation": "A wider filter passes a broader spectrum, so each photon is shorter, and the dip is as wide as the photons are long: 136.5 µm expected at 3 nm and 40.9 µm at 10 nm. The depth depends on how alike the photons are, which the filter does not change, so the visibility stays at 0.997."
+      },
+      "steps": [
+        "Open the HOM bench, set the filter to 3 nm and the mismatch to 0°. Read far from the dip 20,202, at the bottom 52, the visibility 0.997, the measured width 137.5 µm and the expected width 136.5 µm.",
+        "Set the mismatch to 20°. Read at the bottom 2,405 and the visibility 0.881, close to cos²20° = 0.883.",
+        "Set the mismatch to 45°. Read the visibility 0.501: the photons are half distinguishable, and the dip is no deeper than classical light can make.",
+        "Set the mismatch back to 0° and the filter to 10 nm. Read the measured width 41.4 µm and the expected width 40.9 µm."
+      ]
+    },
+    {
+      "id": "pbx_exp_3",
+      "title": "A Bell test, and what accidentals do to it",
+      "goal": "Measure S with its error for a good source, see accidentals pull it down and subtraction restore it, and find a source too noisy to violate the bound.",
+      "predict": {
+        "question": "A source has visibility 0.70 and no accidentals. Does it violate the CHSH bound S ≤ 2?",
+        "options": [
+          "Yes, clearly",
+          "No, S stays below 2",
+          "Only if the accidentals are subtracted"
+        ],
+        "answer": "No, S stays below 2",
+        "explanation": "S = 2√2 V, which passes 2 only when V is above 1/√2 = 0.707. At V = 0.70 the expected S is 1.980, and the bench measures 1.966 ± 0.009. There are no accidentals to subtract, so subtraction cannot help."
+      },
+      "steps": [
+        "Open the Bell bench, set the visibility to 0.95 and the accidentals to 0 /s. Read S, raw 2.675 ± 0.007, raw S above 2 by 90.8 σ, and E(0°, 22.5°), raw 0.670.",
+        "Set the accidentals to 300 /s. Read S, raw 2.055 ± 0.008, only 7.3 σ above 2, and S with the accidentals subtracted 2.672 ± 0.010.",
+        "Set the accidentals to 0 /s and the visibility to 0.70. Read S, raw 1.966 ± 0.009, which is −3.9 σ from 2: no violation."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Two detectors see unrelated light and count 1.0 × 10⁵ per second each. The coincidence window is 1 ns. How many accidental coincidences per second are expected?",
+      "options": [
+        "10",
+        "1.0 × 10⁵",
+        "0.1",
+        "1000"
+      ],
+      "answer": "10",
+      "explanation": "Accidentals are N1 N2 τ = 10⁵ × 10⁵ × 10⁻⁹ = 10 per second. A common slip is to forget the window, which gives a number with the wrong units, or to take one singles rate times the window, which gives a probability per click rather than a rate."
+    },
+    {
+      "question": "A pair source is pumped twice as hard. In the low-power limit, what happens to its coincidence-to-accidental ratio?",
+      "options": [
+        "It halves",
+        "It doubles",
+        "It stays the same",
+        "It falls four times"
+      ],
+      "answer": "It halves",
+      "explanation": "True coincidences double, but accidentals are the product of two singles rates that each double, so they rise four times. The ratio CAR ≈ 1/(Rτ) halves. Falling four times would be the accidentals alone, not the ratio."
+    },
+    {
+      "question": "A Grangier test gives α = 0.02 ± 0.003. What does it show?",
+      "options": [
+        "The light cannot be described by any classical field",
+        "The light is a laser",
+        "The source is too bright to be useful",
+        "The detectors are inefficient"
+      ],
+      "answer": "The light cannot be described by any classical field",
+      "explanation": "Every classical field gives α ≥ 1 and a laser gives exactly 1, so α = 0.02, many standard errors below 1, rules them all out. Detector efficiency cancels from α, since it appears above and below the line, so a low α says nothing about inefficient detectors."
+    },
+    {
+      "question": "Two otherwise identical photons meet on a 50:50 beam splitter with their polarisations 30° apart. What Hong-Ou-Mandel visibility is expected?",
+      "options": [
+        "0.75",
+        "0.87",
+        "0.50",
+        "1.00"
+      ],
+      "answer": "0.75",
+      "explanation": "The visibility equals the overlap D, and for a polarisation mismatch θ that is cos²θ = cos²30° = 0.75. 0.87 is cos 30°, the amplitude overlap rather than its square."
+    },
+    {
+      "question": "An entangled photon source has visibility V and no accidentals. What is the smallest V for which a CHSH test can exceed S = 2?",
+      "options": [
+        "1/√2, about 0.707",
+        "0.5",
+        "1/2√2, about 0.354",
+        "1"
+      ],
+      "answer": "1/√2, about 0.707",
+      "explanation": "Each correlation shrinks by V, so S = 2√2 V, which passes 2 when V > 1/√2 ≈ 0.707. 0.5 is the classical limit of a Hong-Ou-Mandel visibility, a different experiment."
+    },
+    {
+      "question": "Linear inversion of tomography counts gives a two-photon density matrix with smallest eigenvalue −0.02. What should be reported?",
+      "options": [
+        "A physical estimate, such as maximum likelihood, with error bars",
+        "The matrix as it is, because its fidelity is highest",
+        "Nothing: the experiment failed",
+        "The matrix with the negative eigenvalue set to zero and nothing else changed"
+      ],
+      "answer": "A physical estimate, such as maximum likelihood, with error bars",
+      "explanation": "A negative eigenvalue means a negative probability for some measurement, so the matrix is not a state. It is a normal effect of counting noise near a pure state, not a failure. Maximum likelihood returns the state that best explains the counts. Zeroing one eigenvalue alone breaks the trace of 1; the closest-state method also renormalises."
+    },
+    {
+      "question": "In bench BB84, Bob's half wave plate sits 5° from its correct angle. About what QBER does that alone cause?",
+      "options": [
+        "3%",
+        "0.8%",
+        "9%",
+        "25%"
+      ],
+      "answer": "3%",
+      "explanation": "A half wave plate turned by θ turns the polarisation by 2θ, so the error is sin²2θ = sin²10° = 0.030. Using sin²θ, which forgets the doubling, gives 0.8%. 25% is the signature of an intercept and resend attacker, not of misalignment."
+    }
+  ]
+}

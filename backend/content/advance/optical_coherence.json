@@ -1,0 +1,163 @@
+{
+  "id": "optical_coherence",
+  "title": "Optical Coherence",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/OpticalCoherenceChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/optics/coherence.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "coherence_lab",
+    "section_title": "Coherence bench",
+    "section_subtitle": "Read fringe visibility from g1, run a correlator on thermal, laser and single-atom photons, and scan a Hong-Ou-Mandel dip.",
+    "try_this": [
+      "Set a Lorentzian line with τc = 1 ps and a delay of 1 ps, then switch to Gaussian and compare the visibility.",
+      "Run the correlator on thermal light, then on a laser, then on one atom, and compare the first bin.",
+      "Scan the Hong-Ou-Mandel delay from 0 to 3 ps and watch the coincidences climb from 0 to half the pairs."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "oc_exp_1",
+      "title": "Visibility, linewidth and coherence time",
+      "goal": "See how fringe visibility falls with delay for two line shapes, and how the linewidth follows the coherence time.",
+      "predict": {
+        "question": "You double the coherence time τc of a Lorentzian line from 1 ps to 2 ps. What happens to its linewidth?",
+        "options": [
+          "It halves",
+          "It doubles",
+          "It stays the same"
+        ],
+        "answer": "It halves",
+        "explanation": "For a Lorentzian line Δν = 1/(πτc), so twice the coherence time is half the width: 0.318 THz becomes 0.159 THz. A field that stays in phase longer has a narrower spectrum."
+      },
+      "steps": [
+        "Choose the First order bench and the Lorentzian line. Set τc to 1.0 ps and the delay τ to 1.0 ps.",
+        "Read the visibility 0.368, the linewidth 0.318 THz and the coherence length 299.8 µm.",
+        "Switch to Gaussian. Read the visibility 0.208 and the linewidth 0.664 THz.",
+        "Switch back to Lorentzian and set τc to 2.0 ps. Read the visibility 0.607 and the linewidth 0.159 THz.",
+        "Set the delay to 2.0 ps. Read the visibility 0.368 again: the same fraction of τc gives the same visibility."
+      ]
+    },
+    {
+      "id": "oc_exp_2",
+      "title": "Thermal, laser and one atom on the correlator",
+      "goal": "Turn simulated photon arrival times into g2 and see bunching, a flat line and antibunching.",
+      "predict": {
+        "question": "The correlator histograms the delays between photons from one driven atom. What does the first bin, delays under 0.25 ns, read?",
+        "options": [
+          "Close to 0",
+          "Close to 1",
+          "Close to 2"
+        ],
+        "answer": "Close to 0",
+        "explanation": "After emitting a photon the atom is in its ground state, so it cannot emit a second one straight away. Pairs at very short delays are missing and g2 near zero delay is close to 0."
+      },
+      "steps": [
+        "Choose the Correlator bench, the Thermal source, a counting time of 40 µs and seed 1.",
+        "Read 16068 photons counted, the first bin 1.80 against the theory 1.79, and the last bin 0.99.",
+        "Choose Laser. Read the first bin 0.97 and the last bin 0.99: flat at 1, within the scatter.",
+        "Choose One atom with the drive Ω at 1 per ns. Read the first bin 0.01 against the theory 0.01.",
+        "Set the drive Ω to 3 per ns. Read the first bin 0.06 against the theory 0.09, and notice the bars overshoot 1 near 1 ns: the atom Rabi-oscillates."
+      ]
+    },
+    {
+      "id": "oc_exp_3",
+      "title": "Scanning a Hong-Ou-Mandel dip",
+      "goal": "Measure how coincidences depend on the delay between two photons and on how alike they are.",
+      "predict": {
+        "question": "Two identical photons (D = 1) reach the beam splitter at the same time. How many of 10,000 pairs give a coincidence?",
+        "options": [
+          "None",
+          "About 2,500",
+          "About 5,000"
+        ],
+        "answer": "None",
+        "explanation": "For identical photons at zero delay, the two ways of leaving by different ports cancel exactly, so P = ½(1 − D) = 0. Both photons always leave by the same port."
+      },
+      "steps": [
+        "Choose the Hong-Ou-Mandel bench. Set σ to 0.5 ps, D to 1.0 and the delay to 0.0 ps. Read the probability 0.000 and 0 coincidences.",
+        "Set the delay to 0.5 ps. Read 0.111 and 1108 coincidences.",
+        "Set the delay to 3.0 ps. Read 0.500 and 5010 coincidences: far from the dip the photons act independently.",
+        "Set the delay back to 0.0 ps and D to 0.9. Read 0.050 and 499 coincidences.",
+        "Set D to 0.5. Read 0.250 and 2537 coincidences: the floor classical light could reach. Read the dip width 1.665 ps throughout."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A source has a Lorentzian line with coherence time τc. What fringe visibility does a Michelson with equal arm intensities show at a delay τ = τc?",
+      "options": [
+        "0.37",
+        "0.50",
+        "0.21",
+        "0"
+      ],
+      "answer": "0.37",
+      "explanation": "Visibility is |g1(τ)| = exp(−τ/τc) for a Lorentzian line, so at τ = τc it is e⁻¹ = 0.37. 0.21 is the Gaussian value, and the fringes do not vanish at τc: they fade gradually."
+    },
+    {
+      "question": "A laser line is Lorentzian with a full width of 1 MHz. What is its coherence time?",
+      "options": [
+        "318 ns",
+        "1 µs",
+        "1 ns",
+        "3.18 µs"
+      ],
+      "answer": "318 ns",
+      "explanation": "For a Lorentzian line τc = 1/(πΔν) = 1/(π × 10⁶ Hz) = 318 ns. Taking τc = 1/Δν gives 1 µs, which misses the factor π that this definition of τc carries."
+    },
+    {
+      "question": "A laser and a thermal source are filtered to exactly the same spectrum. Which measurement can tell them apart?",
+      "options": [
+        "The intensity correlation g2(τ)",
+        "The fringe visibility in a Michelson",
+        "The linewidth on a spectrometer",
+        "None: the same spectrum means the same light"
+      ],
+      "answer": "The intensity correlation g2(τ)",
+      "explanation": "Fringe visibility and the spectrum both depend only on g1, which is the same for the two sources. g2 is not: thermal light reads 2 at zero delay and the laser reads 1."
+    },
+    {
+      "question": "Thermal light has g1(τ) with |g1(τc)| = 0.37. What is g2(τc)?",
+      "options": [
+        "1.14",
+        "1.37",
+        "2",
+        "0.14"
+      ],
+      "answer": "1.14",
+      "explanation": "The Siegert relation gives g2 = 1 + |g1|² = 1 + 0.37² = 1.14. Adding |g1| instead of its square gives 1.37."
+    },
+    {
+      "question": "Why does light from a single driven atom have g2(0) = 0?",
+      "options": [
+        "Right after emitting a photon the atom is in its ground state and cannot emit another at once",
+        "The detector cannot resolve two photons that arrive together",
+        "The atom emits photons at perfectly regular times",
+        "The laser driving the atom has g2 = 0"
+      ],
+      "answer": "Right after emitting a photon the atom is in its ground state and cannot emit another at once",
+      "explanation": "The emission leaves the atom in its ground state, and it must be driven back up before it can emit again. The photons are not regular either: at strong drive g2 overshoots 1 before settling."
+    },
+    {
+      "question": "Which result cannot come from any classical light field?",
+      "options": [
+        "g2(0) = 0.2 with g2(τ) = 1 at long delays",
+        "g2(0) = 2 falling to 1 at long delays",
+        "g2(τ) = 1 at every delay",
+        "A fringe visibility of 0.5"
+      ],
+      "answer": "g2(0) = 0.2 with g2(τ) = 1 at long delays",
+      "explanation": "For a classical intensity ⟨I²⟩ ≥ ⟨I⟩², so g2(0) ≥ 1, and g2(τ) ≤ g2(0). A g2(0) below 1 that rises with delay breaks both. Thermal bunching and a flat laser are classical."
+    },
+    {
+      "question": "Two photons with likeness D = 0.9 meet on a 50:50 beam splitter at zero delay. What is the chance they leave by different ports?",
+      "options": [
+        "0.05",
+        "0",
+        "0.45",
+        "0.5"
+      ],
+      "answer": "0.05",
+      "explanation": "P = ½(1 − D) = ½ × 0.1 = 0.05. Only perfectly identical photons give 0; 0.5 is what independent photons give far from the dip."
+    }
+  ]
+}

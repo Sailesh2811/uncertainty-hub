@@ -143,14 +143,17 @@ describe('course lookup', () => {
     // The point of the split: a subject course is allowed to cross levels.
     expect(courseSpan(COURSES[0])).toEqual(['beginner'])
     expect(courseSpan(COURSES.find((c) => c.key === 'foundations'))).toEqual(['beginner', 'intermediate'])
-    // A course with nothing written yet spans nothing.
-    expect(courseSpan(COURSES.find((c) => c.key === 'materials'))).toEqual([])
+    expect(courseSpan(COURSES.find((c) => c.key === 'materials'))).toEqual(['intermediate', 'advance'])
   })
 
+  // Every planned lesson is written now (2026-10-31), but the outline still
+  // knows how to draw one, so a made-up course keeps the rule tested.
   it('lists the outline with planned rows in place', () => {
-    const outline = courseOutline(COURSES.find((c) => c.key === 'pqc'))
-    expect(outline[0]).toMatchObject({ id: 'rsa_and_the_quantum_threat', planned: true })
-    expect(outline.find((r) => r.id === 'post_quantum_cryptography').planned).toBeUndefined()
+    const course = { outline: ['not_written_yet', 'superdense_coding'], lessons: ['superdense_coding'], planned: ['not_written_yet'] }
+    const outline = courseOutline(course)
+    expect(outline[0]).toMatchObject({ id: 'not_written_yet', label: 'not_written_yet', planned: true, track: null })
+    expect(outline[1].id).toBe('superdense_coding')
+    expect(outline[1].planned).toBeUndefined()
   })
 })
 

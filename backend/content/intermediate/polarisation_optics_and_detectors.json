@@ -1,0 +1,160 @@
+{
+  "id": "polarisation_optics_and_detectors",
+  "title": "Polarisation Optics and Detectors",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/PolarisationDetectorsChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/qcomm/polarisation.js (polarisation qubits on the Poincaré sphere, wave plates as rotations, the polarising beam splitter, the passive BB84 receiver, fibre drift, linear against square-law detection, homodyne and heterodyne, and the photon counter click model). The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "polarisation_qubit_lab",
+    "section_title": "Polarisation and detector bench",
+    "section_subtitle": "Send a polarisation qubit through a fibre and a wave plate into a polarising beam splitter, then put a photon counter at the end of a lossy BB84 link and read its clicks and error rate.",
+    "try_this": [
+      "On the Polarisation bench, send H through a half wave plate at each of the four angles and name the output each time.",
+      "Send D through a fibre turn of 20° and measure it in D/A with a half wave plate at 22.5°: the transmitted fraction is no longer 1.",
+      "On the Detector bench, step the channel loss from 0 to 40 dB with the InGaAs SPAD and then the SNSPD, and watch the QBER."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "po_exp_1",
+      "title": "Wave plates as gates",
+      "goal": "Turn H into D, V and R with one wave plate each, and read how a polarising beam splitter splits each output.",
+      "predict": {
+        "question": "H passes a half wave plate at 22.5° and then a polarising beam splitter. What fraction is transmitted?",
+        "options": [
+          "0.25",
+          "0.50",
+          "0.85"
+        ],
+        "answer": "0.50",
+        "explanation": "A half wave plate at 22.5° turns linear light through twice its angle, so H leaves at 45°, which is D. D is half H and half V, so the PBS transmits 0.50. The value 0.85 is cos² 22.5°, what a polariser at 22.5° would pass; it forgets that the plate doubles the angle."
+      },
+      "steps": [
+        "Open the Polarisation bench. Set Alice sends to H, Fibre turn to 0°, Wave plate to Half wave and Fast axis to 22.5°. Read state |D⟩ and transmitted 0.500.",
+        "Set Fast axis to 45°. Read state |V⟩ and transmitted 0.000: the half wave plate at 45° is a NOT gate.",
+        "Set Wave plate to Quarter wave and Fast axis to −45°. Read state |R⟩ and transmitted 0.500.",
+        "Set Alice sends to D and Fast axis to 0°. Read state |R⟩: a quarter wave plate at 0° turns D into R."
+      ]
+    },
+    {
+      "id": "po_exp_2",
+      "title": "Fibre drift and a blind basis",
+      "goal": "Measure D in the D/A basis through a fibre that turns the sphere about S1, and see that the H/V basis does not notice the same turn.",
+      "predict": {
+        "question": "The fibre turns the sphere by 90° about the S1 axis. Alice sends D and Bob measures in D/A. What is his error rate?",
+        "options": [
+          "0%",
+          "25%",
+          "50%"
+        ],
+        "answer": "50%",
+        "explanation": "The error is sin²(Δ/2), and sin² 45° = 0.5. A 90° turn on the sphere carries D onto R or L, which is unbiased in D/A, so Bob's result is a coin toss. The same turn leaves H and V alone, because they lie on the S1 axis."
+      },
+      "steps": [
+        "Set Alice sends to D, Fibre turn to 0°, Wave plate to Half wave and Fast axis to 22.5°: this measures D/A, with D sent to the transmitted port. Read transmitted 1.000.",
+        "Set Fibre turn to 20°. Read transmitted 0.970: an error of 3.02%.",
+        "Set Fibre turn to 90°. Read transmitted 0.500: the D/A result is now random.",
+        "Set Alice sends to H and Wave plate to None, keeping Fibre turn at 90°. Read state |H⟩ and transmitted 1.000: the H/V basis sees no error from this turn."
+      ]
+    },
+    {
+      "id": "po_exp_3",
+      "title": "Detectors at the end of a link",
+      "goal": "Put a gated InGaAs SPAD and then a superconducting nanowire at the end of a BB84 link and compare their click rate, QBER and reach.",
+      "predict": {
+        "question": "At 20 dB of channel loss with μ = 0.5, the InGaAs SPAD gives a QBER of 3.43%. You swap in the SNSPD. What happens to the QBER?",
+        "options": [
+          "It stays at 3.43%, since the loss is the same",
+          "It falls to about 1%, the misalignment error",
+          "It falls to 0%"
+        ],
+        "answer": "It falls to about 1%, the misalignment error",
+        "explanation": "Most of the InGaAs error comes from its 5% afterpulsing, not from the channel. The SNSPD has no afterpulsing and very few dark clicks, so the 1% misalignment error is all that is left. It cannot reach 0% because misalignment is a property of the optics, not of the detector."
+      },
+      "steps": [
+        "Open the Detector bench. Set Detector to InGaAs SPAD, Channel loss to 20 dB and Mean photons μ to 0.5. Read dark clicks per gate 1.00 × 10⁻⁶, gain Q 5.26 × 10⁻⁴ and QBER 3.43%.",
+        "Set Detector to SNSPD. Read gain Q 4.49 × 10⁻³ and QBER 1.00%.",
+        "Set Detector to InGaAs SPAD and Channel loss to 40 dB. Read QBER 11.11%: at this loss the InGaAs link has stopped giving a key.",
+        "Read QBER reaches 11% at 39.9 dB for the InGaAs SPAD, then set Detector to SNSPD and read 70.6 dB."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Linear polarisation at 30° from horizontal meets a polarising beam splitter that transmits H. With what probability is a single photon transmitted?",
+      "options": [
+        "0.75",
+        "0.50",
+        "0.87",
+        "0.25"
+      ],
+      "answer": "0.75",
+      "explanation": "The amplitude along H is cos 30°, so the probability is cos² 30° = 0.75, Malus's law read for one photon. 0.87 is the amplitude, not its square, and 0.25 is the probability of V."
+    },
+    {
+      "question": "What does a half wave plate with its fast axis at 22.5° do to horizontally polarised light?",
+      "options": [
+        "Turns it into diagonal light, D",
+        "Turns it into vertical light, V",
+        "Turns it into circular light, R",
+        "Leaves it horizontal"
+      ],
+      "answer": "Turns it into diagonal light, D",
+      "explanation": "A half wave plate reflects linear light about its fast axis, turning H through twice 22.5°, to 45°. On the sphere it is a 180° turn about the axis at 45°. Circular light needs a quarter wave plate, and V needs the half wave plate at 45°."
+    },
+    {
+      "question": "In a passive BB84 receiver, Alice sends H. What are the probabilities of the H, V, D and A detectors?",
+      "options": [
+        "0.50, 0, 0.25, 0.25",
+        "1, 0, 0, 0",
+        "0.25, 0.25, 0.25, 0.25",
+        "0.50, 0.50, 0, 0"
+      ],
+      "answer": "0.50, 0, 0.25, 0.25",
+      "explanation": "The 50:50 beam splitter sends the photon to each arm with probability one half. In the H/V arm H always gives H; in the D/A arm it gives D or A at random. 1, 0, 0, 0 forgets the beam splitter, and four equal quarters is what R would give."
+    },
+    {
+      "question": "A fibre turns Bob's frame by 20.9° on the Poincaré sphere relative to Alice's. What misalignment error does that give in a basis the turn moves?",
+      "options": [
+        "3.3%",
+        "20.9%",
+        "0.33%",
+        "13%"
+      ],
+      "answer": "3.3%",
+      "explanation": "The error is sin²(Δ/2) = sin² 10.45° = 0.033. The angle is not a percentage, and the error grows with the square of the turn, so small turns cost little and large ones a lot."
+    },
+    {
+      "question": "Why does a QAM receiver need a local oscillator?",
+      "options": [
+        "QAM symbols differ in phase as well as power, and only the beat with a reference reveals the phase",
+        "The oscillator adds energy to the signal photons",
+        "A photodiode cannot respond fast enough without one",
+        "The oscillator removes all shot noise"
+      ],
+      "answer": "QAM symbols differ in phase as well as power, and only the beat with a reference reveals the phase",
+      "explanation": "A photodiode alone is square-law: it reads power and loses phase. The beat term 2√(Ps PLO) cos φ is linear in the signal field and follows its phase. The oscillator does not add photons to the signal, and its own shot noise remains."
+    },
+    {
+      "question": "A coherent state of 10 photons is read by homodyne and by heterodyne. How do the signal-to-noise ratios compare?",
+      "options": [
+        "Homodyne 40 on one quadrature, heterodyne 20 on each of two: 3 dB apart",
+        "Both 40, since the state is the same",
+        "Heterodyne 80, since it reads two quadratures",
+        "Homodyne 10, heterodyne 5"
+      ],
+      "answer": "Homodyne 40 on one quadrature, heterodyne 20 on each of two: 3 dB apart",
+      "explanation": "Homodyne reads one quadrature with the vacuum variance ½, so the SNR is 2n/½ = 40. Heterodyne reads both and each carries one extra unit of vacuum, variance 1, so 20. Reading two non-commuting quadratures costs a factor of two; it does not double the information for free."
+    },
+    {
+      "question": "A gated InGaAs SPAD has a 10 µs dead time and 10⁵ photons a second arrive. About how many does it count?",
+      "options": [
+        "5 × 10⁴ a second",
+        "10⁵ a second",
+        "10⁴ a second",
+        "9 × 10⁴ a second"
+      ],
+      "answer": "5 × 10⁴ a second",
+      "explanation": "The counted rate is R/(1 + Rτ) = 10⁵/(1 + 1) = 5 × 10⁴. Each click blinds the detector for 10 µs, and at 10⁵ a second it is blind half the time. Ignoring the dead time gives 10⁵."
+    }
+  ]
+}

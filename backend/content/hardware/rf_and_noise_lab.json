@@ -1,0 +1,160 @@
+{
+  "id": "rf_and_noise_lab",
+  "title": "RF, IQ and Noise Measurements",
+  "level": "hardware",
+  "chapter": "Rendered by src/components/chapters/RfNoiseLabChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/lab/rf.js (IQ modulation and the image of an imbalanced mixer, digital demodulation, dispersive readout in the IQ plane with seeded shots, noise spectra with Welch averaging, the Allan deviation, cross-correlation and first-order coherence). The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "rf_bench_lab",
+    "section_title": "RF bench",
+    "section_subtitle": "Calibrate the image out of an IQ mixer, choose the integration time of a qubit readout, measure a noise spectrum and an Allan deviation, and find a signal 20 dB under the noise by cross-correlation.",
+    "try_this": [
+      "On the Mixer bench, press Calibrate, then move the correction phase by half a degree and watch the image rejection.",
+      "On the Readout bench, sweep the integration time from 0.25 µs to 8 µs and find where the errors switch from overlap to decay.",
+      "On the Correlation bench, step the samples from 1,000 to 1,000,000 and watch the cross-correlation settle on 0.01."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "rf_exp_1",
+      "title": "Calibrate the image out of an IQ mixer",
+      "goal": "Measure how much image an imbalanced IQ mixer leaks, find which imbalance causes how much of it, and cancel it with a correction on the Q samples.",
+      "predict": {
+        "question": "The bench mixer has 0.5 dB of gain imbalance and 4° of phase skew. Roughly how far below the wanted tone is the image?",
+        "options": [
+          "About 3 dB",
+          "About 27 dB",
+          "About 60 dB"
+        ],
+        "answer": "About 27 dB",
+        "explanation": "For small errors the image rejection is about 4/(ε² + δ²), with ε the gain error (0.059 here) and δ the phase error in radians (0.070). That is about 480, or 26.9 dB. Small imbalances leak a weak image, but nowhere near the 60 dB a calibrated system reaches."
+      },
+      "steps": [
+        "Open the Mixer bench. With the gain imbalance at 0.5 dB, the phase skew at 4° and no correction, read the wanted tone 6.000 GHz, the image tone 5.800 GHz, the image rejection 26.9 dB and the image level −26.9 dBc.",
+        "Set the phase skew to 0° and read the image rejection 30.8 dB. Set the phase skew back to 4° and the gain imbalance to 0 dB, and read the image rejection 29.1 dB.",
+        "Set the gain imbalance back to 0.5 dB. Set the correction gain to 0.95 and the correction phase to −4°, and read the image rejection 50.1 dB.",
+        "Press Calibrate. Read the correction gain 0.94, the correction phase −4.0° and the image rejection 53.3 dB."
+      ]
+    },
+    {
+      "id": "rf_exp_2",
+      "title": "Choose the integration time of a qubit readout",
+      "goal": "Read the two qubit states in the IQ plane and find the integration time that gives the fewest assignment errors.",
+      "predict": {
+        "question": "Going from 1 µs to 2 µs of integration narrows the blobs and raises the fidelity. With T1 = 50 µs, what happens if you go on to 8 µs?",
+        "options": [
+          "The fidelity keeps rising towards 100%",
+          "The fidelity peaks near 2 µs and then falls",
+          "The fidelity does not depend on the integration time"
+        ],
+        "answer": "The fidelity peaks near 2 µs and then falls",
+        "explanation": "Longer integration narrows the blobs as one over the square root of the time, so overlap errors vanish. But an excited qubit can decay during the readout, and that error grows with the time. The two balance at 2.14 µs, where the fidelity is 98.72%; at 8 µs it is back down to 96.30%."
+      },
+      "steps": [
+        "Open the Readout bench with T1 at 50 µs and set the integration time to 1 µs. Read the dispersive shift χ 0.653 MHz, the separation of the points 0.965, the blob width σ 0.250 and the predicted fidelity 96.85%. Read state 0 called 1: 30 of 1000, state 1 called 0: 33 of 1000, and the measured fidelity 96.85%.",
+        "Set the integration time to 2 µs. Read the blob width σ 0.177, the predicted fidelity 98.71%, state 1 called 0: 16 of 1000 and the measured fidelity 98.95%.",
+        "Set the integration time to 8 µs. Read the predicted fidelity 96.30%, state 0 called 1: 0 of 1000 and state 1 called 0: 76 of 1000. Every error now comes from decay.",
+        "Read the best integration time 2.14 µs, 98.72%. Choose T1 200 µs and read the best integration time 2.80 µs, 99.59%."
+      ]
+    },
+    {
+      "id": "rf_exp_3",
+      "title": "Measure noise, and find a signal under it",
+      "goal": "See averaging shrink the scatter of a spectrum, find 1/f noise and drift, and recover a signal 20 dB under the noise by cross-correlation.",
+      "predict": {
+        "question": "Two channels share a signal 20 dB below each channel's own noise. About how many samples does the cross-correlation need before the signal stands about ten standard errors clear?",
+        "options": [
+          "About 1,000",
+          "About 1,000,000",
+          "No number of samples can find it"
+        ],
+        "answer": "About 1,000,000",
+        "explanation": "The independent noise of the two channels averages out of the cross-correlation, so the signal can always be found, but the standard error falls only as one over the square root of the number of samples. With noise 100 times the signal, ten standard errors need about (10 × 100)² = 1,000,000 samples."
+      },
+      "steps": [
+        "Open the Noise bench with White noise. With 1 segment read the white floor 2.07 and the scatter of the floor 1.00. Choose 64 segments and read the white floor 1.99 and the scatter of the floor 0.14.",
+        "Choose 16 segments and White and 1/f. Read below 10 kHz, times the floor 9.04, and the slope, 1 to 10 kHz −0.64.",
+        "Read the Allan deviation at 1 s 0.989 Hz, the smallest Allan deviation 0.143 Hz at 64 s, at 512 s 0.301 Hz, and the model best averaging time 86.6 s.",
+        "Open the Correlation bench. At 1,000 samples read the cross-correlation −0.0523, the standard error 0.0319 and the cross over its error −1.6. At 1,000,000 samples read the auto-correlation of channel 1 1.0108, the cross-correlation 0.0098, the standard error 0.0010 and the cross over its error 9.7."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "An AWG sends I = 0.866 and Q = 0.500 to an IQ mixer. What are the amplitude and phase of the microwave signal it makes?",
+      "options": [
+        "A = 1.366, φ = 0°",
+        "A = 1, φ = 30°",
+        "A = 0.5, φ = 60°",
+        "A = 1, φ = 60°"
+      ],
+      "answer": "A = 1, φ = 30°",
+      "explanation": "I and Q are the real and imaginary parts of the complex amplitude A times e to the iφ. A = √(0.866² + 0.5²) = 1 and tan φ = 0.5/0.866, so φ = 30°. Adding I and Q directly, or reading the angle from I instead of Q, are the common slips."
+    },
+    {
+      "question": "An IQ mixer has its LO at 5.9 GHz and receives I = cos and Q = sin of a 100 MHz tone. Where does its output appear?",
+      "options": [
+        "At 5.8 GHz and 6.0 GHz with equal power",
+        "At 5.9 GHz",
+        "At 6.0 GHz only",
+        "At 5.8 GHz only"
+      ],
+      "answer": "At 6.0 GHz only",
+      "explanation": "Writing a for the IF phase and b for the LO phase, cos a cos b − sin a sin b = cos(a + b): one tone at LO + IF. An ordinary mixer with only I would make both sidebands equally; the 90° pair is what cancels the lower one. Flipping the sign of Q moves the tone to 5.8 GHz."
+    },
+    {
+      "question": "A mixer has a 1% gain error between its I and Q paths and no phase error. About what image rejection does it give?",
+      "options": [
+        "About 20 dB",
+        "About 99 dB",
+        "About 1 dB",
+        "About 46 dB"
+      ],
+      "answer": "About 46 dB",
+      "explanation": "For small errors the image rejection is about 4/(ε² + δ²). With ε = 0.01 and δ = 0 that is 4/10⁻⁴ = 40,000, or 46.0 dB. A 1% error does not mean a 1% image in power: the image power goes as the square of the error."
+    },
+    {
+      "question": "Demodulating 1000 samples of white noise with σ = 1 leaves a noise of 0.0447 on I. How many samples bring it down to about 0.0224?",
+      "options": [
+        "2000",
+        "4000",
+        "1414",
+        "1,000,000"
+      ],
+      "answer": "4000",
+      "explanation": "The noise on I is σ√(2/n), which falls as one over the square root of n. Halving the noise needs four times the samples, 4000. Doubling n only divides the noise by √2, to 0.0316."
+    },
+    {
+      "question": "Why does the assignment fidelity of a dispersive readout fall when the integration time is made much longer than its best value?",
+      "options": [
+        "The blobs grow wider with time",
+        "The resonator stops responding to the qubit",
+        "An excited qubit has more time to decay during the readout",
+        "The threshold between the blobs drifts away"
+      ],
+      "answer": "An excited qubit has more time to decay during the readout",
+      "explanation": "Integrating longer always narrows the blobs, as one over the square root of the time, so the overlap error keeps falling. What grows is the chance that a qubit prepared in 1 relaxes to 0 before the readout ends, which moves its point towards the state 0 blob. On the bench that sets a best time of 2.14 µs for T1 = 50 µs."
+    },
+    {
+      "question": "What is the thermal noise floor kT of a matched load at 300 K, in dBm/Hz?",
+      "options": [
+        "−192.6 dBm/Hz",
+        "−173.8 dBm/Hz",
+        "−30 dBm/Hz",
+        "0.910 dBm/Hz"
+      ],
+      "answer": "−173.8 dBm/Hz",
+      "explanation": "kT = 1.38 × 10⁻²³ × 300 = 4.14 × 10⁻²¹ W per hertz, which is 4.14 × 10⁻¹⁸ mW/Hz, or −173.8 dBm/Hz. −192.6 dBm/Hz is the same load at 4 K, and 0.910 is the Johnson voltage density of 50 Ω at 300 K in nV/√Hz, a different unit."
+    },
+    {
+      "question": "An Allan deviation falls with slope −1/2, reaches a minimum at 64 s, then rises with slope +1/2. What does the rise mean?",
+      "options": [
+        "The white noise has become larger",
+        "The quantity is drifting, so averaging longer makes the estimate worse",
+        "The noise has turned into 1/f noise, which averages down faster",
+        "The measurement now has more samples, so it is more precise"
+      ],
+      "answer": "The quantity is drifting, so averaging longer makes the estimate worse",
+      "explanation": "Slope −1/2 is white noise, which averages down. Slope +1/2 is a random walk: the quantity itself moves, so a longer average mixes in values that have changed. The minimum is the best averaging time; on the bench the model puts it at 86.6 s and the measured curve at 64 s."
+    }
+  ]
+}

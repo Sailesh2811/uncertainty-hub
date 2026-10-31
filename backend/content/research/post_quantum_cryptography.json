@@ -36,7 +36,7 @@
     },
     {
       "id": "objective_4",
-      "description": "Say why Grover only halves the bits of a symmetric key, and why doubling the key cures it."
+      "description": "Say why Grover at best halves the bits of a symmetric key, and why AES-128 is not simply a 64-bit key."
     },
     {
       "id": "objective_5",

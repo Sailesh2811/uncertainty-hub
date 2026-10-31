@@ -1,6 +1,6 @@
 # Quantum Codebook - Application Overview
 
-> **Current roster and schema:** the app now has 90 lessons in five tracks,
+> **Current roster and schema:** the app now has 128 lessons in five tracks (every AICTE course written, none in preparation, 2026-10-31),
 > grouped since 2026-10-29 into 22 courses that follow the AICTE Model
 > Curriculum for the M.Tech in Quantum Technologies (QTM 01 to 12, QTM 10 as
 > five parts, and seven specialisation electives; see the AICTE bullet below

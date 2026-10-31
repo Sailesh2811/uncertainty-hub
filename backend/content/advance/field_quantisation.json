@@ -1,0 +1,166 @@
+{
+  "id": "field_quantisation",
+  "title": "Quantising the Field",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/FieldQuantisationChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/optics/fieldQuantisation.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "field_modes_lab",
+    "section_title": "Field modes bench",
+    "section_subtitle": "Set a cavity and count its modes, compare the vacuum field of three cavities, and measure the Casimir pressure between two mirrors.",
+    "try_this": [
+      "Double the mirror spacing and watch every mode frequency halve.",
+      "Compare the vacuum field of a 3D cavity, a coplanar resonator and an optical microcavity.",
+      "Halve the gap between two mirrors and see the Casimir pressure grow sixteen times."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "fq_exp_1",
+      "title": "The modes of a cavity",
+      "goal": "Find how the mode frequencies depend on the mirror spacing, then compare an exact mode count with the smooth formula.",
+      "predict": {
+        "question": "You double the mirror spacing L from 2.5 cm to 5 cm. What happens to the lowest mode frequency?",
+        "options": [
+          "It halves",
+          "It doubles",
+          "It stays the same",
+          "It falls to a quarter"
+        ],
+        "answer": "It halves",
+        "explanation": "The lowest mode is c/2L, so it goes as 1/L. Twice the spacing gives half the frequency: 5.996 GHz becomes 2.998 GHz, and every other mode moves down with it."
+      },
+      "steps": [
+        "Choose Cavity and set L to 2.5 cm. Read the lowest mode 5.996 GHz and the first five modes 6.00, 11.99, 17.99, 23.98 and 29.98 GHz.",
+        "Set L to 5.0 cm. Read the lowest mode 2.998 GHz, half the value before.",
+        "Set L to 3.0 cm and choose Count up to 30 GHz. Read the exact cube count 156, the formula 226.7 and the ratio 0.688.",
+        "Choose Count up to 200 GHz. Read the exact count 63,508, the formula 67,160 and the ratio 0.946.",
+        "Notice that the ratio climbs towards 1 as the frequency rises: the formula is the large-frequency limit."
+      ]
+    },
+    {
+      "id": "fq_exp_2",
+      "title": "The vacuum field of three cavities",
+      "goal": "Compare the field per photon in three cavities and see how volume sets the coupling to an atom.",
+      "predict": {
+        "question": "Which cavity has the largest vacuum field E1?",
+        "options": [
+          "The optical microcavity",
+          "The 3D microwave cavity",
+          "The coplanar resonator",
+          "All three are the same"
+        ],
+        "answer": "The optical microcavity",
+        "explanation": "E1 = √(ħω/(2 ε0 V)) grows as the volume shrinks and as the frequency rises. The microcavity has both the smallest volume and the highest frequency, so its field is 2.69 × 10⁵ V/m, against 0.555 V/m for the coplanar resonator and 2.05 × 10⁻⁴ V/m for the 3D cavity."
+      },
+      "steps": [
+        "Choose Field per photon and 3D microwave cavity. Read the vacuum field 2.05 × 10⁻⁴ V/m and the coupling 2.62 Hz.",
+        "Choose Coplanar resonator. Read the vacuum field 0.555 V/m and the coupling 7.10 kHz.",
+        "Choose Optical microcavity. Read the vacuum field 2.69 × 10⁵ V/m and the coupling 3.44 GHz.",
+        "Choose Coplanar resonator again and set n to 1. Read the rms field 0.961 V/m, which is √3 times the vacuum field.",
+        "Set n back to 0. With the 3D cavity, read the thermal photons 5.07 × 10⁻⁸ at 20 mK, then choose 300 K and read 892."
+      ]
+    },
+    {
+      "id": "fq_exp_3",
+      "title": "The Casimir pressure",
+      "goal": "Measure how the Casimir pressure between two ideal mirrors depends on the gap.",
+      "predict": {
+        "question": "You halve the gap between the mirrors. By what factor does the pressure change?",
+        "options": [
+          "16 times larger",
+          "2 times larger",
+          "4 times larger",
+          "2 times smaller"
+        ],
+        "answer": "16 times larger",
+        "explanation": "The pressure is π² ħ c / (240 d⁴), so it goes as 1/d⁴. Halving d multiplies it by 2⁴ = 16: 1.30 × 10⁻³ Pa at 1 µm becomes 0.0208 Pa at 500 nm."
+      },
+      "steps": [
+        "Choose Casimir. Set the gap to 1 µm and the plate area to 1 cm². Read the pressure 1.30 × 10⁻³ Pa and the force 1.30 × 10⁻⁷ N.",
+        "Set the gap to 500 nm. Read the pressure 0.0208 Pa, sixteen times larger.",
+        "Set the gap to 100 nm. Read the pressure 13.0 Pa.",
+        "Set the gap to 10 nm. Read the pressure 1.30 × 10⁵ Pa and the fraction of an atmosphere 1.28.",
+        "Notice that ten times smaller gaps give ten thousand times larger pressures."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Two mirrors are 2.5 cm apart. What is the lowest mode frequency between them?",
+      "options": [
+        "About 6.0 GHz",
+        "About 12 GHz",
+        "About 3.0 GHz",
+        "About 0.6 GHz"
+      ],
+      "answer": "About 6.0 GHz",
+      "explanation": "The lowest mode is c/2L = 2.998 × 10⁸ / 0.05 = 5.996 GHz: half a wavelength fits between the mirrors. 12 GHz is the second mode, and 3.0 GHz would need the mirrors 5 cm apart."
+    },
+    {
+      "question": "What is the energy of a quantised mode of frequency f that holds no photons?",
+      "options": [
+        "hf/2",
+        "0",
+        "hf",
+        "kT"
+      ],
+      "answer": "hf/2",
+      "explanation": "Each mode is a quantum harmonic oscillator with energies (n + ½)hf, so with n = 0 it keeps hf/2. Zero is the classical answer; hf is one photon's energy, the size of a step, not the bottom of the ladder."
+    },
+    {
+      "question": "The volume of a cavity mode is made 100 times smaller at the same frequency. What happens to the vacuum field E1?",
+      "options": [
+        "It becomes 10 times larger",
+        "It becomes 100 times larger",
+        "It is unchanged",
+        "It becomes 10 times smaller"
+      ],
+      "answer": "It becomes 10 times larger",
+      "explanation": "E1 = √(ħω/(2 ε0 V)) goes as 1/√V, so 100 times less volume gives 10 times more field. The vacuum energy ħω/2 is the same, squeezed into less space. 100 times would forget the square root."
+    },
+    {
+      "question": "In a large box, how does the number of modes below frequency f change when f doubles?",
+      "options": [
+        "It grows 8 times",
+        "It grows 2 times",
+        "It grows 4 times",
+        "It stays the same"
+      ],
+      "answer": "It grows 8 times",
+      "explanation": "The count is 8π f³ V / 3c³, proportional to f³, so doubling f multiplies it by 2³ = 8. In 3D the modes are points in a sphere whose radius grows with f, and a sphere's volume goes as its radius cubed. 2 times is the 1D answer."
+    },
+    {
+      "question": "Why does the classical Rayleigh-Jeans law predict an infinite energy for light in a box?",
+      "options": [
+        "It gives every mode the energy kT, and there are infinitely many modes at high frequency",
+        "It ignores the zero-point energy of each mode",
+        "It counts only one polarisation per wavevector",
+        "It assumes the walls are perfect mirrors"
+      ],
+      "answer": "It gives every mode the energy kT, and there are infinitely many modes at high frequency",
+      "explanation": "The number of modes per frequency grows as ν², and Rayleigh-Jeans puts kT in each, so the energy grows without limit. Planck's quantisation fixes it: a mode with hν much larger than kT holds almost no photons. Leaving out the zero-point energy is not the cause; Planck's law leaves it out too."
+    },
+    {
+      "question": "The gap between two ideal mirrors is halved. How does the Casimir pressure change?",
+      "options": [
+        "It grows 16 times",
+        "It grows 2 times",
+        "It grows 4 times",
+        "It is unchanged"
+      ],
+      "answer": "It grows 16 times",
+      "explanation": "The pressure is π² ħ c / (240 d⁴), proportional to 1/d⁴, and 2⁴ = 16. At 1 µm it is 1.30 mPa; at 500 nm, 20.8 mPa."
+    },
+    {
+      "question": "Which statement about the vacuum state of one mode is correct?",
+      "options": [
+        "Its average electric field is zero, but its mean square field is not",
+        "Its electric field is exactly zero everywhere",
+        "It contains one photon with half the usual energy",
+        "Its field is zero in a small cavity and nonzero in a large one"
+      ],
+      "answer": "Its average electric field is zero, but its mean square field is not",
+      "explanation": "In the vacuum ⟨E⟩ = 0, but ⟨E²⟩ = E1², because half the zero-point energy ħω/2 is electric. The vacuum holds no photons; the half quantum is not a photon. A smaller cavity makes the vacuum field larger, not zero."
+    }
+  ]
+}

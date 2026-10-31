@@ -56,53 +56,15 @@ export const PLANNED_LESSONS = {
 
 
 
-  band_theory: { title: 'Band Theory', covers: 'Metals, semiconductors and insulators, band structure, and semiconductor devices for quantum technologies.' },
-  correlated_systems_and_magnetism: { title: 'Correlated Systems and Magnetism', covers: 'Para- and ferromagnetism, Hall effect, magnetoresistance, Faraday and Kerr effects.' },
-  superconductivity: { title: 'Superconductivity', covers: 'BCS theory, Ginzburg-Landau, the DC and AC Josephson effects and superconducting devices.' },
-  two_dimensional_materials: { title: 'Two-Dimensional Materials', covers: 'Graphene in single and few layers, and transition metal dichalcogenides.' },
-  topological_matter: { title: 'Topological Matter', covers: 'Topology basics, the Berry phase, the Aharonov-Bohm effect and topological phases.' },
-  material_growth: { title: 'Growing Quantum Materials', covers: 'Molecular beam epitaxy, CVD and MOVPE, pulsed laser deposition and crystal growth.' },
 
-  turing_machines_and_reversibility: { title: 'Turing Machines and Reversible Computing', covers: 'Turing machines, P, NP and PSPACE, and reversible computation.' },
-  nisq_and_roadmap: { title: 'NISQ Processors and the Roadmap', covers: 'Today\'s processors, quantum advantage claims and the roadmap to fault tolerance.' },
 
-  polarisation_optics_and_detectors: { title: 'Polarisation Optics and Detectors', covers: 'Wave plates, polarising beam splitters, QAM, homodyne and heterodyne detection, photomultipliers and APDs.' },
-  more_qkd_protocols: { title: 'B92, COW and DPS', covers: 'The B92, coherent one-way and differential phase shift protocols.' },
-  quantum_memories: { title: 'Quantum Memories', covers: 'Storing a photon\'s state in matter and reading it back.' },
-  quantum_links: { title: 'Fibre, Free Space and Satellite Links', covers: 'Hardware implementations, and the quantum internet.' },
 
-  rf_and_noise_lab: { title: 'RF, IQ and Noise Measurements', covers: 'IQ modulation and demodulation, noise spectra, and FPGA correlation and coherence measurements.' },
-  photon_experiments_lab: { title: 'Single and Entangled Photon Experiments', covers: 'Heralded and entangled photons, Hong-Ou-Mandel, Grangier, a Bell test, tomography, a QRNG and BB84 on the bench.' },
 
-  classical_ml_basics: { title: 'Statistical Learning Basics', covers: 'Regression, classification, support vector machines and backpropagation.' },
-  neural_networks: { title: 'Neural Networks', covers: 'CNN, RNN, GNN and KNN, deep and reinforcement learning, generative and agentic AI.' },
-  quantum_kernels_and_qsvm: { title: 'Quantum Kernels and the QSVM', covers: 'The quantum support vector machine and kernel methods.' },
-  quantum_neural_networks: { title: 'Quantum Neural Networks', covers: 'Quantum backpropagation, QCNN and QRNN, and image, voice and satellite use cases.' },
 
-  rsa_and_the_quantum_threat: { title: 'RSA and the Quantum Threat', covers: 'RSA, and how Shor\'s algorithm breaks it.' },
-  lattice_cryptography: { title: 'Lattice-Based Cryptography', covers: 'Learning with errors, Kyber and Dilithium.' },
-  code_and_hash_cryptography: { title: 'Code- and Hash-Based Cryptography', covers: 'McEliece, and hash-based signatures.' },
-  isogeny_and_multivariate: { title: 'Isogeny and Multivariate Cryptography', covers: 'Isogeny-based and multivariate schemes, and the attacks that broke some.' },
-  nist_standards_and_attacks: { title: 'NIST Standards in Use', covers: 'The NIST recommendations, security analysis, and use in key exchange and authentication.' },
 
-  field_quantisation: { title: 'Quantising the Field', covers: 'Number, coherent and squeezed states of a field mode.' },
-  optical_coherence: { title: 'Optical Coherence', covers: 'First and higher order coherence, operator ordering, Hanbury Brown and Twiss, bunching and antibunching, Hong-Ou-Mandel.' },
-  light_matter_interaction: { title: 'Light and Matter', covers: 'Classical, semiclassical and quantum models; the Rabi and Jaynes-Cummings models.' },
-  master_equation: { title: 'The Master Equation', covers: 'Fermi\'s golden rule and the Born-Markov Lindblad master equation.' },
 
-  crystal_structure: { title: 'Crystal Structure', covers: 'Bravais lattices, unit cells, Wigner-Seitz cells, reciprocal space and Brillouin zones.' },
-  phonons: { title: 'Phonons', covers: 'The 1D lattice and its dispersion, lattices with a basis, optical and acoustic modes.' },
-  electrons_in_solids: { title: 'Electrons in Solids', covers: 'The Drude model, Bloch\'s theorem, density of states and band theory.' },
 
-  linear_programming: { title: 'Linear Programming', covers: 'Modelling, the graphical method, simplex, dual and revised simplex, Big M and two-phase.' },
-  integer_programming: { title: 'Integer Programming', covers: 'Branch and bound, and branch and cut.' },
-  nonlinear_optimisation: { title: 'Nonlinear Optimisation', covers: 'KKT conditions, gradient descent, Newton-Raphson, dual ascent, augmented Lagrangian and Bayesian optimisation.' },
-  optimisation_applications: { title: 'Optimisation in Practice', covers: 'Portfolio optimisation, the travelling salesman and capacity planning, and where QAOA and annealing fit.' },
 
-  optical_links: { title: 'Optical Links', covers: 'Free space and fibre links, the O, C and L bands and the ITU grid, and a power budget.' },
-  transmitters_and_modulation: { title: 'Transmitters and Modulation', covers: 'Lasers and LEDs, rate equations, linewidth, direct and external modulation, ASK, PSK and QAM.' },
-  receivers_and_noise: { title: 'Receivers and Noise', covers: 'Photodetectors, noise equivalent power and transimpedance amplifiers.' },
-  fibres_and_multiplexing: { title: 'Fibres and Multiplexing', covers: 'Wave equations, single and multimode fibre, attenuation, dispersion, and polarisation, wavelength and time multiplexing.' },
 }
 
 const RAW_COURSES = [
