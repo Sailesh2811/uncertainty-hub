@@ -6,14 +6,22 @@
 import axios from 'axios'
 import { authHeaders } from './auth.js'
 
+// Whether the tutor exists is server configuration, fixed for the life of a
+// deploy, so it is asked once per page load and shared by every mount of
+// the dock. A failed ask is not remembered.
+let enabledPromise = null
+
 /** { enabled, anon }: anon is true only on a dev server that lets a signed-out browser talk. */
-export async function tutorEnabled() {
-  try {
-    const res = await axios.get('/api/tutor/status')
-    return { enabled: Boolean(res.data?.enabled), anon: Boolean(res.data?.anon) }
-  } catch {
-    return { enabled: false, anon: false }
+export function tutorEnabled() {
+  if (!enabledPromise) {
+    enabledPromise = axios.get('/api/tutor/status')
+      .then((res) => ({ enabled: Boolean(res.data?.enabled), anon: Boolean(res.data?.anon) }))
+      .catch(() => {
+        enabledPromise = null
+        return { enabled: false, anon: false }
+      })
   }
+  return enabledPromise
 }
 
 export async function askTutor({ lessonId, pageText, messages }, onChunk, signal) {

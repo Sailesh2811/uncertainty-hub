@@ -39,6 +39,8 @@ from app.routes.hardware import router as hardware_router
 from app.routes.billing import router as billing_router
 from app.routes.labs import router as labs_router
 from app.services.worker_pool import get_pool
+from app.services.guard import RequestGuard
+from app.services.http_cache import CachePolicyMiddleware
 from app.simulator.stim_simulator import qiskit_classes
 
 @asynccontextmanager
@@ -55,6 +57,22 @@ async def lifespan(app: FastAPI):
     await pool.shutdown()
 
 app = FastAPI(title="Quantum Codebook API", lifespan=lifespan)
+
+# Middleware order. Starlette wraps each add_middleware around the ones added
+# before it, so the LAST one added is the OUTERMOST and sees the request
+# first. Reading top to bottom here is therefore inside-out:
+#
+#   CachePolicy  (innermost) stamps Cache-Control on each route's answer
+#   RequestGuard             per-address rate limit and request body cap
+#   CORS                     answers preflights and adds CORS headers to
+#                            everything inside it, a 429 or 413 from the
+#                            guard included, so the browser can read it
+#   GZip         (outermost) compresses bodies over its floor
+#
+# The guard sits inside CORS so a refusal still carries
+# Access-Control-Allow-Origin, and a preflight never costs a token.
+app.add_middleware(CachePolicyMiddleware)
+app.add_middleware(RequestGuard)
 
 # Allowed browser origins. This endpoint runs user-submitted Python, so the
 # API must not be callable from arbitrary origins in production. Configure via

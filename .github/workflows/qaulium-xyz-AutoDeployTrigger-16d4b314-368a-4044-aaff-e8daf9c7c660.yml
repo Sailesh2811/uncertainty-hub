@@ -6,8 +6,19 @@ on:
   push:
     branches: 
       [ main ]
+    # Only what reaches the API image: the backend itself and the 3D labs it
+    # serves. A docs or site-only commit used to rebuild and push a new image
+    # (about 300 MB a time into a Basic registry with 10 GB included).
     paths:
-    - '**'
+    - 'backend/**'
+    - 'frontend/labs/**'
+    - 'frontend/src/labs/**'
+    - 'frontend/src/lib/platformCompare.js'
+    - 'frontend/src/components/chapters/figures/*.js'
+    - 'frontend/scripts/build-labs.mjs'
+    - 'frontend/vite.config.js'
+    - 'frontend/package.json'
+    - 'frontend/package-lock.json'
     - '.github/workflows/qaulium-xyz-AutoDeployTrigger-16d4b314-368a-4044-aaff-e8daf9c7c660.yml'
 
   # Allow manual trigger 
@@ -22,7 +33,7 @@ jobs:
 
     steps:
       - name: Checkout to the branch
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       # The 3D labs are served by the API, not the static host (see
       # backend/app/routes/labs.py), so they are built here into

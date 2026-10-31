@@ -53,8 +53,15 @@ export default function HardwareRun({ circuit, deviceNoise }) {
     let alive = true
     const load = () => listHardwareJobs().then(j => { if (alive) setJobs(j) }).catch(() => {})
     load()
-    timer.current = setInterval(() => { if (jobs.some(j => j.status === 'queued' || j.status === 'running')) load() }, POLL_MS)
-    return () => { alive = false; clearInterval(timer.current) }
+    // Polls only while a job is open, and only while the tab is visible: a
+    // tab left open in the background all afternoon would otherwise ask the
+    // server (and IBM, through it) every 15 s for nothing. Coming back to
+    // the tab reloads at once, so the badge is current on return.
+    const hasOpen = () => jobs.some(j => j.status === 'queued' || j.status === 'running')
+    timer.current = setInterval(() => { if (document.visibilityState === 'visible' && hasOpen()) load() }, POLL_MS)
+    const onShow = () => { if (document.visibilityState === 'visible' && hasOpen()) load() }
+    document.addEventListener('visibilitychange', onShow)
+    return () => { alive = false; clearInterval(timer.current); document.removeEventListener('visibilitychange', onShow) }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status?.enabled, user, jobs.some(j => j.status === 'queued' || j.status === 'running')])
 

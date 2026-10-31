@@ -3,13 +3,31 @@
 import axios from 'axios'
 import { authHeaders } from './auth.js'
 
+// The status is asked by every component that can offer a run (the sandbox
+// dock, the multi-qubit lab, the launcher), and each of them mounts afresh
+// on navigation. One answer is reused for a minute across all of them, the
+// same window the server's Cache-Control gives it, so a reader moving
+// between pages costs one request, not one per panel.
+const STATUS_TTL_MS = 60_000
+let statusCache = null
+
 export async function hardwareStatus() {
-  try {
-    const res = await axios.get('/api/hardware/status')
-    return res.data
-  } catch {
-    return { enabled: false }
-  }
+  const now = Date.now()
+  if (statusCache && now - statusCache.at < STATUS_TTL_MS) return statusCache.promise
+  const promise = axios.get('/api/hardware/status')
+    .then((res) => res.data)
+    .catch(() => {
+      // A failure is not remembered: the next mount asks again.
+      statusCache = null
+      return { enabled: false }
+    })
+  statusCache = { at: now, promise }
+  return promise
+}
+
+/** Forget the cached status, after a run that changes the allowance. */
+export function forgetHardwareStatus() {
+  statusCache = null
 }
 
 export async function listHardwareJobs() {
