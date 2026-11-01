@@ -765,7 +765,7 @@ export default function MeasurementBasedChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The lab below builds a linear cluster, measures it one qubit at a time with seeded outcomes, and lets you switch adaptation off to watch the output go wrong. A related project, the <Link to="/projects/cluster-state-mbqc" className="lesson-link">cluster-state MBQC project</Link>, runs a full computation by measurement alone. Next in the elective is <LessonLink id="dequantization" />, which asks of every claimed speedup what the best classical method can do.</>}
+        lede={<>The lab below builds a linear cluster, measures it one qubit at a time with seeded outcomes, and lets you switch adaptation off to watch the output go wrong. A related project, the <Link to="/projects/cluster-state-mbqc" className="lesson-link">cluster-state MBQC project</Link>, runs a full computation by measurement alone. Next in the course is <LessonLink id="dequantization" />, which asks of every claimed speedup what the best classical method can do.</>}
         settled={[
           'Build a graph state and write its stabilizers.',
           <>Derive X<sup>m</sup> H Rz(θ)|ψ⟩ for one measurement.</>,

@@ -9,6 +9,8 @@ import RouteMeta from './components/RouteMeta'
 // /lesson) are only downloaded when that route is actually visited. This keeps
 // the initial bundle for the home page small.
 const Learn = lazy(() => import('./pages/Learn'))
+const QPathHome = lazy(() => import('./pages/QPathHome'))
+const QPathChapter = lazy(() => import('./pages/QPathChapter'))
 const Lesson = lazy(() => import('./pages/Lesson'))
 const About = lazy(() => import('./pages/About'))
 const Compiler = lazy(() => import('./pages/Compiler'))
@@ -118,10 +120,11 @@ export default function App() {
                 signed-in free account may open past that is the paywall's
                 question (lib/entitlements.js, app/services/entitlements.py). */}
             <Route element={<RequireAuth />}>
-              {/* Q-Path is off while Learn follows the AICTE curriculum
-                  (2026-10-29). The page is kept; restore this route to bring
-                  it back. */}
-              <Route path="path" element={<Navigate to="/learn" replace />} />
+              {/* Q-Path (2026-10-31 redesign) is its own visual course for
+                  complete beginners, not a map over /learn. The old map page
+                  (pages/QPath.jsx) is kept but no longer routed. */}
+              <Route path="path" element={<QPathHome />} />
+              <Route path="path/:chapter" element={<QPathChapter />} />
               <Route path="learn" element={<Learn />} />
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="settings" element={<Settings />} />

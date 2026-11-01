@@ -93,7 +93,7 @@ describe('MaterialGrowthChapter', () => {
     expect(seen).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
   }, 30000)
 
-  it('puts the cover first and the exit, which closes QTM 09, on the practice page', () => {
+  it('puts the cover first and the exit, which closes the Quantum Materials course, on the practice page', () => {
     const pages = chapterPagesFor(LESSON)
     const first = render(<MaterialGrowthChapter page={0} />)
     expect(first.container.textContent).toContain(lessonPlace(LESSON))
@@ -106,7 +106,7 @@ describe('MaterialGrowthChapter', () => {
     const last = render(<MaterialGrowthChapter page={pages.length - 1} />)
     const text = last.container.textContent
     expect(text).toContain('Where this leaves you')
-    expect(text).toContain('so does QTM 09')
+    expect(text).toContain('so does the Quantum Materials course')
     expect(text).toContain('Further reading')
     for (const id of ['diamond_and_spin_qubits', 'superconducting_chip', 'qubit_modalities']) {
       expect(last.container.querySelector(`a[href="/lesson/${id}"]`)).not.toBeNull()

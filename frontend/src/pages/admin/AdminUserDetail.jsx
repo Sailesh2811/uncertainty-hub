@@ -155,6 +155,9 @@ export default function AdminUserDetail() {
                 : user.role === 'admin'
                   ? <Pill tone="accent">administrator</Pill>
                   : <Pill>learner</Pill>}
+              {user.plan === 'pro'
+                ? <Pill tone="accent">pro{user.plan_until ? ` until ${new Date(user.plan_until).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}</Pill>
+                : <Pill>free plan</Pill>}
               <span className="admin-dim">Joined {timeAgo(user.created_at)}</span>
               <span className="admin-mono admin-dim">{user.user_id}</span>
             </p>

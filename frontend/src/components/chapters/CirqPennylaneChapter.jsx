@@ -803,7 +803,7 @@ export default function CirqPennylaneChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here, and so does QTM 05. The lab below holds five short programs in Cirq and PennyLane to finish and run. From here, write and save longer programs in the <Link to="/compiler" className="lesson-link">Compiler</Link>, which runs Qiskit, Cirq, PennyLane and QuTiP, and take a circuit further in the <Link to="/projects" className="lesson-link">projects</Link>.</>}
+        lede={<>The reading ends here, and so does the Programming course. The lab below holds five short programs in Cirq and PennyLane to finish and run. From here, write and save longer programs in the <Link to="/compiler" className="lesson-link">Compiler</Link>, which runs Qiskit, Cirq, PennyLane and QuTiP, and take a circuit further in the <Link to="/projects" className="lesson-link">projects</Link>.</>}
         settled={[
           'Say what Qiskit, Cirq and PennyLane are each built for.',
           'Build, run and simulate a circuit in Cirq.',

@@ -758,7 +758,7 @@ export default function PhononsChapter({ page = 0 }) {
             couple superconducting qubits to mechanical resonators and store
             quantum states as single phonons. Phonons are also the glue in
             conventional superconductivity, which the Quantum Materials
-            course (QTM 09) takes up in <LessonLink id="superconductivity" />.
+            course takes up in <LessonLink id="superconductivity" />.
           </p>
         </Prose>
 
@@ -873,7 +873,7 @@ export default function PhononsChapter({ page = 0 }) {
           },
           {
             k: 'Phonons and electrons',
-            v: <>Electrons scattering off phonons set the resistance of a metal, taught in <LessonLink id="electrons_in_solids" />. Phonon-mediated pairing in superconductors is taught in <LessonLink id="superconductivity" />, part of QTM 09.</>,
+            v: <>Electrons scattering off phonons set the resistance of a metal, taught in <LessonLink id="electrons_in_solids" />. Phonon-mediated pairing in superconductors is taught in <LessonLink id="superconductivity" />, part of the Quantum Materials course.</>,
           },
           {
             k: 'Further reading',

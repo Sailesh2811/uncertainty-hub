@@ -477,7 +477,7 @@ export default function QuantumChemistryChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>Every open question below is one this chapter's own figures ran into directly, which is why it belongs here rather than in a closing paragraph. The elective capstone, the <Link to="/projects/vqe-ground-state-chemistry" className="lesson-link">VQE ground state project</Link>, runs this calculation for H2 and LiH. Next in the elective is <LessonLink id="quantum_walks" />.</>}
+        lede={<>Every open question below is one this chapter's own figures ran into directly, which is why it belongs here rather than in a closing paragraph. The course capstone, the <Link to="/projects/vqe-ground-state-chemistry" className="lesson-link">VQE ground state project</Link>, runs this calculation for H2 and LiH. Next in the course is <LessonLink id="quantum_walks" />.</>}
         settled={[
           'Write down a molecular Hamiltonian and say what the Born-Oppenheimer approximation removed from it.',
           'Name correlation energy as the target, and show with a real calculation that the mean-field answer misses it by more than chemistry can tolerate.',

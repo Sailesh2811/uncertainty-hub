@@ -83,7 +83,10 @@ def catalogue():
         "enabled": billing.enabled(),
         "key_id": razorpay.key_id() if billing.enabled() else None,
         "packs": [{"key": k, "credits": c, "amount_paise": a} for k, (c, a) in billing.PACKS.items()],
-        "plans": [{"key": p, "amount_paise": billing.PRO_DISPLAY[p]} for p in billing.plans_available()],
+        "plans": [
+            {"key": p, "amount_paise": billing.PRO_DISPLAY[p], "list_paise": billing.PRO_LIST_DISPLAY.get(p)}
+            for p in billing.plans_available()
+        ],
         "meters": meters,
         # What credits unlock one at a time, and what is free (0017).
         "unlocks": unlocks,

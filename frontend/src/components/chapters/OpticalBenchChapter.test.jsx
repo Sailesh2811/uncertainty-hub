@@ -82,7 +82,7 @@ describe('OpticalBenchChapter', () => {
     expect(seen).toEqual([1, 2, 3, 4, 5, 6, 7])
   })
 
-  it('puts the cover on the first page, and on the practice page an exit that ends QTM 06 and points on', () => {
+  it('puts the cover on the first page, and on the practice page an exit that ends the first lab course and points on', () => {
     const pages = chapterPagesFor(LESSON)
     const first = render(<OpticalBenchChapter page={0} />)
     expect(first.container.textContent).toContain(lessonPlace(LESSON))
@@ -91,7 +91,7 @@ describe('OpticalBenchChapter', () => {
 
     const last = render(<OpticalBenchChapter page={pages.length - 1} />)
     expect(last.container.textContent).toContain('Where this leaves you')
-    expect(last.container.textContent).toContain('so does QTM 06')
+    expect(last.container.textContent).toContain('so does the first lab course')
     for (const id of ['quantum_key_distribution', 'photonic_computing', 'states_of_light']) {
       expect(last.container.querySelector(`a[href="/lesson/${id}"]`)).not.toBeNull()
     }

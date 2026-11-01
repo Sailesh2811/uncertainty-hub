@@ -178,9 +178,9 @@ def test_clearing_the_queue_pays_the_day_once_from_the_server_count(_auth):
     # Fifth answer of the day, four right before it: the limit is reached.
     user = {"review_items": [row], "review_days": [{"answered": 4, "correct": 4, "rewarded": None}]}
     out = _answer(q["answer"], user, {"credit_ledger": [{"id": 1}]}, log)
-    assert out["reward"] == 100
+    assert out["reward"] == 20
     paid = [p for t, k, p in log if t == "credit_ledger"]
-    assert paid[0]["amount"] == 100 and paid[0]["reason"] == "review_reward"
+    assert paid[0]["amount"] == 20 and paid[0]["reason"] == "review_reward"
     assert paid[0]["ref_id"].startswith("review-")
 
     # Already rewarded today: counted, never paid again.

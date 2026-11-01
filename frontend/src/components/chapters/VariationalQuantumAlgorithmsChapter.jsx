@@ -150,7 +150,7 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
             point into a circuit, applies trainable rotations, and measures a
             predicted label. It compares that prediction against the true
             label with an ordinary classical loss, such as cross-entropy or
-            squared error. The machine learning elective builds one in{' '}
+            squared error. The machine learning course builds one in{' '}
             <LessonLink id="quantum_neural_networks" />.
           </p>
           <p>
@@ -170,7 +170,7 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
             <VqaLoopTable />
           </Figure>
 
-          <RealWorld title="Where this elective starts">
+          <RealWorld title="Where this course starts">
             <p>
               The textbook algorithms come first: <LessonLink id="deutsch_jozsa" />,
               Bernstein-Vazirani in <LessonLink id="query_complexity" />,{' '}
@@ -178,14 +178,14 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
               <LessonLink id="shors_algorithm" />. Each has a proved speedup,
               and each needs deep, low-error circuits. A variational algorithm
               gives up the proof in order to run on shallow, noisy hardware.
-              That trade is why this elective begins here.
+              That trade is why this course begins here.
             </p>
           </RealWorld>
 
           <RealWorld title="Use cases, stated honestly">
             <p>
               VQE targets ground state energies of small molecules; the
-              elective capstone does this for H2 and LiH. QAOA targets
+              course capstone does this for H2 and LiH. QAOA targets
               combinatorial problems such as Max-Cut and portfolio selection,
               set against classical solvers in{' '}
               <LessonLink id="optimisation_applications" />. Neither has a
@@ -576,7 +576,7 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>VQE and QAOA are not the end of this family, only its two most worked examples. Every open question below is a question about the loop itself, which is why it belongs here rather than at the end of either algorithm's own chapter. Next in the elective is <LessonLink id="hamiltonian_simulation" />, which turns a Hamiltonian's Pauli terms from things to measure into things to exponentiate.</>}
+        lede={<>VQE and QAOA are not the end of this family, only its two most worked examples. Every open question below is a question about the loop itself, which is why it belongs here rather than at the end of either algorithm's own chapter. Next in the course is <LessonLink id="hamiltonian_simulation" />, which turns a Hamiltonian's Pauli terms from things to measure into things to exponentiate.</>}
         settled={[
           'Place VQE, QAOA, and a variational classifier into one table, as three costs inside one shared loop.',
           'Show, with an exact result rather than a plausible sentence, why an entangling ansatz measurably reaches further across Hilbert space than a product one.',
@@ -603,7 +603,7 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
           },
           {
             k: 'Further reading',
-            v: 'Cerezo et al., "Variational quantum algorithms", Nature Reviews Physics 3, 625 (2021); Bharti et al., "Noisy intermediate-scale quantum algorithms", Reviews of Modern Physics 94, 015004 (2022); Lipton and Regan, Introduction to Quantum Algorithms via Linear Algebra, for the textbook algorithms this elective starts from.',
+            v: 'Cerezo et al., "Variational quantum algorithms", Nature Reviews Physics 3, 625 (2021); Bharti et al., "Noisy intermediate-scale quantum algorithms", Reviews of Modern Physics 94, 015004 (2022); Lipton and Regan, Introduction to Quantum Algorithms via Linear Algebra, for the textbook algorithms this course starts from.',
           },
         ]}
       />

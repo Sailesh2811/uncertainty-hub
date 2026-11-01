@@ -529,7 +529,7 @@ function Practical({ project, level, index, row, locked, price }) {
 
         <span className="practical-bar">
           <span>
-            {capstone ? `Capstone of ${capstone.code === 'Elective' ? capstone.short : capstone.code}` : paper ? `arXiv ${paper.arxiv}` : ' '}
+            {capstone ? `Capstone of ${capstone.short}` : paper ? `arXiv ${paper.arxiv}` : ' '}
           </span>
           <span className="practical-open">
             {done ? 'Revisit' : started ? 'Continue' : locked ? 'Unlock' : 'Open'} <ArrowRight size={13} aria-hidden="true" />

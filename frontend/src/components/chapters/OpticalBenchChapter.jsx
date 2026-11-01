@@ -741,7 +741,7 @@ export default function OpticalBenchChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here, and so does QTM 06. The bench below lets you build each setup from this lesson: a rail of polarisers and wave plates, a Michelson whose mirror you move, and a Mach-Zehnder whose phase you sweep. Each one takes readings with realistic detector noise into a table you can copy, and fits a curve to them. The same elements return in <LessonLink id="quantum_key_distribution" />, <LessonLink id="photonic_computing" /> and <LessonLink id="states_of_light" />, and the 3D labs at <a href="/labs" className="lesson-link">/labs</a> show them on real optical tables.</>}
+        lede={<>The reading ends here, and so does the first lab course. The bench below lets you build each setup from this lesson: a rail of polarisers and wave plates, a Michelson whose mirror you move, and a Mach-Zehnder whose phase you sweep. Each one takes readings with realistic detector noise into a table you can copy, and fits a curve to them. The same elements return in <LessonLink id="quantum_key_distribution" />, <LessonLink id="photonic_computing" /> and <LessonLink id="states_of_light" />, and the 3D labs at <a href="/labs" className="lesson-link">/labs</a> show them on real optical tables.</>}
         settled={[
           'Align a beam with two mirrors and size it with the Rayleigh range.',
           'Pass polarisation through polarisers and wave plates with Jones matrices.',

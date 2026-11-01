@@ -10,11 +10,18 @@ import { openReview } from '../lib/reviewDialog.js'
 import { useAuthUser } from '../lib/authContext.js'
 import { getCertificate, getCourseCertificates } from '../lib/certificate.js'
 import { LESSON_TITLES } from '../lib/lessons.js'
+import { COURSES, courseNumber } from '../lib/courses.js'
 import { CHALLENGE_KINDS } from '../lib/assessment/challenges.js'
 import { BRAND_NAME, PRODUCT_NAME } from '../lib/branding.js'
 import { friendlyError } from '../lib/apiError.js'
 import StatusMessage from '../components/ui/StatusMessage.jsx'
 import './Certificate.css'
+
+/** The course's place in the list (01 onward), by key from the API row. */
+function courseNumberOf(key) {
+  const course = COURSES.find((c) => c.key === key)
+  return course ? courseNumber(course) : ''
+}
 
 const ALL_CHALLENGES = Object.values(CHALLENGE_KINDS).flat()
 const challengeName = id => ALL_CHALLENGES.find(c => c.id === id)?.name || id
@@ -81,7 +88,7 @@ export default function Certificate() {
           <ul className="cc-list">
             {courses.filter(c => c.total > 0).map(c => (
               <li key={c.key} className={`cc-item ${c.eligible ? 'is-earned' : ''}`}>
-                <span className="cc-item-num">{c.code === 'Elective' ? 'E' : (c.code || '').replace('QTM ', '')}</span>
+                <span className="cc-item-num">{courseNumberOf(c.key)}</span>
                 <Link to={`/certificate/${c.key}`} className="cc-item-title">
                   {c.title}
                   {c.eligible && <span className="sr-only"> (earned)</span>}

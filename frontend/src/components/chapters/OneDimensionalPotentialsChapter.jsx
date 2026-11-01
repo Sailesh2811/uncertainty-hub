@@ -57,7 +57,7 @@ import './chapters.css'
 const FIGURES = ['stationary', 'well', 'slosh', 'graphical', 'finite', 'step', 'barrier', 'grid']
 
 const RECORD = [
-  { k: 'Assumes', v: <>The <LessonLink id="postulates_and_dirac" /> lesson (states, the Hamiltonian, the Schrödinger equation), and from QTM 01 the <LessonLink id="wave_equation" /> lesson for separation of variables and boundary conditions.</> },
+  { k: 'Assumes', v: <>The <LessonLink id="postulates_and_dirac" /> lesson (states, the Hamiltonian, the Schrödinger equation), and from the Mathematical Methods course the <LessonLink id="wave_equation" /> lesson for separation of variables and boundary conditions.</> },
   { k: 'Figures', v: '8, each computed from the numbers it shows' },
   { k: 'Practice', v: 'Eight worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },

@@ -735,7 +735,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
         deferred={[
           {
             k: 'How the state changes',
-            v: <>Gates act as UρU† and keep the purity. Noise acts as a sum of such terms, called a channel: <LessonLink id="open_quantum_systems" /> derives it from a qubit and its surroundings, and <LessonLink id="quantum_channels" /> in QTM 04 studies every such map.</>,
+            v: <>Gates act as UρU† and keep the purity. Noise acts as a sum of such terms, called a channel: <LessonLink id="open_quantum_systems" /> derives it from a qubit and its surroundings, and <LessonLink id="quantum_channels" /> in the Information Theory course studies every such map.</>,
           },
           {
             k: 'How close two states are',

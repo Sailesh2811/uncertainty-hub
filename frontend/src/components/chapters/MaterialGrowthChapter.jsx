@@ -926,7 +926,7 @@ export default function MaterialGrowthChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here, and so does QTM 09, Introduction to Quantum Materials. The lab below has five benches: a pressure ladder, an MBE gallium cell with its RHEED trace, the critical thickness of InGaAs, a CVD reactor across its two regimes, and a Czochralski boule with three dopants.</>}
+        lede={<>The reading ends here, and so does the Quantum Materials course. The lab below has five benches: a pressure ladder, an MBE gallium cell with its RHEED trace, the critical thickness of InGaAs, a CVD reactor across its two regimes, and a Czochralski boule with three dopants.</>}
         settled={[
           'Compute a mean free path and a monolayer time, and say why epitaxy needs ultra-high vacuum.',
           'Get an MBE growth rate from a cell temperature, and read one from RHEED oscillations.',

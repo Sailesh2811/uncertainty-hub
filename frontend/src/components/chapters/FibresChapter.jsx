@@ -884,7 +884,7 @@ export default function FibresChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here, and so does the Optical Communication elective. The lab below has three benches: a waveguide you can redesign, a dispersion budget for a chosen fibre, source and bit rate, and a WDM grid where you count channels and capacity. The same fibre, with its loss and polarisation drift, carries the quantum signals of <LessonLink id="qkd_in_practice" />, <LessonLink id="quantum_repeaters" /> and <LessonLink id="quantum_networking" />. The QTM 11 lesson <LessonLink id="quantum_links" /> takes this hardware into free space and satellites.</>}
+        lede={<>The reading ends here, and so does the Optical Communication course. The lab below has three benches: a waveguide you can redesign, a dispersion budget for a chosen fibre, source and bit rate, and a WDM grid where you count channels and capacity. The same fibre, with its loss and polarisation drift, carries the quantum signals of <LessonLink id="qkd_in_practice" />, <LessonLink id="quantum_repeaters" /> and <LessonLink id="quantum_networking" />. The Quantum Communication lesson <LessonLink id="quantum_links" /> takes this hardware into free space and satellites.</>}
         settled={[
           'Compute NA, the acceptance angle and the critical angle of a fibre.',
           'Explain modes as solutions of the wave equation that fit the guide.',

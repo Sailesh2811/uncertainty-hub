@@ -818,7 +818,7 @@ export default function LinearProgrammingChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here. The lab below draws and solves two-variable problems with your own profits and limits, steps the simplex method tableau by tableau with either rule and either start, and solves the factory and its dual side by side. Next in the elective is <LessonLink id="integer_programming" />, where the answers must be whole numbers and these LP solutions become bounds.</>}
+        lede={<>The reading ends here. The lab below draws and solves two-variable problems with your own profits and limits, steps the simplex method tableau by tableau with either rule and either start, and solves the factory and its dual side by side. Next in the course is <LessonLink id="integer_programming" />, where the answers must be whole numbers and these LP solutions become bounds.</>}
         settled={[
           'Model a decision as variables, an objective and constraints.',
           'Solve a two-variable LP by its corners.',

@@ -1033,7 +1033,7 @@ export default function MagnetismChapter({ page = 0 }) {
           },
           {
             k: 'See also',
-            v: <>The Drude model and the free electron gas in <LessonLink id="electrons_in_solids" /> (Solid State Physics elective). Spin magnetometry in <LessonLink id="diamond_and_spin_qubits" /> and <LessonLink id="sensors_in_the_field" />. Polarisers and wave plates in <LessonLink id="optical_bench" />.</>,
+            v: <>The Drude model and the free electron gas in <LessonLink id="electrons_in_solids" /> (Solid State Physics course). Spin magnetometry in <LessonLink id="diamond_and_spin_qubits" /> and <LessonLink id="sensors_in_the_field" />. Polarisers and wave plates in <LessonLink id="optical_bench" />.</>,
           },
           {
             k: 'Further reading',
