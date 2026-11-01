@@ -27,7 +27,15 @@ import VariationalRecap from './figures/VariationalRecap.jsx'
 import './chapters.css'
 
 /**
- * Quantum Machine Learning, the research track's second hand-built chapter.
+ * Quantum Machine Learning, the third lesson of the Classical and
+ * Quantum-Assisted Machine Learning elective (2026-10-30). It follows the two
+ * classical lessons (classical_ml_basics, neural_networks) and is the
+ * elective's overview of the quantum side: what QML is, how data is encoded,
+ * the model families, and the claims with their caveats. The two lessons
+ * after it go deeper: quantum_kernels_and_qsvm on kernels and the QSVM,
+ * quantum_neural_networks on trainable circuits and their training. Parts 02
+ * to 04 here keep their measured kernel and trainability results and point
+ * forward to those lessons for the full treatment.
  *
  * The Variational Quantum Algorithms chapter already named the loop every
  * member of that family runs: a parameterized circuit prepares a state, a
@@ -84,9 +92,9 @@ const RECAP = [
 ]
 
 const RECORD = [
-  { k: 'Assumes', v: <>The shared loop from <LessonLink id="variational_quantum_algorithms" />: prepare, measure, optimize, repeat. <LessonLink id="vqe" /> for the gradient variance measurement it reuses</> },
+  { k: 'Assumes', v: <>Supervised learning, losses and kernels from <LessonLink id="classical_ml_basics" />, and training by gradients from <LessonLink id="neural_networks" />. The shared loop from <LessonLink id="variational_quantum_algorithms" />: prepare, measure, optimize, repeat. <LessonLink id="vqe" /> for the gradient variance measurement it reuses</> },
   { k: 'Figures', v: '5: four live figures computed on the same simulator as the sandbox, and a closing recap table' },
-  { k: 'Ends with', v: 'A guided lab and this course\'s open research questions' },
+  { k: 'Ends with', v: 'A guided lab and the open research questions in quantum machine learning' },
 ]
 
 export default function QuantumMachineLearningChapter({ page = 0 }) {
@@ -102,7 +110,7 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
       <ChapterCover
         lessonId="quantum_machine_learning"
         title="Quantum Machine Learning"
-        lede="A quantum machine learning model is the same variational loop this course already named, with one extra step in front of it: turning a classical input into a quantum state. This chapter measures what that step buys, in the richness of the functions it can represent, and what it costs, in the same currency the earlier chapter spent, gradient variance."
+        lede="A quantum machine learning model is the same variational loop the earlier lessons already named, with one extra step in front of it: turning a classical input into a quantum state. This chapter measures what that step buys, in the richness of the functions it can represent, and what it costs, in the same currency the earlier chapter spent, gradient variance."
         meta={RECORD}
       >
         <div className="chapter-outcomes">
@@ -148,9 +156,17 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
             this chapter has to answer is what U(x) itself is doing.
           </p>
           <p>
-            Angle encoding is the common choice: a classical value x becomes
-            a rotation angle, most often about the Y axis, RY(x). One
-            occurrence of x is one rotation on one qubit.
+            There are three common ways to encode. Basis encoding writes a
+            bit string straight into the qubits: the input 101 becomes the
+            state |101⟩. Amplitude encoding stores a vector of 2ⁿ numbers as
+            the amplitudes of n qubits, which is compact but needs a deep
+            circuit to prepare. Angle encoding turns each classical value
+            into a rotation angle.
+          </p>
+          <p>
+            Angle encoding is the common choice on current hardware: a
+            classical value x becomes a rotation angle, most often about the
+            Y axis, RY(x). One occurrence of x is one rotation on one qubit.
           </p>
           <p>
             Data re-uploading repeats that encoding gate several times through
@@ -158,6 +174,16 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
             Trainable rotations sit between the re-uploads. Nothing about the
             classical input changes between uploads. What changes is how many
             times the circuit acts on it.
+          </p>
+          <p>
+            Two model families use the encoding. A kernel method fixes the
+            encoding and trains only a classical classifier on the overlaps
+            between encoded states; part 02 builds one, and{' '}
+            <LessonLink id="quantum_kernels_and_qsvm" /> develops it into the
+            quantum support vector machine. A quantum neural network trains
+            angles inside the circuit as well; part 03 measures what that
+            costs, and <LessonLink id="quantum_neural_networks" /> covers how
+            such circuits are trained and built.
           </p>
         </Prose>
 
@@ -242,7 +268,11 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
             which scores two inputs close to 1 when they are near each other
             and close to 0 when they are far apart. On this dataset, the plain
             RBF kernel separates the two classes more cleanly than the quantum
-            feature map does.
+            feature map does. <LessonLink id="quantum_kernels_and_qsvm" />{' '}
+            takes this further: estimating each kernel value from a finite
+            number of shots, training the support vector machine on top, and
+            the concentration that makes kernel values all look alike as the
+            number of qubits grows.
           </p>
         </Prose>
 
@@ -463,6 +493,21 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
         </Figure>
 
         <Rail>
+          <RealWorld title="Three checks on any claimed advantage">
+            <p>
+              First, dequantization: for several proposed quantum learning
+              algorithms, classical algorithms with the same kind of data
+              access were later found that run almost as fast (see{' '}
+              <LessonLink id="dequantization" />). Second, the power of data:
+              Huang and colleagues (2021) showed that a classical learner
+              given training data can match many quantum models, and gave a
+              test for when it cannot. Third, benchmarking: a comparison is
+              only fair against a well-tuned classical model on the same
+              data, and careful studies that do this find the classical model
+              usually wins on today&apos;s problems.
+            </p>
+          </RealWorld>
+
           <Takeaway>
             A QML pipeline runs the variational loop with an encoding step in
             front of it. The number of uploads bounds how rich a function of the
@@ -484,7 +529,7 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede="QML is not a settled subject with two remaining details. Every open question below is a question this chapter's own figures ran into directly, which is why it belongs here rather than as a closing paragraph."
+        lede={<>QML is not a settled subject with two remaining details. Every open question below is a question this chapter&apos;s own figures ran into directly, which is why it belongs here rather than as a closing paragraph. Next in the elective, <LessonLink id="quantum_kernels_and_qsvm" /> builds the quantum support vector machine on the kernel of part 02.</>}
         settled={[
           'Place encoding, the trainable circuit, and the readout into the VQA chapter\'s own loop, as the one genuinely new piece.',
           'State and check, exactly rather than approximately, the frequency bound that re-uploading depth sets on a model\'s output.',
@@ -504,6 +549,14 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
           {
             k: 'Noise-aware QML training',
             v: 'How shot noise and hardware error specifically distort a QML loss landscape, beyond the shot-noise results the VQE chapter already measured for a simpler cost function.',
+          },
+          {
+            k: 'Trainable circuits in depth',
+            v: <><LessonLink id="quantum_neural_networks" /> covers training by the parameter-shift rule, quantum convolutional and recurrent networks, and barren plateaus beyond the measurement in part 03.</>,
+          },
+          {
+            k: 'Further reading',
+            v: 'M. Schuld and F. Petruccione, Machine Learning with Quantum Computers (Springer, 2021), the chapters on data encoding, kernel methods and variational circuits. J. Biamonte et al., Quantum machine learning, Nature 549, 195 (2017). M. Schuld, R. Sweke and J. J. Meyer, Effect of data encoding on the expressive power of variational quantum machine learning models, Phys. Rev. A 103, 032430 (2021). H.-Y. Huang et al., Power of data in quantum machine learning, Nature Communications 12, 2631 (2021). M. Cerezo et al., Challenges and opportunities in quantum machine learning, Nature Computational Science 2, 567 (2022). C. M. Bishop, Pattern Recognition and Machine Learning, the chapter on kernel methods, for the classical side.',
           },
           {
             k: 'Whether any practical task needs QML at all',

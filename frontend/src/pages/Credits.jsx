@@ -23,7 +23,7 @@ function contentLabel(ref) {
     const [, key, n] = /^course-(.+?)(?:-(\d+))?$/.exec(ref) || []
     const c = COURSES.find(x => x.key === key)
     if (!c) return 'A course'
-    return `Course ${c.number}: ${c.title}${n ? ' (extended)' : ''}`
+    return `${c.code === 'Elective' ? 'Elective' : c.code}: ${c.title}${n ? ' (extended)' : ''}`
   }
   if (ref.startsWith('project-')) return PROJECT_SEO[ref.slice(8)]?.title || 'A project'
   if (ref.startsWith('lab-')) {

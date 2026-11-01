@@ -29,8 +29,8 @@ import ProbeXiScaling from './figures/ProbeXiScaling.jsx'
 import './chapters.css'
 
 /**
- * GHZ probes and spin squeezing, the third lesson of Quantum Sensing and
- * Metrology.
+ * GHZ probes and spin squeezing, in QTM 08 Introduction to Quantum Sensing,
+ * after the limits and Ramsey lessons it builds on.
  *
  * The limits lesson proved that N independent probes reach δφ = 1/√N and
  * that entangled ones could reach 1/N. This chapter builds the two entangled
@@ -647,7 +647,8 @@ export default function EntangledProbesChapter({ page = 0 }) {
           </p>
           <p>
             Squeezed light. The same idea applies to the quadratures of a
-            light field instead of a spin. LIGO and Virgo inject a squeezed
+            light field instead of a spin; <LessonLink id="states_of_light" />{' '}
+            defines quadratures and squeezed light. LIGO and Virgo inject a squeezed
             vacuum into the unused port of their interferometers, the dark
             port, and have done so in every observing run since 2019. It
             lowers the photon shot noise that limits them at high frequencies,
@@ -769,6 +770,10 @@ export default function EntangledProbesChapter({ page = 0 }) {
           {
             k: 'Error correction for sensing',
             v: 'Some noise can be corrected during the run, which restores Heisenberg scaling when the noise and the signal point in different directions.',
+          },
+          {
+            k: 'Further reading',
+            v: 'Giovannetti, Lloyd and Maccone, Nature Photonics 5, 222 (2011). Pezzè, Smerzi, Oberthaler, Schmied and Treutlein, Reviews of Modern Physics 90, 035005 (2018), on entangled atomic ensembles. Degen, Reinhard and Cappellaro, Reviews of Modern Physics 89, 035002 (2017), the section on entanglement-enhanced sensing.',
           },
         ]}
       />

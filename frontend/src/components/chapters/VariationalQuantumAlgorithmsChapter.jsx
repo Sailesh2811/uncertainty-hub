@@ -27,8 +27,10 @@ import VariationalRecap from './figures/VariationalRecap.jsx'
 import './chapters.css'
 
 /**
- * Variational Quantum Algorithms, the research track's first hand-built
- * chapter.
+ * Variational Quantum Algorithms, the first lesson of the Advanced Quantum
+ * Algorithms elective (AICTE, 2026-10), and the research track's first
+ * hand-built chapter. Part 1's "Where this elective starts" card is the
+ * syllabus review of the textbook algorithms.
  *
  * Every other algorithm chapter in this course owns one worked example and
  * derives it start to finish. This one cannot do that honestly, because its
@@ -81,7 +83,7 @@ const RECAP = [
 const RECORD = [
   { k: 'Assumes', v: <>The hybrid loop and parameter-shift rule from <LessonLink id="vqe" />, and the cost-and-mixer construction from <LessonLink id="qaoa" /></> },
   { k: 'Figures', v: '5: three live figures, a reference table, and a closing recap table' },
-  { k: 'Ends with', v: 'A guided lab and this course\'s open research questions' },
+  { k: 'Ends with', v: 'A guided lab and this lesson\'s open research questions' },
 ]
 
 export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
@@ -148,7 +150,8 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
             point into a circuit, applies trainable rotations, and measures a
             predicted label. It compares that prediction against the true
             label with an ordinary classical loss, such as cross-entropy or
-            squared error.
+            squared error. The machine learning elective builds one in{' '}
+            <LessonLink id="quantum_neural_networks" />.
           </p>
           <p>
             That loss is trained by gradient descent, exactly the way a
@@ -166,6 +169,30 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
           >
             <VqaLoopTable />
           </Figure>
+
+          <RealWorld title="Where this elective starts">
+            <p>
+              The textbook algorithms come first: <LessonLink id="deutsch_jozsa" />,
+              Bernstein-Vazirani in <LessonLink id="query_complexity" />,{' '}
+              <LessonLink id="grovers_algorithm" /> and{' '}
+              <LessonLink id="shors_algorithm" />. Each has a proved speedup,
+              and each needs deep, low-error circuits. A variational algorithm
+              gives up the proof in order to run on shallow, noisy hardware.
+              That trade is why this elective begins here.
+            </p>
+          </RealWorld>
+
+          <RealWorld title="Use cases, stated honestly">
+            <p>
+              VQE targets ground state energies of small molecules; the
+              elective capstone does this for H2 and LiH. QAOA targets
+              combinatorial problems such as Max-Cut and portfolio selection,
+              set against classical solvers in{' '}
+              <LessonLink id="optimisation_applications" />. Neither has a
+              demonstrated advantage over the best classical method on a
+              problem of practical size.
+            </p>
+          </RealWorld>
 
           <RealWorld title="Why the shape is worth naming on its own">
             <p>
@@ -190,7 +217,7 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
 
         <Trap
           claim="VQE, QAOA, and variational quantum machine learning are three separate subfields."
-          truth="They are three applications of one architecture. Papers and courses often teach them separately because each has its own cost function worth deriving carefully, which this course does too, in their own chapters. That does not make the loop underneath them three different loops."
+          truth="They are three applications of one architecture. Papers and courses often teach them separately because each has its own cost function worth deriving carefully, which the core computation course does too, in their own lessons. That does not make the loop underneath them three different loops."
         />
         </Row>
 
@@ -366,7 +393,8 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
             qubits throughout and sweeping depth from one layer to
             thirty-two, using exactly the same calculation as the VQE
             chapter's figure, with only the quantity being swept
-            changed.
+            changed. <LessonLink id="quantum_neural_networks" /> sweeps the
+            third axis, qubit number, and adds the theory behind all three.
           </p>
           <p>
             The result is a ratio: the local observable's gradient variance
@@ -427,7 +455,8 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
             <LessonLink id="vqe" /> derived. Two circuit evaluations per
             parameter, a quarter turn either side, give the exact slope. As
             that lesson measured, this resists shot noise far better than a
-            naive finite difference.
+            naive finite difference. <LessonLink id="cirq_and_pennylane" />{' '}
+            checks the same rule against an automatic gradient in code.
           </p>
           <p>
             A gradient-free optimizer, in the style of COBYLA or Nelder-Mead,
@@ -547,7 +576,7 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede="VQE and QAOA are not the end of this family, only its two most worked examples. Every open question below is a question about the loop itself, which is why it belongs here rather than at the end of either algorithm's own chapter."
+        lede={<>VQE and QAOA are not the end of this family, only its two most worked examples. Every open question below is a question about the loop itself, which is why it belongs here rather than at the end of either algorithm's own chapter. Next in the elective is <LessonLink id="hamiltonian_simulation" />, which turns a Hamiltonian's Pauli terms from things to measure into things to exponentiate.</>}
         settled={[
           'Place VQE, QAOA, and a variational classifier into one table, as three costs inside one shared loop.',
           'Show, with an exact result rather than a plausible sentence, why an entangling ansatz measurably reaches further across Hilbert space than a product one.',
@@ -571,6 +600,10 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
           {
             k: 'Whether VQAs outlast the NISQ era',
             v: 'This chapter\'s own open question: whether the architecture encodes something worth keeping once fault-tolerant hardware removes the constraint it was built around.',
+          },
+          {
+            k: 'Further reading',
+            v: 'Cerezo et al., "Variational quantum algorithms", Nature Reviews Physics 3, 625 (2021); Bharti et al., "Noisy intermediate-scale quantum algorithms", Reviews of Modern Physics 94, 015004 (2022); Lipton and Regan, Introduction to Quantum Algorithms via Linear Algebra, for the textbook algorithms this elective starts from.',
           },
         ]}
       />

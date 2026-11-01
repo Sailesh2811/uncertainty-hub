@@ -22,7 +22,7 @@
   --bn-max: 104rem;
   --bn-hair: color-mix(in srgb, var(--border-strong) 70%, transparent);
   --bn-hair-strong: var(--border-strong);
-  --bn-radius: 4px;
+  --bn-radius: 14px;
 
   max-width: var(--bn-max);
   margin: 0 auto;

@@ -1,0 +1,162 @@
+{
+  "id": "approximation_methods",
+  "title": "Perturbation and Variational Methods",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/ApproximationMethodsChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/qm/approximation.js, which finds exact levels by diagonalising the Hamiltonian in a large oscillator basis. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "perturbation_lab",
+    "section_title": "Approximation bench",
+    "section_subtitle": "Put first and second order perturbation theory beside the exact answer for two coupled levels and for the quartic oscillator, then tune a Gaussian trial state and watch the variational bound.",
+    "try_this": [
+      "In Quartic oscillator, raise λ from 0.01 to 0.30 and find where second order stops beating first order.",
+      "In Two levels, keep g = 0.10 and bring Δ down to 0.",
+      "In Variational, drag the width b and try to push ⟨H⟩ below the exact energy."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "am_exp_1",
+      "title": "Second order helps, until it does not",
+      "goal": "Compare first and second order with the exact ground energy of p²/2 + x²/2 + λx⁴ at three strengths, and for one excited level.",
+      "predict": {
+        "question": "At λ = 0.30, which estimate of the ground energy is closer to the exact value?",
+        "options": [
+          "First order",
+          "Second order",
+          "They are equally close"
+        ],
+        "answer": "First order",
+        "explanation": "At λ = 0.30 the second-order term, −21λ²/8 = −0.236, is bigger than the first-order term, 0.225. Adding it overshoots: second order gives 0.4888 against an exact 0.6380, while first order gives 0.7250."
+      },
+      "steps": [
+        "Choose Quartic oscillator and level n = 0. Set λ to 0.01.",
+        "Read the exact energy 0.507256, first order 0.507500 and second order 0.507237. Second order is closer.",
+        "Set λ to 0.10. Read exact 0.559146, first order 0.575000 and second order 0.548750. Second order is still closer.",
+        "Set λ to 0.30. Read exact 0.637992, first order 0.725000 and second order 0.488750. Now first order is closer.",
+        "Set λ back to 0.10 and choose n = 1. Read exact 1.769503 and second order 1.668750: the excited level is off by ten times as much."
+      ]
+    },
+    {
+      "id": "am_exp_2",
+      "title": "Two levels and a near degeneracy",
+      "goal": "Watch the second-order formula fail as the gap Δ shrinks below the coupling g, while the exact level stays finite.",
+      "predict": {
+        "question": "With g = 0.10 and Δ = 0.05, second order puts the lower level at −0.2000. Where is the exact level?",
+        "options": [
+          "Closer to zero, at about −0.078",
+          "At −0.2000, as predicted",
+          "Further down, at about −0.4"
+        ],
+        "answer": "Closer to zero, at about −0.078",
+        "explanation": "The exact level is Δ/2 − √(Δ²/4 + g²) = 0.025 − 0.103 = −0.078. The exact shift can never be larger than g in size, while −g²/Δ grows without limit as Δ shrinks. The formula needs g much smaller than Δ, and here g is twice Δ."
+      },
+      "steps": [
+        "Choose Two levels. Set Δ to 1.00 and g to 0.10.",
+        "Read the exact lower level −0.0099 and second order −0.0100, with g/|Δ| = 0.10.",
+        "Set Δ to 0.05. Read the exact level −0.0781 and second order −0.2000, with g/|Δ| = 2.00.",
+        "Set Δ to 0.00. Read second order: diverges. Read the exact level −0.1000 and the gap 0.200, which is 2g."
+      ]
+    },
+    {
+      "id": "am_exp_3",
+      "title": "The variational bound",
+      "goal": "Tune the width of a Gaussian trial state and confirm that its energy never falls below the exact ground energy.",
+      "predict": {
+        "question": "For H = p²/2 + x⁴ the exact ground energy is 0.6680. Can any width b give a Gaussian trial with ⟨H⟩ below 0.6680?",
+        "options": [
+          "No, never",
+          "Yes, a very narrow Gaussian",
+          "Yes, a very wide Gaussian"
+        ],
+        "answer": "No, never",
+        "explanation": "The variational principle says ⟨ψ|H|ψ⟩ ≥ E0 for every normalised state. A narrow Gaussian has large kinetic energy and a wide one has large potential energy, so both ends of the curve rise. The lowest point, 0.6814 at b = 0.742, is still above 0.6680."
+      },
+      "steps": [
+        "Choose Variational and the potential x⁴ alone. Set b to 1.00 and read ⟨H⟩ = 1.0000.",
+        "Set b to 0.74 and read ⟨H⟩ = 0.6814.",
+        "Read the best width 0.742, the best energy 0.6814, the exact energy 0.6680 and the gap 2.0% above.",
+        "Choose x²/2 + 0.1x⁴. Read the best energy 0.5603 against the exact 0.5591, 0.2% above.",
+        "Choose x²/2. Read the best width 1.000 and the best energy 0.5000, equal to the exact energy."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "To first order in λ, how much does level n of H0 move when λV is added?",
+      "options": [
+        "λ⟨n|V|n⟩",
+        "λ² Σ |⟨m|V|n⟩|²/(En − Em)",
+        "λ⟨0|V|0⟩, the same for every level",
+        "Nothing, because λV is small"
+      ],
+      "answer": "λ⟨n|V|n⟩",
+      "explanation": "The first-order shift is the average of the perturbation in the unperturbed state |n⟩. The sum over other levels is the second-order shift, not the first. Each level gets its own average, and a level spread over a region where V is large moves more."
+    },
+    {
+      "question": "Two levels at energies 0 and 1 are coupled by g = 0.1. What is the second-order shift of the lower level?",
+      "options": [
+        "−0.01",
+        "−0.1",
+        "+0.01",
+        "0"
+      ],
+      "answer": "−0.01",
+      "explanation": "There is one term: g²/(0 − 1) = −0.01. The exact level is −0.0099. Answering −0.1 uses g instead of g²/Δ, and +0.01 has the sign the wrong way round: a level above pushes the lower one down. Answering 0 stops at first order, which is zero here because the coupling has no diagonal part."
+    },
+    {
+      "question": "What can you say about the second-order energy correction of a ground state?",
+      "options": [
+        "It is never positive",
+        "It is never negative",
+        "It is always zero",
+        "Its sign depends only on the sign of V"
+      ],
+      "answer": "It is never positive",
+      "explanation": "Each term is |Vm0|²/(E0 − Em). The top is never negative, and every other level lies above the ground state, so every bottom is negative. Changing the sign of V does not change |Vm0|², so it does not change this sign."
+    },
+    {
+      "question": "For H = p²/2 + x²/2 + 0.2x⁴, what is the first-order estimate of the ground energy? (⟨0|x⁴|0⟩ = 3/4.)",
+      "options": [
+        "0.65",
+        "0.575",
+        "0.70",
+        "0.55"
+      ],
+      "answer": "0.65",
+      "explanation": "E0 + λ⟨0|x⁴|0⟩ = 0.5 + 0.2 × 0.75 = 0.65. The exact value is 0.6024, so first order overestimates it. 0.575 is the answer for λ = 0.1, not 0.2."
+    },
+    {
+      "question": "When does non-degenerate perturbation theory fail?",
+      "options": [
+        "When a coupling ⟨m|V|n⟩ is not small compared with the gap En − Em",
+        "Whenever V has off-diagonal elements",
+        "Whenever ⟨n|V|n⟩ is zero",
+        "Only when λ is larger than 1"
+      ],
+      "answer": "When a coupling ⟨m|V|n⟩ is not small compared with the gap En − Em",
+      "explanation": "The corrections divide by energy gaps, so the method needs each coupling to be small next to the gap it crosses. Off-diagonal elements and a zero diagonal are both fine. The size of λ alone says nothing: λ = 0.3 is small for two levels 10 apart and large for two levels 0.01 apart."
+    },
+    {
+      "question": "Two levels have the same energy and are coupled by g = 0.05. What are their energies, measured from the original energy?",
+      "options": [
+        "+0.05 and −0.05",
+        "Both 0, since degenerate levels do not move",
+        "+0.0025 and −0.0025",
+        "The second-order formula gives infinity, so the levels separate without limit"
+      ],
+      "answer": "+0.05 and −0.05",
+      "explanation": "Degenerate perturbation theory diagonalises V inside the two-level subspace: [[0, 0.05], [0.05, 0]] has eigenvalues ±0.05, with states (|a⟩ ± |b⟩)/√2. The infinite second-order term only says that the non-degenerate formula does not apply; the real splitting is 2g = 0.1."
+    },
+    {
+      "question": "A normalised trial state gives ⟨ψ|H|ψ⟩ = 0.70. What does this tell you about the ground energy E0 of H?",
+      "options": [
+        "E0 ≤ 0.70",
+        "E0 ≥ 0.70",
+        "E0 = 0.70",
+        "Nothing, unless the trial state is close to the ground state"
+      ],
+      "answer": "E0 ≤ 0.70",
+      "explanation": "The variational principle says ⟨ψ|H|ψ⟩ ≥ E0 for every normalised state, because the average is a weighted average of eigenvalues that are all at least E0. So 0.70 is an upper bound. It holds for any trial state; a good trial only makes the bound tighter."
+    }
+  ]
+}

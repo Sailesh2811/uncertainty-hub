@@ -1,0 +1,68 @@
+{
+  "bell_qasm2": {
+    "title": "Read an OpenQASM 2 program into Qiskit",
+    "code": "from qiskit import qasm2\n\nBELL = \"\"\"OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[2];\ncreg c[2];\nh q[0];\ncx q[0],q[1];\nbarrier q[0],q[1];\nmeasure q[0] -> c[0];\nmeasure q[1] -> c[1];\n\"\"\"\n\nqc = qasm2.loads(BELL)\nprint(qc.num_qubits, qc.num_clbits)\nprint(dict(qc.count_ops()))\n",
+    "output": "2 2\n{'measure': 2, 'h': 1, 'cx': 1, 'barrier': 1}\n",
+    "seeded": false
+  },
+  "bell_qiskit": {
+    "title": "Build the circuit, print its OpenQASM 2",
+    "code": "from qiskit import QuantumCircuit, qasm2\n\nqc = QuantumCircuit(2, 2)\nqc.h(0)\nqc.cx(0, 1)\nqc.barrier()\nqc.measure([0, 1], [0, 1])\n\nprint(qasm2.dumps(qc))\n",
+    "output": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[2];\ncreg c[2];\nh q[0];\ncx q[0],q[1];\nbarrier q[0],q[1];\nmeasure q[0] -> c[0];\nmeasure q[1] -> c[1];\n",
+    "seeded": false
+  },
+  "bell_draw": {
+    "title": "Draw the circuit, and its size and depth",
+    "code": "from qiskit import QuantumCircuit\n\nqc = QuantumCircuit(2, 2)\nqc.h(0)\nqc.cx(0, 1)\nqc.measure([0, 1], [0, 1])\nprint(qc.draw(output=\"text\"))\nprint(\"depth\", qc.depth(), \"size\", qc.size())\n",
+    "output": "     ┌───┐     ┌─┐   \nq_0: ┤ H ├──■──┤M├───\n     └───┘┌─┴─┐└╥┘┌─┐\nq_1: ─────┤ X ├─╫─┤M├\n          └───┘ ║ └╥┘\nc: 2/═══════════╩══╩═\n                0  1 \ndepth 3 size 4\n",
+    "seeded": false
+  },
+  "bell_qasm3": {
+    "title": "The same circuit as OpenQASM 3",
+    "code": "from qiskit import QuantumCircuit, qasm3\n\nqc = QuantumCircuit(2, 2)\nqc.h(0)\nqc.cx(0, 1)\nqc.measure([0, 1], [0, 1])\nprint(qasm3.dumps(qc))\n",
+    "output": "OPENQASM 3.0;\ninclude \"stdgates.inc\";\nbit[2] c;\nqubit[2] q;\nh q[0];\ncx q[0], q[1];\nc[0] = measure q[0];\nc[1] = measure q[1];\n",
+    "seeded": false
+  },
+  "roundtrip": {
+    "title": "Text out, circuit back",
+    "code": "from qiskit import QuantumCircuit, qasm2\n\nqc = QuantumCircuit(2, 2)\nqc.h(0)\nqc.cx(0, 1)\nqc.measure([0, 1], [0, 1])\n\ntext = qasm2.dumps(qc)\nback = qasm2.loads(text)\nprint(back == qc)\nprint(dict(back.count_ops()))\n",
+    "output": "True\n{'measure': 2, 'h': 1, 'cx': 1}\n",
+    "seeded": false
+  },
+  "statevector": {
+    "title": "Exact probabilities",
+    "code": "from qiskit import QuantumCircuit\nfrom qiskit.quantum_info import Statevector\n\nqc = QuantumCircuit(2)\nqc.h(0)\nqc.cx(0, 1)\n\npsi = Statevector.from_instruction(qc)\nfor label, p in psi.probabilities_dict().items():\n    print(label, round(float(p), 4))\n",
+    "output": "00 0.5\n11 0.5\n",
+    "seeded": false
+  },
+  "endian": {
+    "title": "Which digit is qubit 0",
+    "code": "from qiskit import QuantumCircuit\nfrom qiskit.quantum_info import Statevector\n\nqc = QuantumCircuit(2)\nqc.x(0)          # flip qubit 0 only\n\nfor label, p in Statevector.from_instruction(qc).probabilities_dict().items():\n    print(label, round(float(p), 4))\n",
+    "output": "01 1.0\n",
+    "seeded": false
+  },
+  "shots": {
+    "title": "1,000 seeded shots",
+    "code": "from qiskit import QuantumCircuit\nfrom qiskit_aer import AerSimulator\n\nqc = QuantumCircuit(2, 2)\nqc.h(0)\nqc.cx(0, 1)\nqc.measure([0, 1], [0, 1])\n\nsim = AerSimulator(seed_simulator=7)\ncounts = sim.run(qc, shots=1000).result().get_counts()\nprint(dict(sorted(counts.items())))\n",
+    "output": "{'00': 489, '11': 511}\n",
+    "seeded": true
+  },
+  "shots_noise": {
+    "title": "Three seeds, one fair coin",
+    "code": "from qiskit import QuantumCircuit\nfrom qiskit_aer import AerSimulator\n\nqc = QuantumCircuit(1, 1)\nqc.h(0)\nqc.measure(0, 0)\n\nfor seed in (1, 2, 3):\n    counts = AerSimulator(seed_simulator=seed).run(qc, shots=1000).result().get_counts()\n    print(seed, counts.get(\"0\", 0))\n",
+    "output": "1 482\n2 514\n3 497\n",
+    "seeded": true
+  },
+  "sweep": {
+    "title": "One parameter, four values",
+    "code": "import numpy as np\nfrom qiskit import QuantumCircuit\nfrom qiskit.circuit import Parameter\nfrom qiskit.quantum_info import Statevector\n\ntheta = Parameter(\"θ\")\nqc = QuantumCircuit(1)\nqc.rx(theta, 0)\n\nfor t in (0, np.pi / 3, np.pi / 2, np.pi):\n    bound = qc.assign_parameters({theta: t})\n    p0 = Statevector.from_instruction(bound).probabilities()[0]\n    print(f\"{t:.4f} {p0:.4f}\")\n",
+    "output": "0.0000 1.0000\n1.0472 0.7500\n1.5708 0.5000\n3.1416 0.0000\n",
+    "seeded": false
+  },
+  "transpile": {
+    "title": "Onto a line of three qubits",
+    "code": "from qiskit import QuantumCircuit, transpile\nfrom qiskit.transpiler import CouplingMap\n\nqc = QuantumCircuit(3)\nqc.h(0)\nqc.cx(0, 1)\nqc.cx(0, 2)\n\nline = CouplingMap([[0, 1], [1, 0], [1, 2], [2, 1]])   # 0 - 1 - 2\nout = transpile(qc, basis_gates=[\"rz\", \"sx\", \"x\", \"cx\"],\n                coupling_map=line, initial_layout=[0, 1, 2],\n                optimization_level=1, seed_transpiler=11)\n\nprint(\"before\", qc.depth(), dict(qc.count_ops()))\nprint(\"after \", out.depth(), dict(out.count_ops()))\n",
+    "output": "before 3 {'cx': 2, 'h': 1}\nafter  8 {'cx': 5, 'rz': 2, 'sx': 1}\n",
+    "seeded": false
+  }
+}

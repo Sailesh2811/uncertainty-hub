@@ -1,0 +1,167 @@
+{
+  "id": "lattice_cryptography",
+  "title": "Lattice-Based Cryptography",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/LatticeCryptoChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/pqc/lattice.js, which reuses the modular helpers and seeded generator of lib/crypto/lwe.js. Everything is a toy, small enough to print and not secure. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "lattice_lab",
+    "section_title": "Lattice bench",
+    "section_subtitle": "Round and reduce on a 2D lattice, run a toy module-LWE encryption against its noise budget, and eavesdrop on a toy signer with rejection on or off. A toy throughout: small numbers, not secure.",
+    "try_this": [
+      "Round the target (7.6, 11.5) with the good basis, then with the bad basis, and compare the distances.",
+      "At q = 97 raise the noise from η = 2 to η = 3 and count the wrong bits.",
+      "Collect 20,000 toy signatures with no rejection, then switch rejection on, and compare the averages."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "lattice_exp_1",
+      "title": "A bad basis sends Babai astray",
+      "goal": "Round the same target with a good basis, a bad basis of the same lattice, and the bad basis after Gauss reduction.",
+      "predict": {
+        "question": "With the bad basis (20, 13), (27, 19), where does Babai rounding put the target (7.6, 11.5)?",
+        "options": [
+          "On (8, 11), the closest point, as with the good basis",
+          "On a neighbouring point, about one step away",
+          "On a point more than 9 units away"
+        ],
+        "answer": "On a point more than 9 units away",
+        "explanation": "Rounding moves each coefficient by up to one half, and the bad basis stretches that along vectors over 20 long and nearly parallel. It lands on (15, 17), 9.22 away, although the closest point (8, 11) is only 0.64 away."
+      },
+      "steps": [
+        "Open the Lattice bench and choose Good basis. Keep the target at (7.6, 11.5).",
+        "Read Babai rounding: (8, 11), distance 0.64. Read the closest point: (8, 11), distance 0.64. The verdict says Babai found it.",
+        "Choose Bad basis. Read Babai rounding: (15, 17), distance 9.22. The closest point is still (8, 11), and the verdict says Babai missed.",
+        "Compare the squareness: 0.935 for the good basis against 0.037 for the bad one.",
+        "Choose Bad, after Gauss. Read the basis (−1, −5), (6, 1) and the note: 3 steps, subtracting 1, then 3, then −1 times the shorter vector.",
+        "Read Babai rounding again: (8, 11), distance 0.64. Reduction has repaired the description."
+      ]
+    },
+    {
+      "id": "lattice_exp_2",
+      "title": "Spending the noise budget",
+      "goal": "See how the modulus q, the module rank k and the noise η decide whether a toy ML-KEM encryption decrypts correctly.",
+      "predict": {
+        "question": "At q = 97 and k = 2, the noise is raised from η = 2 to η = 3. What happens to the wrong bits out of 1,600?",
+        "options": [
+          "They stay at 0, because q/4 is still large",
+          "A few appear, about half a percent",
+          "About half the bits go wrong"
+        ],
+        "answer": "A few appear, about half a percent",
+        "explanation": "The noise spread grows from 5.74 to 8.57 while the budget q/4 stays 24.25, so the tails start to cross it. The count is 6 of 1,600, near the normal estimate of 7.5. Half the bits going wrong would need noise far larger than the budget."
+      },
+      "steps": [
+        "Open the Module LWE bench. Choose q = 3329, k = 2 and η = 2.",
+        "Read the predicted noise spread 5.74, the budget q/4 = 832.25, the largest noise 24 and the wrong bits: 0 of 1,600.",
+        "Choose q = 97. The budget drops to 24.25 and the largest noise, 24, just fits. The wrong bits stay 0.",
+        "Choose η = 3. Read the spread 8.57 and the wrong bits: 6 of 1,600, against a normal estimate of 7.5.",
+        "Choose k = 3. Read the spread 10.46 and the wrong bits: 30 of 1,600.",
+        "Choose q = 257. The budget grows to 64.25 and the wrong bits drop to 0.",
+        "Go back to q = 3329, k = 2, η = 2 and run one exchange at seed 1. Read the message sent, 00110001, the same message decrypted, and the matching toy keys 79eb7b1c."
+      ]
+    },
+    {
+      "id": "lattice_exp_3",
+      "title": "Listening to a signer",
+      "goal": "Average the published responses of a toy Fiat-Shamir signer, without and with rejection sampling.",
+      "predict": {
+        "question": "With no rejection, an eavesdropper averages c · z over 20,000 signatures and rounds. How many of the secret's 4 coefficients come out right?",
+        "options": [
+          "All 4",
+          "About half, by chance",
+          "None, because y masks s"
+        ],
+        "answer": "All 4",
+        "explanation": "The average of c · zᵢ is sᵢ, because c · yᵢ averages to 0 and c² = 1. After 20,000 signatures the averages are 0.98, −0.89, 0.01 and 1.02, which round to (1, −1, 0, 1). The mask y hides s in one signature, not in many."
+      },
+      "steps": [
+        "Open the Signatures bench. Choose 20,000 signatures seen and No rejection.",
+        "Read the averages 0.98, −0.89, 0.01, 1.02, the rounded guess (1, −1, 0, 1), and the match: 4 of 4.",
+        "Choose 1,000 signatures. The averages are noisier, but the match is still 4 of 4.",
+        "Choose 20,000 again and switch to Rejection. Read the averages 0.01, 0.13, −0.08, −0.01 and the match: 1 of 4, only the coefficient that is 0 anyway.",
+        "Read the attempts per signature: 1.217, against the predicted 1.221.",
+        "Under the toy signature of hello, verify against hello: Valid. Verify against hellp: Invalid."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Two bases B and B′ of the plane, written as matrices of row vectors, generate the same lattice exactly when:",
+      "options": [
+        "B′ = U B for a matrix U of whole numbers with determinant +1 or −1",
+        "B′ = U B for any invertible matrix U",
+        "Their vectors have the same lengths",
+        "B and B′ have the same first vector"
+      ],
+      "answer": "B′ = U B for a matrix U of whole numbers with determinant +1 or −1",
+      "explanation": "Each basis must build the other with whole numbers, which needs U and its inverse to be whole-number matrices, so det U = ±1. Any invertible U would allow fractions and change the lattice. Lengths are not preserved: (6, 1), (1, 5) and (20, 13), (27, 19) give the same lattice."
+    },
+    {
+      "question": "Babai rounding with the good basis puts t = (7.6, 11.5) on (8, 11), 0.64 away. With the bad basis of the same lattice it lands on (15, 17), 9.22 away. Why?",
+      "options": [
+        "Rounding errors of up to one half in each coefficient are stretched along long, nearly parallel vectors",
+        "The bad basis generates a different lattice",
+        "The closest point moves when the basis changes",
+        "Babai rounding only works on even targets"
+      ],
+      "answer": "Rounding errors of up to one half in each coefficient are stretched along long, nearly parallel vectors",
+      "explanation": "Both bases give the same points and the same closest point, (8, 11). What changes is how far a rounding error of one half carries you: about half a short vector with the good basis, about half of a vector over 20 long with the bad one."
+    },
+    {
+      "question": "Gauss reduction of the bad basis (20, 13), (27, 19) ends with (−1, −5), (6, 1). What is the length of a shortest nonzero vector of this lattice?",
+      "options": [
+        "√26, about 5.10",
+        "√37, about 6.08",
+        "29",
+        "√569, about 23.85"
+      ],
+      "answer": "√26, about 5.10",
+      "explanation": "In two dimensions Gauss reduction finishes with a shortest vector first: |(−1, −5)| = √26. 6.08 is the other reduced vector, 29 is the cell area, and 23.85 is the length of a bad basis vector."
+    },
+    {
+      "question": "Learning with errors hides s in b = A s + e. In the lattice picture, why is a small error e essential to decryption and to uniqueness?",
+      "options": [
+        "Below half the shortest vector length, the nearest lattice point to b is the one it came from",
+        "A small error makes A s easy to compute",
+        "The error must be zero for decryption to work",
+        "A small error makes the lattice smaller"
+      ],
+      "answer": "Below half the shortest vector length, the nearest lattice point to b is the one it came from",
+      "explanation": "If |e| < λ₁/2, any other lattice point Q nearer to b would give |P − Q| < λ₁, which is impossible. With zero error, Gaussian elimination recovers s and there is no security. Larger errors make the answer ambiguous."
+    },
+    {
+      "question": "In the ring Z[x]/(x⁴ + 1), what is x³ times x?",
+      "options": [
+        "−1",
+        "x⁴",
+        "1",
+        "0"
+      ],
+      "answer": "−1",
+      "explanation": "x³ · x = x⁴, and in this ring x⁴ = −1. That sign flip on wrap-around is what makes the multiplication negacyclic. Answering 1 treats the ring as cyclic, x⁴ = 1, which is a different ring."
+    },
+    {
+      "question": "In a toy module-LWE encryption with n = 8, k = 2 and η = 2, each decryption noise coefficient has variance k n η²/2 + η/2. What is it?",
+      "options": [
+        "33",
+        "17",
+        "65",
+        "8"
+      ],
+      "answer": "33",
+      "explanation": "k n η²/2 = 2 · 8 · 4/2 = 32, and η/2 = 1, so 33, a spread of about 5.74. The common slip is to forget the e2 term, giving 32, or to count only one of the two products, giving 17."
+    },
+    {
+      "question": "Why does ML-DSA reject some signing attempts and start again?",
+      "options": [
+        "So that the published z has the same distribution whatever the secret s is",
+        "Because the hash sometimes fails to produce a challenge",
+        "To make signatures shorter",
+        "Because the verifier rejects about half of all signatures"
+      ],
+      "answer": "So that the published z has the same distribution whatever the secret s is",
+      "explanation": "z = y + c s leaks s on average: the average of c · zᵢ is sᵢ. Publishing only z values inside a narrower range makes every published value equally likely for any s. The cost is retries, about 1.22 attempts per signature in the toy."
+    }
+  ]
+}

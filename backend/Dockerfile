@@ -36,4 +36,23 @@ EXPOSE 8000
 # per-process rlimits (app/services/limits.py) and in-process rate limiters
 # bound a single uvicorn worker, so a second worker would multiply both.
 # $PORT lets the platform override the port without rebuilding the image.
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]
+#
+# The rest bounds what one replica will take on, so a burst degrades to a few
+# fast 503s instead of a slow container that the autoscaler then clones:
+#   --limit-concurrency  open requests the process holds before answering
+#                        503 (UVICORN_LIMIT_CONCURRENCY, default 100; a lesson
+#                        page is five to ten short calls, so this is dozens of
+#                        readers at once)
+#   --timeout-keep-alive idle keep-alive connections are closed after 5 s
+#                        rather than uvicorn's default, so a crowd that has
+#                        gone quiet does not hold sockets open
+#   --backlog            pending connections the kernel queues before refusing
+#   --forwarded-allow-ips the platform ingress is the only path to this port,
+#                        so its X-Forwarded-* headers are trusted and
+#                        request.client is the reader's address (the per-
+#                        address limiter in app/services/guard.py reads it)
+#   --no-access-log      one log line per request is paid for twice, as CPU
+#                        here and as ingestion in the platform's log store;
+#                        errors still go to Sentry and to stderr. Set
+#                        ACCESS_LOG=1 to turn request logging back on.
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --limit-concurrency ${UVICORN_LIMIT_CONCURRENCY:-100} --timeout-keep-alive 5 --backlog 256 --forwarded-allow-ips='*' $( [ \"$ACCESS_LOG\" = \"1\" ] || echo --no-access-log )"]

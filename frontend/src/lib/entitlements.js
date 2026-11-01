@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import axios from 'axios'
 import { authHeaders } from './auth.js'
-import { COURSES } from './courses.js'
+import { COURSES, LEGACY_COURSES } from './courses.js'
 import { setNoteAllowance } from './notebook/noteAllowance.js'
 
 // Mirrors FREE_LESSONS and FREE_PROJECTS in app/services/entitlements.py;
@@ -22,6 +22,9 @@ export const FREE_LESSONS = [
   'matrices_and_operators',
   'tensor_products',
   'probability_for_quantum',
+  'differential_equations',
+  'wave_equation',
+  'statistics_and_noise',
 ]
 export const FREE_PROJECTS = [
   'quantum-random-number-generator',
@@ -108,8 +111,11 @@ export function opensLesson(ent, lessonId) {
   if (FREE_LESSONS.includes(lessonId)) return true
   if (!ent) return null
   if (ent.all_access) return true
+  const bought = ent.unlocks?.course ?? []
   const course = courseOfLesson(lessonId)
-  return Boolean(course && ent.unlocks?.course?.includes(course.key))
+  if (course && bought.includes(course.key)) return true
+  // A course bought before the AICTE reorganisation opens what it held then.
+  return bought.some((key) => LEGACY_COURSES[key]?.includes(lessonId))
 }
 
 export function opensProject(ent, slug) {

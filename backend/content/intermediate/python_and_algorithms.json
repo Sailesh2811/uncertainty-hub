@@ -1,0 +1,226 @@
+{
+  "id": "python_and_algorithms",
+  "title": "Python, Data Structures and Algorithms",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/PythonAlgorithmsChapter.jsx rather than from this file. The chapter's programs and their printed output are in chapters/figures/paListings.js (each run in the sandboxed worker), and its figures and numbers come from src/lib/programming/algorithms.js. The lab is the shared CodeExerciseLab: the exercises below run on the server, and backend/tests/test_code_exercises.py runs every solution and holds it to expect. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "code_exercise_lab",
+    "section_title": "Code lab",
+    "section_subtitle": "Five short programs that run on the server: count shots into a dictionary, write binary search, finish merge sort, rank outcomes, and build a Bell state in numpy.",
+    "try_this": [
+      "Finish exercise 2 and compare the probes for 57 and for 99.",
+      "In exercise 3, change backwards to 16 items and watch insertion sort's count quadruple.",
+      "In exercise 5, swap np.kron(H, I) for np.kron(I, H) and see why the CNOT then does nothing."
+    ],
+    "exercises": [
+      {
+        "id": "count-outcomes",
+        "title": "Count shots into a dictionary",
+        "task": "The list shots holds eight measured outcomes. Fill in the loop so that counts maps each outcome to how many times it occurred, then run it. The last line prints the fraction of shots whose two bits agree.",
+        "starter": "shots = ['00', '11', '01', '00', '11', '10', '00', '11']\n\ncounts = {}\nfor s in shots:\n    pass  # replace this line: add one to counts[s], starting from 0\n\nprint(dict(sorted(counts.items())))\nagree = (counts.get('00', 0) + counts.get('11', 0)) / len(shots)\nprint('agree', agree)\n",
+        "solution": "shots = ['00', '11', '01', '00', '11', '10', '00', '11']\n\ncounts = {}\nfor s in shots:\n    counts[s] = counts.get(s, 0) + 1\n\nprint(dict(sorted(counts.items())))\nagree = (counts.get('00', 0) + counts.get('11', 0)) / len(shots)\nprint('agree', agree)\n",
+        "expect": [
+          "{'00': 3, '01': 1, '10': 1, '11': 3}",
+          "agree 0.75"
+        ],
+        "hint": "counts.get(s, 0) returns the count so far, or 0 the first time s appears. Add 1 to it and store it back in counts[s]."
+      },
+      {
+        "id": "binary-search",
+        "title": "Binary search that counts its probes",
+        "task": "Finish binary_search so it returns (index, probes): the index of target, or -1 if it is missing, and how many items it looked at. Run it on the 34 numbers 0, 3, 6 up to 99.",
+        "starter": "def binary_search(items, target):\n    lo, hi, probes = 0, len(items) - 1, 0\n    # While lo <= hi: look at the middle item, add 1 to probes,\n    # return (mid, probes) on a match, otherwise move lo or hi past mid.\n    return -1, probes\n\nitems = list(range(0, 100, 3))\nprint(binary_search(items, 57))\nprint(binary_search(items, 58))\nprint(binary_search(items, 99))\n",
+        "solution": "def binary_search(items, target):\n    lo, hi, probes = 0, len(items) - 1, 0\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        probes += 1\n        if items[mid] == target:\n            return mid, probes\n        if items[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1, probes\n\nitems = list(range(0, 100, 3))\nprint(binary_search(items, 57))\nprint(binary_search(items, 58))\nprint(binary_search(items, 99))\n",
+        "expect": [
+          "(19, 5)",
+          "(-1, 5)",
+          "(33, 6)"
+        ],
+        "hint": "mid = (lo + hi) // 2. If items[mid] is smaller than target, the target can only be to the right, so set lo = mid + 1; if larger, set hi = mid - 1."
+      },
+      {
+        "id": "merge-sort",
+        "title": "Finish merge sort",
+        "task": "insertion_sort is complete. merge_sort splits and sorts both halves but does not merge them yet. Write the merge, counting one comparison each time you compare the two front items, then run it.",
+        "starter": "def insertion_sort(a):\n    a, comparisons = list(a), 0\n    for i in range(1, len(a)):\n        key, j = a[i], i - 1\n        while j >= 0:\n            comparisons += 1\n            if a[j] <= key:\n                break\n            a[j + 1] = a[j]\n            j -= 1\n        a[j + 1] = key\n    return a, comparisons\n\ndef merge_sort(a):\n    if len(a) <= 1:\n        return list(a), 0\n    mid = len(a) // 2\n    left, cl = merge_sort(a[:mid])\n    right, cr = merge_sort(a[mid:])\n    out, i, j, comparisons = [], 0, 0, cl + cr\n    # Merge: while both halves have items left, add 1 to comparisons and\n    # append the smaller front item. Then add what is left of either half.\n    return left + right, comparisons\n\nprint('merge', merge_sort([5, 2, 8, 1, 7, 3, 6, 4]))\nbackwards = list(range(8, 0, -1))\nprint('insertion', insertion_sort(backwards)[1], 'merge', merge_sort(backwards)[1])\n",
+        "solution": "def insertion_sort(a):\n    a, comparisons = list(a), 0\n    for i in range(1, len(a)):\n        key, j = a[i], i - 1\n        while j >= 0:\n            comparisons += 1\n            if a[j] <= key:\n                break\n            a[j + 1] = a[j]\n            j -= 1\n        a[j + 1] = key\n    return a, comparisons\n\ndef merge_sort(a):\n    if len(a) <= 1:\n        return list(a), 0\n    mid = len(a) // 2\n    left, cl = merge_sort(a[:mid])\n    right, cr = merge_sort(a[mid:])\n    out, i, j, comparisons = [], 0, 0, cl + cr\n    while i < len(left) and j < len(right):\n        comparisons += 1\n        if left[i] <= right[j]:\n            out.append(left[i])\n            i += 1\n        else:\n            out.append(right[j])\n            j += 1\n    return out + left[i:] + right[j:], comparisons\n\nprint('merge', merge_sort([5, 2, 8, 1, 7, 3, 6, 4]))\nbackwards = list(range(8, 0, -1))\nprint('insertion', insertion_sort(backwards)[1], 'merge', merge_sort(backwards)[1])\n",
+        "expect": [
+          "merge ([1, 2, 3, 4, 5, 6, 7, 8], 17)",
+          "insertion 28 merge 12"
+        ],
+        "hint": "Use while i < len(left) and j < len(right). Inside, compare left[i] <= right[j], append the smaller and move its index on. After the loop, return out + left[i:] + right[j:]."
+      },
+      {
+        "id": "sort-by-frequency",
+        "title": "Rank outcomes by how often they occurred",
+        "task": "sorted(counts) orders the outcomes by key. Change the call so the most frequent outcome comes first, then run it.",
+        "starter": "counts = {'00': 512, '01': 6, '10': 3, '11': 503}\n\nranked = sorted(counts)  # orders by key: change it to order by count, largest first\nprint(ranked)\nprint('top two', ranked[:2])\n",
+        "solution": "counts = {'00': 512, '01': 6, '10': 3, '11': 503}\n\nranked = sorted(counts, key=counts.get, reverse=True)\nprint(ranked)\nprint('top two', ranked[:2])\n",
+        "expect": [
+          "['00', '11', '01', '10']",
+          "top two ['00', '11']"
+        ],
+        "hint": "sorted takes key=, a function applied to each item before comparing. counts.get turns an outcome into its count. reverse=True puts the largest first."
+      },
+      {
+        "id": "bell-numpy",
+        "title": "A Bell state in numpy",
+        "task": "The state psi starts as |00⟩. Add two lines: apply H to the left qubit with np.kron, then apply the CNOT. Run it and read the amplitudes and probabilities.",
+        "starter": "import numpy as np\n\nH = np.array([[1, 1], [1, -1]]) / np.sqrt(2)\nI = np.eye(2)\nCNOT = np.array([[1, 0, 0, 0],\n                 [0, 1, 0, 0],\n                 [0, 0, 0, 1],\n                 [0, 0, 1, 0]])\n\npsi = np.zeros(4)\npsi[0] = 1\n# Add two lines here: H on the left qubit, then the CNOT.\n\nprint(np.round(psi, 4))\nprint(np.round(np.abs(psi) ** 2, 3))\n",
+        "solution": "import numpy as np\n\nH = np.array([[1, 1], [1, -1]]) / np.sqrt(2)\nI = np.eye(2)\nCNOT = np.array([[1, 0, 0, 0],\n                 [0, 1, 0, 0],\n                 [0, 0, 0, 1],\n                 [0, 0, 1, 0]])\n\npsi = np.zeros(4)\npsi[0] = 1\npsi = np.kron(H, I) @ psi\npsi = CNOT @ psi\n\nprint(np.round(psi, 4))\nprint(np.round(np.abs(psi) ** 2, 3))\n",
+        "expect": [
+          "[0.7071 0.     0.     0.7071]",
+          "[0.5 0.  0.  0.5]"
+        ],
+        "hint": "np.kron(H, I) is the 4 by 4 matrix for H on the left qubit and nothing on the right. Apply a matrix to the state with @: psi = np.kron(H, I) @ psi."
+      }
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "pa_exp_1",
+      "title": "Probes as the target moves",
+      "goal": "See that binary search never needs more probes than the list length has binary digits, wherever the target is.",
+      "predict": {
+        "question": "binary_search looks for 99, the last of the 34 numbers 0, 3, 6 up to 99. How many probes does it take?",
+        "options": [
+          "6",
+          "5",
+          "34"
+        ],
+        "answer": "6",
+        "explanation": "34 has 6 binary digits, so binary search ends within 6 probes. 99 sits at the right end, so the range is halved every time and the sixth probe finds it. A scan would take all 34."
+      },
+      "steps": [
+        "Choose exercise 2, Binary search that counts its probes.",
+        "Fill in the loop (the Hint shows the two moves), then press Run.",
+        "Read (19, 5) for 57: found at index 19 after 5 probes.",
+        "Read (-1, 5) for 58: missing, and the range emptied after 5 probes.",
+        "Read (33, 6) for 99: the last item, found on the sixth probe."
+      ]
+    },
+    {
+      "id": "pa_exp_2",
+      "title": "Merge sort against insertion sort",
+      "goal": "Count comparisons on a reversed list, where insertion sort does the most work, and see how each grows when the list doubles.",
+      "predict": {
+        "question": "On the reversed list of 8 numbers, how many comparisons do insertion sort and merge sort make?",
+        "options": [
+          "Insertion 28, merge 12",
+          "Insertion 8, merge 8",
+          "Insertion 12, merge 28"
+        ],
+        "answer": "Insertion 28, merge 12",
+        "explanation": "Reversed, every key in insertion sort walks all the way left: 1 + 2 + up to 7 = 28. Merge sort's merges each stop when one half runs out, 12 in all. Merge sort's count barely depends on the input; insertion sort's depends on it a lot."
+      },
+      "steps": [
+        "Choose exercise 3, Finish merge sort.",
+        "Write the merge loop, then press Run.",
+        "Read merge ([1, 2, 3, 4, 5, 6, 7, 8], 17) for the shuffled list.",
+        "Read insertion 28 merge 12 for the reversed list of 8.",
+        "Change list(range(8, 0, -1)) to list(range(16, 0, -1)) and run again. Read insertion 120 merge 32: doubling the list multiplied insertion sort's count by about 4 and merge sort's by about 2.7."
+      ]
+    },
+    {
+      "id": "pa_exp_3",
+      "title": "From |00⟩ to a Bell state",
+      "goal": "Build a Bell state with two matrix products, then see that the qubit H acts on decides whether the CNOT entangles.",
+      "predict": {
+        "question": "psi starts as |00⟩. After np.kron(H, I) and then CNOT, what are the four probabilities?",
+        "options": [
+          "0.5, 0, 0, 0.5",
+          "0.25, 0.25, 0.25, 0.25",
+          "0.5, 0.5, 0, 0"
+        ],
+        "answer": "0.5, 0, 0, 0.5",
+        "explanation": "kron(H, I) puts the left qubit in an equal superposition: 0.7071 on |00⟩ and |10⟩. The CNOT flips the right qubit only in the |10⟩ part, moving it to |11⟩. Squared, 0.7071 is 0.5, on |00⟩ and |11⟩."
+      },
+      "steps": [
+        "Choose exercise 5, A Bell state in numpy.",
+        "Add psi = np.kron(H, I) @ psi and then psi = CNOT @ psi, and press Run.",
+        "Read the amplitudes [0.7071 0. 0. 0.7071] and the probabilities [0.5 0. 0. 0.5].",
+        "Change np.kron(H, I) to np.kron(I, H) and run again.",
+        "Read [0.5 0.5 0. 0.]: H acted on the right qubit, the left one stayed 0, so the CNOT changed nothing and the state is not entangled."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does abs(3 + 4j) return in Python?",
+      "options": [
+        "5.0",
+        "7",
+        "25.0",
+        "(3+4j)"
+      ],
+      "answer": "5.0",
+      "explanation": "abs of a complex number is its distance from 0: √(3² + 4²) = 5. It is returned as a float, 5.0. 7 adds the parts instead, and 25.0 is the size squared."
+    },
+    {
+      "question": "A framework returns how many times each outcome occurred, looked up by the outcome string. Which Python structure fits?",
+      "options": [
+        "A dictionary",
+        "A list",
+        "A tuple",
+        "A set"
+      ],
+      "answer": "A dictionary",
+      "explanation": "A dictionary maps a key, the outcome such as '11', to a value, its count, and finds a key in about one step. A list or tuple would need a search, and a set stores keys with no values at all."
+    },
+    {
+      "question": "A sorted list holds 1,024 numbers. At most how many probes does binary search need?",
+      "options": [
+        "11",
+        "10",
+        "512",
+        "1,024"
+      ],
+      "answer": "11",
+      "explanation": "Each probe halves the range, and the search ends within as many probes as 1,024 has binary digits: 1,024 = 2¹⁰ is written with 11. Ten halvings leave one item, and the eleventh probe looks at it. 512 is the average for a scan, not for halving."
+    },
+    {
+      "question": "How many comparisons does the insertion sort in this lesson make on a reversed list of 10 numbers?",
+      "options": [
+        "45",
+        "10",
+        "9",
+        "100"
+      ],
+      "answer": "45",
+      "explanation": "On a reversed list every key walks all the way to the front: 1 + 2 + up to 9 = 10 × 9 / 2 = 45. 9 is the count for a list that is already sorted, the best case, and 100 is n², which overcounts by about half."
+    },
+    {
+      "question": "On the reversed list of 16 numbers, insertion sort makes 120 comparisons. How many does merge sort make?",
+      "options": [
+        "32",
+        "120",
+        "16",
+        "256"
+      ],
+      "answer": "32",
+      "explanation": "Merge sort halves the list 4 times, and on this input each level's merges make 8 comparisons, so 4 × 8 = 32. It stays near n log2 n whatever the input, while insertion sort's n(n − 1)/2 = 120 is its worst case."
+    },
+    {
+      "question": "X = np.array([[0, 1], [1, 0]]). What does X @ np.array([1, 0]) return?",
+      "options": [
+        "[0 1]",
+        "[1 0]",
+        "[[0 0] [1 0]]",
+        "1"
+      ],
+      "answer": "[0 1]",
+      "explanation": "@ is the matrix product: the first entry is 0·1 + 1·0 = 0 and the second 1·1 + 0·0 = 1, so X turns |0⟩ into |1⟩. [[0 0] [1 0]] is what X * np.array([1, 0]) gives, element by element, which is not a gate acting on a state."
+    },
+    {
+      "question": "counts = {'00': 512, '01': 6, '10': 3, '11': 503}. What does sorted(counts, key=counts.get, reverse=True)[:2] return?",
+      "options": [
+        "['00', '11']",
+        "['00', '01']",
+        "['11', '00']",
+        "['10', '01']"
+      ],
+      "answer": "['00', '11']",
+      "explanation": "key=counts.get sorts the outcomes by their counts, and reverse=True puts the largest first: 512 for 00, then 503 for 11. ['00', '01'] is the first two by key, which is what sorted(counts) alone gives."
+    }
+  ]
+}

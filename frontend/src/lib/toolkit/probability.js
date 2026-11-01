@@ -1,6 +1,6 @@
 /**
- * Probability for Quantum: the teaching module behind the last lesson of the
- * Mathematical Toolkit (Course 0).
+ * Probability for Quantum: the teaching module behind the fifth lesson of
+ * QTM 01, Mathematical Methods for Quantum Technologies.
  *
  * Small and self-contained on purpose. A distribution over two bits is an
  * array of four numbers in the order 00, 01, 10, 11, where the left bit is

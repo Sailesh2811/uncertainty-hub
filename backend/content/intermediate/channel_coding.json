@@ -1,0 +1,162 @@
+{
+  "id": "channel_coding",
+  "title": "Channel Coding",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/ChannelCodingChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/info/coding.js, which holds the Huffman, typical set, capacity, repetition and Hamming [7,4] calculations and draws its channel shots from the seeded generator in lib/quantum/densityMatrix.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "channel_coding_lab",
+    "section_title": "Coding bench",
+    "section_subtitle": "Build Huffman codes for four sources, then send seeded bits through a binary symmetric channel raw, with a repetition code and with the Hamming code.",
+    "try_this": [
+      "In Source mode, compare L with H for Dyadic, Skewed and Peaked.",
+      "In Channel mode at p = 0.10, compare the repetition code's measured error with its exact 0.0280.",
+      "Set p to 0.01 and then 0.10, and check whether the Hamming rate is below or above the capacity."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "cc_exp_1",
+      "title": "Huffman against the entropy",
+      "goal": "See when Huffman's average length L equals the entropy H, and when it falls short.",
+      "predict": {
+        "question": "The Dyadic source has probabilities ½, ¼, ⅛, ⅛. How does Huffman's average length compare with its entropy?",
+        "options": [
+          "They are equal",
+          "L is 1 bit more than H",
+          "L is less than H"
+        ],
+        "answer": "They are equal",
+        "explanation": "Every probability is a power of ½, so each symbol gets a codeword of length −log₂ p: 1, 2, 3 and 3 bits. Then L = H = 1.75 bits. L can never be less than H."
+      },
+      "steps": [
+        "In Source mode, choose Dyadic. Read the codewords 0, 10, 110, 111, L = 1.750 bits and H = 1.750 bits.",
+        "Choose Skewed. Read the codewords 1, 01, 000, 001, L = 1.900 bits and H = 1.846 bits.",
+        "Choose Peaked. Read L = 1.250 bits, H = 0.848 bits and L − H = 0.402 bits.",
+        "Notice that the Kraft sum is 1.000 for every source: Huffman's code never wastes a branch of the tree."
+      ]
+    },
+    {
+      "id": "cc_exp_2",
+      "title": "Repetition at p = 0.1",
+      "goal": "Check the majority vote formula against a simulated channel, and see what the code costs in rate.",
+      "predict": {
+        "question": "Each bit is sent three times through a channel that flips 10% of bits, and the receiver takes a vote. About how often is the vote wrong?",
+        "options": [
+          "About 0.028",
+          "About 0.1",
+          "About 0.003"
+        ],
+        "answer": "About 0.028",
+        "explanation": "The vote is wrong when two or three copies flip: 3 × 0.1² × 0.9 + 0.1³ = 0.027 + 0.001 = 0.028. That is less than a third of the raw error 0.1, at a third of the rate."
+      },
+      "steps": [
+        "Switch to Channel mode. Keep p = 0.10, 10,000 data bits and seed 1.",
+        "Read the No code row: exact error 0.1000, measured 0.1018.",
+        "Read the Repetition 3 row: rate 0.333, exact error 0.0280, measured 0.0283.",
+        "Choose 100,000 data bits. Read the repetition measured error 0.0276, closer to 0.0280 with ten times the bits.",
+        "Compare the rate 0.333 with the capacity 0.531: the repetition code uses far less than the channel allows."
+      ]
+    },
+    {
+      "id": "cc_exp_3",
+      "title": "The Hamming code against capacity",
+      "goal": "See the Hamming code work well on a quiet channel, and see its rate pass the capacity on a noisy one.",
+      "predict": {
+        "question": "At p = 0.10 the capacity is 0.531 bits per use. Is the Hamming code's rate 4/7 below or above it?",
+        "options": [
+          "Above capacity",
+          "Below capacity",
+          "Exactly at capacity"
+        ],
+        "answer": "Above capacity",
+        "explanation": "4/7 = 0.571, which is more than 0.531. No code at that rate can be made reliable on this channel, however long its blocks."
+      },
+      "steps": [
+        "In Channel mode, choose 100,000 data bits and keep seed 1.",
+        "Set p to 0.01. Read the Hamming row: rate 0.571, exact error 0.0009, measured 0.0009. The No code row measures 0.0101.",
+        "Read the capacity 0.919 and the verdict Below capacity.",
+        "Set p to 0.10. Read the Hamming row: exact error 0.0669, measured 0.0680, and the capacity 0.531 with the verdict Above capacity.",
+        "Compare with Repetition 3 at the same p: its error 0.0280 is lower, at a much lower rate 0.333."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which set of codeword lengths can belong to a prefix code?",
+      "options": [
+        "1, 2, 3, 3",
+        "1, 1, 2",
+        "1, 2, 2, 3",
+        "1, 2, 2, 2, 2"
+      ],
+      "answer": "1, 2, 3, 3",
+      "explanation": "The Kraft sum Σ 2⁻ˡ must be at most 1. For 1, 2, 3, 3 it is ½ + ¼ + ⅛ + ⅛ = 1. The others give 1.25, 1.125 and 1.5. Having fewer codewords does not help if two of them are as short as 1 bit."
+    },
+    {
+      "question": "A coin gives 1 with probability 0.1, and h(0.1) = 0.469 bits. About how many bits are needed to store 1,000 flips?",
+      "options": [
+        "About 469",
+        "About 100",
+        "About 1,000",
+        "About 531"
+      ],
+      "answer": "About 469",
+      "explanation": "The source coding theorem: n symbols need about nH bits, here 1,000 × 0.469. 100 is the expected number of ones, not a number of bits, and 531 is 1 − h(p), the capacity of a channel, not a source."
+    },
+    {
+      "question": "Huffman's code for probabilities 0.4, 0.3, 0.2, 0.1 has codeword lengths 1, 2, 3, 3. What is its average length?",
+      "options": [
+        "1.9 bits",
+        "1.846 bits",
+        "2 bits",
+        "1.75 bits"
+      ],
+      "answer": "1.9 bits",
+      "explanation": "L = 0.4 × 1 + 0.3 × 2 + 0.2 × 3 + 0.1 × 3 = 1.9 bits. 1.846 bits is the entropy H, which L can approach but here does not reach, because the probabilities are not powers of ½."
+    },
+    {
+      "question": "What is the capacity of a binary symmetric channel that flips each bit with probability 0.1?",
+      "options": [
+        "0.531 bits per use",
+        "0.9 bits per use",
+        "0.469 bits per use",
+        "1 bit per use"
+      ],
+      "answer": "0.531 bits per use",
+      "explanation": "C = 1 − h(0.1) = 1 − 0.469 = 0.531. 0.9 would be right for an erasure channel, where the receiver knows which bits were lost. Flips are hidden, so they cost more."
+    },
+    {
+      "question": "What is the capacity of a binary erasure channel that loses each bit with probability 0.2?",
+      "options": [
+        "0.8 bits per use",
+        "0.278 bits per use",
+        "0.2 bits per use",
+        "1 bit per use"
+      ],
+      "answer": "0.8 bits per use",
+      "explanation": "For the BEC, C = 1 − ε = 0.8: the bits that arrive are certain and the erased ones are marked. 0.278 is 1 − h(0.2), the capacity of a channel that flips 20% of bits instead."
+    },
+    {
+      "question": "Each bit is sent three times through a channel that flips 10% of bits, and decoded by majority vote. What is the probability the vote is wrong?",
+      "options": [
+        "0.028",
+        "0.01",
+        "0.003",
+        "0.1"
+      ],
+      "answer": "0.028",
+      "explanation": "The vote fails on two flips, 3 × 0.1² × 0.9 = 0.027, or three, 0.1³ = 0.001. Total 0.028. Answering 0.01 counts only one way of getting two flips."
+    },
+    {
+      "question": "A Hamming [7,4] decoder finds that checks 4 and 2 fail and check 1 passes. Which position does it flip back?",
+      "options": [
+        "6",
+        "3",
+        "5",
+        "2"
+      ],
+      "answer": "6",
+      "explanation": "The syndrome s4 s2 s1 is 110 in binary, which is 6. Position 6 is the only position in checks 4 and 2 and not in check 1. Reading the bits in the other order, 011, would wrongly give 3."
+    }
+  ]
+}

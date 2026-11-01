@@ -203,7 +203,7 @@
   place-items: center;
   width: 26px;
   height: 26px;
-  border-radius: 7px;
+  border-radius: 10px;
   background: var(--accent);
   color: var(--on-accent);
   font-family: var(--font-display);
@@ -355,7 +355,7 @@
   padding: 4px;
   margin-bottom: var(--space-lg);
   border: 1px solid var(--border-strong);
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--bg-card);
 }
 
@@ -387,7 +387,7 @@
 .auth-page .auth-google-btn {
   min-height: 44px;
   padding: 10px 12px;
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--bg-card);
   border-color: var(--border-strong);
 }
@@ -443,7 +443,7 @@
   min-height: 44px;
   padding: 10px 14px 10px 38px;
   border-color: var(--border-strong);
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--bg-card);
   font-size: var(--text-base);
 }
@@ -468,7 +468,7 @@
   width: 30px;
   height: 30px;
   border: none;
-  border-radius: 8px;
+  border-radius: 12px;
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
@@ -502,7 +502,7 @@
   gap: var(--space-sm);
   margin: 0;
   padding: 10px 12px;
-  border-radius: 4px;
+  border-radius: 8px;
   font-size: var(--text-sm);
   line-height: var(--leading-snug);
 }

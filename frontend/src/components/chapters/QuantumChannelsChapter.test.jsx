@@ -167,6 +167,20 @@ describe('the numbers the chapter quotes', () => {
     close(purity(withEnvironment(plus, dampingUnitary(theta))), 1)
   })
 
+  it('part 03: the complementary channel: damping at p = 1/4 on |1⟩ leaves the qubit 1/4, 3/4 and E 3/4, 1/4', () => {
+    const pair = withEnvironment(densityOf(KETS['|1>']), dampingUnitary(Math.PI / 6))
+    const qubit = partialTrace(pair, 'A')
+    const env = partialTrace(pair, 'B')
+    close(qubit[0][0][0], 0.25)
+    close(qubit[1][1][0], 0.75)
+    close(env[0][0][0], 0.75)
+    close(env[1][1][0], 0.25)
+    const q = spectrum(qubit)
+    const e = spectrum(env)
+    close(q[0], e[0])
+    close(q[1], e[1])
+  })
+
   it('part 03: the leak puts −sin θ on |0⟩|1⟩, so K₁ = −√p |0⟩⟨1|; the look is a phase flip with p = (1 − cos θ)/2', () => {
     const theta = 0.7
     close(krausFromUnitary(dampingUnitary(theta))[1][0][1][0], -Math.sin(theta))

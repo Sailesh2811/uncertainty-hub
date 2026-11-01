@@ -60,7 +60,7 @@ export function lessonPlace(lessonId) {
   const course = courseFor(lessonId)
   const level = LEVELS[findLessonContext(lessonId)?.track.key]?.part
   return [
-    course ? `Course ${course.number}` : null,
+    course ? (course.code === 'Elective' ? course.short : course.code) : null,
     course ? `Lesson ${course.lessons.indexOf(lessonId) + 1} of ${course.lessons.length}` : null,
     level ? `Level ${level}` : null,
   ].filter(Boolean).join(' · ')

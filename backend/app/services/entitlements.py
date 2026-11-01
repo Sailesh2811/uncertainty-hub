@@ -52,6 +52,9 @@ FREE_LESSONS = (
     "matrices_and_operators",
     "tensor_products",
     "probability_for_quantum",
+    "differential_equations",
+    "wave_equation",
+    "statistics_and_noise",
 )
 
 # The project roster in its four stages, as the Projects page lays it out:
@@ -80,8 +83,28 @@ FREE_PROJECTS = tuple(slug for _, slugs, n in PROJECT_STAGES for slug in slugs[:
 # The 3D hardware labs (lib/hardwareLabs.js), keyed as their URLs are.
 LABS = ("superconducting", "trapped-ion", "neutral-atom")
 
-COURSE_OF = {lesson: key for key, _, lessons in COURSES for lesson in lessons}
-COURSE_KEYS = tuple(key for key, _, _ in COURSES)
+COURSE_OF = {lesson: key for key, _code, _title, lessons, _planned in COURSES for lesson in lessons}
+# Only a course with written lessons can be bought: a course that is all
+# "in preparation" would take credits and open nothing.
+COURSE_KEYS = tuple(key for key, _code, _title, lessons, _planned in COURSES if lessons)
+
+# Courses retired or regrouped in the AICTE reorganisation (2026-10-29), with
+# the lessons each held when it could be bought. A course unlock is stored by
+# key, so a reader who bought one keeps exactly what they paid for. Mirrors
+# LEGACY_COURSES in lib/courses.js (held equal by entitlements.test.js).
+LEGACY_COURSES = {
+    "protocols": ("multi_qubit_system", "superdense_coding", "quantum_teleportation", "quantum_networking"),
+    "search": ("deutsch_jozsa", "grovers_algorithm", "quantum_walks"),
+    "models": ("measurement_based_computing", "adiabatic_computing", "photonic_computing", "bosonic_codes"),
+    "foundations": ("qubits_states", "single_gates", "superposition", "measurement", "entanglement"),
+    "fourier": ("qft", "phase_estimation", "shors_algorithm"),
+    "applied": ("vqe", "qaoa", "hamiltonian_simulation", "variational_quantum_algorithms", "quantum_chemistry", "quantum_machine_learning"),
+    "faulttolerance": ("noise_model", "quantum_error_correction", "surface_code", "fault_tolerant_quantum_computing", "topological_quantum_computing"),
+    "information": ("density_matrices", "quantum_channels", "distance_measures", "quantum_entropy", "bell_inequalities"),
+    "crypto": ("quantum_key_distribution", "entanglement_based_qkd", "qkd_in_practice", "quantum_repeaters", "post_quantum_cryptography"),
+    "compiling": ("gate_decomposition", "transpilation_and_routing", "running_on_hardware", "pulse_level_control", "benchmarking"),
+    "complexity": ("query_complexity", "optimality_of_grover", "complexity_classes", "hhl_algorithm", "dequantization"),
+}
 
 
 def paywall_active() -> bool:
@@ -106,8 +129,10 @@ class Entitlements:
     def lesson(self, lesson_id: str) -> bool:
         if self.everything or lesson_id in FREE_LESSONS:
             return True
-        course = COURSE_OF.get(lesson_id)
-        return course is not None and course in self.unlocks["course"]
+        bought = self.unlocks["course"]
+        if COURSE_OF.get(lesson_id) in bought:
+            return True
+        return any(lesson_id in LEGACY_COURSES.get(key, ()) for key in bought)
 
     def project(self, slug: str) -> bool:
         return self.everything or slug in FREE_PROJECTS or slug in self.unlocks["project"]

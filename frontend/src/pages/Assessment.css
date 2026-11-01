@@ -15,7 +15,7 @@
   --am-max: 104rem;
   --am-hair: color-mix(in srgb, var(--border-strong) 70%, transparent);
   --am-hair-strong: var(--border-strong);
-  --am-radius: 4px;
+  --am-radius: 14px;
 
   max-width: var(--am-max);
   margin: 0 auto;

@@ -22,7 +22,7 @@ import { lessonPlace } from './useChapterPage.js'
 import { CHAPTER_LESSON_IDS } from './chapterRegistry.js'
 import {
   KETS, PAIRS, mixEnsemble, densityOf, probabilityOf, rhoFromBloch, blochOf, purity, spectrum,
-  partialTrace, ketFromAngles, maxDiff, isState,
+  partialTrace, ketFromAngles, maxDiff, isState, traceProduct, applyUnitary, PAULI,
 } from '../../lib/quantum/densityMatrix.js'
 
 const render = (ui) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>)
@@ -141,6 +141,21 @@ describe('the numbers the chapter quotes', () => {
   it('part 03: that mixture reads + in X with probability 0.625, both ways', () => {
     close(probabilityOf(mix, KETS['|+>']), 0.625)
     close(0.75 * 0.5 + 0.25 * 1, 0.625)
+  })
+
+  it('part 03: ⟨X⟩ = Tr(ρX) = 0.25 for that mixture, which is 0.625 − 0.375', () => {
+    close(traceProduct(mix, PAULI.X), 0.25)
+    close(probabilityOf(mix, KETS['|+>']) - probabilityOf(mix, KETS['|->']), 0.25)
+  })
+
+  it('part 05: a gate UρU† rotates r and keeps the purity', () => {
+    const rho = rhoFromBloch({ x: 0.36, y: 0, z: 0.48 })
+    for (const U of [PAULI.X, PAULI.Y]) {
+      const turned = applyUnitary(rho, U)
+      close(purity(turned), 0.68)
+      expect(isState(turned)).toBe(true)
+    }
+    close(blochOf(applyUnitary(rho, PAULI.X)).z, -0.48)
   })
 
   it('part 04: the four recipes of the figure give two matrices, I/2 and z = 1/2', () => {

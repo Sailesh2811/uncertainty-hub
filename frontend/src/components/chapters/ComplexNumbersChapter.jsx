@@ -31,7 +31,8 @@ import CxInterference from './figures/CxInterference.jsx'
 import './chapters.css'
 
 /**
- * Complex numbers, the first lesson of the Mathematical Toolkit.
+ * Complex numbers, the first lesson of QTM 01, Mathematical Methods for
+ * Quantum Technologies (the course once called the Mathematical Toolkit).
  *
  * A quantum state is a list of complex numbers, so this is the first thing
  * the rest of the app leans on. The chapter keeps to what those lessons use:
@@ -132,7 +133,8 @@ export default function ComplexNumbersChapter({ page = 0 }) {
             A complex number needs two real numbers to describe it, so it fits
             on a plane, not on a line. Draw the real part along the horizontal
             axis and the imaginary part up the vertical axis. Then a + bi is
-            the point (a, b). This picture is called the complex plane. The
+            the point (a, b). This picture is called the complex plane, or the
+            Argand plane, after Jean-Robert Argand, who drew it in 1806. The
             horizontal axis is the real axis and the vertical axis is the
             imaginary axis.
           </p>
@@ -831,7 +833,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
           </Takeaway>
 
           <RealWorld title="Where this goes next">
-            The next toolkit lesson, <LessonLink id="vectors_and_kets" />,
+            The next lesson in the course, <LessonLink id="vectors_and_kets" />,
             stacks complex numbers into a column and calls it a state. The
             course capstone, the{' '}
             <Link to="/projects/statevector-simulator-from-scratch" className="lesson-link">statevector simulator project</Link>,
@@ -871,6 +873,10 @@ export default function ComplexNumbersChapter({ page = 0 }) {
           {
             k: 'Functions of a complex variable',
             v: 'Calculus with complex inputs is a large subject of its own. Nothing in this course needs more of it than Euler’s formula.',
+          },
+          {
+            k: 'Further reading',
+            v: 'Kreyszig, Advanced Engineering Mathematics: the opening sections of the chapter on complex numbers and functions (the complex plane, polar form, the exponential function). Arfken and Weber, Mathematical Methods for Physicists: the chapter on functions of a complex variable, for what lies beyond Euler’s formula.',
           },
         ]}
       />

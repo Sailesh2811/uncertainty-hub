@@ -29,8 +29,8 @@ import RamseyBestTime from './figures/RamseyBestTime.jsx'
 import './chapters.css'
 
 /**
- * Ramsey interferometry, the first lesson of the Quantum Sensing and
- * Metrology course.
+ * Ramsey interferometry, in QTM 08 Introduction to Quantum Sensing. The
+ * limits and entangled-probe lessons build on its δφ = 1/(C√N).
  *
  * A field shifts a spin's frequency; a wait turns the shift into a phase; two
  * quarter turns turn the phase into a probability; shots turn the probability
@@ -56,7 +56,7 @@ import './chapters.css'
 const FIGURES = ['precession', 'sequence', 'fringe', 'shots', 'dephasing', 'echo', 'best']
 
 const RECORD = [
-  { k: 'Assumes', v: <><LessonLink id="qubits_states" />, <LessonLink id="single_gates" /> and <LessonLink id="measurement" />: the Bloch sphere, H and Rz, and measurement probabilities.</> },
+  { k: 'Assumes', v: <><LessonLink id="qubits_states" />, <LessonLink id="single_gates" /> and <LessonLink id="measurement" />: the Bloch sphere, H and Rz, and measurement probabilities. The binomial error bar is from <LessonLink id="probability_for_quantum" />.</> },
   { k: 'Figures', v: '7, each computed from the formulas it shows' },
   { k: 'Practice', v: 'Seven worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
@@ -741,6 +741,14 @@ export default function RamseyInterferometryChapter({ page = 0 }) {
           {
             k: 'Sensors in use',
             v: <>Magnetometers, clocks and gravimeters built on this sequence are the subject of <LessonLink id="sensors_in_the_field" />.</>,
+          },
+          {
+            k: 'Reading the spin',
+            v: <>This chapter treats each shot as a clean 0 or 1, softened only by the contrast C. On a real spin the shot is a count of fluorescence photons, and how a detector turns light into counts is in <LessonLink id="quantum_photodetection" />.</>,
+          },
+          {
+            k: 'Further reading',
+            v: 'Ramsey, Physical Review 78, 695 (1950), for the separated oscillatory fields method. Degen, Reinhard and Cappellaro, Reviews of Modern Physics 89, 035002 (2017), the sections on Ramsey and echo sensing protocols and on sensitivity.',
           },
         ]}
       />

@@ -1,0 +1,163 @@
+{
+  "id": "phase_space_and_tomography",
+  "title": "Phase Space and Tomography",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/PhaseSpaceChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/sensing/phaseSpace.js, which draws its homodyne shots from the seeded generator in lib/quantum/densityMatrix.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "wigner_lab",
+    "section_title": "Wigner lab",
+    "section_subtitle": "Draw seven states as Wigner and Husimi Q functions, send them through loss, and rebuild a state from seeded homodyne data.",
+    "try_this": [
+      "Choose Fock |1⟩ and read W(0, 0). Then choose Fock |2⟩ and compare the sign.",
+      "Choose Even cat α = 2 and lower the transmission to 0.9. Watch the fringes fade in W while Q barely changes.",
+      "In Tomography, rebuild Fock |1⟩ at 6 phases with 100, 1,000 and 10,000 shots per phase and compare the fidelities."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "ps_exp_1",
+      "title": "Where the Wigner function goes negative",
+      "goal": "Compare W at the origin for the vacuum and the first two number states, and see that Q stays positive.",
+      "predict": {
+        "question": "What is the sign of W(0, 0) for the single-photon state |1⟩?",
+        "options": [
+          "Negative",
+          "Positive",
+          "Zero"
+        ],
+        "answer": "Negative",
+        "explanation": "A number state has W(0, 0) = (−1)ⁿ/π, so |1⟩ gives −1/π = −0.318. The Husimi Q function of the same state is exactly 0 at the origin and never negative."
+      },
+      "steps": [
+        "Stay in States mode with the transmission at 1.00.",
+        "Choose Vacuum. Read W(0, 0) = 0.318 and Lowest W = 0.000.",
+        "Choose Fock |1⟩. Read W(0, 0) = −0.318 and Lowest W = −0.318. Notice the grey centre in the W map and the ring with an empty centre in the Q map.",
+        "Choose Fock |2⟩. Read W(0, 0) = 0.318, positive again, and Mean photons = 2.000.",
+        "Choose Squeezed r = 0.5. Read Var(x) = 0.184 and Var(p) = 1.359, and Lowest W = 0.000: a Gaussian never goes negative."
+      ]
+    },
+    {
+      "id": "ps_exp_2",
+      "title": "A cat state and a little loss",
+      "goal": "Measure how fast loss fades a cat state's fringes compared with its two blobs.",
+      "predict": {
+        "question": "An even cat with α = 2 loses 10% of its light. Roughly how much of its interference fringes survives?",
+        "options": [
+          "About 45%",
+          "About 90%",
+          "About 10%"
+        ],
+        "answer": "About 45%",
+        "explanation": "The fringes shrink by exp(−2(1 − η)|α|²) = exp(−2 × 0.1 × 4) = exp(−0.8) = 0.449. Losing 10% of the photons removes more than half of the interference, because the factor grows with |α|²."
+      },
+      "steps": [
+        "Choose Even cat α = 2 with the transmission at 1.00. Read W(0, 0) = 0.318 and Purity = 1.000.",
+        "Set the transmission to 0.90. Read W(0, 0) = 0.143 and Purity = 0.601.",
+        "Set the transmission to 0.50. Read W(0, 0) = 0.012. Notice the two blobs are still clear in both maps.",
+        "Compare the W and Q maps at 1.00: the fringes are in W only, so Q cannot show this loss of coherence."
+      ]
+    },
+    {
+      "id": "ps_exp_3",
+      "title": "Shots and phases in tomography",
+      "goal": "See how the fidelity of a rebuilt state depends on the number of shots and on which phases are measured.",
+      "predict": {
+        "question": "You rebuild the even cat from homodyne data at a single phase, with 1,000 shots. What fidelity do you expect?",
+        "options": [
+          "Low, well below 0.5",
+          "About 0.9",
+          "Above 0.99"
+        ],
+        "answer": "Low, well below 0.5",
+        "explanation": "One phase gives one shadow of W, and many different states share it. The rebuild with seed 1 scores 0.191. The cat's fringes appear only in shadows near 90°, so the data need that phase."
+      },
+      "steps": [
+        "Switch to Tomography. Choose Fock |1⟩, 6 phases and seed 1.",
+        "Choose 100 shots per phase and press Run tomography. Read Fidelity = 0.968.",
+        "Choose 1,000 and press Run tomography. Read Fidelity = 0.988 and Rebuilt W(0, 0) = −0.311.",
+        "Choose 10,000 and press Run tomography. Read Fidelity = 0.996.",
+        "Choose Even cat α = 2, 1 phase and 1,000 shots. Press Run tomography. Read Fidelity = 0.191.",
+        "Set 3 phases and press Run tomography: 0.619. Set 6 phases and press Run tomography: 0.974."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "With x = (a + a†)/√2 and p = (a − a†)/(i√2), what is the vacuum's Wigner function at the origin?",
+      "options": [
+        "1/π, about 0.318",
+        "1, because the vacuum is certain to be at the origin",
+        "1/2π, about 0.159",
+        "0, because the vacuum has no photons"
+      ],
+      "answer": "1/π, about 0.318",
+      "explanation": "The vacuum's Wigner function is (1/π) exp(−x² − p²), so W(0, 0) = 1/π. 1/2π is the Husimi Q function at the origin, which is W smoothed by a second vacuum spread. W is a density, not a probability of a point, so it is not 1."
+    },
+    {
+      "question": "What is W(0, 0) for the number state |3⟩?",
+      "options": [
+        "−1/π",
+        "+1/π",
+        "0",
+        "3/π"
+      ],
+      "answer": "−1/π",
+      "explanation": "Every number state has W(0, 0) = (−1)ⁿ/π. For n = 3 this is −1/π. The size does not grow with n; only the sign alternates."
+    },
+    {
+      "question": "Which of these is never negative, for any state of light?",
+      "options": [
+        "The Husimi Q function",
+        "The Wigner function",
+        "The Glauber-Sudarshan P function",
+        "None of them; all three can be negative"
+      ],
+      "answer": "The Husimi Q function",
+      "explanation": "Q(x, p) = ⟨α|ρ|α⟩/2π, and ⟨α|ρ|α⟩ is a probability, so Q is never negative. W is negative for number states and cats. P is not even an ordinary function for squeezed light."
+    },
+    {
+      "question": "A squeezed state has r = 0.5. How far below the vacuum is its narrow quadrature, in decibels?",
+      "options": [
+        "4.34 dB",
+        "0.5 dB",
+        "10 dB",
+        "2.17 dB"
+      ],
+      "answer": "4.34 dB",
+      "explanation": "Var(x) = ½ exp(−2r), so the ratio to the vacuum's ½ is exp(2r) = e, and 10 log10(e) = 4.34 dB. 2.17 dB would use exp(r) instead of exp(2r): the variance, not the standard deviation, sets the decibels."
+    },
+    {
+      "question": "Thermal light with n̄ = 1 has Var(x) = 1.5 in its Wigner function. What variance does its Husimi Q function have?",
+      "options": [
+        "2.0",
+        "1.5",
+        "1.0",
+        "0.5"
+      ],
+      "answer": "2.0",
+      "explanation": "For a Gaussian state, going from W to Q adds ½ to every variance, because Q is W smoothed by the vacuum. 1.0 is the variance in the P function, which removes ½ instead."
+    },
+    {
+      "question": "An even cat state with α = 2 passes through a beam splitter of transmission 0.9. By what factor are its interference fringes reduced?",
+      "options": [
+        "About 0.45",
+        "About 0.9",
+        "About 0.81",
+        "About 0.10"
+      ],
+      "answer": "About 0.45",
+      "explanation": "The fringes are multiplied by exp(−2(1 − η)|α|²) = exp(−0.8) = 0.449. Answering 0.9 assumes the fringes fade like the light's power; they fade much faster, and faster still for larger cats."
+    },
+    {
+      "question": "Why can homodyne data at a single local-oscillator phase not rebuild a general state, however many shots are taken?",
+      "options": [
+        "One phase measures only one shadow of the Wigner function, and many different states share that shadow",
+        "Homodyne detection has too much shot noise at a single phase",
+        "A single phase measures the Q function instead of the Wigner function",
+        "Maximum likelihood needs at least 10,000 shots in total"
+      ],
+      "answer": "One phase measures only one shadow of the Wigner function, and many different states share that shadow",
+      "explanation": "Each shot at phase θ samples the distribution of x at that angle, the shadow of W along θ. More shots sharpen that one shadow but add no information about other directions. The lab's cat rebuilt from one phase stays at fidelity 0.191."
+    }
+  ]
+}

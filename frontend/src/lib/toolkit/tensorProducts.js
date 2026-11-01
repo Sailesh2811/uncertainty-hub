@@ -1,5 +1,5 @@
 /**
- * Tensor products for the Mathematical Toolkit course.
+ * Tensor products for QTM 01, Mathematical Methods for Quantum Technologies.
  *
  * A small, self-contained teaching module: complex numbers as { re, im },
  * vectors as arrays of them, matrices as arrays of rows. The chapter, its

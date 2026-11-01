@@ -413,7 +413,7 @@ export function gasPanelFace(): THREE.Texture {
   c.lineTo(470, 160);
   c.stroke();
   // Valve symbols at the junctions: bow ties.
-  c.fillStyle = "#0b0f2a";
+  c.fillStyle = "#141008";
   for (const [x, y] of [[150, 110], [330, 110], [150, 210], [330, 210], [240, 160], [400, 60], [90, 260]] as const) {
     c.beginPath();
     c.moveTo(x - 12, y - 9);

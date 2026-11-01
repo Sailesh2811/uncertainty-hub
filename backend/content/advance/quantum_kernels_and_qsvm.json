@@ -1,0 +1,164 @@
+{
+  "id": "quantum_kernels_and_qsvm",
+  "title": "Quantum Kernels and the QSVM",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/QuantumKernelsChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/ml/quantumKernels.js, which reuses the quantum-kernel-svm project's src/lib/quantum/quantumKernel.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "quantum_kernel_lab",
+    "section_title": "Quantum kernel bench",
+    "section_subtitle": "Train a QSVM and an RBF SVM side by side on three datasets, with exact or shot-estimated kernel entries, and watch the ZZ kernel concentrate as qubits are added.",
+    "try_this": [
+      "On the Train bench, compare the quantum and RBF test accuracy on all three datasets with the ZZ map at c = 1.",
+      "On blobs, lower the bandwidth from c = 1 to c = 0.2 and watch the geometric difference g.",
+      "On the Concentration bench, compare the spread at 8 qubits for c = 1 and c = 0.02."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "qk_exp_1",
+      "title": "Where the quantum kernel wins",
+      "goal": "Train the QSVM and an RBF SVM on three datasets with the same split and solver, and see where each one wins.",
+      "predict": {
+        "question": "With the ZZ map at c = 1, on how many of the three datasets will the quantum kernel beat RBF on the test points?",
+        "options": [
+          "All three",
+          "Only the ad hoc data",
+          "None of them"
+        ],
+        "answer": "Only the ad hoc data",
+        "explanation": "The ad hoc labels were written by the ZZ map's own parity, so that kernel is built to see them. On rings and blobs the labels follow ordinary distance, which RBF measures well, and the ZZ kernel loses."
+      },
+      "steps": [
+        "Open the Train bench. Choose Ad hoc, ZZ map, c = 1 and Exact.",
+        "Read the test accuracy: Quantum 100%, RBF 86%, and the verdict Quantum wins.",
+        "Read the support vectors: 7 of 15 for the quantum kernel, 13 of 15 for RBF.",
+        "Choose Rings. Read Quantum 86% and RBF 100%: RBF wins.",
+        "Choose Blobs. Read Quantum 67% and RBF 100%.",
+        "Choose Ad hoc again and set the kernel entries to 100 shots. Read the smallest eigenvalue, −0.086, and notice the quantum test accuracy is still 100%."
+      ]
+    },
+    {
+      "id": "qk_exp_2",
+      "title": "Bandwidth and the geometric difference",
+      "goal": "Shrink the ZZ map's bandwidth on the blobs data and see the kernel become more like a classical one.",
+      "predict": {
+        "question": "On blobs, you lower the bandwidth c from 1 to 0.2. What happens to the geometric difference g between the quantum kernel and RBF?",
+        "options": [
+          "It falls toward 1",
+          "It rises",
+          "It does not change"
+        ],
+        "answer": "It falls toward 1",
+        "explanation": "A small bandwidth keeps all the encoded states close together, which makes the kernel smooth and similar to a classical one. The geometry moves toward RBF's, so g falls toward 1."
+      },
+      "steps": [
+        "On the Train bench, choose Blobs, ZZ map, c = 1 and Exact.",
+        "Read Quantum 67%, RBF 100%, and g = 4.13.",
+        "Set c = 0.2. Read Quantum 100%, RBF 100%, the verdict Tie, and g = 1.68.",
+        "Switch the feature map to the Angle map. Read Quantum 100% and g = 1.16.",
+        "Compare: as g approaches 1 the quantum kernel catches up with RBF, because it has become nearly the same kernel."
+      ]
+    },
+    {
+      "id": "qk_exp_3",
+      "title": "Concentration as qubits are added",
+      "goal": "Measure how the spread of ZZ kernel values shrinks with qubit number, and how a small bandwidth holds it up.",
+      "predict": {
+        "question": "At c = 1, roughly how many times smaller is the spread of kernel values at 8 qubits than at 2 qubits?",
+        "options": [
+          "About 4 times",
+          "About the same",
+          "About 40 times"
+        ],
+        "answer": "About 40 times",
+        "explanation": "The spread falls from 0.2154 at 2 qubits to 0.0051 at 8, about 42 times, close to the 2⁻ⁿ fall of random states. Six more qubits shrink it by roughly 2⁶ = 64, and this map lands near that."
+      },
+      "steps": [
+        "Open the Concentration bench and choose c = 1.",
+        "Read the spread: 0.2154 at 2 qubits and 0.0051 at 8.",
+        "Compare it with the Random states column at 8 qubits, 0.0039.",
+        "Read the shots per entry at 8 qubits: 18,845.",
+        "Choose c = 0.02. Read the spread at 8 qubits, 0.1146, and the shots per entry, 1,629."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A swap test is used to estimate a kernel value k = 0.25. With what probability does the ancilla read 0?",
+      "options": [
+        "0.25",
+        "0.625",
+        "0.5",
+        "0.125"
+      ],
+      "answer": "0.625",
+      "explanation": "The swap test gives P(0) = (1 + k)/2 = 1.25/2 = 0.625. 0.25 is the probability of reading all zeros in compute-uncompute, the other way to estimate k."
+    },
+    {
+      "question": "Compute-uncompute estimates a kernel value near k = 0.25. How many shots give a standard error of 0.01?",
+      "options": [
+        "1,875",
+        "9,375",
+        "100",
+        "2,500"
+      ],
+      "answer": "1,875",
+      "explanation": "The all-zeros count is binomial, so the error is √(k(1 − k)/S). S = k(1 − k)/0.01² = 0.1875/0.0001 = 1,875. 9,375 is what the swap test needs, five times more at this k."
+    },
+    {
+      "question": "A feature map applies RY(xᵢ) to each qubit i and nothing else. What follows about its kernel?",
+      "options": [
+        "It needs a quantum computer because the state has 2ⁿ amplitudes",
+        "It is always 1, because product states are not entangled",
+        "It is a product of n cosines, so a classical computer evaluates it in n multiplications",
+        "It cannot be estimated with compute-uncompute"
+      ],
+      "answer": "It is a product of n cosines, so a classical computer evaluates it in n multiplications",
+      "explanation": "Product states have product overlaps: k = Π cos²((xᵢ − yᵢ)/2). The 2ⁿ-amplitude state never has to be written down. Only an entangling part of a map can make a kernel hard to compute classically."
+    },
+    {
+      "question": "After training, an SVM has α > 0 for 7 of its 15 training points. How many kernel values does it need to classify a new point?",
+      "options": [
+        "15, one per training point",
+        "7, one per support vector",
+        "1",
+        "105, one per training pair"
+      ],
+      "answer": "7, one per support vector",
+      "explanation": "The decision function f(x) = Σ αᵢ yᵢ k(xᵢ, x) + b only has terms where αᵢ > 0. Points with α = 0 do not affect the boundary. 105 is the number of entries in the training matrix, needed once for training, not per prediction."
+    },
+    {
+      "question": "Which part of a QSVM runs on the quantum computer?",
+      "options": [
+        "Solving for the weights α",
+        "Choosing the support vectors",
+        "Computing the margin",
+        "Estimating the kernel entries"
+      ],
+      "answer": "Estimating the kernel entries",
+      "explanation": "The quantum computer prepares feature states and measures overlaps. The SVM's quadratic program, the support vectors and the margin are all found by a classical solver from those kernel values."
+    },
+    {
+      "question": "The geometric difference g between a quantum kernel and a classical kernel on your training inputs comes out at 1.1. What does that say?",
+      "options": [
+        "The quantum kernel will win, because g is above 1",
+        "The two kernels will give exactly the same predictions",
+        "The classical kernel can do about as well on any labels, so there is little room for a quantum advantage",
+        "The quantum kernel is concentrated"
+      ],
+      "answer": "The classical kernel can do about as well on any labels, so there is little room for a quantum advantage",
+      "explanation": "g bounds how much worse the classical learner can be, roughly a factor g in its error bound. Near 1 there is no room. A large g is needed for an advantage but does not guarantee one, since the labels must also follow the quantum geometry."
+    },
+    {
+      "question": "Why does adding qubits to a widely spreading feature map make its kernel hard to use?",
+      "options": [
+        "The kernel values become negative",
+        "Off-diagonal kernel values crowd onto about 2⁻ⁿ with a shrinking spread, so telling them apart needs exponentially many shots",
+        "The SVM solver cannot handle more than 8 qubits",
+        "Noise grows, but a perfect device would have no problem"
+      ],
+      "answer": "Off-diagonal kernel values crowd onto about 2⁻ⁿ with a shrinking spread, so telling them apart needs exponentially many shots",
+      "explanation": "This is exponential concentration, and it happens on a perfect device. For the ZZ map at c = 1 the spread falls from 0.215 at 2 qubits to 0.0051 at 8. Kernel values are squared overlaps, so they are never negative."
+    }
+  ]
+}

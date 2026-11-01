@@ -22,12 +22,15 @@ describe('certificate requirements', () => {
   it('backend course certificates mirror the course roster, lessons in order', () => {
     const src = readFileSync(join(here, '..', '..', '..', 'backend', 'app', 'services', 'course_certificates.py'), 'utf-8')
     const block = src.match(/COURSES = \(([\s\S]*?)\n\)/)[1]
-    const backend = [...block.matchAll(/\("([a-z]+)", "([^"]+)", \(([\s\S]*?)\)\)/g)].map(m => ({
+    const ids = (text) => [...text.matchAll(/"([a-z_]+)"/g)].map(x => x[1])
+    const backend = [...block.matchAll(/\("([a-z]+)", "([^"]+)", "([^"]+)", \(([\s\S]*?)\), \(([\s\S]*?)\)\),/g)].map(m => ({
       key: m[1],
-      title: m[2],
-      lessons: [...m[3].matchAll(/"([a-z_]+)"/g)].map(x => x[1]),
+      code: m[2],
+      title: m[3],
+      lessons: ids(m[4]),
+      planned: ids(m[5]),
     }))
-    expect(backend).toEqual(COURSES.map(c => ({ key: c.key, title: c.title, lessons: c.lessons })))
+    expect(backend).toEqual(COURSES.map(c => ({ key: c.key, code: c.code, title: c.title, lessons: c.lessons, planned: c.planned })))
   })
 
   it('gives every course its own three-letter serial code', () => {

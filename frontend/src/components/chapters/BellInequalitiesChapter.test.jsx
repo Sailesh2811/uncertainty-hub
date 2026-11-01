@@ -127,6 +127,17 @@ describe('the numbers the chapter quotes', () => {
     close(correlator(bell, 0, 90), 0)
   })
 
+  it('part 02: Bell 1964 on the singlet at 0°, 60°, 120° gives 1 against 0.5', () => {
+    const singlet = densityOf(PAIRS['Ψ−'])
+    close(correlator(singlet, 0, 60), -0.5)
+    close(correlator(singlet, 0, 0), -1)
+    const lhs = Math.abs(correlator(singlet, 0, 60) - correlator(singlet, 0, 120))
+    const rhs = 1 + correlator(singlet, 60, 120)
+    close(lhs, 1)
+    close(rhs, 0.5)
+    expect(lhs).toBeGreaterThan(rhs)
+  })
+
   it('part 02: sixteen lists, each ±2; all +1 gives S = 2 and 0.75', () => {
     expect(deterministicStrategies().every((s) => Math.abs(s.S) === 2)).toBe(true)
     close(winRate(2), 0.75)

@@ -1,0 +1,162 @@
+{
+  "id": "quantum_channel_capacity",
+  "title": "Quantum Channel Capacity",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/ChannelCapacityChapter.jsx rather than from this file. The chapter's figures and the lab compute every capacity with src/lib/info/capacity.js, whose closed forms are checked against density matrices from lib/quantum/densityMatrix.js. The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "capacity_lab",
+    "section_title": "Capacity bench",
+    "section_subtitle": "Pick a channel and its strength to see C, Q and CE, then set a fibre length to see the repeaterless bound.",
+    "try_this": [
+      "Choose Erasure and find the strength where Q reaches zero while C does not.",
+      "Choose Depolarising and watch the status of Q change from a lower bound to an exact zero.",
+      "Set the fibre to 300 km and compare the bound at 0.2 and 0.16 dB per km."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "cap_exp_1",
+      "title": "Bits and qubits through an erasure channel",
+      "goal": "Compare the classical, quantum and entanglement-assisted capacities of one channel, and find where Q becomes zero.",
+      "predict": {
+        "question": "An erasure channel loses a quarter of its qubits (ε = 0.25). How many qubits per use can it carry?",
+        "options": [
+          "0.75",
+          "0.5",
+          "0.25"
+        ],
+        "answer": "0.5",
+        "explanation": "Q = 1 − 2ε. Each lost qubit is held by the environment, and each one cancels a qubit that arrived, so the rate is 1 − 0.5 = 0.5, not the 0.75 that arrive."
+      },
+      "steps": [
+        "Choose Erasure and set the strength to 0.25.",
+        "Read C = 0.750, Q = 0.500 and assisted CE = 1.500.",
+        "Set the strength to 0.50. Read C = 0.500 and Q = 0.000, with the status Exact: zero by no-cloning.",
+        "Set the strength to 0.60. Read C = 0.400 and Q = 0.000.",
+        "Choose Amplitude damping at 0.50. Read C = 0.472, Q = 0.000, and the code that reaches C, ±78.9° from |0⟩."
+      ]
+    },
+    {
+      "id": "cap_exp_2",
+      "title": "The depolarising gap",
+      "goal": "See where the quantum capacity of the depolarising channel is known, and where only a lower bound is.",
+      "predict": {
+        "question": "At depolarising p = 0.3 the hashing bound on Q is zero. What is the quantum capacity?",
+        "options": [
+          "Exactly zero",
+          "Not known: at least zero, and long codes may do better",
+          "About 0.39, the same as C"
+        ],
+        "answer": "Not known: at least zero, and long codes may do better",
+        "explanation": "The hashing bound reaches zero near p = 0.252, but it is only a lower bound. Q is proved zero only from p = 1/3, where the channel could be cloned. Between the two, Q is open."
+      },
+      "steps": [
+        "Choose Depolarising and set the strength to 0.20.",
+        "Read C = 0.531, Q = 0.152 and assisted CE = 1.152, with the status Lower bound (hashing).",
+        "Set the strength to 0.25. Read Q = 0.007.",
+        "Set the strength to 0.30. Read Q = 0.000, still with the status Lower bound (hashing).",
+        "Set the strength to 0.35. Read Q = 0.000 with the status Exact: zero by no-cloning, and C = 0.331."
+      ]
+    },
+    {
+      "id": "cap_exp_3",
+      "title": "How fast the repeaterless bound falls",
+      "goal": "Read the repeaterless bound for fibres of different length and loss.",
+      "predict": {
+        "question": "The fibre goes from 100 km to 200 km at 0.2 dB per km. By what factor does the bound per use fall?",
+        "options": [
+          "About 2",
+          "About 10",
+          "About 100"
+        ],
+        "answer": "About 100",
+        "explanation": "100 km more is 20 dB more loss, so η falls by 100. For small η the bound is about 1.44 η, so it falls by 100 too, from 0.0145 to 1.44 × 10⁻⁴."
+      },
+      "steps": [
+        "In Loss in fibre, set the length to 100 km at 0.2 dB per km. Read η = 0.0100 and the bound per use 0.0145.",
+        "Set the length to 200 km. Read η = 1.00 × 10⁻⁴, the bound 1.44 × 10⁻⁴ and the bound per second 144,277.",
+        "Set the length to 300 km. Read the loss 60.0 dB and the bound per second 1,443.",
+        "Choose 0.16 dB per km. Read the loss 48.0 dB, η = 1.58 × 10⁻⁵ and the bound per second 22,865."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A binary symmetric channel flips each bit with probability 0.1. What is its capacity?",
+      "options": [
+        "0.9 bits per use",
+        "0.531 bits per use",
+        "0.469 bits per use",
+        "1 bit per use"
+      ],
+      "answer": "0.531 bits per use",
+      "explanation": "C = 1 − h(0.1) = 1 − 0.469 = 0.531. The tempting 0.9 forgets that the receiver does not know which bits flipped; finding them costs h(0.1) bits per use."
+    },
+    {
+      "question": "Why does the dephasing channel carry one classical bit per use at every strength p?",
+      "options": [
+        "Because Z leaves |0⟩ and |1⟩ unchanged, so a bit written in that basis arrives intact",
+        "Because dephasing never changes a state",
+        "Because the Holevo quantity of any channel is 1",
+        "Because Bob can undo the phase flips"
+      ],
+      "answer": "Because Z leaves |0⟩ and |1⟩ unchanged, so a bit written in that basis arrives intact",
+      "explanation": "Dephasing scrambles the phase between |0⟩ and |1⟩, which destroys superpositions, but it never turns |0⟩ into |1⟩. Bob does not need to undo anything: the classical bit was never touched."
+    },
+    {
+      "question": "What is the coherent information of a channel, for an input ρ?",
+      "options": [
+        "S(B) − S(E): the entropy of Bob's output minus the entropy of the environment",
+        "S(B): the entropy of Bob's output",
+        "The mutual information between Alice's input and Bob's output",
+        "The trace distance between input and output"
+      ],
+      "answer": "S(B) − S(E): the entropy of Bob's output minus the entropy of the environment",
+      "explanation": "Coherent information compares what Bob holds with what leaked to the environment. S(B) alone counts noise as if it were signal: a channel that outputs I/2 has S(B) = 1 and carries nothing."
+    },
+    {
+      "question": "An erasure channel loses each qubit with probability ε = 0.25, and Bob is told which were lost. What is its quantum capacity?",
+      "options": [
+        "0.5 qubits per use",
+        "0.75 qubits per use",
+        "0.25 qubits per use",
+        "1 qubit per use"
+      ],
+      "answer": "0.5 qubits per use",
+      "explanation": "Q = 1 − 2ε = 0.5. The 0.75 that arrive are not all usable: the 0.25 held by the environment cancel an equal amount, because Bob's share must exceed the environment's."
+    },
+    {
+      "question": "Why is the quantum capacity of the erasure channel zero for ε ≥ ½?",
+      "options": [
+        "The environment gets the qubit at least as often as Bob, so if Bob could decode, the environment could too, which would clone the state",
+        "Half the qubits are lost, and half a qubit cannot be sent",
+        "The classical capacity is also zero there",
+        "Bob is not told which qubits were lost"
+      ],
+      "answer": "The environment gets the qubit at least as often as Bob, so if Bob could decode, the environment could too, which would clone the state",
+      "explanation": "This is the no-cloning argument. The classical capacity at ε = ½ is still 0.5, so classical bits do get through; only quantum information is blocked."
+    },
+    {
+      "question": "Alice and Bob share Bell pairs and use a perfect qubit channel. How many classical bits per use can they send?",
+      "options": [
+        "2",
+        "1",
+        "Unlimited, since a qubit has a continuum of states",
+        "0.5"
+      ],
+      "answer": "2",
+      "explanation": "The entanglement-assisted capacity of a perfect qubit is max I(A:B) = 2, reached by superdense coding. Without the shared pairs the Holevo bound limits it to 1, and no channel use gives an unlimited number."
+    },
+    {
+      "question": "A direct fibre link at 0.2 dB per km is made 50 km longer. What happens to the repeaterless bound on secret bits per use?",
+      "options": [
+        "It falls by about a factor of 10",
+        "It halves",
+        "It falls by 50%",
+        "It is unchanged, because a better protocol can compensate"
+      ],
+      "answer": "It falls by about a factor of 10",
+      "explanation": "50 km is 10 dB, so the transmission η falls tenfold, and the bound −log₂(1 − η) is about 1.44 η when η is small. The bound holds for every protocol on a direct link, which is why repeaters are needed."
+    }
+  ]
+}

@@ -21,7 +21,7 @@
   --pr-max: 104rem;
   --pr-hair: color-mix(in srgb, var(--border-strong) 70%, transparent);
   --pr-hair-strong: var(--border-strong);
-  --pr-radius: 4px;
+  --pr-radius: 14px;
 
   max-width: var(--pr-max);
   margin: 0 auto;
@@ -178,7 +178,7 @@
   margin-top: 0.75rem;
   padding: 0.6rem 1.1rem;
   border: 2px solid var(--bill-ink);
-  border-radius: 4px;
+  border-radius: 8px;
   font-weight: 700;
   color: var(--bill-ground);
   background: var(--bill-ink);

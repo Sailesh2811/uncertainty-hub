@@ -1,0 +1,161 @@
+{
+  "id": "quantum_memories",
+  "title": "Quantum Memories",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/QuantumMemoriesChapter.jsx rather than from this file. The chapter's figures and the lab run src/lib/qcomm/memories.js (the repeater wait, exponential and Gaussian decay, EIT transmission and group delay in a Λ system, the atomic frequency comb efficiencies, and DLCZ statistics). The simulation, guided experiments and quiz here are the source of truth for the practice page. See chapterRegistry.js.",
+  "simulation": {
+    "type": "quantum_memory_lab",
+    "section_title": "Memory bench",
+    "section_subtitle": "Open a transparency window in a rubidium cloud and read the delay, shape an atomic frequency comb and read its recall efficiency, and set a repeater link to see how long its memories must hold.",
+    "try_this": [
+      "On the EIT cloud bench, step the control from 10 MHz down to 2 MHz and watch the delay grow as the window narrows.",
+      "On the Frequency comb bench at F = 4, compare forward and backward recall at d = 8 and d = 20.",
+      "On the Repeater link bench at 100 km, change the modes from 1 to 100 and read the wait."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "qm_exp_1",
+      "title": "Delay against window",
+      "goal": "Set the control field of an EIT memory and see that a longer delay always comes with a narrower window, and that a ground coherence decay fills the window in.",
+      "predict": {
+        "question": "At a control of 2π × 10 MHz the group delay is 0.193 µs. What is it at 2π × 5 MHz?",
+        "options": [
+          "About 0.39 µs, twice as long",
+          "About 0.77 µs, four times as long",
+          "About 0.10 µs, half as long"
+        ],
+        "answer": "About 0.77 µs, four times as long",
+        "explanation": "The delay is 2dγ/Ωc², so halving the control quadruples it: 0.193 µs becomes 0.772 µs. Doubling is what you get if you forget that the Rabi frequency is squared; a shorter delay has the dependence the wrong way round."
+      },
+      "steps": [
+        "Open the EIT cloud bench. Set the control to 10 MHz and γ21 to 0. Read the window width 3.07 MHz and the group delay 0.193 µs.",
+        "Set the control to 5 MHz. Read the window width 0.767 MHz, the group delay 0.772 µs and the group velocity 12.9 km/s.",
+        "Set the control to 2 MHz. Read the window width 0.123 MHz and the group delay 4.83 µs. The peak transmission is 1.00.",
+        "Set γ21 to 10 kHz. Read the peak transmission 0.56 at 2 MHz, then set the control to 5 MHz and read 0.91."
+      ]
+    },
+    {
+      "id": "qm_exp_2",
+      "title": "Forward and backward recall",
+      "goal": "Find the best forward recall of an atomic frequency comb, see it fall when the comb is too dense, and compare backward recall.",
+      "predict": {
+        "question": "At finesse 4, forward recall is 0.350 at optical depth 8. What happens when you raise the depth to 20?",
+        "options": [
+          "It rises towards 1",
+          "It falls, because the echo is absorbed again",
+          "It stays at 0.350"
+        ],
+        "answer": "It falls, because the echo is absorbed again",
+        "explanation": "Forward recall is (d/F)² exp(−d/F) exp(−7/F²), which peaks at d/F = 2, here d = 8. At d = 20 the dense comb re-absorbs its own echo on the way out and recall falls to 0.109. Only backward recall keeps rising with depth."
+      },
+      "steps": [
+        "Open the Frequency comb bench. Set F = 4 and d = 8. Read forward recall 0.350 and backward recall 0.483.",
+        "Set d = 20. Read forward recall 0.109 and backward recall 0.637.",
+        "Set F = 10 and keep d = 20. Read forward recall 0.505 and backward recall 0.697.",
+        "Set the tooth spacing to 1 MHz and read the echo time 1.00 µs. Set it to 200 kHz and read 5.00 µs."
+      ]
+    },
+    {
+      "id": "qm_exp_3",
+      "title": "What a repeater asks of a memory",
+      "goal": "Compute how long two neighbouring links take to herald, what a memory with a given lifetime keeps over that wait, and how many modes change it.",
+      "predict": {
+        "question": "Two 100 km links with one mode need 14.9 ms on average. With 100 modes tried in every round, about how long do they need?",
+        "options": [
+          "About 14.9 ms, modes do not help",
+          "About 0.15 ms, a hundred times less",
+          "About 0.5 ms, close to one round"
+        ],
+        "answer": "About 0.5 ms, close to one round",
+        "explanation": "With 100 modes almost every round succeeds on both links, so the wait falls to about one round, L0/c = 0.5 ms (0.506 ms exactly). It cannot fall below one round, because the herald needs that long to arrive; dividing by 100 ignores that floor."
+      },
+      "steps": [
+        "Open the Repeater link bench. Set 100 km, 1 mode and a 100 ms memory. Read one round 500 µs, success per mode 0.0500, both links herald 14.9 ms and kept 0.86.",
+        "Set the memory lifetime to 10 ms. Read kept 0.23.",
+        "Set the modes to 10. Read both links herald 1.71 ms and kept 0.84.",
+        "Set the modes to 100. Read both links herald 506 µs and kept 0.95.",
+        "Set 200 km, 1 mode and a 100 ms memory. Read both links herald 300 ms and kept 0.05."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Why does a quantum repeater need a quantum memory at each node?",
+      "options": [
+        "Neighbouring links succeed at random times, so a node must hold its entanglement until the other link succeeds",
+        "To amplify the photons before they are sent on",
+        "To copy the photon so that a lost copy can be replaced",
+        "Because photons in fibre are too fast to detect"
+      ],
+      "answer": "Neighbouring links succeed at random times, so a node must hold its entanglement until the other link succeeds",
+      "explanation": "Each link heralds after a random number of rounds of length L0/c, and swapping needs both. Amplifying or copying an unknown quantum state is forbidden by the no-cloning theorem, which is the reason repeaters exist at all."
+    },
+    {
+      "question": "A 100 km elementary link has a heralding station in the middle and fibre with light speed 2 × 10⁸ m/s. How long does one attempt take?",
+      "options": [
+        "0.5 ms",
+        "0.25 ms",
+        "1 ms",
+        "0.33 ms"
+      ],
+      "answer": "0.5 ms",
+      "explanation": "The photon travels 50 km to the station and the herald 50 km back, 100 km in all: 10⁵ m / 2 × 10⁸ m/s = 0.5 ms. 0.25 ms counts only one direction; 0.33 ms uses the vacuum speed of light."
+    },
+    {
+      "question": "An ensemble memory dephases because its atoms have a Gaussian spread of frequencies. How does its efficiency fall with storage time t?",
+      "options": [
+        "As exp(−σ²t²), slowly at first and then quickly",
+        "As exp(−t/τ), at a constant rate",
+        "Linearly to zero",
+        "It does not fall; dephasing changes only the phase"
+      ],
+      "answer": "As exp(−σ²t²), slowly at first and then quickly",
+      "explanation": "Each atom keeps its coherence but runs at its own frequency, so the collective wave averages a Gaussian of phases and its efficiency falls as exp(−σ²t²). The exponential law belongs to random, irreversible loss. The phase spread does lower the emission, because out-of-step atoms cancel each other."
+    },
+    {
+      "question": "In EIT with γ21 = 0, the control Rabi frequency is doubled. What happens to the group delay and the window width?",
+      "options": [
+        "The delay falls to a quarter and the window widens four times",
+        "The delay halves and the window doubles",
+        "Both double",
+        "The delay is unchanged; only the transmission changes"
+      ],
+      "answer": "The delay falls to a quarter and the window widens four times",
+      "explanation": "The delay is 2dγ/Ωc² and the window width grows as Ωc², so both change by a factor of four, and their product, set by the optical depth alone, stays fixed. Halving is the mistake of forgetting the square."
+    },
+    {
+      "question": "How is a light pulse stored in an EIT memory?",
+      "options": [
+        "The control field is turned down slowly, so the pulse is mapped onto a spin wave between the two ground states",
+        "The probe is absorbed into the excited state and kept there",
+        "The pulse is reflected back and forth between two mirrors",
+        "A π pulse inverts the atoms and the light is re-emitted as an echo"
+      ],
+      "answer": "The control field is turned down slowly, so the pulse is mapped onto a spin wave between the two ground states",
+      "explanation": "As the control falls the group velocity and the light share of the dark-state polariton go to zero, leaving a coherence between |1⟩ and |2⟩, which lives far longer than the excited state. Keeping the excitation in |3⟩ would lose it in nanoseconds; the π pulse belongs to the photon echo."
+    },
+    {
+      "question": "An atomic frequency comb has finesse 4. At what peak optical depth is forward recall best, and roughly how large is it?",
+      "options": [
+        "d = 8, about 35 %",
+        "d = 4, about 54 %",
+        "As large as possible, approaching 100 %",
+        "d = 2, about 65 %"
+      ],
+      "answer": "d = 8, about 35 %",
+      "explanation": "Forward recall (d/F)² exp(−d/F) exp(−7/F²) peaks at d/F = 2, so d = 8, where it is 0.541 × 0.646 = 0.350. 54 % is the limit for infinite finesse. More depth helps only backward recall, because forward the echo is re-absorbed."
+    },
+    {
+      "question": "In the DLCZ scheme, why is the write probability p kept small, around 0.01?",
+      "options": [
+        "Pairs follow thermal statistics, so a large p often writes two excitations and spoils the entanglement",
+        "A large p would destroy the atomic ensemble",
+        "A small p gives a higher heralding rate",
+        "The Stokes photon cannot be detected when p is large"
+      ],
+      "answer": "Pairs follow thermal statistics, so a large p often writes two excitations and spoils the entanglement",
+      "explanation": "Of the heralded attempts, a share p/(1 + p) holds two or more excitations: 0.0099 at p = 0.01 and 0.048 at p = 0.05. The heralding rate actually grows with p, which is the other side of the trade-off."
+    }
+  ]
+}

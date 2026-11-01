@@ -87,10 +87,12 @@ the code; do not stop at a mockup unless asked.
 
 ## Non-negotiables for this repo
 
-- **Two themes, one set of token names.** Light is the default. Dark is the
-  `:root[data-theme="dark"]` block in `index.css` (added 2026-10-16 and kept
-  by the owner's decision), chosen by the header toggle (`ThemeToggle.jsx`,
-  `lib/themeMode.js`) or the OS preference. Components reference tokens only
+- **Two themes, one set of token names, two colours.** Champagne peach
+  (#FDE0B4) and pure black (#000000), since 2026-10-31. Night (black ground,
+  peach accent) is the default and is the `:root[data-theme="dark"]` block in
+  `index.css`; day (champagne paper, black ink) is the `:root` block. The
+  header toggle (`ThemeToggle.jsx`, `lib/themeMode.js`) chooses; the OS
+  preference does not. Components reference tokens only
   and never ask which mode is on. A new token gets its dark value in the
   same change, and every screen is checked in both. Paper surfaces
   (certificate sheet, notebook print) stay light on purpose.

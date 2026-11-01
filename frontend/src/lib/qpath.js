@@ -63,12 +63,11 @@ import { chapterPagesFor } from '../components/chapters/chapterPages.js'
  */
 export const TEST_PLACEMENT = {
   foundations: ['gates-circuits-basics', 'superposition-basics', 'entanglement-basics'],
-  protocols: ['protocols-basics'],
-  search: ['oracles-search-basics'],
-  fourier: ['fourier-phase-basics'],
-  applied: ['variational-basics'],
-  faulttolerance: ['error-correction-basics'],
   hardware: ['hardware-basics'],
+  complexity: ['oracles-search-basics'],
+  fourier: ['fourier-phase-basics', 'variational-basics'],
+  faulttolerance: ['error-correction-basics'],
+  crypto: ['protocols-basics'],
   information: [],
 }
 

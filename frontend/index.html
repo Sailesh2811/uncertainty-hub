@@ -7,13 +7,13 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#F7F8FA" />
-    <!-- Theme bootstrap. Reads the reader's saved choice (or the system
-         preference if they haven't chosen) and writes data-theme on <html>
+    <meta name="theme-color" content="#000000" />
+    <!-- Theme bootstrap. Reads the reader's saved choice (night, the
+         brand default, if they haven't chosen) and writes data-theme on <html>
          before React mounts, so the first paint lands in the right palette.
          The CSP in staticwebapp.config.json carries its sha256; see
          securityHeaders.test.js. -->
-    <script>(function(){try{var k='qcb-theme';var s=localStorage.getItem(k);var m=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var t=(s==='light'||s==='dark')?s:(m?'dark':'light');document.documentElement.setAttribute('data-theme',t);var c=document.querySelector('meta[name="theme-color"]');if(c)c.setAttribute('content',t==='dark'?'#0F0F10':'#F7F8FA');}catch(e){}})();</script>
+    <script>(function(){try{var k='qcb-theme';var s=localStorage.getItem(k);var t=(s==='light'||s==='dark')?s:'dark';document.documentElement.setAttribute('data-theme',t);var c=document.querySelector('meta[name="theme-color"]');if(c)c.setAttribute('content',t==='dark'?'#000000':'#F8EEDF');}catch(e){}})();</script>
     <!-- Fonts are self-hosted through @fontsource and imported in index.css.
          The Google Fonts request that used to sit here pulled Outfit and
          Orbitron, neither of which appears anywhere in the source, and

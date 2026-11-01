@@ -388,7 +388,7 @@ export default function QMLSimulator({ lesson }) {
             ) : (
               <div className="vqa-chart-shell">
                 <div className="vqa-chart-header">
-                  <span className="vqa-chart-label">Loss (red) and accuracy (blue)</span>
+                  <span className="vqa-chart-label">Loss (grey) and accuracy (blue)</span>
                   <span className="vqa-chart-value" data-running={running ? 'true' : 'false'}>
                     {(accuracyHistory[accuracyHistory.length - 1] * 100).toFixed(1)}% accurate
                   </span>
@@ -408,7 +408,7 @@ export default function QMLSimulator({ lesson }) {
                       return (
                         <>
                           <line x1={padding} y1={height - padding} x2={width - padding} y2={height - padding} stroke="var(--rule)" strokeWidth="1" />
-                          <path d={lossPath} fill="none" stroke="var(--danger)" strokeWidth="2.4" strokeLinecap="round" />
+                          <path d={lossPath} fill="none" stroke="var(--text-secondary)" strokeWidth="2.4" strokeLinecap="round" />
                           <path d={accPath} fill="none" stroke="var(--accent-strong)" strokeWidth="2.4" strokeLinecap="round" />
                         </>
                       )

@@ -13,9 +13,21 @@ import { BRAND_NAME } from './branding.js'
 
 const CHECKOUT_SRC = 'https://checkout.razorpay.com/v1/checkout.js'
 
-export async function getCatalogue() {
-  const res = await axios.get('/api/billing')
-  return res.data
+// The price list is the same for everyone and changes by hand, rarely. The
+// tutor dock, the Compiler's allowance line and the pricing page all ask for
+// it, so one answer per page load is shared; a failure is not remembered.
+let cataloguePromise = null
+
+export function getCatalogue() {
+  if (!cataloguePromise) {
+    cataloguePromise = axios.get('/api/billing')
+      .then((res) => res.data)
+      .catch((err) => {
+        cataloguePromise = null
+        throw err
+      })
+  }
+  return cataloguePromise
 }
 
 export async function getMyBilling() {

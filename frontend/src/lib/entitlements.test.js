@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { FREE_LESSONS, FREE_PROJECTS, lockOf, opensLab, opensLesson, opensProject } from './entitlements.js'
 import { HARDWARE_LABS } from './hardwareLabs.js'
-import { COURSES } from './courses.js'
+import { COURSES, LEGACY_COURSES } from './courses.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const backend = (...p) => readFileSync(join(here, '..', '..', '..', 'backend', 'app', 'services', ...p), 'utf-8')
@@ -66,6 +66,14 @@ describe('opens', () => {
     expect(opensLab({ ...free, unlocks: { ...free.unlocks, lab: ['trapped-ion'] } }, 'trapped-ion')).toBe(true)
   })
 
+  it('honours a course bought before the AICTE reorganisation', () => {
+    const bought = (key) => ({ ...free, unlocks: { ...free.unlocks, course: [key] } })
+    expect(opensLesson(bought('search'), 'quantum_walks')).toBe(true)
+    expect(opensLesson(bought('search'), 'shors_algorithm')).toBe(false)
+    expect(opensLesson(bought('crypto'), 'post_quantum_cryptography')).toBe(true)
+    expect(opensLesson(bought('crypto'), 'quantum_teleportation')).toBe(true)
+  })
+
   it('opens everything with all_access', () => {
     const pro = { ...free, all_access: true }
     expect(opensLesson(pro, 'surface_code')).toBe(true)
@@ -80,5 +88,15 @@ describe('lockOf', () => {
     expect(lockOf({ response: { status: 402, data: { detail } } })).toEqual(detail)
     expect(lockOf({ response: { status: 402, data: { detail: 'Your free uses are used up.' } } })).toBeNull()
     expect(lockOf({ response: { status: 403, data: { detail } } })).toBeNull()
+  })
+})
+
+describe('legacy courses', () => {
+  it('mirror the backend table exactly', () => {
+    const block = py.match(/LEGACY_COURSES = \{([\s\S]*?)\n\}/)[1]
+    const backend = Object.fromEntries([...block.matchAll(/"([a-z]+)": \(([^)]*)\)/g)].map((m) => [
+      m[1], [...m[2].matchAll(/"([a-z_]+)"/g)].map((x) => x[1]),
+    ]))
+    expect(backend).toEqual(LEGACY_COURSES)
   })
 })

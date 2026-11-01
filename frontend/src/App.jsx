@@ -8,7 +8,6 @@ import RouteMeta from './components/RouteMeta'
 // Monaco editor on /compiler and /sandbox, the MDX + KaTeX lesson renderer on
 // /lesson) are only downloaded when that route is actually visited. This keeps
 // the initial bundle for the home page small.
-const QPath = lazy(() => import('./pages/QPath'))
 const Learn = lazy(() => import('./pages/Learn'))
 const Lesson = lazy(() => import('./pages/Lesson'))
 const About = lazy(() => import('./pages/About'))
@@ -119,7 +118,10 @@ export default function App() {
                 signed-in free account may open past that is the paywall's
                 question (lib/entitlements.js, app/services/entitlements.py). */}
             <Route element={<RequireAuth />}>
-              <Route path="path" element={<QPath />} />
+              {/* Q-Path is off while Learn follows the AICTE curriculum
+                  (2026-10-29). The page is kept; restore this route to bring
+                  it back. */}
+              <Route path="path" element={<Navigate to="/learn" replace />} />
               <Route path="learn" element={<Learn />} />
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="settings" element={<Settings />} />

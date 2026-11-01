@@ -31,8 +31,10 @@ import ProtocolRecap from './figures/ProtocolRecap.jsx'
 import './chapters.css'
 
 /**
- * Cat and GKP Codes, the last lesson of the models course and a research
- * chapter: it completes on reading and ends on open questions.
+ * Cat and GKP Codes, the last lesson of the Quantum Optics elective and a
+ * research chapter: it completes on reading and ends on open questions. It
+ * follows photonic_computing, and leans on phase_space_and_tomography (QTM 08)
+ * for its Wigner conventions and on master_equation for the loss model.
  *
  * The argument:
  *  - One oscillator has infinitely many levels, so a qubit can be stored in
@@ -52,7 +54,7 @@ import './chapters.css'
 const FIGURES = ['fock', 'loss', 'catWigner', 'parity', 'bias', 'gkp', 'shift', 'repetition']
 
 const RECORD = [
-  { k: 'Assumes', v: <><LessonLink id="photonic_computing" /> from this course. Error correction with qubits and the amplitude damping channel are recalled where they are used</> },
+  { k: 'Assumes', v: <><LessonLink id="photonic_computing" /> and <LessonLink id="master_equation" /> from this course, and the Wigner function of <LessonLink id="phase_space_and_tomography" />. Error correction with qubits and the amplitude damping channel are recalled where they are used.</> },
   { k: 'Figures', v: '8, each computed in a truncated Fock space or on a phase-space grid' },
   { k: 'Practice', v: 'Seven worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and this field\'s open research questions' },
@@ -223,6 +225,9 @@ export default function BosonicCodesChapter({ page = 0 }) {
             For a single photon this is exactly the amplitude damping channel
             of <LessonLink id="quantum_channels" />, with γ = 1 − η: |1⟩ stays
             with probability η and decays to |0⟩ with probability 1 − η.
+            The <LessonLink id="master_equation" /> lesson derives this channel
+            from a cavity coupled to the outside world: its Lindblad equation
+            has one jump operator, √κ a.
           </p>
           <p>
             The <b>fidelity</b> of a stored pure state is the probability that
@@ -317,14 +322,17 @@ export default function BosonicCodesChapter({ page = 0 }) {
             x, p plane. It behaves like a probability distribution, except
             that it can go negative, which no classical distribution can. For
             any state, W at the origin is (1/π) times the parity, so a cat
-            shows its parity at the centre of the picture.
+            shows its parity at the centre of the picture. This chapter uses
+            the conventions of <LessonLink id="phase_space_and_tomography" />,
+            where the Wigner function and its negative values are taught in
+            full.
           </p>
         </Prose>
 
         <Figure
           id="catWigner"
           label="Wigner functions of a coherent state and of two cats"
-          caption="Accent is positive, the warning hue negative. A coherent state is one blob at x = √2α. A cat is two blobs plus stripes between them; the stripes are the interference that makes it a superposition and not a mixture. At the origin the even cat reads +1/π = 0.318 and the odd cat −0.318. Switch between the cats and watch the centre change sign."
+          caption="Accent is positive, grey negative. A coherent state is one blob at x = √2α. A cat is two blobs plus stripes between them; the stripes are the interference that makes it a superposition and not a mixture. At the origin the even cat reads +1/π = 0.318 and the odd cat −0.318. Switch between the cats and watch the centre change sign."
         >
           <BosonCatWigner />
         </Figure>
@@ -825,7 +833,7 @@ export default function BosonicCodesChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The last lesson of this course. The lab below runs a cat qubit under loss, a GKP qubit under random shifts, and the Wigner functions of all three states. The course capstone, the <Link to="/projects/cluster-state-mbqc" className="lesson-link">cluster state project</Link>, returns to computing by measurement.</>}
+        lede={<>The Quantum Optics elective ends here. The lab below runs a cat qubit under loss, a GKP qubit under random shifts, and the Wigner functions of all three states. A related project, the <Link to="/projects/cluster-state-mbqc" className="lesson-link">cluster state project</Link>, returns to the photonic route of the previous lesson: computing by measurement.</>}
         settled={[
           'Describe Fock and coherent states and compute their fidelity under photon loss.',
           'Explain why a cat state has definite parity and why a lost photon flips it.',
@@ -836,7 +844,7 @@ export default function BosonicCodesChapter({ page = 0 }) {
         deferred={[
           {
             k: 'Stabilisation dynamics',
-            v: 'How two-photon pumping and dissipation hold a cat in place was described, not solved. It needs the full master equation with a nonlinear drive.',
+            v: <>How two-photon pumping and dissipation hold a cat in place was described, not solved. It needs the master equation of <LessonLink id="master_equation" /> with a two-photon jump operator and a nonlinear drive.</>,
           },
           {
             k: 'GKP state preparation',
@@ -845,6 +853,10 @@ export default function BosonicCodesChapter({ page = 0 }) {
           {
             k: 'Fault-tolerant gates',
             v: 'Bias-preserving gates for cats and Gaussian gates for GKP were named only. Their error propagation decides the threshold of the outer code.',
+          },
+          {
+            k: 'Further reading',
+            v: 'Gerry and Knight, Introductory Quantum Optics, on coherent states, cat states and the Wigner function. Gottesman, Kitaev and Preskill, Encoding a qubit in an oscillator, Phys. Rev. A 64, 012310 (2001). Mirrahimi et al., Dynamically protected cat-qubits, New J. Phys. 16, 045014 (2014). Grimsmo and Puri, Quantum error correction with the Gottesman-Kitaev-Preskill code, PRX Quantum 2, 020101 (2021), a review.',
           },
         ]}
       />
