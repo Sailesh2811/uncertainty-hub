@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { chapterPagePath } from './chapterPages.js'
 import { courseFor } from '../../lib/courses.js'
@@ -22,18 +22,58 @@ import { LESSON_TITLES } from '../../lib/lessons.js'
  * from page one that the check is coming. The reading line is only a scroll
  * position over the chapter itself, and is drawn as one: the lab and the
  * check below the reading are not part of it.
+ *
+ * A fourth, finer scale follows the scroll: the part being read ("04 ·
+ * Amplitudes can be negative"), so a reader deep in a long page still sees
+ * which argument they are in. It uses the section rail's rule (the last part
+ * whose top has crossed 40% of the viewport), so the bar and the rail never
+ * disagree, and it is read off the rendered heading rather than passed in,
+ * so it cannot drift from what the page shows. The bar keeps one line: the
+ * part label truncates rather than wrapping, because a sticky bar that grew
+ * a row mid-scroll would push the text under it.
  */
 export default function ChapterPageNav({ lessonId, pages, index }) {
   const fillRef = useRef(null)
+  const [part, setPart] = useState(null)
 
   useEffect(() => {
     const scroller = document.querySelector('.app-shell-content-scroll')
     const fill = fillRef.current
     if (!scroller || !fill) return undefined
     let frame = 0
+    // null, not '': a new page must always write its first reading, or the
+    // previous page's part would stay in the bar until the first crossing.
+    let lastKey = null
+    const readPart = (article) => {
+      const line = window.innerHeight * 0.4
+      let current = null
+      if (article) {
+        for (const el of article.querySelectorAll('.chapter-part')) {
+          if (el.getBoundingClientRect().top <= line) current = el
+        }
+      }
+      const key = current ? current.id : ''
+      if (key === lastKey) return
+      lastKey = key
+      if (!current) {
+        setPart(null)
+        return
+      }
+      const titleEl = current.querySelector('.chapter-part-title')
+      const title = titleEl
+        ? [...titleEl.childNodes]
+          .filter((n) => !(n.classList && n.classList.contains('sr-only')))
+          .map((n) => n.textContent)
+          .join('')
+          .trim()
+        : ''
+      const num = current.querySelector('.chapter-part-num')?.textContent?.trim() || ''
+      setPart(title ? { num, title } : null)
+    }
     const draw = () => {
       frame = 0
       const article = scroller.querySelector('article.chapter')
+      readPart(article)
       let f = 0
       if (article) {
         const top = article.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop
@@ -77,6 +117,15 @@ export default function ChapterPageNav({ lessonId, pages, index }) {
             </>
           )}
           {title && <span className="lesson-bar-title">{title}</span>}
+          {part && (
+            <>
+              <span className="lesson-bar-sep" aria-hidden="true">/</span>
+              <span className="lesson-bar-part" title={part.title}>
+                {part.num && <span className="lesson-bar-part-num">{part.num}</span>}
+                {part.title}
+              </span>
+            </>
+          )}
         </p>
         <ol className="lesson-bar-pages" aria-label={`Page ${index + 1} of ${pages.length}`}>
           {pages.map((page, i) => (

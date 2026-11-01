@@ -2502,6 +2502,40 @@
   color: var(--bill-night);
 }
 
+/* The part being read (ChapterPageNav follows the scroll). It takes what is
+   left of the line and truncates, and the line no longer wraps once it is
+   there: a sticky bar that grew a row mid-scroll would push the text under
+   it. Shown from the two-column width up; below that the bar is already two
+   rows and the section outline carries the same information. */
+.lesson-bar-part {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font-weight: 600;
+  /* Mixed case, unlike the rest of the bar: a part title is notation, and
+     uppercasing it turns ψ into Ψ and ρ into Ρ, which are other symbols. */
+  text-transform: none;
+}
+
+.lesson-bar-part-num {
+  margin-right: 0.4em;
+  color: var(--ch-accent-text, var(--accent));
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 900px) {
+  .lesson-bar-where:has(.lesson-bar-part) { flex-wrap: nowrap; }
+}
+
+@media (max-width: 899px) {
+  .lesson-bar-where > .lesson-bar-part,
+  .lesson-bar-where > .lesson-bar-sep:has(+ .lesson-bar-part) { display: none; }
+}
+
 /* The practice page is where the lesson is completed, so its chip is set
    apart by a rule and keeps its label at every width. */
 .lesson-bar-pages > li.is-practice {
@@ -10400,7 +10434,9 @@ svg.fig-grv-amps {
   .chapter-split[data-stick="1"] > :first-child,
   .chapter-split[data-stick="2"] > :nth-child(2) {
     position: sticky;
-    top: 6rem;
+    /* Set by Split: 6rem under the lesson bar for a column that fits, or a
+       negative offset that holds a taller column by its bottom edge. */
+    top: var(--stick-top, 6rem);
     align-self: start;
   }
 }
@@ -10483,6 +10519,62 @@ svg.fig-grv-amps {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.3rem;
   }
+}
+
+/* ── Uniform columns (2026-11) ────────────────────────────────
+   Measured on every reading page of Courses 0 and 1 at 1440px: a lean Split
+   gave its prose an 831px column and then held each paragraph to 66ch (about
+   590px), leaving roughly 240px of bare page beside the text; an even Split
+   left about 73px the same way; and every part title began 46px right of the
+   text under it, because the number sat in its own column. Now the column is
+   the measure: a paragraph fills its column up to 75ch (still inside the 60
+   to 75 character reading range), a lean column is sized to that line rather
+   than to a fraction of the page, and the title starts on the same left edge
+   as the lede and the prose. Kept after the rail block, which it builds on. */
+
+.chapter-split > .chapter-prose p,
+.chapter-row > .chapter-prose p { max-width: 75ch; }
+
+/* 42rem is the 75ch line of 18px prose. Below 1200px the fraction already
+   lands near it, so the lean ratio above stays in charge there. */
+@media (min-width: 1200px) {
+  .chapter-split.is-lean { grid-template-columns: minmax(0, 42rem) minmax(0, 1fr); }
+}
+
+/* The number and the eyebrow share the first line; the title runs on its
+   own line from the left edge, where the lede and the text below it start.
+   The wrapper div has no role, so display: contents changes no semantics. */
+.chapter-part-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 0.75rem;
+  row-gap: 0.4rem;
+}
+.chapter-part-head > div { display: contents; }
+.chapter-part-head .chapter-part-eyebrow { margin: 0; }
+.chapter-part-head .chapter-part-title { grid-column: 1 / -1; }
+
+/* The opener of pages two and up kept the pre-Lineup voice (mono eyebrow,
+   light serif title held to 20ch) when the cover and part heads moved to the
+   billing face, so every later page opened in a different design and a long
+   page title wrapped into a narrow three-line column. It now bills like the
+   heads around it, one step above a part title. */
+.chapter-page-open-eyebrow {
+  font-family: var(--font-bill);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+.chapter-page-open-title {
+  font-family: var(--font-bill);
+  font-weight: 800;
+  font-size: clamp(2.25rem, 1.3rem + 2.6vw, 3.5rem);
+  letter-spacing: var(--bill-tracking);
+  line-height: 0.98;
+  color: var(--bill-night);
+  max-width: 28ch;
 }
 
 /* ═══════════════════════════════════════════════════════════

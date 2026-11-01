@@ -29,8 +29,8 @@ export const LANDMARKS = [
   },
   {
     id: 'equator',
-    title: 'The equator is a coin flip',
-    body: 'Tilt to θ = 90° and the vector lies flat. Now both outcomes are equally likely, but the state is still one definite arrow, not a 50/50 muddle. This one is |+⟩.',
+    title: 'The equator gives 50/50',
+    body: 'Tilt to θ = 90° and the vector lies flat. Now both outcomes are equally likely, but the state is still one definite arrow. It is not a coin with a hidden side. This one is |+⟩.',
     theta: 90,
     phi: 0,
     ket: '|+⟩',
@@ -38,7 +38,7 @@ export const LANDMARKS = [
   {
     id: 'phase',
     title: 'Going round the equator is phase',
-    body: 'Keep θ at 90° and turn φ instead. The probabilities never move, because θ, which sets them, stays fixed. Yet you pass through four different states, and later gates treat each of them differently.',
+    body: 'Keep θ at 90° and turn φ instead. The probabilities never move, because θ, which sets them, stays fixed. Yet every step round is a different state, and later gates treat each one differently. Four of them have names: |+⟩, |+i⟩, |−⟩ and |−i⟩, a quarter turn apart.',
     theta: 90,
     phi: 90,
     ket: '|+i⟩',

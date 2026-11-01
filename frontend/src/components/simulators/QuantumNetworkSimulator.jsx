@@ -3,7 +3,7 @@ import { Gauge, KeyRound, Network, SlidersHorizontal } from 'lucide-react'
 import MathText from '../MathText.jsx'
 import GuidedExperiments from './GuidedExperiments.jsx'
 import SettledReadout from '../chapters/figures/SettledReadout.jsx'
-import { CHANNEL_OPTIONS, SWAP_OPTIONS } from '../chapters/figures/quantumNetworking.js'
+import { CHANNEL_OPTIONS, SWAP_OPTIONS, teleportFidelity } from '../chapters/figures/quantumNetworking.js'
 import {
   CLASSICAL_TELEPORT_BOUND,
   MEMORY_STEPS_MS,
@@ -69,10 +69,15 @@ function Tile({ label, value }) {
   )
 }
 
+// A Werner pair of fidelity F teleports at (2F + 1)/3, which passes the
+// classical 2/3 exactly when F passes 1/2, so one line decides both whether
+// the pair can be purified and whether teleporting through it is worth it.
+// (This used to compare F itself to 2/3 and called pairs between 1/2 and 2/3
+// useless for teleportation, which they are not.)
 function fidelityVerdict(f) {
-  if (f <= PURIFY_THRESHOLD) return 'Below F = 1/2: purification would make this pair worse, so it cannot be repaired.'
-  if (f <= CLASSICAL_TELEPORT_BOUND) return 'Between 1/2 and 2/3: purification could improve it, but teleporting through it would not beat a classical guess.'
-  return 'Above 2/3: teleportation through this pair beats every classical strategy.'
+  const teleported = teleportFidelity(f)
+  if (f <= PURIFY_THRESHOLD) return `Below F = 1/2: purification would make this pair worse, and teleporting through it gives ${teleported.toFixed(3)}, no better than the classical ${CLASSICAL_TELEPORT_BOUND.toFixed(3)}.`
+  return `Above F = 1/2: teleporting through this pair gives ${teleported.toFixed(3)}, past the classical ${CLASSICAL_TELEPORT_BOUND.toFixed(3)}, and purification could raise it further.`
 }
 
 export default function QuantumNetworkSimulator({ lesson }) {

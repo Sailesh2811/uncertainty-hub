@@ -67,7 +67,7 @@ const QUBITS_STATES_PAGES = [
     slug: 'bloch-sphere',
     label: 'Bloch sphere',
     title: 'Every state, on one sphere',
-    lede: 'The picture, earned rather than memorised. It only makes sense once phase exists.',
+    lede: 'Two angles place any single-qubit state on a sphere. The picture needs relative phase, so it comes after it.',
     parts: [
       { id: 'part-bloch', label: 'Bloch sphere' },
     ],
@@ -1390,7 +1390,7 @@ const QUANTUM_NETWORKING_PAGES = [
   {
     slug: 'what-exists',
     label: 'What exists',
-    title: 'A quantum internet is six things, and two of them are built',
+    title: 'Six stages of a quantum internet, and which are built',
     lede: 'The stage table that makes the announcements interpretable, then the chapter on one page.',
     parts: [
       { id: 'part-stages', label: 'The stages' },

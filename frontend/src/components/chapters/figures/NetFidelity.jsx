@@ -5,6 +5,7 @@ import {
   PURIFY_THRESHOLD,
   CLASSICAL_TELEPORT_BOUND,
   SEGMENT_OPTIONS,
+  teleportFidelity,
 } from './quantumNetworking.js'
 import SettledReadout from './SettledReadout'
 
@@ -18,10 +19,13 @@ import SettledReadout from './SettledReadout'
  * no protocol can use. Purification runs the other way, at two pairs consumed
  * per round and a success probability well under one.
  *
- * Two lines on this figure are worth more than the numbers. Purification has
- * a fixed point at exactly one half, below which every round makes the pair
- * worse, and teleportation only beats every classical strategy above two
- * thirds. Between them they say which links are worth repairing.
+ * One line on this figure is worth more than the numbers. Purification has a
+ * fixed point at exactly one half, below which every round makes the pair
+ * worse. The same line decides teleportation: a Werner pair of fidelity F
+ * teleports at (2F + 1)/3, which passes the classical two thirds exactly when
+ * F passes one half. (This figure used to compare F itself to two thirds,
+ * which called pairs between one half and two thirds useless when they are
+ * not.) The table carries the teleported fidelity beside each round.
  */
 
 const ROUNDS = 4
@@ -33,7 +37,8 @@ export default function NetFidelity() {
   const arrived = useMemo(() => chainFidelity(f0, segments), [f0, segments])
   const ladder = useMemo(() => purifyLadder(arrived, ROUNDS), [arrived])
 
-  const usable = arrived > CLASSICAL_TELEPORT_BOUND
+  const teleported = teleportFidelity(arrived)
+  const usable = teleported > CLASSICAL_TELEPORT_BOUND
   const repairable = arrived > PURIFY_THRESHOLD
   const recovered = ladder[ladder.length - 1]
 
@@ -76,30 +81,33 @@ export default function NetFidelity() {
           <dd>{PURIFY_THRESHOLD.toFixed(2)}</dd>
         </div>
         <div>
-          <dt>Useful teleportation above</dt>
-          <dd>{CLASSICAL_TELEPORT_BOUND.toFixed(3)}</dd>
+          <dt>Teleports at (2F + 1)/3, classical best {CLASSICAL_TELEPORT_BOUND.toFixed(3)}</dt>
+          <dd className={usable ? 'is-key' : 'is-bad'}>{teleported.toFixed(4)}</dd>
         </div>
       </dl>
-      <SettledReadout text={`F0 ${f0.toFixed(3)}, ${segments} segments: fidelity on arrival ${arrived.toFixed(4)}, ${repairable ? 'repairable' : 'below the purification threshold'}.`} />
+      <SettledReadout text={`F0 ${f0.toFixed(3)}, ${segments} segments: fidelity on arrival ${arrived.toFixed(4)}, teleports at ${teleported.toFixed(4)}, ${repairable ? 'repairable and better than any classical strategy' : 'below the purification threshold and no better than a classical guess'}.`} />
 
       <table className="fig12-table fig-net-purify-table">
         <thead>
           <tr>
-            <th>Purification rounds</th>
+            <th>Round</th>
             <th>Fidelity</th>
-            <th>Raw pairs consumed</th>
+            <th>Teleports at</th>
+            <th>Raw pairs</th>
           </tr>
         </thead>
         <tbody>
-          {ladder.map((row) => (
-            <tr key={row.round} className={row.fidelity > CLASSICAL_TELEPORT_BOUND ? 'is-current' : ''}>
-              <th scope="row">{row.round}</th>
-              <td className={row.fidelity > CLASSICAL_TELEPORT_BOUND ? 'is-key' : 'is-neg'}>
-                {row.fidelity.toFixed(4)}
-              </td>
-              <td>{row.pairs.toFixed(1)}</td>
-            </tr>
-          ))}
+          {ladder.map((row) => {
+            const beats = teleportFidelity(row.fidelity) > CLASSICAL_TELEPORT_BOUND
+            return (
+              <tr key={row.round} className={beats ? 'is-current' : ''}>
+                <th scope="row">{row.round}</th>
+                <td className={beats ? 'is-key' : 'is-neg'}>{row.fidelity.toFixed(4)}</td>
+                <td>{teleportFidelity(row.fidelity).toFixed(4)}</td>
+                <td>{row.pairs.toFixed(1)}</td>
+              </tr>
+            )
+          })}
         </tbody>
       </table>
 
@@ -115,10 +123,11 @@ export default function NetFidelity() {
         {recovered.pairs.toFixed(0)} raw pairs each, delivers a usable pair
         every {recovered.pairs.toFixed(0)} seconds. Rate and fidelity are not
         two separate problems that can be solved separately; buying one spends
-        the other. The two lines that matter are computed here rather than
-        drawn on: purification has a fixed point at exactly F = 1/2, and
-        teleportation beats every classical strategy only above F = 2/3, the
-        number the teleportation chapter derived.
+        the other. The line that matters is computed here rather than drawn
+        on: purification has a fixed point at exactly F = 1/2, and a pair of
+        fidelity F teleports at (2F + 1)/3, which beats the classical 2/3 that
+        Quantum Teleportation derived exactly when F is above 1/2. For these
+        pairs the two lines are one line.
       </p>
     </div>
   )

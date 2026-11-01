@@ -71,7 +71,7 @@
       "question": "What is the length |3 + 4i|?",
       "options": ["5", "7", "25", "1"],
       "answer": "5",
-      "explanation": "|a + bi| = √(a² + b²) = √(9 + 16) = √25 = 5. Adding the parts gives 7, which is not a length; 25 is the squared length |z|², before the square root.",
+      "explanation": "|a + bi| = √(a² + b²) = √(9 + 16) = √25 = 5. Adding the parts, 3 + 4 = 7, is the distance walked along the two axes, not the straight arrow from the origin; 25 is the squared length |z|², before the square root.",
       "drill": {
         "type": "numeric",
         "prompt": "Compute |3 + 4i| = √(3² + 4²).",
@@ -84,7 +84,7 @@
       "question": "What is the real part of (1 + 2i)(3 − i)?",
       "options": ["5", "3", "1", "−2"],
       "answer": "5",
-      "explanation": "FOIL gives 3 − i + 6i − 2i². Since i² = −1, the last term is +2, so the product is 5 + 5i and its real part is 5. Multiplying only the real parts, 1 × 3, gives 3 and misses the +2 that comes from i².",
+      "explanation": "FOIL gives 3 − i + 6i − 2i². Since i² = −1, the last term is +2, so the product is 5 + 5i and its real part is 5. Multiplying only the real parts, 1 × 3, gives 3 and misses the +2 that comes from i². Reading −2i² as −2 forgets that i² = −1 and gives 1. Taking the i² term alone, −2, as the real part misses the 3 from the first terms and the sign flip from i².",
       "drill": {
         "type": "numeric",
         "prompt": "Compute the real part of (1 + 2i)(3 − i).",
@@ -97,7 +97,7 @@
       "question": "What is the angle (argument) of i, in degrees?",
       "options": ["90°", "0°", "180°", "45°"],
       "answer": "90°",
-      "explanation": "i is the point (0, 1), straight up the imaginary axis, a quarter turn from the positive real axis. Its length is 1, so i = e^{i90°}. 45° would be the direction of 1 + i.",
+      "explanation": "i is the point (0, 1), straight up the imaginary axis, a quarter turn from the positive real axis. Its length is 1, so i = e^{i90°}. 45° would be the direction of 1 + i, 0° the direction of the real number 1, and 180° the direction of −1.",
       "drill": {
         "type": "numeric",
         "prompt": "Give the angle of the complex number i, in degrees.",
@@ -111,7 +111,7 @@
       "question": "What is |e^{iθ}| for θ = 1 radian?",
       "options": ["1", "e", "cos 1", "It depends on θ"],
       "answer": "1",
-      "explanation": "e^{iθ} = cos θ + i sin θ has length √(cos²θ + sin²θ) = 1 for every real θ: it lies on the unit circle. e^{iθ} is not e raised to a real power, so it does not grow like e.",
+      "explanation": "e^{iθ} = cos θ + i sin θ has length √(cos²θ + sin²θ) = 1 for every real θ: it lies on the unit circle. e^{iθ} is not e raised to a real power, so it does not grow like e. cos 1 is only its real part, and the length does not depend on θ at all.",
       "drill": {
         "type": "numeric",
         "prompt": "Compute |e^{iθ}| at θ = 1 radian.",
@@ -150,7 +150,7 @@
       "question": "A state has amplitudes α = 0.6 and β = 0.8i. Both are multiplied by e^{i40°}. What is the probability |α|² afterwards?",
       "options": ["0.36", "0.6", "0.36 × cos 40°", "0.64"],
       "answer": "0.36",
-      "explanation": "Multiplying every amplitude by the same e^{iθ} is a global phase. |e^{i40°}| = 1, so |e^{i40°} α|² = |α|² = 0.36. The phase turns the arrow and does not shrink it, so no cos 40° appears; 0.6 is the length, not the probability.",
+      "explanation": "Multiplying every amplitude by the same e^{iθ} is a global phase. |e^{i40°}| = 1, so |e^{i40°} α|² = |α|² = 0.36. The phase turns the arrow and does not shrink it, so no cos 40° appears; 0.6 is the length, not the probability, and 0.64 is |β|², the probability of the other outcome.",
       "drill": {
         "type": "numeric",
         "prompt": "α = 0.6 is multiplied by e^{i40°}. Compute |e^{i40°} × 0.6|².",

@@ -61,8 +61,8 @@
       },
       "steps": [
         "Set θ and φ to any values you like and press Run again several times.",
-        "The two bits change from run to run with no pattern.",
-        "Change the state being teleported and run again, the bits are still uniform.",
+        "Watch Alice's two bits: they change from run to run with no pattern.",
+        "Change the state being teleported and run again. Check that the bits are still uniform.",
         "Explain why this is required for teleportation not to violate no-signalling."
       ]
     },
@@ -103,7 +103,7 @@
       },
       "steps": [
         "Note the state Alice was given at the top of the panel.",
-        "Her Bell measurement destroys it, only Bob's qubit holds it afterwards.",
+        "Her Bell measurement destroys it. Only Bob's qubit holds it afterwards.",
         "Teleport |0⟩ and then |+⟩ and confirm both arrive exactly.",
         "State why an unmeasured copy would contradict the no-cloning theorem."
       ]
@@ -119,7 +119,7 @@
         "Bob's qubit"
       ],
       "answer": "Only the quantum state of Alice's qubit",
-      "explanation": "Alice's measurement collapses and destroys the state |ψ⟩ on her side. This satisfies the No-Cloning Theorem."
+      "explanation": "Alice's measurement destroys the state |ψ⟩ on her side and leaves her two qubits holding ordinary classical outcomes, which is what the no cloning theorem requires. It is tempting to say the particle itself is destroyed, but the qubits are still there; only the state they carried has gone."
     },
     {
       "question": "If Alice measures 01, what correction gate must Bob apply to his qubit?",
@@ -130,7 +130,7 @@
         "Hadamard gate"
       ],
       "answer": "X gate",
-      "explanation": "An outcome of 01 indicates a bit-flip error has occurred on Bob's qubit. Bob must apply an X gate to correct it.",
+      "explanation": "The bits are written q0 then q1, so 01 means q0 read 0 and q1 read 1. Alice's q1 bit decides whether Bob needs an X and her q0 bit decides whether he needs a Z, so he applies X alone. The tempting slip is to read the last bit as the Z bit and answer Z. Nothing has gone wrong on this branch; Bob's qubit is the state with a known flip, and X undoes it.",
       "drill": {
         "type": "circuit",
         "prompt": "Teleport |1⟩ from q0 to q2 with the corrections done as gates instead of measurements. Prepare |1⟩ on q0 and the pair (|00⟩ + |11⟩)/√2 on q1 and q2, run Alice’s CNOT from q0 to q1 and H on q0, then let q1 control an X on q2 and q0 control a Z on q2. Every outcome should end with q2 at 1.",
@@ -227,7 +227,7 @@
         "It actually can be used for faster-than-light communication"
       ],
       "answer": "Because Bob cannot recover the state without 2 classical bits sent via classical channels",
-      "explanation": "Bob's state is completely mixed and unreadable until he receives Alice's measurement outcomes, which are restricted to classical speed-of-light propagation."
+      "explanation": "Before the two bits arrive, Bob's qubit is maximally mixed for every state Alice could be sending, so nothing he measures depends on her state. The bits travel over an ordinary channel, no faster than light. The tempting answer is that entanglement is unstable, but a perfect pair would not help either: the limit is the classical message, not the quality of the pair."
     },
     {
       "question": "An experiment reports teleportation with an average fidelity of 0.62, averaged over states spread across the Bloch sphere. What has it shown?",

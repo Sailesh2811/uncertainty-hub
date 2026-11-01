@@ -17,6 +17,7 @@ import {
   ChapterExit,
   Split,
   Rail,
+  Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
 import CxPlane from './figures/CxPlane.jsx'
@@ -65,7 +66,7 @@ const RECORD = [
 const RECAP = [
   { claim: 'i is a number with i² = −1, and a + bi is the point (a, b) on the complex plane.', rests: 'The real part a is read along the horizontal axis, the imaginary part b up the vertical one (Fig. 1).' },
   { claim: 'Add part by part; multiply by FOIL and replace i² with −1.', rests: '(1 + 2i)(3 − i) = 3 − i + 6i − 2i² = 5 + 5i. Multiplying by i turns a point a quarter turn (Fig. 2).' },
-  { claim: 'Every complex number has a length |z| = √(a² + b²) and an angle θ.', rests: 'θ comes from atan2(b, a), which reads the signs of a and b; atan(b/a) alone is wrong when a < 0 (Fig. 3).' },
+  { claim: 'Every complex number has a length |z| = √(a² + b²) and an angle θ.', rests: 'θ comes from atan2(b, a), which reads the signs of a and b; atan(b/a) alone is wrong when a < 0 (Fig. 3).' },
   { claim: <>e<sup>iθ</sup> = cos θ + i sin θ, a point on the unit circle, and z = r e<sup>iθ</sup>.</>, rests: 'Both sides start at 1 and change at the rate i times themselves (Fig. 4).' },
   { claim: 'Multiplying multiplies lengths and adds angles.', rests: <>r₁e<sup>iθ₁</sup> × r₂e<sup>iθ₂</sup> = r₁r₂ e<sup>i(θ₁ + θ₂)</sup>; FOIL agrees (Fig. 5).</> },
   { claim: 'The conjugate z̄ = a − bi is a reflection, and z z̄ = |z|².', rests: 'Opposite angles add to 0. Divide by w by multiplying top and bottom by w̄ (Fig. 6).' },
@@ -110,7 +111,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
         index={1}
         eyebrow="The complex plane"
         title="One new number, i, and a plane to put it on"
-        lede="No real number squares to −1. Add one that does, call it i, and every new number becomes a point on a plane."
+        lede="What number squares to −1? None on the number line. Add one that does, call it i, and every new number becomes a point on a plane."
       >
         <Split>
         <Prose>
@@ -142,12 +143,24 @@ export default function ComplexNumbersChapter({ page = 0 }) {
             b = 0, on the real axis. The number i itself is the point (0, 1),
             one unit up.
           </p>
+          <p>
+            Try it in Fig. 1. Set the Imaginary part b slider to 1 and the
+            Real part a slider to 0: the point sits one unit up and the
+            readout says z = 0.0 + 1.0i. Before you move anything else,
+            predict where −2 goes. Then set a to −2 and b to 0, and check that
+            the point lands on the real axis, two units left of the origin.
+          </p>
+          <p>
+            A qubit’s amplitudes are numbers of exactly this kind.{' '}
+            <LessonLink id="qubits_states" /> draws them as arrows on this
+            plane.
+          </p>
         </Prose>
 
         <Figure
           id="plane"
           label="A complex number is a point"
-          caption="Drag the point or set a and b. The dashed lines drop to the axes: the real part a is read along the horizontal axis and the imaginary part b up the vertical axis. The point (3, 2) is the number 3 + 2i. The readout also shows the length r and angle θ, which part 03 explains."
+          caption="Set a and b with the sliders. The dashed lines drop to the axes: the real part a is read along the horizontal axis and the imaginary part b up the vertical axis. The point (3, 2) is the number 3 + 2i. The readout also shows the length r and angle θ, which part 03 explains."
         >
           <CxPlane />
         </Figure>
@@ -191,8 +204,8 @@ export default function ComplexNumbersChapter({ page = 0 }) {
         id="part-arithmetic"
         index={2}
         eyebrow="Arithmetic"
-        title="Add part by part, multiply with i² = −1"
-        lede="Complex arithmetic is ordinary algebra with one replacement. Each operation also has a picture on the plane."
+        title={'Add part by part, multiply with i² = −1'}
+        lede="What does multiplying by i do to a point? Complex arithmetic is ordinary algebra with one replacement, and each operation has a picture on the plane."
       >
         <Split>
         <Prose>
@@ -212,13 +225,24 @@ export default function ComplexNumbersChapter({ page = 0 }) {
             first, outer, inner, last: the four products of one term from each
             bracket. Then replace i² with −1:
           </p>
-          <MathText value="(a + bi)(c + di) = ac + adi + bci + bd\,i^2 = (ac - bd) + (ad + bc)\,i" display />
+          <MathText value="\begin{aligned} (a + bi)(c + di) &= ac + adi + bci + bd\,i^2 \\ &= (ac - bd) + (ad + bc)\,i \end{aligned}" display />
           <p>
             Multiplying by i has a simple picture. i(a + bi) = ai + bi² =
             −b + ai. The point (a, b) moves to (−b, a). That is the same point
             turned a quarter turn (90°) counterclockwise about the origin, at
             the same distance. Four quarter turns bring it back, which is why
             i⁴ = 1.
+          </p>
+          <p>
+            Predict before you press: where does 3 + 2i land after one
+            multiplication by i? Then press Multiply by i in Fig. 2 and
+            compare. Keep pressing and watch the readout. The length stays at
+            3.606 while the arrow turns, and the fourth press brings back z.
+          </p>
+          <p>
+            Quantum gates multiply amplitudes like this. The S gate in{' '}
+            <LessonLink id="single_gates" /> multiplies one amplitude by i:
+            this same quarter turn.
           </p>
         </Prose>
 
@@ -270,8 +294,8 @@ export default function ComplexNumbersChapter({ page = 0 }) {
         id="part-polar"
         index={3}
         eyebrow="Length and angle"
-        title="The same point, described by how far and which way"
-        lede="A point on the plane can be given by its two coordinates, or by its distance from the origin and its direction. Quantum mechanics uses both."
+        title="The same point, by distance and direction"
+        lede="How far, and which way? A point on the plane can be given by its two coordinates, or by its distance from the origin and its direction. Quantum mechanics uses both."
       >
         <Split>
         <Prose>
@@ -289,9 +313,10 @@ export default function ComplexNumbersChapter({ page = 0 }) {
           <MathText value="a = r\cos\theta, \qquad b = r\sin\theta" display />
           <p>
             Going the other way is where mistakes happen. tan θ = b/a, so it is
-            tempting to write θ = atan(b/a), where atan, the inverse tangent,
-            gives the angle between −90° and 90° whose tangent is b/a. But 1 + i and −1 − i have the same
-            ratio b/a = 1, and they point in opposite directions. The ratio
+            tempting to write θ = atan(b/a). Here atan, the inverse tangent,
+            gives the angle between −90° and 90° whose tangent is b/a. But
+            1 + i and −1 − i have the same ratio b/a = 1, and they point in
+            opposite directions. The ratio
             has lost the signs. The function atan2(b, a), found in every
             programming language, looks at the signs of a and b separately and
             returns the angle in the correct quadrant. A quadrant is one of the
@@ -304,12 +329,23 @@ export default function ComplexNumbersChapter({ page = 0 }) {
             subtract 180° when b &lt; 0, which keeps θ between −180° and 180°.
             If a = 0, the point is on the imaginary axis and θ is 90° or −90°.
           </p>
+          <p>
+            Fig. 3 opens on exactly that trap, the point −1 − i. Read the two
+            angles: atan2 says −135.0°, and atan(b/a) says 45.0° and flags the
+            wrong quadrant. Now set a to 1 and b to 1. Both read 45.0°,
+            because in the right half the shortcut works.
+          </p>
+          <p>
+            Of the two numbers, the length is the one you will use most. In
+            the qubit lessons a probability is the squared length of an
+            amplitude.
+          </p>
         </Prose>
 
         <Figure
           id="angle"
           label="Length, angle and the quadrant"
-          caption="Drag the point or set a and b. The readout gives the length r, the angle θ from atan2, and the angle atan(b/a) would give. In the right half they agree. Move the point to −1 − i: atan2 gives −135°, atan(b/a) gives 45°, which points the opposite way. r cos θ and r sin θ always give back a and b."
+          caption="Set a and b with the sliders. The readout gives the length r, the angle θ from atan2, and the angle atan(b/a) would give. The figure opens on −1 − i: atan2 gives −135°, atan(b/a) gives 45°, which points the opposite way. Move the point into the right half and the two agree. r cos θ and r sin θ always give back a and b."
         >
           <CxAngle />
         </Figure>
@@ -317,7 +353,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
 
         <Split lean>
         <Worked
-          title="Length and angle of 3 + 4i and of −1 − i"
+          title={'Length and angle of 3 + 4i and of −1 − i'}
           question="Find r and θ for 3 + 4i, then for −1 − i."
           steps={[
             { do: '|3 + 4i| = √(9 + 16) = √25 = 5.', why: 'Pythagoras on the arrow.' },
@@ -325,13 +361,13 @@ export default function ComplexNumbersChapter({ page = 0 }) {
             { do: '|−1 − i| = √(1 + 1) = √2 ≈ 1.414.', why: 'Squares remove the signs.' },
             { do: 'atan(−1/−1) = atan(1) = 45°. But a < 0, so subtract 180°: θ = −135°.', why: 'The point is in the lower left quadrant.' },
           ]}
-          answer={<p>3 + 4i has r = 5 and θ = 53.13°. −1 − i has r = 1.414 and θ = −135°, which is the same direction as 225°.</p>}
+          answer={<p>3&nbsp;+&nbsp;4i has r = 5 and θ = 53.13°. −1&nbsp;−&nbsp;i has r = 1.414 and θ = −135°, which is the same direction as 225°.</p>}
         />
 
         <Rail>
           <Takeaway>
-            |z| = √(a² + b²) and θ = atan2(b, a). Back again: a = r cos θ,
-            b = r sin θ.
+            |z| = √(a² + b²) and θ = atan2(b, a). Back again:
+            a&nbsp;=&nbsp;r&nbsp;cos&nbsp;θ, b&nbsp;=&nbsp;r&nbsp;sin&nbsp;θ.
           </Takeaway>
 
           <Trap
@@ -355,7 +391,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
         index={4}
         eyebrow="Euler’s formula"
         title={<>e<sup>iθ</sup> is the point on the unit circle at angle θ</>}
-        lede="Leonhard Euler found a formula that joins the exponential function to the circle. It turns every length and angle into a short product, and it makes multiplication easy."
+        lede="What does an exponential have to do with a circle? Leonhard Euler found a formula that joins the two. It turns every length and angle into a short product, and it makes multiplication easy."
       >
         <Split>
         <Prose>
@@ -373,6 +409,15 @@ export default function ComplexNumbersChapter({ page = 0 }) {
             angle is in radians: π radians is 180°. The figures and examples
             in this chapter use degrees, so e<sup>i90°</sup> is short for
             e<sup>iπ/2</sup>.
+          </p>
+          <p>
+            Predict e<sup>i180°</sup> before you look, then press the 180°
+            chip in Fig. 4. The readout says −1.000 + 0.000i. Now drag θ
+            anywhere you like: cos θ and sin θ change, and the length
+            |e<sup>iθ</sup>| never leaves 1.000. The qubit lessons write every
+            relative phase this way: the Bloch sphere formula in{' '}
+            <LessonLink id="qubits_states" /> puts e<sup>iφ</sup> on the second
+            amplitude.
           </p>
           <p>
             Why is it true? This paragraph uses derivatives (rates of change)
@@ -401,6 +446,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
         </Split>
 
         <Split>
+        <div>
         <Prose>
           <p>
             Any complex number is a length times a direction. With length r
@@ -419,18 +465,15 @@ export default function ComplexNumbersChapter({ page = 0 }) {
             turn of part 02. Multiplying by e<sup>iθ</sup> turns by θ and does not
             stretch at all.
           </p>
+          <p>
+            Fig. 5 opens on z = 2e<sup>i30°</sup> and w = 1.5e<sup>i60°</sup>.
+            Work out the product in your head first: lengths 2 × 1.5, angles
+            30° + 60°. The readout agrees: zw = 0.000 + 3.000i, length 3.000,
+            angle 90.0°. Now set Angle of w to 150°. The angle reads 180.0°,
+            and the product lands on the negative real axis.
+          </p>
         </Prose>
 
-        <Figure
-          id="turn"
-          label="Multiplying is turning and stretching"
-          caption={<>Set the length and angle of z and of w. The thick arrow is the product zw, computed by FOIL in a + bi form. Its length is always the product of the two lengths and its angle the sum of the two angles (less 360° when the sum passes 180°). With z = 2e<sup>i30°</sup> and w = 1.5e<sup>i60°</sup>, zw = 3i: length 3, angle 90°.</>}
-        >
-          <CxTurnStretch />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Multiply in polar form, check with FOIL"
           question={<>Multiply z = 2e<sup>i30°</sup> by w = 3e<sup>i60°</sup>. Check the answer in a + bi form.</>}
@@ -442,8 +485,18 @@ export default function ComplexNumbersChapter({ page = 0 }) {
           ]}
           answer={<p>Both ways give zw = 6i. The polar form took one line; FOIL took four.</p>}
         />
+        </div>
 
-        <Rail>
+        <Figure
+          id="turn"
+          label="Multiplying is turning and stretching"
+          caption={<>Set the length and angle of z and of w. The thick arrow is the product zw, computed by FOIL in a + bi form. Its length is always the product of the two lengths and its angle the sum of the two angles (less 360° when the sum passes 180°). With z = 2e<sup>i30°</sup> and w = 1.5e<sup>i60°</sup>, zw = 3i: length 3, angle 90°.</>}
+        >
+          <CxTurnStretch />
+        </Figure>
+        </Split>
+
+        <Row>
           <Takeaway>
             e<sup>iθ</sup> = cos θ + i sin θ is on the unit circle at angle θ, and
             e<sup>iπ</sup> = −1. Writing z = r e<sup>iθ</sup>, multiplication
@@ -454,8 +507,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
             claim={<>Multiplying by e<sup>iθ</sup> makes a number bigger, because it is an exponential.</>}
             truth={<>|e<sup>iθ</sup>| = 1 for every real θ. Multiplying by it only turns the arrow by θ. The length is unchanged.</>}
           />
-        </Rail>
-        </Split>
+        </Row>
 
         <SelfCheck
           question={<>What is e<sup>i90°</sup> × e<sup>i90°</sup>, and what rule from part 01 does that confirm?</>}
@@ -470,8 +522,8 @@ export default function ComplexNumbersChapter({ page = 0 }) {
         id="part-conjugate"
         index={5}
         eyebrow="The conjugate"
-        title="Flip the sign of i, and the length squared falls out"
-        lede="The conjugate is a reflection. Multiplying a number by its conjugate gives a real number, and that makes division possible."
+        title="Flip the sign of i, get the squared length"
+        lede="How do you divide by a complex number? Flip the sign of its i. The conjugate is a reflection, and multiplying a number by its conjugate gives a real number, which makes division possible."
       >
         <Split>
         <Prose>
@@ -489,11 +541,19 @@ export default function ComplexNumbersChapter({ page = 0 }) {
           <p>
             Multiply a number by its own conjugate:
           </p>
-          <MathText value="z\,\bar z = (a + bi)(a - bi) = a^2 - abi + abi - b^2 i^2 = a^2 + b^2 = |z|^2" display />
+          <MathText value="\begin{aligned} z\,\bar z &= (a + bi)(a - bi) \\ &= a^2 - abi + abi - b^2 i^2 \\ &= a^2 + b^2 = |z|^2 \end{aligned}" display />
           <p>
             The result is always a real number, zero or positive, and it is
             the squared length. In polar form: the lengths multiply to r² and
             the angles θ and −θ add to 0.
+          </p>
+          <p>
+            Fig. 6 shows it. It opens on z = 3.0 + 2.0i, with angles 33.7° and
+            −33.7°, and the product reads 13.00 + 0.00i. Predict before you
+            touch anything: set b to 0, and where does z̄ go? It lands on z,
+            because a real number is its own mirror image. This product is
+            how every probability in the course is computed: |α|² is α times
+            its conjugate.
           </p>
           <p>
             This gives division. To divide by w, multiply the top and the
@@ -506,7 +566,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
         <Figure
           id="conjugate"
           label="The conjugate is a mirror image"
-          caption="Drag z or set a and b. The second arrow is z̄, its reflection in the real axis: the same length, the angle with its sign flipped. The readout multiplies the two and always gets a real number, |z|². For 3 + 2i the product is 13."
+          caption="Set a and b with the sliders. The second arrow is z̄, its reflection in the real axis: the same length, the angle with its sign flipped. The readout multiplies the two and always gets a real number, |z|². For 3 + 2i the product is 13."
         >
           <CxConjugate />
         </Figure>
@@ -550,17 +610,19 @@ export default function ComplexNumbersChapter({ page = 0 }) {
         id="part-phase"
         index={6}
         eyebrow="Phase"
-        title="Turning every amplitude together changes nothing"
-        lede="The angle of a complex number is also called its phase. In a quantum state, one kind of phase is invisible and the other is not."
+        title="Global phase hides; relative phase shows"
+        lede="Can you change a state without any measurement noticing? The angle of a complex number is also called its phase. In a quantum state, one kind of phase is invisible and the other is not."
       >
         <Split>
         <Prose>
           <p>
             The <LessonLink id="qubits_states" /> lesson describes a qubit by
             two complex numbers, α and β, called amplitudes, with
-            |α|² + |β|² = 1. Measuring the qubit gives the outcome 0 with
-            probability |α|² and the outcome 1 with probability |β|². This
-            part needs only that rule. The physics is taught in that lesson.
+            <MathText value="|\alpha|^2 + |\beta|^2 = 1" />. Measuring the
+            qubit gives the outcome 0 with probability{' '}
+            <MathText value="|\alpha|^2" /> and the outcome 1 with
+            probability <MathText value="|\beta|^2" />. This part needs only
+            that rule. The physics is taught in that lesson.
           </p>
           <p>
             We write such a state as the pair (α, β). The phase of a complex
@@ -582,13 +644,23 @@ export default function ComplexNumbersChapter({ page = 0 }) {
           <MathText value="\alpha = \tfrac{1}{\sqrt 2}, \qquad \beta = \tfrac{1}{\sqrt 2}\, e^{i\varphi}" display />
           <p>
             Write this state as (1/√2)(1, e<sup>iφ</sup>): the number in front
-            multiplies both entries. For every φ, |α|² = |β|² = ½. But a Hadamard gate, from the{' '}
-            <LessonLink id="single_gates" /> lesson, followed by a measurement
-            gives the first outcome with probability |α + β|²/2, and that sum
-            depends on the angle between the two arrows: it is (1 + cos φ)/2.
-            At φ = 0° it is 1, at 90° it is ½, at 180° it is 0. The{' '}
+            multiplies both entries. For every φ,{' '}
+            <MathText value="|\alpha|^2 = |\beta|^2 = \tfrac12" />. But a
+            Hadamard gate, from the <LessonLink id="single_gates" /> lesson,
+            followed by a measurement gives the first outcome with
+            probability <MathText value="|\alpha + \beta|^2 / 2" />. That
+            depends on the angle between the two arrows: it is{' '}
+            <MathText value="(1 + \cos\varphi)/2" />. At φ = 0° it is 1, at
+            90° it is ½, at 180° it is 0. The{' '}
             <LessonLink id="superposition" /> lesson builds a whole experiment
             on this.
+          </p>
+          <p>
+            Test both in Fig. 7. First predict which of the two sliders can
+            move the third bar. Then drag Global phase θ all the way round:
+            both arrows turn together and no bar moves. Drag Relative phase φ
+            instead: |α|² and |β|² hold at 0.500, while |α + β|²/2 falls from
+            1.000 at 0° to 0.500 at 90° and 0.000 at 180°.
           </p>
         </Prose>
 
@@ -604,7 +676,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
         <Split lean>
         <Worked
           title="A phase that shows and one that does not"
-          question={<>For the state (1/√2)(1, e<sup>iφ</sup>), find |α|², |β|² and |α + β|²/2 at φ = 90°. Then multiply both amplitudes of (0.6, 0.8i) by e<sup>i40°</sup> and find |α|².</>}
+          question={<>For the state (1/√2)(1, e<sup>iφ</sup>), find |α|², |β|² and <MathText value="|\alpha + \beta|^2 / 2" /> at φ = 90°. Then multiply both amplitudes of (0.6, 0.8i) by e<sup>i40°</sup> and find |α|².</>}
           steps={[
             { do: 'At φ = 90°, β = i/√2. |α|² = ½ and |β|² = |i|²/2 = ½.', why: <>|e<sup>iφ</sup>| = 1.</> },
             { do: 'α + β = (1 + i)/√2, so |α + β|² = (1 + 1)/2 = 1 and |α + β|²/2 = 0.5.', why: '|1 + i|² = 2.' },
@@ -642,7 +714,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
         index={7}
         eyebrow="Adding amplitudes"
         title="Two complex numbers can add up to nothing"
-        lede="When amplitudes add, what matters is the angle between them. This is the arithmetic behind interference."
+        lede="Can two nonzero numbers add up to nothing? When amplitudes add, what matters is the angle between them. This is the arithmetic behind interference."
       >
         <Split>
         <Prose>
@@ -672,6 +744,13 @@ export default function ComplexNumbersChapter({ page = 0 }) {
             to the angle between the amplitudes. That rise and fall is called
             interference. The <LessonLink id="superposition" /> lesson shows it
             in a circuit.
+          </p>
+          <p>
+            In Fig. 8, guess the bar at 180° before you press that chip. Then
+            press the 0°, 90° and 180° chips in turn. The bar reads 4.000,
+            2.000 and 0.000, and at 180° the line under it says the arrows
+            cancel completely. The figure opens at 120°, the case the worked
+            example below takes apart.
           </p>
         </Prose>
 
@@ -723,8 +802,8 @@ export default function ComplexNumbersChapter({ page = 0 }) {
         id="part-recap"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
-        lede="Eight claims, each next to the calculation or figure that supports it."
+        title="Every claim, and what it rests on"
+        lede="Could you defend each of these on paper now? Eight claims, each next to the calculation or figure that supports it."
       >
         <Split>
         <div className="fig-nm-recap">
@@ -789,7 +868,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
           },
           {
             k: 'Roots of unity',
-            v: <>The numbers e<sup>i·360°k/n</sup>, for k = 0, 1, …, n − 1, split the unit circle into n equal steps. They are the building blocks of the quantum Fourier transform, met much later.</>,
+            v: <>The numbers e<sup>i·360°k/n</sup>, for k = 0, 1, …, n − 1, split the unit circle into n equal steps. They are the building blocks of the quantum Fourier transform, taught much later in <LessonLink id="qft" />.</>,
           },
           {
             k: 'Functions of a complex variable',

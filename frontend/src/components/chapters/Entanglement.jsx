@@ -97,7 +97,7 @@ export default function Entanglement({ page = 0 }) {
       <ChapterCover
         lessonId="entanglement"
         title="Entanglement"
-        lede="Four chapters have described one qubit completely. This one needs two, and the reason is that a pair can be in a state that is not made of two states. When that happens you can know everything about the pair and nothing at all about either half. That is not a figure of speech, and by the end of this chapter you will have computed it."
+        lede="Four lessons have described one qubit completely. This one needs two, and the reason is that a pair can be in a state that is not made of two states. When that happens you can know everything about the pair and nothing at all about either half. That is not a figure of speech, and by the end of this chapter you will have computed it."
         meta={RECORD}
       >
         <div className="chapter-outcomes">
@@ -119,7 +119,7 @@ export default function Entanglement({ page = 0 }) {
         index={1}
         eyebrow="A bigger state space"
         title="Two qubits are four amplitudes"
-        lede="Not two amplitudes each. Four, and they belong to the pair rather than to either qubit."
+        lede="Is a pair of qubits just two amplitudes each? No. It is four, and they belong to the pair rather than to either qubit."
       >
         <Split>
         <Prose>
@@ -157,7 +157,14 @@ export default function Entanglement({ page = 0 }) {
             display
           />
           <p>
-            Part 02 is about telling the two kinds apart.
+            See the difference in Fig. 1. Click |00⟩, |01⟩, |+0⟩ and |++⟩ in
+            turn, and the line under the table, Can it be split into two
+            qubits?, names one state for A and one for B every time. Before you
+            click Φ+, predict what that line will say. Then click it.
+          </p>
+          <p>
+            Every lesson after this one that uses two or more qubits starts
+            from a list like this. Part 02 is about telling the two kinds apart.
           </p>
         </Prose>
 
@@ -173,7 +180,7 @@ export default function Entanglement({ page = 0 }) {
         <Row>
         <Trap
           claim="n qubits means n separate states to keep track of."
-          truth="It means 2ⁿ amplitudes for the register as a whole. Three qubits take eight, and ten take 1024. The superposition lesson measured that growth. The point here is that the amplitudes belong to the group, which is what makes entanglement possible at all."
+          truth="It means 2ⁿ amplitudes for the register as a whole. Three qubits take eight, and ten take 1024. The lesson Superposition measured that growth. The point here is that the amplitudes belong to the group, which is what makes entanglement possible at all."
         />
 
         <Takeaway>
@@ -197,7 +204,7 @@ export default function Entanglement({ page = 0 }) {
         index={2}
         eyebrow="A test you can do by hand"
         title="When two qubits really are two qubits"
-        lede="Multiply the outside pair, multiply the inside pair, subtract. Zero means the pair comes apart."
+        lede="How can you tell whether four amplitudes are really two qubits side by side? Multiply the outside pair, multiply the inside pair, subtract. Zero means the pair comes apart."
       >
         <Split>
         <Prose>
@@ -207,7 +214,7 @@ export default function Entanglement({ page = 0 }) {
             just the products of theirs.
           </p>
           <MathText
-            value="(a|0\rangle + b|1\rangle) \otimes (c|0\rangle + d|1\rangle) = ac|00\rangle + ad|01\rangle + bc|10\rangle + bd|11\rangle"
+            value="\begin{gathered}(a|0\rangle + b|1\rangle) \otimes (c|0\rangle + d|1\rangle) \\ = ac|00\rangle + ad|01\rangle \\ +\, bc|10\rangle + bd|11\rangle\end{gathered}"
             display
           />
           <p>
@@ -230,9 +237,16 @@ export default function Entanglement({ page = 0 }) {
             will make it zero.
           </p>
           <p>
-            The figure hands you both dials and lets you try. It is worth
-            actually trying, because failing at it is more convincing than
-            reading the algebra above.
+            Now try to beat the test in Fig. 2. Predict first: can the two dials
+            make |00⟩ and |11⟩ both read 0.71 while |01⟩ and |10⟩ read 0? Then
+            drag Qubit A and Qubit B and watch the test line at the bottom. It
+            reads 0.00 at every setting. The closest you can get puts 0.50 on
+            |00⟩ and |11⟩, with 0.50 left on the middle two as well. Failing at
+            it is more convincing than the algebra above.
+          </p>
+          <p>
+            This one subtraction is the test every later part of the chapter
+            uses to call a state entangled.
           </p>
         </Prose>
 
@@ -295,8 +309,8 @@ export default function Entanglement({ page = 0 }) {
         id="part-cnot"
         index={3}
         eyebrow="Where it comes from"
-        title="One gate can entangle, and only because of linearity"
-        lede="On basis states CNOT is entirely classical. Linearity, the rule that a gate acts on a sum term by term, is what lets it entangle a control in superposition."
+        title="Linearity lets one gate entangle"
+        lede="Where does entanglement come from? On basis states CNOT is entirely classical. Linearity, the rule that a gate acts on a sum term by term, is what lets it entangle a control in superposition."
       >
         <Split lean>
         <Prose>
@@ -329,7 +343,7 @@ export default function Entanglement({ page = 0 }) {
             and in the term where the control is 1 it flips B.
           </p>
           <MathText
-            value="\text{CNOT}\,\tfrac{1}{\sqrt{2}}(|00\rangle + |10\rangle) = \tfrac{1}{\sqrt{2}}(|00\rangle + |11\rangle)"
+            value="\begin{gathered}\text{CNOT}\,\tfrac{1}{\sqrt{2}}(|00\rangle + |10\rangle) \\ = \tfrac{1}{\sqrt{2}}(|00\rangle + |11\rangle)\end{gathered}"
             display
           />
           <p>
@@ -349,6 +363,13 @@ export default function Entanglement({ page = 0 }) {
             twice the size of αδ − βγ, ignoring the sign. A product state reads
             0, and 1 is the most entangled two qubits can be. Φ+ gives 0.5 on
             the test, so it reads 1.00 on the meter.
+          </p>
+          <p>
+            Fig. 3, below, runs both lanes side by side. Before you press
+            anything, predict which lane&apos;s meter will move. Then press
+            Apply the next gate twice. The left lane ends as |00⟩ with its meter
+            at 0.00. The right lane&apos;s meter stays at 0.00 after the H and
+            jumps to 1.00 the moment the CNOT runs.
           </p>
         </Prose>
 
@@ -399,7 +420,7 @@ export default function Entanglement({ page = 0 }) {
         index={4}
         eyebrow="The four of them"
         title="The Bell states, and what tells them apart"
-        lede="Four states that each read 1.00 on the meter, built from the same two gates plus at most two more."
+        lede="How many states are as entangled as two qubits can be, and how do you tell them apart? Four, each reading 1.00 on the meter, built from the same two gates plus at most two more."
       >
         <Split>
         <Prose>
@@ -410,7 +431,7 @@ export default function Entanglement({ page = 0 }) {
             maximally entangled.
           </p>
           <MathText
-            value="|\Phi^\pm\rangle = \tfrac{1}{\sqrt{2}}(|00\rangle \pm |11\rangle), \qquad |\Psi^\pm\rangle = \tfrac{1}{\sqrt{2}}(|01\rangle \pm |10\rangle)"
+            value="\begin{gathered}|\Phi^\pm\rangle = \tfrac{1}{\sqrt{2}}(|00\rangle \pm |11\rangle) \\ |\Psi^\pm\rangle = \tfrac{1}{\sqrt{2}}(|01\rangle \pm |10\rangle)\end{gathered}"
             display
           />
           <p>
@@ -428,6 +449,12 @@ export default function Entanglement({ page = 0 }) {
             identically: both always match. Asked the + or − question, Φ+ always
             matches and Φ− always differs. So the correlation you see depends on
             which pair of questions you ask.
+          </p>
+          <p>
+            Check it in Fig. 4. Click Φ+, then Φ−, and watch the two rows: 0 or
+            1? stays at always agree, while + or −? flips to always disagree.
+            The meter stays at 1.00. Now predict which row will flip when you
+            click Ψ+, and click it.
           </p>
           <p>
             Be careful not to read too much into that yet. A list of answers
@@ -472,9 +499,9 @@ export default function Entanglement({ page = 0 }) {
         index={5}
         eyebrow="The parts of a pair"
         title="Each half has no state of its own"
-        lede="You can know the pair exactly and have nothing to write down for either qubit. Here is that happening on a dial."
+        lede="What state is one half of a Bell pair in? You can know the pair exactly and have nothing to write down for either qubit. Here is that happening on a dial."
       >
-        <Split lean>
+        <Split>
         <Prose>
           <p>
             Take Φ+ and ask a simple question: what state is the first qubit in?
@@ -487,8 +514,8 @@ export default function Entanglement({ page = 0 }) {
             known, and none of it is about either qubit separately.
           </p>
           <p>
-            <LessonLink id="qubits_states">The first lesson</LessonLink> put every state of a qubit on the surface of the Bloch
-            sphere, and every state in the four lessons since has been a point on that
+            <LessonLink id="qubits_states" /> put every state of a qubit on the surface of the Bloch
+            sphere, and every state in the lessons since has been a point on that
             surface, an arrow of length 1. Half of a Bell pair is an arrow of
             length 0. It is the centre of the sphere, and the centre is not a
             state in the sense the course has used the word so far.
@@ -500,15 +527,29 @@ export default function Entanglement({ page = 0 }) {
             come back with three averages of zero.
           </p>
           <p>
-            The dial in the figure runs from a product state through to a Bell
-            state continuously. As the entanglement meter rises, both arrows
-            shorten, and they reach the centre exactly when the meter reaches 1.
-            Nothing about the pair becomes unknown. What is known is now about
-            how the two qubits relate to each other, not about either one.
+            The dial in Fig. 5 runs from |00⟩ at 0°, through Φ+ at 45°, to |11⟩
+            at 90°. Predict first: when the meter reads 1.00, how long is each
+            arrow? Then drag the dial from 0° to 45°. The meter climbs to 1.00,
+            both lengths fall to 0.00, and the label under each sphere changes
+            to the centre, not a point on the surface. Keep going to 90° and
+            both arrows grow back.
+          </p>
+          <p>
+            Nothing about the pair becomes unknown on the way. What is known is
+            now about how the two qubits relate to each other, not about either
+            one.
           </p>
         </Prose>
 
         <Rail>
+          <Figure
+            id="half"
+            label="Turn the dial and watch both arrows disappear"
+            caption="At either end of the dial the pair is a product state, both arrows are full length, and the meter reads zero. In the middle the meter reads 1 and both arrows have shrunk to the centre of their spheres. The pair is exactly known at every setting."
+          >
+            <EachHalf />
+          </Figure>
+
           <Takeaway>
             A Bell pair is exactly known and its halves are not. Complete
             knowledge of a whole with no knowledge of the parts is the thing
@@ -516,15 +557,6 @@ export default function Entanglement({ page = 0 }) {
           </Takeaway>
         </Rail>
         </Split>
-
-        <Figure
-          id="half"
-          label="Turn the dial and watch both arrows disappear"
-          wide
-          caption="At either end of the dial the pair is a product state, both arrows are full length, and the meter reads zero. In the middle the meter reads 1 and both arrows have shrunk to the centre of their spheres. The pair is exactly known at every setting."
-        >
-          <EachHalf />
-        </Figure>
 
         <Worked
           title="Why the arrow is zero, in one line"
@@ -543,7 +575,7 @@ export default function Entanglement({ page = 0 }) {
               why: 'This is what a single superposed qubit could never do. |+⟩ is an even split in Z and a certainty in X. There is no basis in which half a Bell pair is certain.',
             },
             {
-              do: 'From the measurement lesson: each coordinate of the arrow is set by the odds of one question, Z, X or Y.',
+              do: 'From Measurement: each coordinate of the arrow is set by the odds of one question, Z, X or Y.',
               why: 'All of them are a half, so every coordinate is zero, and the arrow has nowhere to point.',
             },
           ]}
@@ -570,13 +602,13 @@ export default function Entanglement({ page = 0 }) {
         index={6}
         eyebrow="Half a measurement"
         title="Measure one qubit, and the pair decides"
-        lede="Every measurement so far took the whole register. This one takes half, and leaves the other half alive."
+        lede="What happens if you measure only one qubit of a pair? Every measurement so far took the whole register. This one takes half, and leaves the other half alive."
       >
         <Split>
         <Prose>
           <p>
             Take a Φ+ pair and measure only the first qubit, in the 0 or 1
-            question. The rule from the measurement lesson applies unchanged: you get one answer,
+            question. The rule from <LessonLink id="measurement" /> applies unchanged: you get one answer,
             and the state is replaced by the part of it consistent with that
             answer.
           </p>
@@ -600,16 +632,25 @@ export default function Entanglement({ page = 0 }) {
             test of whether "changed" was the right word.
           </p>
           <p>
-            Notice the meter in the figure as well. Measuring one half drops the
-            entanglement to zero. The pair afterwards is two ordinary qubits
-            with ordinary values, and the entanglement has been spent.
+            Try it in Fig. 6. Before you press anything, decide which of
+            B&apos;s bars goes to 1.00 if A reads 0. Then press Measure qubit A
+            only. A shows its answer, B&apos;s bars jump from 0.50 and 0.50 to a
+            certainty, and the meter drops from 1.00 to 0.00. Press Prepare a
+            fresh pair to run it again, then switch to Ψ+, the opposite pair,
+            and predict B before you press.
+          </p>
+          <p>
+            Measuring one half drops the entanglement to zero. The pair
+            afterwards is two ordinary qubits with ordinary values, and the
+            entanglement has been spent. Measuring part of a register and
+            keeping the rest is the move teleportation is built from.
           </p>
         </Prose>
 
         <Figure
           id="partial"
           label="One press, two consequences"
-          caption="Both halves read an even split before the press. Afterwards the half you measured has an answer, the half you did not has a certainty, and the meter has dropped to zero. The entanglement is spent. Running the preparation again makes a new entangled pair."
+          caption="Both halves read an even split before the press. Afterwards the half you measured has an answer, the half you did not has a certainty, and the meter has dropped to zero. The entanglement is spent. Prepare a fresh pair makes a new entangled pair."
         >
           <PartialMeasure />
         </Figure>
@@ -640,8 +681,8 @@ export default function Entanglement({ page = 0 }) {
         id="part-signal"
         index={7}
         eyebrow="Closing the obvious door"
-        title="It is not a telephone"
-        lede="The correlation shows up however far apart the qubits are, and still nothing travels between them. Here is why, in numbers."
+        title="Entanglement is not a telephone"
+        lede="If measuring one half settles the other, is something sent between them? The correlation shows up however far apart the qubits are, and still nothing travels. Here is why, in numbers."
       >
         <Split>
         <Prose>
@@ -661,8 +702,15 @@ export default function Entanglement({ page = 0 }) {
           <p>
             Bob's own record is a fair coin under every choice Alice can make.
             There is nothing for her to modulate, so there is no channel. This
-            is a theorem rather than a practical difficulty, and the figure lets
-            you check it against every option Alice has.
+            is a theorem rather than a practical difficulty.
+          </p>
+          <p>
+            Check it against every option Alice has in Fig. 7. Predict first:
+            which of her six buttons will move Bob&apos;s bars? Then click
+            through them, from Do nothing to Measure in X. Bob&apos;s bars stay
+            at 0.50 and 0.50 every time, and Run 400 more only wobbles his tally
+            around 200 each way. The one thing that changes is the third row of
+            the table, the row that needs both records.
           </p>
           <p>
             So where is the correlation? In the comparison. If both measure in
@@ -681,7 +729,7 @@ export default function Entanglement({ page = 0 }) {
         <Figure
           id="signal"
           label="Everything Alice can do, and the one thing Bob sees"
-          caption="Work down Alice's list and watch Bob's bars. They do not move, at any setting, and the shot counter wobbles only as much as the square root from the measurement lesson allows. The table underneath says where the correlation is instead: in the row that needs both records at once."
+          caption="Work down Alice's list and watch Bob's bars. They do not move, at any setting, and the shot counter wobbles only as much as the square root rule from Measurement allows. The table underneath says where the correlation is instead: in the row that needs both records at once."
         >
           <NoSignalling />
         </Figure>
@@ -690,7 +738,7 @@ export default function Entanglement({ page = 0 }) {
         <Row>
         <RealWorld title="Quantum key distribution needs the phone call too">
           <p>
-            A real key distribution run has the two ends measuring shared pairs
+            An entanglement based key distribution run has the two ends measuring shared pairs
             and then talking on an ordinary public channel to compare which
             bases they happened to choose and to check a sample for
             eavesdropping. The quantum part supplies correlations nobody can
@@ -719,8 +767,8 @@ export default function Entanglement({ page = 0 }) {
         id="part-game"
         index={8}
         eyebrow="The Bell test"
-        title="The correlations are stronger than any prepared list"
-        lede="The last defence of the classical picture is that the answers were fixed in advance. This is the experiment that closes it."
+        title="No prepared list can match a Bell pair"
+        lede="Could the answers have been fixed when the pair was made? That is the last defence of the classical picture, and this is the experiment that closes it."
       >
         <Split lean>
         <Prose>
@@ -762,6 +810,14 @@ export default function Entanglement({ page = 0 }) {
             and the θ/2 of the Bloch sphere halves that. The worked example below goes through it case by case.
             Beating 75% is not a matter of a better plan. It means there was
             no list.
+          </p>
+          <p>
+            Play it yourself in Fig. 8, below. Start on Answer 0, always: the
+            score reads 75.0%, and the x=1, y=1 row reads 0%. Before you
+            switch, predict which row the Bell pair will lose. Then click Share
+            a Bell pair and press Play 400 more a few times. The score settles
+            near 85%, and every row sits near 85%, including the one where the
+            answers must differ.
           </p>
         </Prose>
 
@@ -841,8 +897,8 @@ export default function Entanglement({ page = 0 }) {
         id="part-resource"
         index={9}
         eyebrow="What it is for"
-        title="Entanglement is a resource, and it gets used up"
-        lede="Two classical bits carried by one qubit, using a pair that was shared before either bit existed."
+        title="Entanglement is a resource that gets used up"
+        lede="What is entanglement good for? Here, two classical bits carried by one qubit, using a pair that was shared before either bit existed."
       >
         <Split lean>
         <Prose>
@@ -869,7 +925,13 @@ export default function Entanglement({ page = 0 }) {
             up doing it, so two more bits need a fresh pair. That is what it
             means to call entanglement a resource: it is made by a two qubit
             gate, it can be stored, and it is gone once spent. Teleportation
-            and quantum key distribution spend it the same way.
+            and entanglement based key distribution spend it the same way.
+          </p>
+          <p>
+            Step through it in Fig. 9, below. Pick 01 and press Next: Alice
+            applies X and the pair becomes Ψ+. Press Next until the last step,
+            and Bob&apos;s table reads 1.00 on Ψ+ and 0.00 on the other three.
+            Before you pick 11, predict which Bell state it makes, then check.
           </p>
         </Prose>
 
@@ -910,13 +972,13 @@ export default function Entanglement({ page = 0 }) {
         index={10}
         eyebrow="The chapter on one page"
         title="Every state in the chapter, and every claim"
-        lede="The states side by side, then each claim the chapter made with the part that showed it."
+        lede="Which of the chapter's states are entangled, and how would you tell? Compare the |++⟩ and Φ+ rows of Fig. 10 first, then read each claim beside the part that showed it."
       >
         <Figure
           id="catalogue"
           label="Eight states, tested two ways"
           wide
-          caption="Compare the |++⟩ row with the Φ+ row. Both are fifty fifty on each qubit, so nothing local separates them. The correlation columns do, and so does the |r| column. Press the second button for the one number that decides it."
+          caption="Compare the |++⟩ row with the Φ+ row. Both are fifty fifty on each qubit, so nothing local separates them. The correlation columns do, and so does the |r| column. Press The product test for the one number that decides it."
         >
           <EntangleTable />
         </Figure>
@@ -981,7 +1043,7 @@ export default function Entanglement({ page = 0 }) {
           },
           {
             k: 'Decoherence',
-            v: 'A qubit entangling with its surroundings by accident is exactly what noise is. The measurement lesson described it as the environment measuring a qubit without telling you, and this chapter is why that is the right description.',
+            v: <>A qubit entangling with its surroundings by accident is exactly what noise is. <LessonLink id="measurement" /> described it as the environment measuring a qubit without telling you, and this chapter is why that is the right description.</>,
           },
         ]}
       />

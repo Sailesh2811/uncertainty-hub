@@ -22,7 +22,7 @@ import { DISTRIBUTE, DECODE, MESSAGES, messageFor, readWires } from './superdens
 
 const STAGES = [
   { label: 'Bob receives', note: 'He now holds both halves. The pair is in one of the four Bell states and neither wire alone says which.' },
-  { label: 'CNOT q0 to q1', note: 'The entangling gate, run backwards. This is where the pair comes apart: the meter drops to zero and q1 becomes an ordinary bit.' },
+  { label: 'CNOT q0 to q1', note: 'The entangling gate, run backwards. This is where the pair comes apart: the two live bars now share their first digit, which is q1, so q1 is already an ordinary bit.' },
   { label: 'H on q0', note: 'The last undo. Now q0 is an ordinary bit too, and both wires are certain.' },
   { label: 'Read both wires', note: 'Two classical bits, with no randomness left anywhere. q0 is the first bit of the message and q1 is the second.' },
 ]

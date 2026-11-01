@@ -37,6 +37,7 @@ import {
   purifyLadder,
   PURIFY_THRESHOLD,
   CLASSICAL_TELEPORT_BOUND,
+  teleportFidelity,
   binaryEntropy,
   keyFraction,
   qberAt,
@@ -144,17 +145,31 @@ describe('fidelity through a chain, and buying it back', () => {
     expect(chainFidelity(0.95, 16)).toBeLessThan(chainFidelity(0.95, 8))
   })
 
-  it('turns an excellent segment into a barely usable chain, then an unrepairable one', () => {
-    // Both numbers are quoted in the part three self-check, so both are pinned.
-    // Eight segments land just past the classical bound with nothing to spare.
+  it('turns an excellent segment into a usable chain, then an unrepairable one', () => {
+    // Both numbers are quoted in the part six self-check, so both are pinned.
+    // Eight segments arrive at 0.682, which teleports at 0.788: usable.
     const eight = chainFidelity(0.95, 8)
-    expect(eight).toBeGreaterThan(CLASSICAL_TELEPORT_BOUND)
+    expect(eight).toBeGreaterThan(0.68)
     expect(eight).toBeLessThan(0.7)
+    expect(teleportFidelity(eight)).toBeCloseTo(0.788, 3)
+    expect(teleportFidelity(eight)).toBeGreaterThan(CLASSICAL_TELEPORT_BOUND)
     // Sixteen land under the purification threshold, which is the harder point:
     // not merely unusable, but past the reach of any amount of repair.
     const sixteen = chainFidelity(0.95, 16)
     expect(sixteen).toBeLessThan(PURIFY_THRESHOLD)
     expect(purifyOnce(sixteen).fidelity).toBeLessThan(sixteen)
+    expect(teleportFidelity(sixteen)).toBeLessThan(CLASSICAL_TELEPORT_BOUND)
+  })
+
+  // The bar of 2/3 is for the teleported state. A Werner pair of fidelity F
+  // teleports at (2F + 1)/3, so the pair's own bar is 1/2, the same line as
+  // the purification fixed point. The chapter once compared F to 2/3 and
+  // called pairs between 1/2 and 2/3 useless; this pins the correct relation.
+  it('teleports through a Werner pair at (2F + 1)/3, crossing 2/3 at F = 1/2', () => {
+    expect(teleportFidelity(1)).toBeCloseTo(1, 12)
+    expect(teleportFidelity(0.25)).toBeCloseTo(0.5, 12)
+    expect(teleportFidelity(PURIFY_THRESHOLD)).toBeCloseTo(CLASSICAL_TELEPORT_BOUND, 12)
+    expect(teleportFidelity(0.6)).toBeGreaterThan(CLASSICAL_TELEPORT_BOUND)
   })
 
   it('has purification fixed at exactly one half', () => {

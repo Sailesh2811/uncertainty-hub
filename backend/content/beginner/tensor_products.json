@@ -145,7 +145,7 @@
         "0.707"
       ],
       "answer": "1",
-      "explanation": "X ⊗ I is the block matrix with blocks 0, I, I, 0. Row 2, column 0 lies in the bottom left block, which is X10 · I = I, and its top left entry is 1. It says X ⊗ I sends |00⟩ to |10⟩: the first qubit flips.",
+      "explanation": "X ⊗ I is the block matrix with blocks 0, I, I, 0. Row 2, column 0 lies in the bottom left block, which is X10 · I = I, and its top left entry is 1. It says X ⊗ I sends |00⟩ to |10⟩: the first qubit flips. Answering 0 comes from building I ⊗ X instead, which flips the second qubit and has X on its diagonal blocks.",
       "drill": {
         "type": "numeric",
         "prompt": "How many entries of the 4 × 4 matrix X ⊗ I are equal to 1?",

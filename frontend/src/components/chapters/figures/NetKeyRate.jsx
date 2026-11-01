@@ -34,12 +34,20 @@ const MAX_KM = 500
 /** Where the model says a one-way link stops producing a key. A constant. */
 const RANGE_KM = qkdRange()
 
-function sci(value) {
+// Superscript digits, so a power of ten reads 10⁴ rather than printing a
+// literal caret (chapterLayout.test.jsx fails on raw ^ in chapter text).
+// `spoken` keeps the words form for the screen reader readout.
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' }
+const sup = (n) => String(n).split('').map((c) => SUP[c] ?? c).join('')
+
+function sci(value, spoken = false) {
   if (value === 0) return '0'
   if (value >= 0.01 && value < 10000) return value.toPrecision(3)
   const exponent = Math.floor(Math.log10(value))
   const mantissa = value / 10 ** exponent
-  return `${mantissa.toFixed(1)} x 10^${exponent}`
+  return spoken
+    ? `${mantissa.toFixed(1)} times 10 to the ${exponent}`
+    : `${mantissa.toFixed(1)} × 10${sup(exponent)}`
 }
 
 export default function NetKeyRate() {
@@ -120,7 +128,7 @@ export default function NetKeyRate() {
           <dd>{sci(here.ceiling)}</dd>
         </div>
       </dl>
-      <SettledReadout text={`${km} kilometres: error rate ${(here.qber * 100).toFixed(2)} percent, ${sci(here.rate).replace(' x 10^', ' times 10 to the ')} secret bits per second. ${here.qber < QBER_LIMIT ? 'A key can be extracted.' : 'No key left.'}`} />
+      <SettledReadout text={`${km} kilometres: error rate ${(here.qber * 100).toFixed(2)} percent, ${sci(here.rate, true)} secret bits per second. ${here.qber < QBER_LIMIT ? 'A key can be extracted.' : 'No key left.'}`} />
 
       <p className={`fig12-verdict${here.qber < QBER_LIMIT ? ' is-on' : ' is-warn'}`}>
         {here.qber < QBER_LIMIT

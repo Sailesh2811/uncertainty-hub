@@ -94,7 +94,7 @@ const RECORD = [
 /* The closing recap: one row per claim, with the part that argued it. The
    misconceptions stay where they were corrected, as Trap boxes. */
 const RECAP = [
-  { part: '01', claim: 'Measuring and resending scores F = 2/3 on average, and copying is impossible.', rests: 'One measurement returns one bit; the no cloning theorem from the measurement lesson.' },
+  { part: '01', claim: 'Measuring and resending scores F = 2/3 on average, and copying is impossible.', rests: 'One measurement returns one bit; the no cloning theorem from Measurement.' },
   { part: '02', claim: 'After the pair is shared, only two classical bits cross between Alice and Bob.', rests: 'Every gate in the circuit acts on one side of the boundary or the other.' },
   { part: '03', claim: 'Bob holds one of four known distortions of the state, each with probability a quarter.', rests: 'Unequal probabilities would let Alice signal faster than light.' },
   { part: '04', claim: 'Alice’s two bits pick the repair: q1 decides X and q0 decides Z.', rests: 'Each bit answers one independent yes or no question, so two are exactly enough.' },
@@ -140,7 +140,7 @@ export default function TeleportationChapter({ page = 0 }) {
         index={1}
         eyebrow="Two closed doors"
         title="Moving a state you cannot look at"
-        lede="Alice has a qubit in an unknown state and wants Bob to have it. The two obvious approaches are both ruled out by results you already have."
+        lede="Alice holds a qubit in a state nobody knows, and Bob needs it. Why do both of the obvious ways of sending it fail?"
       >
         <Split>
         <Prose>
@@ -177,7 +177,16 @@ export default function TeleportationChapter({ page = 0 }) {
             <LessonLink id="measurement" /> proved: no machine can copy an unknown state.
           </p>
           <p>
-            So both routes are shut, and shut by things the reader already has
+            Try the first route in Fig. 1 before trusting the number. It opens
+            on |+⟩ with Measure it and send the result chosen. Guess the
+            fidelity first, then read it: 0.500, with Bob&apos;s x bar gone.
+            Press |0⟩ and it jumps to 1.000, because |0⟩ is one of the two
+            answers the measurement can give. Press an odd one and it reads
+            0.603. Then press Copy it and send the copy, and notice there is
+            nothing to run at all.
+          </p>
+          <p>
+            So both routes are shut, and shut by results you already have
             rather than by anything new. Teleportation gets through anyway.
           </p>
         </Prose>
@@ -199,7 +208,7 @@ export default function TeleportationChapter({ page = 0 }) {
 
         <Trap
           claim="Alice could measure the state very carefully, or many times, to learn it accurately."
-          truth="She has one copy. The measurement lesson showed that learning a state takes many identical copies and three different questions, and Alice has neither. One measurement is all she gets, and it destroys the state."
+          truth="She has one copy. Measurement showed that learning a state takes many identical copies and three different questions, and Alice has neither. One measurement is all she gets, and it destroys the state."
         />
         </Row>
 
@@ -216,10 +225,10 @@ export default function TeleportationChapter({ page = 0 }) {
         id="part-circuit"
         index={2}
         eyebrow="The protocol"
-        title="Three qubits, and a line nothing quantum crosses"
-        lede="A shared pair, a joint measurement, two ordinary bits, and one correction."
+        title="Three qubits, and a line only bits cross"
+        lede="What does the protocol actually do, step by step, and what passes between Alice and Bob while it runs?"
       >
-        <Split lean>
+        <Split>
         <Prose>
           <p>
             Three qubits are involved. The first, q0, carries the unknown state
@@ -254,9 +263,29 @@ export default function TeleportationChapter({ page = 0 }) {
             travels at the moment Alice measures. And every gate in the protocol
             acts on one side or the other, never across.
           </p>
+          <p>
+            Check it in Fig. 2. Press 1. Share a pair and step forward one
+            stage at a time. Before each press, predict which side of the line
+            the new gates will land on, and at which stage anything first
+            crosses it. Nothing does until 4. Send two bits, and what crosses
+            then is the dashed line, not a qubit.
+          </p>
+          <p>
+            Every later protocol that spends a pair runs this circuit, from the
+            repeaters in part 07 to the gates inside a fault tolerant computer
+            in part 09.
+          </p>
         </Prose>
 
         <Rail>
+          <Figure
+            id="circuit"
+            label="The whole protocol, with the boundary drawn"
+            caption="Step through the five stages. Every gate sits entirely on one side of the horizontal line, and the only thing that crosses it after the pair is shared is the dashed path carrying two classical bits."
+          >
+            <TeleportCircuit />
+          </Figure>
+
           <Trap
             claim="The state travels along the entanglement."
             truth="Nothing travels along it. The pair is a shared resource that was distributed earlier, and the only thing that moves during the protocol is two classical bits, at ordinary speed, over an ordinary channel."
@@ -264,20 +293,11 @@ export default function TeleportationChapter({ page = 0 }) {
 
           <Takeaway>
             Share a pair, measure two qubits together, send two bits, apply one
-            correction. Nothing in the list is exotic, and the superdense coding lesson supplied
-            every piece of it.
+            correction. Nothing in the list is exotic, and Superdense Coding
+            supplied every piece of it.
           </Takeaway>
         </Rail>
         </Split>
-
-        <Figure
-          id="circuit"
-          label="The whole protocol, with the boundary drawn"
-          wide
-          caption="Step through the five stages. Every gate sits entirely on one side of the horizontal line, and the only thing that crosses it after the pair is shared is the dashed path carrying two classical bits."
-        >
-          <TeleportCircuit />
-        </Figure>
 
         <SelfCheck
           question="Which qubit ends up holding the state, and which qubits are consumed?"
@@ -292,10 +312,10 @@ export default function TeleportationChapter({ page = 0 }) {
         id="part-branches"
         index={3}
         eyebrow="The heart of it"
-        title="Alice's measurement is random, so Bob gets one of four wrong states"
-        lede="This is the step people expect to fail, and the reason it does not is that all four wrong states are wrong in known ways."
+        title="Bob gets one of four known wrong states"
+        lede="If Alice cannot choose what her measurement returns, how can Bob ever end up with the right state?"
       >
-        <Split lean>
+        <Split>
         <Prose>
           <p>
             Alice cannot choose what her measurement returns. She gets 00, 01,
@@ -309,7 +329,7 @@ export default function TeleportationChapter({ page = 0 }) {
           <p>
             Here is why that is survivable. Each of the four is the original
             with a known set of sign flips applied to its Bloch vector, and a
-            sign flip is undone by a gate the reader has had since <LessonLink id="single_gates" />. X
+            sign flip is undone by a gate you have had since <LessonLink id="single_gates" />. X
             flips y and z. Z flips x and y. Both together flip x and z.
           </p>
           <MathText
@@ -328,24 +348,31 @@ export default function TeleportationChapter({ page = 0 }) {
             learn something about it from his own qubit before hearing from her.
             Part 05 is that argument written out.
           </p>
+          <p>
+            Fig. 3 opens on an odd state. Before you read the table, guess
+            whether the Chance column will change when you change the state.
+            Then press |0⟩, |+⟩ and |i⟩ in turn: every row stays at 0.25. Now
+            press the q0=1, q1=0 row and compare Bob&apos;s bars with the faint
+            target. The x and y bars have flipped and z has not, which is the
+            signature of Z.
+          </p>
         </Prose>
 
         <Rail>
+          <Figure
+            id="branches"
+            label="Four outcomes, four distortions"
+            caption="Press any row to compare its bars against the state Alice sent. Read the chances column first: every branch is a quarter for every state on the picker, which is exactly what stops the outcome leaking anything about the state."
+          >
+            <FourBranches />
+          </Figure>
+
           <Takeaway>
             Four branches, each a quarter, each a known distortion. The randomness
             is real and it is repairable, which is the whole trick.
           </Takeaway>
         </Rail>
         </Split>
-
-        <Figure
-          id="branches"
-          label="Four outcomes, four distortions"
-          wide
-          caption="Press any row to compare its bars against the state Alice sent. Read the chances column first: every branch is a quarter for every state on the picker, which is exactly what stops the outcome leaking anything about the state."
-        >
-          <FourBranches />
-        </Figure>
 
         <Worked
           title="Why the outcome cannot depend on the state"
@@ -390,8 +417,8 @@ export default function TeleportationChapter({ page = 0 }) {
         id="part-correction"
         index={4}
         eyebrow="Two bits, four repairs"
-        title="The correction, and why two bits is exactly the right number"
-        lede="Four possibilities take two bits to name. That is the whole accounting, and the fit is exact rather than convenient."
+        title="Two bits pick one of four repairs"
+        lede="Why does Bob need exactly two bits from Alice, and not one or three?"
       >
         <Split>
         <Prose>
@@ -417,11 +444,13 @@ export default function TeleportationChapter({ page = 0 }) {
             with is the state Alice started with, to the last digit.
           </p>
           <p>
-            The figure lets you apply the wrong repair on purpose, which is the
-            fastest way to see that the bits are carrying real information.
-            Choose the fix for a branch that did not happen and the fidelity F
-            from part 01 falls to a value that a classical message could have
-            achieved.
+            Fig. 4 lets you apply the wrong repair on purpose, which is the
+            fastest way to see that the bits carry real information. It opens
+            on the odd state with Alice reading 11 and Bob applying the fix for
+            11, so the fidelity F from part 01 reads 1.000. Predict what
+            happens if Bob uses the fix for 00 instead, then press it: 0.330.
+            The fix for 01 gives 0.206 and the fix for 10 gives 0.465, all
+            below the two thirds that measuring and resending averages.
           </p>
         </Prose>
 
@@ -448,7 +477,7 @@ export default function TeleportationChapter({ page = 0 }) {
 
         <SelfCheck
           question="Bob receives the bits but applies X where he should have applied Z. What does he end up with?"
-          answer="A state with the wrong signs on two axes, and a fidelity well below one. The interesting part is that he has no way to notice: his qubit looks like a perfectly good state, and only comparing against the original would reveal the mistake. Getting the classical bits right matters as much as the quantum part."
+          answer="A state with the wrong signs on two axes, and for most states a fidelity well below one. The interesting part is that he has no way to notice: his qubit looks like a perfectly good state, and only comparing against the original would reveal the mistake. Getting the classical bits right matters as much as the quantum part."
         />
       </Part>
       )}
@@ -460,7 +489,7 @@ export default function TeleportationChapter({ page = 0 }) {
         index={5}
         eyebrow="The word teleportation"
         title="Before the bits arrive, Bob has nothing"
-        lede="Alice's measurement affects the description of Bob's qubit immediately. It gives him nothing he can use, and the difference is what keeps the protocol lawful."
+        lede="The moment Alice measures, does anything reach Bob? His qubit's description changes at once, but he gets nothing he can use, and that difference keeps the protocol lawful."
       >
         <Split>
         <Prose>
@@ -480,8 +509,11 @@ export default function TeleportationChapter({ page = 0 }) {
             basis is a fair coin.
           </p>
           <p>
-            Drag both dials in the figure. Alice's bars sweep across every state
-            there is; Bob's sit at zero and do not move.
+            Test it in Fig. 5. Predict first: if Alice sends a state close to
+            |0⟩, will Bob&apos;s z bar lean towards 0 even a little? Then drag θ
+            and φ over their whole range. Alice&apos;s bars sweep across every
+            state there is, while Bob&apos;s sit at zero and Length of
+            Bob&apos;s arrow reads 0.000000 at every setting.
           </p>
           <p>
             This is the same fact <LessonLink id="superdense_coding" /> used about a qubit in transit, and
@@ -537,9 +569,9 @@ export default function TeleportationChapter({ page = 0 }) {
         index={6}
         eyebrow="No cloning, enforced"
         title="The original is destroyed, and it has to be"
-        lede="At the end Bob has the state. Check what Alice has, and the no cloning theorem from the measurement lesson is doing its work."
+        lede="Bob ends up with the state. Does Alice still have it too? The no cloning theorem from Measurement says she cannot."
       >
-        <Split lean>
+        <Split>
         <Prose>
           <p>
             <LessonLink id="measurement" /> proved that no machine can produce two copies of an
@@ -568,34 +600,40 @@ export default function TeleportationChapter({ page = 0 }) {
             you teleported a person by this protocol, the original would not
             walk away. The protocol has no setting in which it does.
           </p>
+          <p>
+            Look for a trace in Fig. 6. Guess first whether Alice&apos;s bars
+            will move when the state being sent changes. Then press each
+            Outcome from 00 to 11, and each state under Sending. Alice&apos;s
+            two bars only ever point straight up or straight down, while Bob&apos;s
+            Fidelity with the original reads 1.000 every time.
+          </p>
         </Prose>
-
-        <Rail>
-          <Trap
-            claim="Teleportation copies the state and then deletes the original."
-            truth="There is never a moment with two copies to delete one of. Alice's measurement destroys hers before Bob's is usable, and the protocol has no step in between where a copy exists."
-          />
-
-          <Takeaway>
-            The measurement that starts the protocol is the same event that
-            destroys the original. That ordering is what keeps no cloning
-            satisfied at every instant, not just at the end.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <Figure
           id="gone"
           label="Both sides, after the protocol"
-          wide
           caption="Alice's two wires hold classical outcomes, and their bars do not change when you change the state being sent. Bob's wire holds the state exactly, with the original drawn behind it as a ghost. One copy before, one copy after."
         >
           <OriginalGone />
         </Figure>
+        </Split>
+
+        <Row>
+        <Trap
+          claim="Teleportation copies the state and then deletes the original."
+          truth="There is never a moment with two copies to delete one of. Alice's measurement destroys hers before Bob's is usable, and the protocol has no step in between where a copy exists."
+        />
+
+        <Takeaway>
+          The measurement that starts the protocol is the same event that
+          destroys the original. That ordering is what keeps no cloning
+          satisfied at every instant, not just at the end.
+        </Takeaway>
+        </Row>
 
         <SelfCheck
           question="Could Alice keep a backup by not measuring, and send the state some other way?"
-          answer="No. Her measurement is what produces the two bits the protocol needs, so skipping it means Bob gets nothing to correct with. And keeping a copy was never available to her: making one is the thing the measurement lesson ruled out."
+          answer="No. Her measurement is what produces the two bits the protocol needs, so skipping it means Bob gets nothing to correct with. And keeping a copy was never available to her: making one is the thing Measurement ruled out."
         />
       </Part>
       )}
@@ -606,10 +644,10 @@ export default function TeleportationChapter({ page = 0 }) {
         id="part-swap"
         index={7}
         eyebrow="The payoff"
-        title="Teleport half of a pair and two strangers become entangled"
-        lede="The protocol never needed the state to be one Alice could describe. Feed it half of another entangled pair and something genuinely new comes out."
+        title="Teleport half a pair to link two strangers"
+        lede="What happens if the state Alice teleports is itself half of another entangled pair?"
       >
-        <Split lean>
+        <Split>
         <Prose>
           <p>
             Everything so far teleported a state that Alice could in principle
@@ -634,43 +672,53 @@ export default function TeleportationChapter({ page = 0 }) {
             different input rather than a new protocol.
           </p>
           <p>
-            It matters because it is the only known way to build entanglement
+            It matters because it is how a fibre network can build entanglement
             over long distances. Photons are lost exponentially with fibre
-            length, so a pair distributed directly over a thousand kilometres
-            is hopeless. A chain of short pairs, swapped together hop by hop, is
-            not. That is what a quantum repeater is, and this figure is the
-            whole idea on four qubits.
+            length, so a pair distributed directly through a thousand
+            kilometres of fibre is hopeless. A chain of short pairs, swapped
+            together hop by hop, is not. That is what a quantum repeater is,
+            and Fig. 7 is the whole idea on four qubits. (A satellite can
+            sidestep the fibre by sending each half of a pair down to a
+            different ground station, but a network on the ground needs
+            repeaters.)
+          </p>
+          <p>
+            Run it in Fig. 7. Press 1. Two separate pairs and note that
+            q0 and q3 have never met. Before you go on, guess whether some
+            measurement outcome in the middle leaves them unentangled. Then
+            press 2. Measure the inner two and pick each row in turn: Chance
+            0.25 every time, and the entanglement left between q0 and q3 reads
+            1.000 on all four.
           </p>
         </Prose>
-
-        <Rail>
-          <RealWorld title="Repeaters are the missing piece of a quantum internet">
-            <p>
-              Fibre attenuates single photons by roughly a factor of ten every
-              fifty kilometres, so direct distribution runs out at a few hundred.
-              Working repeaters need entanglement swapping plus quantum memories
-              good enough to hold a half pair while the neighbouring link
-              succeeds, and building those memories is where most of the
-              engineering effort currently goes.
-            </p>
-          </RealWorld>
-
-          <Takeaway>
-            Teleporting half of an entangled pair links two qubits that never
-            met. Chaining that is the only known route to long distance
-            entanglement.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <Figure
           id="swap"
           label="Two pairs in, one long pair out"
-          wide
           caption="Start with two independent pairs and note that the outer two qubits are unrelated. Measure the inner two together, then press any outcome: the entanglement between the outer pair reads 1.000 on every branch, and none of them fail."
         >
           <EntanglementSwap />
         </Figure>
+        </Split>
+
+        <Row>
+        <RealWorld title="Repeaters are the missing piece of a quantum internet">
+          <p>
+            Fibre attenuates single photons by roughly a factor of ten every
+            fifty kilometres, so direct distribution runs out at a few hundred.
+            Working repeaters need entanglement swapping plus quantum memories
+            good enough to hold a half pair while the neighbouring link
+            succeeds, and building those memories is where much of the
+            engineering effort currently goes.
+          </p>
+        </RealWorld>
+
+        <Takeaway>
+          Teleporting half of an entangled pair links two qubits that never
+          met. Chaining that, hop by hop, is how a fibre network reaches long
+          distance entanglement.
+        </Takeaway>
+        </Row>
 
         <SelfCheck
           question="The middle measures and gets 11 rather than 00. Are Alice and Charlie still entangled?"
@@ -686,7 +734,7 @@ export default function TeleportationChapter({ page = 0 }) {
         index={8}
         eyebrow="Proving it happened"
         title="The number an experiment has to beat"
-        lede="Anyone can claim to have teleported a state. Two thirds is the line that separates a claim from a result."
+        lede="How do you prove a teleportation experiment did something no classical channel could? Two thirds is the line that separates a claim from a result."
       >
         <Split>
         <Prose>
@@ -710,11 +758,21 @@ export default function TeleportationChapter({ page = 0 }) {
             spread across the sphere, and so does the figure.
           </p>
           <p>
-            The curve is what an imperfect pair delivers, and the interesting
-            feature is where it crosses the line. Having some entanglement is
-            not enough. A weak pair delivers a fidelity that measure and resend
-            could match, and the protocol only beats the classical bar partway
-            along.
+            The curve in Fig. 8 is what a weaker pair delivers. Before you
+            touch the slider, predict where the curve drops below the two
+            thirds line. Then drag it from 45° down to 0° and watch two
+            readouts together. How entangled the pair is falls from 1.000 to
+            0.000, and Average fidelity falls from 1.000 to 0.667. In between,
+            the fidelity is exactly (2 + C)/3, where C is the entanglement
+            reading: at 15°, C = 0.500 and the fidelity is 0.833.
+          </p>
+          <p>
+            So the curve never goes below the line. It only touches it at 0°,
+            where the pair has no entanglement left. For a pure pair like
+            these, any entanglement at all beats a classical channel. Real
+            links are noisy as well as weak, and noise can drag a pair down to
+            two thirds or below, which is why experiments measure the number
+            rather than assume it.
           </p>
           <p>
             This is also where part 04's exactness goes. With a perfect pair
@@ -727,7 +785,7 @@ export default function TeleportationChapter({ page = 0 }) {
         <Figure
           id="benchmark"
           label="Average fidelity against pair quality"
-          caption="The marked horizontal line is two thirds, which is what measuring and resending achieves. Drag the slider and watch where the curve crosses it. Only the right hand end reaches 1, and only there is the transfer exact rather than merely good."
+          caption="The marked horizontal line is two thirds, which is what measuring and resending achieves. Drag the slider and watch the curve: it touches the line only at 0°, where the pair has no entanglement, and stays above it everywhere else. Only the right hand end reaches 1, and only there is the transfer exact rather than merely good."
         >
           <FidelityBenchmark />
         </Figure>
@@ -741,8 +799,8 @@ export default function TeleportationChapter({ page = 0 }) {
         </Takeaway>
 
         <Trap
-          claim="Any entanglement at all makes teleportation work."
-          truth="It makes it work better than nothing, and for a while not better than a classical channel. The curve crosses two thirds partway along, and links below that point are doing something real but not something useful."
+          claim="Any shared pair that was entangled once will beat two thirds."
+          truth="Only a pair that is still clean. Fig. 8 draws pure pairs, which beat two thirds for any entanglement at all. A real link adds noise on the way, and a pair noisy enough scores two thirds or less, which a classical channel could match. The fidelity has to be measured, not assumed."
         />
         </Row>
 
@@ -759,16 +817,16 @@ export default function TeleportationChapter({ page = 0 }) {
         id="part-uses"
         index={9}
         eyebrow="Where it actually turns up"
-        title="Mostly a component, rarely a transport protocol"
-        lede="The long distance use is the famous one and the rarest. Teleportation is mainly something that happens inside a computer."
+        title="A component far more than a transport"
+        lede="Where does teleportation actually get used? The long distance use is the famous one and the rarest."
       >
-        <Split lean>
+        <Split>
         <Prose>
           <p>
             The framing everyone arrives with is transport: a state sent from
             one city to another. That use is real and it is the least common
-            one, and a reader who keeps only that picture will not recognise
-            teleportation in the three places they meet it next.
+            one, and if you keep only that picture you will not recognise
+            teleportation in the three places you meet it next.
           </p>
           <p>
             Inside a single processor it is a routing tool. <LessonLink id="multi_qubit_system" /> showed
@@ -787,7 +845,7 @@ export default function TeleportationChapter({ page = 0 }) {
             applied at all. T gates dominate the cost of a
             protected algorithm, as <LessonLink id="fault_tolerant_quantum_computing" /> explains later. The standard answer is to prepare a special
             state offline, where mistakes can be checked and thrown away, then
-            teleport it into the computation. Most of the machinery of a fault
+            teleport it into the computation. Much of the machinery of a fault
             tolerant computer is a factory for those states.
           </p>
           <p>
@@ -796,30 +854,36 @@ export default function TeleportationChapter({ page = 0 }) {
             entanglement worth describing as a currency, and it is the
             accounting <LessonLink id="superdense_coding" /> introduced.
           </p>
+          <p>
+            Fig. 9 opens on Moving a state on a chip. Before you look,
+            guess whether four such different jobs pay in different currencies.
+            Then press each row and read its Spends column. Every row pays one
+            pair and two bits; gate teleportation adds a specially prepared
+            state on top.
+          </p>
         </Prose>
-
-        <Rail>
-          <Trap
-            claim="Teleportation is a communication technology waiting to be deployed."
-            truth="Its main use is inside quantum computers, where it moves states across a chip and applies gates that are hard to protect. The long distance version needs repeaters, and repeaters need quantum memories that do not exist yet at the required quality."
-          />
-
-          <Takeaway>
-            One primitive, four jobs, one price. Teleportation is a component you
-            will meet inside other protocols far more often than as a protocol in
-            its own right.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <Figure
           id="uses"
           label="Four places teleportation appears"
-          wide
           caption="Read the Spends column downwards. Every row pays a shared pair and two classical bits, and the differences are entirely in what is bought. The chip row is the one most readers do not expect."
         >
           <TeleportUses />
         </Figure>
+        </Split>
+
+        <Row>
+        <Trap
+          claim="Teleportation is a communication technology waiting to be deployed."
+          truth="Its main use is inside quantum computers, where it moves states across a chip and applies gates that are hard to protect. The long distance version needs repeaters, and repeaters need quantum memories that do not exist yet at the required quality."
+        />
+
+        <Takeaway>
+          One primitive, four jobs, one price. Teleportation is a component you
+          will meet inside other protocols far more often than as a protocol in
+          its own right.
+        </Takeaway>
+        </Row>
 
         <SelfCheck
           question="Why would a chip designer teleport a state across a processor rather than move it with SWAP gates?"
@@ -834,14 +898,14 @@ export default function TeleportationChapter({ page = 0 }) {
         id="part-traps"
         index={10}
         eyebrow="The chapter on one page"
-        title="The four branches in one table, and the claims the chapter made"
-        lede="Every outcome followed to the end, then each claim in a line with what it rests on."
+        title="Four branches in one table, and every claim"
+        lede="Does the correction really work on every outcome and every state? Fig. 10 follows each branch to the end: predict how many rows Bob gets right without the bits, then press If he skipped it to check. After that, each claim of the chapter in a line, with what it rests on."
       >
         <Figure
           id="catalogue"
           label="Every branch, with and without the correction"
           wide
-          caption="With the correction every row reads 1.000, for every state in the picker. Press the second button to see what Bob would have without the two bits: one branch right by luck and three wrong, which is what the classical message is buying."
+          caption="With the correction every row reads 1.000, for every state in the picker. Press If he skipped it to see what Bob would have without the two bits: on the odd state it opens on, one branch is right by luck and three are wrong, which is what the classical message is buying."
         >
           <TeleportTable />
         </Figure>
@@ -895,7 +959,7 @@ export default function TeleportationChapter({ page = 0 }) {
           },
           {
             k: 'Deutsch and Jozsa',
-            v: <>Course 3 opens with <LessonLink id="deutsch_jozsa" />, which leaves communication behind and returns to computation, with the first algorithm that is provably faster than any classical one.</>,
+            v: <>Course 3 opens with <LessonLink id="deutsch_jozsa" />, which leaves communication behind and returns to computation, with the first algorithm that provably beats every exact classical one.</>,
           },
         ]}
       />

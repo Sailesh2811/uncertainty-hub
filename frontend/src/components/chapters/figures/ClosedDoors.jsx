@@ -25,12 +25,12 @@ const STRATEGIES = [
   {
     id: 'measure',
     label: 'Measure it and send the result',
-    note: 'Alice measures her qubit in the 0 or 1 question, sends the one bit she got, and Bob prepares that state. It is the only thing classical physics allows, and the measurement lesson already said what it costs.',
+    note: 'Alice measures her qubit in the 0 or 1 question, sends the one bit she got, and Bob prepares that state. It is the only thing classical physics allows, and the Measurement lesson already said what it costs.',
   },
   {
     id: 'copy',
     label: 'Copy it and send the copy',
-    note: 'There is no machine that copies an unknown state. The measurement lesson proved it from linearity alone, so this is not a hard engineering problem, it is a closed door.',
+    note: 'There is no machine that copies an unknown state. The Measurement lesson proved it from linearity alone, so this is not a hard engineering problem, it is a closed door.',
   },
 ]
 
@@ -125,7 +125,7 @@ export default function ClosedDoors() {
         <div className="fig-doors-shut">
           <p className="fig-doors-shut-title">No such machine exists</p>
           <p className="fig8-note">
-            The measurement lesson built a copier, defined it on |0⟩ and on |1⟩, and watched
+            The Measurement lesson built a copier, defined it on |0⟩ and on |1⟩, and watched
             linearity decide what it must do to |+⟩. What it produces is an
             entangled pair rather than two copies. That is a theorem, so there
             is nothing here to measure and nothing to improve.
@@ -136,8 +136,8 @@ export default function ClosedDoors() {
       <p className="fig8-note">{strategy.note}</p>
 
       <p className="fig8-verdict is-on">
-        Both doors are shut, and they are shut by results the reader already
-        has. Teleportation gets through anyway, and the rest of this chapter is
+        Both doors are shut, and they are shut by results you already
+        have. Teleportation gets through anyway, and the rest of this chapter is
         how.
       </p>
     </div>

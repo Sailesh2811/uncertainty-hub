@@ -97,7 +97,7 @@ export default function Superposition({ page = 0 }) {
       <ChapterCover
         lessonId="superposition"
         title="Superposition"
-        lede="You have been making superpositions since the first Hadamard in the gates lesson. This chapter names the thing, takes away the wrong pictures of it that almost everybody arrives with, and then shows what it is for. The short version: measured on its own, a superposition gives one random outcome. Interference is what turns it into an answer."
+        lede="You have been making superpositions since the first Hadamard in Single Qubit Gates. This chapter names the thing, takes away the wrong pictures of it that almost everybody arrives with, and then shows what it is for. The short version: measured on its own, a superposition gives one random outcome. Interference is what turns it into an answer."
         meta={RECORD}
       >
         <div className="chapter-outcomes">
@@ -119,7 +119,7 @@ export default function Superposition({ page = 0 }) {
         index={1}
         eyebrow="The definition, carefully"
         title="A superposition is one state, not two values"
-        lede="The state has two amplitudes. That is a description with two numbers in it, which is not the same as a thing with two values in it."
+        lede="If a qubit is not 0 and 1 at the same time, what is it? One state, described by two numbers. A description with two numbers in it is not a thing with two values in it."
       >
         <Split>
         <Prose>
@@ -136,10 +136,12 @@ export default function Superposition({ page = 0 }) {
             one object, and that describing that one object takes two numbers.
           </p>
           <p>
-            The figure draws every state as a single arrow, and that is the
-            picture to keep. |0⟩ is one arrow. |+⟩ is one arrow. Choosing a
-            different state swings the same arrow in a different direction. At
-            no point are there two of anything.
+            Fig. 1 draws every state as a single arrow, and that is the
+            picture to keep. Click through its five states and count the
+            arrows: one, every time. Choosing a different state swings the same
+            arrow in a different direction. Then compare |+⟩ with |−⟩. Both
+            read 0.50 under P(0) and P(1), yet the arrows point different ways,
+            one above the |0⟩ axis and one below it.
           </p>
           <p>
             |0⟩ and |1⟩ themselves, called the basis states because they are the
@@ -149,9 +151,10 @@ export default function Superposition({ page = 0 }) {
             that one of its two numbers is zero.
           </p>
           <p>
-            Superposition is not a mode a qubit
-            gets switched into. It is the ordinary case, and the certain states
-            are the edge of it.
+            Superposition is not a mode a qubit gets switched into. It is the
+            ordinary case, and the certain states are the edge of it. Every gate
+            in the lessons ahead acts on these two numbers, so this is the
+            description to carry forward.
           </p>
         </Prose>
 
@@ -189,14 +192,14 @@ export default function Superposition({ page = 0 }) {
         id="part-uneven"
         index={2}
         eyebrow="The case nobody shows you"
-        title="A superposition does not have to be an even split"
-        lede="Almost every example uses |+⟩. Its two amplitudes are equal, so its odds are 50/50 by symmetry, and mixing up an amplitude with a probability still gives the right answer there. An uneven state shows the mistake."
+        title="A superposition need not be an even split"
+        lede="Is the amplitude on 1 the chance of getting 1? With |+⟩ you cannot tell, because its two amplitudes are equal and both readings predict 50/50. An uneven state shows the difference."
       >
         <Split>
         <Prose>
           <p>
             The only constraint on α and β is that the probabilities add to 1.
-            That is the normalisation rule from <LessonLink id="qubits_states">the first lesson</LessonLink>, and it leaves a
+            That is the normalisation rule from <LessonLink id="qubits_states" />, and it leaves a
             whole continuum of states between the two certain ones.
           </p>
           <MathText value="|\alpha|^2 + |\beta|^2 = 1" display />
@@ -213,13 +216,18 @@ export default function Superposition({ page = 0 }) {
             even whichever number you use.
           </p>
           <p>
-            The slider in Fig. 2 sets θ, the tilt from the first lesson, with α =
+            The slider in Fig. 2 sets θ, the tilt from <LessonLink id="qubits_states" />, with α =
             cos(θ/2) and β = sin(θ/2). So |+⟩ sits at θ = 90°. Fig. 1 draws the
             amplitudes themselves, which is why its |+⟩ arrow points at 45°, half
-            of θ. Move the slider and watch the two columns come apart. Then read
-            the shot strip underneath. The strip agrees with the
-            probability column every time, and it never agrees with the
-            amplitude column.
+            of θ. Move the slider and watch the Amplitude and Probability
+            columns come apart.
+          </p>
+          <p>
+            Now predict before you look. At the opening setting, how many of
+            the 100 shots in the strip should be 1? Reading the amplitude 0.447
+            as a chance says about 45. Squaring it says about 20. Check the
+            count, then press Roll again a few times. It stays near the
+            Probability column and never comes near the Amplitude column.
           </p>
         </Prose>
 
@@ -250,7 +258,7 @@ export default function Superposition({ page = 0 }) {
             },
             {
               do: 'Square each one. 0.894² = 0.80 and 0.447² = 0.20.',
-              why: 'This is the Born rule from the first lesson. Squaring is the only step that turns a description into a prediction.',
+              why: 'This is the Born rule from Qubits and Quantum States. Squaring is the only step that turns a description into a prediction.',
             },
             {
               do: 'Check they add to 1. 0.80 + 0.20 = 1.00.',
@@ -277,10 +285,10 @@ export default function Superposition({ page = 0 }) {
         id="part-coin"
         index={3}
         eyebrow="The comparison everyone reaches for"
-        title="A coin has a value you do not know. A qubit does not."
-        lede="This is the objection worth taking seriously, because for one measurement it is completely correct."
+        title="A coin hides a value. A qubit does not."
+        lede="Is a superposition just a coin under a cup, already heads or tails, and you have not looked? For one measurement that story is completely correct. Here is the experiment where it fails."
       >
-        <Split lean>
+        <Split>
         <Prose>
           <p>
             Here is the comparison almost everyone reaches for. A fair coin
@@ -315,23 +323,23 @@ export default function Superposition({ page = 0 }) {
             step reads it back. At 0° and at 180° the qubit comes out certain,
             from a process that was an even split in the middle.
           </p>
+          <p>
+            Run both stories in Fig. 3. Before you touch the slider, predict:
+            is there any setting of the middle step that moves the coin off
+            0.50? Then drag from 0° to 180°. The qubit starts on a certain 0,
+            passes 0.50 at 90° and lands on a certain 1. The coin row does not
+            move at all.
+          </p>
         </Prose>
 
         <Rail>
-          <Trap
-            claim="Superposition is just randomness that we cannot see yet."
-            truth="A hidden value cannot be removed by a later operation, and a superposition can. Two Hadamards in a row return |0⟩ exactly, every time. If the first one had genuinely rolled a die, nothing after it could undo the roll."
-          />
-
-          <RealWorld title="Mixing paint">
-            <p>
-              Stir white paint into black and you get grey. Stir the grey again
-              and you get grey. There is no third stir that gives you back the
-              white, because mixing classical things only ever loses track of
-              where they came from. That is what the coin row is doing, and it is
-              why the qubit row is surprising.
-            </p>
-          </RealWorld>
+          <Figure
+            id="race"
+            label="The same three steps, on a coin and on a qubit"
+            caption="Sweep the slider, which sets the middle step. The coin row never moves off 0.50, and there is nothing you could do to a coin in the middle step that would move it. The qubit row sweeps the full range and hits certainty at 0° and at 180°. Randomness a later step can remove was never randomness."
+          >
+            <CoinRace />
+          </Figure>
 
           <Takeaway>
             The difference between the two stories is not visible in one
@@ -341,14 +349,22 @@ export default function Superposition({ page = 0 }) {
         </Rail>
         </Split>
 
-        <Figure
-          id="race"
-          label="The same three steps, on a coin and on a qubit"
-          wide
-          caption="Sweep the slider, which sets the middle step. The coin row never moves off 0.50, and there is nothing you could do to a coin in the middle step that would move it. The qubit row sweeps the full range and hits certainty at 0° and at 180°. Randomness a later step can remove was never randomness."
-        >
-          <CoinRace />
-        </Figure>
+        <Row>
+        <Trap
+          claim="Superposition is just randomness that we cannot see yet."
+          truth="A hidden value cannot be removed by a later operation, and a superposition can. Two Hadamards in a row return |0⟩ exactly, every time. If the first one had genuinely rolled a die, nothing after it could undo the roll."
+        />
+
+        <RealWorld title="Mixing paint">
+          <p>
+            Stir white paint into black and you get grey. Stir the grey again
+            and you get grey. There is no third stir that gives you back the
+            white, because mixing classical things only ever loses track of
+            where they came from. That is what the coin row is doing, and it is
+            why the qubit row is surprising.
+          </p>
+        </RealWorld>
+        </Row>
 
         <SelfCheck
           question="Why does the argument need three steps rather than two?"
@@ -363,8 +379,8 @@ export default function Superposition({ page = 0 }) {
         id="part-test"
         index={4}
         eyebrow="Settle it with an experiment"
-        title="Two sealed boxes, and the measurement that tells them apart"
-        lede="One box makes a superposition. The other flips a hidden coin. Find out which is which, without opening either."
+        title="The measurement that tells two boxes apart"
+        lede="One sealed box makes a superposition. The other flips a hidden coin. Can you tell which is which without opening either?"
       >
         <Split>
         <Prose>
@@ -393,6 +409,13 @@ export default function Superposition({ page = 0 }) {
             hiding a definite value the whole time, the H could not have known
             which value to steer towards. The certainty at the end says the
             state that went into the H was one state, not one of two.
+          </p>
+          <p>
+            Try it in Fig. 4. With Measure straight away selected, press Run
+            200 more a few times and watch both counters wobble around 0.50.
+            Before you press Apply H, then measure, predict what each box will
+            do. Press it, then use Show what is inside to check which box was
+            which.
           </p>
         </Prose>
 
@@ -436,9 +459,9 @@ export default function Superposition({ page = 0 }) {
         index={5}
         eyebrow="What superposition is actually for"
         title="Two routes to the same answer, added up"
-        lede="A superposition measured straight away gives one random outcome. Interference is what turns it into a chosen one, and it can be counted route by route."
+        lede="If measuring a superposition only ever gives a random outcome, what is it for? Interference turns it into a chosen outcome, and you can count it route by route."
       >
-        <Split lean>
+        <Split>
         <Prose>
           <p>
             Say it plainly first. A superposition, measured, gives you one
@@ -447,7 +470,7 @@ export default function Superposition({ page = 0 }) {
             random number generator.
           </p>
           <p>
-            The useful part is interference, which the first lesson showed with two
+            The useful part is interference, which <LessonLink id="qubits_states" /> showed with two
             waves. In a circuit it works like this. When the same final outcome
             can be reached by more than one route, its amplitude is the sum of
             the routes' amplitudes. Those carry signs, so the sum can be larger
@@ -463,15 +486,32 @@ export default function Superposition({ page = 0 }) {
           </p>
           <MathText value="P(\varphi) = \begin{pmatrix} 1 & 0 \\ 0 & e^{i\varphi} \end{pmatrix}" display />
           <p>
-            The circuit in the figure is H, then P(φ), then H. It is the
-            smallest circuit where a route sum can happen, and it has exactly
-            four routes. Each route has an amplitude you get by multiplying the
+            The circuit in Fig. 5 is H, then P(φ), then H. It is the smallest
+            circuit where a route sum can happen, and it has exactly four
+            routes. Each route has an amplitude you get by multiplying the
             three numbers it passes through, and every one of those numbers is
             written on the table.
+          </p>
+          <p>
+            The figure opens at φ = 180°, where the two routes to 0 arrive as
+            0.50 and −0.50, so the resultant in the left plane has no length.
+            Drag φ
+            down to 0. The Phase column on the routes through |1⟩ turns from
+            −1.00 to 1.00, the left resultant grows to full length, and the
+            right one shrinks to nothing. Before you stop at 90°, predict
+            whether either pair cancels there.
           </p>
         </Prose>
 
         <Rail>
+          <Figure
+            id="paths"
+            label="Four routes, two sums"
+            caption="Every route is one row, and its amplitude is the product of the three numbers in it. The two small planes add the pairs of routes tip to tail. At 180° the two routes to 0 are +0.5 and −0.5, so that resultant has no length at all and the outcome 0 becomes impossible."
+          >
+            <PathSum />
+          </Figure>
+
           <Takeaway>
             Superposition is the raw material and interference is the mechanism.
             A useful quantum algorithm arranges for the wrong answers to cancel
@@ -479,15 +519,6 @@ export default function Superposition({ page = 0 }) {
           </Takeaway>
         </Rail>
         </Split>
-
-        <Figure
-          id="paths"
-          label="Four routes, two sums"
-          wide
-          caption="Every route is one row, and its amplitude is the product of the three numbers in it. The two small planes add the pairs of routes tip to tail. At 180° the two routes to 0 are +0.5 and −0.5, so that resultant has no length at all and the outcome 0 becomes impossible."
-        >
-          <PathSum />
-        </Figure>
 
         <Worked
           title="Why H then H returns |0⟩, route by route"
@@ -532,10 +563,10 @@ export default function Superposition({ page = 0 }) {
         id="part-curve"
         index={6}
         eyebrow="The result in one line"
-        title="The phase you could not measure decides the answer completely"
-        lede="One formula covers the whole family of circuits from part 05, and the gates from the gates lesson sit on it as landmarks."
+        title="An invisible phase decides the answer"
+        lede="How can a phase that no measurement sees right after the phase gate decide the final answer completely? One formula covers every circuit from part 05, and the phase gates from Single Qubit Gates are points on it."
       >
-        <Split lean>
+        <Split>
         <Prose>
           <p>
             Do the route sum for a general φ and the answer reduces to one
@@ -554,11 +585,12 @@ export default function Superposition({ page = 0 }) {
             decides with certainty what you get at the end.
           </p>
           <p>
-            The tick marks on the axis are the gates lesson's phase gates. Nothing at 0°, T
-            at 45°, S at 90°, Z at 180° and S† at 270°. Those gates were
-            introduced as matrices that change no probability you can see, and
-            this curve is where their effect shows. Choosing a phase gate is
-            choosing a point on this curve.
+            The tick marks on the axis are the phase gates from{' '}
+            <LessonLink id="single_gates" />. Nothing at 0°, T at 45°, S at
+            90°, Z at 180° and S† at 270°. Those gates were introduced as
+            matrices that change no probability you can see, and this curve is
+            where their effect shows. Choosing a phase gate is choosing a point
+            on this curve.
           </p>
           <p>
             The flat line at 0.5 is the classical version of the same
@@ -566,24 +598,22 @@ export default function Superposition({ page = 0 }) {
             and the gap between the curve and the line is the practical content
             of this whole chapter.
           </p>
+          <p>
+            Read the landmarks off Fig. 6. Press T at 45°, S at 90° and Z at
+            180° in turn: P(0) reads 0.854, then 0.500, then 0.000. Before you
+            press S† at 270°, predict its P(0) from the shape of the curve.
+            Through all of it the dashed classical line stays at 0.5.
+          </p>
         </Prose>
 
         <Rail>
-          <Trap
-            claim="A gate that does not change the probabilities is a wasted gate."
-            truth="Z, S and T change only the phase, and this curve is that phase being read back by the second H. Phase gates are how you choose what interferes, and so where on this curve the answer lands."
-          />
-
-          <RealWorld title="This is how atomic clocks work">
-            <p>
-              An atom is put into an even superposition and left alone for a
-              while. Its two amplitudes drift apart in phase at a rate fixed by
-              the atom, while the clock's own oscillator sets the phase it
-              expects. Recombining them gives a probability on a curve like this
-              one. Reading it back tells the clock how far its oscillator has
-              drifted from the atom, so the clock can correct it.
-            </p>
-          </RealWorld>
+          <Figure
+            id="curve"
+            label="P(0) against the phase"
+            caption="Move the slider, or pick a gate. P(0) reaches both 1 and 0, so this circuit can be made certain in either direction. The straight line is what any classical version gives, at every setting. The gates marked underneath are the ones from Single Qubit Gates, each one picking out a single point."
+          >
+            <PhaseCurve />
+          </Figure>
 
           <Takeaway>
             Invisible right after the phase gate, decisive at the end. That is
@@ -592,14 +622,23 @@ export default function Superposition({ page = 0 }) {
         </Rail>
         </Split>
 
-        <Figure
-          id="curve"
-          label="P(0) against the phase"
-          wide
-          caption="Move the slider, or pick a gate. P(0) reaches both 1 and 0, so this circuit can be made certain in either direction. The straight line is what any classical version gives, at every setting. The gates marked underneath are the ones from the gates lesson, each one picking out a single point."
-        >
-          <PhaseCurve />
-        </Figure>
+        <Row>
+        <Trap
+          claim="A gate that does not change the probabilities is a wasted gate."
+          truth="Z, S and T change only the phase, and this curve is that phase being read back by the second H. Phase gates are how you choose what interferes, and so where on this curve the answer lands."
+        />
+
+        <RealWorld title="This is how atomic clocks work">
+          <p>
+            An atom is put into an even superposition and left alone for a
+            while. Its two amplitudes drift apart in phase at a rate fixed by
+            the atom, while the clock's own oscillator sets the phase it
+            expects. Recombining them gives a probability on a curve like this
+            one. Reading it back tells the clock how far its oscillator has
+            drifted from the atom, so the clock can correct it.
+          </p>
+        </RealWorld>
+        </Row>
 
         <SelfCheck
           question="You want the circuit to return 0 and 1 equally often. What φ do you choose?"
@@ -614,8 +653,8 @@ export default function Superposition({ page = 0 }) {
         id="part-register"
         index={7}
         eyebrow="Scaling up"
-        title="n qubits carry 2ⁿ amplitudes, and return one answer"
-        lede="Both of those numbers are true, they grow at completely different rates, and almost every wrong claim about quantum computing comes from quoting only the first."
+        title="n qubits: 2ⁿ amplitudes, one answer"
+        lede="How much does a register of n qubits hold, and how much of it can you read? Both numbers in the title are true, they grow at completely different rates, and almost every wrong claim about quantum computing comes from quoting only the first."
       >
         <Split>
         <Prose>
@@ -631,8 +670,9 @@ export default function Superposition({ page = 0 }) {
           <p>
             The growth is real, and it is why simulating a quantum computer on a
             classical one is hard. Ten qubits is 1024 amplitudes. Fifty qubits
-            is more than a thousand trillion, which only the very largest
-            supercomputers could hold. Each extra qubit doubles it.
+            is more than a thousand trillion. Stored at standard double
+            precision, that is about 18 petabytes, far beyond any laptop or
+            ordinary server. Each extra qubit doubles it.
           </p>
           <p>
             Now the other number. Measure the register and you get one n bit
@@ -646,6 +686,12 @@ export default function Superposition({ page = 0 }) {
             machine works with an enormous list. It hands back one item from it.
             Getting anything useful out means arranging, before you look, that
             the item you get is the one you wanted.
+          </p>
+          <p>
+            Watch the two numbers part company in Fig. 7. Drag n from 3 up to
+            12: Amplitudes in the state climbs from 8 to 4,096, while Outcomes
+            one measurement returns stays at 1. Then press Measure the register
+            and see how much of that list survives.
           </p>
         </Prose>
 
@@ -683,10 +729,10 @@ export default function Superposition({ page = 0 }) {
         id="part-parallel"
         index={8}
         eyebrow="The famous wrong sentence"
-        title="Quantum computers do not try every answer at once"
-        lede="This is the most widespread misconception in the field, and by now you have everything you need to see exactly where it fails."
+        title="Trying every answer at once is a myth"
+        lede="If a register holds every input at once, why is a quantum computer not exponentially fast at everything? This is the most widespread misconception in the field, and you now have everything you need to see exactly where it fails."
       >
-        <Split lean>
+        <Split>
         <Prose>
           <p>
             The claim goes like this. A register in superposition holds every
@@ -702,10 +748,11 @@ export default function Superposition({ page = 0 }) {
             you cannot inspect is exactly as good as guessing.
           </p>
           <p>
-            The figure makes the cost concrete. Eight possible answers, one of
-            them the one you want. Measure the even superposition and you find
-            it one time in eight, which is what guessing costs, and which is
-            what all eight amplitudes bought you.
+            Fig. 8 makes the cost concrete. Eight possible answers, one of
+            them the one you want, labelled 101. Measure the even superposition
+            and you find it one time in eight, which is what guessing costs,
+            and which is what all eight amplitudes bought you. Press Run 120
+            more a few times: Found in 120 shots hovers around 15.
           </p>
           <p>
             The second button runs one round of steering, made of two
@@ -714,7 +761,9 @@ export default function Superposition({ page = 0 }) {
             removes the sign. Then every amplitude is reflected about the
             average, which turns that sign flip into a large visible
             difference. The figure shows the result of both together: the
-            marked answer goes from 12.5% to 78%.
+            marked answer goes from 12.5% to 78%. Before you press Steer the
+            amplitudes first, predict what happens to the seven bars you do not
+            want: do they grow, stay or shrink?
           </p>
           <p>
             That is the same mechanism as part 05, applied to eight outcomes
@@ -726,6 +775,14 @@ export default function Superposition({ page = 0 }) {
         </Prose>
 
         <Rail>
+          <Figure
+            id="cancel"
+            label="Guessing, and then not guessing"
+            caption="Eight answers, one of them marked. The even superposition finds it 12.5% of the time. One round of steering takes it to 78%: a sign flip that changes nothing measurable, then a reflection about the average that makes the flip visible. Watch the seven wrong bars shrink."
+          >
+            <CancelFirst />
+          </Figure>
+
           <Trap
             claim="Superposition is what makes quantum computers fast."
             truth="Superposition is easy to make. Interference is what makes some quantum algorithms fast, and it is hard to arrange. That is why the list of problems with a real quantum speedup is short rather than endless."
@@ -738,15 +795,6 @@ export default function Superposition({ page = 0 }) {
           </Takeaway>
         </Rail>
         </Split>
-
-        <Figure
-          id="cancel"
-          label="Guessing, and then not guessing"
-          wide
-          caption="Eight answers, one of them marked. The even superposition finds it 12.5% of the time. One round of steering takes it to 78%: a sign flip that changes nothing measurable, then a reflection about the average that makes the flip visible. Watch the seven wrong bars shrink."
-        >
-          <CancelFirst />
-        </Figure>
 
         <SelfCheck
           question="A round of steering is a sign flip, then a reflection about the average. Which of the two changes the measurement statistics?"
@@ -762,7 +810,7 @@ export default function Superposition({ page = 0 }) {
         index={9}
         eyebrow="The part usually left out"
         title="In superposition of what?"
-        lede="Superposition is not stamped on a state. It is a relationship between the state and the question you have decided to ask."
+        lede="Is |+⟩ in superposition? That depends on the question you ask it. Superposition is not stamped on a state. It is a relationship between the state and the question you have decided to ask."
       >
         <Split>
         <Prose>
@@ -783,6 +831,12 @@ export default function Superposition({ page = 0 }) {
             probability 1. It is certain. So |+⟩ is not in superposition for
             that question, and |0⟩, which was the certain one a moment ago, is
             the one with the even split.
+          </p>
+          <p>
+            Check it in Fig. 9. It opens on Ask "0 or 1?", where |0⟩ and |1⟩
+            are certain and |+⟩ and |−⟩ say yes, in superposition. Before you
+            press Ask "+ or −?", predict which rows will say yes. Then press it
+            and watch the last column swap.
           </p>
           <p>
             Nothing about the states changed. Only the question changed. So
@@ -838,8 +892,8 @@ export default function Superposition({ page = 0 }) {
         id="part-traps"
         index={10}
         eyebrow="The chapter on one page"
-        title="Everything in one table, and every claim it rests on"
-        lede="The states this chapter used, side by side, then each claim the chapter made with the part that showed it."
+        title="One table, and every claim it rests on"
+        lede="Three of the six states below read exactly 0.50 and 0.50. Before you press Apply H, then measure, predict which of those three come out certain. After the table, each claim this chapter made sits beside the part that showed it."
       >
         <Figure
           id="catalogue"
@@ -869,7 +923,7 @@ export default function Superposition({ page = 0 }) {
           <Takeaway>
             Two amplitudes, one state. Square them for the odds. The sign between
             them is invisible now and decisive later, and that is the part of
-            superposition worth carrying into the next chapter.
+            superposition worth carrying into the next lesson, Measurement.
           </Takeaway>
 
           <SelfCheck
@@ -895,7 +949,7 @@ export default function Superposition({ page = 0 }) {
         deferred={[
           {
             k: 'Measurement',
-            v: 'This chapter treated collapse as a fact to work around. The next one takes it seriously: what a measurement is, what it costs, and why you cannot copy a state to avoid paying.',
+            v: <>This chapter treated collapse as a fact to work around. <LessonLink id="measurement" /> takes it seriously: what a measurement is, what it costs, and why you cannot copy a state to avoid paying.</>,
           },
           {
             k: 'Entanglement',

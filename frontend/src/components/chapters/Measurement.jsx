@@ -121,8 +121,8 @@ export default function Measurement({ page = 0 }) {
         id="part-question"
         index={1}
         eyebrow="The rule, in the form that works"
-        title="A measurement is a question, and you have to choose it"
-        lede="The first lesson gave you the Born rule for one particular question. Here it is for all of them, and it is the same rule."
+        title="A measurement is a question you choose"
+        lede="If a measurement can ask something other than 0 or 1, what sets the odds? The Born rule from Qubits and Quantum States, written so it works for every question."
       >
         <Split>
         <Prose>
@@ -152,9 +152,20 @@ export default function Measurement({ page = 0 }) {
           />
           <p>
             Put |0⟩ in as the answer and this reduces to α, so P(0) is |α|²
-            and you are back to <LessonLink id="qubits_states">the first lesson</LessonLink>. That is the point worth taking from
+            and you are back to <LessonLink id="qubits_states" />. That is the point worth taking from
             this part. The general rule is not a harder rule. It is the same
             rule with the question written down instead of assumed.
+          </p>
+          <p>
+            Try it in Fig. 1. Pick |+⟩ and ask in Z: both rows of the Squared
+            column read 0.50. Before you switch the question to X, guess: will
+            the same state look more random, or less? Switch and look. One row
+            jumps to 1.00 and the other drops to 0.00. You did nothing to the
+            state. You only changed the question.
+          </p>
+          <p>
+            Every measurement later in the course that is not a plain 0 or 1
+            readout is this formula with a different |k⟩.
           </p>
         </Prose>
 
@@ -162,7 +173,7 @@ export default function Measurement({ page = 0 }) {
           <Figure
             id="question"
             label="One rule, three questions"
-            caption="Pick a state on the left and a question on the right. The Amplitude column is the overlap being taken, and the Squared column squares it. In the Z basis the overlaps are exactly α and β, which is why the first lesson never had to mention a basis."
+            caption="Pick a state on the left and a question on the right. The Amplitude column is the overlap being taken, and the Squared column squares it. In the Z basis the overlaps are exactly α and β, which is why Qubits and Quantum States never had to mention a basis."
           >
             <TheQuestion />
           </Figure>
@@ -205,7 +216,7 @@ export default function Measurement({ page = 0 }) {
         />
 
         <SelfCheck
-          question="Why does the first lesson never mention a basis, if every measurement needs one?"
+          question="Why does Qubits and Quantum States never mention a basis, if every measurement needs one?"
           answer="Because it only ever used one, and when the answers are |0⟩ and |1⟩ the two overlaps are just α and β. The rule was never different. The question was fixed and unstated, which is fine until you want to ask a different one."
         />
       </Part>
@@ -218,12 +229,12 @@ export default function Measurement({ page = 0 }) {
         index={2}
         eyebrow="What is left behind"
         title="The qubit is left holding the answer it gave"
-        lede="Not a damaged version of the old state, and not nothing. The answer itself, exactly."
+        lede="When a measurement returns 0, what is left in the qubit? Not a damaged version of the old state, and not nothing. The answer itself, exactly."
       >
         <Split>
         <Prose>
           <p>
-            The first lesson said a measurement leaves the qubit at whichever pole the
+            <LessonLink id="qubits_states" /> said a measurement leaves the qubit at whichever pole the
             outcome named. Here is the rule that says so. Take the answer you
             got, keep only the part of the state pointing along it, and scale
             the result back up to length 1.
@@ -241,27 +252,30 @@ export default function Measurement({ page = 0 }) {
             answer |k⟩ multiplied by a number. Dividing by the size of that
             number leaves the answer with a size of 1. So the state afterwards
             is the answer, always, whatever went in. (At most it carries a
-            global phase, which the first lesson showed no measurement can see.)
+            global phase, which <LessonLink id="qubits_states" /> showed no measurement can see.)
           </p>
           <p>
             That is why a measurement is not a look at the qubit. Two different
             states that both happen to return 0 are left in the identical state
             afterwards, and nothing downstream can tell which one arrived. The
-            measurement did not report on the qubit. It replaced it.
+            measurement did not report on the qubit. It replaced it. Parts 04,
+            05 and 09 all run on this one rule.
           </p>
           <p>
-            The figure is the place to check this. Measure |+⟩ in Z once, then
-            measure again without preparing anything. The second press cannot
-            move the state, because the state is already the answer. Press
-            Prepare and the randomness returns, because that builds a fresh
-            |+⟩.
+            Check it in Fig. 2. With Measure in Z selected, press Measure once
+            and read the After panel. Before you press again, decide: can the
+            second answer differ from the first? Press it a few times. The
+            outcome never changes, because the state is already the answer.
+            Press Prepare |+⟩ again and the randomness returns, because that
+            builds a fresh |+⟩. Then switch to Measure in X: every press
+            returns +, because |+⟩ is already an X answer.
           </p>
         </Prose>
 
         <Figure
           id="collapse"
           label="Before, outcome, after"
-          caption="The After panel always holds the outcome as a state. In Z, press Measure repeatedly and watch the outcome stop changing, then press Prepare and watch it start again. In X, |+⟩ is already an answer, so every press returns +. Nothing about the qubit remembers what it was before the first press."
+          caption="The After panel always holds the outcome as a state. In Z, press Measure repeatedly and watch the outcome stop changing, then press Prepare |+⟩ again and watch it start again. In X, |+⟩ is already an answer, so every press returns +. Nothing about the qubit remembers what it was before the first press."
         >
           <CollapseStep />
         </Figure>
@@ -293,42 +307,48 @@ export default function Measurement({ page = 0 }) {
         id="part-rotate"
         index={3}
         eyebrow="What the machine actually does"
-        title="Hardware reads one question, so you turn yours onto it"
-        lede="The reason an H keeps appearing in front of a measurement, finally stated."
+        title="Hardware reads only Z, so you rotate first"
+        lede="Why does an H keep appearing just before a measurement? Because the hardware can ask only one question, and the H turns yours into it."
       >
         <Split>
         <Prose>
           <p>
-            A superconducting chip has one readout circuit, and it answers one
-            question: is this qubit 0 or 1. There is no dial on it. There is no
-            X mode.
+            A superconducting chip reads each qubit with a readout circuit that
+            answers one question: is the qubit 0 or 1? That is the Z
+            measurement. The readout has no setting for any other basis.
           </p>
           <p>
-            So measuring in another basis is done by turning that basis onto
-            the one the machine has, and then measuring normally. For the X
-            basis the turn is a Hadamard, because H sends |+⟩ to |0⟩ and |−⟩
-            to |1⟩. Do that first and the ordinary readout now reports + and −
-            under the names 0 and 1.
+            To measure in another basis, turn that basis onto Z first, then
+            read out as usual. For the X basis the turn is a Hadamard: H sends
+            |+⟩ to |0⟩ and |−⟩ to |1⟩. After the H, a readout of 0 means + and
+            a readout of 1 means −.
           </p>
           <p>
-            Here the H is part of the measurement, not a step of the
-            computation. A circuit diagram does not mark the difference. The
-            same H could be a step in the computation or a change of question,
-            and you have to know what the author intended.
+            This H belongs to the measurement, not to the computation. A
+            circuit diagram draws both kinds of H the same way, so only the
+            author's intent tells them apart.
           </p>
           <p>
             The Y basis has the answers |+i⟩ and |−i⟩, which are 0.71 |0⟩ plus
-            or minus 0.71i |1⟩ (the figures write them i and −i). It needs two
-            gates rather than one, because it has to deal with the imaginary
-            part first. The table gives all three bases, and they are worth
-            learning as a unit rather than derived each time.
+            or minus 0.71i |1⟩ (the figure labels them i and −i). It needs two
+            gates. S† removes the i first, turning |+i⟩ into |+⟩ and |−i⟩ into
+            |−⟩. H then turns those onto |0⟩ and |1⟩. The table in the figure
+            lists all three bases. Learn them as a set rather than deriving
+            them each time.
+          </p>
+          <p>
+            Watch the two lanes of Fig. 3. With |+⟩ and the X basis, the
+            machine lane runs H and then a Z readout, and + comes back at 1.00.
+            Now pick |+i⟩ and ask in Y. The machine lane grows to S† then H,
+            and the i answer is the certain one. The written lane never
+            changes shape. Only the machine lane does.
           </p>
         </Prose>
 
         <Figure
           id="rotate"
           label="What you write, and what runs"
-          caption="Two descriptions of one experiment. The left lane is how a physicist states the instruction. The right lane is what the machine executes, and it always ends in the same ordinary readout. Pick the Y basis to see the case that needs two gates."
+          caption="One experiment, described twice. The left lane is the instruction you write. The right lane is what the machine runs, and it always ends in the same Z readout. The bars give the odds of each answer for the state and basis you pick. Pick Y to see the case that needs two gates."
         >
           <RotateToZ />
         </Figure>
@@ -337,26 +357,24 @@ export default function Measurement({ page = 0 }) {
         <Row>
         <RealWorld title="Reading a qubit is reading a resonator">
           <p>
-            The readout does not touch the qubit directly. A small microwave
-            tone is bounced off a resonator sitting beside it. The qubit's
-            state shifts the resonator's frequency by a tiny amount, so the
-            reflected tone comes back with a slightly different phase. The two
-            answers are two slightly different echoes. That is a Z measurement
-            by construction, which is exactly why every other question has to
-            be turned into it first.
+            The readout does not touch the qubit directly. A weak microwave
+            tone is sent to a resonator coupled to the qubit. The qubit's state
+            shifts the resonator's frequency slightly, so the tone that comes
+            out has a slightly different phase for 0 and for 1. That signal
+            tells 0 from 1 and nothing else, so it is a Z measurement by
+            construction. Every other question has to be turned into it first.
           </p>
         </RealWorld>
 
         <Takeaway>
-          To measure in a basis, apply the gate that sends that basis to |0⟩ and
-          |1⟩, then measure normally. For X that gate is H, and it is the same H
-          you have been seeing since the gates lesson.
+          To measure in a basis, apply the gates that send that basis to |0⟩
+          and |1⟩, then read out in Z. For X that is H. For Y it is S† then H.
         </Takeaway>
         </Row>
 
         <SelfCheck
           question="A circuit ends with H, then a measurement. Is that H part of the algorithm?"
-          answer="You cannot tell from the gate alone. Written by someone measuring in the X basis it is a change of question. Written by someone finishing an interference step it is a real gate. Both compile to the same instructions, which is why circuits are usually annotated."
+          answer="You cannot tell from the gate alone. If the author is measuring in the X basis, the H changes the question. If the author is finishing an interference step, the H is part of the algorithm. Both run as the same instructions, so only a note from the author tells you which was meant."
         />
       </Part>
       )}
@@ -368,12 +386,12 @@ export default function Measurement({ page = 0 }) {
         index={4}
         eyebrow="Not two options, one dial"
         title="Any axis of the sphere is a legal question"
-        lede="Z and X get names, which makes them look like the two kinds of measurement. They are two settings of something continuous."
+        lede="Z and X have names, so they look like the only two kinds of measurement. Are they? Every axis of the sphere is a question you can ask, and Z and X are two settings of one dial."
       >
-        <Split lean>
+        <Split>
         <Prose>
           <p>
-            <LessonLink id="qubits_states">The first lesson</LessonLink> put every state of a qubit on a sphere. A measurement
+            <LessonLink id="qubits_states" /> put every state of a qubit on a sphere. A measurement
             picks an axis through that sphere, and the two ends of the axis are
             the two answers. Z is the vertical axis, X is one horizontal one,
             and every other direction is available too.
@@ -401,9 +419,26 @@ export default function Measurement({ page = 0 }) {
             answers to the same question and sit 180 degrees apart on the
             sphere, not 90. The half is bookkeeping, not physics.
           </p>
+          <p>
+            Turn the dial in Fig. 4. The state starts at |+⟩, 90° from |0⟩,
+            with the axis on Z, so the bars read 0.50 and 0.50. Press X axis:
+            the angle between them drops to 0° and + becomes certain. Before
+            you press 45° between them, guess whether + gets more likely or
+            less than it was on Z. It reads 0.854. Then leave the axis where it
+            is and drag the state instead. Any two settings with the same
+            angle between them give the same odds.
+          </p>
         </Prose>
 
         <Rail>
+          <Figure
+            id="axis"
+            label="Turn the state, or turn the question"
+            caption="Two sliders and one formula. Moving either changes the odds in exactly the same way, because only the angle between them matters. Set them equal, or 180° apart, for certainty, and 90° apart for a fair coin. The named bases are just the round settings."
+          >
+            <AxisDial />
+          </Figure>
+
           <Trap
             claim="Only Z and X measurements are real. The rest is mathematics."
             truth="Any axis is a real measurement and hardware performs them routinely. A rotation by whatever angle you like, followed by the ordinary readout, measures along the axis that the rotation carries onto Z. Variational algorithms, which tune gate angles to minimise a measured average, depend on exactly this."
@@ -411,16 +446,7 @@ export default function Measurement({ page = 0 }) {
         </Rail>
         </Split>
 
-        <Figure
-          id="axis"
-          label="Turn the state, or turn the question"
-          wide
-          caption="Two sliders and one formula. Moving either changes the odds in exactly the same way, because only the angle between them matters. Set them equal, or 180° apart, for certainty, and 90° apart for a fair coin. The named bases are just the round settings."
-        >
-          <AxisDial />
-        </Figure>
-
-        <Split lean>
+        <Split>
         <Prose>
           <p>
             Light gives a version of this you can hold. A polarizing filter
@@ -442,29 +468,35 @@ export default function Measurement({ page = 0 }) {
             45° state. The last filter then asks a question 45° away instead
             of 90° away, and half the time the answer is yes.
           </p>
+          <p>
+            Run it in Fig. 5. Before you touch anything, decide: can adding a
+            filter ever let more light through? Press Remove the middle filter
+            and the output drops to nothing. Insert it again at 45° and 12.5%
+            gets through. Then drag the middle filter toward 0° or 90°. As it
+            lines up with either outer filter, the light fades back to nothing.
+          </p>
         </Prose>
 
-        <Rail>
-          <Trap
-            claim="The middle filter lets light through because some photons were already diagonal."
-            truth="Everything reaching it is horizontal, because the first filter prepared horizontal polarization. The diagonal photons leaving the middle filter were prepared by that middle measurement."
-          />
-
-          <Takeaway>
-            Randomness is never a property of a state. It is a property of a state
-            and an axis together, and either one can be moved to change it.
-          </Takeaway>
-        </Rail>
-        </Split>
-
         <Figure
-          wide
           id="polarizers"
           label="Three filters pass more than two"
           caption="Crossed filters pass nothing. Insert a third filter between them and 12.5% of the original light gets through. Each step uses cos² of the angle turned through. The middle filter is not only selecting photons. It is preparing a new polarization state."
         >
           <Polarizers />
         </Figure>
+        </Split>
+
+        <Row>
+        <Trap
+          claim="The middle filter lets light through because some photons were already diagonal."
+          truth="Everything reaching it is horizontal, because the first filter prepared horizontal polarization. The diagonal photons leaving the middle filter were prepared by that middle measurement."
+        />
+
+        <Takeaway>
+          Randomness is never a property of a state. It is a property of a state
+          and an axis together, and either one can be moved to change it.
+        </Takeaway>
+        </Row>
 
         <SelfCheck
           question="A state sits 60 degrees from the measurement axis. What are the odds?"
@@ -479,8 +511,8 @@ export default function Measurement({ page = 0 }) {
         id="part-repeat"
         index={5}
         eyebrow="A rule with a qualifier"
-        title="Measure twice and get the same answer, but only just"
-        lede="The repeatability rule is true inside one basis and false as soon as you leave it. The qualifier is the interesting half."
+        title="Measure twice: same answer, same basis only"
+        lede="Measure a qubit twice and do you get the same answer? Yes, inside one basis, and no as soon as a different question comes in between. The qualifier is the interesting half."
       >
         <Split>
         <Prose>
@@ -506,6 +538,13 @@ export default function Measurement({ page = 0 }) {
             the qubit. It replaces
             whatever was there, including the results of your own earlier
             measurements.
+          </p>
+          <p>
+            Fig. 6 runs 200 chains at a time and counts how often the last
+            answer matches the first. Pick Z, Z: it matches in 100% of runs.
+            Before you pick Z, X, Z, guess the rate. Then pick it, press Run
+            200 more a few times, and watch the rate wobble around 50%. It
+            never climbs back to 100%.
           </p>
         </Prose>
 
@@ -544,8 +583,8 @@ export default function Measurement({ page = 0 }) {
         id="part-shots"
         index={6}
         eyebrow="How results are actually obtained"
-        title="One shot is noise. You are always running thousands."
-        lede="Every probability in this course is a claim about a frequency, and a frequency needs enough runs to mean anything."
+        title="One shot is noise, so you run thousands"
+        lede="How many runs does a probability need before it means anything? More than you would guess, because the error shrinks only with the square root of the number of runs."
       >
         <Split>
         <Prose>
@@ -572,32 +611,13 @@ export default function Measurement({ page = 0 }) {
             difference between two probabilities may need so many shots that
             the extra runs cancel the speedup it promised.
           </p>
-        </Prose>
-
-        <Rail>
-          <Figure
-            id="shots"
-            label="The estimate closing in"
-            caption="The state never changes. Only the shot count does. The shaded band is where an honest estimate should land, and at ten shots it is wide enough that a reading of 0.6 on a 0.75 state is ordinary luck rather than a broken theory."
-          >
-            <ShotNoise />
-          </Figure>
-
-          <RealWorld title="Why a result takes minutes, not microseconds">
-            <p>
-              A single run of a small circuit takes a few tens of microseconds,
-              almost all of it readout and reset rather than gates. Eight
-              thousand shots is therefore a second or two of quantum time and
-              several minutes of everything else: queueing, compilation, control
-              electronics and data transfer. The quantum part is rarely the slow
-              part.
-            </p>
-          </RealWorld>
-        </Rail>
-        </Split>
-
-        <Split lean>
-        <Prose>
+          <p>
+            See the cost in Fig. 7. It starts at 10 shots, where the band is
+            wide. Before you press Run four times as many, guess: will four
+            times the shots cut the error by four, or by two? Press it and read
+            Expected error: 0.158, then 0.079, then 0.040. Each press halves
+            it.
+          </p>
           <p>
             Often the number you want from the shots is not one probability
             but one average. Give each 0 the value +1 and each 1 the value −1,
@@ -614,6 +634,25 @@ export default function Measurement({ page = 0 }) {
         </Prose>
 
         <Rail>
+          <Figure
+            id="shots"
+            label="The estimate closing in"
+            caption="The state never changes. Only the shot count does. The shaded band is where an honest estimate should land, and at ten shots it is wide enough that a reading of 0.6 on a 0.75 state is ordinary luck rather than a broken theory."
+          >
+            <ShotNoise />
+          </Figure>
+
+          <RealWorld title="Why a result takes minutes, not microseconds">
+            <p>
+              A single run of a small circuit takes a few tens of microseconds,
+              almost all of it readout and reset rather than gates. Eight
+              thousand shots is therefore under a second of quantum time and
+              several minutes of everything else: queueing, compilation, control
+              electronics and data transfer. The quantum part is rarely the slow
+              part.
+            </p>
+          </RealWorld>
+
           <Takeaway>
             Probabilities are only ever seen as frequencies, and a frequency
             costs shots. Four times the shots for twice the accuracy, always.
@@ -663,14 +702,14 @@ export default function Measurement({ page = 0 }) {
       <Part
         id="part-tomography"
         index={7}
-        eyebrow="The question the first lesson left open"
+        eyebrow="The question Qubits and Quantum States left open"
         title="How anyone ever learns what a state was"
-        lede="You cannot read a state off a qubit. You can rebuild it from three averages, and three is not a coincidence."
+        lede="If looking destroys a state, how does anyone check the state they built? Not by reading one qubit. By rebuilding it from three averages over many copies, and three is not a coincidence."
       >
-        <Split lean>
+        <Split>
         <Prose>
           <p>
-            The first lesson pointed out the imbalance and stopped there. A state has
+            <LessonLink id="qubits_states" /> pointed out the imbalance and stopped there. A state has
             amplitudes with sizes and phases in them, a measurement returns one
             bit, and there is no operation anywhere that hands you α. So how
             does an experimenter ever check that the state they built is the
@@ -698,14 +737,32 @@ export default function Measurement({ page = 0 }) {
             Notice what it costs. Every shot destroys its qubit, so the state
             must be prepared afresh thousands of times. You never learn anything
             about the particular qubit you measured. You learn about the
-            procedure that made it. For n qubits the number of questions grows
+            procedure that made it. For n qubits the number of question
+            settings grows like 3ⁿ, and the number of averages to estimate
             like 4ⁿ. That is why full tomography stops being practical after
             about ten qubits, and why verifying a large quantum computer is a
             research problem in its own right.
           </p>
+          <p>
+            Rebuild one yourself in Fig. 8. Pick State A at 30 shots and read
+            the arrow's length, which should be 1: it rarely is. Before you
+            raise the budget, guess which row will wobble most. Step up to
+            3,000 and the length closes on 1.000. Then press Reveal the state
+            to lay the truth over your arrow. The true Y average is zero for
+            every state here, and at a small budget the Y row wobbles well
+            away from it. Spending shots on it is the only way to find out.
+          </p>
         </Prose>
 
         <Rail>
+          <Figure
+            id="tomography"
+            label="Rebuilding a state from three averages"
+            caption="Four hidden states and a shot budget. Each row is one question asked many times, and the bar is its average. The arrow on the right is built from those numbers alone. Raise the budget and it closes on the truth, and its length closes on 1."
+          >
+            <Tomography />
+          </Figure>
+
           <Takeaway>
             A state is learned from many copies and three questions, never from
             one qubit. The thing you measure is the preparation, not the qubit in
@@ -713,15 +770,6 @@ export default function Measurement({ page = 0 }) {
           </Takeaway>
         </Rail>
         </Split>
-
-        <Figure
-          id="tomography"
-          label="Rebuilding a state from three averages"
-          wide
-          caption="Four hidden states and a shot budget. Each row is one question asked many times, and the bar is its average. The arrow on the right is built from those numbers alone. Raise the budget and it closes on the truth, and its length closes on 1."
-        >
-          <Tomography />
-        </Figure>
 
         <Worked
           title="From three averages back to a state"
@@ -767,7 +815,7 @@ export default function Measurement({ page = 0 }) {
         index={8}
         eyebrow="The obvious way out, closed"
         title="You cannot copy the qubit first"
-        lede="Everything above would be much easier with a spare copy. There is a short proof that no machine can make one."
+        lede="If measuring destroys the state, why not copy it first and measure the copies? Everything above would be easier with a spare. A short proof shows no machine can make one."
       >
         <Split>
         <Prose>
@@ -799,12 +847,20 @@ export default function Measurement({ page = 0 }) {
             where one is zero and the other is not. No machine can produce both, so no
             machine copies an unknown qubit. This is the no cloning theorem.
           </p>
+          <p>
+            Step through Fig. 9. Steps 1 and 2 are the two cases you are free
+            to define, and a CNOT handles both. Before you press 3, predict
+            what the machine must do with |+⟩. Then press it. The What
+            linearity forces row puts 0.71 on |00⟩ and |11⟩ and nothing on
+            |01⟩ and |10⟩, while the row underneath, What copying would need,
+            asks for 0.50 on all four.
+          </p>
         </Prose>
 
         <Figure
           id="cloning"
           label="A copier, defined into a contradiction"
-          caption="The first two steps are uncontroversial and a CNOT performs both. The third is decided by them, and it disagrees with what copying would need on every amplitude, most plainly on |01⟩ and |10⟩. What linearity produces instead is an entangled pair, which is the next lesson."
+          caption="The first two steps are uncontroversial and a CNOT performs both. The third is decided by them, and it disagrees with what copying would need on every amplitude, most plainly on |01⟩ and |10⟩. What linearity produces instead is an entangled pair, which is the next lesson, Entanglement."
         >
           <NoCloning />
         </Figure>
@@ -840,8 +896,8 @@ export default function Measurement({ page = 0 }) {
         id="part-oneway"
         index={9}
         eyebrow="The one step with no inverse"
-        title="Measurement is the one step that cannot be undone"
-        lede="The gates lesson showed every gate has an inverse. This is the operation that does not, and now you can watch it fail."
+        title="Measurement is the one step you cannot undo"
+        lede="Single Qubit Gates showed that every gate has an inverse. Does a measurement have one? No, and this part shows you exactly what it destroys."
       >
         <Split>
         <Prose>
@@ -861,6 +917,12 @@ export default function Measurement({ page = 0 }) {
             H. On the left the something is nothing, and the two Hadamards
             cancel to give a certain 0. On the right the something is one
             measurement, and the certainty is gone.
+          </p>
+          <p>
+            Before you look at the right lane of Fig. 10, predict: can the
+            second H still undo the first with a measurement between them?
+            Then press Run 200 more a few times. The left lane reads 0 at 1.00
+            every time. The right lane hovers near 0.50 and 0.50.
           </p>
           <p>
             The measurement changed no probability at the moment it ran. Both
@@ -912,14 +974,14 @@ export default function Measurement({ page = 0 }) {
         id="part-traps"
         index={10}
         eyebrow="The chapter on one page"
-        title="Every state against every question, and every claim"
-        lede="The whole chapter as one grid, then each claim the chapter made with the part that showed it."
+        title="Every state against every question"
+        lede="Which question is certain about which state? Fig. 11 answers all eighteen pairs at once: find the two certain cells in each column, then press What is left afterwards. Below it, each claim the chapter made, with the part that showed it."
       >
         <Figure
           id="catalogue"
           label="Six states, three questions"
           wide
-          caption="Read down a column and each question is certain about exactly two states. Read across a row and each state is certain about exactly one question. Then press the second button and see what each cell leaves behind."
+          caption="Read down a column and each question is certain about exactly two states. Read across a row and each state is certain about exactly one question. Then press What is left afterwards and see what each cell leaves behind."
         >
           <MeasureTable />
         </Figure>
