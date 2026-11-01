@@ -30,12 +30,17 @@ const W = 230
 const H = 130
 const MAX_KM = 1200
 
+// Superscript digits, so a power of ten reads 10⁻²⁰ rather than printing a
+// literal caret (chapterLayout.test.jsx fails on raw ^ in chapter text).
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' }
+const sup = (n) => String(n).split('').map((c) => SUP[c] ?? c).join('')
+
 function sci(value) {
   if (value === 0) return '0'
   if (value >= 0.01 && value < 10000) return value.toPrecision(3)
   const exponent = Math.floor(Math.log10(value))
   const mantissa = value / 10 ** exponent
-  return `${mantissa.toFixed(1)} x 10^${exponent}`
+  return `${mantissa.toFixed(1)} × 10${sup(exponent)}`
 }
 
 /** A wait, in whatever unit stops it being unreadable. */
@@ -159,9 +164,9 @@ export default function NetLoss() {
         million in arrival rate, and both answers are still hopeless, because
         the difference between them is a constant and the thing beating them is
         an exponent. A classical link solves exactly this problem with an
-        amplifier every 80 km or so, which reads a fading pulse and emits a
-        fresh strong one. Reading is copying, and no-cloning forbids it, so
-        that repair is not available here.
+        amplifier every 80 km or so, which turns a fading pulse into a strong
+        copy of it. Amplifying is copying, and no-cloning forbids it, so that
+        repair is not available here.
       </p>
     </div>
   )

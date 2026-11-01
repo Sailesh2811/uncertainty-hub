@@ -90,8 +90,8 @@ export default function TeleportTable() {
 
       <p className="fig8-note">
         The target is ({want.x.toFixed(2)}, {want.y.toFixed(2)}, {want.z.toFixed(2)}).
-        Bob&apos;s bits are q0 then q1, and the ket label is not used anywhere in
-        this table for the reason the superdense coding lesson gave.
+        Alice&apos;s bits are written q0 then q1, and the ket label is not used
+        anywhere in this table for the reason the Superdense Coding lesson gave.
       </p>
 
       <p className={`fig8-verdict${corrected && allPerfect ? ' is-on' : ' is-warn'}`}>

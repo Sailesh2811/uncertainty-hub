@@ -18,12 +18,17 @@ import SettledReadout from './SettledReadout'
  * is whichever the arithmetic picks.
  */
 
+// Superscript digits, so a power of ten reads 10⁻²⁰ rather than printing a
+// literal caret (chapterLayout.test.jsx fails on raw ^ in chapter text).
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' }
+const sup = (n) => String(n).split('').map((c) => SUP[c] ?? c).join('')
+
 function sci(value) {
   if (value === 0) return '0'
   if (value >= 0.01 && value < 10000) return value.toPrecision(3)
   const exponent = Math.floor(Math.log10(value))
   const mantissa = value / 10 ** exponent
-  return `${mantissa.toFixed(1)} x 10^${exponent}`
+  return `${mantissa.toFixed(1)} × 10${sup(exponent)}`
 }
 
 function interval(rate) {
@@ -125,7 +130,7 @@ export default function NetRepeater() {
       <p className="fig12-note">
         <b>{swap.note}</b> The rate is the transmission of one segment, divided
         by the time a classical heralding signal needs to cross that segment at{' '}
-        {(FIBRE_C / 1e8).toFixed(1)} x 10^8 metres per second, divided again by
+        {(FIBRE_C / 1e8).toFixed(1)} × 10⁸ metres per second, divided again by
         the harmonic number of the segment count, which is the price of waiting
         for the slowest segment to succeed. That last term is why the scaling is
         polynomial in distance rather than exponential, and the whole reason a

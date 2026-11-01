@@ -109,9 +109,10 @@ export default function ProbabilityChapter({ page = 0 }) {
         index={1}
         eyebrow="Distributions"
         title="A list of outcomes and a chance for each"
-        lede="A probability distribution says which outcomes can happen and how likely each one is."
+        lede="What makes a list of numbers a probability distribution, and how do you get the chance of an event that covers several outcomes?"
       >
         <Split>
+        <div>
         <Prose>
           <p>
             An outcome is one possible result of an experiment. Measuring one
@@ -140,18 +141,23 @@ export default function ProbabilityChapter({ page = 0 }) {
             sum of their probabilities. For example, &quot;both bits are the
             same&quot; covers 00 and 11, so its probability is p(00) + p(11).
           </p>
+          <p>
+            Every result a quantum computer returns is a distribution over bit
+            strings like this one, so it is the object the rest of the course
+            reads.
+          </p>
+          <p>
+            Fig. 1 opens on the Bell-like preset: 0.50 on 00, 0.50 on 11 and
+            nothing on the mixed outcomes. Answer the self check at the foot
+            of this part first: can 0.6, 0.3, 0.2 and 0 be a distribution?
+            Then set the four weights to those numbers. Total weight reads
+            1.10, yet the bars read 0.55, 0.27, 0.18 and 0.00 and still add to
+            1.00, because the figure divides every weight by the total. Set
+            the weights to 0.45, 0.05, 0.05 and 0.45 and you are looking at
+            the worked example below.
+          </p>
         </Prose>
 
-        <Figure
-          id="bars"
-          label="A distribution over two bits"
-          caption="Each bar is the probability of one outcome. Move the four weights: the bars are the weights divided by their total, so they always add to 1. The Bell-like preset puts 0.5 on 00 and 0.5 on 11 and nothing on the mixed outcomes."
-        >
-          <ProbBars />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="The missing outcome"
           question="A two-qubit measurement gives 00 with probability 0.45, 01 with 0.05 and 10 with 0.05. What is p(11), and how likely is it that the two bits agree?"
@@ -161,8 +167,17 @@ export default function ProbabilityChapter({ page = 0 }) {
           ]}
           answer={<p>p(11) = 0.45, and the bits agree 90% of the time.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="bars"
+            label="A distribution over two bits"
+            caption="Each bar is the probability of one outcome. Move the four weights: the bars are the weights divided by their total, so they always add to 1. The Bell-like preset puts 0.5 on 00 and 0.5 on 11 and nothing on the mixed outcomes."
+          >
+            <ProbBars />
+          </Figure>
+
           <Takeaway>
             A distribution gives every outcome a probability between 0 and
             1, and the probabilities add to 1. An event that covers several
@@ -185,9 +200,10 @@ export default function ProbabilityChapter({ page = 0 }) {
         index={2}
         eyebrow="Mean and variance"
         title="One number for the centre, one for the spread"
-        lede="When the outcomes are numbers, the mean says where they are on average and the variance says how far they scatter."
+        lede="When each outcome is a number, what single number says where the results sit, and what number says how far they scatter?"
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Suppose each outcome x is a number. The mean, also called the
@@ -198,7 +214,7 @@ export default function ProbabilityChapter({ page = 0 }) {
             The variance measures spread. It is the mean of the squared
             distance from the mean:
           </p>
-          <MathText value="\text{var} \;=\; \sum_x (x - \text{mean})^2\, p(x) \;=\; \sum_x x^2 p(x) - \text{mean}^2" display />
+          <MathText value="\begin{aligned} \text{var} &= \sum_x (x - \text{mean})^2\, p(x) \\ &= \sum_x x^2 p(x) - \text{mean}^2 \end{aligned}" display />
           <p>
             The standard deviation is the square root of the variance. It has
             the same units as x.
@@ -211,18 +227,16 @@ export default function ProbabilityChapter({ page = 0 }) {
             expectation value of Z: a qubit in |0⟩ always gives +1 and has
             mean 1 and variance 0.
           </p>
+          <p>
+            Fig. 2 opens at p(+1) = 0.80, the case the worked example below
+            computes: Mean 0.60, Variance 0.64, Standard deviation 0.80. Before
+            you touch the slider, predict where the variance is largest as
+            p(+1) runs from 0 to 1. Then drag it. At 0.50 the mean reads 0.00
+            and the variance 1.00, its largest value. At 1.00 the variance
+            reads 0.00, because every run gives +1 and nothing scatters.
+          </p>
         </Prose>
 
-        <Figure
-          id="mean"
-          label="Mean and variance of a ±1 outcome"
-          caption="Drag p(+1). The two bars are p(−1) and p(+1). The triangle is the mean, p(+1) − p(−1), the point where the two bars would balance. The shaded band is the mean plus or minus one standard deviation. At p(+1) = 0.5 the mean is 0 and the variance is 1, the largest it can be. At 0 or 1 the variance is 0."
-        >
-          <ProbMean />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="A ±1 outcome at 0.8"
           question="An outcome is +1 with probability 0.8 and −1 with probability 0.2. Find its mean and variance."
@@ -233,8 +247,17 @@ export default function ProbabilityChapter({ page = 0 }) {
           ]}
           answer={<p>The mean is 0.6 and the variance 0.64, so the standard deviation is 0.8. One run is always +1 or −1, never 0.6: the mean is a property of many runs.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="mean"
+            label="Mean and variance of a ±1 outcome"
+            caption="Drag p(+1). The two bars are p(−1) and p(+1). The triangle is the mean, p(+1) − p(−1), the point where the two bars would balance. The shaded band is the mean plus or minus one standard deviation. At p(+1) = 0.5 the mean is 0 and the variance is 1, the largest it can be. At 0 or 1 the variance is 0."
+          >
+            <ProbMean />
+          </Figure>
+
           <Takeaway>
             mean = Σ x p(x). var = Σ x² p(x) − mean². For a ±1 outcome,
             mean = p(+1) − p(−1) and var = 1 − mean².
@@ -261,9 +284,10 @@ export default function ProbabilityChapter({ page = 0 }) {
         index={3}
         eyebrow="Sampling"
         title="Frequencies approach probabilities"
-        lede="You never see a probability directly. You see counts, and counts are only close to the probabilities."
+        lede="You never see a probability, only counts. How close do the counts get to the probabilities behind them?"
       >
         <Split>
+        <div>
         <Prose>
           <p>
             A shot is one run of an experiment that ends in one outcome.
@@ -277,11 +301,10 @@ export default function ProbabilityChapter({ page = 0 }) {
           </p>
           <p>
             The expected count of an outcome is N p(x). The actual count
-            scatters around it. Fig. 3 shows one run of 10,000 shots of a bit
-            that is 1 with probability 0.3. After 10 shots the frequency of 1
-            is 0.4. After 100 it is 0.29, after 1,000 it is 0.279, and after
-            10,000 it is 0.2966. The run starts far from 0.3 and ends close to
-            it.
+            scatters around it. Every number a quantum computer reports is one
+            of these frequencies, which is why the{' '}
+            <LessonLink id="measurement" /> lesson runs thousands of shots
+            rather than one.
           </p>
           <p>
             The figures and the lab draw their shots from a seeded random
@@ -289,18 +312,18 @@ export default function ProbabilityChapter({ page = 0 }) {
             same shots every time, so the numbers in the text can be checked.
             A new seed gives a new run.
           </p>
+          <p>
+            Fig. 3 opens on one run of 10,000 shots of a bit that is 1 with
+            probability 0.3, seed 1. Read its four numbers: after 10 shots the
+            frequency of 1 is 0.40, after 100 it is 0.29, after 1,000 0.279
+            and after 10,000 0.2966. It starts far from 0.3 and ends close to
+            it. Now predict: if you press New run, which end of the curve
+            will move more? Press it. Seed 2 reads 0.30, 0.37, 0.312 and
+            0.3059: the early readings jump, the late ones barely move. Seed 1
+            brings back the run in the text.
+          </p>
         </Prose>
 
-        <Figure
-          id="converge"
-          label="Frequency against the number of shots"
-          caption="The cyan curve is the frequency of 1 after n shots, in one seeded run, with n on a log scale. The dashed line is the probability p. The shaded funnel is p plus or minus two standard errors, which part 04 explains. Press New run: the left end jumps about, the right end barely moves."
-        >
-          <ProbConverge />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="1,000 shots of a uniform distribution"
           question="Four outcomes, each with probability 0.25. A run of 1,000 shots with seed 1 (the lab's Uniform preset) counts 255, 250, 259 and 236 for 00, 01, 10 and 11. Compare with what is expected."
@@ -311,8 +334,17 @@ export default function ProbabilityChapter({ page = 0 }) {
           ]}
           answer={<p>All four frequencies are within 0.014 of 0.25. Part 04 shows that a gap of this size is normal for 1,000 shots: the standard error at p = 0.25 is 0.014, so the largest gap is about one standard error.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="converge"
+            label="Frequency against the number of shots"
+            caption="The solid curve is the frequency of 1 after n shots, in one seeded run, with n on a log scale. The dashed line is the probability p. The shaded funnel is p plus or minus two standard errors, which part 04 explains. Press New run: the left end jumps about, the right end barely moves."
+          >
+            <ProbConverge />
+          </Figure>
+
           <Takeaway>
             Frequency = count / N. It is an estimate of the probability, and
             it gets closer as N grows.
@@ -338,10 +370,11 @@ export default function ProbabilityChapter({ page = 0 }) {
         id="part-binomial"
         index={4}
         eyebrow="Error bars"
-        title="How far a frequency can be from its probability"
-        lede="The scatter of a frequency has a formula, and it says how many shots you need."
+        title="The error bar on a measured frequency"
+        lede="How far from its probability can a frequency land, and how many shots does it take to pin it down?"
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Fix one outcome with probability p. Each shot either gives it
@@ -368,26 +401,27 @@ export default function ProbabilityChapter({ page = 0 }) {
           </p>
           <p>
             About 95% of runs land within two standard errors of p (the exact
-            factor is 1.96). That range is the 95% band. The 95% figure is an
-            approximation that holds once the outcome is expected at least
-            about 10 times and missed at least about 10 times, so it is rough
-            at 10 shots. A frequency outside
+            factor is 1.96). That range is the 95% band. A frequency outside
             it is a sign that the probability is not p, or that something in
-            the experiment changed. In practice you do not know p, so you put
-            the measured frequency into the formula instead.
+            the experiment changed.
+          </p>
+          <p>
+            The 95% figure is an approximation. It holds once the outcome is
+            expected at least about 10 times and missed at least about 10
+            times, so it is rough at 10 shots. In practice you do not know p,
+            so you put the measured frequency into the formula instead.
+          </p>
+          <p>
+            Fig. 4 opens at p = 0.50 and 640 shots: Standard error 0.0198, and
+            a 95% band from 0.460 to 0.540. Each chip to the right is four
+            times the shots. Predict what one step does to the error, then
+            press 2,560. The error reads 0.0099, half as big, and the band
+            narrows to 0.480 to 0.520. The figure&apos;s Shots for ±0.01
+            readout says 2,500 at p = 0.50, the number the worked example
+            below derives by hand.
           </p>
         </Prose>
 
-        <Figure
-          id="errorbars"
-          label="The standard error shrinks as one over root N"
-          caption="Left: the standard error against the number of shots N, both on log scales, a straight line going down. Each chip multiplies N by 4, and each step halves the error. Right: the 95% band, p plus or minus two standard errors, at the chosen N. The error is largest at p = 0.5."
-        >
-          <ProbErrorBars />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Is this coin fair?"
           question="A qubit prepared to give 1 with probability 0.5 is measured 1,000 times and gives 540 ones. Is that consistent with p = 0.5? How many shots would make the error ±0.01?"
@@ -399,8 +433,17 @@ export default function ProbabilityChapter({ page = 0 }) {
           ]}
           answer={<p>540 ones is unlikely for p = 0.5: suspect a small bias. 2,500 shots give ±0.01; 10,000 shots give ±0.005.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="errorbars"
+            label="The standard error shrinks as one over root N"
+            caption="Left: the standard error against the number of shots N, both on log scales, a straight line going down. Each chip multiplies N by 4, and each step halves the error. Right: the 95% band, p plus or minus two standard errors, at the chosen N. The error is largest at p = 0.5."
+          >
+            <ProbErrorBars />
+          </Figure>
+
           <Takeaway>
             SE = √(p(1 − p)/N). 1,000 shots at p = 0.5 give ±0.016. Four times
             the shots halve the error, and the 95% band is about two standard
@@ -431,9 +474,10 @@ export default function ProbabilityChapter({ page = 0 }) {
         index={5}
         eyebrow="Joint and marginal"
         title="Two bits at once"
-        lede="A joint distribution gives the chance of each pair of results. Summing it gives the chance for one bit alone."
+        lede="When two bits are measured together, how do you get the chance for one bit alone, and how can you tell whether the two are linked?"
       >
         <Split>
+        <div>
         <Prose>
           <p>
             The joint distribution p(a, b) gives the probability that the left
@@ -445,7 +489,7 @@ export default function ProbabilityChapter({ page = 0 }) {
             The marginal distribution of one bit ignores the other. To get it,
             add over the bit you ignore:
           </p>
-          <MathText value="p(a) \;=\; \sum_b p(a, b), \qquad p(b) \;=\; \sum_a p(a, b)" display />
+          <MathText value="\begin{gathered} p(a) \;=\; \sum_b p(a, b) \\ p(b) \;=\; \sum_a p(a, b) \end{gathered}" display />
           <p>
             In the table, p(a) is a row sum and p(b) a column sum. They are
             written in the margins, which is where the name comes from.
@@ -464,18 +508,17 @@ export default function ProbabilityChapter({ page = 0 }) {
             <LessonLink id="entanglement" /> lesson explains where this
             correlation comes from.
           </p>
+          <p>
+            Fig. 5 opens on Correlated, the table the worked example below
+            uses: p(a = 1) reads 0.50, p(b = 1) reads 0.40, and the Largest
+            gap is 0.10 with the verdict Not independent. Before you try the
+            other three tables, guess which of them will read Independent.
+            Then press each one. Biased reads a gap of 0.00, because it was
+            built from two independent bits, and so does Uniform. Bell-like
+            has the same fair marginals as Uniform, yet its gap is 0.25.
+          </p>
         </Prose>
 
-        <Figure
-          id="joint"
-          label="A joint table and its marginals"
-          caption="Left: the joint table, rows a and columns b, with the row sums p(a) at the right and the column sums p(b) below. Right: the table two independent bits with the same marginals would have, p(a) times p(b). Cells that differ are outlined. Biased matches cell by cell; Correlated and Bell-like do not."
-        >
-          <ProbJoint />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Marginals and a test of independence"
           question="p(00) = 0.4, p(01) = 0.1, p(10) = 0.2, p(11) = 0.3. Find both marginals and decide whether the bits are independent."
@@ -486,8 +529,17 @@ export default function ProbabilityChapter({ page = 0 }) {
           ]}
           answer={<p>The bits are not independent: 00 happens more often than independence allows. The largest gap from the product table is 0.10.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="joint"
+            label="A joint table and its marginals"
+            caption="Left: the joint table, rows a and columns b, with the row sums p(a) at the right and the column sums p(b) below. Right: the table two independent bits with the same marginals would have, p(a) times p(b). Cells that differ are outlined. Biased matches cell by cell; Correlated and Bell-like do not."
+          >
+            <ProbJoint />
+          </Figure>
+
           <Takeaway>
             Marginals are sums over the other bit. Independent means
             p(a, b) = p(a)p(b) in every cell. A Bell pair has fair marginals
@@ -515,9 +567,10 @@ export default function ProbabilityChapter({ page = 0 }) {
         index={6}
         eyebrow="Conditional probability"
         title="What one result tells you about another"
-        lede="Conditioning keeps only the runs where something happened, and asks how often something else happened in them."
+        lede="A readout said 1. How likely is it that the qubit really was in 1, and why does the answer depend on what you expected before you looked?"
       >
         <Split>
+        <div>
         <Prose>
           <p>
             The conditional probability p(a | b) is read &quot;the probability
@@ -542,20 +595,20 @@ export default function ProbabilityChapter({ page = 0 }) {
             computer, and it makes mistakes. You can measure how often a qubit
             known to be in 1 reads 1. You want the reverse: given a reading of
             1, how likely was the qubit in 1? p(a) is called the prior: what
-            you believed before the reading.
+            you believed before the reading. The{' '}
+            <LessonLink id="running_on_hardware" /> lesson reads these
+            readout errors off a real device.
+          </p>
+          <p>
+            Fig. 6 opens at a prior of 0.50, the first case of the worked
+            example below: p(read 1) reads 0.460 and p(in 1 | read 1) reads
+            0.978. Predict before you drag: if the qubit is rarely in 1, does
+            a reading of 1 become more trustworthy or less? Drag the prior to
+            0.10. The answer falls to 0.833, the second case below. At 0.01 it
+            reads 0.313, so about two readings of 1 in three are misread 0s.
           </p>
         </Prose>
 
-        <Figure
-          id="bayes"
-          label="Bayes' rule as a tree"
-          caption="First branch: the qubit is in 1 with the prior probability, or in 0. Second branch: the readout says 1 or 0. Here a qubit in 1 reads 1 with probability 0.9, and a qubit in 0 reads 1 with probability 0.02. Each leaf is the product along its path. Given a reading of 1, keep the two cyan leaves: the qubit was in 1 with the first leaf's share. Lower the prior and that share falls."
-        >
-          <ProbBayesTree />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Trusting a reading of 1"
           question="A qubit in 1 reads 1 with probability 0.9. A qubit in 0 reads 1 with probability 0.02. The qubit is in 1 with prior probability 0.5. Given a reading of 1, how likely was it in 1? What if the prior is 0.1?"
@@ -568,8 +621,17 @@ export default function ProbabilityChapter({ page = 0 }) {
           ]}
           answer={<p>A reading of 1 is right 97.8% of the time when the prior is 0.5, but only 83.3% when it is 0.1. The same readout is less trustworthy when 1 is rare.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="bayes"
+            label="Bayes' rule as a tree"
+            caption="First branch: the qubit is in 1 with the prior probability, or in 0. Second branch: the readout says 1 or 0. Here a qubit in 1 reads 1 with probability 0.9, and a qubit in 0 reads 1 with probability 0.02. Each leaf is the product along its path. Given a reading of 1, keep the two highlighted leaves: the qubit was in 1 with the first leaf's share. Lower the prior and that share falls."
+          >
+            <ProbBayesTree />
+          </Figure>
+
           <Takeaway>
             p(a | b) = p(a, b)/p(b). Bayes&apos; rule: p(a | b) =
             p(b | a)p(a)/p(b). The answer depends on the prior p(a), not only
@@ -597,9 +659,10 @@ export default function ProbabilityChapter({ page = 0 }) {
         index={7}
         eyebrow="What quantum changes"
         title="Amplitudes add, then square"
-        lede="Everything so far is ordinary probability. Quantum mechanics keeps all of it for the outcomes, and changes how the probabilities are made."
+        lede="Everything so far is ordinary probability, and quantum outcomes obey all of it. So what does quantum mechanics change? Only how the probabilities are made."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             A quantum state gives each outcome an amplitude: a complex number.
@@ -617,15 +680,15 @@ export default function ProbabilityChapter({ page = 0 }) {
             add the two probabilities. In quantum mechanics you add the two
             amplitudes first, and square the sum:
           </p>
-          <MathText value="|a_1 + a_2|^2 \;=\; |a_1|^2 + |a_2|^2 + 2|a_1||a_2|\cos\varphi" display />
+          <MathText value="\begin{aligned} |a_1 + a_2|^2 &= |a_1|^2 + |a_2|^2 \\ &\quad + 2|a_1||a_2|\cos\varphi \end{aligned}" display />
           <p>
             Here a<sub>1</sub> and a<sub>2</sub> are the two path amplitudes,
             and φ is the relative phase: the angle between them in the
             complex plane. The last term is called interference. It is
             positive when the amplitudes point the same way and negative when
             they point opposite ways. In phase the result is
-            (|a<sub>1</sub>| + |a<sub>2</sub>|)², the largest it can be. If the
-            phase can take any value, that must still be a probability, so the
+            (|a<sub>1</sub>| + |a<sub>2</sub>|)², the largest it can be. That
+            largest value must still be a probability, no more than 1, so the
             two sizes add to at most 1. The lab keeps to this limit.
           </p>
           <p>
@@ -637,18 +700,17 @@ export default function ProbabilityChapter({ page = 0 }) {
             |0⟩ is reached by two paths of ½ that add, and |1⟩ by ½ and −½,
             which cancel.
           </p>
+          <p>
+            Fig. 7 opens with the two paths in phase, φ = 0°: |a1 + a2|²
+            reads 1.000 against |a1|² + |a2|² = 0.500. Is there a phase where
+            the quantum and the classical answers agree? Answer the self check
+            at the foot of this part, then drag φ to check it. On the way, stop
+            at 180°: the quantum probability reads 0.000 while the classical
+            sum stays at 0.500. The worked example below runs the same sums
+            for two unequal amplitudes, 0.6 and 0.3.
+          </p>
         </Prose>
 
-        <Figure
-          id="paths"
-          label="Two paths: amplitudes against probabilities"
-          caption="Two amplitudes of size ½ reach the same outcome. Drag the relative phase φ. The two arrows add head to tail, and the cyan arrow is their sum. Its squared length is the quantum probability: 1 at 0°, 0.5 at 90°, 0 at 180°. The classical bar adds ¼ + ¼ and stays at 0.5."
-        >
-          <ProbPaths />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Two amplitudes that add"
           question="An outcome is reached by two paths with amplitudes 0.6 and 0.3. Find the probability when they are in phase, when they are opposite, and if you added probabilities instead."
@@ -660,8 +722,17 @@ export default function ProbabilityChapter({ page = 0 }) {
           ]}
           answer={<p>0.81 in phase, 0.09 opposite, against 0.45 for added probabilities. The phase decides which.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="paths"
+            label="Two paths: amplitudes against probabilities"
+            caption="Two amplitudes of size ½ reach the same outcome. Drag the relative phase φ. The two arrows add head to tail, and the thick arrow from the origin to the tip is their sum. Its squared length is the quantum probability: 1 at 0°, 0.5 at 90°, 0 at 180°. The classical bar adds ¼ + ¼ and stays at 0.5."
+          >
+            <ProbPaths />
+          </Figure>
+
           <Takeaway>
             p = |amplitude|². When paths combine, amplitudes add first:
             |a1 + a2|² = |a1|² + |a2|² + 2|a1||a2| cos φ. Two paths of ½ give
@@ -688,8 +759,8 @@ export default function ProbabilityChapter({ page = 0 }) {
         id="part-recap"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
-        lede="Seven claims, each next to the rule or the figure that supports it."
+        title="Every claim, and what it rests on"
+        lede="What did this lesson actually establish? Seven claims, each next to the rule or the figure that supports it."
       >
         <Split>
         <div className="fig-nm-recap">
@@ -750,7 +821,7 @@ export default function ProbabilityChapter({ page = 0 }) {
           },
           {
             k: 'Mixed states',
-            v: 'When a state is itself uncertain, quantum and classical probability are combined in one object, the density matrix, taught in a later course.',
+            v: <>When a state is itself uncertain, quantum and classical probability are combined in one object, the density matrix. The <LessonLink id="density_matrices" /> lesson teaches it.</>,
           },
         ]}
       />

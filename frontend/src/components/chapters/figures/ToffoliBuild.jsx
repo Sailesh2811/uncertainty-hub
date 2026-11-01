@@ -177,7 +177,7 @@ export default function ToffoliBuild() {
 
       <p className={`fig6-verdict${matches ? ' is-on' : ''}`}>
         {matches
-          ? 'The fifteen gates agree with the one gate on every input, and the middle rows show the register passing through states no Toffoli would ever produce on the way. This is what universality looks like in practice: hardware never has the gate you want, and a compiler pays for it in depth.'
+          ? 'The fifteen gates agree with the one gate on every input, and the middle rows show the register passing through states no Toffoli would ever produce on the way. This is what universality looks like in practice: hardware rarely has the gate you want, and a compiler pays for it in depth.'
           : 'Step forward and watch the register wander. Only the last gate brings it back to something the Toffoli would have produced.'}
       </p>
     </div>

@@ -97,7 +97,7 @@ export default function SingleGates({ page = 0 }) {
       <ChapterCover
         lessonId="single_gates"
         title="Single Qubit Gates"
-        lede="The first lesson gave you a state and one thing to do with it: measure it, which destroys it. A gate is the other thing you can do. It changes the amplitudes and nothing else. It can always be undone. Every gate on one qubit is a turn of the same sphere. We start from the multiplication and work up to the picture."
+        lede="Qubits and Quantum States gave you a state and one thing to do with it: measure it, which destroys it. A gate is the other thing you can do. It changes the amplitudes and nothing else. It can always be undone. Every gate on one qubit is a turn of the same sphere. We start from the multiplication and work up to the picture."
         meta={RECORD}
       >
         <div className="chapter-outcomes">
@@ -118,13 +118,13 @@ export default function SingleGates({ page = 0 }) {
         id="part-what"
         index={1}
         eyebrow="The other verb"
-        title="A gate is the only thing you can do that is not looking"
-        lede="You already know one operation on a qubit, and it is the one that ends the story. This is the one that continues it."
+        title="A gate changes a qubit without looking"
+        lede="Measuring a qubit ends the story. What else can you do to a qubit that lets the story go on?"
       >
         <Split>
         <Prose>
           <p>
-            <LessonLink id="qubits_states">The first lesson</LessonLink> left you with a qubit in some state and exactly one thing
+            <LessonLink id="qubits_states" /> left you with a qubit in some state and exactly one thing
             to do with it. Measure it, get a 0 or a 1, and watch everything
             else about the state disappear. That is a fine way to end an
             experiment and a hopeless way to compute, because you never got to
@@ -144,6 +144,12 @@ export default function SingleGates({ page = 0 }) {
             make that work, because the state itself carries everything the
             reverse gate needs. Measurement is the one operation on this page
             with no such button.
+          </p>
+          <p>
+            Try both in Fig. 1. Press H and watch the bars split to 0.50 and
+            0.50. Press H again and they return to 1.00 and 0.00. Now press H,
+            then Measure, and reach for Undo. It is greyed out, and no
+            sequence of gates will bring the split back.
           </p>
         </Prose>
 
@@ -189,9 +195,9 @@ export default function SingleGates({ page = 0 }) {
         index={2}
         eyebrow="The arithmetic"
         title="Applying a gate is one multiplication"
-        lede="Two rows, two columns, four products. Learn this before any gate has a name and the rest of the chapter is checkable."
+        lede="How do you work out what a gate does to a state you have never seen before? Two rows, two columns, four products. Learn this before any gate has a name and the rest of the chapter is checkable."
       >
-        <Split lean>
+        <Split>
         <Prose>
           <p>
             A state is two numbers stacked in a column. A gate is four numbers
@@ -214,9 +220,24 @@ export default function SingleGates({ page = 0 }) {
             them, and that mixing is where superposition comes from and where
             interference will come from in <LessonLink id="superposition">the superposition lesson</LessonLink>.
           </p>
+          <p>
+            Check it in Fig. 2 before you read on. With H picked and θ at 0°,
+            the input is |0⟩ and the top row reads (0.71)(1.00) + (0.71)(0.00)
+            = 0.71. Now predict: when you drag θ to 180°, which row of the
+            answer comes out negative? Drag it and see. Then pick X, Z and S in
+            turn and watch the total at the bottom.
+          </p>
         </Prose>
 
         <Rail>
+          <Figure
+            id="matrix"
+            label="The multiplication, live"
+            caption="Pick a gate and tilt the input. Both rows are written out as products, so you can follow the arithmetic rather than trust it. Note the total at the bottom: it stays at 1.00 for every gate and every input, which is the first hint of part 09."
+          >
+            <MatrixApply />
+          </Figure>
+
           <Takeaway>
             If you can do the two lines of arithmetic, you never have to remember
             what a gate does. You can work it out, for any input, in about ten
@@ -224,15 +245,6 @@ export default function SingleGates({ page = 0 }) {
           </Takeaway>
         </Rail>
         </Split>
-
-        <Figure
-          id="matrix"
-          label="The multiplication, live"
-          wide
-          caption="Pick a gate and tilt the input. Both rows are written out as products, so you can follow the arithmetic rather than trust it. Note the total at the bottom: it stays at 1.00 for every gate and every input, which is the first hint of part 09."
-        >
-          <MatrixApply />
-        </Figure>
 
         <Row>
         <Worked
@@ -256,7 +268,7 @@ export default function SingleGates({ page = 0 }) {
               why: 'Always do this. A gate that left the total at anything other than 1 would be arithmetic you got wrong, or a gate that is not allowed to exist.',
             },
           ]}
-          answer={<span>0.71 |0⟩ + 0.71 |1⟩, which is the state the first lesson called |+⟩.</span>}
+          answer={<span>0.71 |0⟩ + 0.71 |1⟩, which is the state Qubits and Quantum States called |+⟩.</span>}
         />
 
         <Worked
@@ -300,7 +312,7 @@ export default function SingleGates({ page = 0 }) {
         index={3}
         eyebrow="The one that looks classical"
         title="X swaps. It only looks like a flip"
-        lede="It swaps two amplitudes. On |0⟩ that looks like a NOT gate, and the resemblance is a trap."
+        lede="Does X always flip a qubit? It swaps two amplitudes. On |0⟩ that looks like a NOT gate, and the resemblance is a trap."
       >
         <Split>
         <Prose>
@@ -328,6 +340,12 @@ export default function SingleGates({ page = 0 }) {
             changes is whether swapping is a change, and that depends entirely
             on the state you handed it. States a gate leaves alone are called
             its eigenstates, and |+⟩ is one of X's.
+          </p>
+          <p>
+            Fig. 3 lets you run all three cases. Press the |0⟩ tab and then
+            the |1⟩ tab, and watch the bars trade places from Before to After.
+            Then go back to |+⟩ and compare the two columns line by line:
+            nothing in After differs from Before.
           </p>
         </Prose>
 
@@ -367,7 +385,7 @@ export default function SingleGates({ page = 0 }) {
         index={4}
         eyebrow="The one you cannot see"
         title="Z changes the state and never changes the odds"
-        lede="A gate whose entire effect is a minus sign, and a minus sign that squaring throws away."
+        lede="Can a gate change a qubit and leave every measurement exactly as it was? Z can. Its entire effect is a minus sign, and squaring throws the sign away."
       >
         <Split>
         <Prose>
@@ -393,6 +411,14 @@ export default function SingleGates({ page = 0 }) {
             the two separate completely. One reads 0 on every shot and the
             other reads 1 on every shot. The sign was there the whole time. The first
             measurement was simply not the question that could see it.
+          </p>
+          <p>
+            Fig. 4 stages exactly this. Both panels start at 0.50 and 0.50.
+            Before you press the button, predict: once one H stands in front
+            of the measurement, will the two panels still match? Press it and
+            the left panel goes to 1.00 for 0 while the right goes to 1.00
+            for 1. This sign is what <LessonLink id="superposition" /> uses on
+            purpose, to make some outcomes cancel.
           </p>
         </Prose>
 
@@ -457,7 +483,7 @@ export default function SingleGates({ page = 0 }) {
         index={5}
         eyebrow="The workhorse"
         title="H makes superposition, and takes it back"
-        lede="The gate that starts almost every quantum circuit, and the cleanest example of reversibility there is."
+        lede="Can one gate turn a certainty into an even split, and then turn the split back into the same certainty? H does both. It starts almost every quantum circuit, and it is the cleanest example of reversibility there is."
       >
         <Split>
         <Prose>
@@ -485,6 +511,12 @@ export default function SingleGates({ page = 0 }) {
             superposition meant the qubit was simply undecided, the two would
             be the same, and H could not send one to |0⟩ and the other to
             |1⟩.
+          </p>
+          <p>
+            Press Apply H in Fig. 5 several times and keep count. Every odd
+            count lands on the even split, |+⟩, and every even count is back at
+            |0⟩ exactly. Then pick Start at |1⟩ and do it again: the odd counts
+            now land on |−⟩, the same split with the opposite sign.
           </p>
         </Prose>
 
@@ -528,10 +560,10 @@ export default function SingleGates({ page = 0 }) {
         id="part-order"
         index={6}
         eyebrow="Sequences"
-        title="The order you apply them in is part of the answer"
-        lede="Same three gates, one swap, and the outcome goes from never zero to always zero."
+        title="The order of gates is part of the answer"
+        lede="Does it matter which order you apply gates in? Same three gates, one swap, and the outcome goes from never zero to always zero."
       >
-        <Split lean>
+        <Split>
         <Prose>
           <p>
             Gates compose by multiplication, and matrix multiplication does not
@@ -554,24 +586,30 @@ export default function SingleGates({ page = 0 }) {
             nothing. With one Z and two H gates the two orders give a certain 1
             and a certain 0, and the difference needs no interpretation at all.
           </p>
+          <p>
+            Press Apply the next gate in Fig. 6 once and look for the first
+            place the lanes disagree. It is the very first gate. H moves the
+            left lane to |+⟩, while Z leaves the right lane at |0⟩, because Z
+            does nothing to |0⟩. Before the last press, predict which lane will
+            end on a certain 1.
+          </p>
         </Prose>
 
         <Rail>
+          <Figure
+            id="order"
+            label="Two orders, opposite certainties"
+            caption="Both lanes start at |0⟩ and both use one Z and two H gates. Step them forward together. H, then Z, then H turns out to be the X gate, so the left lane always reads 1. Z, then H, then H is just Z, so the right lane always reads 0."
+          >
+            <OrderMatters />
+          </Figure>
+
           <Takeaway>
             A circuit is a product, and products do not commute. Reading a
             circuit means walking it in order and carrying the state with you.
           </Takeaway>
         </Rail>
         </Split>
-
-        <Figure
-          id="order"
-          label="Two orders, opposite certainties"
-          wide
-          caption="Both lanes start at |0⟩ and both use one Z and two H gates. Step them forward together. H, then Z, then H turns out to be the X gate, so the left lane always reads 1. Z, then H, then H is just Z, so the right lane always reads 0."
-        >
-          <OrderMatters />
-        </Figure>
 
         <Worked
           title="Why H Z H is X"
@@ -617,13 +655,13 @@ export default function SingleGates({ page = 0 }) {
         index={7}
         eyebrow="The picture, once you have earned it"
         title="Every single qubit gate is a turn of the sphere"
-        lede="Three unrelated tables of numbers become one dial with an axis and an angle."
+        lede="X, Z and H look like three unrelated grids of numbers. What do they have in common? Each one is a turn of the Bloch sphere, named by an axis and an angle."
       >
         <Split lean>
         <Prose>
           <p>
             You now have three gates, X, Z and H, and three grids of numbers,
-            with nothing connecting them. Here is the connection. <LessonLink id="qubits_states">The first lesson</LessonLink> put
+            with nothing connecting them. Here is the connection. <LessonLink id="qubits_states" /> put
             every possible state of a qubit on the surface of one sphere. A
             gate moves every point on that surface to another point on it, and
             keeps the distances between points the same. For a gate, a move
@@ -646,9 +684,9 @@ export default function SingleGates({ page = 0 }) {
             is that every gate is named by an axis and an angle.
           </p>
           <p>
-            X is half a turn about the x axis, up to an overall phase that no
-            measurement can see. Z is half a turn about z. A third named gate,
-            Y, is half a turn about y.
+            X is half a turn about the x axis. Z is half a turn about z. A
+            third named gate, Y, is half a turn about y. Each of these holds up
+            to an overall phase that no measurement can see.
           </p>
           <p>
             H is half a turn about the diagonal between x and z. That is why it
@@ -661,6 +699,14 @@ export default function SingleGates({ page = 0 }) {
             squared are all the identity. And a turn about the z axis slides
             the state along a line of constant height, so it can never change
             P(0), which is the geometric statement of part 04.
+          </p>
+          <p>
+            Fig. 7 opens on the z axis at 90°, which is the S gate, starting
+            from |+⟩. Drag the angle all the way round and watch P(0) hold at
+            0.50. Now predict: what will a turn about the x axis do to |+⟩?
+            Pick x and drag to find out. Nothing moves, because |+⟩ sits on the
+            x axis, the same fact as X leaving |+⟩ alone in part 03. Pick y and
+            drag once more, and P(0) finally changes.
           </p>
         </Prose>
 
@@ -713,7 +759,7 @@ export default function SingleGates({ page = 0 }) {
         index={8}
         eyebrow="Smaller turns"
         title="S and T are Z, cut in half and in half again"
-        lede="The gates that do nothing visible, arranged in a ladder that makes them easy to keep straight."
+        lede="What is half of a Z gate, and half of that? S and T: gates whose effect no measurement shows on its own, arranged in a ladder that makes them easy to keep straight."
       >
         <Split>
         <Prose>
@@ -732,6 +778,12 @@ export default function SingleGates({ page = 0 }) {
             S gates, or eight T gates, bring you back to where you began. Every
             one of them leaves both probabilities untouched, for every input,
             because they are all turns about z.
+          </p>
+          <p>
+            Press Apply T in Fig. 8 and count the presses. The relative phase
+            reads 45°, then 90°, which is an S, and after four presses 180°,
+            which is a Z. The bars stay at 0.50 the whole way. The eighth press
+            lands exactly back on |+⟩.
           </p>
           <p>
             T earns its place for a reason that only pays off much later. H and
@@ -779,7 +831,7 @@ export default function SingleGates({ page = 0 }) {
         index={9}
         eyebrow="The rule behind all of it"
         title="Why a gate has to be reversible"
-        lede="Not a convention and not a preference. Two things break immediately if it is not, and you can watch both."
+        lede="Why can every gate be undone? Not by convention and not by preference. Two things break the moment a gate cannot be undone, and you can watch both."
       >
         <Split>
         <Prose>
@@ -810,6 +862,11 @@ export default function SingleGates({ page = 0 }) {
             wrong immediately. Drag it all the way to zero and the second
             failure appears: two different inputs come out identical, so no
             rule could recover which one went in.
+          </p>
+          <p>
+            Try the other direction too. Drag k past 1 and the total climbs
+            above 1, which is just as impossible. Only one setting of the
+            slider passes: k = 1, which is the identity.
           </p>
         </Prose>
 
@@ -862,33 +919,31 @@ export default function SingleGates({ page = 0 }) {
         index={10}
         eyebrow="The chapter on one page"
         title="The gate table, and every claim it rests on"
-        lede="Every gate in one frame, then each claim the chapter made with the part that showed it."
+        lede="Can you tell the gates apart from a single row of a table? Every gate in one frame, then each claim the chapter made with the part that showed it."
       >
-        <Split lean>
+        <Split>
         <Prose>
           <p>
             Here is every gate in the chapter in one table. X, Y and Z are
             called the Pauli gates.
           </p>
+          <p>
+            Each row of Fig. 10 feeds one input through the gate you pick and
+            says whether the state changed. Pick the gates one at a time and
+            read only the |+⟩ row. Keep a list of the gates that report no
+            change, then check your list against the question at the end of
+            this part.
+          </p>
         </Prose>
-
-        <Rail>
-          <Takeaway>
-            A handful of gates, one multiplication, one rule. X swaps, Z flips a
-            sign, H mixes, S and T turn the phase a little, and unitarity says
-            every one of them can be undone.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <Figure
           id="zoo"
           label="Every gate in the chapter"
-          wide
           caption="Pick a gate and read the |+⟩ row first. That is the row where X does nothing and Z does something, so checking it is the quickest way to tell the gates apart."
         >
           <GateZoo />
         </Figure>
+        </Split>
 
         <Split>
         <FoundationsRecap
@@ -907,6 +962,12 @@ export default function SingleGates({ page = 0 }) {
         />
 
         <Rail>
+          <Takeaway>
+            A handful of gates, one multiplication, one rule. X swaps, Z flips a
+            sign, H mixes, S and T turn the phase a little, and unitarity says
+            every one of them can be undone.
+          </Takeaway>
+
           <SelfCheck
             question="Which gates in the table leave |+⟩ completely unchanged?"
             answer="X and the identity. Everything else moves it. Z sends |+⟩ to |−⟩, and Y sends it to |−⟩ as well, apart from an overall factor that no measurement can detect. H sends it to |0⟩. S and T rotate it round the equator. The |+⟩ row is the fastest way to tell these gates apart."
@@ -931,7 +992,7 @@ export default function SingleGates({ page = 0 }) {
         deferred={[
           {
             k: 'Two qubits',
-            v: 'Everything here acted on one qubit alone. Gates that act on two are a different kind of object, and they are where entanglement comes from.',
+            v: <>Everything here acted on one qubit alone. Gates that act on two are a different kind of object, and they are where entanglement comes from, which is where <LessonLink id="entanglement" /> picks up.</>,
           },
           {
             k: 'Interference',

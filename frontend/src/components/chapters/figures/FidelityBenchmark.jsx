@@ -18,9 +18,12 @@ import SettledReadout from './SettledReadout'
  * quantum channel was involved, and it is why teleportation papers quote an
  * average fidelity rather than a success rate.
  *
- * The curve is what an imperfect pair delivers, and it crosses the classical
- * line partway along. That is the practically important fact: entanglement
- * being present is not enough, it has to be good enough.
+ * The curve is what a pure but weaker pair delivers, cos θ|00> + sin θ|11>.
+ * With the standard protocol its average fidelity is exactly (2 + C)/3, C the
+ * concurrence the readout prints, so it starts on the classical line at
+ * θ = 0 (no entanglement) and is above it for every θ > 0. Only noise, which
+ * this figure does not model, can push a real link down to the line or below;
+ * the chapter says so in words rather than letting the curve imply it.
  */
 
 /* Enough states to average honestly and few enough to compute at import time.
@@ -148,7 +151,7 @@ export default function FidelityBenchmark() {
       <p className={`fig8-verdict${beatsClassical ? ' is-on' : ' is-warn'}`}>
         {beatsClassical
           ? 'Above the line, so this link is doing something no classical strategy could. At a perfect pair the fidelity is 1 exactly, which is the only point where the transfer is not merely good but exact.'
-          : 'At or below the line, which means a classical channel would have done as well. Entanglement being present is not enough on its own: a weak pair delivers a state Alice could have described over the telephone.'}
+          : 'On the line, which means a classical channel would have done as well. At 0° the pair has no entanglement left, so what Bob receives is no better than what Alice could have described over the telephone.'}
       </p>
 
       <p className="fig8-note">

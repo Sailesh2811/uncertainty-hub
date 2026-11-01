@@ -169,7 +169,7 @@
         "CNOT"
       ],
       "answer": "H",
-      "explanation": "The Hadamard gate maps |0⟩ to the equal superposition (|0⟩ + |1⟩)/√2.",
+      "explanation": "The Hadamard gate maps |0⟩ to the equal superposition (|0⟩ + |1⟩)/√2. X is the tempting wrong answer, but on |0⟩ it only swaps to |1⟩, which is still a certain state. Z only changes the sign of the |1⟩ amplitude, and CNOT acting on |00⟩ leaves it unchanged.",
       "drill": {
         "type": "circuit",
         "prompt": "Build an equal superposition of two qubits: 00, 01, 10 and 11, each with probability 1/4 and no minus signs.",
@@ -223,7 +223,7 @@
         "Nothing changes"
       ],
       "answer": "State collapses",
-      "explanation": "Measurement projects the superposition onto a single basis state, destroying the superposition.",
+      "explanation": "Measurement projects the superposition onto a single basis state, destroying the superposition. It is tempting to think the state stays as it was and only your knowledge changes, but measuring again straight away repeats the first answer every time, which shows the state itself changed.",
       "drill": {
         "type": "numeric",
         "prompt": "A qubit in |+⟩ is measured and gives 1. It is measured again straight away. What is the probability of 1 this time?",
@@ -277,7 +277,7 @@
         "The second is not a valid quantum state"
       ],
       "answer": "Same probabilities, but a different relative phase",
-      "explanation": "Both give 50/50 outcomes because squaring discards the sign. The relative phase between their amplitudes is 0° for the first and 180° for the second, and a Hadamard sends the first to |0⟩ and the second to |1⟩.",
+      "explanation": "Both give 50/50 outcomes because squaring discards the sign, which makes \"the same state\" the tempting answer. They are not: the relative phase between their amplitudes is 0° for the first and 180° for the second, and a Hadamard sends the first to |0⟩ and the second to |1⟩.",
       "drill": {
         "type": "circuit",
         "prompt": "Build (|0⟩ − i|1⟩)/√2: equal probabilities, relative phase −i. Start from |0⟩.",

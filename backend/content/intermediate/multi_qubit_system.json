@@ -165,7 +165,7 @@
         "16"
       ],
       "answer": "8",
-      "explanation": "2^3 = 8 basis states",
+      "explanation": "Each qubit doubles the count, so 3 qubits have 2³ = 8 basis states, one for each 3 bit string from 000 to 111. Answering 3 counts the qubits, not the states, and 6 adds 2 three times instead of doubling.",
       "drill": {
         "type": "numeric",
         "prompt": "How many amplitudes does a register of 5 qubits carry?",
@@ -183,7 +183,7 @@
         "Z"
       ],
       "answer": "CNOT",
-      "explanation": "CNOT creates correlation between qubits",
+      "explanation": "CNOT acts on two qubits, and on a control in superposition it produces an entangled state such as a Bell pair. X, H and Z each act on one qubit, and a one qubit gate can never entangle anything. H is the tempting answer because it makes the superposition that CNOT then entangles.",
       "drill": {
         "type": "circuit",
         "prompt": "Build the three qubit GHZ state (|000⟩ + |111⟩)/√2 from |000⟩.",
@@ -241,7 +241,7 @@
         "Measures qubit"
       ],
       "answer": "Exchanges qubit states",
-      "explanation": "SWAP interchanges states of two qubits"
+      "explanation": "SWAP exchanges the states of two qubits completely. On hardware it is built from three CNOTs, and it never creates entanglement. Flipping a qubit is what X does, so that option describes a different gate."
     },
     {
       "question": "What happens when CNOT control is |0⟩?",
@@ -252,7 +252,7 @@
         "Target becomes 0"
       ],
       "answer": "Nothing happens",
-      "explanation": "CNOT acts only when control = 1",
+      "explanation": "CNOT acts only on addresses where the control is 1, so with the control at |0⟩ the target is left alone. Target flips is what happens when the control is 1, and only the control decides: the target's own value never triggers the gate.",
       "drill": {
         "type": "numeric",
         "prompt": "CNOT with q0 as control and q1 as target acts on |10⟩, where q1 is 1 and q0 is 0. What is the probability of then measuring 10?",

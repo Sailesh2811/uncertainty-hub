@@ -67,7 +67,7 @@ const RECAP = [
   { claim: 'A unitary U has U†U = I. It keeps every length, so probabilities still add to 1, and its inverse is U†.', rests: 'The circle maps to itself under a unitary and to an ellipse under a stretch (Fig. 4).' },
   { claim: 'An eigenvector only gets scaled: Av = λv. The eigenvalues of a 2 × 2 solve λ² − (tr A)λ + det A = 0.', rests: 'The matrix with rows (2, 1) and (1, 2) has 3 and 1; H has +1 and −1 (Fig. 5).' },
   { claim: 'An observable is a Hermitian matrix. Its eigenvalues are the possible readings and ⟨ψ|A|ψ⟩ = Σ λ p is their average.', rests: '⟨Z⟩ = 0.36 − 0.64 = −0.28 for 0.6|0⟩ + 0.8|1⟩ (Fig. 6).' },
-  { claim: '[A, B] = AB − BA. Two different Paulis never commute, and no state has a definite X value and a definite Z value together.', rests: 'XY = iZ, YX = −iZ, [X, Z] = −2iY (Fig. 7).' },
+  { claim: '[A, B] = AB − BA. Two different Paulis from X, Y and Z never commute, and no state has a definite X value and a definite Z value together.', rests: 'XY = iZ, YX = −iZ, [X, Z] = −2iY (Fig. 7).' },
 ]
 
 export default function MatricesAndOperatorsChapter({ page = 0 }) {
@@ -107,9 +107,10 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
         index={1}
         eyebrow="Matrix on a vector"
         title="A matrix turns one column into another"
-        lede="A 2 × 2 matrix is four numbers in two rows and two columns. Multiplying it by a column of two numbers gives a new column of two numbers."
+        lede="What happens when a grid of four numbers meets a column of two? You get a new column of two, built one row at a time, and that is all a one-qubit gate ever does to a state."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             A matrix is a grid of numbers. A 2 × 2 matrix has two rows and two
@@ -136,30 +137,38 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
             sign of β. Every one-qubit gate in this app is a 2 × 2 matrix used
             this way.
           </p>
+          <p>
+            Watch it happen in Fig. 1. It opens on X and |0⟩. Step from Row 1
+            to Row 2 and read the line under the grids: Row 1 gives
+            0.000 + 0.000 = 0.000, Row 2 gives 1.000, and the answer column is
+            (0.000, 1.000), which is |1⟩. Now guess the sign of the bottom
+            entry when H meets (0.6, 0.8). Choose H and (0.6, 0.8), step to
+            Row 2, and check: 0.424 + −0.566 = −0.141. The worked example
+            below is that same case, one line at a time.
+          </p>
         </Prose>
 
-        <Figure
-          id="rows"
-          label="Row by row"
-          caption="Choose a matrix and a column, then step between Row 1 and Row 2. The outlined row of the matrix meets the column, the two products are written out below, and their sum is the outlined entry of the answer. X swaps the entries, Z flips the sign of the second, H mixes them."
-        >
-          <MatRowByRow />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="H on the column (0.6, 0.8)"
           question="H has rows (1/√2, 1/√2) and (1/√2, −1/√2). Find H(0.6, 0.8)."
           steps={[
             { do: 'Row 1: (0.6 + 0.8)/√2 = 1.4/√2 = 0.990.', why: 'Both entries of row 1 are 1/√2.' },
             { do: 'Row 2: (0.6 − 0.8)/√2 = −0.2/√2 = −0.141.', why: 'Row 2 has a minus sign on its second entry.' },
-            { do: 'Squares: 0.990² = 0.980 and 0.141² = 0.020. They add to 1.000.', why: 'The Born rule from the previous lesson.' },
+            { do: 'Squares: 0.990² = 0.980 and 0.141² = 0.020. They add to 1.000.', why: 'The Born rule: each probability is a squared magnitude.' },
           ]}
           answer={<p>H(0.6, 0.8) = (0.990, −0.141). The squared sizes still add to 1. Part 04 shows that this is no accident.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="rows"
+            label="Row by row"
+            caption="Choose a matrix and a column, then step between Row 1 and Row 2. The outlined row of the matrix meets the column, the two products are written out below, and their sum is the outlined entry of the answer. X swaps the entries, Z flips the sign of the second, H mixes them."
+          >
+            <MatRowByRow />
+          </Figure>
+
           <Takeaway>
             Entry i of A times a column is row i of A times the column, entry
             by entry, added up. X(α, β) = (β, α) and Z(α, β) = (α, −β).
@@ -180,10 +189,11 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
         id="part-matrix-product"
         index={2}
         eyebrow="Matrix products"
-        title="Two gates in a row are one matrix, and the order matters"
-        lede="Applying B and then A to a ket is the same as applying the single matrix AB. In general AB and BA are different."
+        title="Two gates make one matrix; order matters"
+        lede="Two gates in a row: which single matrix does the same job, and does it matter which gate goes first? Applying B and then A is the matrix AB, and in general AB and BA are different."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Apply B to a ket, then apply A to the result. The ket you end with
@@ -191,7 +201,7 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
             both steps at once. Its entry in row i and column j is row i of A
             times column j of B:
           </p>
-          <MathText value="\begin{pmatrix} a & b \\ c & d \end{pmatrix} \begin{pmatrix} e & f \\ g & h \end{pmatrix} \;=\; \begin{pmatrix} ae + bg & af + bh \\ ce + dg & cf + dh \end{pmatrix}" display />
+          <MathText value="\begin{gathered} \begin{pmatrix} a & b \\ c & d \end{pmatrix} \begin{pmatrix} e & f \\ g & h \end{pmatrix} \\ =\; \begin{pmatrix} ae + bg & af + bh \\ ce + dg & cf + dh \end{pmatrix} \end{gathered}" display />
           <p>
             In AB the matrix on the right, B, acts first. That is because B
             stands next to the ket. A circuit diagram is read left to right
@@ -204,18 +214,23 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
             has rows (0, −1) and (1, 0). The same steps give ZX with rows
             (0, 1) and (−1, 0). The two products are not equal: ZX = −XZ.
           </p>
+          <p>
+            Before you touch Fig. 2, predict: with A = X and B = Z, will its
+            two grids match? The figure opens on that pair. AB = XZ has top
+            row (0.000, −1.000), BA = ZX has top row (0.000, 1.000), and the
+            note reads ZX = −XZ: the same entries with every sign flipped.
+            Now choose A = Z and B = S. Both are diagonal, and the note says
+            the order does not matter for this pair.
+          </p>
+          <p>
+            For the worked example below, set A = H and B = Z. The circuit
+            line reads matrix HZ, and the AB grid has rows (0.707, −0.707)
+            and (0.707, 0.707). <LessonLink id="single_gates" /> works
+            through the circuit H, Z, H with exactly this kind of product and
+            finds that it does the job of a single X.
+          </p>
         </Prose>
 
-        <Figure
-          id="orders"
-          label="One product, two orders"
-          caption="Choose A and B. The circuit applies B first and A second, which is the matrix AB. The two grids show AB and BA. For X and Z every entry of BA is the negative of the entry of AB. Choose the same matrix twice, or Z and S, and the two orders agree."
-        >
-          <MatTwoOrders />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="The circuit Z then H"
           question="A circuit applies Z and then H. Find its matrix."
@@ -226,8 +241,17 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
           ]}
           answer={<p>HZ has rows (0.707, −0.707) and (0.707, 0.707). The other order, ZH, has rows (0.707, 0.707) and (−0.707, 0.707): a different matrix, so a different circuit.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="orders"
+            label="One product, two orders"
+            caption="Choose A and B. The circuit applies B first and A second, which is the matrix AB. The two grids show AB and BA. For X and Z every entry of BA is the negative of the entry of AB. Choose the same matrix twice, or Z and S, and the two orders agree."
+          >
+            <MatTwoOrders />
+          </Figure>
+
           <Takeaway>
             AB means B first, then A. Circuits are read left to right and
             their products right to left. XZ ≠ ZX; in fact ZX = −XZ.
@@ -254,9 +278,10 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
         index={3}
         eyebrow="The adjoint"
         title="Flip across the diagonal, then conjugate"
-        lede="The adjoint of a matrix is its transpose with every entry replaced by its complex conjugate. Matrices equal to their own adjoint are called Hermitian."
+        lede="How do you turn a matrix around, the way a ket turns into a bra? Flip it across its diagonal and conjugate every entry. A matrix that comes back unchanged is called Hermitian."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             The transpose of A, written Aᵀ, swaps rows and columns. Row 1
@@ -282,18 +307,21 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
             Y has rows (0, −i) and (i, 0): its transpose has rows (0, i) and
             (−i, 0), and conjugating gives back (0, −i) and (i, 0).
           </p>
+          <p>
+            Fig. 3 opens on M, the matrix of the worked example below. Guess
+            which entry changes between the two stages, then check. Choose
+            Transpose: the 2i moves to the bottom left and reads 2.000i.
+            Choose A† (then conjugate): it becomes −2.000i, and nothing else
+            moves, because 2i is the only entry with an imaginary part. The
+            note reads M† differs from M: M is not Hermitian. Now choose Y,
+            and the note reads Y† = Y.
+          </p>
+          <p>
+            Part 06 leans on this test: every quantity you can measure is
+            described by a Hermitian matrix.
+          </p>
         </Prose>
 
-        <Figure
-          id="adjoint"
-          label="The adjoint as flip and conjugate"
-          caption="Choose a matrix and a stage. Transpose flips the grid across its main diagonal. A† then conjugates each entry, changing the sign of every imaginary part. The note says whether A† equals A. Y and H are Hermitian. The sample matrix M, S and T are not."
-        >
-          <MatAdjoint />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="The adjoint of M"
           question="M has rows (1, 2i) and (3, 4). Find M† and say whether M is Hermitian."
@@ -304,8 +332,17 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
           ]}
           answer={<p>M† has rows (1, 3) and (−2i, 4). M is not Hermitian. For it to be, its top right entry would have to be the conjugate of its bottom left entry.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="adjoint"
+            label="The adjoint as flip and conjugate"
+            caption="Choose a matrix and a stage. Transpose flips the grid across its main diagonal. A† then conjugates each entry, changing the sign of every imaginary part. The note says whether A† equals A. Y and H are Hermitian. The sample matrix M, S and T are not."
+          >
+            <MatAdjoint />
+          </Figure>
+
           <Takeaway>
             A† is the transpose with every entry conjugated. A is Hermitian
             when A† = A: real diagonal, and opposite entries conjugate to each
@@ -332,10 +369,11 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
         id="part-unitary"
         index={4}
         eyebrow="Unitaries"
-        title="A gate keeps every length, so probabilities still add to 1"
-        lede="A unitary matrix is one whose adjoint undoes it: U†U = I. Every quantum gate is unitary."
+        title="Gates keep lengths, so probabilities sum to 1"
+        lede="What stops a gate from turning a valid state into one whose probabilities no longer add to 1? The gate must be unitary: its adjoint undoes it, U†U = I. Every quantum gate is unitary."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             The identity matrix I has rows (1, 0) and (0, 1). It leaves every
@@ -361,20 +399,21 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
             Because U†U = I, the inverse of a gate (the gate that undoes it)
             is its adjoint. X, Y, Z and H are Hermitian as well, so each is
             its own inverse. S is not: its inverse is S†, with rows (1, 0) and
-            (0, −i).
+            (0, −i). This is why every gate in{' '}
+            <LessonLink id="single_gates" /> can be undone.
+          </p>
+          <p>
+            See what the condition protects in Fig. 4. Predict first: which
+            of its six matrices will pull the shaded shape off the dashed
+            circle? The figure opens on Turn 30°, with |Av| = 1.000 and
+            U†U = I: yes. Click H, X and Z in turn, and the shape stays on the
+            circle. Then click Stretch. The circle squashes into an ellipse,
+            |Av| reads 0.866 at the opening angle of 60°, and U†U = I reads
+            no. Drag the arrow angle θ to 0° and |Av| grows to 1.500; at 90°
+            it shrinks to 0.500.
           </p>
         </Prose>
 
-        <Figure
-          id="circle"
-          label="A unitary keeps the circle"
-          caption="The dashed circle is every unit arrow (cos θ, sin θ). The shaded shape is where the chosen matrix sends all of them, and the two arrows show one input v and its image Av. A turn by 30°, H, X and Z send the circle onto itself, so |Av| stays 1.000. The stretch and the shear turn it into an ellipse and lengths change."
-        >
-          <MatUnitaryCircle />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Checking a gate by its columns"
           question="U has rows (1/√2, 1/√2) and (i/√2, −i/√2). Is it unitary?"
@@ -385,8 +424,17 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
           ]}
           answer={<p>Both columns have length 1 and they are orthogonal, so U†U = I and U is unitary. Forgetting the conjugate would give (1 + i·(−i))/2 = 1 and the wrong verdict.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="circle"
+            label="A unitary keeps the circle"
+            caption="The dashed circle is every unit arrow (cos θ, sin θ). The shaded shape is where the chosen matrix sends all of them, and the two arrows show one input v and its image Av. A turn by 30°, H, X and Z send the circle onto itself, so |Av| stays 1.000. The stretch and the shear turn it into an ellipse and lengths change."
+          >
+            <MatUnitaryCircle />
+          </Figure>
+
           <Takeaway>
             U is unitary when U†U = I. It keeps every length, so probabilities
             still add to 1, and its inverse is U†. Every gate is unitary.
@@ -413,9 +461,10 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
         index={5}
         eyebrow="Eigenvectors"
         title="Some vectors are only scaled"
-        lede="An eigenvector of A is a nonzero vector that A multiplies by a number. That number is its eigenvalue."
+        lede="Which arrows does a matrix leave pointing along their own line? Those are its eigenvectors: the matrix only multiplies them by a number, called the eigenvalue."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Most vectors change direction when a matrix acts on them. A few do
@@ -444,18 +493,22 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
             <LessonLink id="measurement" /> lesson measures in exactly these
             two bases.
           </p>
+          <p>
+            Fig. 5 opens on the matrix with rows (2, 1) and (1, 2), arrow at
+            20°, and the note reads that Av points along a different line.
+            Guess where the arrow must sit for Av to stay on its line, then
+            drag the arrow angle θ there. At 45° the note reads Av = 3.000 v,
+            eigenvalue 3.000; at 135° it reads 1.000. Then choose Turn 90°:
+            no dashed line appears, and the eigenvalues read 1.000i and
+            −1.000i.
+          </p>
+          <p>
+            For the worked example below, choose H and set θ to 22.5°. The
+            note reads Av = 1.000 v: that arrow is the eigenvector the example
+            finds by hand.
+          </p>
         </Prose>
 
-        <Figure
-          id="eigen"
-          label="Directions that are only stretched"
-          caption="Turn the arrow v with the slider and watch Av. Usually Av points along a new line. On a dashed line, an eigenvector, Av lies on the same line as v and the note gives the stretch λ. For rows (2, 1) and (1, 2) the dashed lines are at 45° (λ = 3) and 135° (λ = 1). A turn by 90° has no dashed line: its eigenvalues are i and −i."
-        >
-          <MatEigenDirections />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="The eigenvalues and an eigenvector of H"
           question="H has rows (1/√2, 1/√2) and (1/√2, −1/√2). Find its eigenvalues and the eigenvector for +1."
@@ -467,12 +520,21 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
           ]}
           answer={<p>H has eigenvalues +1 and −1. The eigenvector for +1 is (0.924, 0.383), at 22.5°, halfway between |0⟩ and |+⟩. The one for −1 is (0.383, −0.924), at right angles to it.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="eigen"
+            label="Directions that are only stretched"
+            caption="Turn the arrow v with the slider and watch Av. Usually Av points along a new line. On a dashed line, an eigenvector, Av lies on the same line as v and the note gives the stretch λ. For rows (2, 1) and (1, 2) the dashed lines are at 45° (λ = 3) and 135° (λ = 1). A turn by 90° has no dashed line: its eigenvalues are i and −i."
+          >
+            <MatEigenDirections />
+          </Figure>
+
           <Takeaway>
             Av = λv. The eigenvalues of a 2 × 2 solve
-            λ² − (tr A)λ + det A = 0. Z has eigenvectors |0⟩, |1⟩ and X has
-            |+⟩, |−⟩, with eigenvalues +1 and −1.
+            λ² − (tr&nbsp;A)λ + det&nbsp;A = 0. Z has eigenvectors |0⟩, |1⟩
+            and X has |+⟩, |−⟩, with eigenvalues +1 and −1.
           </Takeaway>
 
           <Trap
@@ -495,10 +557,11 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
         id="part-spectral"
         index={6}
         eyebrow="Observables"
-        title="The eigenvalues are the readings, and their average is ⟨ψ|A|ψ⟩"
-        lede="A measurable quantity is described by a Hermitian matrix. Its eigenvalues are the values a measurement can report."
+        title="The readings, and their average ⟨A⟩"
+        lede="What can a measurement report, and what does it report on average? A measurable quantity is a Hermitian matrix: its eigenvalues are the possible readings, and ⟨ψ|A|ψ⟩ is their average."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             An observable is a quantity you can measure, described by a
@@ -525,18 +588,21 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
             has two formulas that always agree:
           </p>
           <MathText value="\langle A\rangle \;=\; \langle\psi|A|\psi\rangle \;=\; \sum_k \lambda_k\, p_k" display />
+          <p>
+            Fig. 6 opens on Z and the worked example's state,
+            0.6|0⟩ + 0.8|1⟩. The bars read 0.36 on +1 and 0.64 on −1, the
+            triangle balances at Σ λ p = −0.280, and ⟨ψ|Z|ψ⟩ = −0.280 agrees.
+            Predict which way the triangle moves if you switch to X, then
+            choose X: P(+1) = 0.980, and both averages read 0.960. Choose |+⟩
+            with Z, and the triangle sits at 0, because both readings are now
+            equally likely.
+          </p>
+          <p>
+            The ⟨Z⟩ that <LessonLink id="measurement" /> estimates from
+            thousands of shots is this number.
+          </p>
         </Prose>
 
-        <Figure
-          id="expect"
-          label="An average of the readings"
-          caption="Choose Z or X and a state cos θ|0⟩ + sin θ|1⟩. Each bar stands on a reading, +1 or −1, and is as tall as its probability. The triangle below the axis is the balance point Σ λ p. The last readout computes ⟨ψ|A|ψ⟩ with the matrix and always matches. For 0.6|0⟩ + 0.8|1⟩, Z gives −0.280 and X gives 0.960."
-        >
-          <MatExpectation />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="⟨Z⟩ for 0.6|0⟩ + 0.8|1⟩"
           question="Compute ⟨ψ|Z|ψ⟩ for |ψ⟩ = 0.6|0⟩ + 0.8|1⟩ in two ways."
@@ -548,8 +614,17 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
           ]}
           answer={<p>⟨Z⟩ = −0.28 both ways. For |+⟩ the two probabilities are both 0.5, so ⟨+|Z|+⟩ = 0.5 − 0.5 = 0.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="expect"
+            label="An average of the readings"
+            caption="Choose Z or X and a state cos θ|0⟩ + sin θ|1⟩. Each bar stands on a reading, +1 or −1, and is as tall as its probability. The triangle below the axis is the balance point Σ λ p. The last readout computes ⟨ψ|A|ψ⟩ with the matrix and always matches. For 0.6|0⟩ + 0.8|1⟩, Z gives −0.280 and X gives 0.960."
+          >
+            <MatExpectation />
+          </Figure>
+
           <Takeaway>
             An observable is a Hermitian matrix. Its eigenvalues are the
             readings, its eigenvectors the states that give them for certain,
@@ -577,9 +652,10 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
         index={7}
         eyebrow="Commutators"
         title="AB − BA measures how much the order matters"
-        lede="The commutator of two matrices is zero exactly when the two orders agree. For two different Paulis it is never zero."
+        lede="How do you put a number on how much the order of two matrices matters? Subtract one order from the other. That difference, the commutator, is zero exactly when the two orders agree, and for two different Paulis among X, Y and Z it is never zero."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             The commutator of A and B is the matrix
@@ -597,8 +673,9 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
           <MathText value="XY = iZ, \qquad YZ = iX, \qquad ZX = iY" display />
           <p>
             In the other order the sign flips: YX = −iZ, ZY = −iX, XZ = −iY.
-            So [X, Y] = 2iZ, [Y, Z] = 2iX and [Z, X] = 2iY. Each Pauli times
-            itself is I.
+            Two matrices whose product only changes sign when the order is
+            swapped are said to <b>anticommute</b>. So [X, Y] = 2iZ,
+            [Y, Z] = 2iX and [Z, X] = 2iY. Each Pauli times itself is I.
           </p>
           <p>
             What a nonzero commutator says about measurement: no state has a
@@ -609,18 +686,17 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
             [X, Z] = −2iY, so that would need Yψ = 0. That is impossible for a
             nonzero ψ, because Y times Y is I.
           </p>
+          <p>
+            Fig. 7 opens on row X, column Y, the case the worked example below
+            does by hand: XY = iZ, YX = −iZ, and [X, Y] = 2iZ. Before you
+            click, predict [X, Z], the commutator the argument above needs.
+            Then choose the cell in row X, column Z: XZ = −iY, ZX = iY, and
+            the commutator reads −2iY. Finally choose any cell on the
+            diagonal, or row I: the two orders agree, and the note says the
+            two commute.
+          </p>
         </Prose>
 
-        <Figure
-          id="pauli"
-          label="The Pauli multiplication table"
-          caption="Each cell is row times column. Choose a cell to see the product in both orders and the commutator. The product of two different Paulis from X, Y and Z is ±i times the third, and swapping the order flips the sign, so their commutator is twice the product. I commutes with everything and each Pauli commutes with itself; every other pair does not commute."
-        >
-          <MatPauliTable />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="XY and YX by hand"
           question="X has rows (0, 1), (1, 0) and Y has rows (0, −i), (i, 0). Compute XY, YX and [X, Y]."
@@ -632,8 +708,17 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
           ]}
           answer={<p>XY = iZ and YX = −iZ, so [X, Y] = 2iZ. The two orders differ only by a sign, which is the pattern for every pair of different Paulis.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="pauli"
+            label="The Pauli multiplication table"
+            caption="Each cell is row times column. Choose a cell to see the product in both orders and the commutator. The product of two different Paulis from X, Y and Z is ±i times the third, and swapping the order flips the sign, so their commutator is twice the product. I commutes with everything and each Pauli commutes with itself; every other pair does not commute."
+          >
+            <MatPauliTable />
+          </Figure>
+
           <Takeaway>
             [A, B] = AB − BA. Different Paulis anticommute: XY = iZ, YX = −iZ.
             Because [X, Z] ≠ 0, no state has definite X and Z values together.
@@ -659,8 +744,8 @@ export default function MatricesAndOperatorsChapter({ page = 0 }) {
         id="part-recap"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
-        lede="Seven claims, each next to the calculation or the figure that supports it."
+        title="Every claim, and what it rests on"
+        lede="Could you defend each claim of this chapter? Here are seven, each next to the calculation or the figure that supports it."
       >
         <Split>
         <div className="fig-nm-recap">
