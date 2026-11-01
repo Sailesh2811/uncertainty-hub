@@ -53,6 +53,11 @@ PLANS: Dict[str, tuple] = {
     "pro-yearly": ("RAZORPAY_PLAN_YEARLY", 10),
 }
 PRO_DISPLAY = {"pro-monthly": 29900, "pro-yearly": 299900}
+# The regular price the page strikes through beside the launch price above
+# (2026-11-01). Display only, like PRO_DISPLAY: nothing is charged from it.
+# When the launch price ends, PRO_DISPLAY and the Razorpay plans move up to
+# these and this table goes.
+PRO_LIST_DISPLAY = {"pro-monthly": 39900, "pro-yearly": 399900}
 
 # Hardware runs a day without paying credits. Pro gets more but not unlimited:
 # the IBM minutes are one account's, shared by the whole site.

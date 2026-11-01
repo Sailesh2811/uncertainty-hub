@@ -102,7 +102,7 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
       <ChapterCover
         lessonId="hamiltonian_simulation"
         title="Hamiltonian Simulation"
-        lede="Take a description of how a physical system's energy is arranged, and build a circuit that shows how the system actually changes over time. It is the algorithm Feynman had in mind when he first argued a quantum computer would be worth building, and the first lesson in this elective whose target is a moving state rather than a single number."
+        lede="Take a description of how a physical system's energy is arranged, and build a circuit that shows how the system actually changes over time. It is the algorithm Feynman had in mind when he first argued a quantum computer would be worth building, and the first lesson in this course whose target is a moving state rather than a single number."
         meta={RECORD}
       >
         <div className="chapter-outcomes">
@@ -871,7 +871,7 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The Pauli decomposition first met in the VQE chapter has a second use now: not a set of measurements, but a set of pieces to exponentiate and multiply. The same idea, pointed at a different question. Next in the elective is <LessonLink id="quantum_chemistry" />, which builds the Hamiltonians these circuits would simulate.</>}
+        lede={<>The Pauli decomposition first met in the VQE chapter has a second use now: not a set of measurements, but a set of pieces to exponentiate and multiply. The same idea, pointed at a different question. Next in the course is <LessonLink id="quantum_chemistry" />, which builds the Hamiltonians these circuits would simulate.</>}
         settled={[
           'State U(t) = e^{-iHt}, and say why H being Hermitian is what makes it unitary.',
           'Build the exact circuit for exponentiating one Pauli term, single-qubit or multi-qubit.',

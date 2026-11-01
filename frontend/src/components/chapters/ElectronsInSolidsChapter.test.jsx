@@ -92,7 +92,7 @@ describe('ElectronsInSolidsChapter', () => {
     expect(seen).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
   }, 30000)
 
-  it('puts the cover first and the exit, which closes the elective, on the practice page', () => {
+  it('puts the cover first and the exit, which closes the course, on the practice page', () => {
     const pages = chapterPagesFor(LESSON)
     const first = render(<ElectronsInSolidsChapter page={0} />)
     expect(first.container.textContent).toContain(lessonPlace(LESSON))
@@ -102,8 +102,8 @@ describe('ElectronsInSolidsChapter', () => {
     const last = render(<ElectronsInSolidsChapter page={pages.length - 1} />)
     const text = last.container.textContent
     expect(text).toContain('Where this leaves you')
-    expect(text).toContain('so does the Solid State Physics elective')
-    expect(text).toContain('QTM 09')
+    expect(text).toContain('so does the Solid State Physics course')
+    expect(text).toContain('the Quantum Materials course')
     expect(text).toContain('Further reading')
     for (const id of ['diamond_and_spin_qubits', 'superconducting_chip', 'experiments_showing_quantum']) {
       expect(last.container.querySelector(`a[href="/lesson/${id}"]`)).not.toBeNull()

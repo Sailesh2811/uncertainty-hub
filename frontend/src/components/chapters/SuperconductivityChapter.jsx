@@ -868,7 +868,7 @@ export default function SuperconductivityChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here. The lab below has three benches: the BCS gap of aluminium, niobium and NbTiN at any temperature, a Josephson junction&apos;s current-voltage curve with and without microwaves, and a SQUID that tunes a transmon. Next in QTM 09 is <LessonLink id="two_dimensional_materials" />.</>}
+        lede={<>The reading ends here. The lab below has three benches: the BCS gap of aluminium, niobium and NbTiN at any temperature, a Josephson junction&apos;s current-voltage curve with and without microwaves, and a SQUID that tunes a transmon. Next in the Quantum Materials course is <LessonLink id="two_dimensional_materials" />.</>}
         settled={[
           'Tell a superconductor from a perfect conductor by the Meissner effect.',
           'Compute a London depth and the field left at a depth.',

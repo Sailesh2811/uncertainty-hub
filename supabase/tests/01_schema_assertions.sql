@@ -555,6 +555,13 @@ begin
   exception when insufficient_privilege then null;
   end;
 
+  -- 0020: nor put themselves on Pro; the plan column follows subscriptions.
+  begin
+    update public.profiles set plan = 'pro' where id = auth.uid();
+    assert false, 'a learner was able to put their own profile on Pro';
+  exception when insufficient_privilege then null;
+  end;
+
   assert not public.is_admin(), 'is_admin() should be false for a learner';
 
   raise notice 'ok  admin: a learner may edit their profile but not their privileges';
@@ -651,6 +658,15 @@ begin
   begin
     update public.profiles set suspended_at = now() where id = auth.uid();
     assert false, 'an admin should not be able to suspend themselves';
+  exception when insufficient_privilege then null;
+  end;
+
+  -- 0020: the plan is a mirror of subscriptions, so not even an admin writes
+  -- it by hand; a comped account is a subscriptions row.
+  begin
+    update public.profiles set plan = 'pro'
+     where id = '11111111-1111-1111-1111-111111111111';
+    assert false, 'an admin should not be able to set a plan by hand';
   exception when insufficient_privilege then null;
   end;
 
@@ -1055,6 +1071,34 @@ values ('11111111-1111-1111-1111-111111111111', 'order_T1', 'credits-100', 100, 
 insert into public.subscriptions (razorpay_subscription_id, user_id, plan, status, current_start, current_end)
 values ('sub_T1', '22222222-2222-2222-2222-222222222222', 'pro-monthly', 'active', now() - interval '1 day', now() + interval '29 days');
 
+-- 0020: the profile mirrors the subscription the moment it is written, and
+-- the admin views read the plan off the profile.
+do $$
+declare got record; n int;
+begin
+  select plan, plan_until into got from public.profiles
+   where id = '22222222-2222-2222-2222-222222222222';
+  assert got.plan = 'pro', format('bob''s profile should read pro, saw %L', got.plan);
+  assert got.plan_until = (select current_end from public.subscriptions where razorpay_subscription_id = 'sub_T1'),
+    'plan_until should be the end of the paid period';
+
+  select plan, plan_until into got from public.profiles
+   where id = '11111111-1111-1111-1111-111111111111';
+  assert got.plan = 'free' and got.plan_until is null, 'alice has no subscription and reads free';
+
+  assert public.effective_plan('pro', now() - interval '1 day') = 'free', 'a lapsed pro plan reads free';
+  assert public.effective_plan('pro', null) = 'pro', 'pro with no end reads pro';
+  assert public.effective_plan('free', null) = 'free', 'free reads free';
+
+  select plan into got from public.admin_user_overview
+   where user_id = '22222222-2222-2222-2222-222222222222';
+  assert got.plan = 'pro', 'the admin users view carries the plan';
+  select pro_users into n from public.admin_platform_stats;
+  assert n = 1, format('the platform totals should count one Pro account, saw %s', n);
+
+  raise notice 'ok  plan: the profile mirrors the subscription';
+end $$;
+
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
@@ -1180,6 +1224,14 @@ do $$ begin
 end $$;
 commit;
 update public.subscriptions set status = 'halted' where razorpay_subscription_id = 'sub_T1';
+do $$
+declare got record;
+begin
+  select plan, plan_until into got from public.profiles
+   where id = '22222222-2222-2222-2222-222222222222';
+  assert got.plan = 'free' and got.plan_until is null,
+    format('a halted subscription should read free on the profile, saw %L', got.plan);
+end $$;
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
@@ -1195,8 +1247,11 @@ commit;
 -- for-good unlock (a course bought before 0019) refuses a second purchase;
 -- nobody writes content_unlocks or review_days directly; the notebook holds
 -- 5 live notes free, 10 with Pro, plus bought slots.
+-- Top alice up to exactly 1300: two course periods (1000) leave 300, enough
+-- for a note slot (50) but not for a lab and a project together (400).
 insert into public.credit_ledger (user_id, amount, reason, ref_id)
-values ('11111111-1111-1111-1111-111111111111', 2200, 'purchase', 'order-test-0017');
+select '11111111-1111-1111-1111-111111111111', 1300 - coalesce(sum(amount), 0), 'purchase', 'order-test-0017'
+  from public.credit_ledger where user_id = '11111111-1111-1111-1111-111111111111';
 
 -- A course alice bought before 0019: expires_at null, so it is hers for good.
 insert into public.content_unlocks (user_id, kind, item, credits_spent)
@@ -1206,12 +1261,16 @@ do $$
 declare c int; d int;
 begin
   select cost, access_days into c, d from public.content_prices where kind = 'course';
-  assert c = 999 and d = 90, format('a course is 999 credits for 90 days, saw %s for %s', c, d);
+  assert c = 500 and d = 90, format('a course is 500 credits for 90 days, saw %s for %s', c, d);
   select cost into c from public.content_prices where kind = 'project';
-  assert c = 599, format('a project is 599 credits, saw %s', c);
+  assert c = 150, format('a project is 150 credits, saw %s', c);
   select cost into c from public.content_prices where kind = 'lab';
-  assert c = 899, format('a lab is 899 credits, saw %s', c);
-  raise notice 'ok  entitlements: 0019 prices';
+  assert c = 250, format('a lab is 250 credits, saw %s', c);
+  select cost into c from public.content_prices where kind = 'note-slot';
+  assert c = 50, format('a note slot is 50 credits, saw %s', c);
+  select cost into c from public.tool_meters where tool = 'tutor';
+  assert c = 4, format('a tutor message past the allowance is 4 credits, saw %s', c);
+  raise notice 'ok  entitlements: 0021 prices';
 end $$;
 
 begin;
@@ -1222,17 +1281,17 @@ declare v jsonb; bal int; n int; cap int; live int; first_end timestamptz; u pub
 begin
   select balance into bal from public.credit_balance;
   v := public.unlock_content('course', 'foundations');
-  assert v->>'item' = 'foundations' and (v->>'balance')::int = bal - 999, format('course unlock, saw %s', v);
+  assert v->>'item' = 'foundations' and (v->>'balance')::int = bal - 500, format('course unlock, saw %s', v);
   first_end := (v->>'expires_at')::timestamptz;
   assert first_end between now() + interval '89 days' and now() + interval '91 days',
     format('a course opens for 90 days, saw %s', first_end);
 
   v := public.unlock_content('course', 'foundations');
-  assert (v->>'balance')::int = bal - 1998, format('an extension is charged again, saw %s', v);
+  assert (v->>'balance')::int = bal - 1000, format('an extension is charged again, saw %s', v);
   select * into u from public.content_unlocks where kind = 'course' and item = 'foundations';
   assert u.expires_at = first_end + interval '90 days',
     format('an extension adds 90 days to the current end, saw %s after %s', u.expires_at, first_end);
-  assert u.purchases = 2 and u.credits_spent = 1998, format('the row counts both purchases, saw %s', row_to_json(u));
+  assert u.purchases = 2 and u.credits_spent = 1000, format('the row counts both purchases, saw %s', row_to_json(u));
   select count(*) into n from public.credit_ledger
    where reason = 'content_unlock' and ref_id in ('course-foundations', 'course-foundations-2');
   assert n = 2, format('each purchase is its own debit, saw %s', n);
@@ -1307,6 +1366,11 @@ end $$;
 commit;
 
 update public.subscriptions set status = 'active' where razorpay_subscription_id = 'sub_T1';
+do $$ begin
+  assert (select plan from public.profiles where id = '22222222-2222-2222-2222-222222222222') = 'pro',
+    'reactivating the subscription puts the profile back on pro';
+  raise notice 'ok  plan: the profile follows every change to the subscription';
+end $$;
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';

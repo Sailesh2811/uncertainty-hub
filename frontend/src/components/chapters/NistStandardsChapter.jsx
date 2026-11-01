@@ -56,7 +56,7 @@ import './chapters.css'
 const FIGURES = ['timeline', 'sizes', 'lattice', 'timing', 'handshake', 'chain', 'migration']
 
 const RECORD = [
-  { k: 'Assumes', v: <><LessonLink id="post_quantum_cryptography" /> (the 2024 standards, Mosca&apos;s inequality and the hybrid key exchange), <LessonLink id="lattice_cryptography" />, <LessonLink id="code_and_hash_cryptography" /> and <LessonLink id="isogeny_and_multivariate" /> from this elective, and <LessonLink id="probability_for_quantum" /> (why averaging N samples divides the noise by √N).</> },
+  { k: 'Assumes', v: <><LessonLink id="post_quantum_cryptography" /> (the 2024 standards, Mosca&apos;s inequality and the hybrid key exchange), <LessonLink id="lattice_cryptography" />, <LessonLink id="code_and_hash_cryptography" /> and <LessonLink id="isogeny_and_multivariate" /> from this course, and <LessonLink id="probability_for_quantum" /> (why averaging N samples divides the noise by √N).</> },
   { k: 'Figures', v: '7, each computed from the numbers it shows' },
   { k: 'Practice', v: 'Seven worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
@@ -733,7 +733,7 @@ export default function NistStandardsChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here, and so does the Post-Quantum Cryptography elective, which has no capstone project. The lab below counts handshake bytes, runs the timing attack and plans a migration. For the physics-based alternative, compare with <LessonLink id="quantum_key_distribution" /> and <LessonLink id="qkd_in_practice" />.</>}
+        lede={<>The reading ends here, and so does the Post-Quantum Cryptography course, which has no capstone project. The lab below counts handshake bytes, runs the timing attack and plans a migration. For the physics-based alternative, compare with <LessonLink id="quantum_key_distribution" /> and <LessonLink id="qkd_in_practice" />.</>}
         settled={[
           'Describe the NIST process and why two finalists broke.',
           'Match each standard to its job, and read its security category.',

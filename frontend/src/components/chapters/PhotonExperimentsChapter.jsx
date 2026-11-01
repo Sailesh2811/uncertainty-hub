@@ -941,7 +941,7 @@ export default function PhotonExperimentsChapter({ page = 0 }) {
         deferred={[
           {
             k: 'Where this goes next',
-            v: <>This is the last lesson of QTM 12. Photonic gates that do not destroy their photons are in <LessonLink id="photonic_computing" />, and the full key accounting, decoy states included, is in <LessonLink id="qkd_in_practice" />.</>,
+            v: <>This is the last lesson of the second lab course. Photonic gates that do not destroy their photons are in <LessonLink id="photonic_computing" />, and the full key accounting, decoy states included, is in <LessonLink id="qkd_in_practice" />.</>,
           },
           {
             k: 'Not covered',

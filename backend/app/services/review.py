@@ -24,12 +24,14 @@ from app.services.lesson_index import completes_by_exploring
 INTERVALS = (1, 3, 7, 14, 30, 60)
 DAILY_COUNT = 5
 
-# The day's reward for clearing the queue (0017): 15 credits for each question
-# answered and 5 more for each one right, counted up to the day's limit. A
-# full Daily Five pays 75 to 100, a full Daily Ten 150 to 200, and a day with
-# fewer questions due pays for the ones there were.
-REWARD_PER_ANSWER = 15
-REWARD_PER_CORRECT = 5
+# The day's reward for clearing the queue (0017): 3 credits for each question
+# answered and 1 more for each one right, counted up to the day's limit. A
+# full Daily Five pays 15 to 20, a full Daily Ten 30 to 40, and a day with
+# fewer questions due pays for the ones there were. Cut from 15 and 5 with
+# the 0021 prices: at 500 credits a course, the old rate earned a course a
+# week for clicking review questions.
+REWARD_PER_ANSWER = 3
+REWARD_PER_CORRECT = 1
 
 
 def reward_for(answered, correct, limit):

@@ -91,7 +91,7 @@ describe('NisqRoadmapChapter', () => {
     expect(seen).toEqual([1, 2, 3, 4, 5, 6])
   }, 30000)
 
-  it('puts the cover first and the exit, which closes QTM 10.5, on the practice page', () => {
+  it('puts the cover first and the exit, which closes the Error Correction course, on the practice page', () => {
     const pages = chapterPagesFor(LESSON)
     const first = render(<NisqRoadmapChapter page={0} />)
     expect(first.container.textContent).toContain(lessonPlace(LESSON))
@@ -104,7 +104,7 @@ describe('NisqRoadmapChapter', () => {
     const last = render(<NisqRoadmapChapter page={pages.length - 1} />)
     const text = last.container.textContent
     expect(text).toContain('Where this leaves you')
-    expect(text).toContain('so does QTM 10.5')
+    expect(text).toContain('so does the Error Correction course')
     expect(text).toContain('Further reading')
     for (const id of ['running_on_hardware', 'benchmarking', 'qubit_modalities']) {
       expect(last.container.querySelector(`a[href="/lesson/${id}"]`)).not.toBeNull()

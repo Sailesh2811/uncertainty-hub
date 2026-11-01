@@ -93,6 +93,40 @@
   color: var(--text-secondary);
 }
 
+/* The plan, read off the profile (0020). Pro is inverted, like any active
+   state; free is quiet text with one link to what changes it. */
+.record-plan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: var(--space-xs) 0 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text-secondary);
+}
+
+.record-plan-tag {
+  font-family: var(--font-bill);
+  font-weight: 700;
+  letter-spacing: var(--bill-tracking);
+  padding: 0 0.45em;
+  border: 1px solid var(--rc-rule);
+  color: var(--text-secondary);
+}
+
+.record-plan-tag.is-pro {
+  background: var(--rc-ink);
+  border-color: var(--rc-ink);
+  color: var(--sheet);
+}
+
+.record-plan-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 /* Motivation is quiet (principle 6): one line of text and a hairline bar. */
 .record-rank {
   padding-top: var(--space-sm);

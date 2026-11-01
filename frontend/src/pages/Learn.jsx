@@ -14,11 +14,11 @@ import { lessonIcon } from '../lib/lessonIcons.js'
 import { LEVELS, LESSON_BLURBS } from '../lib/learningPath.js'
 import {
   COURSES,
-  INSTITUTION_COURSES,
-  PROGRAMME,
   SECTIONS,
   courseBilling,
   courseFor,
+  courseNumber,
+  courseTag,
   courseLessons,
   courseOutline,
   coursesIn,
@@ -31,6 +31,7 @@ import { chapterPagesFor, chapterPagePath } from '../components/chapters/chapter
 import { getLessonPosition } from '../lib/lastRead.js'
 import { READING_MINUTES } from '../lib/lessonMeta.js'
 import Paywall from '../components/Paywall.jsx'
+import CurriculumNotice from '../components/CurriculumNotice.jsx'
 import './Learn.css'
 
 /**
@@ -50,13 +51,12 @@ import './Learn.css'
  *                          you able to do, every topic with its state, and the
  *                          capstone project.
  *
- * Since 2026-10-29 the grid is the AICTE Model Curriculum for the M.Tech in
- * Quantum Technologies (lib/courses.js): a section per semester and one for
- * the specialisation electives, each course billed with its code, L:T:P and
- * credits, its syllabus, the lessons that teach it, the ones still in
- * preparation (shown, never opened), and the books the curriculum names. The
- * courses an institution runs itself (seminars, projects) are listed under
- * their semester so the programme reads whole. The levels have not gone
+ * The grid follows lib/courses.js in three sections (Foundations, Quantum
+ * technologies, Specialisations). Since 2026-10-31 the page never prints the
+ * source curriculum's codes, semesters, L:T:P or credits: a course is its
+ * number in the list, its name and its kind. CurriculumNotice is the one
+ * place the source curriculum is named, once, to accounts that predate the
+ * reorganisation. The levels have not gone
  * anywhere: they are still the difficulty ladder, still the key the server
  * files content under, and each lesson row wears its own level badge.
  *
@@ -73,9 +73,6 @@ import './Learn.css'
  */
 
 const COURSE_KEYS = new Set(COURSES.map((c) => c.key))
-
-/** "QTM 02", or the short name for an elective, which has no code. */
-const courseTag = (course) => (course.code === 'Elective' ? course.short : course.code)
 
 /** The course that lists a lesson id, written or planned. */
 const outlineOwner = (id) => COURSES.find((c) => c.outline.includes(id)) ?? null
@@ -187,14 +184,14 @@ export default function Learn() {
       <header className="learn-masthead">
         <div className="learn-masthead-top">
           <div>
-            <p className="learn-eyebrow">{PROGRAMME.body}</p>
-            <h1 className="learn-title">{PROGRAMME.title}</h1>
+            <p className="learn-eyebrow">{COURSES.length} courses · {progress.total} lessons</p>
+            <h1 className="learn-title">Quantum Technologies</h1>
           </div>
           <p className="learn-standfirst">
-            The courses follow the AICTE model curriculum: {PROGRAMME.semesters} semesters,
-            at least {PROGRAMME.credits} credits, core courses, labs and specialisation
-            electives. {progress.total} lessons are written and more are in preparation.
-            Open a course to see its syllabus, its lessons and the books it follows.
+            From the mathematics underneath to sensing, materials, computing and
+            communication. Start with the foundations, then go deeper in a
+            specialisation. Open a course to see what it covers, its lessons and
+            the books to read alongside it.
           </p>
         </div>
 
@@ -202,13 +199,15 @@ export default function Learn() {
           <span className="learn-contents-cap">Contents</span>
           {COURSES.map((c) => (
             <button key={c.key} type="button" onClick={() => openCourse(c.key)}>
-              {c.code === 'Elective' ? c.short : `${c.code} · ${c.short}`}
+              {c.short}
             </button>
           ))}
         </nav>
       </header>
 
       <NextStep progress={progress} user={user} known={progressKnown} completed={completed} isReachable={isReachable} />
+
+      <CurriculumNotice user={user} />
 
       <section className="learn-courses" aria-labelledby="learn-courses-title">
         <div className="learn-courses-head">
@@ -238,7 +237,6 @@ export default function Learn() {
           <div className="learn-sections">
             {SECTIONS.map((section) => {
               const courses = coursesIn(section.key)
-              const runByInstitution = INSTITUTION_COURSES.filter((c) => c.semester === section.key)
               return (
                 <section
                   key={section.key}
@@ -267,7 +265,6 @@ export default function Learn() {
                       ))}
                     </ul>
                   )}
-                  {runByInstitution.length > 0 && <InstitutionCourses items={runByInstitution} />}
                 </section>
               )
             })}
@@ -478,7 +475,7 @@ function LessonResults({ lessons, completed, isReachable, onClear }) {
                 <span className="learn-result-blurb">{lesson.blurb}</span>
               ) : null}
               <span className="learn-result-meta">
-                {lesson.course.code === 'Elective' ? 'Elective' : lesson.course.code} · {lesson.course.short}
+                {lesson.course.short}
                 {lesson.level ? ` · ${LEVELS[lesson.level].part}` : ''}
               </span>
             </span>
@@ -579,7 +576,7 @@ function CourseCard({ course, completed, isReachable, known, current, next, onOp
       <span className="learn-card-body">
         <span className="learn-card-head">
           <span className="learn-card-number" aria-hidden="true">
-            {course.code === 'Elective' ? 'E' : course.code.replace('QTM ', '')}
+            {courseNumber(course)}
           </span>
           <span className="learn-card-titles">
             <span className="learn-card-title">
@@ -739,7 +736,6 @@ function CourseDialog({ course, completed, isReachable, ent, onClose, onSwitch }
   }
   const span = spanLabel(course)
   const billing = [
-    course.code === 'Elective' ? null : course.code,
     courseBilling(course),
     `${lessons.length} ${lessons.length === 1 ? 'lesson' : 'lessons'}${stats.planned ? `, ${stats.planned} in preparation` : ''}`,
     span || null,
@@ -830,16 +826,10 @@ function CourseDialog({ course, completed, isReachable, ent, onClose, onSwitch }
                 <dt>By the end</dt>
                 <dd>{course.after}</dd>
               </div>
-              {course.creditsNote && (
-                <div>
-                  <dt>Credits</dt>
-                  <dd>{course.creditsNote}</dd>
-                </div>
-              )}
             </dl>
           </div>
 
-          <h3 className="learn-dialog-cap">AICTE syllabus</h3>
+          <h3 className="learn-dialog-cap">What it covers</h3>
           <ul className="learn-syllabus">
             {course.syllabus.map((item) => <li key={item}>{item}</li>)}
           </ul>
@@ -915,7 +905,7 @@ function CourseDialog({ course, completed, isReachable, ent, onClose, onSwitch }
 
           {course.seeAlso.length > 0 && (
             <>
-              <h3 className="learn-dialog-cap">Also on this syllabus, taught in another course</h3>
+              <h3 className="learn-dialog-cap">Related lessons in other courses</h3>
               <ul className="learn-see-also">
                 {course.seeAlso.map((id) => {
                   const owner = outlineOwner(id)
@@ -942,7 +932,7 @@ function CourseDialog({ course, completed, isReachable, ent, onClose, onSwitch }
           {course.references.length > 0 && (
             <>
               <h3 className="learn-dialog-cap">
-                <BookOpen size={12} aria-hidden="true" /> References named by the curriculum
+                <BookOpen size={12} aria-hidden="true" /> Books to read alongside
               </h3>
               <ol className="learn-refs">
                 {course.references.map((ref) => <li key={ref}>{ref}</li>)}
@@ -980,34 +970,5 @@ function CourseDialog({ course, completed, isReachable, ent, onClose, onSwitch }
       </div>
     </div>,
     document.body
-  )
-}
-
-/**
- * The AICTE courses an institution runs itself: seminars, technical
- * communication and the projects. No lessons; a line on what they are and,
- * where it helps, the part of the site to use for them.
- */
-function InstitutionCourses({ items }) {
-  return (
-    <ul className="learn-institution" aria-label="Run by your institution">
-      {items.map((item) => (
-        <li key={item.code} className="learn-institution-item">
-          <span className="learn-institution-code">{item.code}</span>
-          <span className="learn-institution-text">
-            <span className="learn-institution-title">{item.title}</span>
-            <span className="learn-institution-meta">
-              L:T:P {item.ltp} · {item.credits} {item.credits === 1 ? 'credit' : 'credits'} · run by your institution
-            </span>
-            <span className="learn-institution-note">{item.note}</span>
-          </span>
-          {item.to && (
-            <Link to={item.to} className="btn-quiet learn-institution-go">
-              {item.cta} <ArrowRight size={13} aria-hidden="true" />
-            </Link>
-          )}
-        </li>
-      ))}
-    </ul>
   )
 }

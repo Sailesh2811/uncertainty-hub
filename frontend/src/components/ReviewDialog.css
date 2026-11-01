@@ -87,3 +87,18 @@
     padding: 14px 16px 18px;
   }
 }
+
+/* The one-time curriculum note on /learn (CurriculumNotice.jsx). */
+.review-dialog.curriculum-notice {
+  width: min(32rem, 100%);
+}
+
+.curriculum-notice-body p {
+  margin: 0 0 12px;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.curriculum-notice-body .btn-primary {
+  margin-top: 6px;
+}

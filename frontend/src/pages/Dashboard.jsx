@@ -17,12 +17,13 @@ import { badgeWall } from '../lib/badges.js'
 import { curriculumProgress } from '../lib/curriculum.js'
 import { opensLesson, useEntitlements } from '../lib/entitlements.js'
 import { TRACKS, LESSON_TITLES } from '../lib/lessons.js'
-import { COURSES, courseFor, courseLessons, courseSpan } from '../lib/courses.js'
+import { COURSES, courseFor, courseLessons, courseNumber, courseSpan } from '../lib/courses.js'
 import { getLenis } from '../lib/smoothScroll.js'
 import ActivityCalendar from '../components/ActivityCalendar'
 import ProfileAbout from '../components/ProfileAbout'
 import StatusMessage from '../components/ui/StatusMessage.jsx'
 import { getCredits } from '../lib/credits.js'
+import { effectivePlan, planUntilLabel } from '../lib/plan.js'
 import './dashboard-sections.css'
 import './Dashboard.css'
 
@@ -75,11 +76,11 @@ function Figure({ value, label, sub, to }) {
   )
 }
 
-/** "QTM 10.1: Quantum Computation 1, lesson 2 of 7", from the course model. */
+/** "Qubits and Gates: Quantum Computation 1, lesson 2 of 7", from the course model. */
 function resumeMeta(next) {
   const course = courseFor(next.id)
   if (!course) return next.track.topic
-  return `${course.code === 'Elective' ? course.short : course.code}: ${course.title} · lesson ${course.lessons.indexOf(next.id) + 1} of ${course.lessons.length}`
+  return `${course.short}: ${course.title} · lesson ${course.lessons.indexOf(next.id) + 1} of ${course.lessons.length}`
 }
 
 /**
@@ -269,6 +270,10 @@ export default function Dashboard() {
   const badges = data.badges ?? null
   const projects = data.projects ?? null
   const credits = data.credits ?? null
+  // The plan is read off the profile (0020), so it lands with the name and
+  // is drawn only once the profile has: null draws nothing, never 'free'.
+  const plan = effectivePlan(profile)
+  const planUntil = planUntilLabel(profile)
 
   // Best quiz score per lesson.
   const bestByLesson = {}
@@ -384,6 +389,13 @@ export default function Dashboard() {
             : <span className="record-avatar" aria-hidden="true">{user.initials}</span>}
           <div className="record-id-text">
             <h1 className="record-title">{profile?.full_name || user.name}</h1>
+            {plan && (
+              <p className="record-plan">
+                <span className={`record-plan-tag is-${plan}`}>{plan === 'pro' ? 'Pro' : 'Free plan'}</span>
+                {plan === 'pro' && planUntil && <span className="record-plan-until">until {planUntil}</span>}
+                {plan === 'free' && ent?.paywall && <Link to="/pricing" className="record-plan-link">See Pro</Link>}
+              </p>
+            )}
             <p className="record-standfirst">
               {doneCount === 0
                 ? 'Nothing recorded yet.'
@@ -542,7 +554,7 @@ export default function Dashboard() {
                     open={isCurrent || undefined}
                   >
                     <summary>
-                      <span className="record-course-num">{course.code === 'Elective' ? 'E' : course.code.replace('QTM ', '')}</span>
+                      <span className="record-course-num">{courseNumber(course)}</span>
                       <span className="record-course-id">
                         <span className="record-course-title">
                           {course.title}

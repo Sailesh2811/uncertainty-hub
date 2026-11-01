@@ -184,6 +184,9 @@ export default function Pricing() {
     ? Math.round((1 - yearly.amount_paise / (monthly.amount_paise * 12)) * 100)
     : 0
   const isYearly = plan?.key === 'pro-yearly'
+  // The regular price the server says the launch price is cut from (0 when
+  // there is none), struck through beside the price that is charged.
+  const off = plan?.list_paise > plan?.amount_paise ? plan.list_paise - plan.amount_paise : 0
 
   const packs = [...cat.packs].sort((a, b) => a.amount_paise - b.amount_paise)
   const cheapestPack = packs[0]
@@ -285,6 +288,11 @@ export default function Pricing() {
           <p className="pr-tier-blurb">Every lesson, project and lab, with room to practise every day.</p>
           {plan && (
             <p className="pr-amount">
+              {off > 0 && (
+                <s className="pr-amount-was">
+                  <span className="sr-only">Regular price </span>{rupees(plan.list_paise)}
+                </s>
+              )}
               <span className="pr-amount-num">{rupees(plan.amount_paise)}</span>
               <span className="pr-amount-per">{PLAN_LABELS[plan.key]?.per}</span>
             </p>
@@ -292,8 +300,9 @@ export default function Pricing() {
           {plan && (
             <p className="pr-amount-sub">
               {isYearly
-                ? `${rupees(Math.round(plan.amount_paise / 1200) * 100)} a month, billed yearly`
+                ? `${rupees(Math.round(plan.amount_paise / 1200) * 100)} a month, billed yearly.`
                 : 'Billed monthly. Cancel any time.'}
+              {off > 0 && ` Launch price, ${rupees(off)} off.`}
             </p>
           )}
           <div className="pr-tier-cta">{proCta()}</div>
@@ -330,7 +339,7 @@ export default function Pricing() {
               text: `${UNLOCKS[u.kind].title}: ${fmt(u.cost)} credits${u.access_days ? ` for ${u.access_days} days` : ', yours to keep'}`,
             })),
             { text: 'Pay for runs past the daily allowance' },
-            { text: 'Earn 75 to 100 credits a day in the Daily Five' },
+            { text: 'Earn 15 to 20 credits a day in the Daily Five' },
           ]} />
         </article>
       </section>
@@ -456,7 +465,7 @@ export default function Pricing() {
           </details>
           <details>
             <summary>How do I earn credits without paying?</summary>
-            <p>Clear your Daily Five to earn 75 to 100 credits, more for each answer you get right, or 150 to 200 with the Daily Ten perk. The weekly contest pays credits too.</p>
+            <p>Clear your Daily Five to earn 15 to 20 credits, more for each answer you get right, or 30 to 40 with the Daily Ten perk. The weekly contest pays credits too.</p>
           </details>
           <details>
             <summary>How do I pay?</summary>

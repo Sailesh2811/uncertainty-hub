@@ -829,7 +829,7 @@ export default function RsaThreatChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here. The lab below builds and uses toy keys, factors moduli by trial division, Pollard rho and order finding, and attacks textbook RSA by guessing and by tampering. Every key in it is a toy and not secure. Next in the elective is <LessonLink id="post_quantum_cryptography" />, which sets out the timeline and the replacements.</>}
+        lede={<>The reading ends here. The lab below builds and uses toy keys, factors moduli by trial division, Pollard rho and order finding, and attacks textbook RSA by guessing and by tampering. Every key in it is a toy and not secure. Next in the course is <LessonLink id="post_quantum_cryptography" />, which sets out the timeline and the replacements.</>}
         settled={[
           'Compute remainders, inverses by extended Euclid, and powers by repeated squaring.',
           'Generate an RSA key, and encrypt, decrypt, sign and verify with it.',

@@ -886,7 +886,7 @@ export default function QuantumNeuralNetworksChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here, and so does the Classical and Quantum-Assisted Machine Learning elective. The lab below fits cosines with one to three uploads, trains a QNN and a classical network side by side, and measures gradient variance as qubits are added. The elective&apos;s capstone, the <Link to="/projects/quantum-kernel-svm" className="lesson-link">quantum kernel SVM project</Link>, trains a quantum kernel and compares it with a classical one, with the same care about baselines.</>}
+        lede={<>The reading ends here, and so does the Classical and Quantum-Assisted Machine Learning course. The lab below fits cosines with one to three uploads, trains a QNN and a classical network side by side, and measures gradient variance as qubits are added. The course&apos;s capstone, the <Link to="/projects/quantum-kernel-svm" className="lesson-link">quantum kernel SVM project</Link>, trains a quantum kernel and compares it with a classical one, with the same care about baselines.</>}
         settled={[
           'Write a QNN as encoding, trainable rotations and a measured expectation value.',
           'Say which frequencies L uploads can fit.',

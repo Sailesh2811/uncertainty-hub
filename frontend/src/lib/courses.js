@@ -36,18 +36,15 @@
 import { TRACKS, LESSON_TITLES, findLessonContext } from './lessons.js'
 
 export const PROGRAMME = {
-  title: 'M.Tech in Quantum Technologies',
-  body: 'AICTE Model Curriculum, with DST',
-  credits: 80,
-  semesters: 4,
+  title: 'Quantum Technologies',
+  body: 'Courses',
 }
 
 /** The groups /learn draws, in order. */
 export const SECTIONS = [
-  { key: 1, title: 'Semester 1', blurb: 'The core: mathematics, quantum mechanics, information theory, programming and the first lab.' },
-  { key: 2, title: 'Semester 2', blurb: 'The four verticals: sensing, materials, computation and communication, and the second lab.' },
-  { key: 'elective', title: 'Specialisation electives', blurb: 'At least twelve credits, taken in Semesters 2 and 3. Choose by the vertical you want to work in.' },
-  { key: 'project', title: 'Semesters 3 and 4', blurb: 'The industry seminar and a twenty-credit project, run by your institution.' },
+  { key: 1, title: 'Foundations', blurb: 'Start here: mathematics, quantum mechanics, information theory, programming and a first lab.' },
+  { key: 2, title: 'Quantum technologies', blurb: 'The four areas of the field: sensing, materials, computing and communication, then a lab on real hardware.' },
+  { key: 'elective', title: 'Specialisations', blurb: 'Go deeper in the area you want to work in. Take them in any order once the foundations are in place.' },
 ]
 
 /** Syllabus items with no lesson yet: id to title and what it will cover. */
@@ -124,7 +121,7 @@ const RAW_COURSES = [
     subtitle: 'The theory itself, with the techniques to use it',
     intro:
       'The postulates in Dirac notation, the one-dimensional problems that build intuition, the oscillator, the approximation methods used when nothing can be solved exactly, angular momentum and spin, identical particles, mixed states and open systems, and the foundational questions entanglement raises.',
-    needs: 'QTM 01, and Maxwell\'s equations at undergraduate level.',
+    needs: 'Mathematical Methods, and Maxwell\'s equations at undergraduate level.',
     after: 'You can set up and solve a textbook quantum problem, approximate one you cannot solve, and describe a system that is not isolated.',
     figure: 'A potential well with its lowest energy levels and their wavefunctions.',
     syllabus: [
@@ -169,8 +166,8 @@ const RAW_COURSES = [
     title: 'Classical and Quantum Information Theory',
     subtitle: 'How much a message, a state or a channel can carry',
     intro:
-      'Start with Shannon: entropy and the two coding theorems. Then the quantum versions: von Neumann entropy, how far apart two states are, every noise process as a channel, how to measure entanglement, and what a quantum channel can carry. The networks, repeaters and protocols the syllabus ends on are taught in QTM 11.',
-    needs: 'QTM 01, and density matrices from QTM 02.',
+      'Start with Shannon: entropy and the two coding theorems. Then the quantum versions: von Neumann entropy, how far apart two states are, every noise process as a channel, how to measure entanglement, and what a quantum channel can carry. Networks, repeaters and protocols are taught in Quantum Communication.',
+    needs: 'Mathematical Methods, and density matrices from Quantum Mechanics.',
     after: 'You can compute the entropy of a source or a state, say how well two states can be told apart, and bound what a channel can send.',
     figure: 'A mixed state inside the Bloch ball, beside its density matrix.',
     syllabus: [
@@ -286,7 +283,7 @@ const RAW_COURSES = [
     subtitle: 'Measuring fields, time and gravity with quantum states',
     intro:
       'Begin with classical sensing and the noise that limits it, and the statistics that set the smallest change any measurement can see. Then quantum measurement, the states of light and how they are drawn and detected, Ramsey interferometry, and the entangled probes and atomic and spin sensors already in use.',
-    needs: 'QTM 01 and QTM 02. The density matrix lesson helps.',
+    needs: 'Mathematical Methods and Quantum Mechanics. The density matrix lesson helps.',
     after: 'You can compute the smallest signal a measurement can resolve, classical or quantum, and say when a quantum state would help.',
     figure: 'A Ramsey fringe: probability against phase, with the steepest point marked.',
     syllabus: [
@@ -331,7 +328,7 @@ const RAW_COURSES = [
     subtitle: 'The solids quantum devices are made of',
     intro:
       'Bands and why some solids conduct, correlated electrons and magnetism, superconductivity from BCS to the Josephson junction inside every superconducting qubit, graphene and the other two-dimensional materials, topological phases and the Berry phase, and how these materials are grown.',
-    needs: 'QTM 02. Some solid state physics helps; the Solid State Physics elective covers it.',
+    needs: 'Quantum Mechanics. Some solid state physics helps; the Solid State Physics course covers it.',
     after: 'You can explain what makes a material useful for a quantum device, and read a paper on a new one.',
     figure: 'Two energy bands and the gap between them, filled up to the Fermi level.',
     syllabus: [
@@ -365,7 +362,6 @@ const RAW_COURSES = [
     kind: 'core',
     ltp: '3:1:0',
     credits: 4,
-    creditsNote: 'QTM 10 is one 4-credit course, taught here in five parts.',
     short: 'Qubits and Gates',
     title: 'Quantum Computation 1: Qubits, Gates and Correlations',
     subtitle: 'One qubit, everything you can do to it, then many',
@@ -405,13 +401,12 @@ const RAW_COURSES = [
     kind: 'core',
     ltp: '3:1:0',
     credits: 4,
-    creditsNote: 'QTM 10 is one 4-credit course, taught here in five parts.',
     short: 'Physical Qubits',
     title: 'Quantum Computation 2: Physical Qubits',
     subtitle: 'The machine under the circuit',
     intro:
       'Every circuit assumed a qubit that behaves. This course opens the box: compare the platforms people build, take a superconducting chip apart, see how trapped ions and neutral atoms hold a state for seconds, meet spin qubits in diamond and semiconductor quantum dots, and follow the wiring from a control rack down to millikelvin.',
-    needs: 'QTM 10.1 for what a qubit and a gate are.',
+    needs: 'Qubits and Gates for what a qubit and a gate are.',
     after: 'You can read a device calibration page and say what its numbers mean for your circuit.',
     figure: 'A dilution refrigerator, plate by plate, down to the chip at 10 mK.',
     syllabus: [
@@ -440,13 +435,12 @@ const RAW_COURSES = [
     kind: 'core',
     ltp: '3:1:0',
     credits: 4,
-    creditsNote: 'QTM 10 is one 4-credit course, taught here in five parts.',
     short: 'Algorithms and Complexity',
     title: 'Quantum Computation 3: Oracles, Search and Complexity',
     subtitle: 'The first speedups, and how far they can go',
     intro:
       'Review Turing machines and the classical complexity classes, then meet the algorithms that ask a question in superposition: Deutsch and Deutsch-Jozsa, Bernstein-Vazirani and Simon, and Grover\'s search. Prove Grover cannot be beaten, and place quantum computing among P, NP, BPP, BQP and QMA.',
-    needs: 'QTM 10.1, and big-O notation, which the first lesson defines.',
+    needs: 'Qubits and Gates, and big-O notation, which the first lesson defines.',
     after: 'You can explain where a quantum speedup comes from, whether it is proved, and where it stops.',
     figure: 'A map of complexity classes, with BQP drawn between P and PSPACE.',
     syllabus: [
@@ -479,13 +473,12 @@ const RAW_COURSES = [
     kind: 'core',
     ltp: '3:1:0',
     credits: 4,
-    creditsNote: 'QTM 10 is one 4-credit course, taught here in five parts.',
     short: 'Fourier and Variational',
     title: 'Quantum Computation 4: Fourier, Factoring and Variational Algorithms',
     subtitle: 'Shor\'s algorithm, and what runs on today\'s machines',
     intro:
-      'Build the quantum Fourier transform, use it to read a hidden phase, and combine the two into Shor\'s algorithm for prime factorisation. Then the additional algorithms the syllabus names: VQE, QAOA and HHL, with the conditions each needs to be useful.',
-    needs: 'QTM 10.3, and comfort with phase from QTM 10.1.',
+      'Build the quantum Fourier transform, use it to read a hidden phase, and combine the two into Shor\'s algorithm for prime factorisation. Then three more algorithms: VQE, QAOA and HHL, with the conditions each needs to be useful.',
+    needs: 'Algorithms and Complexity, and comfort with phase from Qubits and Gates.',
     after: 'You can follow Shor\'s algorithm end to end and judge a claim about a variational or linear-systems algorithm on its merits.',
     figure: 'The Fourier basis, and the phase it lets you read off a dial.',
     syllabus: [
@@ -514,13 +507,12 @@ const RAW_COURSES = [
     kind: 'core',
     ltp: '3:1:0',
     credits: 4,
-    creditsNote: 'QTM 10 is one 4-credit course, taught here in five parts.',
     short: 'Error Correction',
     title: 'Quantum Computation 5: Error Correction and the Road Ahead',
     subtitle: 'Making a machine that finishes the job',
     intro:
       'Real qubits make mistakes. Describe them precisely, spread one qubit over many so errors can be caught, see what the surface code needs, and what fault tolerance takes. Finish with where the field stands: NISQ processors, the quantum advantage claims and the roadmap.',
-    needs: 'QTM 10.1, and a sense of circuit depth from QTM 10.4.',
+    needs: 'Qubits and Gates, and a sense of circuit depth from Fourier and Variational.',
     after: 'You can read an error rate and say whether an algorithm could finish, and weigh an advantage claim.',
     figure: 'A distance 3 surface code patch, with one stabilizer flagging an error.',
     syllabus: [
@@ -556,7 +548,7 @@ const RAW_COURSES = [
     subtitle: 'Sending states and keys, from the bench to a satellite',
     intro:
       'The optics and detectors a link is built from, then what entanglement buys: dense coding and teleportation. Then quantum key distribution, from BB84 and E91 to B92, COW and DPS, and from raw detections to a secret key. Finish with memories, repeaters, networks and the fibre, free space and satellite links running today.',
-    needs: 'QTM 10.1, and QTM 04 for the information theory.',
+    needs: 'Qubits and Gates, and the Information Theory course.',
     after: 'You can say what a QKD link guarantees and assumes, compute its key rate, and sketch a quantum network.',
     figure: 'Two parties joined by a fibre, photons in two bases between them, the same key at each end.',
     syllabus: [
@@ -602,8 +594,8 @@ const RAW_COURSES = [
     title: 'Quantum Technology Lab 2',
     subtitle: 'Real devices, RF and microwave work, and photons',
     intro:
-      'Take circuits to real processors: routing onto a chip, shots and readout correction, the microwave pulses under every gate, and benchmarks. Then the RF and photon experiments of the syllabus as virtual labs: IQ modulation and noise spectra, and single and entangled photon experiments.',
-    needs: 'QTM 10.1 and QTM 10.2. QTM 05 for the code.',
+      'Take circuits to real processors: routing onto a chip, shots and readout correction, the microwave pulses under every gate, and benchmarks. Then RF and photon experiments as virtual labs: IQ modulation and noise spectra, and single and entangled photon experiments.',
+    needs: 'The Qubits and Gates and Physical Qubits courses, and Programming for the code.',
     after: 'You can run an algorithm on a cloud processor, predict what it returns from its calibration, and plan a photon experiment.',
     figure: 'A circuit on the left, a heavy hex chip on the right, and the circuit mapped onto it.',
     syllabus: [
@@ -643,14 +635,14 @@ const RAW_COURSES = [
     subtitle: 'Variational methods, simulation, walks and other models',
     intro:
       'Past the textbook algorithms: the variational family and why it is hard to train, simulating a Hamiltonian, quantum chemistry, quantum walks, computing by slow change and by measurement, and the classical algorithms that caught up with claimed speedups.',
-    needs: 'QTM 10.3 and QTM 10.4.',
+    needs: 'The Algorithms and Complexity course, then Fourier and Variational.',
     after: 'You can choose an algorithm for a problem, and say what a fair classical comparison would be.',
     figure: 'A tunable circuit and a classical optimiser, looping to the lowest energy.',
     syllabus: [
       'Review: Deutsch-Jozsa, Bernstein-Vazirani, Grover, Shor',
       'Variational quantum algorithms: VQE, QAOA, use cases',
       'Quantum walks',
-      'Machine learning approaches and their quantum counterparts (taught in the ML elective)',
+      'Machine learning approaches and their quantum counterparts (taught in the Machine Learning course)',
     ],
     outline: [
       'variational_quantum_algorithms',
@@ -683,7 +675,7 @@ const RAW_COURSES = [
     subtitle: 'Learning from data, and where a quantum computer could help',
     intro:
       'The statistical and neural models machine learning is built on, then their quantum counterparts: quantum kernels and the QSVM, quantum neural networks and how they are trained, and honest use cases in images, voice and satellite data.',
-    needs: 'QTM 01 and QTM 10.1.',
+    needs: 'Mathematical Methods, then Qubits and Gates.',
     after: 'You can train a classical model, build its quantum counterpart, and compare the two fairly.',
     figure: 'Two classes of points, separated by a curved boundary a kernel draws.',
     syllabus: [
@@ -720,7 +712,7 @@ const RAW_COURSES = [
     subtitle: 'The classical cryptography that survives Shor',
     intro:
       'Why RSA falls to a quantum computer, and the families of classical schemes built to resist one: lattices, codes, hashes, isogenies and multivariate systems. Then the NIST standards, the attacks that broke some candidates, and where post-quantum cryptography is deployed.',
-    needs: 'QTM 10.4 for Shor\'s algorithm. Modular arithmetic helps.',
+    needs: 'Fourier and Variational for Shor\'s algorithm. Modular arithmetic helps.',
     after: 'You can explain why each family is believed hard, and choose a scheme for a use case.',
     figure: 'A lattice of points, with a short vector that is hard to find.',
     syllabus: [
@@ -760,7 +752,7 @@ const RAW_COURSES = [
     subtitle: 'Light as a quantum field, and how it meets matter',
     intro:
       'Quantise the electromagnetic field, then measure it: coherence of every order, bunching and antibunching, Hong-Ou-Mandel interference, and the phase-space pictures of light. Model light meeting an atom classically, semiclassically and fully quantum, derive the master equation, and see light compute.',
-    needs: 'QTM 02. QTM 08 shares the states of light.',
+    needs: 'Quantum Mechanics. Quantum Sensing shares the states of light.',
     after: 'You can quantise a field mode, say whether a state of light is nonclassical, and model decoherence with a master equation.',
     figure: 'A squeezed state in phase space: an ellipse narrower than the vacuum circle.',
     syllabus: [
@@ -801,7 +793,7 @@ const RAW_COURSES = [
     subtitle: 'Crystals, their vibrations and their electrons',
     intro:
       'What makes a solid a solid: crystal lattices and reciprocal space, the vibrations of a lattice, and electrons moving through it, from the Drude model to Bloch\'s theorem and bands.',
-    needs: 'QTM 02.',
+    needs: 'Quantum Mechanics.',
     after: 'You can draw a Brillouin zone, a phonon dispersion and a band structure, and say what each predicts.',
     figure: 'A square crystal lattice with its unit cell outlined.',
     syllabus: [
@@ -831,7 +823,7 @@ const RAW_COURSES = [
     subtitle: 'Linear, integer and nonlinear optimisation',
     intro:
       'Formulate a decision as an optimisation problem and solve it: linear programming by simplex and its variants, integer programs by branch and bound, nonlinear problems by gradient and Newton methods and their duals, and Bayesian optimisation. Finish where quantum optimisers are being tried.',
-    needs: 'QTM 01.',
+    needs: 'Mathematical Methods.',
     after: 'You can formulate and solve linear, integer and nonlinear programs, and judge a quantum optimiser against them.',
     figure: 'A feasible region with the objective line touching its best corner.',
     syllabus: [
@@ -859,7 +851,7 @@ const RAW_COURSES = [
     title: 'Optical Communication',
     subtitle: 'The fibre and free space links quantum networks share',
     intro:
-      'The classical optical link from end to end: transmitters and lasers, modulation formats, receivers and their noise, fibres and their losses, and multiplexing. Quantum links run over the same hardware, so this is the engineering QTM 11 builds on.',
+      'The classical optical link from end to end: transmitters and lasers, modulation formats, receivers and their noise, fibres and their losses, and multiplexing. Quantum links run over the same hardware, so this is the engineering Quantum Communication builds on.',
     needs: 'Electromagnetic theory at undergraduate level.',
     after: 'You can do a power budget for a fibre link, design a free space experiment and model a modulation format.',
     figure: 'A pulse train entering a fibre and leaving it spread and weaker.',
@@ -941,10 +933,20 @@ export function coursesIn(section) {
   return COURSES.filter((c) => c.semester === section)
 }
 
-/** "QTM 02, Core, 3:1:0, 4 credits": how the curriculum bills a course. */
+/**
+ * How a course is named to a reader. `code`, `semester`, `ltp` and
+ * `credits` are bookkeeping that mirrors the source curriculum; the UI never
+ * prints them (owner's decision, 2026-10-31). A course is its short name and
+ * its place in the list, 01 onward.
+ */
+export const courseTag = (course) => course.short
+
+/** "01", "02" ... the course's position in the table, for the number badge. */
+export const courseNumber = (course) => String(course.number + 1).padStart(2, '0')
+
+/** "Core course", "Lab" or "Specialisation": what kind of course this is. */
 export function courseBilling(course) {
-  const kind = course.kind === 'lab' ? 'Lab' : course.kind === 'elective' ? 'Specialisation elective' : 'Core'
-  return `${kind} · L:T:P ${course.ltp} · ${course.credits} credits`
+  return course.kind === 'lab' ? 'Lab' : course.kind === 'elective' ? 'Specialisation' : 'Core course'
 }
 
 /**

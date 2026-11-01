@@ -90,14 +90,14 @@ def test_unlock_items_are_checked_against_the_roster():
 
 
 def test_the_daily_reward_runs_75_to_100_and_150_to_200():
-    assert reward_for(5, 0, 5) == 75
-    assert reward_for(5, 5, 5) == 100
-    assert reward_for(10, 0, 10) == 150
-    assert reward_for(10, 10, 10) == 200
+    assert reward_for(5, 0, 5) == 15
+    assert reward_for(5, 5, 5) == 20
+    assert reward_for(10, 0, 10) == 30
+    assert reward_for(10, 10, 10) == 40
     # Fewer due than the limit pays for the ones there were.
-    assert reward_for(2, 1, 5) == 35
+    assert reward_for(2, 1, 5) == 7
     # Answers past the limit (a reset schedule) earn nothing more.
-    assert reward_for(9, 9, 5) == 100
+    assert reward_for(9, 9, 5) == 20
 
 
 def test_a_lapsed_course_opens_nothing_and_a_live_one_reports_its_expiry(monkeypatch):

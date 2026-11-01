@@ -10,8 +10,9 @@
 // sidebar. The sandbox, the notebook and the compiler are used *against*
 // whatever you happen to be working on, including nothing at all.
 export const TABS = [
-  // Q-Path is switched off (2026-10-29) while Learn is reorganised around the
-  // AICTE curriculum; /path redirects to /learn and the page code is kept.
+  // Q-Path (redesigned 2026-10-31) is the visual beginner course; Learn is
+  // the AICTE curriculum.
+  { label: 'Q-Path', path: '/path', match: ['/path'] },
   { label: 'Learn', path: '/learn', match: ['/learn', '/lesson', '/track'] },
   { label: 'Projects', path: '/projects', match: ['/projects'] },
   { label: 'Labs', path: '/labs', match: ['/labs'] },

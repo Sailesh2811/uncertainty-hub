@@ -92,7 +92,7 @@ describe('FibresChapter', () => {
     expect(seen).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9])
   }, 30000)
 
-  it('puts the cover first and the exit, which closes the elective, on the practice page', () => {
+  it('puts the cover first and the exit, which closes the course, on the practice page', () => {
     const pages = chapterPagesFor(LESSON)
     const first = render(<FibresChapter page={0} />)
     expect(first.container.textContent).toContain(lessonPlace(LESSON))
@@ -102,7 +102,7 @@ describe('FibresChapter', () => {
     const last = render(<FibresChapter page={pages.length - 1} />)
     const text = last.container.textContent
     expect(text).toContain('Where this leaves you')
-    expect(text).toContain('so does the Optical Communication elective')
+    expect(text).toContain('so does the Optical Communication course')
     expect(text).not.toContain('in preparation')
     expect(text).toContain('Further reading')
     for (const id of ['qkd_in_practice', 'quantum_repeaters', 'quantum_networking', 'quantum_links']) {

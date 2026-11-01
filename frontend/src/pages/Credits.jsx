@@ -23,7 +23,7 @@ function contentLabel(ref) {
     const [, key, n] = /^course-(.+?)(?:-(\d+))?$/.exec(ref) || []
     const c = COURSES.find(x => x.key === key)
     if (!c) return 'A course'
-    return `${c.code === 'Elective' ? 'Elective' : c.code}: ${c.title}${n ? ' (extended)' : ''}`
+    return `${c.title}${n ? ' (extended)' : ''}`
   }
   if (ref.startsWith('project-')) return PROJECT_SEO[ref.slice(8)]?.title || 'A project'
   if (ref.startsWith('lab-')) {
@@ -168,8 +168,8 @@ export default function Credits() {
           <span className="cr-balance-cap">{state.balance === 1 ? 'credit' : 'credits'} to spend</span>
         </p>
         <ul className="cr-earn" aria-label="How credits are earned">
-          <li><strong>Daily Five:</strong> clearing it pays once a day, 15 for each question answered and 5 more for each one right, so 75 to 100.</li>
-          <li><strong>Daily Ten:</strong> with that perk the review asks ten, so a cleared day pays 150 to 200.</li>
+          <li><strong>Daily Five:</strong> clearing it pays once a day, 3 for each question answered and 1 more for each one right, so 15 to 20.</li>
+          <li><strong>Daily Ten:</strong> with that perk the review asks ten, so a cleared day pays 30 to 40.</li>
           <li><strong>Weekly contests:</strong> first place 100, second and third 60, the rest of the top ten 30, and 10 for finishing with half or more right.</li>
         </ul>
         <p className="cr-lede">Credits have no cash value and cannot be given to another account.</p>

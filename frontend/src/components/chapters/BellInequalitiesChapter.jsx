@@ -717,7 +717,7 @@ export default function BellInequalitiesChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here, and so does QTM 02, Principles of Quantum Mechanics. The lab below lets you choose angles, add noise and lose detections, then play the CHSH game a thousand rounds at a time. The course capstone, the <Link to="/projects/bell-state-entanglement-chsh" className="lesson-link">Bell state and CHSH project</Link>, prepares a Bell pair and runs this test in code.</>}
+        lede={<>The reading ends here, and so does the Quantum Mechanics course. The lab below lets you choose angles, add noise and lose detections, then play the CHSH game a thousand rounds at a time. The course capstone, the <Link to="/projects/bell-state-entanglement-chsh" className="lesson-link">Bell state and CHSH project</Link>, prepares a Bell pair and runs this test in code.</>}
         settled={[
           'Compute correlators and the CHSH value S of a two-qubit state.',
           'Prove |S| ≤ 2 for every local model.',
