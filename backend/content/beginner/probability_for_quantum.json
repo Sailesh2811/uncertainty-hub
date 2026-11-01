@@ -39,7 +39,7 @@
     {
       "id": "prob_exp_2",
       "title": "Correlated bits and a noisy readout",
-      "goal": "Test independence on two distributions with the same kind of marginals, then use Bayes' rule on a readout.",
+      "goal": "Test independence on a correlated distribution and an independent one, then use Bayes' rule on a readout.",
       "predict": {
         "question": "For the Bell-like distribution, what is p(a = 1 | b = 1)?",
         "options": [
@@ -182,7 +182,7 @@
         "0.98 exactly, since 1 − 0.02"
       ],
       "answer": "About 0.978",
-      "explanation": "Bayes' rule: p(in 1 | read 1) = 0.5 × 0.9 / (0.5 × 0.9 + 0.5 × 0.02) = 0.45 / 0.46 = 0.978. The common wrong move is to answer 0.9, which is p(read 1 | in 1), the condition the other way round.",
+      "explanation": "Bayes' rule: p(in 1 | read 1) = 0.5 × 0.9 / (0.5 × 0.9 + 0.5 × 0.02) = 0.45 / 0.46 = 0.978. The common wrong move is to answer 0.9, which is p(read 1 | in 1), the condition the other way round. 0.98 uses only the false-1 rate and ignores both the prior and the 0.9.",
       "drill": {
         "type": "numeric",
         "prompt": "Prior p(in 1) = 0.5, p(read 1 | in 1) = 0.9, p(read 1 | in 0) = 0.02. Compute p(in 1 | read 1) to three decimal places.",

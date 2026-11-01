@@ -133,7 +133,7 @@
         "Deletes it"
       ],
       "answer": "Collapses it",
-      "explanation": "Measurement forces the superposition to collapse onto a single definite basis state.",
+      "explanation": "Measurement forces the superposition to collapse onto a single definite basis state. It does not copy the state, which no machine can do, and it does not delete the qubit: the qubit is still there, holding the answer it gave.",
       "drill": {
         "type": "order",
         "prompt": "Put the life of one measured qubit in order.",
@@ -173,7 +173,7 @@
         "Circuit depth"
       ],
       "answer": "Amplitude squared",
-      "explanation": "By the Born rule, the probability of each outcome is the squared magnitude of its amplitude, e.g. P(0) = |α|².",
+      "explanation": "By the Born rule, the probability of each outcome is the squared magnitude of its amplitude, e.g. P(0) = |α|². The gates and the depth of a circuit decide what the amplitudes are, which is why those options are tempting, but the probability is read off the amplitude itself, squared.",
       "drill": {
         "type": "numeric",
         "prompt": "A qubit is (1/2)|0⟩ + (√3/2)i|1⟩. What is the probability of measuring 0?",
@@ -227,7 +227,7 @@
         "Measurement in the X basis is not possible"
       ],
       "answer": "Deterministic: |+⟩ every time",
-      "explanation": "|+⟩ is one of the two X basis answers, so measuring it there is certain. The same state measured in the Z basis is a 50/50 coin flip. Randomness is a property of the state and the basis together, never of the state alone.",
+      "explanation": "|+⟩ is one of the two X basis answers, so measuring it there is certain. The tempting answer is 50/50, which is what the same state gives in the Z basis. Randomness is a property of the state and the basis together, never of the state alone.",
       "drill": {
         "type": "order",
         "prompt": "Hardware measures only in the Z basis. Put the steps of an X basis measurement of |+⟩ in order.",

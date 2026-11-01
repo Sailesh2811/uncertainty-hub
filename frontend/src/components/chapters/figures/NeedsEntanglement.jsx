@@ -137,7 +137,7 @@ export default function NeedsEntanglement() {
         {delivered > 1.5
           ? 'A diagonal table: every message arrives as itself. This is the only row of the picker where the protocol works, and the only one where a Bell pair was shared.'
           : delivered > 0.5
-            ? 'One bit, not two. Alice\'s X gate is visible on the qubit she sent, so that bit arrives; her Z gate changed only a phase, and a phase on a lone qubit is invisible. One qubit, one bit, which is exactly the classical limit.'
+            ? 'One bit, not two. Alice\'s X gate is visible on the qubit she sent, so that bit arrives; her Z gate only put a global phase on |0⟩ or |1⟩, which no measurement can see. One qubit, one bit, which is exactly the classical limit.'
             : 'Nothing at all. Every message produces the same uniform spread, so Bob cannot distinguish them even in principle, and nothing in his data would tell him the protocol had failed.'}
       </p>
     </div>

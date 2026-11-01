@@ -139,13 +139,13 @@ export default function MultiQubitSystem({ page = 0 }) {
         index={1}
         eyebrow="From a pile of qubits to a machine"
         title="A register is a number written in binary"
-        lede="|101⟩ is not just a label. It is amplitude number five, and algorithms do arithmetic on that number."
+        lede="Is |101⟩ just a label? No: it is amplitude number five, and algorithms do arithmetic on that number."
       >
         <Split>
         <Prose>
           <p>
             n qubits have 2ⁿ basis states, and each one is an n bit string. That
-            much <LessonLink id="superposition">the superposition lesson</LessonLink> established. What it did not say is that those
+            much <LessonLink id="superposition" /> established. What it did not say is that those
             strings are addresses.
           </p>
           <MathText
@@ -183,6 +183,13 @@ export default function MultiQubitSystem({ page = 0 }) {
             assume the wrong one. Whenever you meet a new tool, check this
             first.
           </p>
+          <p>
+            Test the convention in Fig. 1. It opens on |101⟩, amplitude number
+            5. Before you press q0, predict the new number. Pressing it gives
+            |100⟩, number 4, because q0 is the last digit. Then drag n from 3 to
+            4 and watch Amplitudes in the register go from 8 to 16: one more
+            qubit, twice the list.
+          </p>
         </Prose>
 
         <Figure
@@ -203,7 +210,7 @@ export default function MultiQubitSystem({ page = 0 }) {
 
         <Trap
           claim="Three qubits store three values."
-          truth="Three qubits carry eight amplitudes, one for each of the eight values the register could take. What you get out is still one three bit string, which the superposition lesson covered, but what the machine works with in between is the whole list."
+          truth="Three qubits carry eight amplitudes, one for each of the eight values the register could take. What you get out is still one three bit string, which Superposition covered, but what the machine works with in between is the whole list."
         />
         </Row>
 
@@ -221,7 +228,7 @@ export default function MultiQubitSystem({ page = 0 }) {
         index={2}
         eyebrow="Reading the diagrams"
         title="A circuit is a grid, and it has two numbers"
-        lede="Wires are qubits, columns are moments, and the depth is what costs you accuracy."
+        lede="How do you read a circuit diagram, and which of its numbers costs you accuracy? Wires are qubits, columns are moments, and the depth is the expensive one."
       >
         <Split>
         <Prose>
@@ -252,6 +259,13 @@ export default function MultiQubitSystem({ page = 0 }) {
             and <LessonLink id="measurement" /> named what that environment does: it measures them
             without telling you. So two circuits made of exactly the same gates
             are not equally good, and the shallower one wins.
+          </p>
+          <p>
+            Read both numbers off Fig. 2. Press A column and see which gates
+            share a moment. Before you press Depth and width, count the gates
+            and guess the depth from that count. The readout says 9 gates,
+            counting the three measurements, but a depth of only 5, because
+            gates on different wires share a column.
           </p>
         </Prose>
 
@@ -296,10 +310,10 @@ export default function MultiQubitSystem({ page = 0 }) {
         id="part-wire"
         index={3}
         eyebrow="What a gate really costs"
-        title="One qubit gates stay cheap, however big the register"
-        lede="Written honestly, an H on wire 2 of a 30 qubit register is a matrix with a billion billion entries. Nobody ever builds it, and here is why they do not have to."
+        title="A one qubit gate stays cheap at any size"
+        lede="Written out in full, an H on wire 2 of a 30 qubit register is a matrix with a billion billion entries. Does that make gates exponentially expensive? No, and the reason is which amplitudes a gate can reach."
       >
-        <Split lean>
+        <Split>
         <Prose>
           <p>
             A gate on an n qubit register is a 2ⁿ by 2ⁿ matrix. That statement
@@ -332,9 +346,25 @@ export default function MultiQubitSystem({ page = 0 }) {
             the address, so it works on groups of four rather than pairs, and it
             is still one sweep.
           </p>
+          <p>
+            See the pairs in Fig. 3. It opens on q1: row 000 pairs with 010,
+            and row 101 with 111, each differing only in the middle digit.
+            Predict which rows a gate on q1 can combine, then press Apply H to
+            q1. Each new amplitude comes from its own row and its partner, and
+            nothing else. Pick q0 instead and the partners change. The counters
+            stay put: 64 numbers for the matrix, 4 pairs for the work.
+          </p>
         </Prose>
 
         <Rail>
+          <Figure
+            id="wire"
+            label="Which amplitudes a gate can mix"
+            caption="Pick a wire and read the pairing column: every address is joined to the one whose label differs only at that position. Apply the gate and only paired amplitudes exchange anything. The two counters at the bottom are the matrix nobody writes and the work that actually happens."
+          >
+            <GateOnWire />
+          </Figure>
+
           <Takeaway>
             A gate is cheap in the number of amplitudes and the number of
             amplitudes is what is expensive. Part 06 is about the second half of
@@ -342,15 +372,6 @@ export default function MultiQubitSystem({ page = 0 }) {
           </Takeaway>
         </Rail>
         </Split>
-
-        <Figure
-          id="wire"
-          label="Which amplitudes a gate can mix"
-          wide
-          caption="Pick a wire and read the pairing column: every address is joined to the one whose label differs only at that position. Apply the gate and only paired amplitudes exchange anything. The two counters at the bottom are the matrix nobody writes and the work that actually happens."
-        >
-          <GateOnWire />
-        </Figure>
 
         <Worked
           title="Counting the work for H on 20 qubits"
@@ -370,14 +391,14 @@ export default function MultiQubitSystem({ page = 0 }) {
             },
             {
               do: 'Compare with the matrix: 2²⁰ by 2²⁰ is about a trillion entries.',
-              why: 'Writing that out would take sixteen terabytes to store and far longer to multiply than the register has coherence for.',
+              why: 'Writing that out at sixteen bytes an entry would take about 18 terabytes, and multiplying by it would take about a trillion multiplications instead of a few million.',
             },
           ]}
           answer={
             <span>
-              A few million operations, which is microseconds. The trillion
-              entry matrix is a true description of the gate and a terrible way
-              to compute with it.
+              A few million operations, which a laptop does in well under a
+              second. The trillion entry matrix is a true description of the
+              gate and a terrible way to compute with it.
             </span>
           }
         />
@@ -395,8 +416,8 @@ export default function MultiQubitSystem({ page = 0 }) {
         id="part-control"
         index={4}
         eyebrow="A control is not a physical thing"
-        title="CZ has no control: swapping its wires changes nothing"
-        lede="Swap the two wires of a CNOT and you get a different gate. Swap the two wires of a CZ and you get the same gate."
+        title="CZ has no control: its two wires are equal"
+        lede="In a controlled gate, which qubit is in charge? Swap the two wires of a CNOT and you get a different gate. Swap the two wires of a CZ and you get the same gate."
       >
         <Split>
         <Prose>
@@ -429,6 +450,13 @@ export default function MultiQubitSystem({ page = 0 }) {
             not a qubit issuing orders to another qubit. It is a rule saying
             which amplitudes get touched, and control and target are labels we
             put on that rule, not always properties of it.
+          </p>
+          <p>
+            Check it in Fig. 4. With CNOT picked, compare the |01⟩ and |11⟩
+            rows: one lane reads 0.35 and 0.61, the other 0.61 and 0.35. Before
+            you press CZ, predict whether the two lanes will still disagree.
+            Then press it: both lanes show the same four numbers, with −0.35 on
+            |11⟩.
           </p>
         </Prose>
 
@@ -507,15 +535,16 @@ export default function MultiQubitSystem({ page = 0 }) {
         id="part-routing"
         index={5}
         eyebrow="What SWAP is actually for"
-        title="Real machines cannot connect everything to everything"
-        lede="Every circuit in this course so far assumed any qubit can talk to any other. Almost no hardware works that way, and the fix is expensive."
+        title="Hardware links each qubit to only a few"
+        lede="Can any qubit talk to any other? Every circuit in this course so far assumed so. Almost no hardware works that way, and the fix is expensive."
       >
         <Split lean>
         <Prose>
           <p>
-            On a superconducting chip each qubit is physically coupled to two or
-            three neighbours. A two qubit gate between qubits that are not
-            coupled is not a slow instruction, it is not an instruction at all.
+            On a superconducting chip each qubit is physically coupled to a few
+            neighbours, two to four on today's layouts. A two qubit gate between
+            qubits that are not coupled is not a slow instruction, it is not an
+            instruction at all.
           </p>
           <p>
             So the compiler moves one of them. A SWAP exchanges two neighbouring
@@ -526,8 +555,8 @@ export default function MultiQubitSystem({ page = 0 }) {
           <p>
             Here is the cost, and it is the number to remember. A SWAP is not a
             native gate either. On hardware it is built from three CNOTs, and
-            every CNOT carries the two qubit error rate, which is the largest
-            error rate in the machine.
+            every CNOT carries the two qubit error rate, the largest of any gate
+            in the machine.
           </p>
           <p>
             So one CNOT written between distant qubits can become a dozen gates
@@ -539,6 +568,12 @@ export default function MultiQubitSystem({ page = 0 }) {
           <p>
             SWAP appears in textbooks as a tool for algorithms. It is mostly a
             tool for geography.
+          </p>
+          <p>
+            Fig. 5, below, opens on the case to remember: six qubits on a line
+            and one CNOT from q0 to q4. Predict the bill before you read it.
+            The readout says 3 SWAPs each way and 19 two qubit gates. Press A
+            ring and the same request drops to 7; press All to all and it is 1.
           </p>
         </Prose>
 
@@ -579,7 +614,7 @@ export default function MultiQubitSystem({ page = 0 }) {
         index={6}
         eyebrow="The other side of the same growth"
         title="Where a classical simulator stops"
-        lede="The superposition lesson counted the amplitudes. This puts them in bytes, which is where the number starts to mean something."
+        lede="How many qubits can an ordinary computer simulate? Superposition counted the amplitudes. This part puts them in bytes, which is where the number starts to mean something."
       >
         <Split>
         <Prose>
@@ -592,8 +627,8 @@ export default function MultiQubitSystem({ page = 0 }) {
           <p>
             Twenty qubits is 17 megabytes and runs anywhere. Thirty is 17
             gigabytes, which is a well specified laptop with nothing else open.
-            Forty is 18 terabytes, so a cluster. Fifty is 18 petabytes, which is
-            comparable to the memory of the largest machines ever built.
+            Forty is 18 terabytes, so a cluster. Fifty is 18 petabytes, far past
+            the large supercomputer mark on the scale in Fig. 6.
           </p>
           <p>
             Notice how the wall arrives. Every qubit added doubles the bill, so
@@ -604,14 +639,21 @@ export default function MultiQubitSystem({ page = 0 }) {
             One honest qualification, because leaving it out is the most common
             overclaim in this field. This is the cost of a general state. Plenty
             of circuits never produce a general state and can be simulated at
-            hundreds or thousands of qubits: anything built only from the gates
-            in <LessonLink id="single_gates" /> apart from T, for instance, has a classical shortcut
-            that skips the statevector entirely.
+            hundreds or thousands of qubits: anything built only from H, S,
+            CNOT and the Pauli gates X, Y and Z, for instance, has a classical
+            shortcut that skips the statevector entirely. Adding T, from{' '}
+            <LessonLink id="single_gates" />, is what breaks the shortcut.
           </p>
           <p>
             So a qubit count on its own tells you nothing about whether a
             machine has done something hard. What matters is whether the circuit
             makes a state that has no shortcut.
+          </p>
+          <p>
+            Feel the wall in Fig. 6. Press 30, 40 and 50 and read Memory to hold
+            them: 17 GB, 18 TB, 18 PB. Then drag the slider from 30 to 31 and
+            watch Adding one more qubit costs go from another 17 GB to another
+            34 GB. Predict the cost of qubit 51 before you look.
           </p>
         </Prose>
 
@@ -655,8 +697,8 @@ export default function MultiQubitSystem({ page = 0 }) {
         id="part-profile"
         index={7}
         eyebrow="Entanglement across a register"
-        title="Which qubits are entangled, and the question that reading cannot answer"
-        lede="On two qubits one number was enough. On a register you need one per qubit, and even that leaves something out."
+        title="One bar per qubit, and what it misses"
+        lede="On a register, which qubits are entangled, and with whom? On two qubits one number was enough. On a register you need one per qubit, and even that leaves something out."
       >
         <Split>
         <Prose>
@@ -667,7 +709,7 @@ export default function MultiQubitSystem({ page = 0 }) {
             register rather than to itself.
           </p>
           <p>
-            The measure comes straight from the entanglement lesson. A qubit with a state of
+            The measure comes straight from Entanglement. A qubit with a state of
             its own has a Bloch vector of length 1. Half of a Bell pair has a
             vector of length 0. So one minus the length runs from 0 for a qubit
             that is entirely its own to 1 for one that is entirely shared.
@@ -692,6 +734,14 @@ export default function MultiQubitSystem({ page = 0 }) {
             entanglement is distributed across many qubits genuinely takes more
             than a list of numbers, and part 08 shows the smallest case where
             the difference matters.
+          </p>
+          <p>
+            Watch it in Fig. 7. It opens on One Bell pair: q0 and q1 read 1.00,
+            q2 and q3 read 0.00. Press A gate on every wire, press Back to the
+            start, and step forward with Next gate: no bar moves. Then press
+            Two Bell pairs, and before
+            you press All four together, predict whether its bars will differ.
+            They do not: every qubit reads 1.00 in both.
           </p>
         </Prose>
 
@@ -730,10 +780,10 @@ export default function MultiQubitSystem({ page = 0 }) {
         id="part-ghzw"
         index={8}
         eyebrow="What three qubits add"
-        title="Two kinds of entanglement, told apart by breaking them"
-        lede="GHZ and W are both entangled on every qubit. Lose one qubit and only one of them keeps any entanglement."
+        title="GHZ and W: two kinds of entanglement"
+        lede="Is entanglement on three qubits one thing? GHZ and W are both entangled on every qubit. Lose one qubit and only one of them keeps any entanglement."
       >
-        <Split lean>
+        <Split>
         <Prose>
           <p>
             On two qubits, entanglement is one number and there is nothing more
@@ -742,7 +792,7 @@ export default function MultiQubitSystem({ page = 0 }) {
             local work.
           </p>
           <MathText
-            value="|\text{GHZ}\rangle = \tfrac{1}{\sqrt{2}}(|000\rangle + |111\rangle), \qquad |W\rangle = \tfrac{1}{\sqrt{3}}(|001\rangle + |010\rangle + |100\rangle)"
+            value="\begin{gathered} |\text{GHZ}\rangle = \tfrac{1}{\sqrt{2}}(|000\rangle + |111\rangle) \\ |W\rangle = \tfrac{1}{\sqrt{3}}(|001\rangle + |010\rangle + |100\rangle) \end{gathered}"
             display
           />
           <p>
@@ -777,9 +827,30 @@ export default function MultiQubitSystem({ page = 0 }) {
             decides how the state fails, and error correction is largely the
             business of choosing shapes that fail gracefully.
           </p>
+          <p>
+            Break both in Fig. 8, which measures q2. First predict: which state
+            keeps a pair? With GHZ picked, press each q2 reads branch and read
+            entanglement left: 0.00 both times. Press W: the q2 reads 0 branch,
+            67% of the time, leaves entanglement 1.00, and the q2 reads 1
+            branch leaves 0.00.
+          </p>
         </Prose>
 
         <Rail>
+          <Figure
+            id="ghzw"
+            label="Measure one qubit, and see what is left"
+            caption="Press either outcome and read the bottom line of the branch. GHZ leaves nothing, at either outcome. W leaves a maximally entangled pair two times in three, and the unlucky third is the case where the single 1 happened to be on the qubit you measured."
+          >
+            <GhzVsW />
+          </Figure>
+
+          <Takeaway>
+            Entangled is not one property. GHZ shares one correlation among all
+            its qubits and breaks completely when one is lost. W spreads it
+            across pairs and keeps a Bell pair two times in three.
+          </Takeaway>
+
           <RealWorld title="GHZ states are how machines are graded">
             <p>
               Preparing a large GHZ state and confirming it is genuinely entangled
@@ -789,23 +860,8 @@ export default function MultiQubitSystem({ page = 0 }) {
               pair. Published records are in the tens of qubits.
             </p>
           </RealWorld>
-
-          <Takeaway>
-            Entangled is not one property. GHZ shares one correlation among all
-            its qubits and breaks completely when one is lost. W spreads it
-            across pairs and keeps a Bell pair two times in three.
-          </Takeaway>
         </Rail>
         </Split>
-
-        <Figure
-          id="ghzw"
-          label="Measure one qubit, and see what is left"
-          wide
-          caption="Press either outcome and read the bottom line of the branch. GHZ leaves nothing, at either outcome. W leaves a maximally entangled pair two times in three, and the unlucky third is the case where the single 1 happened to be on the qubit you measured."
-        >
-          <GhzVsW />
-        </Figure>
 
         <SelfCheck
           question="A three qubit state shows a bar of two thirds on every qubit. Is it a W state?"
@@ -820,20 +876,20 @@ export default function MultiQubitSystem({ page = 0 }) {
         id="part-toffoli"
         index={9}
         eyebrow="Universality, made concrete"
-        title="Hardware has one and two qubit gates, and that is enough"
-        lede="A three qubit gate is not a thing a machine can do. Here is what happens to it on the way to the chip."
+        title="One and two qubit gates are enough"
+        lede="What happens to a three qubit gate on a machine that only has one and two qubit gates? It is rebuilt from them, and here is the bill."
       >
         <Split lean>
         <Prose>
           <p>
             The Toffoli gate flips its target when both of its controls are 1.
-            It is the workhorse of reversible arithmetic, and every quantum
-            adder is built from it.
+            It is the workhorse of reversible arithmetic, and most quantum
+            adders are built from it.
           </p>
           <p>
-            No machine has one. Hardware offers gates on one qubit and gates on
-            two, and nothing else, so a Toffoli in your circuit is a request
-            that the compiler has to fill.
+            Most machines do not have one. Their hardware offers gates on one
+            qubit and gates on two, and nothing else, so a Toffoli in your
+            circuit is a request that the compiler has to fill.
           </p>
           <p>
             It can, and that is the content of universality: a small set of
@@ -847,7 +903,7 @@ export default function MultiQubitSystem({ page = 0 }) {
             produce, and only the last gate brings it back in line.
           </p>
           <p>
-            T is the phase gate that multiplies the |1⟩ amplitude by e^(iπ/4),
+            T is the phase gate that multiplies the |1⟩ amplitude by e<sup>iπ/4</sup>,
             an eighth of a turn, and T† is its inverse. The decomposition uses
             seven of them, four T and three T†.
           </p>
@@ -857,6 +913,15 @@ export default function MultiQubitSystem({ page = 0 }) {
             magnitude, so the T count of a circuit is the number quoted when
             people estimate what a fault tolerant algorithm will cost. That
             number starts here, with decompositions like this one.
+          </p>
+          <p>
+            Fig. 9, below, opens with both controls at 1 and all fifteen gates
+            applied: Where the register is now reads |111⟩, the same as one
+            Toffoli. Press Back once and it reads |101⟩, a state one Toffoli
+            never produces from this input. Predict how far back you must go
+            before the register is not a basis state at all; by the fifth press
+            it reads in a superposition, mid decomposition. Then read the
+            table under it: Agree? says yes on all four control settings.
           </p>
         </Prose>
 
@@ -896,8 +961,8 @@ export default function MultiQubitSystem({ page = 0 }) {
         id="part-traps"
         index={10}
         eyebrow="The chapter on one page"
-        title="Every gate on one input, and the claims the chapter made"
-        lede="The five gates side by side, then each claim in a line with what it rests on."
+        title="Five gates on one input, and every claim"
+        lede="Which of these two qubit gates actually entangle? Pick each gate in Fig. 10 and read Does it entangle?. Before you press SWAP, predict its answer from part 05. Then each claim of the chapter in a line, with what it rests on."
       >
         <Figure
           id="catalogue"

@@ -204,7 +204,7 @@
         "Measurement"
       ],
       "answer": "H + CNOT",
-      "explanation": "A Hadamard puts the control qubit into superposition, then a CNOT links the two qubits into a Bell state.",
+      "explanation": "A Hadamard puts the control qubit into superposition, then a CNOT links the two qubits into a Bell state. X or Z on its own is tempting, but a gate that acts on one qubit can never entangle two. Measurement does the opposite: it spends entanglement rather than making it.",
       "drill": {
         "type": "circuit",
         "prompt": "Build the Bell state (|01⟩ + |10⟩)/√2, where the two bits always disagree.",
@@ -277,7 +277,7 @@
         "The qubits must stay physically connected"
       ],
       "answer": "Each local outcome is random, so the receiver sees only noise until results are compared classically",
-      "explanation": "Measuring your half of a Bell pair gives a uniformly random bit no matter what the other party does. The correlation is real, but extracting it requires comparing both records over an ordinary channel, which respects the speed of light."
+      "explanation": "Measuring your half of a Bell pair gives a uniformly random bit no matter what the other party does. The correlation is real, but extracting it requires comparing both records over an ordinary channel, which respects the speed of light. The tempting answer, that the correlation is too weak, is wrong: in Φ+ the two Z results match every single time."
     },
     {
       "question": "Which circuit on |00⟩ leaves the two qubits NOT entangled?",

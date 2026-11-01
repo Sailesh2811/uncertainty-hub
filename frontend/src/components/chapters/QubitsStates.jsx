@@ -117,7 +117,7 @@ export default function QubitsStates({ page = 0 }) {
         index={1}
         eyebrow="Start from what you have"
         title="A bit is a physical thing, not a number"
-        lede="Before anything quantum, it helps to be clear about the ordinary case. The differences only show up against it."
+        lede="What is a bit, physically? The question sounds too simple to ask. The answer is what every difference in this chapter is measured against."
       >
         <Split>
         <Prose>
@@ -139,6 +139,11 @@ export default function QubitsStates({ page = 0 }) {
             The noise margin is the reason you can copy a digital file many
             times without slowly damaging it. A small disturbance is ignored unless it
             is large enough to cross the threshold.
+          </p>
+          <p>
+            Flip the bit in Fig. 1 a few times and watch the trace. The voltage
+            jumps from one band to the other and never rests in the strip marked
+            as having no legal value. That strip is the whole trick.
           </p>
         </Prose>
 
@@ -185,7 +190,7 @@ export default function QubitsStates({ page = 0 }) {
           answer={
             <>
               <p>
-                <b>Neither.</b> 1.4 V sits in the gap the figure marks as
+                <b>None of those.</b> 1.4 V sits in the gap the figure marks as
                 having no legal value. Circuits are built so the wire only
                 passes through that gap on its way between the two bands and
                 never rests there. A wire stuck at 1.4 V is a fault, not a
@@ -209,7 +214,7 @@ export default function QubitsStates({ page = 0 }) {
         index={2}
         eyebrow="What we are actually talking about"
         title="Three things that really are qubits"
-        lede="A qubit is any physical system with two clean, well separated states that you can prepare, control and measure. The hardware can look very different, but the mathematics is the same."
+        lede="Which physical things count as a qubit? Any system with two clean, well separated states that you can prepare, control and measure. The hardware can look very different, but the mathematics is the same."
       >
         <Split lean>
         <Prose>
@@ -230,6 +235,13 @@ export default function QubitsStates({ page = 0 }) {
             pulse target the bottom two levels without also exciting the third.
             If the gaps were all the same, the pulse would not know which two
             levels you meant to use.
+          </p>
+          <p>
+            Before reading on, find the two states in use in each panel of
+            Fig. 2: the bottom two rungs of the ladder, up or down for the
+            spin, horizontal or vertical for the photon. Everything from part
+            03 onward applies to all three without change, which is why this
+            chapter never has to pick one.
           </p>
         </Prose>
 
@@ -296,7 +308,7 @@ export default function QubitsStates({ page = 0 }) {
         index={3}
         eyebrow="The notation, built up"
         title="A state is two numbers"
-        lede="A single qubit is described by two amplitudes. The notation looks new, but the idea is compact."
+        lede="If a qubit is not simply 0 and not simply 1, what do you write down? Two numbers. The notation looks new, but the idea is compact."
       >
         <Split>
         <div>
@@ -337,6 +349,11 @@ export default function QubitsStates({ page = 0 }) {
             from |0⟩ towards |1⟩. Part 08 gives θ its full meaning. The slider
             opens at θ = 64°, where α sits at 0.85 while P(0) reads 0.72. Nudge
             it and watch the two numbers move at different rates.
+          </p>
+          <p>
+            Then make a prediction before you touch the presets. At an even
+            split, P(0) is 0.5. What does α read there? Press Even split and
+            check the column against your guess.
           </p>
         </Prose>
         </div>
@@ -412,6 +429,12 @@ export default function QubitsStates({ page = 0 }) {
             when it makes amplitudes for wrong answers cancel and amplitudes for
             right answers reinforce.
           </p>
+          <p>
+            Fig. 4 lets you do this with two waves. Drag the offset to 180° and
+            the sum line goes flat. Drag it back to 0° and the meter reads 100%.
+            Then look at the right-hand column, which squares first: whatever
+            you do with the slider, it never moves.
+          </p>
         </Prose>
 
         <Rail>
@@ -471,7 +494,7 @@ export default function QubitsStates({ page = 0 }) {
         index={5}
         eyebrow="From amplitudes to predictions"
         title="Squaring, and why the numbers must total one"
-        lede="The rule that connects the state to what you actually see is one line long, and its shape is not arbitrary."
+        lede="How does a pair of amplitudes turn into something you can see? The rule is one line long, and its shape is not arbitrary."
       >
         <Split>
         <div>
@@ -502,6 +525,11 @@ export default function QubitsStates({ page = 0 }) {
             <MathText value="|\alpha|^2 + |\beta|^2 = 1" /> whether you like it
             or not. The squares built on the two legs are the two
             probabilities, and their areas add to 1 at every tilt.
+          </p>
+          <p>
+            Check that claim in Fig. 5. Drag θ from one end to the other and
+            watch the two squares trade area. At no setting does the total under
+            them leave 1.00.
           </p>
           <p>
             One thing this rule does <em>not</em> say is what happens to the
@@ -600,15 +628,16 @@ export default function QubitsStates({ page = 0 }) {
         index={6}
         eyebrow="The one piece of new arithmetic"
         title="Numbers that carry a direction"
-        lede="So far, amplitudes have been ordinary numbers on a line. In general, quantum states need amplitudes with both size and direction."
+        lede="A sign gives two directions. Why would an amplitude need more? Because real interference is not all or nothing, and a number on a line cannot do anything in between."
       >
         <Split>
         <Prose>
           <p>
             On a number line there are exactly two directions, forwards and
             backwards. That was enough to show cancellation, since <b>+0.7</b>
-            and <b>−0.7</b> add to nothing. But two directions only allow two
-            extremes, full reinforcement or full cancellation. Quantum
+            and <b>−0.7</b> add to nothing. But with only two directions, two
+            routes of the same size can only fully reinforce or fully cancel.
+            Quantum
             amplitudes need every direction in a plane, so that interference
             can vary smoothly between those two extremes.
           </p>
@@ -630,6 +659,12 @@ export default function QubitsStates({ page = 0 }) {
             1 <b>turns</b> an amplitude without changing its length, which
             leaves every probability alone. That fact will matter when we talk
             about phase.
+          </p>
+          <p>
+            Try it in Fig. 6. Set the angle to 90° and the squared length reads
+            2.00, which is the classical answer for two paths of length 1. Now
+            turn it to 0° and then to 180°, and watch the same two arrows give
+            4.00 and then nothing.
           </p>
         </Prose>
 
@@ -735,7 +770,7 @@ export default function QubitsStates({ page = 0 }) {
         index={7}
         eyebrow="The part that is invisible until it isn't"
         title="Phase: the information probabilities cannot see"
-        lede="A complex amplitude has a size and an angle. The shared angle of both amplitudes does not matter. The angle between them does."
+        lede="If squaring throws the angle away, does it matter at all? Two answers. The shared angle of both amplitudes does not. The angle between them does."
       >
         <Split lean>
         <Prose>
@@ -757,6 +792,13 @@ export default function QubitsStates({ page = 0 }) {
             but it decides what happens when the two amplitudes later interfere.
             It is information that the current measurement cannot see, but a
             later operation can use.
+          </p>
+          <p>
+            Fig. 7 shows both at once. Watch the left dial for a while: both
+            hands turn together and nothing in the readout changes. Then drag
+            the angle on the right dial from 180° down to 0°. The state changes
+            name, from |−⟩ to |+⟩, and the two probabilities under the dials
+            stay at 0.50 the whole way.
           </p>
         </Prose>
 
@@ -820,7 +862,7 @@ export default function QubitsStates({ page = 0 }) {
         index={8}
         eyebrow="Putting it on a map"
         title="The Bloch sphere"
-        lede="A normalised single-qubit state has two meaningful free numbers. Those two numbers can be drawn as a point on a sphere."
+        lede="Two complex amplitudes hold four real numbers. Where do two of them go, and what does the picture that is left look like?"
       >
         <Split lean>
         <div>
@@ -850,6 +892,11 @@ export default function QubitsStates({ page = 0 }) {
             particular, notice that walking
             round the equator changes the state without moving either
             probability at all.
+          </p>
+          <p>
+            The picture is worth reading carefully now, because every gate in
+            the next lesson, <LessonLink id="single_gates" />, is a turn of
+            this sphere.
           </p>
         </Prose>
         </div>
@@ -964,14 +1011,14 @@ export default function QubitsStates({ page = 0 }) {
         index={9}
         eyebrow="The cost of looking"
         title="Measurement gives you one bit and destroys the rest"
-        lede="A qubit can be prepared in many possible states. A measurement returns a single 0 or 1. After that, the original state is gone."
+        lede="What does one measurement hand you, and what does it cost? One bit, and the state that produced it."
       >
         <Split lean>
         <Prose>
           <p>
-            Part 05 gave you the Born rule and then owed you something. It said
-            what a measurement <em>returns</em> and said nothing about what a
-            measurement <em>does</em>. This part gives the short answer.
+            Part 05 gave the Born rule, which says what a measurement{' '}
+            <em>returns</em>. It said nothing about what a measurement{' '}
+            <em>does</em> to the qubit. This part gives the short answer.
           </p>
           <p>
             Here is the imbalance that makes quantum computing hard. You can
@@ -1139,7 +1186,7 @@ export default function QubitsStates({ page = 0 }) {
           },
           {
             k: 'More than one qubit',
-            v: 'Everything here was one qubit, and the Bloch sphere does not survive the jump. Two qubits need four amplitudes, and no picture of two spheres can hold them. That gap is where entanglement lives, and it comes once gates and measurement are in place.',
+            v: <>Everything here was one qubit, and the Bloch sphere does not survive the jump. Two qubits need four amplitudes, and no picture of two spheres can hold them. That gap is where entanglement lives, and <LessonLink id="entanglement" /> takes it up once gates and measurement are in place.</>,
           },
           {
             k: 'Other questions to ask',
@@ -1147,7 +1194,7 @@ export default function QubitsStates({ page = 0 }) {
           },
           {
             k: 'What goes wrong',
-            v: 'Real qubits lose their phase to the environment within microseconds to milliseconds, depending on the hardware. Decoherence and error correction are the whole reason this is an engineering problem and not a solved one.',
+            v: 'Real qubits lose their phase to the environment, in anything from microseconds to seconds depending on the hardware. Decoherence and error correction are the whole reason this is an engineering problem and not a solved one.',
           },
         ]}
       >

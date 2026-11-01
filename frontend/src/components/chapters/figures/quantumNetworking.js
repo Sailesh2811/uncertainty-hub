@@ -45,7 +45,7 @@ export const FIBRE_DB_PER_KM = 0.2
 
 /** Attenuation choices worth comparing, all in dB/km. */
 export const CHANNEL_OPTIONS = [
-  { id: 'telecom', label: 'Telecom fibre, 1550 nm', db: 0.2, note: 'The best silica fibre there is, and the wavelength the whole industry is built around.' },
+  { id: 'telecom', label: 'Telecom fibre, 1550 nm', db: 0.2, note: 'Standard silica fibre, and the wavelength the whole industry is built around.' },
   { id: 'oband', label: 'Fibre at 1310 nm', db: 0.35, note: 'Where many quantum emitters actually emit, which is why frequency conversion is a subfield.' },
   { id: 'ultralow', label: 'Ultra-low-loss fibre', db: 0.14, note: 'The best fibre ever drawn. Note how little it moves the answer: the problem is the exponent, not the constant.' },
 ]
@@ -235,8 +235,23 @@ export function purifyLadder(f0, rounds = 4) {
   return rows
 }
 
-/** Fidelity a teleported qubit needs to beat any classical strategy. */
+/**
+ * Fidelity a teleported qubit needs to beat any classical strategy. This is a
+ * bar for the state that arrives, not for the pair it was sent through.
+ */
 export const CLASSICAL_TELEPORT_BOUND = 2 / 3
+
+/**
+ * Average fidelity of a qubit teleported through a Werner pair of fidelity F
+ * (Horodecki, Horodecki and Horodecki 1999): (2F + 1)/3. It equals the
+ * classical 2/3 at exactly F = 1/2, so for these pairs the line that decides
+ * whether teleporting beats a classical strategy is the same F = 1/2 that
+ * decides whether purification helps. Comparing F itself to 2/3 asks too much
+ * of the pair.
+ */
+export function teleportFidelity(f) {
+  return (2 * f + 1) / 3
+}
 
 /* -- Part 4: the one application that already works --------- */
 
@@ -389,7 +404,7 @@ export const NET_CLAIMS = [
     id: 'amplify',
     claim: 'A quantum signal can be boosted along the way, the same as any other signal.',
     holds: false,
-    why: 'Amplifying means reading a weak signal and emitting a strong copy of it, and no-cloning forbids the copy. This is not an engineering gap that better amplifiers close. It is why the loss in the first figure runs all the way to the far end with nothing interrupting it, and why every other part of this chapter exists.',
+    why: 'Amplifying means turning a weak signal into a strong copy of it, and no-cloning forbids the copy. This is not an engineering gap that better amplifiers close. It is why the loss in the first figure runs all the way to the far end with nothing interrupting it, and why every other part of this chapter exists.',
   },
   {
     id: 'faster',
@@ -419,6 +434,6 @@ export const NET_CLAIMS = [
     id: 'memory',
     claim: 'The hard part of a quantum network is the photon source.',
     holds: false,
-    why: 'Sources are good and getting better. The hard part is the memory: a repeater has to hold entanglement while a neighbouring segment keeps trying, which means a coherence time longer than the classical heralding latency of the link. That single requirement is what separates the two rungs of the stage table that exist from the four that do not.',
+    why: 'Sources are good and getting better. The hard part is the memory: a repeater has to hold entanglement while a neighbouring segment keeps trying, which means a coherence time longer than the classical heralding latency of the link. That single requirement is what separates the three rungs of the stage table that have been demonstrated from the three that have not.',
   },
 ]

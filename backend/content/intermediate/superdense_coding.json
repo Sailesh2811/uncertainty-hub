@@ -101,7 +101,7 @@
       },
       "steps": [
         "Compare the four stage-2 states written out in full.",
-        "Check that no two of them share a common term with the same sign.",
+        "Check that any two of them either share no terms (a Φ against a Ψ) or share both terms with one sign matching and one opposite, so their overlap adds to zero.",
         "Orthogonal states can be told apart with certainty, never probabilistically.",
         "Predict what would happen if two encodings produced the same Bell state."
       ]
@@ -117,7 +117,7 @@
         "1 classical bit using 1 qubit"
       ],
       "answer": "2 classical bits using 1 qubit",
-      "explanation": "Alice transmits 2 classical bits by sending only 1 physical qubit, leveraging a pre-shared EPR entangled state.",
+      "explanation": "Alice delivers 2 classical bits by sending 1 qubit, using a Bell pair shared in advance. Counting the pair, two qubits cross the room in total, which makes \"2 classical bits using 2 qubits\" tempting; the protocol's claim is about what is sent after the message exists, and that is one qubit.",
       "drill": {
         "type": "order",
         "prompt": "Put the superdense coding protocol in order, from first to last.",
@@ -157,7 +157,7 @@
         "Hadamard gate"
       ],
       "answer": "Z gate",
-      "explanation": "Applying a Z gate to Alice's half of the EPR state (|00⟩ + |11⟩)/√2 maps the state to |Φ-⟩ = (|00⟩ - |11⟩)/√2, which encodes the message '10'.",
+      "explanation": "Z on Alice's half of Φ+ = (|00⟩ + |11⟩)/√2 gives Φ− = (|00⟩ − |11⟩)/√2, which is the message 10. X is the tempting wrong answer: it encodes 01, not 10.",
       "drill": {
         "type": "circuit",
         "prompt": "Start from |00⟩. Make the pair Φ+ = (|00⟩ + |11⟩)/√2, then apply Alice’s encoding for the message 10 to her qubit, q0.",
@@ -213,7 +213,7 @@
         "Nothing, the message is readable directly"
       ],
       "answer": "A joint Bell measurement (CNOT followed by H on control, then measurement)",
-      "explanation": "Bob runs the entanglement circuit in reverse (CNOT then H) to map the four Bell states back to the four basis states |00⟩, |01⟩, |10⟩, and |11⟩ before measuring."
+      "explanation": "Bob runs the entanglement circuit in reverse (CNOT then H) to map the four Bell states back to the four basis states |00⟩, |01⟩, |10⟩, and |11⟩ before measuring. A Hadamard on both qubits alone does not undo the CNOT, so the pair stays entangled and the readout stays random."
     },
     {
       "question": "Alice and Bob have no shared pair. Alice prepares a qubit in |0⟩, applies her usual encoding gate for her two bits, and sends it to Bob. How much of the message can Bob recover?",
@@ -224,13 +224,13 @@
         "Nothing, because his decoder needs two qubits"
       ],
       "answer": "One bit: the bit encoded with X arrives, and the bit encoded with Z is lost",
-      "explanation": "On a lone qubit, X flips |0⟩ to |1⟩, which a measurement can see. Z only changes a phase, and a phase on a lone qubit is invisible to every measurement. So Bob confuses 00 with 10 and 01 with 11. The shared pair is what makes the second bit exist.",
+      "explanation": "On a lone qubit prepared in |0⟩, X flips it to |1⟩, which a measurement can see. Z only puts an overall sign on |0⟩ or |1⟩, a global phase, which no measurement can see. So Bob confuses 00 with 10 and 01 with 11. The shared pair is what makes the second bit exist.",
       "drill": {
         "type": "numeric",
         "prompt": "With no shared pair, Alice encodes on a lone qubit prepared in |0⟩ and sends it. How many of her two bits can Bob recover?",
         "answer": 1,
         "tolerance": 0.01,
-        "explanation": "The bit encoded with X flips the qubit, which a measurement sees. The bit encoded with Z changes only a phase, which no measurement of a lone qubit can see. One bit of two arrives."
+        "explanation": "The bit encoded with X flips the qubit, which a measurement sees. The bit encoded with Z adds only a global phase, an overall sign on |0⟩ or |1⟩, which no measurement can see. One bit of two arrives."
       }
     },
     {

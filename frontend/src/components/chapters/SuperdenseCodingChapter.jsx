@@ -115,7 +115,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
       <ChapterCover
         lessonId="superdense_coding"
         title="Superdense Coding"
-        lede="Send one qubit, deliver two classical bits. The entanglement lesson showed that this works. This chapter shows how the receiver actually reads it, what happens when the entanglement is missing or imperfect, why two bits is a ceiling rather than a starting point, and what an eavesdropper gets from the one thing that travels."
+        lede="Send one qubit, deliver two classical bits. Entanglement showed that this works. This chapter shows how the receiver actually reads it, what happens when the entanglement is missing or imperfect, why two bits is a ceiling rather than a starting point, and what an eavesdropper gets from the one thing that travels."
         meta={RECORD}
       >
         <div className="chapter-outcomes">
@@ -137,7 +137,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
         index={1}
         eyebrow="Three moments, not one"
         title="What is shared, what travels, and when"
-        lede="Almost every wrong reading of this protocol is a timing mistake. The order of events is most of the understanding."
+        lede="If one qubit can only ever give one bit, how does one qubit deliver two? Almost every wrong answer to that is a timing mistake, so start with the order of events."
       >
         <Split>
         <Prose>
@@ -166,11 +166,19 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
             and only then can he read anything.
           </p>
           <p>
+            Check the order in Fig. 1 before reading on. Predict how many
+            qubits Bob holds at the very first step, then click Long before:
+            Bob holds already shows one, and In transit shows nothing. Click
+            The transmission and one qubit is in transit, once. Click Finally
+            and Bob holds two.
+          </p>
+          <p>
             Count what crossed the room across the whole story and it is two
             qubits, not one. The useful part is that the first one was sent
             before the message existed, at a quiet moment when bandwidth was
             cheap. That is a real advantage, and it is a different claim from
-            the headline.
+            the headline. Every later part of this lesson leans on keeping
+            these three moments apart.
           </p>
         </Prose>
 
@@ -209,8 +217,8 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
         id="part-encode"
         index={2}
         eyebrow="Alice's half of the work"
-        title="Four local gates reach four globally different states"
-        lede="She touches one wire. The pair as a whole lands somewhere completely different, and her own qubit shows nothing."
+        title="One local gate, four different pair states"
+        lede="Alice touches one wire. How can that move the pair as a whole to a completely different state, while her own qubit shows nothing?"
       >
         <Split>
         <Prose>
@@ -224,8 +232,16 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
           <p>
             Alice picks one of four gates for her wire: nothing for 00, X for
             01, Z for 10, or Z followed by X for 11. Each one moves the pair to
-            a different Bell state, and part 04 of the entanglement lesson already showed that
-            these four are perfectly distinguishable from one another.
+            a different Bell state, and <LessonLink id="entanglement" /> showed
+            that these four are orthogonal, so one measurement can tell them
+            apart with certainty.
+          </p>
+          <p>
+            Try it in Fig. 2. Pick 10 and find its row: Alice applies Z, and
+            the pair becomes Φ−, with amplitudes +0.71 |00⟩ and −0.71 |11⟩.
+            Now guess what the two bars under the table will do when you press
+            Take the gate back off. Press it, and press it again: both bars
+            read no state of its own, with the gate and without it.
           </p>
           <p>
             Two things about that are worth saying slowly.
@@ -278,7 +294,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
             },
             {
               do: 'Z flips the sign of any amplitude where its qubit is 1. Here that is the |11⟩ term only.',
-              why: 'From the gates lesson: Z leaves the |0⟩ amplitude alone and negates the |1⟩ one. On the pair it reaches the terms where Alice\'s wire is 1.',
+              why: 'From Single Qubit Gates: Z leaves the |0⟩ amplitude alone and negates the |1⟩ one. On the pair it reaches the terms where Alice\'s wire is 1.',
             },
             {
               do: 'The pair becomes 0.71 |00⟩ − 0.71 |11⟩, which is Φ−.',
@@ -286,14 +302,14 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
             },
             {
               do: 'Check Alice\'s own qubit: both terms still have squared amplitude 0.5, so it is a fair coin exactly as before.',
-              why: 'This is the point. The sign is a relationship between the two halves and is invisible in either half alone, which is what the measurement lesson said about phase, at two qubit scale.',
+              why: 'This is the point. The sign is a relationship between the two halves and is invisible in either half alone: the same kind of hidden sign Qubits and Quantum States showed for one qubit, now spread across two.',
             },
           ]}
           answer={
             <span>
               Z changes no probability anywhere and still moves the pair to a
-              perfectly distinguishable state. The superposition lesson called this invisible
-              now, decisive later; here the later step is Bob's decoder.
+              perfectly distinguishable state. <LessonLink id="superposition" /> called
+              this invisible now and decisive later; here the later step is Bob's decoder.
             </span>
           }
         />
@@ -310,11 +326,11 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
       <Part
         id="part-decode"
         index={3}
-        eyebrow="The part the entanglement lesson skipped"
+        eyebrow="The step Entanglement only asserted"
         title="Bob runs the entangling circuit backwards"
-        lede="A joint measurement on two qubits sounds like new machinery. It is a CNOT, a Hadamard, and two ordinary readouts."
+        lede="How does Bob tell four Bell states apart? Not with new machinery: a CNOT, a Hadamard, and two ordinary readouts."
       >
-        <Split lean>
+        <Split>
         <Prose>
           <p>
             <LessonLink id="entanglement" /> said Bob can distinguish the four Bell states because they
@@ -335,11 +351,18 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
             wires in the usual way.
           </p>
           <p>
-            Watch the entanglement while this happens, because it is the clearest
-            part of the figure. The pair is maximally entangled right up to the
-            CNOT, which is where it comes apart. After that the two wires are
-            ordinary classical bits waiting to be read, and the final measurement
-            has no randomness left in it at all.
+            The pair is maximally entangled right up to the CNOT, which is where
+            it comes apart. After the CNOT, q1 is already a definite bit; after
+            the H, q0 is too, and the final measurement has no randomness left
+            in it at all.
+          </p>
+          <p>
+            Watch that happen in Fig. 3. Pick 11 and click Bob receives: two
+            bars are live, because the pair is still a Bell state. Predict how
+            many will be live after the CNOT, then click CNOT q0 to q1. Still
+            two, but both labels now start with the same digit, which is q1.
+            Click H on q0 and a single bar stands at 1.00; Read both wires
+            shows q0 = 1 and q1 = 1.
           </p>
           <p>
             One warning that will save you an hour of debugging. Read Bob's two
@@ -348,9 +371,22 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
             numbered qubit first, so message 01 produces the label |10⟩. Nothing
             is scrambled, the printing order just runs the other way.
           </p>
+          <p>
+            These same two gates, CNOT then H, are the sender&apos;s Bell
+            measurement in <LessonLink id="quantum_teleportation" />, so this
+            decoder is one you will use again.
+          </p>
         </Prose>
 
         <Rail>
+          <Figure
+            id="decode"
+            label="Unbuilding the pair, one gate at a time"
+            caption="Choose what Alice sent and step through Bob's three actions. Two bars are live while the state is a Bell state, and the CNOT is where the pair separates. By the last step one bar stands at 1.00 and both wires are certain."
+          >
+            <BellDecoder />
+          </Figure>
+
           <RealWorld title="This is the hard step in a real experiment">
             <p>
               With photons, a complete Bell measurement cannot be done with beam
@@ -370,15 +406,6 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
         </Rail>
         </Split>
 
-        <Figure
-          id="decode"
-          label="Unbuilding the pair, one gate at a time"
-          wide
-          caption="Choose what Alice sent and step through Bob's three actions. Two bars are live while the state is a Bell state, and the CNOT is where the pair separates. By the last step one bar stands at 100% and both wires are certain."
-        >
-          <BellDecoder />
-        </Figure>
-
         <SelfCheck
           question="Why can Bob not start decoding before Alice's qubit arrives?"
           answer="Because the first gate of the decoder is a CNOT between the two halves, and he only holds one of them. Every step of the decoder acts on both wires at once, which is the formal version of the statement that the message lives in the relationship rather than in either qubit."
@@ -393,7 +420,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
         index={4}
         eyebrow="End to end"
         title="The whole protocol, run for real"
-        lede="Four stages, one qubit in transit, and a result that is certain rather than likely."
+        lede="Does a superdense channel need many shots, like every measurement so far? Four stages, one qubit in transit, and a result that is certain rather than likely."
       >
         <Split lean>
         <Prose>
@@ -405,6 +432,12 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
           <p>
             The figure runs it on the same engine the sandbox uses, so the
             circuit is one you can rebuild there and get identical numbers from.
+          </p>
+          <p>
+            Before you press anything in Fig. 4, predict how many of 200 shots
+            return the message 10. Then press Run 200 more a few times, and try
+            the other three messages. Shots that returned the message reads 200
+            of 200 every time, and the three wrong bars stay at 0.
           </p>
           <p>
             One feature is worth calling out because it goes against the habit
@@ -457,8 +490,8 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
         id="part-control"
         index={5}
         eyebrow="The control experiment"
-        title="Take the entanglement away and count what is left"
-        lede="The protocol fails in two different ways depending on how you break it, and the more interesting failure delivers exactly one bit."
+        title="Remove the pair and count what is left"
+        lede="What does the shared pair actually contribute? Take it away and the protocol fails in two different ways, and the more interesting failure still delivers exactly one bit."
       >
         <Split>
         <Prose>
@@ -471,9 +504,10 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
             Take away the pair entirely, so Alice simply prepares a qubit from
             |0⟩, encodes on it, and sends it. Bob still learns something: her X
             gate flips the qubit, and a flip is visible on a lone qubit, so the
-            bit she encoded with X arrives. Her Z gate changed only a phase, and
-            the measurement lesson established that a phase on a lone qubit is invisible to
-            any measurement. That bit is gone.
+            bit she encoded with X arrives. Her Z gate acts on a qubit that is
+            |0⟩ or |1⟩, so all it adds is an overall sign, a global phase, and{' '}
+            <LessonLink id="qubits_states" /> showed that no measurement can
+            see a global phase. That bit is gone.
           </p>
           <p>
             One bit out of two. That number is not an accident of this
@@ -492,12 +526,20 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
             crash and does not warn. It quietly returns noise that looks exactly
             like a working protocol on a bad day.
           </p>
+          <p>
+            Fig. 5 opens on No pair at all. Before you read the readout, look
+            down the table: the rows for 00 and 10 are the same, 0.50 under 00
+            and 0.50 under 10, and Bits that actually arrive reads 1.00 of 2.
+            Now predict what Two qubits, not entangled will do, then click it.
+            Every row spreads 0.25 across all four answers, and the readout
+            falls to 0.00 of 2. Click A shared Bell pair last, for the diagonal.
+          </p>
         </Prose>
 
         <Figure
           id="control"
           label="The same circuit, with the pair removed"
-          caption="Each table is what Bob reads for each of Alice's four messages. The top choice is diagonal, which is a working channel. The others are not: one delivers a single bit and the other delivers a uniform mess that carries nothing at all."
+          caption="The table shows what Bob reads for each of Alice's four messages. With A shared Bell pair it is diagonal, which is a working channel. No pair at all delivers a single bit, and Two qubits, not entangled delivers a uniform spread that carries nothing at all."
         >
           <NeedsEntanglement />
         </Figure>
@@ -518,7 +560,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
 
         <SelfCheck
           question="With no shared pair, which of Alice's four messages does Bob confuse with which?"
-          answer="He confuses 00 with 10, and 01 with 11. Those pairs differ only in the bit encoded by Z, which is invisible on a lone qubit. The bit encoded by X survives, so he can always tell the first pair from the second."
+          answer="He confuses 00 with 10, and 01 with 11. Those pairs differ only in the bit encoded by Z, which adds nothing but a global phase to a lone qubit in |0⟩ or |1⟩. The bit encoded by X survives, so he can always tell the first pair from the second."
         />
       </Part>
       )}
@@ -530,7 +572,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
         index={6}
         eyebrow="What an eavesdropper gets"
         title="The qubit that travels carries nothing"
-        lede="It is the only thing crossing the room, so it is the obvious thing to steal. Stealing it is worth exactly zero bits, in every basis."
+        lede="The travelling qubit is the only thing crossing the room. What does an eavesdropper who steals it learn? Exactly zero bits, in every basis."
       >
         <Split>
         <Prose>
@@ -550,6 +592,12 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
             travelling qubit. This is not a claim that decoding is hard. It is a
             claim that the four cases are the same object, and no measurement
             distinguishes identical objects.
+          </p>
+          <p>
+            Play Eve in Fig. 6. Pick the question you think will leak the most,
+            Is it + or −? or Anything in between, and compare the four rows.
+            Every entry reads 0.500, every arrow length reads 0.000, and the
+            line under the bars says all four rows are identical.
           </p>
           <p>
             Two consequences follow. The practical one is a security property
@@ -606,7 +654,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
         index={7}
         eyebrow="The ceiling"
         title="Two bits is the limit, not the beginning"
-        lede="Doubling the capacity of a qubit sounds like the first step of a series. It is the last one."
+        lede="If a shared pair doubles what one qubit carries, does more entanglement double it again? No: doubling is the last step, not the first."
       >
         <Split>
         <Prose>
@@ -616,9 +664,9 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
             of classical information. It carries one bit.
           </p>
           <p>
-            That is Holevo's bound, and part 05 is a demonstration of it: with no
+            That is Holevo's bound, and part 05 showed it in one case: with no
             shared pair, one qubit delivered exactly one of Alice's two bits. The
-            reason is the one the measurement lesson gave. The extra description is real, and a
+            reason is the one <LessonLink id="measurement" /> gave. The extra description is real, and a
             measurement returns one outcome, and there is a hard limit on how
             much a distribution over outcomes can tell you about which state was
             prepared.
@@ -632,6 +680,12 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
             buys more bits. It does not. Two is a ceiling, for any protocol and
             any amount of shared entanglement, and superdense coding sits exactly
             on it.
+          </p>
+          <p>
+            Before you look at Fig. 7, decide where the bar for One qubit, three
+            bits ought to stop. Then click the three choices in turn: the first
+            bar ends at 1 bit, the second at 2 bits on the dashed line, and the
+            third is marked never.
           </p>
           <p>
             Saturating a bound is a stronger result than beating one. It means
@@ -700,8 +754,8 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
         id="part-quality"
         index={8}
         eyebrow="With a real pair"
-        title="An imperfect pair degrades the message smoothly"
-        lede="No laboratory has a perfect Bell pair. The good news is that the failure is gradual and the formula is one line."
+        title="An imperfect pair degrades smoothly"
+        lede="No laboratory has a perfect Bell pair. How much is a degraded one worth? The failure is gradual, and the formula is one line."
       >
         <Split>
         <Prose>
@@ -712,14 +766,20 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
           </p>
           <p>
             The answer is unusually clean. If the pair has entanglement C, on
-            the scale the entanglement lesson used where 1 is a perfect Bell pair, Bob reads
-            the correct message with probability
+            the scale <LessonLink id="entanglement" /> used where 1 is a perfect
+            Bell pair, Bob reads the correct message with probability
           </p>
           <MathText value="P(\text{correct}) = \frac{1 + C}{2}" display />
           <p>
             Nothing falls off a cliff and there is no threshold to cross. A pair
             at half strength delivers three quarters of the messages. Losing
             entanglement costs you accuracy in exact proportion.
+          </p>
+          <p>
+            Test the formula in Fig. 8. Click 15° and predict Bob&apos;s chance
+            before you read it: How entangled the pair is reads 0.500, and
+            Chance Bob reads the message reads 75.0%, the same as (1 + C) / 2.
+            Then click useless and read 0.000 and 50.0%.
           </p>
           <p>
             The lower end is where the chapter joins up. At C = 0 the success
@@ -770,8 +830,8 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
         id="part-duality"
         index={9}
         eyebrow="The other direction"
-        title="Superdense coding and teleportation are the same trade, reversed"
-        lede="One spends a qubit to move classical bits. The other spends classical bits to move a qubit. Both spend a pair."
+        title="Teleportation is the same trade, reversed"
+        lede="Superdense coding spends a qubit to move two classical bits. What does the trade look like run the other way? It is teleportation, and both spend a pair."
       >
         <Split lean>
         <Prose>
@@ -804,6 +864,12 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
             neither sends anything faster than light, because in each case
             something has to physically travel after the message exists.
           </p>
+          <p>
+            Use Fig. 9 to check that claim. Click Superdense coding, then
+            Teleportation, and compare rows one and three: they swap. The
+            shaded rows, Shared in advance, The pair afterwards and Faster than
+            light?, read the same on both sides.
+          </p>
         </Prose>
 
         <Rail>
@@ -829,7 +895,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
           id="duality"
           label="The same trade, both ways round"
           wide
-          caption="The shaded rows are the ones the two protocols agree on: what is shared, what is left of it, and the answer about light speed. Rows one and three are the ones that swap over, and they are the whole of the difference."
+          caption="The shaded rows are the ones the two protocols agree on: what is shared, what is left of it, and the answer about light speed. Rows one and three swap over, which is the trade itself; the other unshaded rows are how each side carries it out."
         >
           <ResourceDuality />
         </Figure>
@@ -847,14 +913,14 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
         id="part-traps"
         index={10}
         eyebrow="The chapter on one page"
-        title="The protocol in one table, and the claims the chapter made"
-        lede="Every message followed from end to end, then each claim in a line with what it rests on."
+        title="Four messages end to end, and every claim"
+        lede="Which column of Fig. 10 should match the message, and how can a correct table look broken? Follow all four messages end to end, then each claim in a line with what it rests on."
       >
         <Figure
           id="catalogue"
           label="Four messages, end to end"
           wide
-          caption="The last column is the first column, on every row. Then press the second button and watch the table appear to break: a ket writes q1 before q0, so message 01 prints as |10⟩. That is the single most likely way to convince yourself a correct implementation is broken."
+          caption="The last column is the first column, on every row. Then press The same result as a ket label and watch the table appear to break: a ket writes q1 before q0, so message 01 prints as |10⟩. That is the single most likely way to convince yourself a correct implementation is broken."
         >
           <SuperdenseTable />
         </Figure>

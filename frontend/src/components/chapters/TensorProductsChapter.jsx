@@ -61,7 +61,7 @@ const RECORD = [
 ]
 
 const RECAP = [
-  { claim: '(a, b) ⊗ (c, d) = (ac, ad, bc, bd). The four entries are the amplitudes of |00⟩, |01⟩, |10⟩, |11⟩.', rests: 'Multiply every entry of the first by every entry of the second, first index outside (Fig. 1).' },
+  { claim: '(a, b) ⊗ (c, d) = (ac, ad, bc, bd). The four entries are the amplitudes of |00⟩, |01⟩, |10⟩, |11⟩.', rests: 'Multiply every entry of the first by every entry of the second; the first vector\'s entry picks the top or bottom half (Fig. 1).' },
   { claim: 'n qubits need 2ⁿ amplitudes; 30 qubits need 1,073,741,824.', rests: 'Each extra qubit doubles the length. n separate qubits need only 2n numbers (Fig. 2).' },
   { claim: 'A ⊗ B is the block matrix whose block (i, j) is A[i][j] · B. X on the first qubit is X ⊗ I.', rests: 'The same entry by entry rule as for vectors (Fig. 3).' },
   { claim: '(A ⊗ B)(|a⟩ ⊗ |b⟩) = A|a⟩ ⊗ B|b⟩ and (A ⊗ B)(C ⊗ D) = AC ⊗ BD.', rests: 'Check one entry of each side. So gates on different qubits can be applied one at a time (Fig. 4).' },
@@ -107,9 +107,10 @@ export default function TensorProductsChapter({ page = 0 }) {
         index={1}
         eyebrow="Two vectors"
         title="Every entry times every entry"
-        lede="The tensor product of a two-entry vector and a two-entry vector is a four-entry vector. Its entries are all the products of one entry from each."
+        lede="Each of two qubits is a column of two numbers. What single column describes the pair? A column of four, whose entries are all the products of one entry from each."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             A qubit state is a column of two numbers, its amplitudes. Take two
@@ -133,7 +134,7 @@ export default function TensorProductsChapter({ page = 0 }) {
             qubit. These are the numbers 0, 1, 2, 3 written in binary. The
             basis state with label 01 is written |01⟩, and it is |0⟩ ⊗ |1⟩:
           </p>
-          <MathText value="|0\rangle \otimes |1\rangle \;=\; \begin{pmatrix} 1 \\ 0 \end{pmatrix} \otimes \begin{pmatrix} 0 \\ 1 \end{pmatrix} \;=\; \begin{pmatrix} 0 \\ 1 \\ 0 \\ 0 \end{pmatrix} \;=\; |01\rangle" display />
+          <MathText value="|0\rangle \otimes |1\rangle = \begin{pmatrix} 1 \\ 0 \end{pmatrix} \otimes \begin{pmatrix} 0 \\ 1 \end{pmatrix} = \begin{pmatrix} 0 \\ 1 \\ 0 \\ 0 \end{pmatrix} = |01\rangle" display />
           <p>
             A short way to write |0⟩ ⊗ |1⟩ is |0⟩|1⟩, or just |01⟩. All three
             mean the same column.
@@ -144,18 +145,24 @@ export default function TensorProductsChapter({ page = 0 }) {
             how to write things down, not a fact about the qubits. Part 07
             says which wire of this app's circuit tools it is.
           </p>
+          <p>
+            Fig. 1 opens on θ1 = 45° and θ2 = 0°, which is |+⟩ ⊗ |0⟩. Before
+            you read the table, guess which of its four cells are zero. Then
+            check: ac · |00⟩ and bc · |10⟩ read 0.707, and the other two read
+            0.000, because d = 0.00 and every product that uses d vanishes.
+            Now set both sliders to 45°. Stacking the two columns would give
+            0.707 four times; the table gives 0.500 in every cell, the
+            amplitudes of |+⟩ ⊗ |+⟩. After you answer the self check below,
+            set First θ1 to 90° and Second θ2 to 0° to find your answer in
+            the table.
+          </p>
+          <p>
+            Every two-qubit state in the lessons ahead, including the Bell
+            states of <LessonLink id="entanglement" />, is a column of four
+            amplitudes on these labels.
+          </p>
         </Prose>
 
-        <Figure
-          id="kron"
-          label="A multiplication table"
-          caption="Set the first qubit to (cos θ1, sin θ1) and the second to (cos θ2, sin θ2). The table holds every product of one entry from each. Read it row by row and you get the four amplitudes of |00⟩, |01⟩, |10⟩, |11⟩, drawn as bars. At θ1 = 45° and θ2 = 0° the state is |+⟩ ⊗ |0⟩: 0.707 on 00 and 10, zero on the rest."
-        >
-          <TensorVectors />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="A product of two real states"
           question="Compute (0.6, 0.8) ⊗ |+⟩, where |+⟩ = (0.707, 0.707). Check that the squares add to 1."
@@ -166,18 +173,27 @@ export default function TensorProductsChapter({ page = 0 }) {
           ]}
           answer={<p>The state is (0.424, 0.424, 0.566, 0.566) on the labels 00, 01, 10, 11. The squares add to 1 because they are 0.36 and 0.64, each split in half: the lengths of the two factors multiply.</p>}
         />
+        </div>
 
         <Rail>
-          <Trap
-            claim="The tensor product of (a, b) and (c, d) is (a, b, c, d): the two columns stacked."
-            truth="Stacking gives the wrong length for more qubits and the wrong numbers. The entries are products, ac, ad, bc, bd, because each one is the amplitude of a joint outcome of both qubits."
-          />
+          <Figure
+            id="kron"
+            label="A multiplication table"
+            caption="Set the first qubit to (cos θ1, sin θ1) and the second to (cos θ2, sin θ2). The table holds every product of one entry from each. Read it row by row and you get the four amplitudes of |00⟩, |01⟩, |10⟩, |11⟩, drawn as bars. At θ1 = 45° and θ2 = 0° the state is |+⟩ ⊗ |0⟩: 0.707 on 00 and 10, zero on the rest."
+          >
+            <TensorVectors />
+          </Figure>
 
           <Takeaway>
             (a, b) ⊗ (c, d) = (ac, ad, bc, bd). The entries belong to the
             labels 00, 01, 10, 11, with the first character for the first
             qubit.
           </Takeaway>
+
+          <Trap
+            claim="The tensor product of (a, b) and (c, d) is (a, b, c, d): the two columns stacked."
+            truth="Stacking gives the wrong length for more qubits and the wrong numbers. The entries are products, ac, ad, bc, bd, because each one is the amplitude of a joint outcome of both qubits."
+          />
         </Rail>
         </Split>
 
@@ -195,9 +211,10 @@ export default function TensorProductsChapter({ page = 0 }) {
         index={2}
         eyebrow="Dimensions"
         title="Each qubit doubles the length"
-        lede="Two entries times two entries gives four. Add a third qubit and four times two gives eight. The length of the column doubles with every qubit."
+        lede="How long is the column for three qubits, or for thirty? Two entries times two gives four, four times two gives eight, and every further qubit doubles the length again."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             The tensor product works for columns of any length. A column of
@@ -225,18 +242,16 @@ export default function TensorProductsChapter({ page = 0 }) {
             and the <LessonLink id="multi_qubit_system" /> lesson puts it to
             use with real gates.
           </p>
+          <p>
+            Fig. 2 opens at n = 30, the case worked below: Amplitudes 2ⁿ
+            reads 1,073,741,824, Separate qubits 2n reads 60, and the memory
+            reads 16 GiB. Guess the memory at 31 qubits before you move
+            anything. Then step Qubits n up to 31: 32 GiB, double, while the
+            separate count only grows from 60 to 62. Drag on to 40 for 16
+            TiB, the number the worked example ends on, and to 50 for 16 PiB.
+          </p>
         </Prose>
 
-        <Figure
-          id="dimension"
-          label="How many numbers n qubits need"
-          caption="Drag the number of qubits n. The solid line is 2ⁿ, the amplitudes of a general state; the dashed line is 2n, the numbers needed when each qubit is separate. The vertical scale counts doublings, so 2ⁿ is a straight line. At n = 30 the general state has 1,073,741,824 amplitudes and needs 16 GiB."
-        >
-          <TensorDimension />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Thirty qubits"
           question="How many amplitudes does a 30-qubit state have, and how much memory does it need at 16 bytes per amplitude?"
@@ -247,8 +262,17 @@ export default function TensorProductsChapter({ page = 0 }) {
           ]}
           answer={<p>About a billion amplitudes and 16 GiB, the memory of a good laptop. Forty qubits would need 16 TiB.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="dimension"
+            label="How many numbers n qubits need"
+            caption="Drag the number of qubits n. The solid line is 2ⁿ, the amplitudes of a general state; the dashed line is 2n, the numbers needed when each qubit is separate. The vertical scale counts doublings, so 2ⁿ is a straight line. At n = 30 the general state has 1,073,741,824 amplitudes and needs 16 GiB."
+          >
+            <TensorDimension />
+          </Figure>
+
           <RealWorld title="Why big simulations stop">
             A program that stores the whole column, a state-vector simulator,
             runs out of memory somewhere in the 40s of qubits even on large
@@ -278,9 +302,10 @@ export default function TensorProductsChapter({ page = 0 }) {
         index={3}
         eyebrow="Two matrices"
         title="A gate on one qubit of two is a 4 × 4 matrix"
-        lede="Matrices combine by the same rule as vectors: every entry of the first times the whole second."
+        lede="How do you write a gate that acts on one qubit of two? As a 4 × 4 matrix, built by the same rule as vectors: every entry of the first matrix times the whole second."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             A gate on one qubit is a 2 × 2 matrix. A gate on two qubits must be
@@ -306,18 +331,17 @@ export default function TensorProductsChapter({ page = 0 }) {
             diagonal blocks. The two matrices are different, so the order of
             the factors matters.
           </p>
+          <p>
+            Fig. 3 opens on X ⊗ I, the matrix above. Find the column headed
+            |01⟩: its only 1 sits in row ⟨11|, so X ⊗ I sends |01⟩ to |11⟩.
+            That is the worked example below, read straight off the table.
+            Now predict where the 1s go when X acts on the second qubit
+            instead, then choose A (first) = I and B (second) = X. The result
+            is I ⊗ X, with X in both diagonal blocks and zeros in the shaded
+            ones.
+          </p>
         </Prose>
 
-        <Figure
-          id="blocks"
-          label="A ⊗ B in four blocks"
-          caption="Pick A for the first qubit and B for the second. The 4 × 4 result is cut into four 2 × 2 blocks, and block (i, j) is A[i][j] times all of B. The shaded blocks are the off-diagonal ones. X ⊗ I puts I in the shaded blocks; I ⊗ X puts X in the plain ones."
-        >
-          <TensorBlocks />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="X ⊗ I on |01⟩"
           question="Apply X ⊗ I to |01⟩ = (0, 1, 0, 0). Which basis state comes out?"
@@ -328,17 +352,26 @@ export default function TensorProductsChapter({ page = 0 }) {
           ]}
           answer={<p>X ⊗ I takes |01⟩ to |11⟩: the first qubit flips from 0 to 1 and the second stays 1, as "X on the first qubit" says it should.</p>}
         />
+        </div>
 
         <Rail>
-          <Trap
-            claim="X on the first qubit is just X; there is no need for a 4 × 4 matrix."
-            truth="The state of two qubits is a column of four, and only a 4 × 4 matrix acts on it. X ⊗ I is that matrix. It says what happens to the second qubit too: nothing."
-          />
+          <Figure
+            id="blocks"
+            label="A ⊗ B in four blocks"
+            caption="Pick A for the first qubit and B for the second. The 4 × 4 result is cut into four 2 × 2 blocks, and block (i, j) is A[i][j] times all of B. The shaded blocks are the off-diagonal ones. X ⊗ I puts I in the shaded blocks; I ⊗ X puts X in the plain ones."
+          >
+            <TensorBlocks />
+          </Figure>
 
           <Takeaway>
             A ⊗ B is the block matrix with blocks A[i][j] · B. A one-qubit gate G
             on the first of two qubits is G ⊗ I; on the second it is I ⊗ G.
           </Takeaway>
+
+          <Trap
+            claim="X on the first qubit is just X; there is no need for a 4 × 4 matrix."
+            truth="The state of two qubits is a column of four, and only a 4 × 4 matrix acts on it. X ⊗ I is that matrix. It says what happens to the second qubit too: nothing."
+          />
         </Rail>
         </Split>
 
@@ -355,10 +388,11 @@ export default function TensorProductsChapter({ page = 0 }) {
         id="part-mixed-product"
         index={4}
         eyebrow="The product rule"
-        title="Gates on different qubits can be applied one at a time"
-        lede="Multiplying A ⊗ B into a product state gives the same column as acting on each qubit first and combining after."
+        title="Gates on separate qubits act one at a time"
+        lede="Do you have to build the whole 4 × 4 matrix to apply gates on different qubits? No. Multiplying A ⊗ B into a product state gives the same column as acting on each qubit first and combining after."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             The rule that makes tensor products useful is called the mixed
@@ -377,8 +411,9 @@ export default function TensorProductsChapter({ page = 0 }) {
           <MathText value="(A \otimes B)\,(C \otimes D) \;=\; AC \otimes BD" display />
           <p>
             This is why a circuit diagram can draw gates on separate wires
-            independently. X on the first qubit followed by H on the second is
-            (X ⊗ I)(I ⊗ H) = X ⊗ H, and either order gives the same result.
+            independently. Matrices act from right to left, so X on the first
+            qubit followed by H on the second is (I ⊗ H)(X ⊗ I) = X ⊗ H. The
+            other order, (X ⊗ I)(I ⊗ H), gives X ⊗ H too.
           </p>
           <p>
             Not every two-qubit gate splits like this. CNOT flips the second
@@ -388,18 +423,18 @@ export default function TensorProductsChapter({ page = 0 }) {
             above. CNOT sends the product |+⟩ ⊗ |0⟩ to (|00⟩ + |11⟩)/√2, and
             the worked example shows that is not a product.
           </p>
+          <p>
+            Fig. 4 opens on the first line of the worked example below: A = X,
+            B = H, and both inputs |0⟩. Both sets of bars read 0.707 on |10⟩
+            and |11⟩, and Largest difference reads 0.000. Pick other gates and
+            inputs, and predict whether the two sides can ever disagree; the
+            difference stays 0.000. Then choose Gate CNOT with |a⟩ = |+⟩ and
+            |b⟩ = |0⟩. The bars read 0.707 on |00⟩ and |11⟩, the factor test
+            of the output reads 0.500, and Output is a product state reads
+            no: the rest of the worked example, done by the figure.
+          </p>
         </Prose>
 
-        <Figure
-          id="rule"
-          label="Both sides of the rule"
-          caption="Pick gates A and B and input states |a⟩ and |b⟩. The left bars are the 4 × 4 matrix A ⊗ B times the column |a⟩ ⊗ |b⟩. The right bars apply each gate to its own qubit and combine after. They always agree. Switch to CNOT with inputs |+⟩ and |0⟩: the output fails the factor test, so no pair of one-qubit gates could have made it."
-        >
-          <TensorRule />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="(X ⊗ H) on |00⟩, and CNOT on |+⟩|0⟩"
           question="Compute (X ⊗ H)|00⟩ with the product rule. Then show that (0.707, 0, 0, 0.707), the output of CNOT on |+⟩|0⟩, is not (a, b) ⊗ (c, d) for any numbers."
@@ -411,18 +446,27 @@ export default function TensorProductsChapter({ page = 0 }) {
           ]}
           answer={<p>(X ⊗ H)|00⟩ = (0, 0, 0.707, 0.707). The Bell state (0.707, 0, 0, 0.707) has no factors, so CNOT is not A ⊗ B for any one-qubit A and B.</p>}
         />
+        </div>
 
         <Rail>
-          <Trap
-            claim="(A ⊗ B)(C ⊗ D) = AC ⊗ BD means the order of gates never matters."
-            truth="It means gates on different qubits can be reordered. Two gates on the same qubit still multiply in order: AC is not CA in general."
-          />
+          <Figure
+            id="rule"
+            label="Both sides of the rule"
+            caption="Pick gates A and B and input states |a⟩ and |b⟩. The left bars are the 4 × 4 matrix A ⊗ B times the column |a⟩ ⊗ |b⟩. The right bars apply each gate to its own qubit and combine after. They always agree. Switch to CNOT with inputs |+⟩ and |0⟩: the output fails the factor test of part 06, so no pair of one-qubit gates could have made it."
+          >
+            <TensorRule />
+          </Figure>
 
           <Takeaway>
             (A ⊗ B)(|a⟩ ⊗ |b⟩) = A|a⟩ ⊗ B|b⟩ and (A ⊗ B)(C ⊗ D) = AC ⊗ BD.
             Gates on different qubits act independently. CNOT is not a tensor
             product.
           </Takeaway>
+
+          <Trap
+            claim="(A ⊗ B)(C ⊗ D) = AC ⊗ BD means the order of gates never matters."
+            truth="It means gates on different qubits can be reordered. Two gates on the same qubit still multiply in order: AC is not CA in general."
+          />
         </Rail>
         </Split>
 
@@ -439,10 +483,11 @@ export default function TensorProductsChapter({ page = 0 }) {
         id="part-product-states"
         index={5}
         eyebrow="Product states"
-        title="Most states of two qubits are not two separate qubits"
-        lede="A product state is one that can be written as one qubit's state tensored with the other's. Some states are; most are not."
+        title="Most two-qubit states are not products"
+        lede="Can every two-qubit state be split into one qubit's state tensored with the other's? The ones that can are called product states. Most cannot."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             A two-qubit state is a product state when it equals (a, b) ⊗ (c, d)
@@ -461,7 +506,7 @@ export default function TensorProductsChapter({ page = 0 }) {
             mixes |00⟩ and |01⟩: cos θ|00⟩ + sin θ|01⟩. That is |0⟩ ⊗ (cos θ, sin θ)
             for every θ, a product state each time. The second mixes |00⟩ and
             |11⟩: cos θ|00⟩ + sin θ|11⟩. This one is a product only at θ = 0°,
-            90° and 180°, where it is |00⟩ or ±|11⟩. At every other angle it
+            90° and 180°, where it is |00⟩, |11⟩ and −|00⟩. At every other angle it
             cannot be split, by the same argument as the Bell state in part 04.
           </p>
           <p>
@@ -470,18 +515,21 @@ export default function TensorProductsChapter({ page = 0 }) {
             pick four amplitudes at random and the result is almost never a
             product. Part 06 gives the exact test.
           </p>
+          <p>
+            Fig. 5 opens on cos θ|00⟩ + sin θ|11⟩ at θ = 30°: the bars read
+            0.866 and 0.500, the factor test value of part 06 reads 0.433, and
+            Product state reads no. Predict where the curve touches zero, then
+            drag Angle θ: the value reads 0.000, and Product state yes, only
+            at 0°, 90° and 180°. Choose Mix |00⟩ and |01⟩ and drag again. The
+            value never leaves 0.000.
+          </p>
+          <p>
+            The entangled states are what <LessonLink id="entanglement" />{' '}
+            puts to work. To check the worked example below on a figure,
+            press the preset |+⟩|+⟩ on Fig. 6 in the next part.
+          </p>
         </Prose>
 
-        <Figure
-          id="family"
-          label="Two families, one test value"
-          caption="Choose which two labels to mix and drag θ. The bars are the four amplitudes; the curve is the factor test value α00 α11 − α01 α10 of part 06, which is zero exactly for product states. Mixing |00⟩ and |01⟩ keeps it at zero for every θ. Mixing |00⟩ and |11⟩ gives ½ sin 2θ, zero only at 0°, 90° and 180°: 0.433 at 30°."
-        >
-          <TensorFamily />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Is (½, ½, ½, ½) a product?"
           question="Find one-qubit states (a, b) and (c, d) whose tensor product is (0.5, 0.5, 0.5, 0.5), if they exist."
@@ -491,17 +539,26 @@ export default function TensorProductsChapter({ page = 0 }) {
           ]}
           answer={<p>(½, ½, ½, ½) = |+⟩ ⊗ |+⟩, a product state. Each qubit is in |+⟩ on its own.</p>}
         />
+        </div>
 
         <Rail>
-          <Trap
-            claim="A state with all four amplitudes nonzero must be entangled."
-            truth="(½, ½, ½, ½) has all four nonzero and is |+⟩ ⊗ |+⟩. What matters is how the four numbers relate to each other, which part 06 makes exact."
-          />
+          <Figure
+            id="family"
+            label="Two families, one test value"
+            caption="Choose which two labels to mix and drag θ. The bars are the four amplitudes; the curve is the factor test value α00 α11 − α01 α10 of part 06, which is zero exactly for product states. Mixing |00⟩ and |01⟩ keeps it at zero for every θ. Mixing |00⟩ and |11⟩ gives ½ sin 2θ, zero only at 0°, 90° and 180°: 0.433 at 30°."
+          >
+            <TensorFamily />
+          </Figure>
 
           <Takeaway>
             A product state is (a, b) ⊗ (c, d). A state that is not a product
             state is entangled, and most two-qubit states are entangled.
           </Takeaway>
+
+          <Trap
+            claim="A state with all four amplitudes nonzero must be entangled."
+            truth="(½, ½, ½, ½) has all four nonzero and is |+⟩ ⊗ |+⟩. What matters is how the four numbers relate to each other, which part 06 makes exact."
+          />
         </Rail>
         </Split>
 
@@ -519,9 +576,10 @@ export default function TensorProductsChapter({ page = 0 }) {
         index={6}
         eyebrow="The factor test"
         title="One number says whether a state factors"
-        lede="For two qubits, a single number built from the four amplitudes is zero for product states and nonzero for every entangled state."
+        lede="Is there a quick test for whether four amplitudes factor, without hunting for the factors? Yes. One number built from them is zero for every product state and nonzero for every entangled state."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Write the four amplitudes as two rows: (α00, α01) for first qubit
@@ -551,18 +609,17 @@ export default function TensorProductsChapter({ page = 0 }) {
             not 0, so it is entangled. The <LessonLink id="entanglement" />{' '}
             lesson shows what that means when the qubits are measured.
           </p>
+          <p>
+            Fig. 6 opens on the first state of the worked example below,
+            (0.36, 0.48, 0.48, 0.64). It reads 0.000, the verdict factors,
+            and the factors (0.600, 0.800) ⊗ (0.600, 0.800). Guess what
+            changing one sign does, then drag α11 to −0.64: the value reads
+            −0.461 and the verdict turns to does not factor. Press Bell Φ+ for
+            0.500, and ½, ½, ½, −½ for the −0.500 at the end of the worked
+            example.
+          </p>
         </Prose>
 
-        <Figure
-          id="factor"
-          label="The factor test on any four amplitudes"
-          caption="Choose a preset or set the four amplitudes yourself; the figure scales them to length 1. The readout gives α00 α11 − α01 α10. When it is zero the figure splits the state into its two factors, using a nonzero row as the second qubit. The Bell state gives 0.500 and does not factor; (0.36, 0.48, 0.48, 0.64) gives 0 and splits into (0.6, 0.8) ⊗ (0.6, 0.8)."
-        >
-          <TensorFactor />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Test, then factor"
           question="Test (0.36, 0.48, 0.48, 0.64) and, if it factors, find the factors. Then test (½, ½, ½, −½)."
@@ -574,8 +631,17 @@ export default function TensorProductsChapter({ page = 0 }) {
           ]}
           answer={<p>(0.36, 0.48, 0.48, 0.64) = (0.6, 0.8) ⊗ (0.6, 0.8). (½, ½, ½, −½) gives −½ and is entangled, even though every amplitude has the same size.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="factor"
+            label="The factor test on any four amplitudes"
+            caption="Choose a preset or set the four amplitudes yourself; the figure scales them to length 1. The readout gives α00 α11 − α01 α10. When it is zero the figure splits the state into its two factors, using a nonzero row as the second qubit. The Bell state gives 0.500 and does not factor; (0.36, 0.48, 0.48, 0.64) gives 0 and splits into (0.6, 0.8) ⊗ (0.6, 0.8)."
+          >
+            <TensorFactor />
+          </Figure>
+
           <RealWorld title="How entangled, not only whether">
             The size of the same number measures how entangled a state is.
             Twice its size, 2|α00 α11 − α01 α10|, is called the concurrence of
@@ -605,9 +671,10 @@ export default function TensorProductsChapter({ page = 0 }) {
         index={7}
         eyebrow="Ordering"
         title="Which qubit is written first"
-        lede="The same two qubits can be written in two orders. Textbooks and Qiskit chose differently, and this app follows Qiskit."
+        lede="A textbook and a simulator give different columns for the same two qubits. Which one is wrong? Neither: they write the qubits in opposite orders, and this app follows Qiskit."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             So far the first qubit was written on the left. With qubits named
@@ -643,18 +710,15 @@ export default function TensorProductsChapter({ page = 0 }) {
             CNOT of part 04, controlled by the first qubit, is a CNOT with
             control q1 and target q0.
           </p>
+          <p>
+            Fig. 7 opens on the worked example below: q0 = |+⟩ and q1 = |1⟩ in
+            the textbook order, and Nonzero labels reads 01, 11. Predict the
+            labels in the other order, then choose Qiskit (q0 right). Nonzero
+            labels now reads 10, 11, and Left character changes from q0 to
+            q1. The bars move; the qubits do not.
+          </p>
         </Prose>
 
-        <Figure
-          id="order"
-          label="One state, two orders"
-          caption="Choose a state for q0 and one for q1, then switch the order. The physical state does not change, but the column does: the labels 01 and 10 swap meaning. With q0 = |+⟩ and q1 = |1⟩ the textbook column has 0.707 on 01 and 11; Qiskit's has 0.707 on 10 and 11."
-        >
-          <TensorOrdering />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="q0 in |+⟩, q1 in |1⟩, both ways"
           question="Write the column for q0 = |+⟩ and q1 = |1⟩ in the textbook order and in Qiskit's order."
@@ -666,18 +730,27 @@ export default function TensorProductsChapter({ page = 0 }) {
           ]}
           answer={<p>Textbook (0, 0.707, 0, 0.707) on 01 and 11; Qiskit (0, 0, 0.707, 0.707) on 10 and 11. Same state, different columns.</p>}
         />
+        </div>
 
         <Rail>
-          <Trap
-            claim="If the simulator says the outcome 01 is likely, q0 was 0 and q1 was 1."
-            truth="In this app q0 is the rightmost character, so 01 means q1 = 0 and q0 = 1. Reading it the textbook way swaps the two qubits."
-          />
+          <Figure
+            id="order"
+            label="One state, two orders"
+            caption="Choose a state for q0 and one for q1, then switch the order. The physical state does not change, but the column does: the labels 01 and 10 swap meaning. With q0 = |+⟩ and q1 = |1⟩ the textbook column has 0.707 on 01 and 11; Qiskit's has 0.707 on 10 and 11."
+          >
+            <TensorOrdering />
+          </Figure>
 
           <Takeaway>
             Textbooks write |q0 q1⟩; Qiskit and this app write |q1 q0⟩, so q0 is
             the rightmost character of a label. X on q0 is X ⊗ I in one order
             and I ⊗ X in the other.
           </Takeaway>
+
+          <Trap
+            claim="If the simulator says the outcome 01 is likely, q0 was 0 and q1 was 1."
+            truth="In this app q0 is the rightmost character, so 01 means q1 = 0 and q0 = 1. Reading it the textbook way swaps the two qubits."
+          />
         </Rail>
         </Split>
 
@@ -694,8 +767,8 @@ export default function TensorProductsChapter({ page = 0 }) {
         id="part-recap"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
-        lede="Seven claims, each next to the rule or the figure that supports it."
+        title="Every claim, and what it rests on"
+        lede="Where does each claim of the chapter come from? Seven claims, each next to the rule or the figure that supports it."
       >
         <Split>
         <div className="fig-nm-recap">

@@ -179,10 +179,9 @@ export function Prose({ solo = false, children }) {
  * The two columns are rarely the same height, and with both started at the
  * top the shorter one used to leave a block of bare page under itself. So the
  * shorter column sticks below the lesson bar while the taller one scrolls
- * past, as long as it fits on screen: a sticky column taller than the
- * viewport would hide its own bottom until the part ended. Which column that
- * is depends on the width and on what a figure is showing, so it is measured,
- * not declared.
+ * past; if it is itself taller than the screen it scrolls to its end first
+ * and holds there (see useStickyColumn). Which column that is depends on the
+ * width and on what a figure is showing, so it is measured, not declared.
  *
  * `lean` shifts the balance toward the prose for the parts whose right column
  * is a small diagram or a stack of margin cards rather than an instrument.
@@ -194,7 +193,8 @@ export function Split({ lean = false, children }) {
     <div
       ref={ref}
       className={`chapter-split${lean ? ' is-lean' : ''}`}
-      data-stick={stick || undefined}
+      data-stick={stick?.side}
+      style={stick ? { '--stick-top': `${stick.top}px` } : undefined}
     >
       {children}
     </div>
@@ -205,30 +205,51 @@ export function Split({ lean = false, children }) {
 // scroll margin) with a little air below it. Kept in step with
 // `.chapter-split[data-stick]` in chapters.css.
 const STICK_TOP_PX = 96
+const STICK_BOTTOM_PX = 16
 const TWO_COLUMN_MIN_PX = 900
 
 /**
- * Which column of a two-column Split should stick: '1', '2' or null.
- * Null when the layout is one column, when the columns are within a few
- * lines of each other, or when the shorter one would not fit on screen.
+ * Which column of a two-column Split should stick, and where: `{ side, top }`
+ * with side '1' or '2', or null when the layout is one column or the columns
+ * are within a few lines of each other.
+ *
+ * A shorter column that fits under the lesson bar sticks there (top is
+ * STICK_TOP_PX). One taller than the screen used to be left alone, because
+ * pinned at the top it would hide its own bottom, and so about one Split in
+ * five still ended on a block of bare page. It now sticks by its bottom
+ * instead: top is negative by exactly the overhang, so the column scrolls
+ * normally until its last line is in view, then holds there while the longer
+ * column finishes. Heights are taken against the scroller, not the window,
+ * because the sticky offset is measured from the scroller's top.
  */
 function useStickyColumn(ref) {
   const [stick, setStick] = useState(null)
   useEffect(() => {
     const el = ref.current
     if (!el || typeof ResizeObserver === 'undefined' || typeof window === 'undefined') return undefined
+    const scroller = el.closest('.app-shell-content-scroll')
+    const update = (next) => setStick((prev) => (
+      prev?.side === next?.side && prev?.top === next?.top ? prev : next
+    ))
     const measure = () => {
       const cols = el.children
       if (cols.length !== 2 || window.innerWidth < TWO_COLUMN_MIN_PX) {
-        setStick(null)
+        update(null)
         return
       }
       const a = cols[0].offsetHeight
       const b = cols[1].offsetHeight
-      const room = window.innerHeight - STICK_TOP_PX - 16
+      if (Math.abs(a - b) < 80) {
+        update(null)
+        return
+      }
+      const view = scroller ? scroller.clientHeight : window.innerHeight
       const shorter = a < b ? a : b
-      if (Math.abs(a - b) < 80 || shorter > room) setStick(null)
-      else setStick(a < b ? '1' : '2')
+      const fits = shorter <= view - STICK_TOP_PX - STICK_BOTTOM_PX
+      update({
+        side: a < b ? '1' : '2',
+        top: fits ? STICK_TOP_PX : Math.round(view - shorter - STICK_BOTTOM_PX),
+      })
     }
     const ro = new ResizeObserver(measure)
     ro.observe(el)
