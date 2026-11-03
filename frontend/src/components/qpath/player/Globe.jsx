@@ -122,9 +122,13 @@ export default function Globe({
   const svgRef = useRef(null)
   const [dragging, setDragging] = useState(false)
   const draggable = typeof onChange === 'function'
-  const { lean, dial } = angles(point)
+  const { lean, dial } = angles(unit(point))
   const tip = project(point)
   const p0 = Math.round(probAlong(point, [0, 0, 1]) * 100)
+  // A point shorter than 1 has forgotten (unit 5): it is drawn inside the
+  // sphere, and the description says how far out it still is.
+  const reach = Math.hypot(point[0], point[1], point[2])
+  const reachNote = reach < 0.98 ? `, ${Math.round(reach * 100)} per cent of the way out` : ''
 
   function fromEvent(e) {
     const svg = svgRef.current
@@ -171,10 +175,10 @@ export default function Globe({
         'aria-valuemin': 0,
         'aria-valuemax': 180,
         'aria-valuenow': Math.round(lean),
-        'aria-valuetext': `lean ${Math.round(lean)} degrees from the north pole, dial ${Math.round(dial)} degrees: ${p0}% chance of 0, ${100 - p0}% chance of 1`,
+        'aria-valuetext': `lean ${Math.round(lean)} degrees from the north pole, dial ${Math.round(dial)} degrees${reachNote}: ${p0}% chance of 0, ${100 - p0}% chance of 1`,
         onKeyDown,
       }
-    : { role: 'img', 'aria-label': `${label}: lean ${Math.round(lean)} degrees, dial ${Math.round(dial)} degrees` }
+    : { role: 'img', 'aria-label': `${label}: lean ${Math.round(lean)} degrees, dial ${Math.round(dial)} degrees${reachNote}` }
 
   const north = project([0, 0, 1])
   const south = project([0, 0, -1])

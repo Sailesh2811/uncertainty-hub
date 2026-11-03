@@ -147,7 +147,7 @@ export const QPATH_CHAPTERS = [
     title: 'Four shadows, then eight',
     blurb: 'Every pattern of three qubits gets a bar. Spread the height around with H gates and see the picture a quantum computer works on.',
     minutes: 12,
-    status: 'soon',
+    status: 'open',
   },
   {
     id: 'one-qubit-steers-another',
@@ -156,7 +156,7 @@ export const QPATH_CHAPTERS = [
     title: 'One qubit steers another',
     blurb: 'The CNOT gate flips a qubit only when its neighbour says so. Build the Bell state from H and CNOT by hand.',
     minutes: 15,
-    status: 'soon',
+    status: 'open',
   },
   {
     id: 'why-it-cannot-be-copied',
@@ -165,7 +165,7 @@ export const QPATH_CHAPTERS = [
     title: 'Why it cannot be copied',
     blurb: 'Try to clone an unknown arrow with any gates you like, fail on purpose, and see exactly where the copy breaks.',
     minutes: 12,
-    status: 'soon',
+    status: 'open',
   },
   {
     id: 'teleportation',
@@ -174,7 +174,7 @@ export const QPATH_CHAPTERS = [
     title: 'Teleportation',
     blurb: 'Move a state across the screen with one entangled pair and two ordinary bits. You send the bits.',
     minutes: 15,
-    status: 'soon',
+    status: 'open',
   },
   // Unit 4
   {
@@ -184,7 +184,7 @@ export const QPATH_CHAPTERS = [
     title: 'A question answered in one try',
     blurb: 'Is the hidden rule balanced or constant? A classical reader asks twice. Pick the rule and watch the wrong paths cancel in one go.',
     minutes: 15,
-    status: 'soon',
+    status: 'open',
   },
   {
     id: 'searching-by-amplification',
@@ -193,7 +193,7 @@ export const QPATH_CHAPTERS = [
     title: 'Searching by amplification',
     blurb: 'Flip the sign of the answer, reflect everything about the average, repeat. Pump the right bar up until it peaks, then overshoot.',
     minutes: 15,
-    status: 'soon',
+    status: 'open',
   },
   {
     id: 'finding-a-rhythm',
@@ -202,7 +202,7 @@ export const QPATH_CHAPTERS = [
     title: 'Finding a rhythm',
     blurb: 'A striped pattern turns into sharp peaks after a Fourier step. Read the period off their spacing. This is the heart of breaking RSA.',
     minutes: 15,
-    status: 'soon',
+    status: 'open',
   },
   {
     id: 'what-it-is-bad-at',
@@ -211,7 +211,7 @@ export const QPATH_CHAPTERS = [
     title: 'What a quantum computer is bad at',
     blurb: 'One answer per run, no peeking at the amplitudes, no free speed-up. The limits, plainly, so the rest of the course stays honest.',
     minutes: 10,
-    status: 'soon',
+    status: 'open',
   },
   // Unit 5
   {
@@ -221,7 +221,7 @@ export const QPATH_CHAPTERS = [
     title: 'The arrow shrinks',
     blurb: 'Left alone, a qubit forgets. Watch the point sink into the globe and race a gate sequence against the clock.',
     minutes: 12,
-    status: 'soon',
+    status: 'open',
   },
   {
     id: 'read-errors',
@@ -230,7 +230,7 @@ export const QPATH_CHAPTERS = [
     title: 'Read errors',
     blurb: 'Some counts land in the wrong bin. See the histogram smear and work out the error rate from the spill.',
     minutes: 12,
-    status: 'soon',
+    status: 'open',
   },
   {
     id: 'three-copies-vote',
@@ -239,7 +239,7 @@ export const QPATH_CHAPTERS = [
     title: 'Three copies vote',
     blurb: 'Flip one of three qubits and let the majority put it back. The first error-correcting code, by hand.',
     minutes: 15,
-    status: 'soon',
+    status: 'open',
   },
   {
     id: 'where-qubits-live',
@@ -248,7 +248,7 @@ export const QPATH_CHAPTERS = [
     title: 'Where qubits live',
     blurb: 'Superconducting chips, trapped ions and arrays of atoms, as pictures, with a door into each 3D lab.',
     minutes: 12,
-    status: 'soon',
+    status: 'open',
   },
   // Unit 6
   {
@@ -258,7 +258,7 @@ export const QPATH_CHAPTERS = [
     title: 'Your first circuit',
     blurb: 'Open the Sandbox with a target state and build it from the gates you know.',
     minutes: 15,
-    status: 'soon',
+    status: 'open',
   },
   {
     id: 'your-first-program',
@@ -267,7 +267,7 @@ export const QPATH_CHAPTERS = [
     title: 'Your first program',
     blurb: 'Ten lines in the Compiler that make a Bell pair and count the shots.',
     minutes: 15,
-    status: 'soon',
+    status: 'open',
   },
   {
     id: 'where-next',
@@ -276,7 +276,7 @@ export const QPATH_CHAPTERS = [
     title: 'Where next',
     blurb: 'Every idea on this path has a course that goes deeper. Pick the one you want, or choose a specialisation below.',
     minutes: 8,
-    status: 'soon',
+    status: 'open',
   },
 ]
 
@@ -296,7 +296,7 @@ export const QPATH_TRACKS = [
         title: 'Data as arrows',
         blurb: 'Turn a number into an angle. One qubit holds one feature, and the encoding you pick decides what the circuit can see.',
         minutes: 12,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'a-circuit-that-learns',
@@ -304,7 +304,7 @@ export const QPATH_TRACKS = [
         title: 'A circuit that learns',
         blurb: 'Turn a dial until the output matches the label. You are the optimiser; then watch gradient descent do it.',
         minutes: 15,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'how-alike-are-two-states',
@@ -312,7 +312,7 @@ export const QPATH_TRACKS = [
         title: 'How alike are two states',
         blurb: 'The overlap of two arrows is a similarity score. That score is a kernel, and a kernel is a classifier.',
         minutes: 12,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'the-flat-landscape',
@@ -320,7 +320,7 @@ export const QPATH_TRACKS = [
         title: 'The flat landscape',
         blurb: 'Make the circuit bigger and the dial stops doing anything. Barren plateaus, and why depth is not free.',
         minutes: 12,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'what-is-honestly-faster',
@@ -328,7 +328,7 @@ export const QPATH_TRACKS = [
         title: 'What is honestly faster',
         blurb: 'Race the quantum learner against a plain one on the same data. Where it wins, where it ties, and what nobody knows yet.',
         minutes: 12,
-        status: 'soon',
+        status: 'open',
       },
     ],
   },
@@ -344,7 +344,7 @@ export const QPATH_TRACKS = [
         title: 'A clock made of a qubit',
         blurb: 'The hidden angle grows with time, faster in a stronger field. Wait, then measure, and the field is in the count.',
         minutes: 12,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'the-fringe-that-reads-a-field',
@@ -352,7 +352,7 @@ export const QPATH_TRACKS = [
         title: 'The fringe that reads a field',
         blurb: 'Split, wait, recombine. The Ramsey fringe, and where on it a sensor is most sensitive.',
         minutes: 15,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'noise-sets-the-limit',
@@ -360,7 +360,7 @@ export const QPATH_TRACKS = [
         title: 'Noise sets the limit',
         blurb: 'Every shot is a coin toss, so averaging a thousand shots narrows the answer by about thirty. The shot-noise limit.',
         minutes: 12,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'entangled-sensors',
@@ -368,7 +368,7 @@ export const QPATH_TRACKS = [
         title: 'Entangled sensors beat the average',
         blurb: 'Link the qubits and the angle grows N times faster. The Heisenberg limit, and the noise that eats it.',
         minutes: 12,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'sensors-in-the-wild',
@@ -376,7 +376,7 @@ export const QPATH_TRACKS = [
         title: 'Sensors in the wild',
         blurb: 'Diamond magnetometers, atomic clocks and gravimeters. What each one measures and the qubit inside it.',
         minutes: 12,
-        status: 'soon',
+        status: 'open',
       },
     ],
   },
@@ -392,7 +392,7 @@ export const QPATH_TRACKS = [
         title: 'Why molecules are hard',
         blurb: 'Every electron can be in every orbital at once, and the list of patterns doubles with each one. The same doubling you met in chapter 1.',
         minutes: 12,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'orbitals-become-qubits',
@@ -400,7 +400,7 @@ export const QPATH_TRACKS = [
         title: 'Orbitals become qubits',
         blurb: 'One qubit per orbital, on for occupied. Draw hydrogen with two qubits and see its ground state as a pair of bars.',
         minutes: 15,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'the-lowest-energy-wins',
@@ -408,7 +408,7 @@ export const QPATH_TRACKS = [
         title: 'The lowest energy wins',
         blurb: 'Turn a dial, measure the energy, keep the lower one. The variational idea, and the bond length it finds.',
         minutes: 15,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'from-energy-to-a-drug',
@@ -416,7 +416,7 @@ export const QPATH_TRACKS = [
         title: 'From energy to a drug',
         blurb: 'Binding is an energy difference. Compare two shapes of the same molecule and see which one sticks.',
         minutes: 12,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'how-big-a-machine',
@@ -424,7 +424,7 @@ export const QPATH_TRACKS = [
         title: 'How big a machine',
         blurb: 'Count the qubits and gates a real catalyst needs, against what exists today. Honest numbers, and what fault tolerance changes.',
         minutes: 12,
-        status: 'soon',
+        status: 'open',
       },
     ],
   },
@@ -440,7 +440,7 @@ export const QPATH_TRACKS = [
         title: 'A key nobody can copy',
         blurb: 'Send arrows in two bases, keep the ones where you both chose the same way. BB84, played by hand.',
         minutes: 15,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'eve-leaves-fingerprints',
@@ -448,7 +448,7 @@ export const QPATH_TRACKS = [
         title: 'Eve leaves fingerprints',
         blurb: 'Be the eavesdropper. Measure a qubit in flight and watch the errors you cannot help leaving behind.',
         minutes: 12,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'entangled-keys',
@@ -456,7 +456,7 @@ export const QPATH_TRACKS = [
         title: 'Entangled keys',
         blurb: 'Share a Bell pair instead of sending a qubit. Agreement is the key, and a Bell test is the alarm.',
         minutes: 12,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'what-shor-breaks',
@@ -464,7 +464,7 @@ export const QPATH_TRACKS = [
         title: 'What Shor breaks',
         blurb: 'The rhythm from chapter 16 factors a number. See which of the locks on the web fall to it and which do not.',
         minutes: 12,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'locks-built-for-after',
@@ -472,7 +472,7 @@ export const QPATH_TRACKS = [
         title: 'Locks built for after',
         blurb: 'A lattice problem no known quantum algorithm cracks. Post-quantum cryptography, with a small lattice to try.',
         minutes: 12,
-        status: 'soon',
+        status: 'open',
       },
     ],
   },
@@ -488,7 +488,7 @@ export const QPATH_TRACKS = [
         title: 'A problem as a landscape',
         blurb: 'A schedule, a route or a portfolio is a landscape with a lowest point. See why a classical walk gets stuck in a dip.',
         minutes: 12,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'a-choice-in-qubits',
@@ -496,7 +496,7 @@ export const QPATH_TRACKS = [
         title: 'A choice in qubits',
         blurb: 'One qubit per yes-or-no decision. Write a small problem as an energy and read its answer off the lowest bar.',
         minutes: 15,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'rolling-downhill-slowly',
@@ -504,7 +504,7 @@ export const QPATH_TRACKS = [
         title: 'Rolling downhill slowly',
         blurb: 'Start easy, turn the problem on gradually. Annealing, and what goes wrong when you turn it on too fast.',
         minutes: 12,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'alternating-turns',
@@ -512,7 +512,7 @@ export const QPATH_TRACKS = [
         title: 'Alternating turns',
         blurb: 'Two dials, turned in alternation, on a gate machine. QAOA on a tiny graph, with the dials in your hands.',
         minutes: 15,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'where-it-helps-today',
@@ -520,7 +520,7 @@ export const QPATH_TRACKS = [
         title: 'Where it helps today',
         blurb: 'Race the quantum answer against a good classical solver on the same problem. What is a win, what is a tie, what is hype.',
         minutes: 12,
-        status: 'soon',
+        status: 'open',
       },
     ],
   },
@@ -536,7 +536,7 @@ export const QPATH_TRACKS = [
         title: 'Two kinds of mistake',
         blurb: 'A flip and a sign error look different on the globe. Spot each one from the counts.',
         minutes: 12,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'asking-without-looking',
@@ -544,7 +544,7 @@ export const QPATH_TRACKS = [
         title: 'Asking without looking',
         blurb: 'Measure whether two qubits agree without measuring either. The parity check, the trick that makes correction possible.',
         minutes: 15,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'a-surface-of-qubits',
@@ -552,7 +552,7 @@ export const QPATH_TRACKS = [
         title: 'A surface of qubits',
         blurb: 'Lay checks on a grid and errors show up as pairs of lights. Match the lights and the error is undone.',
         minutes: 15,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'the-threshold',
@@ -560,7 +560,7 @@ export const QPATH_TRACKS = [
         title: 'The threshold',
         blurb: 'Make the grid bigger and errors get rarer, but only if each qubit is good enough. Find the crossover yourself.',
         minutes: 12,
-        status: 'soon',
+        status: 'open',
       },
       {
         id: 'the-cost-of-a-clean-qubit',
@@ -568,7 +568,7 @@ export const QPATH_TRACKS = [
         title: 'The cost of a clean qubit',
         blurb: 'A thousand physical qubits for one logical one. Count what a useful machine needs and how far the field has got.',
         minutes: 12,
-        status: 'soon',
+        status: 'open',
       },
     ],
   },

@@ -1249,3 +1249,494 @@
 }
 
 .qpc-readout b { color: var(--text-primary); font-family: var(--font-mono); font-weight: 600; }
+
+
+/* ── Units 3 to 6 and the tracks: shared figures ───────────── */
+
+/* Sixteen bars on a phone: smaller keys, no signed value under each. */
+.qpc-bars.is-wide .qpc-bars-plot,
+.qpc-bars.is-wide .qpc-bars-labels { gap: 4px; }
+.qpc-bars.is-wide .qpc-bars-key { font-size: 11px; }
+.qpc-bars.is-wide .qpc-bars-chance { font-size: var(--text-sm); }
+.qpc-bars.is-wide .qpc-bars-bar { left: 15%; width: 70%; }
+
+/* An oracle's mark: a sign is invisible, so the outline is the only pointer. */
+.qpc-bars-bar.is-marked { outline: 2px dashed var(--text-primary); outline-offset: 2px; }
+
+/* The average line the diffusion step reflects about. */
+.qpc-bars-mean {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed var(--accent);
+  pointer-events: none;
+}
+
+/* Level bars: upward from one baseline, for chances and scores. */
+.qpc-levels { width: 100%; }
+
+.qpc-levels-plot {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-items: end;
+  border-bottom: 2px solid var(--border-strong);
+}
+
+.qpc-levels.is-wide .qpc-levels-plot,
+.qpc-levels.is-wide .qpc-levels-labels { gap: 4px; }
+
+.qpc-levels-col {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  min-width: 0;
+  height: 100%;
+}
+
+button.qpc-levels-col {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 6px 6px 0 0;
+}
+
+button.qpc-levels-col:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.qpc-levels-bar {
+  width: 60%;
+  border-radius: 4px 4px 0 0;
+  background: var(--text-primary);
+  transition: height 0.35s ease;
+}
+
+.qpc-levels-col.is-best .qpc-levels-bar { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+.qpc-levels-col.is-measured .qpc-levels-bar { background: var(--signal); }
+.qpc-levels-col.is-dim .qpc-levels-bar { background: var(--border-strong); }
+
+.qpc-levels-labels {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.qpc-levels-labels .qpc-levels-col { height: auto; }
+
+.qpc-levels-key {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.qpc-levels.is-wide .qpc-levels-key { font-size: 11px; }
+
+.qpc-levels-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The generic plot shares the fringe look. */
+.qpc-plot { width: 100%; max-width: 420px; }
+.qpc-plot svg { width: 100%; height: auto; display: block; overflow: visible; }
+.qpc-plot .axis { stroke: var(--border-strong); stroke-width: 1.5; }
+.qpc-plot .curve { fill: none; stroke: var(--text-primary); stroke-width: 2; }
+.qpc-plot .curve.is-dashed,
+.qpc-plot .curve.is-second { stroke: var(--text-muted); stroke-dasharray: 4 4; }
+.qpc-plot .traced { fill: var(--text-primary); }
+.qpc-plot .here { fill: var(--accent); stroke: var(--bg-card); stroke-width: 2; }
+.qpc-plot .err line { stroke: var(--accent); stroke-width: 2; }
+.qpc-plot .band { fill: var(--accent); fill-opacity: 0.12; }
+.qpc-plot .mark line { stroke: var(--border-strong); stroke-dasharray: 2 4; }
+.qpc-plot text { font-family: var(--font-sans); font-size: 11px; fill: var(--text-muted); }
+
+/* A circuit diagram, drawn the way the Sandbox draws one. */
+.qpc-circuit { width: 100%; }
+.qpc-circuit svg { width: 100%; height: auto; display: block; overflow: visible; }
+.qpc-circuit-wire { stroke: var(--text-primary); stroke-width: 2; }
+.qpc-circuit-name { font-family: var(--font-mono); font-size: 13px; fill: var(--text-secondary); }
+.qpc-circuit-gate rect { fill: var(--bg-card); stroke: var(--text-primary); stroke-width: 2; }
+.qpc-circuit-gate text { font-family: var(--font-mono); font-size: 13px; font-weight: 600; fill: var(--text-primary); }
+.qpc-circuit-cnot line { stroke: var(--text-primary); stroke-width: 2; }
+.qpc-circuit-dot { fill: var(--text-primary); }
+.qpc-circuit-plus { fill: var(--bg-card); stroke: var(--text-primary); stroke-width: 2; }
+.qpc-circuit-meter rect { fill: var(--bg-card); stroke: var(--signal); stroke-width: 2; }
+.qpc-circuit-meter path,
+.qpc-circuit-meter line { fill: none; stroke: var(--signal); stroke-width: 2; }
+.qpc-circuit-gate.is-dim,
+.qpc-circuit-cnot.is-dim { opacity: 0.35; }
+.qpc-circuit-hit { fill: transparent; }
+.qpc-circuit-part[role='button'] { cursor: pointer; }
+.qpc-circuit-part[role='button']:focus-visible .qpc-circuit-hit,
+.qpc-circuit-part.is-selected .qpc-circuit-hit { fill: var(--accent); fill-opacity: 0.18; }
+
+/* A list the reader ticks off (a visit to another tool). */
+.qpc-ticks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.qpc-ticks label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.qpc-ticks input { width: 20px; height: 20px; accent-color: var(--text-primary); }
+.qpc-ticks li.is-done label { color: var(--text-primary); text-decoration: line-through; }
+
+/* Check lights: a lit light is a measured answer. */
+.qpc-lights { display: flex; flex-wrap: wrap; gap: 18px; }
+
+.qpc-light { display: inline-flex; align-items: center; gap: 8px; color: var(--text-secondary); }
+
+.qpc-light-lamp {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  background: var(--bg-card);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.qpc-light.is-on { color: var(--text-primary); }
+.qpc-light.is-on .qpc-light-lamp { background: var(--signal); border-color: var(--signal); box-shadow: 0 0 0 4px rgba(var(--signal-rgb), 0.18); }
+
+/* A heatmap of a two-dial landscape. */
+.qpc-heatmap { width: 100%; max-width: 360px; }
+.qpc-heatmap svg { width: 100%; height: auto; display: block; }
+.qpc-heatmap rect { fill: var(--text-primary); }
+.qpc-heatmap text { font-family: var(--font-sans); font-size: 11px; fill: var(--text-muted); }
+.qpc-heatmap-cross line { stroke: var(--accent); stroke-width: 2; }
+.qpc-heatmap-path { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 3 3; }
+
+/* The surface of qubits with its check lights. */
+.qpc-qgrid { width: 100%; max-width: 360px; }
+.qpc-qgrid svg { width: 100%; height: auto; display: block; overflow: visible; }
+.qpc-qgrid-data circle { fill: var(--bg-card); stroke: var(--text-primary); stroke-width: 2; }
+.qpc-qgrid-data text { font-family: var(--font-mono); font-size: 11px; fill: var(--text-primary); }
+.qpc-qgrid-data.is-flipped circle { fill: var(--viz-4); stroke: var(--viz-4); }
+.qpc-qgrid-data.is-flipped text { fill: var(--bg-card); }
+.qpc-qgrid-data.is-marked circle { stroke: var(--text-primary); stroke-width: 4; }
+.qpc-qgrid-data[role='button'] { cursor: pointer; }
+.qpc-qgrid-data[role='button']:focus-visible circle { outline: 2px solid var(--accent); }
+.qpc-qgrid-check rect { fill: var(--bg-secondary); stroke: var(--border-strong); stroke-width: 1.5; }
+.qpc-qgrid-check text { font-family: var(--font-mono); font-size: 10px; fill: var(--text-muted); }
+.qpc-qgrid-check.is-lit rect { fill: var(--signal); stroke: var(--signal); }
+.qpc-qgrid-check.is-lit text { fill: var(--bg-card); }
+.qpc-qgrid-check.is-x rect { stroke-dasharray: 3 3; opacity: 0.5; }
+.qpc-qgrid-chain { fill: none; stroke: var(--text-secondary); stroke-width: 3; stroke-dasharray: 6 4; }
+
+/* The ladder: log-scale bars revealed one at a time. */
+.qpc-ladder { display: grid; gap: 12px; width: 100%; }
+
+.qpc-ladder-marks { position: relative; height: 18px; margin-left: 11ch; }
+.qpc-ladder-mark {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.qpc-ladder-row {
+  display: grid;
+  grid-template-columns: 11ch minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.qpc-ladder-label { font-size: var(--text-sm); color: var(--text-secondary); }
+.qpc-ladder-row.is-shown .qpc-ladder-label { color: var(--text-primary); }
+
+.qpc-ladder-track {
+  height: 14px;
+  border-radius: 7px;
+  background: var(--meter-track);
+  overflow: hidden;
+}
+
+.qpc-ladder-bar {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  background: var(--text-primary);
+  transition: width 0.5s ease;
+}
+
+.qpc-ladder-value { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--text-primary); white-space: nowrap; }
+.qpc-ladder-note { color: var(--text-secondary); font-family: var(--font-sans); white-space: normal; }
+.qpc-ladder-reveal { min-height: 32px; padding: 4px 12px; font-size: var(--text-sm); }
+
+@media (max-width: 560px) {
+  .qpc-ladder-row { grid-template-columns: 1fr; gap: 4px; }
+  .qpc-ladder-marks { display: none; }
+}
+
+/* A strip of repeated readings (shot noise): dots on a line. */
+.qpc-dots {
+  position: relative;
+  height: 28px;
+  border-bottom: 1px solid var(--border-strong);
+  width: 100%;
+}
+
+.qpc-dot {
+  position: absolute;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  transform: translateX(-50%);
+  opacity: 0.7;
+}
+
+.qpc-dots.is-measured .qpc-dot { background: var(--signal); }
+
+.qpc-dots-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+/* Cards the reader orders or sorts. */
+.qpc-cards { display: grid; gap: 10px; }
+
+.qpc-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.qpc-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.qpc-card.is-placed { border-color: var(--text-primary); }
+.qpc-card.is-placed .qpc-card-num { background: var(--text-primary); color: var(--bg-primary); }
+.qpc-card.is-wrong { border-color: var(--warning); animation: qpc-shake 0.3s ease; }
+
+.qpc-card-num {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  display: inline-grid;
+  place-items: center;
+  font-family: var(--font-bill);
+  font-weight: 800;
+}
+
+.qpc-card-actions { display: flex; gap: 6px; }
+
+@keyframes qpc-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+/* Two labelled bars for a race (accuracies, counts): ink, not a measurement. */
+.qpc-race { display: grid; gap: 10px; width: 100%; }
+
+.qpc-race-row {
+  display: grid;
+  grid-template-columns: 12ch minmax(0, 1fr) 6ch;
+  align-items: center;
+  gap: 10px;
+}
+
+.qpc-race-label { font-size: var(--text-sm); color: var(--text-secondary); }
+.qpc-race-track { height: 14px; border-radius: 7px; background: var(--meter-track); overflow: hidden; }
+.qpc-race-bar { display: block; height: 100%; border-radius: 7px; background: var(--text-primary); transition: width 0.4s ease; }
+.qpc-race-value { font-family: var(--font-mono); font-size: var(--text-sm); text-align: right; color: var(--text-primary); }
+
+/* Chips the reader taps to move between two piles, or holds in a basket. */
+.qpc-piles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+.qpc-pile {
+  min-height: 120px;
+  padding: 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+}
+
+.qpc-pile-name { width: 100%; margin: 0 0 4px; font-family: var(--font-bill); font-size: var(--bill-5); font-weight: 800; }
+
+.qpc-chip-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-family: var(--font-bill);
+  font-size: var(--bill-5);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.qpc-chip-btn.is-fixed { cursor: default; border-style: dashed; color: var(--text-secondary); }
+.qpc-chip-btn.is-on { background: var(--text-primary); color: var(--bg-primary); }
+.qpc-chip-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* A one-dimensional terrain with a ball on it. */
+.qpc-terrain { width: 100%; max-width: 420px; }
+.qpc-terrain svg { width: 100%; height: auto; display: block; overflow: visible; }
+.qpc-terrain .ground { fill: none; stroke: var(--text-primary); stroke-width: 2; }
+.qpc-terrain .fill { fill: var(--text-primary); fill-opacity: 0.08; }
+.qpc-terrain .ball { fill: var(--accent); stroke: var(--bg-card); stroke-width: 2; }
+.qpc-terrain .bottom { fill: var(--signal); }
+.qpc-terrain text { font-family: var(--font-sans); font-size: 11px; fill: var(--text-muted); }
+
+/* A small table (a syndrome table, a key table). */
+.qpc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.qpc-table th,
+.qpc-table td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.qpc-table th { font-family: var(--font-sans); color: var(--text-secondary); font-weight: 600; }
+.qpc-table tr.is-kept td { background: rgba(var(--accent-rgb), 0.08); }
+.qpc-table tr.is-dropped td { color: var(--text-muted); text-decoration: line-through; }
+.qpc-table tr.is-error td { color: var(--warning); }
+.qpc-table td.is-measured { color: var(--signal); font-weight: 700; }
+
+/* A strip of numbers (a repeating list). */
+.qpc-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.qpc-strip-cell {
+  min-width: 36px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-align: center;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.qpc-strip-cell.is-period { border-color: var(--text-primary); background: rgba(var(--accent-rgb), 0.1); }
+.qpc-strip-cell.is-dim { color: var(--text-muted); }
+
+/* A ladder of orbitals with electron dots. */
+.qpc-orbitals { width: 100%; max-width: 260px; }
+.qpc-orbitals svg { width: 100%; height: auto; display: block; overflow: visible; }
+.qpc-orbitals .level { stroke: var(--text-primary); stroke-width: 3; stroke-linecap: round; }
+.qpc-orbitals .level.is-empty { stroke: var(--border-strong); }
+.qpc-orbitals .electron { fill: var(--viz-4); }
+.qpc-orbitals text { font-family: var(--font-sans); font-size: 11px; fill: var(--text-muted); }
+
+/* A pair of steppers (count up and down). */
+.qpc-stepper { display: inline-flex; align-items: center; gap: 6px; }
+.qpc-stepper output { min-width: 3ch; text-align: center; font-family: var(--font-mono); font-weight: 600; }
+.qpc-stepper button { min-width: 36px; min-height: 36px; }
+
+/* A lattice drawn on a grid. */
+.qpc-lattice { width: 100%; max-width: 360px; }
+.qpc-lattice svg { width: 100%; height: auto; display: block; overflow: visible; }
+.qpc-lattice .grid { stroke: var(--border); stroke-width: 1; }
+.qpc-lat-pt { fill: var(--text-primary); }
+.qpc-lat-pt[role='button'] { cursor: pointer; }
+.qpc-lat-pt.is-picked { fill: var(--accent); }
+.qpc-lat-pt.is-closest { stroke: var(--signal); stroke-width: 3; }
+.qpc-lat-pt.is-wrong { fill: var(--warning); }
+.qpc-lat-target { fill: none; stroke: var(--accent); stroke-width: 2; }
+.qpc-lat-vec { fill: none; stroke: var(--text-primary); stroke-width: 2.5; }
+.qpc-lat-vec.is-second { stroke: var(--text-secondary); }
+.qpc-lat-vec.is-bad { stroke-dasharray: 5 4; }
+.qpc-lattice text { font-family: var(--font-sans); font-size: 11px; fill: var(--text-muted); }
+
+/* Qubit boxes the reader taps (a square's corners, boxes to open). */
+.qpc-boxes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+
+.qpc-box {
+  min-height: 56px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-family: var(--font-bill);
+  font-size: var(--bill-5);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.qpc-box.is-open { border-style: dashed; color: var(--text-muted); }
+.qpc-box.is-prize { background: var(--signal); border-color: var(--signal); color: var(--bg-primary); }
+.qpc-box:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* A picture of a platform (unit 5, chapter 21). */
+.qpc-picture { width: 100%; max-width: 360px; }
+.qpc-picture svg { width: 100%; height: auto; display: block; overflow: visible; }
+.qpc-picture .outline { fill: none; stroke: var(--text-primary); stroke-width: 2; }
+.qpc-picture .fill { fill: var(--text-primary); fill-opacity: 0.08; }
+.qpc-picture .cold { stroke: var(--viz-1); }
+.qpc-picture .beam { stroke: var(--viz-4); stroke-width: 2; }
+.qpc-picture .dot { fill: var(--text-primary); }
+.qpc-picture text { font-family: var(--font-sans); font-size: 11px; fill: var(--text-muted); }
+
+/* A short list of named links out of the course (labs, courses). */
+.qpc-doors { display: grid; gap: 10px; }
+
+.qpc-door {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.qpc-door:hover,
+.qpc-door:focus-visible { border-color: var(--text-primary); }
+.qpc-door b { font-family: var(--font-bill); font-size: var(--bill-5); font-weight: 800; }
+.qpc-door span { color: var(--text-secondary); font-size: var(--text-sm); }
+
+@media (max-width: 560px) {
+  .qpc-piles { grid-template-columns: 1fr; }
+  .qpc-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qpc-levels-bar,
+  .qpc-ladder-bar,
+  .qpc-race-bar { transition: none; }
+  .qpc-card.is-wrong { animation: none; }
+}

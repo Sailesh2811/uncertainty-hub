@@ -90,7 +90,7 @@ export default function StepPlayer({ chapter, steps, finale }) {
       </header>
 
       <main className="qpc-stage">
-        <p className="qpc-kicker">Chapter {chapter.number}: {chapter.title}</p>
+        <p className="qpc-kicker">{chapterLabel(chapter)}: {chapter.title}</p>
         <h1 className="qpc-title" ref={titleRef} tabIndex={-1}>{step.title}</h1>
         <div className="qpc-body">{step.body}</div>
         <div className="qpc-widget" key={step.id}>

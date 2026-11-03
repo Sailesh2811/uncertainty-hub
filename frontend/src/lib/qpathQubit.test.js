@@ -145,8 +145,8 @@ describe('Q-Path roster', () => {
     expect(new Set(QPATH_CHAPTERS.map((c) => c.id)).size).toBe(QPATH_CHAPTERS.length)
     expect(chapterById('what-is-a-qubit')?.status).toBe('open')
     expect(chapterById('gates-turn-the-arrow')?.status).toBe('open')
-    // Units 1 and 2 are written; the rest of the spine is still to come.
-    for (const c of QPATH_CHAPTERS) expect(c.status).toBe(c.unit === 'one-qubit' || c.unit === 'whole-arrow' ? 'open' : 'soon')
+    // Every chapter of the spine and of every track is written.
+    for (const c of [...QPATH_CHAPTERS, ...QPATH_TRACKS.flatMap((t) => t.chapters)]) expect(c.status).toBe('open')
   })
 
   it('files every spine chapter under a unit, in unit order, and every unit has chapters', () => {
