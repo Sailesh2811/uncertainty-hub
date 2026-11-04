@@ -110,7 +110,7 @@ export default function QuantumChannelsChapter({ page = 0 }) {
         index={1}
         eyebrow="The Kraus form"
         title="A channel maps one density matrix to another"
-        lede="A gate acts on ρ as U ρ U†. Noise acts as a weighted sum of such terms. Both are special cases of one formula."
+        lede="What one formula covers a gate, noise, and even a measurement nobody reads? A gate acts on ρ as U ρ U†, and noise acts as a weighted sum of such terms. Both are special cases of it."
       >
         <Split>
         <Prose>
@@ -146,8 +146,15 @@ export default function QuantumChannelsChapter({ page = 0 }) {
             noise process, a gate with noise, even a measurement whose result
             nobody reads. Part 03 shows why.
           </p>
+          <p>
+            Pick a channel in Fig. 1 and move the strength slider. Before you
+            read the bottom grid, predict what Σ K†K has to be for the output to
+            stay a valid state: it holds at the identity for every channel and
+            every p.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="kraus"
           label="Kraus operators acting on ρ"
@@ -155,9 +162,14 @@ export default function QuantumChannelsChapter({ page = 0 }) {
         >
           <QcKraus />
         </Figure>
+
+          <Takeaway>
+            A channel is ρ → Σ K ρ K† with Σ K†K = I. A gate is the case of one
+            Kraus operator. Noise needs two or more.
+          </Takeaway>
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="A phase flip on |+⟩, in matrices"
           question="Apply the phase flip with p = 0.1 to |+⟩⟨+|, whose four entries are all 1/2."
@@ -169,14 +181,6 @@ export default function QuantumChannelsChapter({ page = 0 }) {
           ]}
           answer={<p>The corners fall from 0.5 to 0.4, a factor of 1 − 2p, and the diagonal does not move. In Bloch terms x goes from 1 to 0.8: the phase flip rule of the noise lesson, now read off a matrix.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            A channel is ρ → Σ K ρ K† with Σ K†K = I. A gate is the case of one
-            Kraus operator. Noise needs two or more.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="Write the Kraus operators of the bit flip with probability p, and check completeness."
@@ -192,7 +196,7 @@ export default function QuantumChannelsChapter({ page = 0 }) {
         index={2}
         eyebrow="The Bloch picture"
         title="A qubit channel turns the ball into an ellipsoid"
-        lede="The noise lesson drew each channel as a rule on (x, y, z). Every qubit channel's rule has the same shape: stretch, then shift."
+        lede="What shape does a channel's action take on the Bloch ball? The noise lesson drew each channel as a rule on (x, y, z), and every qubit channel's rule has the same shape: stretch, then shift."
       >
         <Split>
         <Prose>
@@ -216,8 +220,14 @@ export default function QuantumChannelsChapter({ page = 0 }) {
             are centred. Amplitude damping is not. Its c points up the z axis,
             toward |0⟩, which is the destination the noise lesson described.
           </p>
+          <p>
+            In Fig. 2, switch between depolarizing and damping. Predict which
+            one keeps its ellipse centred on the middle of the ball: the unital
+            one does, while damping lifts its centre toward |0⟩.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="ellipsoid"
           label="The image of the Bloch sphere under a channel"
@@ -225,22 +235,7 @@ export default function QuantumChannelsChapter({ page = 0 }) {
         >
           <QcEllipsoid />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Amplitude damping at p = 0.36"
-          question="Find M and c for damping with p = 0.36, and use them to find where |1⟩ lands."
-          steps={[
-            { do: 'From the noise lesson, x and y are multiplied by √(1 − p) = √0.64 = 0.8, and z goes to (1 − p) z + p = 0.64 z + 0.36.', why: 'The damping rule.' },
-            { do: 'So M has 0.8, 0.8 and 0.64 on its diagonal, and c = (0, 0, 0.36).', why: 'Read the stretch and the shift off the rule.' },
-            { do: '|1⟩ has r = (0, 0, −1). Its image is z = 0.64 × (−1) + 0.36 = −0.28.', why: 'Apply M, then add c.' },
-            { do: 'Check: |1⟩ survives with probability 0.64, so P(0) = 0.36 and z = P(0) − P(1) = −0.28.', why: 'z is the difference of the two populations.' },
-          ]}
-          answer={<p>|1⟩ lands at (0, 0, −0.28), inside the ball. The ellipsoid has semi-axes 0.8, 0.8 and 0.64 and its centre is 0.36 above the middle.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             Every qubit channel is r → M r + c. It maps the Bloch ball to an
             ellipsoid inside it. Unital channels have c = 0; damping does not.
@@ -252,6 +247,18 @@ export default function QuantumChannelsChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Amplitude damping at p = 0.36"
+          question="Find M and c for damping with p = 0.36, and use them to find where |1⟩ lands."
+          steps={[
+            { do: 'From the noise lesson, x and y are multiplied by √(1 − p) = √0.64 = 0.8, and z goes to (1 − p) z + p = 0.64 z + 0.36.', why: 'The damping rule.' },
+            { do: 'So M has 0.8, 0.8 and 0.64 on its diagonal, and c = (0, 0, 0.36).', why: 'Read the stretch and the shift off the rule.' },
+            { do: '|1⟩ has r = (0, 0, −1). Its image is z = 0.64 × (−1) + 0.36 = −0.28.', why: 'Apply M, then add c.' },
+            { do: 'Check: |1⟩ survives with probability 0.64, so P(0) = 0.36 and z = P(0) − P(1) = −0.28.', why: 'z is the difference of the two populations.' },
+          ]}
+          answer={<p>|1⟩ lands at (0, 0, −0.28), inside the ball. The ellipsoid has semi-axes 0.8, 0.8 and 0.64 and its centre is 0.36 above the middle.</p>}
+        />
 
         <SelfCheck
           question="The bit flip with probability p keeps x and multiplies y and z by 1 − 2p. What does its ellipsoid look like at p = 1/2?"
@@ -267,7 +274,7 @@ export default function QuantumChannelsChapter({ page = 0 }) {
         index={3}
         eyebrow="Where Kraus operators come from"
         title="Noise is a unitary on a larger system, seen from inside"
-        lede="A qubit is never alone. Let it interact with its surroundings by an ordinary unitary, then ignore the surroundings: the result is a channel."
+        lede="Where do a channel's Kraus operators come from? A qubit is never alone: let it interact with its surroundings by an ordinary unitary, then ignore them, and the result is a channel."
       >
         <Split>
         <Prose>
@@ -308,8 +315,15 @@ export default function QuantumChannelsChapter({ page = 0 }) {
             leaves the qubit with eigenvalues 1/4 and 3/4, and E with 3/4 and
             1/4. Whatever the qubit loses, E has.
           </p>
+          <p>
+            In Fig. 3, pick the leak interaction and raise θ. Watch the two
+            small grids: the qubit and environment together keep purity 1,
+            while the qubit alone falls below it. Predict where the purity the
+            qubit loses has gone.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="environment"
           label="A qubit, its environment, and the channel left behind"
@@ -317,22 +331,7 @@ export default function QuantumChannelsChapter({ page = 0 }) {
         >
           <QcEnvironment />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="A CNOT onto the environment"
-          question="The qubit controls a CNOT onto E, which starts in |0⟩. Find the Kraus operators and the output for the input |+⟩."
-          steps={[
-            { do: 'U|0⟩|0⟩ = |0⟩|0⟩ and U|1⟩|0⟩ = |1⟩|1⟩.', why: 'The CNOT flips E only when the qubit is 1.' },
-            { do: 'K₀ = ⟨0|U|0⟩ keeps the qubit\'s |0⟩ part and drops its |1⟩ part: K₀ = |0⟩⟨0|. Likewise K₁ = |1⟩⟨1|.', why: 'E ends in |0⟩ exactly when the qubit is 0.' },
-            { do: 'For |+⟩: K₀ρK₀† + K₁ρK₁† keeps the diagonal 1/2, 1/2 and removes the corners.', why: 'Each projector keeps one diagonal entry.' },
-            { do: 'The pair is (|0⟩|0⟩ + |1⟩|1⟩)/√2, which is Φ+.', why: 'The CNOT entangled the qubit with E.' },
-          ]}
-          answer={<p>The qubit alone is I/2, although the pair is pure. Because E holds the Z value, the qubit has lost its phase: the channel is the phase flip with p = 1/2.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             A channel is a unitary on the system and an environment, followed by
             a partial trace over the environment. Its Kraus operators are
@@ -348,6 +347,18 @@ export default function QuantumChannelsChapter({ page = 0 }) {
         </Rail>
         </Split>
 
+        <Worked
+          title="A CNOT onto the environment"
+          question="The qubit controls a CNOT onto E, which starts in |0⟩. Find the Kraus operators and the output for the input |+⟩."
+          steps={[
+            { do: 'U|0⟩|0⟩ = |0⟩|0⟩ and U|1⟩|0⟩ = |1⟩|1⟩.', why: 'The CNOT flips E only when the qubit is 1.' },
+            { do: 'K₀ = ⟨0|U|0⟩ keeps the qubit\'s |0⟩ part and drops its |1⟩ part: K₀ = |0⟩⟨0|. Likewise K₁ = |1⟩⟨1|.', why: 'E ends in |0⟩ exactly when the qubit is 0.' },
+            { do: 'For |+⟩: K₀ρK₀† + K₁ρK₁† keeps the diagonal 1/2, 1/2 and removes the corners.', why: 'Each projector keeps one diagonal entry.' },
+            { do: 'The pair is (|0⟩|0⟩ + |1⟩|1⟩)/√2, which is Φ+.', why: 'The CNOT entangled the qubit with E.' },
+          ]}
+          answer={<p>The qubit alone is I/2, although the pair is pure. Because E holds the Z value, the qubit has lost its phase: the channel is the phase flip with p = 1/2.</p>}
+        />
+
         <SelfCheck
           question="In the leak interaction, what is the probability that E ends in |1⟩ when the qubit starts in |1⟩?"
           answer="sin²θ. The state after U is cos θ |1⟩|0⟩ − sin θ |0⟩|1⟩, so E is found in |1⟩ with probability sin²θ, which is the damping probability p. The energy the qubit lost is now in E."
@@ -362,7 +373,7 @@ export default function QuantumChannelsChapter({ page = 0 }) {
         index={4}
         eyebrow="One channel, many stories"
         title="Different Kraus operators can describe the same channel"
-        lede="The previous chapter found that different recipes can give one ρ. Channels have the same freedom: different stories about the noise can give one map."
+        lede="Can two different noise processes be the same channel? The density matrices lesson found different recipes for one ρ, and channels have the same freedom: different stories about the noise can give one map."
       >
         <Split>
         <Prose>
@@ -388,33 +399,21 @@ export default function QuantumChannelsChapter({ page = 0 }) {
             a unitary mixture of the other: each new K is a fixed combination
             Σ u<sub>kj</sub> K<sub>j</sub> of the old ones, with the numbers
             u<sub>kj</sub> forming a unitary matrix. You will not need the
-            general rule here. The figure lets you check one case for every
-            strength p.
+            general rule here. In Fig. 4, move the p and input-angle sliders and
+            compare the two output grids: predict whether they can ever disagree,
+            and watch them stay equal everywhere.
           </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="same"
           label="A random Z, and an environment that records Z"
-          caption="Story 1 applies Z with probability p. Story 2 has the environment partly record the Z value, keeping a fraction 1 − 2p of the coherence. The Kraus operators differ, but drag p and the input angles anywhere: the two output matrices stay equal. At p = 0.50 story 2 is a pair of projectors, a Z measurement nobody reads."
+          caption="Story 1 applies Z with probability p. Story 2 has the environment partly record the Z value, keeping a fraction 1 − 2p of the coherence. The Kraus operators differ, but move the p and input-angle sliders anywhere: the two output matrices stay equal. At p = 0.50 story 2 is a pair of projectors, a Z measurement nobody reads."
         >
           <QcSameChannel />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Why the two stories agree at p = 1/2"
-          question="Take any ρ with diagonal a, d and corners b, b*. Apply both Kraus sets."
-          steps={[
-            { do: 'Story 1: ZρZ has diagonal a, d and corners −b, −b*. The average (ρ + ZρZ)/2 has diagonal a, d and corners 0.', why: 'Z multiplies each corner by minus 1.' },
-            { do: 'Story 2: |0⟩⟨0|ρ|0⟩⟨0| keeps only a in the top left. |1⟩⟨1|ρ|1⟩⟨1| keeps only d in the bottom right.', why: 'A projector keeps one row and one column.' },
-            { do: 'Their sum has diagonal a, d and corners 0.', why: 'The same matrix as story 1.' },
-          ]}
-          answer={<p>Both stories keep the populations and erase the coherence, for every input. They are one channel, called complete dephasing.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             A channel is defined by what it does to every ρ, not by its Kraus
             operators. Different Kraus sets can be the same channel, and then no
@@ -427,6 +426,17 @@ export default function QuantumChannelsChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Why the two stories agree at p = 1/2"
+          question="Take any ρ with diagonal a, d and corners b, b*. Apply both Kraus sets."
+          steps={[
+            { do: 'Story 1: ZρZ has diagonal a, d and corners −b, −b*. The average (ρ + ZρZ)/2 has diagonal a, d and corners 0.', why: 'Z multiplies each corner by minus 1.' },
+            { do: 'Story 2: |0⟩⟨0|ρ|0⟩⟨0| keeps only a in the top left. |1⟩⟨1|ρ|1⟩⟨1| keeps only d in the bottom right.', why: 'A projector keeps one row and one column.' },
+            { do: 'Their sum has diagonal a, d and corners 0.', why: 'The same matrix as story 1.' },
+          ]}
+          answer={<p>Both stories keep the populations and erase the coherence, for every input. They are one channel, called complete dephasing.</p>}
+        />
 
         <SelfCheck
           question="Story 1 at p = 0 has K = I and 0. Story 2 at p = 0 has K = I and a zero matrix as well. Is that a coincidence?"
@@ -442,7 +452,7 @@ export default function QuantumChannelsChapter({ page = 0 }) {
         index={5}
         eyebrow="What makes a map a channel"
         title="A channel must keep states states, even on half of a pair"
-        lede="It is not enough to turn every one-qubit state into a state. The map must still give a state when the qubit is entangled with another one that the map does not touch."
+        lede="When is a map actually a channel? It is not enough to turn every one-qubit state into a state: the map must still give a state when the qubit is entangled with another one it does not touch."
       >
         <Split>
         <Prose>
@@ -473,30 +483,22 @@ export default function QuantumChannelsChapter({ page = 0 }) {
             Choi matrix, the map applied to half of Φ+, has no negative
             eigenvalue.
           </p>
+          <p>
+            In Fig. 5, step through the maps and watch the four eigenvalue bars.
+            Predict which map is the odd one out: three keep every bar at zero
+            or above, and one does not.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="choi"
           label="The test of complete positivity"
-          caption="Pick a map. The grid is the map applied to qubit A of Φ+ and the bars are its four eigenvalues. For doing nothing, depolarizing and damping, at any strength, every bar is zero or positive. For the transpose one bar is −0.50, drawn in red: the map keeps each qubit a state, but it breaks the pair."
+          caption="Pick a map. The grid is the map applied to qubit A of Φ+ and the bars are its four eigenvalues. For doing nothing, depolarizing and damping, at any strength, every bar is zero or positive. For the transpose one bar is −0.50, below zero: the map keeps each qubit a state, but it breaks the pair."
         >
           <QcChoi />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="The transpose on half of Φ+"
-          question="ρ of Φ+ has 1/2 at the entries (00,00), (00,11), (11,00) and (11,11). Transpose qubit A and find the eigenvalues."
-          steps={[
-            { do: 'Transposing A swaps A\'s digit between the row and the column. (00,00) and (11,11) stay put.', why: 'Their A digits are equal on both sides.' },
-            { do: '(00,11) moves to (10,01), and (11,00) moves to (01,10).', why: 'A\'s digit, the left one, trades places.' },
-            { do: 'On the states |01⟩ and |10⟩ the matrix is 0 on the diagonal and 1/2 off it, with eigenvalues +1/2 and −1/2.', why: 'The 2 by 2 matrix with 0 and 1/2 has eigenvalues ±1/2.' },
-          ]}
-          answer={<p>The eigenvalues are 1/2, 1/2, 1/2 and −1/2. The eigenvector for −1/2 is Ψ− = (|01⟩ − |10⟩)/√2, so the result would give Ψ− a probability of −1/2.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             A channel must be completely positive: applied to half of an
             entangled pair it must still give a state. The transpose is positive
@@ -512,6 +514,17 @@ export default function QuantumChannelsChapter({ page = 0 }) {
         </Rail>
         </Split>
 
+        <Worked
+          title="The transpose on half of Φ+"
+          question="ρ of Φ+ has 1/2 at the entries (00,00), (00,11), (11,00) and (11,11). Transpose qubit A and find the eigenvalues."
+          steps={[
+            { do: 'Transposing A swaps A\'s digit between the row and the column. (00,00) and (11,11) stay put.', why: 'Their A digits are equal on both sides.' },
+            { do: '(00,11) moves to (10,01), and (11,00) moves to (01,10).', why: 'A\'s digit, the left one, trades places.' },
+            { do: 'On the states |01⟩ and |10⟩ the matrix is 0 on the diagonal and 1/2 off it, with eigenvalues +1/2 and −1/2.', why: 'The 2 by 2 matrix with 0 and 1/2 has eigenvalues ±1/2.' },
+          ]}
+          answer={<p>The eigenvalues are 1/2, 1/2, 1/2 and −1/2. The eigenvector for −1/2 is Ψ− = (|01⟩ − |10⟩)/√2, so the result would give Ψ− a probability of −1/2.</p>}
+        />
+
         <SelfCheck
           question="Depolarizing at p = 1 replaces every input with I/2. What does it do to half of Φ+, and is the result a state?"
           answer="It replaces A by I/2 and leaves B alone, and B alone is I/2, so the pair becomes I/4: every eigenvalue is 1/4. That is a state, so depolarizing passes even at full strength."
@@ -526,7 +539,7 @@ export default function QuantumChannelsChapter({ page = 0 }) {
         index={6}
         eyebrow="Channels in sequence"
         title="Channels compose, and only some can make a state purer"
-        lede="Two processes in a row are one process. The combined channel has a Kraus operator for every pair of the originals."
+        lede="What do you get when one channel follows another? Two processes in a row are one process, with a Kraus operator for every pair of the originals."
       >
         <Split>
         <Prose>
@@ -554,8 +567,14 @@ export default function QuantumChannelsChapter({ page = 0 }) {
             real hardware: let it relax to its ground state, or speed that up
             on purpose.
           </p>
+          <p>
+            In Fig. 6, start from I/2 and apply damping. Watch the purity listed
+            at each dot: predict whether a channel can raise it, and see that
+            damping does, which no unital channel could manage.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="compose"
           label="Two channels in a row"
@@ -563,22 +582,7 @@ export default function QuantumChannelsChapter({ page = 0 }) {
         >
           <QcCompose />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Two small steps against one big one"
-          question="Apply depolarizing with p = 0.2 twice to |+⟩. Which single depolarizing channel does the same? Then apply damping with p = 0.5 to I/2."
-          steps={[
-            { do: 'Each step multiplies r by 0.8, so after two steps r = 0.64 × (1, 0, 0).', why: 'The depolarizing rule.' },
-            { do: 'One step does the same if 1 − p = 0.64, so p = 0.36.', why: 'Not 0.4: the shrinks multiply, they do not add.' },
-            { do: 'Damping with p = 0.5 on I/2: z goes to 0.5 × 0 + 0.5 = 0.5.', why: 'The damping rule for z.' },
-            { do: 'The purity goes from (1 + 0)/2 = 0.5 to (1 + 0.25)/2 = 0.625.', why: 'Purity is (1 + |r|²)/2.' },
-          ]}
-          answer={<p>Two steps at 0.2 equal one step at 0.36. Damping raised the purity of I/2 from 0.5 to 0.625, which no unital channel could do.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             Two channels in a row are one channel. Depolarizing shrinks
             multiply. Unital channels never raise purity, while damping can,
@@ -591,6 +595,18 @@ export default function QuantumChannelsChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Two small steps against one big one"
+          question="Apply depolarizing with p = 0.2 twice to |+⟩. Which single depolarizing channel does the same? Then apply damping with p = 0.5 to I/2."
+          steps={[
+            { do: 'Each step multiplies r by 0.8, so after two steps r = 0.64 × (1, 0, 0).', why: 'The depolarizing rule.' },
+            { do: 'One step does the same if 1 − p = 0.64, so p = 0.36.', why: 'Not 0.4: the shrinks multiply, they do not add.' },
+            { do: 'Damping with p = 0.5 on I/2: z goes to 0.5 × 0 + 0.5 = 0.5.', why: 'The damping rule for z.' },
+            { do: 'The purity goes from (1 + 0)/2 = 0.5 to (1 + 0.25)/2 = 0.625.', why: 'Purity is (1 + |r|²)/2.' },
+          ]}
+          answer={<p>Two steps at 0.2 equal one step at 0.36. Damping raised the purity of I/2 from 0.5 to 0.625, which no unital channel could do.</p>}
+        />
 
         <SelfCheck
           question="The phase flip at p = 1/2 erases the corners of ρ. Apply it twice. What do you get?"
@@ -606,7 +622,7 @@ export default function QuantumChannelsChapter({ page = 0 }) {
         index={7}
         eyebrow="What no channel can do"
         title="No channel copies an unknown state"
-        lede="A photocopier for qubits would break quantum cryptography and let you measure a state as precisely as you like. Linearity forbids it."
+        lede="Why can you not photocopy a qubit? A copier would break quantum cryptography and let you measure a state as precisely as you like, and linearity forbids it."
       >
         <Split>
         <Prose>
@@ -634,30 +650,22 @@ export default function QuantumChannelsChapter({ page = 0 }) {
             score is 1 for |0⟩ and |1⟩ and falls to 1/2 for |+⟩, no better than
             a random guess.
           </p>
+          <p>
+            In Fig. 7, move the θ slider from a pole toward the equator and
+            watch the copy score fall. Predict whether any angle but the two
+            poles gives a perfect copy: none does.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="clone"
           label="The best a CNOT can copy"
-          caption="Drag the input angle θ for cos(θ/2)|0⟩ + sin(θ/2)|1⟩. The large grid is the original and the copy after the CNOT. The small grids compare what a true copy would be with the copy you get. The curve is the copy score, (1 + cos²θ)/2: 1 at θ = 0° and 180°, and 1/2 at θ = 90°."
+          caption="Move the θ slider for cos(θ/2)|0⟩ + sin(θ/2)|1⟩. The large grid is the original and the copy after the CNOT. The small grids compare what a true copy would be with the copy you get. The curve is the copy score, (1 + cos²θ)/2: 1 at θ = 0° and 180°, and 1/2 at θ = 90°."
         >
           <QcClone />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Scoring the copy of |+⟩"
-          question="Run the CNOT copier on |+⟩. What is the copy, and what is its score?"
-          steps={[
-            { do: 'The pair after the CNOT is Φ+.', why: 'Linearity, as above.' },
-            { do: 'The copy is the partial trace over the original: I/2.', why: 'Each half of Φ+ is I/2, from the density matrices lesson.' },
-            { do: 'Score: ⟨+|(I/2)|+⟩ = 1/2.', why: 'I/2 gives every state probability one half.' },
-          ]}
-          answer={<p>The copy scores 1/2. The best possible universal copier, which is not a CNOT, scores 5/6 for every input, still short of 1.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             No channel copies an unknown quantum state. A copier that works on
             |0⟩ and |1⟩ turns their superpositions into entangled pairs.
@@ -672,6 +680,17 @@ export default function QuantumChannelsChapter({ page = 0 }) {
         </Rail>
         </Split>
 
+        <Worked
+          title="Scoring the copy of |+⟩"
+          question="Run the CNOT copier on |+⟩. What is the copy, and what is its score?"
+          steps={[
+            { do: 'The pair after the CNOT is Φ+.', why: 'Linearity, as above.' },
+            { do: 'The copy is the partial trace over the original: I/2.', why: 'Each half of Φ+ is I/2, from the density matrices lesson.' },
+            { do: 'Score: ⟨+|(I/2)|+⟩ = 1/2.', why: 'I/2 gives every state probability one half.' },
+          ]}
+          answer={<p>The copy scores 1/2. The best possible universal copier, which is not a CNOT, scores 5/6 for every input, still short of 1.</p>}
+        />
+
         <SelfCheck
           question="Copying known states is easy: if you know the state is |+⟩, just prepare another |+⟩. Why does that not break the theorem?"
           answer="The theorem is about one channel that works for every input. Preparing |+⟩ from scratch is a different machine for each known state. Copying |0⟩ and |1⟩ together with one machine is also possible, because they are orthogonal. What fails is one machine for a set of states that includes non-orthogonal ones."
@@ -685,7 +704,7 @@ export default function QuantumChannelsChapter({ page = 0 }) {
         id="part-claims"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Seven claims, each next to the formula or the figure that supports it."
       >
         <Split>

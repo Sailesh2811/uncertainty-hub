@@ -112,9 +112,10 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
         index={1}
         eyebrow="The equation"
         title="States of definite energy"
-        lede="The Schrödinger equation depends on position and time. For a potential that does not change in time, it separates into a simpler equation in position alone."
+        lede="What does a state of definite energy look like? When the potential does not change in time, the Schrödinger equation splits into a simpler equation in position alone, and its solutions are the states that keep their shape."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             A particle on a line has a wavefunction Ψ(x, t). Its squared size
@@ -155,18 +156,14 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
             ψ&apos; would make ψ&apos;&apos; infinite. And ∫|ψ|² dx is finite, so it
             can be normalised to 1. Where V is infinite, ψ = 0.
           </p>
+          <p>
+            In Fig. 1, move the time slider and watch the real and imaginary
+            parts of Ψ swing while |Ψ|² holds still. Before you touch it,
+            predict which of the three curves stays put. Raise the state n and
+            the phase turns faster, because the turn time h/En falls as 1/n².
+          </p>
         </Prose>
 
-        <Figure
-          id="stationary"
-          label="A stationary state turns its phase and keeps its density"
-          caption="State n of an electron in a 1 nm box. Move the time: the real part (solid) and the imaginary part (dashed) of Ψ swing, but the probability density |Ψ|² (cyan) stays exactly where it is. The phase completes one turn in h/En: 11.0 fs for the ground state, faster for higher states."
-        >
-          <OpStationary />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="A sine wave in a box"
           question="Inside a region where V = 0, show that ψ = sin(kx) solves the time-independent equation, and find E for an electron with k = π per nm."
@@ -177,8 +174,17 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
           ]}
           answer={<p>sin(kx) works for any k, with E = ħ²k²/2m. At k = π per nm an electron has 0.376 eV. Part 02 shows that a box allows only certain k.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="stationary"
+            label="A stationary state turns its phase and keeps its density"
+            caption="State n of an electron in a 1 nm box. Move the time slider: the real part (solid) and the imaginary part (dashed) of Ψ swing, but the probability density |Ψ|² (the filled curve) stays exactly where it is. The phase completes one turn in h/En: 11.0 fs for the ground state, faster for higher states."
+          >
+            <OpStationary />
+          </Figure>
+
           <Takeaway>
             A state of definite energy is ψ(x) exp(−iEt/ħ), with
             −(ħ²/2m)ψ&apos;&apos; + Vψ = Eψ. ψ is continuous, ψ&apos; is continuous
@@ -206,9 +212,10 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
         index={2}
         eyebrow="The infinite well"
         title="A particle in a box"
-        lede="Walls that cannot be crossed force ψ to zero at both ends, and only certain energies fit."
+        lede="Why can a trapped particle take only certain energies? Walls that cannot be crossed force ψ to zero at both ends, and only some wavelengths fit between them."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             The infinite square well has V = 0 for 0 &lt; x &lt; L and V = ∞
@@ -238,20 +245,15 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
             The states are orthonormal: ∫ψmψn dx is 1 when m = n and 0
             otherwise. In bra-ket form, ⟨ψm|ψn⟩ = δmn. They are also complete:
             any allowed ψ in the box is a sum of them, which is the Fourier
-            sine series the wave equation lesson built.
+            sine series the <LessonLink id="wave_equation" /> lesson built.
+          </p>
+          <p>
+            In Fig. 2, move the width slider from 1 nm to 2 nm and watch every
+            energy drop to a quarter while E2/E1 stays at 4. Predict the ground
+            energy at 2 nm before you read it off.
           </p>
         </Prose>
 
-        <Figure
-          id="well"
-          label="Energies and states of an infinite well"
-          caption="Each dashed line is an allowed energy En for an electron, labelled in eV on the right, and the curve drawn on it is ψn. The vertical scale follows E4, so the picture keeps its shape while the labels change. Drag the width L: from 1 nm to 2 nm every energy falls by four. E2 is always 4 E1."
-        >
-          <OpInfiniteWell />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="An electron in a 1 nm box"
           question="Find the three lowest energies of an electron in an infinite well 1 nm wide, the energy of the photon emitted when it drops from n = 2 to n = 1, and that photon's wavelength."
@@ -263,8 +265,17 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
           ]}
           answer={<p>0.376, 1.504 and 3.384 eV. The 2 to 1 drop emits 1.128 eV, at 1099 nm in the near infrared. A 5 nm box gives E1 = 0.0150 eV, below the thermal energy 0.026 eV at room temperature.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="well"
+            label="Energies and states of an infinite well"
+            caption="Each dashed line is an allowed energy En for an electron, labelled in eV on the right, and the curve drawn on it is ψn. The vertical scale follows E4, so the picture keeps its shape while the labels change. Move the width slider: from 1 nm to 2 nm every energy falls by four. E2 is always 4 E1."
+          >
+            <OpInfiniteWell />
+          </Figure>
+
           <Takeaway>
             Infinite well: En = n²π²ħ²/2mL², ψn = √(2/L) sin(nπx/L). Energies
             grow as n² and fall as 1/L². E1 is never zero.
@@ -295,9 +306,10 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
         index={3}
         eyebrow="Superposition"
         title="Two energies at once, and motion"
-        lede="Stationary states do not move. Motion comes from adding two of them."
+        lede="A stationary state never moves. So where does motion come from? From adding two of them, with different energies."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Because the Schrödinger equation is linear, any sum of solutions
@@ -321,18 +333,14 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
             motion. Anything that moves is a superposition of different
             energies, and it moves at the frequencies of their differences.
           </p>
+          <p>
+            In Fig. 3, move the time slider across one period and watch the
+            density cross from left to right and back. Predict whether the
+            triangle marking ⟨x⟩ reaches the walls or stops short before you
+            drag it.
+          </p>
         </Prose>
 
-        <Figure
-          id="slosh"
-          label="A superposition that sloshes"
-          caption="The equal superposition of ψ1 and ψ2 for an electron in a 1 nm box. Drag the time across one period, 3.67 fs. The density starts piled up on the left, moves to the right at half a period, and returns. The triangle is the mean position ⟨x⟩, which swings between 0.320 nm and 0.680 nm."
-        >
-          <OpSlosh />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="How fast it sloshes"
           question="For the superposition of ψ1 and ψ2 in a 1 nm box, find the period and the range of ⟨x⟩."
@@ -344,8 +352,17 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
           ]}
           answer={<p>The density sloshes once every 3.67 fs, and ⟨x⟩ swings between 0.320 nm and 0.680 nm.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="slosh"
+            label="A superposition that sloshes"
+            caption="The equal superposition of ψ1 and ψ2 for an electron in a 1 nm box. Move the time slider across one period, 3.67 fs. The density starts piled up on the left, moves to the right at half a period, and returns. The triangle is the mean position ⟨x⟩, which swings between 0.320 nm and 0.680 nm."
+          >
+            <OpSlosh />
+          </Figure>
+
           <Takeaway>
             A superposition of energies E1 and E2 moves with period
             h/(E2 − E1). A single energy does not move.
@@ -372,9 +389,10 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
         index={4}
         eyebrow="The finite well"
         title="Walls you could climb with enough energy"
-        lede="Real walls have a height. A finite well holds only a finite number of bound states, and the matching conditions decide which."
+        lede="A real wall has a finite height. How many states can a well of finite depth trap? The matching conditions decide, and the answer is always a finite number."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Let V = −V0 for |x| &lt; a and V = 0 outside: a well of depth V0
@@ -406,18 +424,13 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
             one-dimensional well, however shallow, holds at least one bound
             state.
           </p>
+          <p>
+            In Fig. 4, predict how many bound states a 2 eV well holds, then
+            move the depth slider there and count the crossings. Notice that
+            even at the shallowest 0.1 eV one crossing remains.
+          </p>
         </Prose>
 
-        <Figure
-          id="graphical"
-          label="Bound states as crossings"
-          caption="The well is 1 nm wide and holds an electron. Solid accent branches are tan z (even states); dashed branches are −cot z (odd states). The grey curve is √((z0/z)² − 1), which reaches zero at z0, marked on the axis. Each cyan dot is a bound state. Drag the depth: at 1 eV there are 2, at 2 eV 3, at 10 eV 6, and at 0.1 eV still 1."
-        >
-          <OpGraphical />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Counting states in a 1 eV well"
           question="An electron is in a well 1 eV deep and 1 nm wide. Find z0, the number of bound states, and their energies."
@@ -429,8 +442,17 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
           ]}
           answer={<p>Two bound states, at 0.191 eV and 0.703 eV. The infinite well of the same width has 0.376 eV and 1.504 eV; part 05 explains why the finite well&apos;s are lower.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="graphical"
+            label="Bound states as crossings"
+            caption="The well is 1 nm wide and holds an electron. Solid accent branches are tan z (even states); dashed branches are −cot z (odd states). The grey curve is √((z0/z)² − 1), which reaches zero at z0, marked on the axis. Each marked dot is a bound state. Move the depth slider: at 1 eV there are 2, at 2 eV 3, at 10 eV 6, and at 0.1 eV still 1."
+          >
+            <OpGraphical />
+          </Figure>
+
           <Takeaway>
             Finite well: z0 = (a/ħ)√(2mV0). It holds z0/(π/2) states, rounded
             up, found where tan z or −cot z meets √((z0/z)² − 1). There is
@@ -458,9 +480,10 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
         index={5}
         eyebrow="Into the walls"
         title="Found where it could not stand"
-        lede="A bound state reaches into the walls, into a region a classical particle with that energy could never enter."
+        lede="Can a particle be found where its energy forbids? A bound state reaches into the walls, into a region a classical particle with that energy could never enter."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Classically, a particle with energy E below the top of the wall
@@ -484,18 +507,13 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
             lower energies. As V0 grows the tails shrink and the energies
             rise towards the infinite-well values.
           </p>
+          <p>
+            In Fig. 5, keep the depth at 1 eV and step the state from 1 to 2.
+            Predict which one leaks more before you switch; the Outside readout
+            climbs from 5.8% to 29.3% as the state nears the top of the well.
+          </p>
         </Prose>
 
-        <Figure
-          id="finite"
-          label="A bound state with its tails"
-          caption="The shaded band is a well 1 nm wide; the dashed lines are its walls. The curve is the chosen bound state, normalised. Outside the walls it decays instead of stopping. The readout compares its energy with the infinite well of the same width and gives the probability of finding the electron outside. At 1 eV the ground state is 5.8% outside; the second state, nearer the top, 29.3%."
-        >
-          <OpFiniteStates />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="How far the ground state leaks"
           question="For the ground state of the 1 eV, 1 nm well (E = 0.191 eV), find κ and the decay length."
@@ -507,8 +525,17 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
           ]}
           answer={<p>The ground state reaches about 0.22 nm into each wall, and 5.8% of its probability is outside the well. The second state reaches 0.36 nm, with 29.3% outside.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="finite"
+            label="A bound state with its tails"
+            caption="The shaded band is a well 1 nm wide; the dashed lines are its walls. The curve is the chosen bound state, normalised. Outside the walls it decays instead of stopping. The readout compares its energy with the infinite well of the same width and gives the probability of finding the electron outside. At 1 eV the ground state is 5.8% outside; the second state, nearer the top, 29.3%."
+          >
+            <OpFiniteStates />
+          </Figure>
+
           <Takeaway>
             Outside a well ψ decays as exp(−κ|x|), κ = √(2m(V0 − E))/ħ. The
             leak lowers the energies below the infinite well&apos;s.
@@ -534,10 +561,11 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
         id="part-step"
         index={6}
         eyebrow="The step"
-        title="Reflection where a classical particle would pass"
-        lede="A particle with more than enough energy to climb a step can still bounce off it."
+        title="Bouncing off a step it could climb"
+        lede="Can a particle bounce off a step it has more than enough energy to climb? In quantum mechanics it can, and the wave numbers on the two sides say how often."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Now let the particle come in from the left and meet a step: V = 0
@@ -569,18 +597,13 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
             imaginary, the wave decays into the step as in part 05, and
             R = 1: everything comes back.
           </p>
+          <p>
+            In Fig. 6, drag the E/V0 slider down toward 1 and watch R climb:
+            0.029 at 2, 0.146 at 1.25, and 1 below 1. Predict whether any of
+            the beam gets through when E is only just above V0.
+          </p>
         </Prose>
 
-        <Figure
-          id="step"
-          label="Reflection and transmission at a step"
-          caption="The horizontal axis is the energy E in units of the step height V0. Below 1, R = 1. Above 1, part of the beam is still reflected, falling fast at first: R = 0.146 at E = 1.25 V0 and 0.029 at 2 V0. R and T always add to 1."
-        >
-          <OpStep />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="A step half the energy"
           question="An electron with E = 2 eV meets a step of V0 = 1 eV. Find R and T."
@@ -591,8 +614,17 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
           ]}
           answer={<p>2.9% of the electrons reflect from a step they have twice the energy to climb.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="step"
+            label="Reflection and transmission at a step"
+            caption="The horizontal axis is the energy E in units of the step height V0. Below 1, R = 1. Above 1, part of the beam is still reflected, falling fast at first: R = 0.146 at E = 1.25 V0 and 0.029 at 2 V0. R and T always add to 1."
+          >
+            <OpStep />
+          </Figure>
+
           <Takeaway>
             j = (ħ/m) Im(ψ*ψ&apos;). At a step, R = ((k1 − k2)/(k1 + k2))² and
             R + T = 1. Some reflection happens even when E &gt; V0.
@@ -619,9 +651,10 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
         index={7}
         eyebrow="Tunnelling"
         title="Through a wall that cannot be climbed"
-        lede="A barrier higher than the particle's energy still lets some of it through, and the fraction falls exponentially with the barrier's width."
+        lede="Can a particle cross a barrier it cannot climb over? Some of it gets through, and the fraction falls exponentially with the barrier's width."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             A rectangular barrier has V = V0 for 0 &lt; x &lt; w and 0 on both
@@ -650,18 +683,14 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
             except where the wave fits the barrier a whole number of half
             wavelengths. There the barrier is transparent.
           </p>
+          <p>
+            In Fig. 7, widen the barrier from 0.5 nm to 1 nm and watch T fall
+            from 0.0235 to 1.42 × 10⁻⁴, a factor of 166 for one doubling.
+            Predict the drop before you read it, then raise E above 2 eV and
+            see that T still stays below 1.
+          </p>
         </Prose>
 
-        <Figure
-          id="barrier"
-          label="A wave meeting a barrier"
-          caption="An electron meets a barrier 2 eV high (grey band). The curve is |ψ|², with the incident wave scaled to 1. On the left, incident and reflected waves interfere into ripples. Inside, |ψ|² falls off. On the right the flat level is T. At E = 1 eV and w = 0.5 nm, T = 0.0235; at w = 1 nm, 1.42 × 10⁻⁴. Above the top, at E = 3 eV, T is 0.909, not 1."
-        >
-          <OpBarrier />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Tunnelling through 0.5 nm"
           question="An electron with E = 1 eV meets a barrier V0 = 2 eV high and 0.5 nm wide. Find κ, T exactly and in the thick-barrier form, then T for w = 1 nm."
@@ -673,8 +702,17 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
           ]}
           answer={<p>2.4% of the electrons tunnel through 0.5 nm; doubling the width leaves 0.014%. At w = 0.25 nm the thick form overestimates, 0.309 against the exact 0.266.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="barrier"
+            label="A wave meeting a barrier"
+            caption="An electron meets a barrier 2 eV high (grey band). The curve is |ψ|², with the incident wave scaled to 1. On the left, incident and reflected waves interfere into ripples. Inside, |ψ|² falls off. On the right the flat level is T. At E = 1 eV and w = 0.5 nm, T = 0.0235; at w = 1 nm, 1.42 × 10⁻⁴. Above the top, at E = 3 eV, T is 0.909, not 1."
+          >
+            <OpBarrier />
+          </Figure>
+
           <Takeaway>
             Below the top, T ≈ 16(E/V0)(1 − E/V0) exp(−2κw) for a thick
             barrier. Each extra width 1/κ divides T by about 7.4.
@@ -706,9 +744,10 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
         index={8}
         eyebrow="On a grid"
         title="Any potential, solved by a computer"
-        lede="Most potentials have no closed-form answer. Replacing the derivative by a difference turns the equation into a matrix whose eigenvalues are the energies."
+        lede="Most potentials have no closed-form answer, so how do you solve one? Replace the derivative by a difference, and the equation becomes a matrix whose eigenvalues are the energies."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Put N points on the region, spaced h apart, with ψ = 0 just beyond
@@ -740,18 +779,14 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
             The lab in this lesson solves every well this way, and prints the
             exact energies beside it so you can see the agreement.
           </p>
+          <p>
+            In Fig. 8, click through the grid-point chips from N = 10 to
+            N = 100 and watch the dots close on the exact curve as the error
+            falls from 0.68% to 0.008%. Predict how much the error shrinks each
+            time you double N before you step from 10 to 20.
+          </p>
         </Prose>
 
-        <Figure
-          id="grid"
-          label="The box solved on a grid"
-          caption="The line is the exact ground state of a 1 nm box. The dots are the lowest eigenvector of the grid matrix with N points. The readout compares the grid energy with the exact 0.376 eV: off by 0.68% at N = 10, 0.19% at N = 20 and 0.008% at N = 100."
-        >
-          <OpGrid />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Ten grid points"
           question="On a grid of N = 10 points across a 1 nm box, the grid energies are exactly (2C/h²)(1 − cos(nπh/L)), with C = ħ²/2m and h = L/11. Find the grid E1 and its error."
@@ -763,8 +798,17 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
           ]}
           answer={<p>Ten points already give the ground energy to 0.7%. The grid underestimates because the difference formula is too small for the sharp curvature of a coarse sine.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="grid"
+            label="The box solved on a grid"
+            caption="The line is the exact ground state of a 1 nm box. The dots are the lowest eigenvector of the grid matrix with N points. The readout compares the grid energy with the exact 0.376 eV: off by 0.68% at N = 10, 0.19% at N = 20 and 0.008% at N = 100."
+          >
+            <OpGrid />
+          </Figure>
+
           <Takeaway>
             Replace ψ&apos;&apos; by (ψi+1 − 2ψi + ψi−1)/h², and the equation is a
             matrix eigenvalue problem. Its eigenvalues are the energies, with
@@ -791,7 +835,7 @@ export default function OneDimensionalPotentialsChapter({ page = 0 }) {
         id="part-recap"
         index={9}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Eight claims, each next to the rule or the figure that supports it."
       >
         <Split>

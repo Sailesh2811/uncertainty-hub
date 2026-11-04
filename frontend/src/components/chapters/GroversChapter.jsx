@@ -93,14 +93,14 @@ const FIGURES = [
    claim rests on. Plain strings, because the recap is read as sentences. */
 const RECAP = [
   { part: 1, claim: 'Unstructured search is a checker and nothing else. Classically it costs about N/2 queries on average.', basis: 'A no rules out one candidate and says nothing about any other.' },
-  { part: 2, claim: 'The oracle U_w flips the sign of |w⟩ and changes no probability.', basis: "Phase kickback writes the checker's answer as a sign, and probability is amplitude squared." },
+  { part: 2, claim: 'The oracle flips the sign of |w⟩ and changes no probability.', basis: "Phase kickback writes the checker's answer as a sign, and probability is amplitude squared." },
   { part: 3, claim: 'Diffusion sends each amplitude a to 2m - a, where m is the mean, and that lifts the marked amplitude.', basis: 'The marked amplitude is the only negative one, so it sits far below the mean and is thrown far above it.' },
   { part: 4, claim: 'The state stays in the plane of |w⟩ and |s′⟩, and each iteration turns it by 2 theta, where sin theta is 1 over root N.', basis: 'The oracle and the diffusion are two reflections in that plane, and two reflections make a rotation.' },
   { part: 5, claim: 'The best count is about (pi/4) root N iterations, fixed before the run.', basis: 'The state starts at angle theta and must turn through a right angle in steps of 2 theta.' },
   { part: 6, claim: 'Past the best count the success probability falls, and at the best count it is usually a little below 1.', basis: 'P(k) is sin squared of (2k + 1) theta, and a whole number of steps rarely lands exactly on a right angle.' },
   { part: 7, claim: 'The oracle is X gates around a multi controlled Z. The diffusion is the same controlled Z between Hadamards and X gates.', basis: 'A Z controlled on every wire flips the sign of one basis state, and H on every wire turns a reflection about |0...0⟩ into one about |s⟩.' },
   { part: 8, claim: 'With M answers the count is about (pi/4) root (N over M), so an unknown M must be estimated or worked around.', basis: 'The starting angle becomes arcsin of root (M over N), and a count chosen for the wrong M over-rotates.' },
-  { part: 9, claim: 'The speedup is quadratic, and no quantum algorithm with only the checker can do better.', basis: 'The square root of 2^n is 2^(n/2), still exponential, and a lower bound of about root N queries was proved before the algorithm.' },
+  { part: 9, claim: 'The speedup is quadratic, and no quantum algorithm with only the checker can do better.', basis: 'The square root of 2ⁿ is 2 to the power n/2, still exponential, and a lower bound of about root N queries was proved before the algorithm.' },
 ]
 
 const RECORD = [
@@ -248,7 +248,7 @@ export default function GroversChapter({ page = 0 }) {
         <Prose>
           <p>
             Write each candidate as a basis state |x⟩ of an n qubit register,
-            so there are N = 2^n of them. Start the register in |s⟩, the
+            so there are N = 2<sup>n</sup> of them. Start the register in |s⟩, the
             uniform superposition: every |x⟩ with the same amplitude, 1 over
             root N. A Hadamard on each wire of |0...0⟩ makes it.
           </p>
@@ -258,7 +258,7 @@ export default function GroversChapter({ page = 0 }) {
           />
           <p>
             Call the candidate the checker accepts w, and its basis state |w⟩
-            the marked state. The oracle U_w is the checker, written as a
+            the marked state. The oracle U<sub>w</sub> is the checker, written as a
             quantum operation. It leaves every |x⟩ alone except |w⟩, whose
             amplitude changes sign:
           </p>
@@ -437,7 +437,7 @@ export default function GroversChapter({ page = 0 }) {
           <p>
             Neither step ever leaves this plane. The oracle flips the sign of the
             |w⟩ part and leaves |s′⟩ alone, which is a reflection in the
-            |s′⟩ axis. As one operator it is U_w = I - 2|w⟩⟨w|. The diffusion
+            |s′⟩ axis. As one operator it is U<sub>w</sub> = I - 2|w⟩⟨w|. The diffusion
             reflects about |s⟩, the starting vector.
           </p>
           <p>
@@ -540,9 +540,9 @@ export default function GroversChapter({ page = 0 }) {
 
         <Worked
           title="How many iterations for a million candidates"
-          question="N = 2^20, which is 1,048,576 candidates, with one answer. How many oracle calls?"
+          question="N = 2²⁰, which is 1,048,576 candidates, with one answer. How many oracle calls?"
           steps={[
-            { do: 'theta = arcsin(1/root N) = arcsin(1/1024), which is about 0.000977 radians.', why: 'Root of 2^20 is 2^10 = 1024.' },
+            { do: 'theta = arcsin(1/root N) = arcsin(1/1024), which is about 0.000977 radians.', why: 'Root of 2²⁰ is 2¹⁰ = 1024.' },
             { do: 'k = pi/(4 theta) - 0.5, which is about 804.', why: 'The state has to cover a right angle in steps of 2 theta.' },
             { do: 'Check against the shortcut: (pi/4) root N = 0.785 × 1024, which is about 804.', why: 'The two agree because theta is small enough that arcsin is nearly the identity.' },
           ]}
@@ -730,7 +730,7 @@ export default function GroversChapter({ page = 0 }) {
         id="part-solutions"
         index={8}
         eyebrow="More than one"
-        title="Several answers, and the count you no longer know"
+        title="Several answers, a count you must guess"
         lede="Every real use of Grover has an unknown number of answers, and the iteration count depends on that number."
       >
         <Split>
@@ -819,9 +819,9 @@ export default function GroversChapter({ page = 0 }) {
         <Split lean>
         <Prose>
           <p>
-            A quadratic speedup halves the exponent. A problem needing 2^40
-            classical queries needs about 2^20 quantum ones, which is a real and
-            useful saving. A problem needing 2^128 needs about 2^64, which is
+            A quadratic speedup halves the exponent. A problem needing 2<sup>40</sup>{' '}
+            classical queries needs about 2<sup>20</sup> quantum ones, which is a real and
+            useful saving. A problem needing 2<sup>128</sup> needs about 2<sup>64</sup>, which is
             still far out of reach.
           </p>
           <p>
@@ -839,7 +839,7 @@ export default function GroversChapter({ page = 0 }) {
             share the work the way they can classically.
           </p>
           <p>
-            For AES-128 the sums come out at about 2^64 sequential evaluations
+            For AES-128 the sums come out at about 2<sup>64</sup> sequential evaluations
             on error corrected hardware, which nobody can run. The standard
             response is to double the key length, and it is cheap. Grover is a
             reason to prefer AES-256 and not a reason to panic.
@@ -883,14 +883,14 @@ export default function GroversChapter({ page = 0 }) {
           id="scaling"
           label="Queries at sizes worth caring about"
           wide
-          caption="Counts are oracle queries, not seconds. Halving the exponent is worth having at small sizes and does not rescue a 128 bit search, because 2^64 sequential evaluations of a checker is not a computation anyone can run."
+          caption="Counts are oracle queries, not seconds. Halving the exponent is worth having at small sizes and does not rescue a 128 bit search, because 2⁶⁴ sequential evaluations of a checker is not a computation anyone can run."
         >
           <SearchScaling />
         </Figure>
 
         <SelfCheck
           question="Why does a quadratic speedup not change whether a problem is tractable?"
-          answer="Because the square root of an exponential is still exponential. 2^n becomes 2^(n/2), so the problem grows just as fast, and doubling n undoes the whole saving. An exponential speedup takes 2^n to something like n^3, which grows in a completely different way."
+          answer="Because the square root of an exponential is still exponential. 2ⁿ becomes 2 to the power n/2, so the problem grows just as fast, and doubling n undoes the whole saving. An exponential speedup takes 2ⁿ to something like n³, which grows in a completely different way."
         />
       </Part>
       )}

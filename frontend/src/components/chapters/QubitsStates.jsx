@@ -634,7 +634,7 @@ export default function QubitsStates({ page = 0 }) {
         <Prose>
           <p>
             On a number line there are exactly two directions, forwards and
-            backwards. That was enough to show cancellation, since <b>+0.7</b>
+            backwards. That was enough to show cancellation, since <b>+0.7</b>{' '}
             and <b>−0.7</b> add to nothing. But with only two directions, two
             routes of the same size can only fully reinforce or fully cancel.
             Quantum
@@ -781,7 +781,7 @@ export default function QubitsStates({ page = 0 }) {
             a size gives the same answer whichever way the number points.
           </p>
           <p>
-            So does phase matter? There are two answers. Turn <em>both</em>
+            So does phase matter? There are two answers. Turn <em>both</em>{' '}
             amplitudes by the same angle and nothing observable changes. That is
             called the <b>global phase</b>, and it is not part of the physical state.
             |ψ⟩ and −|ψ⟩ are the same qubit written two ways.

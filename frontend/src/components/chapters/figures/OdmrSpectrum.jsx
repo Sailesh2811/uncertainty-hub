@@ -2,6 +2,11 @@ import { useState } from 'react'
 import { fmtTesla, odmrDips, odmrSignal, sensitivityTesla } from './nvMath.js'
 import SettledReadout from './SettledReadout'
 
+// Unicode superscripts for the photon-rate label, so it reads "10⁵·⁰" rather
+// than a literal caret: a raw "^" in rendered text trips the chapter raw-math check.
+const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '.': '·' }
+const sup = (s) => [...s].map((ch) => SUP[ch] ?? ch).join('')
+
 /**
  * Fig. — Optically detected magnetic resonance, the NV's readout and its
  * sensor in one measurement.
@@ -39,7 +44,7 @@ export default function OdmrSpectrum() {
         <text x={W - 3} y={H - 3} textAnchor="end" fontSize="4.5" fill="var(--text-muted)">GHz →</text>
       </svg>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
-        {[['Field', b, setB, 0, 6, 0.1, 'mT', (v) => v.toFixed(1), (v) => `B ${v.toFixed(1)} millitesla`], ['Linewidth Δν', lw, setLw, 0.3, 10, 0.1, 'MHz', (v) => v.toFixed(1), (v) => `delta nu ${v.toFixed(1)} megahertz`], ['Contrast C', c, setC, 0.05, 0.4, 0.01, '', (v) => `${(v * 100).toFixed(0)}%`, (v) => `C ${(v * 100).toFixed(0)} percent`], ['Photon rate R', logR, setLogR, 3, 8, 0.1, '/s', (v) => `10^${v.toFixed(1)}`, (v) => `R 10 to the ${v.toFixed(1)} photons per second`]].map(([label, val, set, min, max, step, unit, fmt, say]) => (
+        {[['Field', b, setB, 0, 6, 0.1, 'mT', (v) => v.toFixed(1), (v) => `B ${v.toFixed(1)} millitesla`], ['Linewidth Δν', lw, setLw, 0.3, 10, 0.1, 'MHz', (v) => v.toFixed(1), (v) => `delta nu ${v.toFixed(1)} megahertz`], ['Contrast C', c, setC, 0.05, 0.4, 0.01, '', (v) => `${(v * 100).toFixed(0)}%`, (v) => `C ${(v * 100).toFixed(0)} percent`], ['Photon rate R', logR, setLogR, 3, 8, 0.1, '/s', (v) => `10${sup(v.toFixed(1))}`, (v) => `R 10 to the ${v.toFixed(1)} photons per second`]].map(([label, val, set, min, max, step, unit, fmt, say]) => (
           <label key={label} style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>
             <span style={{ display: 'flex', justifyContent: 'space-between' }}><span>{label}</span><span className="font-mono">{fmt(val)} {unit}</span></span>
             <input type="range" min={min} max={max} step={step} value={val} onChange={(e) => set(Number(e.target.value))} aria-label={label} aria-valuetext={say(val)} style={{ width: '100%', accentColor: 'var(--accent)' }} />

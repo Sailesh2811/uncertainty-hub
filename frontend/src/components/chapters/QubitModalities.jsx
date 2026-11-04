@@ -94,8 +94,8 @@ export default function QubitModalities({ page = 0 }) {
 
       {/* 01 */}
       {show('part-two-levels') && (
-      <Part id="part-two-levels" index={1} eyebrow="The requirement" title="A qubit is two levels you can reach without touching a third"
-        lede="Before any technology, the one test every candidate has to pass. The simplest oscillator fails it.">
+      <Part id="part-two-levels" index={1} eyebrow="The requirement" title="Two levels you can reach without a third"
+        lede="What does a physical system need before it can hold a qubit? One test, and the simplest oscillator fails it.">
         <Split>
         <Prose>
           <p>
@@ -115,6 +115,13 @@ export default function QubitModalities({ page = 0 }) {
             system from |0⟩ to |1⟩ also lifts it from |1⟩ to |2⟩, because the gap is the same. You
             can never address the bottom two alone. The oscillator is not a qubit.
           </p>
+          <p>
+            Fig. 1 sets the two side by side. Before you touch it, predict which
+            of the two arrows on the right should move. Then drag the charging
+            energy up to 250 MHz and watch the 1 to 2 arrow pull below the 0 to 1
+            arrow. The gap that opens between them is exactly what a pulse needs
+            to pick one rung.
+          </p>
         </Prose>
         <Rail>
         <Figure id="ladder" label="Even rungs cannot be a qubit"
@@ -132,8 +139,8 @@ export default function QubitModalities({ page = 0 }) {
 
       {/* 02 */}
       {show('part-anharmonicity') && (
-      <Part id="part-anharmonicity" index={2} eyebrow="The fix" title="Make the rungs uneven, and the gap between the gaps sets the gate speed"
-        lede="A Josephson junction squeezes the ladder. How much it squeezes decides how short a gate can be.">
+      <Part id="part-anharmonicity" index={2} eyebrow="The fix" title="Uneven rungs set the gate-speed limit"
+        lede="How short can a gate be? A Josephson junction squeezes the ladder, and how much it squeezes sets the limit.">
         <Split lean>
         <Prose>
           <p>
@@ -167,7 +174,7 @@ export default function QubitModalities({ page = 0 }) {
 
       {/* 03 */}
       {show('part-transmon') && (
-      <Part id="part-transmon" index={3} eyebrow="Two energies" title="The transmon is a qubit you can design from two energies"
+      <Part id="part-transmon" index={3} eyebrow="Two energies" title="A transmon is two energies"
         lede="The platform behind IBM and Google, set by one junction and one capacitor.">
         <Split lean>
         <Prose>
@@ -213,7 +220,7 @@ export default function QubitModalities({ page = 0 }) {
 
       {/* 04 */}
       {show('part-ratio') && (
-      <Part id="part-ratio" index={4} eyebrow="One ratio" title="The ratio EJ/EC is what made the transmon work"
+      <Part id="part-ratio" index={4} eyebrow="One ratio" title="The ratio EJ/EC made the transmon work"
         lede="The transmon's ancestor drifted with every stray electron. One large capacitor fixed it, and the fix has a price.">
         <Split>
         <Prose>
@@ -234,6 +241,13 @@ export default function QubitModalities({ page = 0 }) {
             The price is the anharmonicity. A large capacitor means a small E<sub>C</sub>, and α is
             about −E<sub>C</sub>, so gates must be slower. The transmon is the decision to pay that
             price.
+          </p>
+          <p>
+            Turn the ratio in Fig. 2 and predict which moves faster, the frequency
+            or the charge dispersion. The frequency climbs only as the square root
+            of E<sub>J</sub>, while the dispersion on the log scale beneath falls
+            from about 100 MHz at a ratio of 10 to about 12 kHz at 50. The
+            anharmonicity label does not move at all.
           </p>
         </Prose>
         <Rail>
@@ -259,7 +273,7 @@ export default function QubitModalities({ page = 0 }) {
 
       {/* 05 */}
       {show('part-atoms') && (
-      <Part id="part-atoms" index={5} eyebrow="Nature's qubits" title="Trapped ions: identical qubits held by electric fields"
+      <Part id="part-atoms" index={5} eyebrow="Nature's qubits" title="Trapped ions: identical, and slow"
         lede="A single atom is a two level system identical to every other atom of its kind. The engineering is in how you hold it.">
         <Split>
         <Prose>
@@ -280,6 +294,12 @@ export default function QubitModalities({ page = 0 }) {
             The cost is speed. A two qubit gate takes tens of microseconds, and a chain longer than a
             few dozen ions becomes hard to control. <LessonLink id="trapped_ions_and_atoms" /> builds
             the trap and the gate in detail.
+          </p>
+          <p>
+            Open the ion card in Fig. 3, then the transmon card, and read the same
+            three rows on each: what holds the two levels, how you push it, how you
+            read it. Predict which platform answers the push with a laser and which
+            answers with a microwave pulse before you look.
           </p>
         </Prose>
         <Rail>
@@ -305,7 +325,7 @@ export default function QubitModalities({ page = 0 }) {
 
       {/* 06 */}
       {show('part-neutral-atoms') && (
-      <Part id="part-neutral-atoms" index={6} eyebrow="Held by light" title="Neutral atoms: the same qubit, held by laser beams"
+      <Part id="part-neutral-atoms" index={6} eyebrow="Held by light" title="Neutral atoms, held by light"
         lede="No charge to hold, so light holds them instead, a thousand at a time.">
         <Split lean>
         <Prose>
@@ -409,6 +429,13 @@ export default function QubitModalities({ page = 0 }) {
             explanations have also fitted the data. The honest status in 2026 is a hypothesis under
             test, funded because the payoff would be large.
           </p>
+          <p>
+            On the map in Fig. 4, predict which platform sits highest before you
+            hover any of them. Then find the transmon and the ion and follow a
+            dashed diagonal: every platform on one line gets the same gates per
+            lifetime. Photons and topological qubits are missing, and that absence
+            is the point.
+          </p>
         </Prose>
         <Rail>
           <Figure id="map" label="Where each platform sits"
@@ -447,6 +474,11 @@ export default function QubitModalities({ page = 0 }) {
             on only during a gate. Their costs, atom loss and slow readout, are not rows in this
             table. That is a reminder that any table leaves something out.
           </p>
+          <p>
+            Before you read Fig. 5, guess which platform is first on gates per
+            lifetime. Then read down one column to see a platform's shape, and
+            across one row to see how far apart the platforms are.
+          </p>
         </Prose>
         <Rail>
           <RealWorld title="What a hardware announcement is telling you">
@@ -475,7 +507,7 @@ export default function QubitModalities({ page = 0 }) {
 
       {/* 10 */}
       {show('part-recap') && (
-      <Part id="part-recap" index={10} eyebrow="The chapter on one page" title="Every claim in this chapter, and what it rests on"
+      <Part id="part-recap" index={10} eyebrow="The chapter on one page" title="Every claim, and what it rests on"
         lede="One row per idea, with the formula, figure or worked example behind it.">
         <HardwareRecap caption="Kinds of Qubits, claim by claim" rows={RECAP} />
         <SelfCheck question="Which single number does this chapter use to compare platforms fairly, and which two quantities make it?"

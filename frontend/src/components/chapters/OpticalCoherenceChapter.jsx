@@ -125,7 +125,7 @@ export default function OpticalCoherenceChapter({ page = 0 }) {
           </p>
           <MathText value="g^{(1)}(\tau) = \frac{\langle E^{-}(t)\,E^{+}(t+\tau)\rangle}{\langle E^{-}(t)\,E^{+}(t)\rangle}" display />
           <p>
-            Here E⁺ is the part of the field that oscillates as e<sup>−iωt</sup>
+            Here E⁺ is the part of the field that oscillates as e<sup>−iωt</sup>{' '}
             and E⁻ is its conjugate. We write it g1(τ). It is 1 at τ = 0 and
             falls as the field forgets its phase. For two arms of equal
             intensity, the fringe visibility is exactly
@@ -166,7 +166,7 @@ export default function OpticalCoherenceChapter({ page = 0 }) {
         <Rail>
           <Takeaway>
             g1(τ) is the field&apos;s overlap with itself a delay τ later.
-            Visibility V = |g1(τ)|. Lorentzian: e<sup>−|τ|/τc</sup>.
+            Visibility V = |g1(τ)|. Lorentzian: e<sup>−|τ|/τc</sup>.{' '}
             Gaussian: e<sup>−(π/2)(τ/τc)²</sup>.
           </Takeaway>
 

@@ -68,8 +68,8 @@ const FIGURES = [
 
 /* The closing recap: each claim the chapter made, and what it rests on. */
 const RECAP = [
-  { claim: 'Checking a coloring is instant; finding the best one is believed hard.', rests: 'Scoring is one pass over the edge list, and there are 2^n colorings (part 1). Max-Cut is NP-hard.' },
-  { claim: 'The cost operator reads a coloring as a phase.', rests: 'Z_iZ_j is +1 when two nodes agree and -1 when they differ, summed over the edges (part 2).' },
+  { claim: 'Checking a coloring is instant; finding the best one is believed hard.', rests: 'Scoring is one pass over the edge list, and there are 2ⁿ colorings (part 1). Max-Cut is NP-hard.' },
+  { claim: 'The cost operator reads a coloring as a phase.', rests: "Each edge's Z-Z term is +1 when its two nodes agree and -1 when they differ, summed over the edges (part 2)." },
   { claim: 'The cost layer alone changes no probability.', rests: 'A phase has magnitude 1, and the Born rule reads magnitudes (part 3). Exact.' },
   { claim: 'The mixer turns those phases into probability.', rests: 'Interference, shown exactly on the single edge (part 4).' },
   { claim: 'The classical half climbs F(beta, gamma).', rests: 'The triangle landscape, every grid point an exact evaluation (part 5).' },
@@ -104,7 +104,7 @@ export default function QaoaChapter({ page = 0 }) {
         <div className="chapter-outcomes">
           <p className="chapter-outcomes-label">By the end you can</p>
           <ul>
-            <li>State Max-Cut precisely, and say why an exhaustive check costs 2^n while a good answer does not need to be complicated.</li>
+            <li>State Max-Cut precisely, and say why an exhaustive check costs 2<sup>n</sup> while a good answer does not need to be complicated.</li>
             <li>Show that the cost layer alone changes phase and nothing a measurement can see, then add the mixer and watch probability move.</li>
             <li>Read the two-angle landscape a real QAOA run optimises, off a picture rather than a formula.</li>
             <li>Explain why more layers never lower the best reachable answer, and show a graph where they visibly help.</li>
@@ -136,7 +136,7 @@ export default function QaoaChapter({ page = 0 }) {
           <p>
             Scoring a candidate is instant. Walk the edge list once, count how
             many edges join two different colors, and that count is the cut
-            value. For a graph with n nodes there are 2^n candidate
+            value. For a graph with n nodes there are 2<sup>n</sup> candidate
             colorings, and nothing about scoring one of them gets harder as n
             grows.
           </p>
@@ -161,7 +161,7 @@ export default function QaoaChapter({ page = 0 }) {
           <Figure
             id="growth"
             label="The search space against the answer"
-            caption="Drag the graph size. The number of candidate colorings doubles with every node. The best cut on a ring grows by at most one. Checking every answer gets exponentially harder while the answer itself stays a small, ordinary number."
+            caption="Move the size slider. The number of candidate colorings doubles with every node. The best cut on a ring grows by at most one. Checking every answer gets exponentially harder while the answer itself stays a small, ordinary number."
           >
             <QaoaSearchSpace />
           </Figure>
@@ -195,7 +195,7 @@ export default function QaoaChapter({ page = 0 }) {
 
         <SelfCheck
           question="A graph has 24 nodes. Roughly how many candidate colorings does an exhaustive check examine, and does scoring one of them get any harder than scoring one on an 8-node graph?"
-          answer="2^24, about 16.8 million. Scoring one candidate is exactly as cheap either way: walk the edge list once and count mismatches. The exponential growth is entirely in how many candidates there are, not in how expensive any single one is to check."
+          answer="2²⁴, about 16.8 million. Scoring one candidate is exactly as cheap either way: walk the edge list once and count mismatches. The exponential growth is entirely in how many candidates there are, not in how expensive any single one is to check."
         />
       </Part>
       )}
@@ -220,8 +220,8 @@ export default function QaoaChapter({ page = 0 }) {
           <p>
             What is missing is a way for the circuit to know a good coloring
             from a bad one. That is the job of the cost operator. For each
-            edge (i, j), the operator Z_iZ_j has eigenvalue +1 on a basis
-            state where q_i and q_j agree, and -1 where they differ, because Z
+            edge (i, j), the operator Z<sub>i</sub>Z<sub>j</sub> has eigenvalue +1 on a basis
+            state where q<sub>i</sub> and q<sub>j</sub> agree, and -1 where they differ, because Z
             reads +1 on |0⟩ and -1 on |1⟩ and the two qubits' readings
             multiply.
           </p>
@@ -236,7 +236,7 @@ export default function QaoaChapter({ page = 0 }) {
           </p>
           <p>
             Nothing forces this particular sign or scale for C. Another common
-            choice is (1 - Z_iZ_j)/2, which equals 1 exactly on a cut edge. It
+            choice is (1 - Z<sub>i</sub>Z<sub>j</sub>)/2, which equals 1 exactly on a cut edge. It
             differs from the one above only by a constant shift and a
             rescaling.
           </p>
@@ -259,7 +259,7 @@ export default function QaoaChapter({ page = 0 }) {
 
         <Row>
         <Takeaway>
-          One qubit per node, one Z_iZ_j term per edge, summed into a cost
+          One qubit per node, one Z<sub>i</sub>Z<sub>j</sub> term per edge, summed into a cost
           operator that is diagonal in the computational basis. Its
           eigenvalue on a bitstring is a direct readout of how good that
           coloring is, and the final score is always counted classically off
@@ -318,7 +318,7 @@ export default function QaoaChapter({ page = 0 }) {
         <Figure
           id="phase"
           label="Four amplitudes, spun and unread"
-          caption="The single edge's four basis states, plotted as arrows in the complex plane after the cost layer alone. Drag gamma and watch them spin at different rates. The circle they trace never changes size, and every probability underneath stays at 25%."
+          caption="The single edge's four basis states, plotted as arrows in the complex plane after the cost layer alone. Move the gamma slider and watch them spin at different rates. The circle they trace never changes size, and every probability underneath stays at 25%."
         >
           <QaoaPhaseKick />
         </Figure>
@@ -385,7 +385,7 @@ export default function QaoaChapter({ page = 0 }) {
         <Figure
           id="mixer"
           label="Probability, after both layers"
-          caption="Both angles are draggable. Beta alone mixes with no cost information to sort by. Gamma alone changes nothing, matching the last figure. Only together do the cut states pull ahead."
+          caption="Both angle sliders move. Beta alone mixes with no cost information to sort by. Gamma alone changes nothing, matching the last figure. Only together do the cut states pull ahead."
         >
           <QaoaMixerBars />
         </Figure>
@@ -648,8 +648,8 @@ export default function QaoaChapter({ page = 0 }) {
           question="At the ring's p = 1 angles, the two optimal colorings 010101 and 101010 together hold probability 0.285. How many samples does it take for the optimum to have appeared at least once with 95 percent probability?"
           steps={[
             { do: 'One sample misses the optimum with probability 1 - 0.285 = 0.715.', why: 'Each sample is an independent draw from the same distribution.' },
-            { do: 'k samples all miss with probability 0.715^k.', why: 'Independent misses multiply.' },
-            { do: 'Ask for 0.715^k to be at most 0.05, so k is at least ln(0.05) / ln(0.715).', why: 'A 95 percent chance of at least one hit is a 5 percent chance of no hit at all.' },
+            { do: 'k samples all miss with probability 0.715 to the k.', why: 'Independent misses multiply.' },
+            { do: 'Ask for 0.715 to the k to be at most 0.05, so k is at least ln(0.05) / ln(0.715).', why: 'A 95 percent chance of at least one hit is a 5 percent chance of no hit at all.' },
             { do: 'That is -3.00 / -0.335, about 8.9, so k = 9.', why: 'Round up, because a sample count is a whole number.' },
           ]}
           answer={<p>Nine samples. The expected cut F is only 4.5 of 6 at these angles, yet nine draws are enough to see the true optimum 95 percent of the time. Checking which of the nine is best costs one pass over the edge list per sample. This is why a practical run keeps the best sample rather than reporting F.</p>}

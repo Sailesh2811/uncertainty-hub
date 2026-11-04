@@ -31,7 +31,7 @@
       "steps": [
         "Set the fresh link F0 to 0.95, the rounds per level to 0, BBPSSW, memory 1000 ms and segment length 25 km.",
         "Set the swap levels to 1. Read the final fidelity: 0.903.",
-        "Set the levels to 3. Read 0.681, just above 2/3.",
+        "Set the levels to 3. Read 0.681 and the verdict Above 1/2: usable. A qubit teleported through this pair arrives at 0.787, past the classical 2/3.",
         "Set the levels to 4. Read 0.497 and the verdict Below 1/2: lost.",
         "Set the levels to 5. Read 0.332 and raw pairs 32.0: swapping alone is cheap, but the pair is useless."
       ]
@@ -55,7 +55,7 @@
         "Choose BBPSSW. Read the final fidelity 0.845 and raw pairs 112.3.",
         "Choose DEJMPS. Read 0.989 and raw pairs 105.4.",
         "Set the levels to 5. Read DEJMPS at 0.999 with 1801.3 raw pairs.",
-        "Choose BBPSSW again. Read 0.616: below 2/3, with 4242.5 raw pairs."
+        "Choose BBPSSW again. Read 0.616, still above 1/2 (it teleports at 0.744), but it costs 4242.5 raw pairs against DEJMPS's 1801.3 for a worse pair."
       ]
     },
     {
@@ -192,7 +192,7 @@
         "None of them; every repeater needs two-way signalling"
       ],
       "answer": "The third: error correction for both loss and operation errors",
-      "explanation": "Third-generation repeaters encode qubits so that each node can correct loss and errors locally and pass them forward, one way. The first generation waits for purification results to come back, and the second still heralds the generation of each link."
+      "explanation": "Third-generation repeaters encode qubits so that each node can correct loss and errors locally and pass them forward, one way. The first generation waits for purification results to come back, and the second still heralds the generation of each link. Answering that every repeater needs two-way signalling is the tempting slip: it misses the third generation, which corrects loss and errors locally and never waits for a reply."
     }
   ]
 }

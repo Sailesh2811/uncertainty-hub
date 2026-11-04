@@ -73,11 +73,11 @@ const RAW_MATH = /[A-Za-z0-9)\]}⟩|]\^[-−{(A-Za-z0-9]|[A-Za-zα-ωΑ-Ω]_[{A-
  * is taken off, and a chapter not on it must stay clean.
  */
 const RAW_MATH_DEBT = new Set([
-  'phase_estimation', 'fault_tolerant_quantum_computing', 'qft', 'hamiltonian_simulation',
-  'shors_algorithm', 'grovers_algorithm', 'deutsch_jozsa', 'surface_code',
-  'qaoa', 'qubit_modalities', 'cryogenics_and_control', 'vqe', 'quantum_chemistry', 'quantum_walks',
-  'quantum_machine_learning', 'variational_quantum_algorithms', 'trapped_ions_and_atoms',
-  'quantum_error_correction', 'diamond_and_spin_qubits',
+  'fault_tolerant_quantum_computing', 'hamiltonian_simulation',
+  'surface_code',
+  'qubit_modalities', 'quantum_chemistry', 'quantum_walks',
+  'quantum_machine_learning', 'variational_quantum_algorithms',
+  'quantum_error_correction',
 ])
 
 function rawMathIn(container) {

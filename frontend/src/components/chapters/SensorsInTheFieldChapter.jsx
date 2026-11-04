@@ -470,7 +470,7 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            σ<sub>y</sub>²(τ) = ½⟨(ȳ<sub>k+1</sub> − ȳ<sub>k</sub>)²⟩. White noise falls as τ<sup>−½</sup>,
+            σ<sub>y</sub>²(τ) = ½⟨(ȳ<sub>k+1</sub> − ȳ<sub>k</sub>)²⟩. White noise falls as τ<sup>−½</sup>,{' '}
             flicker is flat, a random walk rises as τ<sup>+½</sup>. The minimum is the
             best the clock can do.
           </Takeaway>
@@ -505,7 +505,7 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
             Mark Kasevich and Steven Chu built the first light-pulse atom
             interferometer in 1991. Cold atoms fall freely. Pairs of laser beams
             drive a two-photon transition between two hyperfine states, and each
-            transition also gives the atom a momentum kick ħk<sub>eff</sub>, where k<sub>eff</sub>
+            transition also gives the atom a momentum kick ħk<sub>eff</sub>, where k<sub>eff</sub>{' '}
             is the effective wavevector. For counter-propagating beams k<sub>eff</sub> is
             about twice one beam's wavevector: for rubidium at 780 nm,
             k<sub>eff</sub> ≈ 4π/780 nm = 1.611 × 10⁷ per metre.

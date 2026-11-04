@@ -147,7 +147,7 @@ export default function MoreQkdProtocolsChapter({ page = 0 }) {
             </li>
           </ul>
           <p>
-            COW and DPS are called <b>distributed phase reference</b>
+            COW and DPS are called <b>distributed phase reference</b>{' '}
             protocols: the security rests on phase coherence that runs along
             the whole pulse train, not on separate photons. That makes them
             hard to analyse, and the last page of this lesson says what has
@@ -184,7 +184,7 @@ export default function MoreQkdProtocolsChapter({ page = 0 }) {
         index={2}
         eyebrow="B92"
         title="Two states, and results that are certain"
-        lede="Two nonorthogonal states cannot be told apart every time. B92 keeps only the times they can."
+        lede="If two states cannot always be told apart, how can they carry a key? B92 keeps only the moments when they can."
       >
         <Split>
         <Prose>
@@ -204,7 +204,7 @@ export default function MoreQkdProtocolsChapter({ page = 0 }) {
             Bob picks one of two tests at random. In the first he asks
             &quot;is it ψ<sub>0</sub>, or the state orthogonal to
             ψ<sub>0</sub>?&quot; If he gets <b>not ψ<sub>0</sub></b>, the
-            photon cannot have been ψ<sub>0</sub>, so it was ψ<sub>1</sub>:
+            photon cannot have been ψ<sub>0</sub>, so it was ψ<sub>1</sub>:{' '}
             bit 1, with certainty. That is a <b>conclusive</b> result. If he
             gets ψ<sub>0</sub>, either state could have produced it, and he
             discards it. The second test does the same with the roles
@@ -221,30 +221,23 @@ export default function MoreQkdProtocolsChapter({ page = 0 }) {
             0.25 at θ = 45°. BB84 keeps 0.5. B92 pays for its simplicity with
             half the sifted key.
           </p>
+          <p>
+            In Fig. 1, before you move the angle, predict whether a smaller
+            angle keeps more of Bob&apos;s photons or fewer. Then set θ to
+            22.5° and read Conclusive 0.073 against 0.250 at 45°, with the QBER
+            now 16.3%.
+          </p>
         </Prose>
 
-        <Figure
-          id="b92"
-          label="The two B92 states and Bob's two tests"
-          caption="ψ0 is horizontal and ψ1 sits θ from it. The dashed lines are their orthogonal complements: a click there rules one state out, so it is a conclusive result. The readout gives the overlap s = cos θ, the best unambiguous discrimination 1 − s, the conclusive fraction sin²θ/2 and the QBER for a misalignment of 3.3%. At 45°: s = 0.707, conclusive 0.250, QBER 6.2%."
-        >
-          <BcdB92 />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="How misalignment becomes a QBER in B92"
-          question="Bob's optics misalign one photon in thirty, a misalignment of 3.3% that flips the outcome of a test. With θ = 45°, what QBER do the conclusive results have?"
-          steps={[
-            { do: 'Right conclusive results: ½[sin²θ × 0.967 + cos²θ × 0.033] = ½[0.5 × 0.967 + 0.5 × 0.033] = 0.250.', why: 'The right test and a correct outcome, or a flipped outcome from the wrong test that still lands on the complement.' },
-            { do: 'Wrong conclusive results: ½ × 0.033 = 0.0165.', why: 'The test matching the state sent should never give its complement; a flip makes it do so, and Bob then names the wrong bit.' },
-            { do: 'QBER = 0.0165 / (0.250 + 0.0165) = 0.062.', why: 'Errors divided by everything kept.' },
-          ]}
-          answer={<p>6.2%, nearly twice the misalignment. In BB84 the same optics give a QBER of 3.3%. B92 keeps a small share of the correct clicks but every flipped one, so errors are concentrated. At θ = 22.5° the QBER is 16.3%.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="b92"
+            label="The two B92 states and Bob's two tests"
+            caption="ψ0 is horizontal and ψ1 sits θ from it. The dashed lines are their orthogonal complements: a click there rules one state out, so it is a conclusive result. The readout gives the overlap s = cos θ, the best unambiguous discrimination 1 − s, the conclusive fraction sin²θ/2 and the QBER for a misalignment of 3.3%. At 45°: s = 0.707, conclusive 0.250, QBER 6.2%."
+          >
+            <BcdB92 />
+          </Figure>
+
           <Takeaway>
             B92 keeps a click only when it rules a state out. That keeps
             sin²θ/2 of received photons and magnifies misalignment errors.
@@ -256,6 +249,17 @@ export default function MoreQkdProtocolsChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="How misalignment becomes a QBER in B92"
+          question="Bob's optics misalign one photon in thirty, a misalignment of 3.3% that flips the outcome of a test. With θ = 45°, what QBER do the conclusive results have?"
+          steps={[
+            { do: 'Right conclusive results: ½[sin²θ × 0.967 + cos²θ × 0.033] = ½[0.5 × 0.967 + 0.5 × 0.033] = 0.250.', why: 'The right test and a correct outcome, or a flipped outcome from the wrong test that still lands on the complement.' },
+            { do: 'Wrong conclusive results: ½ × 0.033 = 0.0165.', why: 'The test matching the state sent should never give its complement; a flip makes it do so, and Bob then names the wrong bit.' },
+            { do: 'QBER = 0.0165 / (0.250 + 0.0165) = 0.062.', why: 'Errors divided by everything kept.' },
+          ]}
+          answer={<p>6.2%, nearly twice the misalignment. In BB84 the same optics give a QBER of 3.3%. B92 keeps a small share of the correct clicks but every flipped one, so errors are concentrated. At θ = 22.5° the QBER is 16.3%.</p>}
+        />
 
         <SelfCheck
           question="What happens to B92 if θ = 90°, so the two states are orthogonal?"
@@ -271,7 +275,7 @@ export default function MoreQkdProtocolsChapter({ page = 0 }) {
         index={3}
         eyebrow="Unambiguous discrimination"
         title="When loss lets Eve hide"
-        lede="Eve can also try for conclusive results. On a lossy line, she can make her failures look like loss."
+        lede="Can Eve try for conclusive results as well? On a lossy line, she can even make her failures look like loss."
       >
         <Split>
         <Prose>
@@ -308,30 +312,23 @@ export default function MoreQkdProtocolsChapter({ page = 0 }) {
             km, but only 7.3% of received photons are conclusive and the QBER
             from the same optics is 16.3%.
           </p>
+          <p>
+            In Fig. 2, the shaded band is where Eve is invisible. Before you
+            move it, predict which way a smaller angle pushes the band. Then
+            set θ to 22.5° and watch the crossing move out from 25.4 km to 53.3
+            km.
+          </p>
         </Prose>
 
-        <Figure
-          id="usd"
-          label="When the USD attack hides in the loss"
-          caption="The solid curve is the fibre's transmittance, the share of photons Bob expects. The dashed line is 1 − s, the share Eve can deliver after unambiguous discrimination over a lossless line. Where the curve falls below the line (shaded), Eve supplies every photon Bob expects and knows every bit. At θ = 45° the crossing is 0.293, 5.33 dB, 25.4 km."
-        >
-          <BcdUsd />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="Is Eve caught by the count?"
-          question="Alice sends 10,000 single photons at θ = 45°. Bob has an ideal detector. How many photons does he expect at 20 km and at 30 km, and can the USD attack hide?"
-          steps={[
-            { do: 'η at 20 km = 10 to the power −0.42 = 0.380, so Bob expects 3,802 photons.', why: 'Loss 0.21 dB/km times 20 km is 4.2 dB.' },
-            { do: 'η at 30 km = 0.234, so Bob expects 2,344.', why: '6.3 dB of loss.' },
-            { do: 'Eve delivers 1 − s = 0.293 of 10,000: about 2,929.', why: 'Every USD success, sent over her lossless line.' },
-          ]}
-          answer={<p>At 20 km Eve can deliver only 2,929 of the 3,802 photons Bob expects, so the shortfall exposes her. At 30 km she can deliver more than the 2,344 Bob expects, throw the surplus away, and remain invisible while knowing every bit. The lab runs both cases.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="usd"
+            label="When the USD attack hides in the loss"
+            caption="The solid curve is the fibre's transmittance, the share of photons Bob expects. The dashed line is 1 − s, the share Eve can deliver after unambiguous discrimination over a lossless line. Where the curve falls below the line (shaded), Eve supplies every photon Bob expects and knows every bit. At θ = 45° the crossing is 0.293, 5.33 dB, 25.4 km."
+          >
+            <BcdUsd />
+          </Figure>
+
           <Takeaway>
             USD succeeds with probability 1 − s at best. Once the line
             transmits less than that, Eve&apos;s failures hide in the loss.
@@ -350,6 +347,17 @@ export default function MoreQkdProtocolsChapter({ page = 0 }) {
         </Rail>
         </Split>
 
+        <Worked
+          title="Is Eve caught by the count?"
+          question="Alice sends 10,000 single photons at θ = 45°. Bob has an ideal detector. How many photons does he expect at 20 km and at 30 km, and can the USD attack hide?"
+          steps={[
+            { do: 'η at 20 km = 10 to the power −0.42 = 0.380, so Bob expects 3,802 photons.', why: 'Loss 0.21 dB/km times 20 km is 4.2 dB.' },
+            { do: 'η at 30 km = 0.234, so Bob expects 2,344.', why: '6.3 dB of loss.' },
+            { do: 'Eve delivers 1 − s = 0.293 of 10,000: about 2,929.', why: 'Every USD success, sent over her lossless line.' },
+          ]}
+          answer={<p>At 20 km Eve can deliver only 2,929 of the 3,802 photons Bob expects, so the shortfall exposes her. At 30 km she can deliver more than the 2,344 Bob expects, throw the surplus away, and remain invisible while knowing every bit. The lab runs both cases.</p>}
+        />
+
         <SelfCheck
           question="Bob's detector has an efficiency of 10%. Does that change the distance at which the USD attack hides, in this simple model?"
           answer="No. Eve's resent photons also pass through Bob's detector, so its efficiency scales both counts by the same factor. The comparison is between the channel's transmittance and 1 − s."
@@ -364,12 +372,12 @@ export default function MoreQkdProtocolsChapter({ page = 0 }) {
         index={4}
         eyebrow="Coherent one-way"
         title="A bit in a time bin"
-        lede="COW sends a train of weak pulses from one laser and codes each bit in when a pulse arrives."
+        lede="How do you send a key with no basis choice at all? COW codes each bit in which time bin holds a pulse."
       >
         <Split>
         <Prose>
           <p>
-            In COW each bit occupies a <b>slot</b> of two <b>time bins</b>.
+            In COW each bit occupies a <b>slot</b> of two <b>time bins</b>.{' '}
             Bit 0 is a pulse of mean photon number μ in the first bin and
             nothing in the second; bit 1 is the reverse. A small fraction of
             slots, here 10%, are <b>decoys</b>, with a pulse in both bins.
@@ -393,30 +401,22 @@ export default function MoreQkdProtocolsChapter({ page = 0 }) {
             relation to its neighbours. COW checks exactly that, on the
             second line.
           </p>
+          <p>
+            In Fig. 3, choose The fifth slot for Eve to read and watch Broken
+            by Eve rise from 0: her fresh pulse carries no phase link to its
+            neighbours, so every arc it touches snaps.
+          </p>
         </Prose>
 
-        <Figure
-          id="cow"
-          label="A COW pulse train and the pairs the monitoring line checks"
-          caption="Six slots: 0, 1, 0, a decoy, 1, 0. The arcs join neighbouring non-empty pulses, the pairs whose phase the monitoring interferometer compares. There are 3, and 2 of them cross a bit boundary: a 1 followed by a 0. Choose a slot for Eve to read: her fresh pulse breaks every arc it touches."
-        >
-          <BcdCow />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="Counting monitored pairs"
-          question="Which neighbouring pulses in the train 0, 1, 0, decoy, 1, 0 does the monitoring line compare?"
-          steps={[
-            { do: 'Write the bins: 10 01 10 11 01 10.', why: 'Bit 0 is 10, bit 1 is 01, a decoy is 11.' },
-            { do: 'Mark every place where two neighbouring bins both hold a pulse.', why: 'Only two pulses can interfere.' },
-            { do: 'They are 01|10 between slots 2 and 3, the 11 of the decoy, and 01|10 between slots 5 and 6.', why: 'A 1 followed by a 0 puts pulses side by side across the boundary.' },
-          ]}
-          answer={<p>Three pairs, two across a bit boundary. An Eve who reads slots one at a time cannot keep the phase between slots, and those boundary pairs show it.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="cow"
+            label="A COW pulse train and the pairs the monitoring line checks"
+            caption="Six slots: 0, 1, 0, a decoy, 1, 0. The arcs join neighbouring non-empty pulses, the pairs whose phase the monitoring interferometer compares. There are 3, and 2 of them cross a bit boundary: a 1 followed by a 0. Choose a slot for Eve to read: her fresh pulse breaks every arc it touches."
+          >
+            <BcdCow />
+          </Figure>
+
           <Takeaway>
             COW codes a bit in which time bin holds the pulse. The data line
             reads arrival times; decoys and phase coherence are kept for
@@ -429,6 +429,17 @@ export default function MoreQkdProtocolsChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Counting monitored pairs"
+          question="Which neighbouring pulses in the train 0, 1, 0, decoy, 1, 0 does the monitoring line compare?"
+          steps={[
+            { do: 'Write the bins: 10 01 10 11 01 10.', why: 'Bit 0 is 10, bit 1 is 01, a decoy is 11.' },
+            { do: 'Mark every place where two neighbouring bins both hold a pulse.', why: 'Only two pulses can interfere.' },
+            { do: 'They are 01|10 between slots 2 and 3, the 11 of the decoy, and 01|10 between slots 5 and 6.', why: 'A 1 followed by a 0 puts pulses side by side across the boundary.' },
+          ]}
+          answer={<p>Three pairs, two across a bit boundary. An Eve who reads slots one at a time cannot keep the phase between slots, and those boundary pairs show it.</p>}
+        />
 
         <SelfCheck
           question="Why are decoys a pulse in both bins, rather than an empty slot?"
@@ -444,7 +455,7 @@ export default function MoreQkdProtocolsChapter({ page = 0 }) {
         index={5}
         eyebrow="The monitoring line"
         title="Checking coherence across bit boundaries"
-        lede="An interferometer with one arm longer by one time bin makes each pulse interfere with the one before it."
+        lede="If the data line only reads arrival times, what stops Eve copying them? A second interferometer makes each pulse interfere with the one before it."
       >
         <Split>
         <Prose>
@@ -506,7 +517,7 @@ export default function MoreQkdProtocolsChapter({ page = 0 }) {
         index={6}
         eyebrow="Differential phase shift"
         title="A bit in the phase between two pulses"
-        lede="DPS sends a train of weak pulses with random phases and reads each bit from two neighbours."
+        lede="Can a key live in the phase between pulses instead of their timing? DPS reads each bit from two neighbours."
       >
         <Split>
         <Prose>
@@ -527,9 +538,10 @@ export default function MoreQkdProtocolsChapter({ page = 0 }) {
             photon&quot; carrying one bit.
           </p>
           <p>
-            Fig. 4 starts from phases 0 π π 0 0 π 0 0, which give the bits
-            1 0 1 0 1 1 0. Flip one pulse and two bits change, because every
-            pulse belongs to two neighbouring pairs.
+            In Fig. 4 the train starts at phases 0 π π 0 0 π 0 0, which give
+            the bits 1 0 1 0 1 1 0. Press any pulse to flip its phase, and
+            watch two bits change at once, because every pulse belongs to two
+            neighbouring pairs.
           </p>
           <p>
             Intercept and resend shows the protection. Eve measures with her
@@ -543,28 +555,15 @@ export default function MoreQkdProtocolsChapter({ page = 0 }) {
           </p>
         </Prose>
 
-        <Figure
-          id="dps"
-          label="A DPS pulse train and the bits Bob reads"
-          caption="Eight weak pulses with phase 0 or π; press a pulse to flip it. Bob's delay interferometer makes each pulse interfere with the previous one: equal phases go to D1 (bit 0), opposite phases to D2 (bit 1). The starting train 0 π π 0 0 π 0 0 gives 1 0 1 0 1 1 0. Flipping one pulse changes two bits."
-        >
-          <BcdDps />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="The QBER of intercept and resend"
-          question="Eve intercepts a fraction a of the photons Bob detects and Bob's interferometer has a misalignment of 1%. What QBER does Bob see?"
-          steps={[
-            { do: 'Untouched photons: error 1%, a share 1 − a.', why: 'Only the misalignment.' },
-            { do: 'Attacked photons: middle slot with probability ½ (error 1%), edge slot with ½ (error 50%): 0.005 + 0.25 = 0.255.', why: 'An edge click is a random detector.' },
-            { do: 'QBER = (1 − a) × 0.01 + a × 0.255.', why: 'Weighted by how many Eve touched.' },
-          ]}
-          answer={<p>13.3% at a = ½ and 25.5% at a = 1. The lab&apos;s seeded run over 200,000 pulses gives 0.98%, 13.75% and 24.47%: the expected values within the scatter of about 4,000 clicks.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="dps"
+            label="A DPS pulse train and the bits Bob reads"
+            caption="Eight weak pulses with phase 0 or π; press a pulse to flip it. Bob's delay interferometer makes each pulse interfere with the previous one: equal phases go to D1 (bit 0), opposite phases to D2 (bit 1). The starting train 0 π π 0 0 π 0 0 gives 1 0 1 0 1 1 0. Flipping one pulse changes two bits."
+          >
+            <BcdDps />
+          </Figure>
+
           <Takeaway>
             DPS reads each bit from the phase difference of neighbouring
             pulses, keeps every click, and spreads each photon over many
@@ -577,6 +576,17 @@ export default function MoreQkdProtocolsChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="The QBER of intercept and resend"
+          question="Eve intercepts a fraction a of the photons Bob detects and Bob's interferometer has a misalignment of 1%. What QBER does Bob see?"
+          steps={[
+            { do: 'Untouched photons: error 1%, a share 1 − a.', why: 'Only the misalignment.' },
+            { do: 'Attacked photons: middle slot with probability ½ (error 1%), edge slot with ½ (error 50%): 0.005 + 0.25 = 0.255.', why: 'An edge click is a random detector.' },
+            { do: 'QBER = (1 − a) × 0.01 + a × 0.255.', why: 'Weighted by how many Eve touched.' },
+          ]}
+          answer={<p>13.3% at a = ½ and 25.5% at a = 1. The lab&apos;s seeded run over 200,000 pulses gives 0.98%, 13.75% and 24.47%: the expected values within the scatter of about 4,000 clicks.</p>}
+        />
 
         <SelfCheck
           question="Why does DPS need μ well below 1 per pulse?"
@@ -591,16 +601,16 @@ export default function MoreQkdProtocolsChapter({ page = 0 }) {
         id="part-rates"
         index={7}
         eyebrow="Key rates"
-        title="Key rate against distance, and what each curve assumes"
-        lede="On the same fibre and the same detector, the four protocols give different rates. The curves are not equally trustworthy."
+        title="Four rates, and what each curve assumes"
+        lede="On one fibre, which protocol reaches furthest? The honest answer is not the highest curve."
       >
         <Split>
         <Prose>
           <p>
             Fig. 5 uses one link for all four: 0.21 dB/km of fibre, a detector
             of efficiency 4.5% with a dark click probability Y<sub>0</sub> of
-            1.7 × 10<sup>−6</sup> per gate, and a misalignment e<sub>d</sub>
-            of 3.3%. These are the values used for decoy BB84 in
+            1.7 × 10<sup>−6</sup> per gate, and a misalignment e<sub>d</sub>{' '}
+            of 3.3%. These are the values used for decoy BB84 in{' '}
             <LessonLink id="qkd_in_practice" />, which comes next in this
             course. Each rate R is in secret bits per time slot of the laser.
           </p>
@@ -623,30 +633,22 @@ export default function MoreQkdProtocolsChapter({ page = 0 }) {
             10<sup>−5</sup>, COW 3.06 × 10<sup>−4</sup>, B92 no key. The
             reaches are 142 km, 95 km, 160 km and 25 km.
           </p>
+          <p>
+            In Fig. 5, drag Distance out to 120 km and watch DPS and B92 fall
+            to no key while COW and decoy BB84 hold on. Then read the next part
+            to see why the two survivors are not equally trustworthy.
+          </p>
         </Prose>
 
-        <Figure
-          id="rates"
-          label="Key rate per time slot against distance"
-          caption="One fibre and one detector for all four protocols. Decoy BB84 (all attacks) reaches 142 km; DPS (individual attacks only) 95 km; COW (beam splitting attack only) 160 km; B92 (ideal single photons, no leakage term) stops at 25 km where USD hides. Move the distance to read each rate."
-        >
-          <BcdRates />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="Why COW looks best, and why that is misleading"
-          question="COW's curve sits above decoy BB84 at 50 km. Does that mean COW is the better protocol on this link?"
-          steps={[
-            { do: 'Check which attacks each curve covers.', why: 'BB84: all. COW: one specific attack.' },
-            { do: 'Note that a bound against fewer attacks can only be higher.', why: 'Eve has fewer options to pay for.' },
-            { do: 'Recall the 2020 result: under general attacks, the rate of COW falls at least as fast as η².', why: 'At 50 km on this link η is 0.0040, so η² is about 250 times smaller than η.' },
-          ]}
-          answer={<p>No. The COW curve is an upper bound against one attack. Only the decoy BB84 curve is a rate you could promise. Comparing them directly compares a proof with a hope.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="rates"
+            label="Key rate per time slot against distance"
+            caption="One fibre and one detector for all four protocols. Decoy BB84 (all attacks) reaches 142 km; DPS (individual attacks only) 95 km; COW (beam splitting attack only) 160 km; B92 (ideal single photons, no leakage term) stops at 25 km where USD hides. Move the distance to read each rate."
+          >
+            <BcdRates />
+          </Figure>
+
           <Takeaway>
             Rates against distance are only comparable when they are proved
             against the same attacks. Here only decoy BB84 covers all of them.
@@ -658,6 +660,17 @@ export default function MoreQkdProtocolsChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Why COW looks best, and why that is misleading"
+          question="COW's curve sits above decoy BB84 at 50 km. Does that mean COW is the better protocol on this link?"
+          steps={[
+            { do: 'Check which attacks each curve covers.', why: 'BB84: all. COW: one specific attack.' },
+            { do: 'Note that a bound against fewer attacks can only be higher.', why: 'Eve has fewer options to pay for.' },
+            { do: 'Recall the 2020 result: under general attacks, the rate of COW falls at least as fast as η².', why: 'At 50 km on this link η is 0.0040, so η² is about 250 times smaller than η.' },
+          ]}
+          answer={<p>No. The COW curve is an upper bound against one attack. Only the decoy BB84 curve is a rate you could promise. Comparing them directly compares a proof with a hope.</p>}
+        />
 
         <SelfCheck
           question="Why does the DPS curve end at 95 km while decoy BB84 goes to 142 km on the same detector?"
@@ -672,7 +685,7 @@ export default function MoreQkdProtocolsChapter({ page = 0 }) {
         id="part-proofs"
         index={8}
         eyebrow="What has been proved"
-        title="A protocol is only as good as its security proof"
+        title="Only as good as its security proof"
         lede="A security proof says: against every attack quantum mechanics allows, this many bits are secret. Protocols differ most in whether such a proof exists."
       >
         <Split>
@@ -741,7 +754,7 @@ export default function MoreQkdProtocolsChapter({ page = 0 }) {
         id="part-recap"
         index={9}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Eight claims, each next to the number or figure that supports it."
       >
         <Split>

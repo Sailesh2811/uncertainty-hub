@@ -126,7 +126,7 @@ export default function FibresChapter({ page = 0 }) {
           </p>
           <p>
             At a boundary, light bends by Snell&apos;s law,
-            n<sub>1</sub> sin θ<sub>1</sub> = n<sub>2</sub> sin θ<sub>2</sub>,
+            n<sub>1</sub> sin θ<sub>1</sub> = n<sub>2</sub> sin θ<sub>2</sub>,{' '}
             with angles measured from the normal to the surface. Going from
             high index to low, the light bends away from the normal. At the
             <b> critical angle</b> θ<sub>c</sub>, given by
@@ -201,7 +201,7 @@ export default function FibresChapter({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            The electric field in the fibre obeys the wave equation of
+            The electric field in the fibre obeys the wave equation of{' '}
             <LessonLink id="wave_equation" />. A <b>mode</b> is a field
             pattern across the guide that keeps its shape as it travels.
             Inside the core it oscillates; outside, in the cladding, it
@@ -209,7 +209,7 @@ export default function FibresChapter({ page = 0 }) {
             certain patterns.
           </p>
           <p>
-            This is the same problem as a particle in a finite well in
+            This is the same problem as a particle in a finite well in{' '}
             <LessonLink id="one_dimensional_potentials" />: oscillating
             inside, decaying outside, with a few bound states. The core plays
             the well, and the index step plays its depth.
@@ -299,7 +299,7 @@ export default function FibresChapter({ page = 0 }) {
           </p>
           <p>
             The single mode is not confined to the core: part of it travels
-            in the cladding. Its width is the <b>mode field diameter</b>,
+            in the cladding. Its width is the <b>mode field diameter</b>,{' '}
             estimated by Marcuse&apos;s formula, w/a = 0.65 + 1.619 V<sup>−3/2</sup>
             + 2.879 V<sup>−6</sup>, with diameter 2w.
           </p>
@@ -820,7 +820,7 @@ export default function FibresChapter({ page = 0 }) {
 
           <RealWorld title="Quantum networks on existing fibre">
             Field trials of quantum key distribution run over installed
-            telecom fibre, often alongside classical traffic, as
+            telecom fibre, often alongside classical traffic, as{' '}
             <LessonLink id="quantum_networking" /> describes. The engineering
             of this lesson, low loss, single-mode fibre and careful filtering,
             is what makes that possible.

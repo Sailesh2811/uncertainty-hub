@@ -89,15 +89,15 @@ const RECORD = [
 /* The closing recap, one row per part: what the part claimed and what that
    claim rests on. Plain strings, because the recap is read as sentences. */
 const RECAP = [
-  { part: 1, claim: 'An eigenvalue of a unitary is e^(2 pi i phi), one number phi between 0 and 1, measured in turns.', basis: 'U|u⟩ = λ|u⟩ defines the eigenvalue, and a unitary preserves length, so λ has magnitude 1.' },
+  { part: 1, claim: 'An eigenvalue of a unitary is e to the 2 pi i phi, one number phi between 0 and 1, measured in turns.', basis: 'U|u⟩ = λ|u⟩ defines the eigenvalue, and a unitary preserves length, so λ has magnitude 1.' },
   { part: 2, claim: 'Applying U to its eigenvector and measuring never reveals phi.', basis: 'The factor multiplies the whole state, so it is a global phase, and the Born rule squares magnitudes.' },
-  { part: 3, claim: 'Controlled-U with the control in |+⟩ writes e^(2 pi i phi) onto the control and leaves |u⟩ alone.', basis: 'Working out the |0⟩ and |1⟩ branches of the control separately. This is phase kickback.' },
-  { part: 4, claim: 'Counting qubit j applies U 2^j times and holds one binary digit of phi.', basis: 'U^k multiplies the angle by k, and doubling a binary fraction shifts it one place.' },
+  { part: 3, claim: 'Controlled-U with the control in |+⟩ writes e to the 2 pi i phi onto the control and leaves |u⟩ alone.', basis: 'Working out the |0⟩ and |1⟩ branches of the control separately. This is phase kickback.' },
+  { part: 4, claim: 'Counting qubit j applies U 2ʲ times and holds one binary digit of phi.', basis: 'Uᵏ multiplies the angle by k, and doubling a binary fraction shifts it one place.' },
   { part: 5, claim: 'The circuit is prepare, spread, kick, decode, measure, and only the decode step moves a probability.', basis: 'Every gate before the inverse transform changes only phases.' },
-  { part: 6, claim: 'After the kickbacks the counting register is QFT|k⟩ when phi = k / 2^n, so the inverse QFT reads k.', basis: 'The kicked angles equal the product form angles from the QFT lesson, wire for wire.' },
-  { part: 7, claim: 'n counting qubits can report 2^n evenly spaced values, and a phi on that grid comes back with certainty.', basis: 'The register holds integers k, read as phi = k / 2^n.' },
+  { part: 6, claim: 'After the kickbacks the counting register is QFT|k⟩ when phi = k / 2ⁿ, so the inverse QFT reads k.', basis: 'The kicked angles equal the product form angles from the QFT lesson, wire for wire.' },
+  { part: 7, claim: 'n counting qubits can report 2ⁿ evenly spaced values, and a phi on that grid comes back with certainty.', basis: 'The register holds integers k, read as phi = k / 2ⁿ.' },
   { part: 8, claim: 'Off the grid, the reading is within one step of phi with probability at least 8 over pi squared, about 81 percent.', basis: 'The worst case is phi halfway between two grid points, where the two neighbours share the probability.' },
-  { part: 9, claim: 'n digits cost 2^n minus 1 applications of U, plus about n squared over two gates for the readout.', basis: 'Counting: the powers 1, 2, 4 and so on add up to 2^n minus 1.' },
+  { part: 9, claim: 'n digits cost 2ⁿ minus 1 applications of U, plus about n squared over two gates for the readout.', basis: 'Counting: the powers 1, 2, 4 and so on add up to 2ⁿ minus 1.' },
 ]
 
 export default function PhaseEstimationChapter({ page = 0 }) {
@@ -203,7 +203,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         </Row>
 
         <SelfCheck
-          question="The T gate multiplies |1⟩ by e^(i pi / 4). What is phi in turns, and how many counting qubits read it exactly?"
+          question="The T gate multiplies |1⟩ by e to the i pi / 4. What is phi in turns, and how many counting qubits read it exactly?"
           answer="A full turn is 2 pi, so pi over 4 is one eighth of a turn and phi = 0.125. In binary that is 0.001, which needs three digits, so three counting qubits report it with certainty."
         />
       </Part>
@@ -215,7 +215,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         id="part-invisible"
         index={2}
         eyebrow="The obstacle"
-        title="The phase is there, and looking at it shows nothing"
+        title="Looking at the phase shows nothing"
         lede="Before building anything, watch the obvious approach fail. It fails for a reason that is worth naming precisely, because the fix is aimed straight at it."
       >
         <Split lean>
@@ -225,7 +225,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
             Measure. Something about phi should show up.
           </p>
           <p>
-            Nothing does. After U the state is e^(2 pi i phi) times |u⟩, and the
+            Nothing does. After U the state is e to the 2 pi i phi times |u⟩, and the
             Born rule squares magnitudes. The factor in front has magnitude 1,
             so every probability is exactly what it was before. Apply U a
             thousand times and the state has turned a thousand times and the
@@ -275,7 +275,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         </Figure>
 
         <SelfCheck
-          question="Two states: e^(2 pi i / 3) |1⟩, and (|0⟩ + e^(2 pi i / 3)|1⟩) / root 2. Which one has a phase you can measure?"
+          question="Two states: e to the 2 pi i / 3 times |1⟩, and (|0⟩ + e to the 2 pi i / 3 times |1⟩) / root 2. Which one has a phase you can measure?"
           answer="The second. In the first the phase multiplies the only term present, so it is global and no measurement sees it. In the second it sits between two terms, so a Hadamard turns it into a probability difference between 0 and 1."
         />
       </Part>
@@ -301,7 +301,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
             Work out what happens branch by branch. On the |0⟩ branch of the
             control, U does not run, so the state is |0⟩|u⟩. On the |1⟩ branch
             U does run, and because |u⟩ is an eigenvector it comes back as
-            e^(2 pi i phi)|u⟩. Adding the branches:
+            e to the 2 pi i phi times |u⟩. Adding the branches:
           </p>
           <MathText
             value="\tfrac{1}{\sqrt 2}\big(|0\rangle + |1\rangle\big)|u\rangle \;\longrightarrow\; \tfrac{1}{\sqrt 2}\big(|0\rangle + e^{2\pi i \varphi}|1\rangle\big)|u\rangle"
@@ -342,12 +342,12 @@ export default function PhaseEstimationChapter({ page = 0 }) {
               why: 'The counting qubit has to be in a superposition or there is no second branch for the phase to be relative to.',
             },
             {
-              do: 'Controlled-S writes e^(2 pi i / 4) = i on the |1⟩ branch, giving (|0⟩ + i|1⟩) / root 2.',
+              do: 'Controlled-S writes e to the 2 pi i / 4, which is i, on the |1⟩ branch, giving (|0⟩ + i|1⟩) / root 2.',
               why: 'The eigenvector is unchanged, which is what makes it reusable.',
             },
             {
               do: 'The closing Hadamard sends that to (1 + i)/2 |0⟩ + (1 - i)/2 |1⟩, so both outcomes have probability one half.',
-              why: 'Squaring: |1 + i|^2 / 4 = 2/4. The two outcomes are equally likely.',
+              why: 'Squaring: |1 + i|² / 4 = 2/4. The two outcomes are equally likely.',
             },
           ]}
           answer="A coin toss, which is the correct answer. phi = 0.25 sits exactly halfway between the only two values one counting qubit can hold, 0 and 0.5, so a single bit genuinely cannot choose. Part 04 adds the qubit that can."
@@ -356,7 +356,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         <Row>
         <Takeaway>
           Controlled-U with the control in |+⟩ leaves the eigenvector alone and
-          writes e^(2 pi i phi) onto the control's |1⟩ branch. That is phase
+          writes e to the 2 pi i phi onto the control's |1⟩ branch. That is phase
           kickback, and it is the only physics in this chapter.
         </Takeaway>
 
@@ -367,7 +367,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         </Row>
 
         <SelfCheck
-          question="After the kickback the counting qubit is (|0⟩ + e^(2 pi i phi)|1⟩) / root 2. Why is measuring it now useless?"
+          question="After the kickback the counting qubit is (|0⟩ + e to the 2 pi i phi times |1⟩) / root 2. Why is measuring it now useless?"
           answer="Because both amplitudes still have magnitude 1 over root 2, so both outcomes have probability one half whatever phi is. The phase is relative, which means it is measurable in principle, but only after a gate that converts angle into magnitude. That gate is the Hadamard, and on n qubits it is the inverse Fourier transform."
         />
       </Part>
@@ -390,10 +390,10 @@ export default function PhaseEstimationChapter({ page = 0 }) {
             You have paid for a qubit and learned nothing new.
           </p>
           <p>
-            Now give counting qubit j the operation U applied 2^j times. Because
+            Now give counting qubit j the operation U applied 2<sup>j</sup> times. Because
             |u⟩ is an eigenvector, applying U twice multiplies by the phase
-            twice, so U^k writes an angle of k times phi. Counting qubit j
-            therefore ends at angle 2^j times phi, wrapped back into one turn.
+            twice, so U<sup>k</sup> writes an angle of k times phi. Counting qubit j
+            therefore ends at angle 2<sup>j</sup> times phi, wrapped back into one turn.
           </p>
           <MathText
             value="U^{2^j}|u\rangle = e^{2\pi i\, 2^j \varphi}|u\rangle \qquad\Longrightarrow\qquad \text{qubit } j \text{ holds } 2^j\varphi \bmod 1"
@@ -410,7 +410,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
             Note which wire holds which digit, because most readers guess it
             the wrong way round. The wire that applies U once holds the whole
             of phi, to every digit the register can carry. The wire that applies
-            it 2^(n-1) times has had all but the last digit shifted away, so it
+            it 2<sup>n−1</sup> times has had all but the last digit shifted away, so it
             holds only that digit. The swaps at the end of the inverse transform
             are what turn this into a register that reads as an ordinary binary
             number.
@@ -428,7 +428,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
           />
 
           <Takeaway>
-            Counting qubit j applies U 2^j times, so it holds 2^j times phi. In
+            Counting qubit j applies U 2ʲ times, so it holds 2ʲ times phi. In
             binary that is phi shifted j places, so each wire carries one digit of
             the answer.
           </Takeaway>
@@ -457,7 +457,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         id="part-circuit"
         index={5}
         eyebrow="The circuit"
-        title="Four stages, and only the last one moves the histogram"
+        title="Four stages, only the last moves the bars"
         lede="Every piece is now in place. Here is the whole circuit, with a note on what each stage is for and a warning about what you will see while stepping through it."
       >
         <Split lean>
@@ -475,7 +475,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
             a phase onto.
           </p>
           <p>
-            <b>Kick.</b> For each j, a controlled-U^(2^j) with counting qubit j
+            <b>Kick.</b> For each j, a controlled-U<sup>2<sup>j</sup></sup> with counting qubit j
             as the control. This is part 04, and after it the register holds phi
             in binary, one digit per wire, as angles.
           </p>
@@ -486,7 +486,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
           </p>
           <p>
             Then measure the counting register and read it as a binary integer.
-            The result k means phi is about k over 2^n.
+            The result k means phi is about k over 2<sup>n</sup>.
           </p>
           <p>
             Step through the figure and watch the bar chart. It stays perfectly
@@ -542,11 +542,11 @@ export default function PhaseEstimationChapter({ page = 0 }) {
           <p>
             <LessonLink id="qft" /> showed that the Fourier transform of a number k on n
             qubits is a product state, with no entanglement anywhere in it, and
-            that qubit q of that product sits at angle k over 2^(n-q).
+            that qubit q of that product sits at angle k over 2<sup>n−q</sup>.
           </p>
           <p>
             Now write down what the kickbacks produced. Counting qubit q sits at
-            angle 2^q times phi. Suppose phi is exactly k over 2^n. Then
+            angle 2<sup>q</sup> times phi. Suppose phi is exactly k over 2<sup>n</sup>. Then
           </p>
           <MathText
             value="2^{q}\varphi \;=\; \frac{2^{q}k}{2^{n}} \;=\; \frac{k}{2^{\,n-q}}"
@@ -587,10 +587,10 @@ export default function PhaseEstimationChapter({ page = 0 }) {
           steps={[
             {
               do: 'The kickbacks put q0 at 3/8 of a turn, q1 at 6/8, and q2 at 12/8 which wraps to 4/8.',
-              why: 'Qubit q holds 2^q times phi, reduced into one turn.',
+              why: 'Qubit q holds 2 to the q times phi, reduced into one turn.',
             },
             {
-              do: 'The QFT lesson says the transform of k = 3 puts qubit q at k / 2^(3-q), so q0 at 3/8, q1 at 3/4, q2 at 3/2 which wraps to 1/2.',
+              do: 'The QFT lesson says the transform of k = 3 puts qubit q at k over 2 to the power 3 minus q, so q0 at 3/8, q1 at 3/4, q2 at 3/2 which wraps to 1/2.',
               why: 'Same three angles, written from a different starting point.',
             },
             {
@@ -634,9 +634,9 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         <Split lean>
         <Prose>
           <p>
-            An n qubit register has 2^n possible readings and nothing in
-            between. Reading k means phi is about k over 2^n, so the algorithm
-            can only ever report one of 2^n evenly spaced values. Call them the
+            An n qubit register has 2<sup>n</sup> possible readings and nothing in
+            between. Reading k means phi is about k over 2<sup>n</sup>, so the algorithm
+            can only ever report one of 2<sup>n</sup> evenly spaced values. Call them the
             grid.
           </p>
           <p>
@@ -658,7 +658,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
             halves the spacing. That is the sense in which precision is
             exponential in the register size, and it is worth saying carefully:
             each qubit adds one binary digit of phi, and the resolution is 1
-            over 2^n by construction rather than by any cleverness.
+            over 2<sup>n</sup> by construction rather than by any cleverness.
           </p>
         </Prose>
 
@@ -669,7 +669,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
           />
 
           <Takeaway>
-            n counting qubits give a grid of 2^n evenly spaced values. Phases on
+            n counting qubits give a grid of 2ⁿ evenly spaced values. Phases on
             the grid come back with certainty, and phases between grid points come
             back as the nearest grid value, most of the time.
           </Takeaway>
@@ -808,17 +808,17 @@ export default function PhaseEstimationChapter({ page = 0 }) {
             gates for the inverse transform.
           </p>
           <p>
-            Now open the controlled boxes. Counting qubit j applies U 2^j times,
-            so the register as a whole applies U 2^n minus 1 times. Every
+            Now open the controlled boxes. Counting qubit j applies U 2<sup>j</sup> times,
+            so the register as a whole applies U 2<sup>n</sup> minus 1 times. Every
             counting qubit doubles the total work. The precision is exponential
             in n and so is the cost, at a fixed exchange rate of one doubling
             per digit.
           </p>
           <p>
-            That is only fatal when U^(2^j) has to be built by repeating U. When
+            That is only fatal when U<sup>2<sup>j</sup></sup> has to be built by repeating U. When
             the power has a short circuit of its own, the doubling is free. That
             is exactly the case in Shor's algorithm, where U is multiplication
-            modulo N and U^(2^j) is multiplication by a constant that ordinary
+            modulo N and U<sup>2<sup>j</sup></sup> is multiplication by a constant that ordinary
             classical arithmetic works out before the circuit is written.
           </p>
           <p>Three preconditions decide whether an application is possible.</p>
@@ -829,7 +829,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
             construction.
           </p>
           <p>
-            <b>Cheap powers.</b> You need U^(2^j) without paying 2^j times over,
+            <b>Cheap powers.</b> You need U<sup>2<sup>j</sup></sup> without paying 2<sup>j</sup> times over,
             or the depth kills you before the precision arrives.
           </p>
           <p>
@@ -856,7 +856,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
               chemistry uses it to read the energy of a molecule, since the energy
               appears as the phase of the time evolution operator. Amplitude
               estimation, which underlies the quadratic speedups claimed for
-              Monte Carlo methods, is phase estimation on the Grover operator from
+              Monte Carlo methods, is phase estimation on the Grover operator from{' '}
               <LessonLink id="grovers_algorithm" />. All three are the same circuit with a different U.
             </p>
           </RealWorld>
@@ -875,13 +875,13 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         <Row>
         <Takeaway>
           The readout costs about n squared over two gates. The kickbacks cost
-          2^n minus 1 applications of U, so depth rather than width is what
+          2ⁿ minus 1 applications of U, so depth rather than width is what
           limits precision on real hardware.
         </Takeaway>
 
         <Trap
           claim="Phase estimation is exponentially faster than the classical method."
-          truth="There is no classical method to compare with. The input is a unitary you can run and a state you can hold, which a classical algorithm is never given. What is true is that the number of applications of U is 2^n for n digits, and that this is optimal."
+          truth="There is no classical method to compare with. The input is a unitary you can run and a state you can hold, which a classical algorithm is never given. What is true is that the number of applications of U is 2ⁿ for n digits, and that this is optimal."
         />
         </Row>
 
@@ -913,8 +913,8 @@ export default function PhaseEstimationChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            Phase estimation reads phi in U|u⟩ = e^(2 pi i phi)|u⟩ to n binary
-            digits, using n counting qubits, 2^n minus 1 applications of U, and an
+            Phase estimation reads phi in U|u⟩ = e to the 2 pi i phi times |u⟩ to n binary
+            digits, using n counting qubits, 2ⁿ minus 1 applications of U, and an
             inverse Fourier transform to decode. It needs U as a circuit, cheap
             powers of U, and a state overlapping the eigenvector. It is the
             machine underneath Shor, amplitude estimation and quantum chemistry

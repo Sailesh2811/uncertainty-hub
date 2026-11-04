@@ -213,7 +213,7 @@ export default function MeasurementBasedChapter({ page = 0 }) {
           </p>
           <MathText value="K_a \;=\; X_a \prod_{b \in N(a)} Z_b, \qquad K_a\,|G\rangle = |G\rangle" display />
           <p>
-            N(a) is the set of neighbours of a in the graph. There is one K<sub>a</sub>
+            N(a) is the set of neighbours of a in the graph. There is one K<sub>a</sub>{' '}
             per vertex, so n of them. They commute with each other, and no one
             of them is a product of the others. Together they fix the state:
             |G⟩ is the only state, up to a global phase, that all n leave

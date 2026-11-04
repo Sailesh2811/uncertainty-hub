@@ -138,18 +138,31 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
             trace distance between ρ and σ. For a qubit, D = ½|r − s|: half the
             straight-line distance between the two points in the Bloch ball.
           </p>
+          <p>
+            Fig. 1 opens on |0⟩ and |+⟩. Before you touch the axis α, guess
+            which does better, a Z measurement or the one on the dashed line.
+            Then turn α onto the dashed line at 315°: Your rule climbs from
+            0.750 to meet Best rule at 0.854, and no angle takes it higher.
+          </p>
         </Prose>
 
-        <Figure
-          id="guess"
-          label="Your measurement against the best one"
-          caption="Pick ρ and σ, then turn your measurement axis α. The bar marked Your rule is your chance of winning. The cyan dashed line is the best axis, along the line from σ to ρ, and the second bar is its success ½(1 + D). Turn α onto the cyan line (315° for the starting pair, |0⟩ and |+⟩) and the two bars meet. No axis gives a higher bar."
-        >
-          <DistGuess />
-        </Figure>
+        <Rail>
+          <Figure
+            id="guess"
+            label="Your measurement against the best one"
+            caption="Pick ρ and σ, then turn your measurement axis α. The bar marked Your rule is your chance of winning. The dashed line is the best axis, along the line from σ to ρ, and the second bar is its success ½(1 + D). Turn α onto the dashed line (315° for the starting pair, |0⟩ and |+⟩) and the two bars meet. No axis gives a higher bar."
+          >
+            <DistGuess />
+          </Figure>
+
+          <Takeaway>
+            With one copy and equal odds, the best guess between ρ and σ wins
+            with probability ½(1 + D). D is the trace distance. For a qubit it
+            is half the distance between the Bloch vectors.
+          </Takeaway>
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="|0⟩ against |+⟩"
           question="ρ = |0⟩ and σ = |+⟩. How often does a Z measurement win, and how often does the best measurement win?"
@@ -161,15 +174,6 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
           ]}
           answer={<p>A Z measurement wins 75% of the time. The best measurement, halfway between the Z and minus X directions, wins 85.4%. Nothing wins more often with one copy.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            With one copy and equal odds, the best guess between ρ and σ wins
-            with probability ½(1 + D). D is the trace distance. For a qubit it
-            is half the distance between the Bloch vectors.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="ρ = |0⟩ and σ = |1⟩. What is D, and which measurement achieves the best guess?"
@@ -185,7 +189,7 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
         index={2}
         eyebrow="The trace distance"
         title="The largest gap in probability any outcome can show"
-        lede="The trace distance has a formula that works for any number of qubits, and a second meaning that explains it."
+        lede="What one number says how far apart two states are, for any number of qubits? The trace distance, and it has a second meaning that explains it."
       >
         <Split>
         <Prose>
@@ -210,31 +214,22 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
             does for |0⟩ and |1⟩, so one measurement tells them apart every
             time.
           </p>
+          <p>
+            In Fig. 2, turn the axis α through a full turn and watch the printed
+            gap. Guess first whether any axis can push it past D. It cannot: the
+            gap rises to D on the best axis and never above it.
+          </p>
         </Prose>
 
-        <Figure
-          id="gap"
-          label="The probability gap, axis by axis"
-          caption="Pick two states and turn the axis α. The bars are the probabilities of the + outcome for ρ and for σ, and the gap between them is printed. The matrix is ρ − σ, with its two eigenvalues below. However you turn α, the gap never exceeds D, and it reaches D on the best axis."
-        >
-          <DistLargestGap />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="|0⟩ against I/2"
-          question="ρ = |0⟩ and σ = I/2. Find D from ρ − σ and the best guess."
-          steps={[
-            { do: 'ρ has diagonal 1, 0. σ has diagonal 1/2, 1/2. Neither has corners.', why: 'Both are diagonal.' },
-            { do: 'ρ − σ has diagonal 1/2 and −1/2, so its eigenvalues are ±1/2.', why: 'A diagonal matrix has its diagonal as eigenvalues.' },
-            { do: 'D = ½(1/2 + 1/2) = 1/2.', why: 'Half the sum of the sizes.' },
-            { do: 'Best guess: ½(1 + 1/2) = 0.75, by measuring Z and guessing ρ on 0.', why: 'The positive eigenvector of ρ − σ is |0⟩.' },
-          ]}
-          answer={<p>D = 0.5 and the best guess wins 75% of the time. Check with Bloch vectors: r = (0, 0, 1), s = 0, so D = ½|r − s| = 0.5.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="gap"
+            label="The probability gap, axis by axis"
+            caption="Pick two states and turn the axis α. The bars are the probabilities of the + outcome for ρ and for σ, and the gap between them is printed. The matrix is ρ − σ, with its two eigenvalues below. However you turn α, the gap never exceeds D, and it reaches D on the best axis."
+          >
+            <DistLargestGap />
+          </Figure>
+
           <Takeaway>
             D = ½ Σ |λ| over the eigenvalues of ρ − σ. It is the largest gap in
             probability that any measurement outcome can show between ρ and σ.
@@ -246,6 +241,18 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="|0⟩ against I/2"
+          question="ρ = |0⟩ and σ = I/2. Find D from ρ − σ and the best guess."
+          steps={[
+            { do: 'ρ has diagonal 1, 0. σ has diagonal 1/2, 1/2. Neither has corners.', why: 'Both are diagonal.' },
+            { do: 'ρ − σ has diagonal 1/2 and −1/2, so its eigenvalues are ±1/2.', why: 'A diagonal matrix has its diagonal as eigenvalues.' },
+            { do: 'D = ½(1/2 + 1/2) = 1/2.', why: 'Half the sum of the sizes.' },
+            { do: 'Best guess: ½(1 + 1/2) = 0.75, by measuring Z and guessing ρ on 0.', why: 'The positive eigenvector of ρ − σ is |0⟩.' },
+          ]}
+          answer={<p>D = 0.5 and the best guess wins 75% of the time. Check with Bloch vectors: r = (0, 0, 1), s = 0, so D = ½|r − s| = 0.5.</p>}
+        />
 
         <SelfCheck
           question="Why must the eigenvalues of ρ − σ add up to zero?"
@@ -261,7 +268,7 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
         index={3}
         eyebrow="Fidelity"
         title="The chance that one state passes a test for the other"
-        lede="Fidelity measures closeness from the other end: 1 means identical, 0 means perfectly distinguishable."
+        lede="Is one number enough to say how close two states are? Fidelity measures closeness from the other end: 1 means identical, 0 means perfectly distinguishable."
       >
         <Split>
         <Prose>
@@ -292,30 +299,22 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
             figure shows two pairs with the same fidelity, 0.5, and different
             trace distances.
           </p>
+          <p>
+            In Fig. 3, pick |0⟩ with |+⟩ and then |0⟩ with I/2. Both read
+            F = 0.500. Predict whether D stays the same: it does not, reading
+            0.707 for the first and 0.500 for the second.
+          </p>
         </Prose>
 
-        <Figure
-          id="fidelity"
-          label="Same fidelity, different distance"
-          caption="Pick a pair or set two states. The bars are the fidelity F and the trace distance D. |0⟩ with |+⟩ and |0⟩ with I/2 both have F = 0.500, yet D is 0.707 for the first pair and 0.500 for the second. |0⟩ with |1⟩ gives F = 0 and D = 1."
-        >
-          <DistFidelity />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="Two fidelities of one half"
-          question="Compute F for |0⟩ with |+⟩, and for |0⟩ with I/2."
-          steps={[
-            { do: '⟨0|+⟩ = 1/√2, so F(|0⟩, |+⟩) = 1/2.', why: 'Pure states: squared overlap.' },
-            { do: 'F(|0⟩, I/2) = ⟨0|(I/2)|0⟩ = 1/2.', why: 'One pure state: ⟨ψ|ρ|ψ⟩.' },
-            { do: 'Their trace distances are 0.707 and 0.5, from parts 01 and 02.', why: 'Already computed.' },
-          ]}
-          answer={<p>Both pairs have F = 0.5, but the pure pair is easier to tell apart: 85.4% against 75% for the best guess. Fidelity alone does not fix the distance.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="fidelity"
+            label="Same fidelity, different distance"
+            caption="Pick a pair or set two states. The bars are the fidelity F and the trace distance D. |0⟩ with |+⟩ and |0⟩ with I/2 both have F = 0.500, yet D is 0.707 for the first pair and 0.500 for the second. |0⟩ with |1⟩ gives F = 0 and D = 1."
+          >
+            <DistFidelity />
+          </Figure>
+
           <Takeaway>
             Fidelity F = |⟨ψ|φ⟩|² for pure states and ⟨ψ|ρ|ψ⟩ when ψ is pure.
             It is the chance of passing a test for the pure state. In general it
@@ -328,6 +327,17 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Two fidelities of one half"
+          question="Compute F for |0⟩ with |+⟩, and for |0⟩ with I/2."
+          steps={[
+            { do: '⟨0|+⟩ = 1/√2, so F(|0⟩, |+⟩) = 1/2.', why: 'Pure states: squared overlap.' },
+            { do: 'F(|0⟩, I/2) = ⟨0|(I/2)|0⟩ = 1/2.', why: 'One pure state: ⟨ψ|ρ|ψ⟩.' },
+            { do: 'Their trace distances are 0.707 and 0.5, from parts 01 and 02.', why: 'Already computed.' },
+          ]}
+          answer={<p>Both pairs have F = 0.5, but the pure pair is easier to tell apart: 85.4% against 75% for the best guess. Fidelity alone does not fix the distance.</p>}
+        />
 
         <SelfCheck
           question="What is the fidelity between I/2 and itself, and between I/2 and any pure state?"
@@ -343,7 +353,7 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
         index={4}
         eyebrow="Two measures, one corridor"
         title="Fidelity and trace distance bound each other"
-        lede="Knowing one of the two numbers pins the other into a range. That is how to read a fidelity a paper reports."
+        lede="If a paper reports only a fidelity, what does that tell you about the distance? Knowing one of the two numbers pins the other into a range."
       >
         <Split>
         <Prose>
@@ -363,30 +373,22 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
             That is why the pure pair |0⟩ and |+⟩ had D = √0.5 = 0.707 in part
             01. Mixed pairs fall below it.
           </p>
+          <p>
+            In Fig. 4, the dots are random state pairs between the two curves.
+            Predict where the dots go when you choose Pure states only: they
+            jump onto the upper solid curve, D = √(1 − F), and none fall below.
+          </p>
         </Prose>
 
-        <Figure
-          id="bounds"
-          label="Random pairs of states, between the two bounds"
-          caption="Each dot is a pair of qubit states drawn at random from the ball, placed by its fidelity (across) and trace distance (up). The solid curve is √(1 − F) and the dashed curve is 1 − √F. Every dot lies between them. Choose Pure states only and the dots move onto the solid curve."
-        >
-          <DistBounds />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="Reading a reported fidelity of 0.99"
-          question="A tomography experiment reports F = 0.99 between the prepared state and its target. What does that guarantee?"
-          steps={[
-            { do: 'Upper bound: D ≤ √(1 − 0.99) = √0.01 = 0.1.', why: 'Fuchs and van de Graaf.' },
-            { do: 'So any experiment that tries to tell prepared from target, one copy at a time, wins at most ½(1 + 0.1) = 0.55.', why: 'The best guess is ½(1 + D).' },
-            { do: 'Lower bound: D ≥ 1 − √0.99 = 0.005.', why: 'The other side of the corridor.' },
-          ]}
-          answer={<p>A fidelity of 0.99 means the trace distance is between 0.005 and 0.1. With one copy, no test catches the difference much more often than a coin would.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="bounds"
+            label="Random pairs of states, between the two bounds"
+            caption="Each dot is a pair of qubit states drawn at random from the ball, placed by its fidelity (across) and trace distance (up). The solid curve is √(1 − F) and the dashed curve is 1 − √F. Every dot lies between them. Choose Pure states only and the dots move onto the solid curve."
+          >
+            <DistBounds />
+          </Figure>
+
           <Takeaway>
             1 − √F ≤ D ≤ √(1 − F). Pure pairs sit on the upper bound. A high
             fidelity caps how well any experiment can tell two states apart.
@@ -399,6 +401,17 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
           </RealWorld>
         </Rail>
         </Split>
+
+        <Worked
+          title="Reading a reported fidelity of 0.99"
+          question="A tomography experiment reports F = 0.99 between the prepared state and its target. What does that guarantee?"
+          steps={[
+            { do: 'Upper bound: D ≤ √(1 − 0.99) = √0.01 = 0.1.', why: 'Fuchs and van de Graaf.' },
+            { do: 'So any experiment that tries to tell prepared from target, one copy at a time, wins at most ½(1 + 0.1) = 0.55.', why: 'The best guess is ½(1 + D).' },
+            { do: 'Lower bound: D ≥ 1 − √0.99 = 0.005.', why: 'The other side of the corridor.' },
+          ]}
+          answer={<p>A fidelity of 0.99 means the trace distance is between 0.005 and 0.1. With one copy, no test catches the difference much more often than a coin would.</p>}
+        />
 
         <SelfCheck
           question="Two pure states have fidelity 0.36. What is their trace distance?"
@@ -414,7 +427,7 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
         index={5}
         eyebrow="Noise only blurs"
         title="No channel brings two states further apart"
-        lede="Processing a qubit cannot make it easier to identify. This one inequality explains why noise always costs you and never helps."
+        lede="Can any processing of a qubit make two states easier to tell apart? No, and one inequality explains why noise always costs you and never helps."
       >
         <Split>
         <Prose>
@@ -437,30 +450,22 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
             Damping squashes the ball unevenly, so how much it shrinks D depends
             on where the two states are.
           </p>
+          <p>
+            In Fig. 5, pick a pair and a channel, then raise its strength.
+            Predict which way the second bar moves: D after is never longer than
+            D before, and under depolarizing it holds the ratio 1 − p exactly.
+          </p>
         </Prose>
 
-        <Figure
-          id="contract"
-          label="Distance before and after a channel"
-          caption="Pick two states and a channel. The hollow dots are the states before, the filled dots after, and a line joins the two filled dots. The bars compare D before and after. Move every control: the second bar is never longer than the first. Depolarizing keeps the ratio at exactly 1 − p."
-        >
-          <DistContract />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="|0⟩ and |1⟩ through depolarizing noise"
-          question="Send |0⟩ and |1⟩ through depolarizing with p = 0.3. What are D and the best guess afterwards?"
-          steps={[
-            { do: 'Before: r = (0, 0, 1), s = (0, 0, −1), D = 1.', why: 'Orthogonal states.' },
-            { do: 'After: r = (0, 0, 0.7), s = (0, 0, −0.7).', why: 'Depolarizing multiplies each vector by 1 − p.' },
-            { do: 'D = ½ × 1.4 = 0.7, and the best guess wins ½(1 + 0.7) = 0.85.', why: 'Half the distance between the points.' },
-          ]}
-          answer={<p>A bit sent as |0⟩ or |1⟩ through this channel is read correctly 85% of the time at best. No decoding of a single qubit can recover the lost 15%.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="contract"
+            label="Distance before and after a channel"
+            caption="Pick two states and a channel. The hollow dots are the states before, the filled dots after, and a line joins the two filled dots. The bars compare D before and after. Move every control: the second bar is never longer than the first. Depolarizing keeps the ratio at exactly 1 − p."
+          >
+            <DistContract />
+          </Figure>
+
           <Takeaway>
             D(𝓔(ρ), 𝓔(σ)) ≤ D(ρ, σ) for every channel 𝓔. Unitaries keep D;
             depolarizing multiplies it by 1 − p. Processing never makes states
@@ -473,6 +478,17 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="|0⟩ and |1⟩ through depolarizing noise"
+          question="Send |0⟩ and |1⟩ through depolarizing with p = 0.3. What are D and the best guess afterwards?"
+          steps={[
+            { do: 'Before: r = (0, 0, 1), s = (0, 0, −1), D = 1.', why: 'Orthogonal states.' },
+            { do: 'After: r = (0, 0, 0.7), s = (0, 0, −0.7).', why: 'Depolarizing multiplies each vector by 1 − p.' },
+            { do: 'D = ½ × 1.4 = 0.7, and the best guess wins ½(1 + 0.7) = 0.85.', why: 'Half the distance between the points.' },
+          ]}
+          answer={<p>A bit sent as |0⟩ or |1⟩ through this channel is read correctly 85% of the time at best. No decoding of a single qubit can recover the lost 15%.</p>}
+        />
 
         <SelfCheck
           question="A channel takes every state to |0⟩. What does it do to the trace distance of any pair?"
@@ -488,7 +504,7 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
         index={6}
         eyebrow="More copies"
         title="Several copies make two states easier to tell apart"
-        lede="One copy of |0⟩ or |+⟩ is often misread. Five copies are almost never misread."
+        lede="If one copy of a state is often misread, what do several copies buy you? One copy of |0⟩ or |+⟩ is often misread; five copies almost never are."
       >
         <Split>
         <Prose>
@@ -501,7 +517,7 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
           </p>
           <MathText value="D_n \;=\; \sqrt{1 - F^{\,n}}" display />
           <p>
-            As n grows, Fⁿ falls to zero for any F below 1, so D<sub>n</sub>
+            As n grows, Fⁿ falls to zero for any F below 1, so D<sub>n</sub>{' '}
             rises to 1. Copies are how experiments separate states that are
             close. Any two pure states with F &lt; 1 can be told apart as
             reliably as you like with enough copies, but the closer F is to 1
@@ -512,18 +528,30 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
             qubit, you could make many copies and identify it, which would let
             you tell apart states that a single copy cannot.
           </p>
+          <p>
+            In Fig. 6, set F = 0.50 and step n from 1 upward. Guess how fast the
+            best success climbs: it goes from 0.854 at one copy to 0.992 at five,
+            and pushing F toward 1 flattens the curve so close states need many.
+          </p>
         </Prose>
 
-        <Figure
-          id="copies"
-          label="Best success against the number of copies"
-          caption="Set the overlap F of two pure states and the number of copies n. The curve is the best success ½(1 + √(1 − Fⁿ)) for n = 1 to 20, and the dot is your n. At F = 0.50 one copy gives 0.854 and five give 0.992. Push F toward 1 and the curve flattens: close states need many copies."
-        >
-          <DistCopies />
-        </Figure>
+        <Rail>
+          <Figure
+            id="copies"
+            label="Best success against the number of copies"
+            caption="Set the overlap F of two pure states and the number of copies n. The curve is the best success ½(1 + √(1 − Fⁿ)) for n = 1 to 20, and the dot is your n. At F = 0.50 one copy gives 0.854 and five give 0.992. Push F toward 1 and the curve flattens: close states need many copies."
+          >
+            <DistCopies />
+          </Figure>
+
+          <Takeaway>
+            n copies of two pure states have trace distance √(1 − Fⁿ), which
+            climbs toward 1. More copies always help, and close states need
+            many.
+          </Takeaway>
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="Five copies of |0⟩ or |+⟩"
           question="You get five copies of either |0⟩ or |+⟩. How often does the best guess win?"
@@ -534,15 +562,6 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
           ]}
           answer={<p>Five copies win 99.2% of the time, against 85.4% for one copy. Five is also the fewest copies that reach 99%.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            n copies of two pure states have trace distance √(1 − Fⁿ), which
-            climbs toward 1. More copies always help, and close states need
-            many.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="Two pure states have F = 0.99. Roughly how much does a second copy help?"
@@ -582,31 +601,22 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
             Depolarizing at p gives 1 − p/2. A bit or phase flip gives
             1 − 2p/3.
           </p>
+          <p>
+            In Fig. 7, choose the phase flip and raise p. Predict which bars
+            fall: |0⟩ and |1⟩ stay at 1 while the other four drop, and the mean
+            is the single number a spec sheet would quote.
+          </p>
         </Prose>
 
-        <Figure
-          id="gatefid"
-          label="Six inputs and their average"
-          caption="Choose a channel and its strength. Each bar shows how well one of the six states ±x, ±y, ±z survives. Their mean is the average gate fidelity over every pure input. Depolarizing gives six equal bars. A phase flip leaves |0⟩ and |1⟩ at 1 and pulls the other four down."
-        >
-          <DistGateFidelity />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="A phase flip at p = 0.3"
-          question="Find the average gate fidelity of the phase flip with p = 0.3."
-          steps={[
-            { do: '|0⟩ and |1⟩ are untouched by Z, so each survives with fidelity 1.', why: 'Z only changes a phase between them.' },
-            { do: '|±⟩ and |±i⟩ survive with probability 1 − p = 0.7 each.', why: 'A Z turns |+⟩ into |−⟩, which fails the test.' },
-            { do: 'Average: (2 × 1 + 4 × 0.7)/6 = 4.8/6 = 0.8.', why: 'The six states give the sphere average exactly.' },
-            { do: 'Check: 1 − 2p/3 = 1 − 0.2 = 0.8.', why: 'The closed form for a flip.' },
-          ]}
-          answer={<p>The average gate fidelity is 0.80, although the worst input survives only 70% of the time. An average can hide a weak direction.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="gatefid"
+            label="Six inputs and their average"
+            caption="Choose a channel and its strength. Each bar shows how well one of the six states ±x, ±y, ±z survives. Their mean is the average gate fidelity over every pure input. Depolarizing gives six equal bars. A phase flip leaves |0⟩ and |1⟩ at 1 and pulls the other four down."
+          >
+            <DistGateFidelity />
+          </Figure>
+
           <Takeaway>
             Average gate fidelity is the fidelity of output with input,
             averaged over every pure input. For one qubit, six inputs give it
@@ -622,6 +632,18 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
         </Rail>
         </Split>
 
+        <Worked
+          title="A phase flip at p = 0.3"
+          question="Find the average gate fidelity of the phase flip with p = 0.3."
+          steps={[
+            { do: '|0⟩ and |1⟩ are untouched by Z, so each survives with fidelity 1.', why: 'Z only changes a phase between them.' },
+            { do: '|±⟩ and |±i⟩ survive with probability 1 − p = 0.7 each.', why: 'A Z turns |+⟩ into |−⟩, which fails the test.' },
+            { do: 'Average: (2 × 1 + 4 × 0.7)/6 = 4.8/6 = 0.8.', why: 'The six states give the sphere average exactly.' },
+            { do: 'Check: 1 − 2p/3 = 1 − 0.2 = 0.8.', why: 'The closed form for a flip.' },
+          ]}
+          answer={<p>The average gate fidelity is 0.80, although the worst input survives only 70% of the time. An average can hide a weak direction.</p>}
+        />
+
         <SelfCheck
           question="A depolarizing gate has average gate fidelity 0.995. What is p?"
           answer="1 − p/2 = 0.995, so p/2 = 0.005 and p = 0.01: the gate replaces the state with I/2 one time in a hundred."
@@ -635,7 +657,7 @@ export default function DistanceMeasuresChapter({ page = 0 }) {
         id="part-claims"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Seven claims, each next to the formula or the figure that supports it."
       >
         <Split>

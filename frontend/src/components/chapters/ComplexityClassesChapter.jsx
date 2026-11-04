@@ -110,7 +110,7 @@ export default function ComplexityClassesChapter({ page = 0 }) {
         index={1}
         eyebrow="P and NP"
         title="Finding an answer against checking one"
-        lede="A complexity class is a set of problems that some kind of machine solves within a resource bound. The first two classes differ in whether the machine must find the answer or only check it."
+        lede="Must a machine find an answer, or is checking one enough? The first two complexity classes split on exactly that question. A complexity class is a set of problems some machine solves within a resource bound."
       >
         <Split>
         <Prose>
@@ -224,7 +224,7 @@ export default function ComplexityClassesChapter({ page = 0 }) {
         index={2}
         eyebrow="BPP and BQP"
         title="Allowed to be wrong, a third of the time"
-        lede="Randomised and quantum algorithms give a random answer. The classes for them allow a bounded chance of error, and repetition shrinks that chance as far as we like."
+        lede="How wrong is a randomised or quantum algorithm allowed to be? Its answer is a random variable, and the classes for it allow a bounded chance of error that repetition shrinks as far as we like."
       >
         <Split>
         <Prose>
@@ -329,7 +329,7 @@ export default function ComplexityClassesChapter({ page = 0 }) {
         index={3}
         eyebrow="Containments"
         title="BPP ⊆ BQP ⊆ PP ⊆ PSPACE"
-        lede="A quantum computer can do what a classical randomised one does. A classical computer can simulate a quantum one, slowly, in polynomial memory. The tool for the second fact is the path sum."
+        lede="Can a classical computer run any quantum circuit, and at what cost? It can, slowly, in polynomial memory, while a quantum computer can do anything a classical randomised one does. The tool for the hard direction is the path sum."
       >
         <Split>
         <Prose>
@@ -378,7 +378,7 @@ export default function ComplexityClassesChapter({ page = 0 }) {
             branch. At any moment the walk holds only the current path: an
             n-bit basis state and a phase at each of the g + 1 levels, plus a
             running total of about h bits. That is roughly n × g bits,
-            polynomial in the size of the circuit. Its time is 2<sup>h</sup>
+            polynomial in the size of the circuit. Its time is 2<sup>h</sup>{' '}
             terms, which is exponential.
             A statevector simulation makes the opposite trade: 2ⁿ amplitudes
             in memory, and only a few passes over them per gate. That is
@@ -444,8 +444,8 @@ export default function ComplexityClassesChapter({ page = 0 }) {
         id="part-factoring"
         index={4}
         eyebrow="Factoring and NP"
-        title="Factoring is in BQP, and probably not NP-complete"
-        lede="Shor's algorithm puts factoring in BQP. That does not put NP in BQP, and the evidence points the other way."
+        title="Factoring: in BQP, likely not NP-complete"
+        lede="Does Shor's algorithm mean quantum computers crack NP-complete problems? It puts factoring in BQP, but not NP, and the evidence points the other way."
       >
         <Split>
         <Prose>
@@ -478,7 +478,7 @@ export default function ComplexityClassesChapter({ page = 0 }) {
         <Figure
           id="factoring"
           label="A certificate either way"
-          caption="Pick N and drag the bound k. The circles are the prime factors of N. If one lies at or below k, the answer is yes and that factor is the certificate. Otherwise the answer is no, and the certificate is the whole factorisation with every prime above k. Both checks are a multiplication and a few primality tests."
+          caption="Pick N and move the k slider. The circles are the prime factors of N. If one lies at or below k, the answer is yes and that factor is the certificate. Otherwise the answer is no, and the certificate is the whole factorisation with every prime above k. Both checks are a multiplication and a few primality tests."
         >
           <CcFactoring />
         </Figure>
@@ -547,8 +547,8 @@ export default function ComplexityClassesChapter({ page = 0 }) {
         id="part-sampling-hardness"
         index={5}
         eyebrow="Sampling hardness"
-        title="Sampling exactly would collapse the polynomial hierarchy"
-        lede="BQP is about yes or no answers. A quantum computer's natural output is a sample from a probability distribution, and for samples there is stronger evidence of hardness."
+        title="Exact sampling would collapse the hierarchy"
+        lede="A quantum computer's natural output is not a yes or no but a sample. Could a classical computer draw the same samples? For sampling the evidence of hardness is stronger than for any decision problem."
       >
         <Split>
         <Prose>
@@ -647,8 +647,8 @@ export default function ComplexityClassesChapter({ page = 0 }) {
         id="part-anticoncentration"
         index={6}
         eyebrow="Approximate sampling"
-        title="A real device samples approximately, and that needs more conjectures"
-        lede="No experiment samples exactly: every gate has error. The theorem for exact sampling does not cover noisy devices, so quantum advantage claims rest on extra conjectures."
+        title="Approximate sampling needs more conjectures"
+        lede="Every real device has gate error, so it samples only approximately. Does the hardness survive that? The exact-sampling theorem does not cover noise, so advantage claims lean on two more conjectures."
       >
         <Split>
         <Prose>
@@ -686,7 +686,7 @@ export default function ComplexityClassesChapter({ page = 0 }) {
         <Figure
           id="porter"
           label="Porter-Thomas from a random circuit"
-          caption="The bars are the histogram of y = 2ⁿ p over every output of one seeded random circuit; the dashed curve is the law, e to the power −y. At n = 12 and depth 20 the bars follow the curve: 0.354 of outputs lie above 1 and 0.134 above 2, against 0.368 and 0.135. Drag the depth to 1: the circuit is nearly a product of single-qubit states, too few outputs exceed 1 and the second moment jumps to about 9."
+          caption="The bars are the histogram of y = 2ⁿ p over every output of one seeded random circuit; the dashed curve is the law, e to the power −y. At n = 12 and depth 20 the bars follow the curve: 0.354 of outputs lie above 1 and 0.134 above 2, against 0.368 and 0.135. Move the depth slider to 1: the circuit is nearly a product of single-qubit states, too few outputs exceed 1 and the second moment jumps to about 9."
         >
           <CcPorterThomas />
         </Figure>
@@ -761,8 +761,8 @@ export default function ComplexityClassesChapter({ page = 0 }) {
         id="part-evidence"
         index={7}
         eyebrow="Evidence"
-        title="Proved, proved relative to an oracle, and believed"
-        lede="Every statement in this chapter is one of three kinds. Keeping them apart is most of what it takes to read a quantum speedup claim."
+        title="Proved, relative to an oracle, or believed"
+        lede="Which statements in this chapter are theorems, which hold only against an oracle, and which are just believed? Telling the three apart is most of what it takes to read a quantum speedup claim."
       >
         <Split>
         <Prose>
@@ -846,7 +846,7 @@ export default function ComplexityClassesChapter({ page = 0 }) {
         id="part-recap"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Seven claims, each next to the argument or the figure that supports it."
       >
         <Split>

@@ -119,7 +119,7 @@ export default function SuperconductivityChapter({ page = 0 }) {
           <p>
             In 1911 Heike Kamerlingh Onnes cooled mercury in liquid helium and
             found its resistance fell to zero near 4.2 K. The temperature
-            where this happens is the <b>critical temperature</b>
+            where this happens is the <b>critical temperature</b>{' '}
             T<sub>c</sub>. For the metals used in quantum chips it is
             1.18 K for aluminium, 7.19 K for lead and 9.25 K for niobium;
             films of niobium titanium nitride (NbTiN) reach about 14 K.
@@ -302,7 +302,7 @@ export default function SuperconductivityChapter({ page = 0 }) {
           </p>
           <p>
             <b>The gap.</b> In the BCS ground state all the electrons near
-            E<sub>F</sub> are paired. An excitation, a <b>quasiparticle</b>,
+            E<sub>F</sub> are paired. An excitation, a <b>quasiparticle</b>,{' '}
             has energy E = √(ξ² + Δ²), where ξ is the electron&apos;s energy
             measured from E<sub>F</sub>. Even at ξ = 0 it costs Δ, the
             <b> energy gap</b>. Δ is fixed by the gap equation
@@ -389,7 +389,7 @@ export default function SuperconductivityChapter({ page = 0 }) {
           <p>
             Ivar Giaever (1960) measured this with a <b>tunnel
             junction</b>: two metals separated by an oxide a few nanometres
-            thick, through which electrons tunnel (as in
+            thick, through which electrons tunnel (as in{' '}
             <LessonLink id="one_dimensional_potentials" />). If one metal is
             normal and the other superconducting (an NIS junction), an
             electron crossing at bias V needs an empty state at energy eV in
@@ -646,7 +646,7 @@ export default function SuperconductivityChapter({ page = 0 }) {
           </p>
           <MathText value="I \;=\; I_c \sin\varphi, \qquad \frac{d\varphi}{dt} \;=\; \frac{2eV}{\hbar}." display />
           <p>
-            <b>DC effect.</b> Any current up to the <b>critical current</b>
+            <b>DC effect.</b> Any current up to the <b>critical current</b>{' '}
             I<sub>c</sub> flows with no voltage: the phase difference adjusts
             to carry it. I<sub>c</sub> is set by the junction&apos;s normal
             resistance through I<sub>c</sub>R<sub>n</sub> = πΔ/2e
@@ -672,7 +672,7 @@ export default function SuperconductivityChapter({ page = 0 }) {
             potential, with friction set by R and mass set by C. Below
             I<sub>c</sub> the particle sits in a dip: zero voltage. Above,
             it rolls: a voltage. With little capacitance (overdamped) the
-            average voltage is I<sub>c</sub>R√(i² − 1), i = I/I<sub>c</sub>.
+            average voltage is I<sub>c</sub>R√(i² − 1), i = I/I<sub>c</sub>.{' '}
             With a large capacitance (underdamped) the particle keeps
             rolling as the current is lowered, so the junction stays in the
             voltage state well below I<sub>c</sub>: the curve is
@@ -757,7 +757,7 @@ export default function SuperconductivityChapter({ page = 0 }) {
             <b>The tunable transmon.</b> Replace a transmon&apos;s single
             junction by a SQUID and E<sub>J</sub> becomes
             E<sub>JΣ</sub>√(cos²(πΦ/Φ<sub>0</sub>) + d² sin²(πΦ/Φ<sub>0</sub>)).
-            Its frequency f<sub>01</sub> = √(8E<sub>J</sub>E<sub>C</sub>) − E<sub>C</sub>
+            Its frequency f<sub>01</sub> = √(8E<sub>J</sub>E<sub>C</sub>) − E<sub>C</sub>{' '}
             then moves with flux. With E<sub>JΣ</sub>/h = 20 GHz and
             E<sub>C</sub>/h = 0.25 GHz it is 6.075 GHz at zero flux and
             5.068 GHz at Φ<sub>0</sub>/4. Tuning lets qubits be brought into

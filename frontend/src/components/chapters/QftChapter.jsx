@@ -93,10 +93,10 @@ const RECAP = [
   { part: 1, claim: 'QFT|x⟩ gives every basis state |k⟩ the same magnitude, 1 over root N. All of x is in the phases.', basis: 'The defining formula: each term is 1 over root N times a phase factor, and a phase factor has magnitude 1.' },
   { part: 2, claim: 'The transform is the discrete Fourier matrix. It is unitary, and its inverse negates every phase.', basis: 'Stacking QFT|x⟩ for each x as columns gives the matrix entry by entry.' },
   { part: 3, claim: 'QFT|x⟩ is a product state: n separate wires, no entanglement.', basis: 'The sum over N terms factors into n single qubit states, and multiplying them out gives back every term.' },
-  { part: 4, claim: 'Wire j turns by the binary fraction 0.x_(j-1)...x_0 of a full turn.', basis: 'Writing the phase x / 2^j in binary and dropping whole turns.' },
+  { part: 4, claim: 'Wire j turns by a binary fraction of x: its lowest j bits after the point.', basis: 'Writing the wire phase as a binary fraction and dropping whole turns.' },
   { part: 5, claim: 'The circuit is one Hadamard per wire and one controlled rotation per pair of wires.', basis: 'A Hadamard writes a wire\'s first binary digit, and each controlled rotation adds one more.' },
   { part: 6, claim: 'The exact circuit costs about n squared over two gates, plus swaps a compiler can remove.', basis: 'Counting: n Hadamards and n(n-1)/2 rotations.' },
-  { part: 7, claim: 'The QFT is not a faster FFT.', basis: 'Loading arbitrary data costs about 2^n gates, and reading the output amplitudes costs shots that grow with N.' },
+  { part: 7, claim: 'The QFT is not a faster FFT.', basis: 'Loading arbitrary data costs about 2ⁿ gates, and reading the output amplitudes costs shots that grow with N.' },
   { part: 8, claim: 'A comb of period r becomes peaks at multiples of N / r, whatever its offset.', basis: 'The phases cancel at every other outcome, and a shift multiplies each output amplitude by a phase only.' },
   { part: 9, claim: 'Dropping the smallest rotations cuts the cost to about n log n and helps on hardware.', basis: 'Those rotations are smaller than a real gate\'s error, and they only change the least significant digits.' },
 ]
@@ -114,7 +114,7 @@ export default function QftChapter({ page = 0 }) {
       <ChapterCover
         lessonId="qft"
         title="The Quantum Fourier Transform"
-        lede="The same matrix a signal processing course writes down, applied to 2^n amplitudes by about n squared gates. That sounds like an exponentially fast FFT and it is not one, for reasons worth understanding, because what it is instead is the engine underneath Shor's algorithm."
+        lede="The same matrix a signal processing course writes down, applied to 2ⁿ amplitudes by about n squared gates. That sounds like an exponentially fast FFT and it is not one, for reasons worth understanding, because what it is instead is the engine underneath Shor's algorithm."
         meta={RECORD}
       >
         <div className="chapter-outcomes">
@@ -136,14 +136,14 @@ export default function QftChapter({ page = 0 }) {
         id="part-output"
         index={1}
         eyebrow="The output"
-        title="Equal heights, and all the answer in the phases"
+        title="Equal heights, the answer in the phases"
         lede="Start with what comes out rather than with the circuit. One fact here rules out most of the wrong pictures of this algorithm."
       >
         <Split>
         <Prose>
           <p>
             The transform is defined by what it does to each basis state. A
-            register of n qubits has N = 2^n basis states, and the basis state
+            register of n qubits has N = 2ⁿ basis states, and the basis state
             |x⟩ is the register holding the whole number x written in binary.
             On three qubits, |5⟩ is |101⟩. Give the transform |x⟩ and it
             returns
@@ -155,7 +155,7 @@ export default function QftChapter({ page = 0 }) {
           <p>
             Read the formula term by term. The output is a sum over every basis
             state |k⟩, from |0⟩ to |N − 1⟩. Each |k⟩ has amplitude 1 over root N
-            times the phase factor e^(2 pi i x k / N).
+            times the phase factor e<sup>2πi xk / N</sup>.
           </p>
           <p>
             Look at the magnitudes first. A phase factor has magnitude 1, so
@@ -215,7 +215,7 @@ export default function QftChapter({ page = 0 }) {
         id="part-fourier"
         index={2}
         eyebrow="The name"
-        title="Why this is a Fourier transform and not just called one"
+        title="Why it really is a Fourier transform"
         lede="Stack the outputs as columns and the matrix that appears is the discrete Fourier matrix, entry for entry."
       >
         <Split lean>
@@ -271,7 +271,7 @@ export default function QftChapter({ page = 0 }) {
         </Figure>
 
         <SelfCheck
-          question="The matrix is N by N, and N is 2^n. How can a circuit of n squared gates apply an exponentially large matrix?"
+          question="The matrix is N by N, and N is 2ⁿ. How can a circuit of n squared gates apply an exponentially large matrix?"
           answer="Because the matrix has enormous structure, and the next part names it: the transform of a basis state factors into n independent single qubit states. A general N by N unitary would need about N squared gates. This one needs n squared because it barely mixes the wires at all."
         />
       </Part>
@@ -284,7 +284,7 @@ export default function QftChapter({ page = 0 }) {
         index={3}
         eyebrow="The key identity"
         title="The output is not entangled"
-        lede="A sum over 2^n terms, each with its own phase, that comes apart completely into n separate qubits. This is why a small circuit is possible at all."
+        lede="A sum over 2ⁿ terms, each with its own phase, that comes apart completely into n separate qubits. This is why a small circuit is possible at all."
       >
         <Split lean>
         <Prose>
@@ -305,26 +305,26 @@ export default function QftChapter({ page = 0 }) {
           </p>
           <p>
             This is the single most useful fact in the chapter. A general state
-            of n qubits needs 2^n amplitudes to describe and cannot be built
+            of n qubits needs 2ⁿ amplitudes to describe and cannot be built
             cheaply. A product state needs n descriptions, one per wire, and
             each wire can be set with a few gates acting on it alone.
           </p>
           <p>
-            So the circuit does not have to arrange 2^n amplitudes. It has to
+            So the circuit does not have to arrange 2ⁿ amplitudes. It has to
             put each of n wires into the right single qubit state. That is a
             job whose cost could plausibly be quadratic, and part 05 shows that
             it is.
           </p>
           <p>
             Notice also what the factors have in common. Wire j carries the
-            phase for x over 2^j, so each wire turns exactly half as far as the
+            phase for x over 2<sup>j</sup>, so each wire turns exactly half as far as the
             one before it. That halving is the whole content of the next part.
           </p>
         </Prose>
 
         <Rail>
           <Trap
-            claim="A superposition over 2^n terms must be entangled."
+            claim="A superposition over 2ⁿ terms must be entangled."
             truth="No. An equal superposition over every basis string is what n Hadamards on n separate wires produce, and nothing there is entangled either. Entanglement is about whether the state factors, not about how many terms are in the sum when you write it out in one basis."
           />
 
@@ -349,9 +349,9 @@ export default function QftChapter({ page = 0 }) {
           title="Multiplying the factors out at n = 2"
           question="Take x = 1 and N = 4. Write the two factors and check their product gives the four amplitudes from part 01."
           steps={[
-            'The factors are (|0⟩ + e^(pi i)|1⟩)/root 2 and (|0⟩ + e^(pi i / 2)|1⟩)/root 2, which is (|0⟩ - |1⟩)/root 2 and (|0⟩ + i|1⟩)/root 2.',
+            'The factors are (|0⟩ − |1⟩)/root 2 and (|0⟩ + i|1⟩)/root 2, because e to the iπ is −1 and e to the iπ/2 is i.',
             'Multiplying gives four terms, each with coefficient one half: |00⟩ with phase 1, |01⟩ with phase i, |10⟩ with phase -1, |11⟩ with phase -i.',
-            'The formula says the phase of |k⟩ is e^(2 pi i k / 4), which for k = 0, 1, 2, 3 is 1, i, -1, -i.',
+            'The formula gives the phase of |k⟩ as e to the 2πik/4, which for k = 0, 1, 2, 3 is 1, i, −1, −i.',
           ]}
           answer="They agree term by term. Two independent wires produced four different phases, and no gate ever acted on both wires at once to do it."
         />
@@ -369,14 +369,14 @@ export default function QftChapter({ page = 0 }) {
         id="part-fraction"
         index={4}
         eyebrow="Reading a wire"
-        title="Each wire holds the input, written to a different precision"
+        title="Each wire holds x to a different precision"
         lede="The phase on a wire is a binary fraction of x. Which digits it uses is decided by which wire it is, and that is the circuit in disguise."
       >
         <Split>
         <Prose>
           <p>
             Take the phase on wire j from the product form and write the
-            fraction in binary. If x has bits x_(n-1) down to x_0, then
+            fraction in binary. If x has bits x<sub>n−1</sub> down to x<sub>0</sub>, then
           </p>
           <MathText
             value="\frac{x}{2^{\,j}} \bmod 1 \;=\; 0.x_{j-1}x_{j-2}\ldots x_0"
@@ -418,7 +418,7 @@ export default function QftChapter({ page = 0 }) {
 
         <Row>
         <Takeaway>
-          Wire j turns by the binary fraction 0.x_(j-1)...x_0 of a full circle.
+          Wire j turns by a binary fraction of x, its lowest j bits.
           Every wire holds the same number to a different precision, and adding
           one digit is exactly one controlled rotation.
         </Takeaway>
@@ -457,8 +457,8 @@ export default function QftChapter({ page = 0 }) {
           <p>
             The finer wires need more digits, and each extra digit is a smaller
             rotation controlled by a bit further down the number. That is a
-            controlled phase gate. The chapter and the lab both name them R_k,
-            where R_k turns by pi over 2^(k-1):
+            controlled phase gate. The chapter and the lab both name them R<sub>k</sub>,{' '}
+            where R<sub>k</sub> turns by pi over 2<sup>k−1</sup>:
           </p>
           <MathText
             value="R_k \;=\; \begin{pmatrix} 1 & 0 \\ 0 & e^{2\pi i / 2^k} \end{pmatrix}, \qquad R_2 = \tfrac{\pi}{2},\; R_3 = \tfrac{\pi}{4},\; \ldots" display
@@ -539,7 +539,7 @@ export default function QftChapter({ page = 0 }) {
           </p>
           <p>
             Now the comparison. The classical FFT on N points costs about N log
-            N operations. The QFT costs about n squared gates, and N is 2^n, so
+            N operations. The QFT costs about n squared gates, and N is 2ⁿ, so
             n squared is about (log N) squared. Set those side by side and the
             QFT appears to be exponentially faster.
           </p>
@@ -598,7 +598,7 @@ export default function QftChapter({ page = 0 }) {
         id="part-notfft"
         index={7}
         eyebrow="The correction"
-        title="It is not a faster FFT, and here is exactly why"
+        title="Why it is not a faster FFT"
         lede="The cheap transform sits between two expensive steps, and neither of them appears in the gate count."
       >
         <Split>
@@ -611,8 +611,8 @@ export default function QftChapter({ page = 0 }) {
           <p>
             The first is getting the data in. Your N numbers have to become the
             amplitudes of a register. There is no cheap general way to do that:
-            preparing an arbitrary state of n qubits takes on the order of 2^n
-            gates, because there are 2^n amplitudes to set and each one needs
+            preparing an arbitrary state of n qubits takes on the order of 2ⁿ
+            gates, because there are 2ⁿ amplitudes to set and each one needs
             specifying. Loading alone costs more than the classical transform.
           </p>
           <p>
@@ -656,7 +656,7 @@ export default function QftChapter({ page = 0 }) {
 
         <Trap
           claim="Better state preparation hardware would open the first door."
-          truth="Not in general. The cost is counting, not engineering: an arbitrary vector of 2^n amplitudes contains 2^n independent numbers, and specifying that many numbers takes that many instructions. Special vectors with structure can be loaded cheaply, and part 08 uses one."
+          truth="Not in general. The cost is counting, not engineering: an arbitrary vector of 2ⁿ amplitudes contains 2ⁿ independent numbers, and specifying that many numbers takes that many instructions. Special vectors with structure can be loaded cheaply, and part 08 uses one."
         />
         </Row>
 
@@ -758,10 +758,10 @@ export default function QftChapter({ page = 0 }) {
           title="A comb of period 2 on three qubits"
           question="N = 8 and r = 2. Transform the comb (|0⟩ + |2⟩ + |4⟩ + |6⟩) / 2, then the shifted comb (|1⟩ + |3⟩ + |5⟩ + |7⟩) / 2."
           steps={[
-            'The amplitude of |k⟩ in the output is one half times 1 over root 8, times the sum of e^(2 pi i j k / 8) over j = 0, 2, 4, 6.',
-            'Write j = 2m. The sum becomes the sum of e^(2 pi i m k / 4) over m = 0 to 3. That is 4 when k is a multiple of 4, and 0 for every other k, because four equally spaced phases cancel.',
+            'The amplitude of |k⟩ in the output is one half times 1 over root 8, times the sum of e to the 2πijk/8 over j = 0, 2, 4, 6.',
+            'Write j = 2m. The sum becomes the sum of e to the 2πimk/4 over m = 0 to 3. That is 4 when k is a multiple of 4, and 0 for every other k, because four equally spaced phases cancel.',
             'So only |0⟩ and |4⟩ survive, each with amplitude 4 / (2 root 8), which is 1 over root 2. The output is (|0⟩ + |4⟩) / root 2. The spacing is 4, which is N / r.',
-            'Shifting the comb by one multiplies the term for |k⟩ by e^(2 pi i k / 8). At k = 0 that is 1. At k = 4 it is minus 1. The output is (|0⟩ − |4⟩) / root 2.',
+            'Shifting the comb by one multiplies the term for |k⟩ by e to the 2πik/8. At k = 0 that is 1. At k = 4 it is minus 1. The output is (|0⟩ − |4⟩) / root 2.',
           ]}
           answer="Both combs give outcome 0 or 4, each with probability one half. The shift changed a sign and moved no peak, and N divided by the spacing 4 gives back r = 2."
         />
@@ -779,14 +779,14 @@ export default function QftChapter({ page = 0 }) {
         id="part-approx"
         index={9}
         eyebrow="On hardware"
-        title="Throwing away the rotations that are too small to apply"
+        title="Dropping rotations too small to apply"
         lede="Most of the gates in a large QFT turn by less than the machine's own error. Leaving them out makes the result better."
       >
         <Split lean>
         <Prose>
           <p>
-            R_k turns by pi over 2^(k-1). By R_10 that is about a third of a
-            degree, and by R_20 it is a millionth of a turn. A register large
+            R<sub>k</sub> turns by pi over 2<sup>k−1</sup>. By R<sub>10</sub> that is about a third of a
+            degree, and by R<sub>20</sub> it is a millionth of a turn. A register large
             enough for Shor's algorithm asks for thousands of rotations of that
             size.
           </p>
@@ -861,7 +861,7 @@ export default function QftChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            The QFT applies the discrete Fourier matrix to 2^n amplitudes using
+            The QFT applies the discrete Fourier matrix to 2ⁿ amplitudes using
             about n squared gates, producing a product state whose wires hold the
             input as binary fractions. It cannot be used as a fast FFT, because
             loading and reading are both exponential. It is used to turn periodic

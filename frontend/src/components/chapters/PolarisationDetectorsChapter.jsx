@@ -59,7 +59,7 @@ const FIGURES = ['sphere', 'plates', 'receiver', 'drift', 'beat', 'quadrature', 
 const RECORD = [
   { k: 'Assumes', v: <>Wave plates and Jones vectors from <LessonLink id="optical_bench" />, the Bloch sphere from <LessonLink id="qubits_states" />, and quadratures and photon counting from <LessonLink id="quantum_photodetection" />.</> },
   { k: 'Figures', v: '8, each computed from the numbers it shows' },
-  { k: 'Practice', v: 'Nine worked examples, one self check per part' },
+  { k: 'Practice', v: 'Eight worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
@@ -67,7 +67,7 @@ const RECAP = [
   { claim: 'Polarisation is a qubit: H and V are |0⟩ and |1⟩, D and A, R and L are the other two bases.', rests: 'Linear light at 30° has Bloch vector (0.87, 0.00, 0.50) and is found as H with probability 0.75 (Fig. 1).' },
   { claim: 'A wave plate turns the Poincaré sphere; a polarising beam splitter measures in H/V.', rests: 'A half wave plate at 22.5° turns H into D; a quarter wave plate at −45° turns H into R (Fig. 2). A 30 dB PBS adds 0.0999% error.' },
   { claim: 'A 50:50 beam splitter chooses the BB84 basis passively, and sifting keeps half.', rests: 'H fires the H, V, D and A detectors with 0.50, 0, 0.25 and 0.25 (Fig. 3).' },
-  { claim: 'Fibre drift is a turn of the sphere, and a turn of Δ gives error sin²(Δ/2) in a basis it moves.', rests: '20° gives 3.02%; the 3.3% of QKD in Practice is 20.9°. H/V can be blind to a turn that ruins D/A (Fig. 4).' },
+  { claim: 'Fibre drift is a turn of the sphere, and a turn of Δ gives error sin²(Δ/2) in a basis it moves.', rests: '20° gives 3.02%; the 3.3% of From Raw Bits to a Secret Key is 20.9°. H/V can be blind to a turn that ruins D/A (Fig. 4).' },
   { claim: 'A square-law detector reads power; mixing with a local oscillator makes it read the field, phase included.', rests: '1 nW signal, 1 mW oscillator: beat term 2.00 × 10⁻⁶ W, 2,000 times the signal (Fig. 5).' },
   { claim: 'Homodyne reads one quadrature; heterodyne reads both at 3 dB more noise.', rests: 'n = 10 photons: SNR 40 (16.0 dB) against 20 (13.0 dB) (Fig. 6).' },
   { claim: 'Photon counters differ in efficiency, dark counts, dead time, afterpulsing and jitter.', rests: 'InGaAs SPAD: η 0.10, 10⁻⁶ dark clicks per gate, 10 µs dead time halves 10⁵ counts a second (Fig. 7).' },
@@ -112,8 +112,8 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
         id="part-why"
         index={1}
         eyebrow="Why start here"
-        title="A quantum link is optics at one end and a detector at the other"
-        lede="Every protocol of this course is carried by photons through optical parts, and ends at a detector."
+        title="A quantum link: optics in, a detector out"
+        lede="What does it take to send one qubit from one place to another? Photons, a few optical parts to prepare them, and a detector at the far end."
       >
         <Split>
         <Prose>
@@ -139,6 +139,13 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
             including the phase. A <b>photon counter</b> clicks when a photon
             arrives. Its efficiency, its false clicks and its recovery time set
             how many key bits survive and how far a link reaches.
+          </p>
+          <p>
+            Every protocol in this course, from{' '}
+            <LessonLink id="quantum_key_distribution" /> to{' '}
+            <LessonLink id="quantum_networking" />, is built from the parts
+            in this lesson. Learn them once here and each later lesson can
+            spend its pages on the protocol.
           </p>
         </Prose>
 
@@ -171,21 +178,22 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
         index={2}
         eyebrow="The qubit"
         title="Polarisation states and the Poincaré sphere"
-        lede="Horizontal and vertical light are the two basis states; every other polarisation is a superposition, and the sphere that maps them is the Bloch sphere."
+        lede="If polarisation is a qubit, where does each polarisation sit on the qubit's sphere? Horizontal and vertical light are the two basis states, and every other polarisation is a superposition of them."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Write horizontal polarisation as |H⟩ and vertical as |V⟩, and take
             them as the qubit&apos;s |0⟩ and |1⟩. A general polarisation is
           </p>
-          <MathText value="|\psi\rangle = \alpha\,|H\rangle + \beta\,|V\rangle, \qquad |\alpha|^2 + |\beta|^2 = 1." display />
+          <MathText value="\begin{gathered} |\psi\rangle = \alpha\,|H\rangle + \beta\,|V\rangle, \\ |\alpha|^2 + |\beta|^2 = 1. \end{gathered}" display />
           <p>
             The amplitudes α and β are the components of the electric field
-            along x and y, the <b>Jones vector</b> of
+            along x and y, the <b>Jones vector</b> of{' '}
             <LessonLink id="optical_bench" />. Four more states have names:
           </p>
-          <MathText value="|D\rangle, |A\rangle = \tfrac{1}{\sqrt 2}\big(|H\rangle \pm |V\rangle\big), \qquad |R\rangle, |L\rangle = \tfrac{1}{\sqrt 2}\big(|H\rangle \pm i|V\rangle\big)." display />
+          <MathText value="\begin{gathered} |D\rangle, |A\rangle = \tfrac{1}{\sqrt 2}\big(|H\rangle \pm |V\rangle\big), \\ |R\rangle, |L\rangle = \tfrac{1}{\sqrt 2}\big(|H\rangle \pm i|V\rangle\big). \end{gathered}" display />
           <p>
             D and A are diagonal and antidiagonal light, at +45° and −45°. R
             and L are right and left circular light. Textbooks disagree about
@@ -194,25 +202,24 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
           </p>
           <p>
             Optics draws these states on the <b>Poincaré sphere</b>, with axes
-            S1 (H to V), S2 (D to A) and S3 (R to L). It is the Bloch sphere of
+            S1 (H to V), S2 (D to A) and S3 (R to L). It is the Bloch sphere of{' '}
             <LessonLink id="qubits_states" />, with S1 along z, S2 along x and
             S3 along y. Opposite points are orthogonal states. Linear light
-            lies on the equator of the S1, S2 plane, and light at angle θ sits
+            lies on the equator, the S1, S2 plane, and light at angle θ sits
             at angle 2θ there: turning a polariser by 90° takes H to V, which
             is half way round the sphere.
           </p>
+          <p>
+            Fig. 1 opens on D, with Bloch vector (1.00, 0.00, 0.00). Before you
+            press R, predict its vector from the formula above, then check:
+            (0.00, 1.00, 0.00). Now drag Linear at θ to 90° and watch the
+            arrow reach V at (0.00, 0.00, −1.00) after a turn of only 90° in
+            the lab. Set θ to 30° to get the worked example below: Bloch
+            (0.87, 0.00, 0.50), and the readout P(H), P(D), P(R) gives 0.75,
+            0.93, 0.50.
+          </p>
         </Prose>
 
-        <Figure
-          id="sphere"
-          label="The polarisation qubit"
-          caption="The six named states on the Poincaré sphere, with S1 to the right, S3 up and S2 toward you. Pick a state, or drag the slider for linear light at θ. The readout gives the Bloch vector (x, y, z) and the probability of H, D and R in the three bases. D is (1.00, 0.00, 0.00) and R is (0.00, 1.00, 0.00). Linear at 30° is (0.87, 0.00, 0.50), found as H with probability 0.75."
-        >
-          <PoSphere />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Linear light at 30° as a qubit"
           question="Write linear polarisation at 30° from horizontal as a qubit, find its Bloch vector, and the probability that a PBS transmits it as H."
@@ -223,8 +230,17 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
           ]}
           answer={<p>Bloch vector (0.87, 0.00, 0.50), and the photon passes as H with probability 0.75. Measured in D/A or R/L the probabilities would come from x and y in the same way.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="sphere"
+            label="The polarisation qubit"
+            caption="The six named states on the Poincaré sphere, with S1 to the right, S3 up and S2 toward you. Pick a state, or drag the slider for linear light at θ. The readout gives the Bloch vector (x, y, z) and the probability of H, D and R in the three bases. D is (1.00, 0.00, 0.00) and R is (0.00, 1.00, 0.00). Linear at 30° is (0.87, 0.00, 0.50), found as H with probability 0.75."
+          >
+            <PoSphere />
+          </Figure>
+
           <Takeaway>
             |H⟩ and |V⟩ are |0⟩ and |1⟩. The Poincaré sphere is the Bloch
             sphere with S1 = z, S2 = x and S3 = y, and linear light at θ sits
@@ -233,7 +249,7 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
 
           <Trap
             claim="H and V are 90° apart, so they are halfway to being the same state."
-            truth="On the sphere they are 180° apart, at opposite poles, which is what orthogonal means. Physical angles double on the sphere."
+            truth="On the sphere they are 180° apart, at opposite ends of the S1 axis, which is what orthogonal means. Physical angles double on the sphere."
           />
         </Rail>
         </Split>
@@ -251,10 +267,11 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
         id="part-plates"
         index={3}
         eyebrow="Preparing and measuring"
-        title="Wave plates turn the sphere; a beam splitter measures"
-        lede="Every polarisation gate is a wave plate, and every measurement is a wave plate followed by a polarising beam splitter."
+        title="Wave plates turn the sphere; a PBS measures"
+        lede="How do you prepare any polarisation, and measure in any basis, with parts from an optical table? Every gate is a wave plate, and every measurement is a wave plate followed by a polarising beam splitter."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             A <b>wave plate</b> delays light polarised along one axis, its
@@ -283,30 +300,37 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
             ratio ER gives an error 1/(1 + ER) on its own: 0.0999% at 30 dB
             (1000 to 1) and 0.99% at 20 dB.
           </p>
+          <p>
+            Fig. 2 opens on H through a half wave plate at 22.5°: the output
+            reads |D⟩, the turn reads 180° about the axis at 45°, and the PBS
+            splits it 0.50 : 0.50. Before you move Fast axis to 45°, predict
+            the output, then check: |V⟩ and 0.00 : 1.00. Then press Quarter
+            wave and set −45°: H becomes |R⟩. These are the gates the BB84
+            receiver of part 04 is built from.
+          </p>
         </Prose>
 
-        <Figure
-          id="plates"
-          label="A wave plate turns the sphere"
-          caption="Choose an input, a half or quarter wave plate and its fast-axis angle. The muted arrow is the input, the coloured one the output; the bars show how a PBS splits the output. H through a half wave plate at 22.5° becomes D and splits 0.50 : 0.50; at 45° it becomes V and is all reflected. A quarter wave plate at −45° turns H into R."
-        >
-          <PoPlates />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Measuring R/L with a PBS"
           question="Bob wants to know whether a photon is R or L. He places a quarter wave plate at 45° in front of a PBS. What do R, L and H give at the transmitted port?"
           steps={[
             { do: 'The plate turns R into H and L into V.', why: 'A quarter turn about the axis at 90° on the sphere, which is the D direction, carries the S3 axis onto S1.' },
             { do: 'So R is transmitted with probability 1 and L with probability 0.', why: 'The PBS transmits H and reflects V.' },
-            { do: 'H is turned onto the equator and is transmitted with probability 0.5.', why: 'H is unbiased in the R/L basis.' },
+            { do: 'H is turned into L, a circular state, and is transmitted with probability 0.5.', why: 'H is unbiased in the R/L basis, so the plate takes it a quarter turn away from both H and V.' },
           ]}
           answer={<p>R always leaves the transmitted port, L always the reflected one, and H splits 0.5 : 0.5. A plate and a PBS make a measurement in any basis.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="plates"
+            label="A wave plate turns the sphere"
+            caption="Choose an input, a half or quarter wave plate and its fast-axis angle. The muted arrow is the input, the coloured one the output; the bars show how a PBS splits the output. H through a half wave plate at 22.5° becomes D and splits 0.50 : 0.50; at 45° it becomes V and is all reflected. A quarter wave plate at −45° turns H into R."
+          >
+            <PoPlates />
+          </Figure>
+
           <Takeaway>
             A wave plate is a rotation of the sphere, a gate. A PBS measures
             H/V; a plate in front of it chooses the basis. A 30 dB PBS adds
@@ -334,9 +358,10 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
         index={4}
         eyebrow="A BB84 receiver"
         title="Choosing the basis with a beam splitter"
-        lede="Bob does not need a random number generator to pick his basis: an ordinary 50:50 beam splitter does it for him."
+        lede="How does Bob pick a basis at random for every photon, with no random number generator? An ordinary 50:50 beam splitter picks it for him."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             In BB84, which <LessonLink id="quantum_key_distribution" /> teaches
@@ -364,18 +389,16 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
             than the A detector, the key is biased, and an eavesdropper can
             exploit the difference. Detector mismatch is a known side channel.
           </p>
+          <p>
+            Fig. 3 opens on H sent: the bars read 0.50, 0.00, 0.25 and 0.25,
+            and Clicks in Alice&apos;s basis reads 0.50. Predict the four bars
+            for A before you press it, then check: 0.25, 0.25, 0.00 and 0.50.
+            That 0.50 kept is the sifting factor of one half that every BB84
+            key rate in this course carries. Press D to see the worked example
+            below.
+          </p>
         </Prose>
 
-        <Figure
-          id="receiver"
-          label="A passive BB84 receiver"
-          caption="One photon meets a 50:50 beam splitter, then a PBS in H/V on one arm, or a half wave plate at 22.5° and a PBS on the other. Bars: probability of each detector. For H sent: H 0.50, V 0, D 0.25, A 0.25. The clicks in Alice's basis add to 0.50, which is the fraction kept after sifting."
-        >
-          <PoReceiver />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="What sifting keeps"
           question="Alice sends D. Find the four detector probabilities and the fraction of clicks kept after sifting."
@@ -386,8 +409,17 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
           ]}
           answer={<p>H 0.25, V 0.25, D 0.50, A 0. Half the clicks are kept, and every kept bit agrees with Alice when the optics are perfect.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="receiver"
+            label="A passive BB84 receiver"
+            caption="One photon meets a 50:50 beam splitter, then a PBS in H/V on one arm, or a half wave plate at 22.5° and a PBS on the other. Bars: probability of each detector. For H sent: H 0.50, V 0, D 0.25, A 0.25. The clicks in Alice's basis add to 0.50, which is the fraction kept after sifting."
+          >
+            <PoReceiver />
+          </Figure>
+
           <Takeaway>
             A 50:50 beam splitter chooses the basis passively. Each detector
             names basis and bit, and sifting keeps half.
@@ -416,9 +448,10 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
         index={5}
         eyebrow="The fibre"
         title="Polarisation drift and the misalignment error"
-        lede="A fibre turns the polarisation sphere by an amount that changes with temperature and stress, and every degree of turn becomes error."
+        lede="What does a long fibre do to a polarisation qubit on the way? It turns the sphere, by an amount that drifts with temperature and stress, and every degree of turn becomes error."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Standard fibre is slightly <b>birefringent</b>: stress and bends
@@ -436,32 +469,24 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
           <MathText value="e_d = \sin^2\!\left(\tfrac{\Delta}{2}\right)," display />
           <p>
             the <b>misalignment error</b>. A turn of 20° gives 3.02%. The
-            value e<sub>d</sub> = 3.3% used in
+            value e<sub>d</sub> = 3.3% used in{' '}
             <LessonLink id="qkd_in_practice" /> is a turn of 20.9°, or 10.5°
             of a linear polariser in the lab, since angles double on the
             sphere.
           </p>
           <p>
-            A turn about one axis leaves the states on that axis alone. In
-            Fig. 4 the fibre turns about S1: H and V show no error at all, while
-            D and A are ruined at 90°. So <b>compensation</b> must watch two
-            bases. Bob sends reference pulses in H/V and in D/A, or reads the
-            error in each basis from sifted data, and adjusts motorised wave
-            plates or fibre squeezers until both errors are small. Systems
-            repeat this every few seconds to minutes.
+            A turn about one axis leaves the states on that axis alone. Fig. 4
+            turns the fibre about S1 and opens at 20°: D/A error 3.02%, H/V
+            error 0.00%. Predict the D/A error at 90°, then drag Fibre turn Δ
+            there: 50.00%, a coin toss, while the H/V error still reads 0.00%.
+            So <b>compensation</b> must watch two bases. Bob sends reference
+            pulses in H/V and in D/A, or reads the error in each basis from
+            sifted data, and adjusts motorised wave plates or fibre squeezers
+            until both errors are small. Systems repeat this every few seconds
+            to minutes.
           </p>
         </Prose>
 
-        <Figure
-          id="drift"
-          label="Fibre drift as a turn of the sphere"
-          caption="A fibre that turns every state by Δ about the S1 axis. H and V lie on that axis: their error stays 0. D and A are carried round, and their error is sin²(Δ/2): 3.02% at 20°, 50% at 90°. A turn of 20.9° gives the 3.3% misalignment error of QKD in Practice."
-        >
-          <PoDrift />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="How much turn a link can afford"
           question="Bob wants the misalignment error below 1%. What is the largest turn of his frame on the sphere, and what angle of a linear polariser is that?"
@@ -472,8 +497,17 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
           ]}
           answer={<p>11.5° on the sphere, which is a polariser misset by under 6°. Fibre drift easily exceeds this, which is why links compensate continuously.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="drift"
+            label="Fibre drift as a turn of the sphere"
+            caption="A fibre that turns every state by Δ about the S1 axis. H and V lie on that axis: their error stays 0. D and A are carried round, and their error is sin²(Δ/2): 3.02% at 20°, 50% at 90°. A turn of 20.9° gives the 3.3% misalignment error of From Raw Bits to a Secret Key."
+          >
+            <PoDrift />
+          </Figure>
+
           <Takeaway>
             Fibre drift is a rotation of the sphere. A frame turned by Δ gives
             e<sub>d</sub> = sin²(Δ/2); compensation must watch two bases.
@@ -500,15 +534,16 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
         index={6}
         eyebrow="Reading a field"
         title="Square-law against linear detection"
-        lede="A photodiode reads power and throws the phase away. Mixing with a strong reference beam gives back the field."
+        lede="Why can a photodiode not read the phase of light? It reads power, and power has no phase. Mixing in a strong reference beam gives the field back."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             A photodiode produces a current proportional to the optical power,
             which is the square of the field: P ∝ |E|². It is a
             <b> square-law detector</b>. It is ideal for on-off keying, where
-            a 1 is light and a 0 is darkness, as in
+            a 1 is light and a 0 is darkness, as in{' '}
             <LessonLink id="receivers_and_noise" />. It cannot see the phase of
             the field.
           </p>
@@ -517,7 +552,7 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
             a strong <b>local oscillator</b> E<sub>LO</sub> of the same
             frequency on a beam splitter, and reads the power:
           </p>
-          <MathText value="|E_s + E_{LO}|^2 = P_s + P_{LO} + 2\sqrt{P_s P_{LO}}\,\cos\varphi." display />
+          <MathText value="\begin{aligned} |E_s + E_{LO}|^2 &= P_s + P_{LO} \\ &\quad + 2\sqrt{P_s P_{LO}}\,\cos\varphi. \end{aligned}" display />
           <p>
             The last term, the <b>beat term</b>, is proportional to the signal
             field and follows its phase φ. With a 1 nW signal and a 1 mW
@@ -532,18 +567,16 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
             and carries 4 bits a symbol. Only a linear detector can tell its
             points apart, because many of them share the same power.
           </p>
+          <p>
+            Fig. 5 opens with a 1 mW oscillator: Beat amplitude 2.00 × 10⁻⁶ W
+            and Gain 2,000 (33.0 dB). Predict the gain with ten times less
+            oscillator power before you press 0.1 mW, then check: 632 (28.0
+            dB), down by √10 rather than by 10, because the beat grows with the
+            square root of the oscillator power. The curve keeps its shape,
+            since it is drawn scaled to its peak; only the numbers move.
+          </p>
         </Prose>
 
-        <Figure
-          id="beat"
-          label="The beat term carries the phase"
-          caption="A 1 nW signal mixed with a local oscillator. The curve is the beat term 2√(Ps PLO) cos φ against the signal phase φ, scaled to its peak; the chips set the oscillator power. A square-law reading of the signal alone is 1 nW and has no phase. With 1 mW of oscillator the beat swings by 2.00 × 10⁻⁶ W, 2,000 times (33.0 dB) the signal."
-        >
-          <PoBeat />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="The gain of a local oscillator"
           question="A 1 nW signal is mixed with a 1 mW local oscillator. How large is the beat term compared with the signal power?"
@@ -553,8 +586,17 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
           ]}
           answer={<p>2,000 times. Coherent receivers use this gain to reach the shot noise of the oscillator rather than the thermal noise of the amplifier.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="beat"
+            label="The beat term carries the phase"
+            caption="A 1 nW signal mixed with a local oscillator. The curve is the beat term 2√(Ps PLO) cos φ against the signal phase φ, scaled to its peak; the chips set the oscillator power. A square-law reading of the signal alone is 1 nW and has no phase. With 1 mW of oscillator the beat swings by 2.00 × 10⁻⁶ W, 2,000 times (33.0 dB) the signal."
+          >
+            <PoBeat />
+          </Figure>
+
           <Takeaway>
             Square-law detection reads power; mixing with a local oscillator
             makes the reading linear in the field and gives the phase. QAM
@@ -581,10 +623,11 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
         id="part-homodyne"
         index={7}
         eyebrow="Quantum limits of linear detection"
-        title="Homodyne reads one quadrature, heterodyne reads both"
-        lede="Reading both quadratures of a field at once is allowed, but it costs a fixed 3 dB of extra noise."
+        title="Homodyne reads one quadrature, heterodyne two"
+        lede="Can one receiver read both quadratures of a field at once? Yes, but it costs a fixed 3 dB of extra noise."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             <LessonLink id="quantum_photodetection" /> defined the
@@ -615,18 +658,17 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
             signal frequency. Continuous-variable QKD uses the same
             receivers.
           </p>
+          <p>
+            Fig. 6 opens on 16-QAM read by heterodyne at n = 10: every point
+            carries a circle one standard deviation wide, and the readout gives
+            Homodyne SNR 40 (16.0 dB) and Heterodyne SNR 20 (13.0 dB). Press
+            Homodyne, x only: the circles become narrower bars on the x axis,
+            and points that differ only in p now land on the same bar. Predict
+            what n = 100 does to the 3 dB gap before you press it, then check:
+            both SNRs grow ten times, to 400 and 200, and the gap stays 3.0 dB.
+          </p>
         </Prose>
 
-        <Figure
-          id="quadrature"
-          label="Homodyne and heterodyne on a constellation"
-          caption="Each constellation point is a coherent state at √(2n) times its normalised position. Heterodyne: circles of one standard deviation, variance 1 in each quadrature. Homodyne: bars on the x axis, variance ½, and no information about p. For n = 10 the SNR is 40 (16.0 dB) for homodyne and 20 (13.0 dB) for heterodyne."
-        >
-          <PoQuadrature />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="The 3 dB price"
           question="A coherent state of n = 10 photons is read by homodyne and by heterodyne. Find the SNR of each and the difference in decibels."
@@ -637,8 +679,17 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
           ]}
           answer={<p>40 against 20, a 3 dB difference. Heterodyne gets both quadratures; homodyne gets one with half the noise.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="quadrature"
+            label="Homodyne and heterodyne on a constellation"
+            caption="Each constellation point is a coherent state at √(2n) times its normalised position. Heterodyne: circles of one standard deviation, variance 1 in each quadrature. Homodyne: bars on the x axis, variance ½, and no information about p. For n = 10 the SNR is 40 (16.0 dB) for homodyne and 20 (13.0 dB) for heterodyne."
+          >
+            <PoQuadrature />
+          </Figure>
+
           <Takeaway>
             Homodyne: one quadrature, vacuum variance ½, SNR 4n. Heterodyne:
             both, variance 1 each, SNR 2n. The 3 dB is the price of reading
@@ -666,10 +717,11 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
         id="part-counters"
         index={8}
         eyebrow="Counting photons"
-        title="Photomultipliers, avalanche diodes and superconducting nanowires"
-        lede="A photon counter is described by five numbers, and every one of them shows up in the key rate."
+        title="Photon counters: PMT, SPAD and SNSPD"
+        lede="What makes one photon counter better than another for a key? Five numbers describe it, and every one of them shows up in the key rate."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             A <b>photomultiplier</b> (PMT) frees an electron at a photocathode
@@ -677,7 +729,7 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
             <b> single photon avalanche diode</b> (SPAD) is an APD biased above
             breakdown, so one photo-electron sets off a self-sustaining
             avalanche. Silicon SPADs work in the visible and near infrared;
-            InGaAs SPADs reach the 1550 nm fibre band but must be gated, armed
+            InGaAs SPADs reach the 1550 nm fibre band and are usually gated, armed
             only for about a nanosecond when a photon is expected. A
             <b> superconducting nanowire</b> detector (SNSPD) is a thin wire
             held just below its critical current at 1 to 3 K: a photon breaks
@@ -698,18 +750,17 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
             about 0.90 and 10⁻⁸ dark clicks per gate, at the cost of a
             cryostat.
           </p>
+          <p>
+            Fig. 7 opens on the InGaAs SPAD: Dark per 1 ns gate 1.00 × 10⁻⁶,
+            a 10 µs dead time with 10⁵/s counted as 5.00 × 10⁴/s, and 1.24%
+            of clicks outside a 1 ns slot. Before you press SNSPD, predict
+            which of these numbers improves most, then compare: 1.00 × 10⁻⁸
+            dark per gate, 40 ns of dead time with 9.96 × 10⁴/s counted, and
+            0.00% outside the slot. The worked example below is the InGaAs
+            case.
+          </p>
         </Prose>
 
-        <Figure
-          id="detectors"
-          label="Four photon counters"
-          caption="Detection efficiency of a photomultiplier (0.25), a Si SPAD (0.65), a gated InGaAs SPAD (0.10) and an SNSPD (0.90), each at its own wavelengths. Pick one for its dark probability per 1 ns gate, its dead time and the counted rate at 10⁵ photons a second, and its jitter with the share of clicks outside a 1 ns slot. InGaAs: 1.00 × 10⁻⁶, 10 µs, 5.00 × 10⁴ per second, 200 ps and 1.24%. Typical values, not one datasheet."
-        >
-          <PoDetectors />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Dead time and jitter at a gigahertz"
           question="An InGaAs SPAD with a 10 µs dead time sees 10⁵ photons a second, and its jitter is 200 ps. What rate does it count, and what share of clicks falls outside a 1 ns slot?"
@@ -720,8 +771,17 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
           ]}
           answer={<p>Half the photons are missed, and 1.24% of the clicks land in the wrong slot. A Si SPAD with 350 ps of jitter would put 15.3% outside, which is why gigahertz links prefer SNSPDs.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="detectors"
+            label="Four photon counters"
+            caption="Detection efficiency of a photomultiplier (0.25), a Si SPAD (0.65), a gated InGaAs SPAD (0.10) and an SNSPD (0.90), each at its own wavelengths. Pick one for its dark probability per 1 ns gate, its dead time and the counted rate at 10⁵ photons a second, and its jitter with the share of clicks outside a 1 ns slot. InGaAs: 1.00 × 10⁻⁶, 10 µs, 5.00 × 10⁴ per second, 200 ps and 1.24%. Typical values, not one datasheet."
+          >
+            <PoDetectors />
+          </Figure>
+
           <Takeaway>
             Five numbers describe a photon counter: efficiency, dark counts,
             dead time, afterpulsing and jitter. InGaAs SPADs are cheap and
@@ -749,9 +809,10 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
         index={9}
         eyebrow="Detectors in the key rate"
         title="From detector numbers to the click model"
-        lede="The click probability and the error rate of a BB84 link follow from the source, the channel loss and the detector's numbers."
+        lede="How much loss can a BB84 link survive with a given detector? The click probability and the error rate follow from the source, the channel loss and the detector's numbers."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Alice sends weak coherent pulses with μ photons on average. The
@@ -772,9 +833,11 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
           <MathText value="E_\mu = \frac{\tfrac12 Y_0 + e_d\,(1 - e^{-\eta\mu})}{Q_\mu}." display />
           <p>
             This is exactly the model of <LessonLink id="qkd_in_practice" />:
-            with its parameters at 50 km it gives Q = 2.01 × 10⁻³ and E =
-            3.34%. Afterpulses add clicks that are wrong half the time, which
-            this lesson adds as a fraction of all clicks.
+            with its parameters at 50 km and μ = 0.5 it gives Q = 2.01 × 10⁻³
+            and E = 3.34%. (That lesson&apos;s own worked example uses its best
+            μ there, 0.479, and gets Q = 1.92 × 10⁻³ with the same error.)
+            Afterpulses add clicks that are wrong half the time, which this
+            lesson adds as a fraction of all clicks.
           </p>
           <p>
             As loss grows, signal clicks fall as 10<sup>−loss/10</sup> while
@@ -786,18 +849,16 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
             finite key sizes and multi-photon pulses bring real links in
             closer.
           </p>
+          <p>
+            Fig. 8 opens on the InGaAs SPAD: Y0 per gate 1.00 × 10⁻⁶, QBER at
+            20 dB 3.43%, and 11% reached at 39.9 dB. Predict where the SNSPD
+            crosses 11% before you press it, then check: 70.6 dB, with 1.00% at
+            20 dB. The PMT and the Si SPAD reach 54.8 and 59.0 dB, but neither
+            works at 1550 nm, so read their curves as a comparison of noise
+            only. The worked example below is the 20 dB point of both curves.
+          </p>
         </Prose>
 
-        <Figure
-          id="clicks"
-          label="QBER against loss for four detectors"
-          caption="BB84 QBER against channel loss with μ = 0.5 and a 1% misalignment error. Signal clicks fall with loss, dark clicks and afterpulses do not. The InGaAs curve starts at 3.33% because of its 5% afterpulsing; the SNSPD is still at 1.11% at 50 dB. The dashed line is 11%: InGaAs reaches it at 39.9 dB, the SNSPD at 70.6 dB. The PMT and Si SPAD do not work at 1550 nm; their curves compare noise only."
-        >
-          <PoClicks />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="One link, two detectors"
           question="A link has 20 dB of channel loss, μ = 0.5 and a 1% misalignment error. Find the click probability and QBER with a gated InGaAs SPAD, and the QBER with an SNSPD."
@@ -808,8 +869,17 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
           ]}
           answer={<p>InGaAs: Q = 5.26 × 10⁻⁴ and QBER 3.43%. SNSPD: QBER 1.00%, set by misalignment alone, and nearly nine times the signal clicks.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="clicks"
+            label="QBER against loss for four detectors"
+            caption="BB84 QBER against channel loss with μ = 0.5 and a 1% misalignment error. Signal clicks fall with loss, dark clicks and afterpulses do not. The InGaAs curve starts at 3.33% because of its 5% afterpulsing; the SNSPD is still at 1.11% at 50 dB. The dashed line is 11%: InGaAs reaches it at 39.9 dB, the SNSPD at 70.6 dB. The PMT and Si SPAD do not work at 1550 nm; their curves compare noise only."
+          >
+            <PoClicks />
+          </Figure>
+
           <Takeaway>
             Q = 1 − (1 − Y₀) exp(−ημ); signal clicks err with the misalignment
             probability, dark clicks and afterpulses half the time. The
@@ -818,7 +888,7 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
 
           <Trap
             claim="Doubling μ doubles the key."
-            truth="It doubles the clicks, but a weak coherent pulse with more photons more often carries two, which an eavesdropper can split off. QKD in Practice shows how decoy states choose μ."
+            truth="It doubles the clicks, but a weak coherent pulse with more photons more often carries two, which an eavesdropper can split off. From Raw Bits to a Secret Key shows how decoy states choose μ."
           />
         </Rail>
         </Split>
@@ -836,8 +906,8 @@ export default function PolarisationDetectorsChapter({ page = 0 }) {
         id="part-recap"
         index={10}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
-        lede="Eight claims, each next to the number or figure that supports it."
+        title="Every claim, and what it rests on"
+        lede="Which number supports each claim of this lesson? Eight claims, each next to the number or figure behind it."
       >
         <Split>
         <div className="fig-nm-recap">

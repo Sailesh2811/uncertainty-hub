@@ -643,7 +643,7 @@ export default function NistStandardsChapter({ page = 0 }) {
             so a plan is checked at several values.
           </p>
           <p>
-            Three practices make a migration survivable. <b>Crypto agility</b>:
+            Three practices make a migration survivable. <b>Crypto agility</b>:{' '}
             code that can change algorithms by configuration, not by rewrite.
             <b> Hybrids</b> during the transition, so a young scheme is never the
             only protection. And <b>deadlines</b>: NIST IR 8547, an initial

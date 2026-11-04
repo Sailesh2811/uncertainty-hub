@@ -90,7 +90,7 @@ const FIGURES = [
 
 /* The closing recap: each claim the chapter made, and what it rests on. */
 const RECAP = [
-  { claim: 'The target is the smallest eigenvalue of H, the ground state energy E0.', rests: 'The definition of an eigenvalue, part 01. The matrix is 2^n by 2^n for n spin orbitals.' },
+  { claim: 'The target is the smallest eigenvalue of H, the ground state energy E0.', rests: 'The definition of an eigenvalue, part 01. The matrix is 2ⁿ by 2ⁿ for n spin orbitals.' },
   { claim: 'Every energy VQE reports is an upper bound on E0.', rests: 'The variational principle: an energy is a weighted average of eigenvalues (part 02). This is the only guarantee.' },
   { claim: 'An ansatz can converge cleanly to the wrong answer.', rests: 'Rx(θ)|0⟩ stops at -1.000 against a true -1.166. The run cannot detect this.' },
   { claim: 'The optimiser sees only the height and slope where it stands.', rests: 'The gradient descent update, part 04.' },
@@ -177,7 +177,7 @@ export default function VqeChapter({ page = 0 }) {
             occupy: a region of space together with a spin direction, up or
             down. The matrix has one row for every way of filling those slots,
             so a system with n spin orbitals gives a matrix of
-            size 2^n by 2^n. Every orbital added doubles it. Around fifty
+            size 2<sup>n</sup> by 2<sup>n</sup>. Every orbital added doubles it. Around fifty
             orbitals, which is a small molecule, the matrix is larger than any
             computer that has been built or could be.
           </p>
@@ -228,7 +228,7 @@ export default function VqeChapter({ page = 0 }) {
 
         <SelfCheck
           question="A system has 40 spin orbitals. Roughly how much memory does one dense state vector need, at 16 bytes per amplitude?"
-          answer="2^40 is about a thousand billion, so the vector holds about 1.1e12 amplitudes and needs about 17.6 terabytes. That fits on a large cluster, which is why 40 orbitals is done and 50 is not: 50 is a thousand times larger again, about 18 petabytes for one vector, and the calculation needs several."
+          answer="2⁴⁰ is about a thousand billion, so the vector holds about 1.1e12 amplitudes and needs about 17.6 terabytes. That fits on a large cluster, which is why 40 orbitals is done and 50 is not: 50 is a thousand times larger again, about 18 petabytes for one vector, and the calculation needs several."
         />
       </Part>
       )}
@@ -261,7 +261,7 @@ export default function VqeChapter({ page = 0 }) {
           </p>
           <p>
             So |ψ⟩ is some amount of each eigenvector. The amount of
-            eigenvector |Ek⟩, squared, is a probability p_k. Those
+            eigenvector |Ek⟩, squared, is a probability p<sub>k</sub>. Those
             probabilities add to 1.
           </p>
           <MathText value="E(\psi) \;=\; \sum_k p_k E_k, \qquad \sum_k p_k = 1" display />
@@ -832,7 +832,7 @@ export default function VqeChapter({ page = 0 }) {
         id="part-plateau"
         index={9}
         eyebrow="What goes wrong"
-        title="Flat landscapes, and landscapes in the wrong place"
+        title="Flat landscapes, and ones in the wrong place"
         lede="Two failures that do not look like failures. The first makes the slope too small to measure. The second gives a clean answer to a slightly different question."
       >
         <Split lean>

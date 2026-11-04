@@ -470,6 +470,7 @@ Check these first.
 | 13 | Guided experiment without `predict`             | Write the prediction, with the answer following from the steps.        |
 | 14 | Cover counts out of date after an edit          | Recount Figures and Practice; fix the cover rows.                      |
 | 15 | Greek letter in uppercased eyebrow text         | `textTransform: 'none'` or spell it out.                               |
+| 16 | Word and `<LessonLink>` split across a line break ("derived in⏎`<LessonLink …/>`") | JSX drops that break: it renders "derived inElectrons in Solids". End the line with `{' '}`. `lessonLinkSpacing.test.js` fails on it. |
 
 ---
 

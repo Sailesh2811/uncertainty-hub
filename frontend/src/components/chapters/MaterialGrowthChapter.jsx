@@ -128,11 +128,11 @@ export default function MaterialGrowthChapter({ page = 0 }) {
             Each material in this course asks something different of its
             growth. A quantum well from <LessonLink id="band_theory" /> needs
             layers whose thickness is controlled to one atomic layer, because
-            a well one layer wider has a different energy. A transmon from
+            a well one layer wider has a different energy. A transmon from{' '}
             <LessonLink id="superconductivity" /> needs aluminium films and
-            an oxide barrier about a nanometre thick. Graphene and TMDs from
+            an oxide barrier about a nanometre thick. Graphene and TMDs from{' '}
             <LessonLink id="two_dimensional_materials" /> need sheets one
-            atom or one molecule thick over large areas. The films of
+            atom or one molecule thick over large areas. The films of{' '}
             <LessonLink id="topological_matter" /> need few enough defects
             that the bulk really is insulating.
           </p>
@@ -541,14 +541,14 @@ export default function MaterialGrowthChapter({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            In <b>chemical vapour deposition</b> (CVD) a <b>precursor</b>
+            In <b>chemical vapour deposition</b> (CVD) a <b>precursor</b>{' '}
             gas, a molecule that carries the element we want, flows over the
             hot substrate. Silane, SiH₄, deposits silicon and leaves
             hydrogen; methane, CH₄, deposits carbon. The film grows wherever
             the surface is hot enough for the reaction.
           </p>
           <p>
-            Two steps happen one after the other. Gas must <b>diffuse</b>
+            Two steps happen one after the other. Gas must <b>diffuse</b>{' '}
             through a slow boundary layer above the surface, and then it must
             <b> react</b> on the surface. Grove&apos;s model treats them like
             two resistors in series. The reaction rate grows with temperature
@@ -827,7 +827,7 @@ export default function MaterialGrowthChapter({ page = 0 }) {
             the quietest hosts for spin qubits. For a dilute bath the field
             spread scales as the square root of the number of spins, so T2*
             grows as 1/√c with the ²⁹Si concentration c. Diamond has the same
-            story with ¹³C (1.1% natural), which the qubits of
+            story with ¹³C (1.1% natural), which the qubits of{' '}
             <LessonLink id="diamond_and_spin_qubits" /> also benefit from
             removing.
           </p>

@@ -447,7 +447,7 @@ export default function MasterEquationChapter({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            Write the whole Hamiltonian as H = H<sub>S</sub> + H<sub>B</sub> + H<sub>I</sub>:
+            Write the whole Hamiltonian as H = H<sub>S</sub> + H<sub>B</sub> + H<sub>I</sub>:{' '}
             system, bath and interaction. In the interaction picture, where
             the free motion is taken out, the exact equation for the total
             state, after one substitution into itself, is
@@ -626,7 +626,7 @@ export default function MasterEquationChapter({ page = 0 }) {
           </p>
           <p>
             At zero temperature only L<sub>↓</sub> is left. A coherent state
-            stays coherent, with a shrinking amplitude α(t) = α e<sup>−κt/2</sup>.
+            stays coherent, with a shrinking amplitude α(t) = α e<sup>−κt/2</sup>.{' '}
             A Fock state |n⟩ does not stay a Fock state: each photon survives
             independently with probability e<sup>−κt</sup>, so the photon number
             becomes binomial.

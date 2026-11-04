@@ -213,7 +213,7 @@ export default function TopologicalMatterChapter({ page = 0 }) {
             along the field (<LessonLink id="angular_momentum_and_spin" />).
             Now turn the field direction slowly around a cone of half-angle θ
             and back to where it started. If the turn is slow enough the spin
-            follows the field at every moment: this is the <b>adiabatic</b>
+            follows the field at every moment: this is the <b>adiabatic</b>{' '}
             condition.
           </p>
           <p>
@@ -330,7 +330,7 @@ export default function TopologicalMatterChapter({ page = 0 }) {
             the hole: the current through the ring oscillates as Φ changes,
             one period per h/e. In a superconducting ring the carriers are
             Cooper pairs of charge 2e, and the period becomes h/2e =
-            2.0678 × 10<sup>−15</sup> Wb, the flux quantum of
+            2.0678 × 10<sup>−15</sup> Wb, the flux quantum of{' '}
             <LessonLink id="superconductivity" /> and of every SQUID.
           </p>
         </Prose>
@@ -396,7 +396,7 @@ export default function TopologicalMatterChapter({ page = 0 }) {
             B to the next cell&apos;s A with amplitude w.
           </p>
           <p>
-            In a long chain the Bloch states of <LessonLink id="band_theory" />
+            In a long chain the Bloch states of <LessonLink id="band_theory" />{' '}
             have wavevector k. In each cell the Hamiltonian is a 2 × 2 matrix
             with zero on the diagonal and one off-diagonal number,
           </p>
@@ -668,9 +668,9 @@ export default function TopologicalMatterChapter({ page = 0 }) {
           <p>
             Thouless, Kohmoto, Nightingale and den Nijs (1982) showed that ν
             is a Chern number, which is why the plateaus are flat and the same
-            in every sample. The <b>von Klitzing constant</b>
+            in every sample. The <b>von Klitzing constant</b>{' '}
             h/e<sup>2</sup> = 25812.807 Ω is now a primary resistance standard.
-            You met the ordinary Hall effect in
+            You met the ordinary Hall effect in{' '}
             <LessonLink id="correlated_systems_and_magnetism" />.
           </p>
         </Prose>
@@ -761,7 +761,7 @@ export default function TopologicalMatterChapter({ page = 0 }) {
           </p>
           <p>
             Storing a qubit in two Majorana modes far apart, and how the
-            splitting falls exponentially with length, is the subject of
+            splitting falls exponentially with length, is the subject of{' '}
             <LessonLink id="topological_quantum_computing" />. That lesson
             also covers braiding and what Majorana qubits cannot do.
           </p>

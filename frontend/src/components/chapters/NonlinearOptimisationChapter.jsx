@@ -380,7 +380,7 @@ export default function NonlinearOptimisationChapter({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            Gradient descent uses only the slope. <b>Newton&apos;s method</b>
+            Gradient descent uses only the slope. <b>Newton&apos;s method</b>{' '}
             also uses the curvature. In one variable it fits a parabola with
             the same f, f′ and f″ at x, and jumps to that parabola&apos;s
             minimum:
@@ -639,7 +639,7 @@ export default function NonlinearOptimisationChapter({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            A simple way to handle h(x) = 0 is a <b>quadratic penalty</b>:
+            A simple way to handle h(x) = 0 is a <b>quadratic penalty</b>:{' '}
             minimise f(x) + (ρ/2) h(x)² with no constraint. Larger ρ forces the
             answer closer to h = 0. Take min x² + 2y² with x + y = 1, whose
             answer is (2/3, 1/3) with λ = 4/3. The penalty solution misses the
@@ -729,7 +729,7 @@ export default function NonlinearOptimisationChapter({ page = 0 }) {
           <p>
             <b>Bayesian optimisation</b> keeps a <b>surrogate</b>: a statistical
             model that gives, at every x, a best guess for f and how uncertain
-            that guess is. The usual surrogate is a <b>Gaussian process</b>,
+            that guess is. The usual surrogate is a <b>Gaussian process</b>,{' '}
             which assumes nearby points have similar values. It passes through
             the points already measured, and its uncertainty grows with
             distance from them.

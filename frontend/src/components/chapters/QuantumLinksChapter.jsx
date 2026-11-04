@@ -55,7 +55,7 @@ const FIGURES = ['rates', 'twinfield', 'beam', 'background', 'pass', 'uplink']
 const RECORD = [
   { k: 'Assumes', v: <>Decoy BB84 and its key rate from <LessonLink id="qkd_in_practice" />, entanglement swapping from <LessonLink id="quantum_repeaters" />, and fibre loss and the repeaterless bound from <LessonLink id="quantum_networking" />. The Gaussian beam is recalled here.</> },
   { k: 'Figures', v: '6, each computed from the numbers it shows' },
-  { k: 'Practice', v: 'Six worked examples, one self check per part' },
+  { k: 'Practice', v: 'Five worked examples, a self check in most parts' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
@@ -109,8 +109,8 @@ export default function QuantumLinksChapter({ page = 0 }) {
         id="part-why"
         index={1}
         eyebrow="The one number"
-        title="Three ways to carry a photon, and one question: what fraction arrives"
-        lede="A link is described by its transmittance η, the probability that a photon sent is a photon received."
+        title="Three media, one question: what fraction arrives"
+        lede="How do you put a fibre, a laser beam through the air and a satellite on one scale? With transmittance η, the chance that a photon sent is a photon received."
       >
         <Split>
         <Prose>
@@ -133,7 +133,7 @@ export default function QuantumLinksChapter({ page = 0 }) {
             fraction, so η falls <b>exponentially</b> with length. In
             <b> free space</b>, nothing is absorbed in vacuum, but the beam
             spreads and the receiving telescope catches only part of it, so η
-            falls as the <b>square</b> of the distance. A <b>satellite</b>
+            falls as the <b>square</b> of the distance. A <b>satellite</b>{' '}
             link is free space with only the last ten kilometres or so in
             air.
           </p>
@@ -167,7 +167,7 @@ export default function QuantumLinksChapter({ page = 0 }) {
         index={2}
         eyebrow="Fibre"
         title="Decoy BB84 against the repeaterless bound"
-        lede="Fibre at 1550 nm loses 0.2 dB per kilometre. The bound says how much key any protocol could make of what is left; decoy BB84 makes a fixed fraction of it."
+        lede="How far can plain fibre carry a key, and how close to the limit does the best protocol get? Fibre at 1550 nm loses 0.2 dB per kilometre, and a bound says how much key any protocol could make of what is left."
       >
         <Split>
         <Prose>
@@ -199,8 +199,14 @@ export default function QuantumLinksChapter({ page = 0 }) {
             proportional to η. Near 338 km the dark clicks catch up with the
             signal, the error rate climbs and the key stops.
           </p>
+          <p>
+            Try it on Fig. 1. Pick 200 km and read the four rows, then before
+            you step to 300 km predict whether decoy BB84 holds the same share
+            of the PLOB bound, and which line outlasts the others.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="rates"
           label="Key per pulse against fibre length"
@@ -208,22 +214,7 @@ export default function QuantumLinksChapter({ page = 0 }) {
         >
           <QlRates />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="The 200 km link"
-          question="At 200 km of 0.2 dB/km fibre, compare decoy BB84 with the PLOB bound, and turn both into bits per second for a 1 GHz source."
-          steps={[
-            { do: 'Loss 0.2 × 200 = 40 dB, so η = 10⁻⁴.', why: 'Convert dB to a fraction.' },
-            { do: 'PLOB: −log2(1 − 10⁻⁴) = 1.44 × 10⁻⁴ bits per pulse.', why: 'At small η the bound is 1.44η.' },
-            { do: 'Decoy BB84 at μ = 0.78: 1.02 × 10⁻⁵ bits per pulse, 7.07% of PLOB.', why: 'The decoy rate formula of From Raw Bits to a Secret Key, with the modern parameters.' },
-            { do: 'At 10⁹ pulses a second: 10.2 kbit/s of key, against a ceiling of 144 kbit/s.', why: 'Multiply by the pulse rate.' },
-          ]}
-          answer={<p>About 10 kbit/s, a fourteenth of what any single-channel protocol could ever give at this length.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             Decoy BB84 keeps a roughly fixed fraction of the PLOB bound, so
             both fall 10 dB per 50 km. Dark clicks end it near 338 km here.
@@ -235,6 +226,18 @@ export default function QuantumLinksChapter({ page = 0 }) {
           </RealWorld>
         </Rail>
         </Split>
+
+        <Worked
+          title="The 200 km link"
+          question="At 200 km of 0.2 dB/km fibre, compare decoy BB84 with the PLOB bound, and turn both into bits per second for a 1 GHz source."
+          steps={[
+            { do: 'Loss 0.2 × 200 = 40 dB, so η = 10⁻⁴.', why: 'Convert dB to a fraction.' },
+            { do: 'PLOB: −log2(1 − 10⁻⁴) = 1.44 × 10⁻⁴ bits per pulse.', why: 'At small η the bound is 1.44η.' },
+            { do: 'Decoy BB84 at μ = 0.78: 1.02 × 10⁻⁵ bits per pulse, 7.07% of PLOB.', why: 'The decoy rate formula of From Raw Bits to a Secret Key, with the modern parameters.' },
+            { do: 'At 10⁹ pulses a second: 10.2 kbit/s of key, against a ceiling of 144 kbit/s.', why: 'Multiply by the pulse rate.' },
+          ]}
+          answer={<p>About 10 kbit/s, a fourteenth of what any single-channel protocol could ever give at this length.</p>}
+        />
 
         <SelfCheck
           question="A better detector doubles the decoy BB84 rate at every distance. Can it lift the rate above the PLOB curve?"
@@ -249,8 +252,8 @@ export default function QuantumLinksChapter({ page = 0 }) {
         id="part-twinfield"
         index={3}
         eyebrow="Twin field"
-        title="A station in the middle, and the square root of η"
-        lede="If each photon only has to cross half the link, the rate falls as √η, and a protocol can beat the repeaterless bound without a quantum memory."
+        title="A station in the middle: the √η scaling"
+        lede="What if each photon had to cross only half the link? Then the rate falls as √η, and a protocol can beat the repeaterless bound with no quantum memory."
       >
         <Split>
         <Prose>
@@ -283,8 +286,14 @@ export default function QuantumLinksChapter({ page = 0 }) {
             constant factors, but the √η scaling is the point, and it means
             the key falls 10 dB per 100 km instead of per 50 km.
           </p>
+          <p>
+            Pick 400 km on Fig. 2 and predict the two η values before you read
+            them: the whole link against each half. The ratio of the two is the
+            square root at work.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="twinfield"
           label="Twin-field QKD"
@@ -292,22 +301,7 @@ export default function QuantumLinksChapter({ page = 0 }) {
         >
           <QlTwinField />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Past the bound at 300 km"
-          question="At 300 km compare the twin-field model with the PLOB bound."
-          steps={[
-            { do: 'η(300) = 10⁻⁶, so PLOB is 1.44 × 10⁻⁶ bits per pulse.', why: '60 dB of loss.' },
-            { do: 'Each half is 150 km: η = 10⁻³.', why: 'Half the dB.' },
-            { do: 'Twin-field model: 6.39 × 10⁻⁶ bits per pulse.', why: 'The decoy rate at 150 km divided by 16 slices.' },
-            { do: 'Ratio: 6.39 / 1.44 = 4.43.', why: 'Divide.' },
-          ]}
-          answer={<p>4.43 times the bound. The model crosses PLOB at 235 km, and it keeps a key to 676 km, exactly twice the 338 km of decoy BB84, because each half is then 338 km.</p>}
-        />
-
-        <Rail>
           <Trap
             claim="Twin-field QKD shows that the PLOB bound is wrong."
             truth="PLOB bounds a single channel from Alice to Bob. Twin field uses two channels that meet at a measuring station, so the bound for one channel does not apply to it. The station plays a part a repeater would, without storing anything."
@@ -319,6 +313,18 @@ export default function QuantumLinksChapter({ page = 0 }) {
           </RealWorld>
         </Rail>
         </Split>
+
+        <Worked
+          title="Past the bound at 300 km"
+          question="At 300 km compare the twin-field model with the PLOB bound."
+          steps={[
+            { do: 'η(300) = 10⁻⁶, so PLOB is 1.44 × 10⁻⁶ bits per pulse.', why: '60 dB of loss.' },
+            { do: 'Each half is 150 km: η = 10⁻³.', why: 'Half the dB.' },
+            { do: 'Twin-field model: 6.39 × 10⁻⁶ bits per pulse.', why: 'The decoy rate at 150 km divided by 16 slices.' },
+            { do: 'Ratio: 6.39 / 1.44 = 4.43.', why: 'Divide.' },
+          ]}
+          answer={<p>4.43 times the bound. The model crosses PLOB at 235 km, and it keeps a key to 676 km, exactly twice the 338 km of decoy BB84, because each half is then 338 km.</p>}
+        />
 
         <SelfCheck
           question="On a log plot of key rate against distance, decoy BB84 falls one decade per 50 km. How fast does twin-field QKD fall?"
@@ -333,8 +339,8 @@ export default function QuantumLinksChapter({ page = 0 }) {
         id="part-beam"
         index={4}
         eyebrow="Free space"
-        title="A beam and a telescope: loss as distance squared"
-        lede="Through clear air nothing much absorbs the light. The loss comes from the beam growing wider than the telescope that catches it."
+        title="Free space: loss grows as distance squared"
+        lede="If clear air absorbs almost nothing, what makes a free-space link lose photons? The beam grows wider than the telescope that catches it."
       >
         <Split>
         <Prose>
@@ -379,10 +385,15 @@ export default function QuantumLinksChapter({ page = 0 }) {
             claim="A wider transmitting beam always arrives with less loss."
             truth="Only in the far field. A wider waist w0 diffracts less, but it starts wide; at short range, inside its Rayleigh range, a wider beam is simply wider at the receiver. And turbulence, next part, limits how much a wide beam helps."
           />
+
+          <RealWorld title="144 km between two islands">
+            Entangled photons were sent 144 km between La Palma and Tenerife
+            in the Canary Islands (Ursin et al., 2007), a test of the
+            distances and losses a satellite link would meet.
+          </RealWorld>
         </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="A 10 km link in still air"
           question="A 1550 nm beam with a 5 cm waist crosses 10 km to a telescope of 10 cm radius. What is the geometric loss?"
@@ -394,15 +405,6 @@ export default function QuantumLinksChapter({ page = 0 }) {
           ]}
           answer={<p>0.94 dB of geometric loss, plus 1 dB of air: about 2 dB. At 144 km the same optics lose 20.1 dB geometrically in still air.</p>}
         />
-
-        <Rail>
-          <RealWorld title="144 km between two islands">
-            Entangled photons were sent 144 km between La Palma and Tenerife
-            in the Canary Islands (Ursin et al., 2007), a test of the
-            distances and losses a satellite link would meet.
-          </RealWorld>
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="Far from the transmitter, a link loses 20 dB geometrically at 100 km. What does it lose at 200 km?"
@@ -417,8 +419,8 @@ export default function QuantumLinksChapter({ page = 0 }) {
         id="part-turbulence"
         index={5}
         eyebrow="Turbulence"
-        title="The Fried parameter, and the extra spread it causes"
-        lede="Warm and cool pockets of air bend light slightly differently. Over a distance r0 the wavefront stays nearly flat; beyond it, the beam spreads as if its waist were only r0 wide."
+        title="The Fried parameter, and the spread it adds"
+        lede="Why does a beam through air spread more than diffraction alone would? Warm and cool pockets of air bend the light, and over a width r0 the wavefront stays nearly flat; beyond it, the beam spreads as if its waist were only r0 wide."
       >
         <Split>
         <Prose>
@@ -456,8 +458,15 @@ export default function QuantumLinksChapter({ page = 0 }) {
             With r<sub>0</sub> = 5 cm along the path: 27.0 dB. With 2 cm:
             34.2 dB, and 48.6 dB with the air loss added.
           </p>
+          <p>
+            Set Fig. 3 to 144 km and r<sub>0</sub> = 2 cm, and predict before
+            you read the loss: has the beam grown past the dashed 10 cm
+            telescope line? Then step the turbulence back to still air and
+            watch the loss fall.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="beam"
           label="A 1550 nm beam over a horizontal path"
@@ -465,15 +474,7 @@ export default function QuantumLinksChapter({ page = 0 }) {
         >
           <QlBeam />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <SelfCheck
-          question="Why does turbulence matter much more for a beam sent up to a satellite than for one sent down from it?"
-          answer="The turbulence is in the bottom few kilometres of air. Going up, it bends the beam at the very start, and the small angle error grows over the next 500 km. Coming down, the beam is already many metres wide when it meets the turbulence, and only a few kilometres remain, so the extra spread is negligible."
-        />
-
-        <Rail>
           <Takeaway>
             r0 is the width over which air keeps a wavefront flat. It grows
             as λ to the 6/5 and adds a spread of about 2λ/(π r0) to a beam
@@ -481,6 +482,11 @@ export default function QuantumLinksChapter({ page = 0 }) {
           </Takeaway>
         </Rail>
         </Split>
+
+        <SelfCheck
+          question="Why does turbulence matter much more for a beam sent up to a satellite than for one sent down from it?"
+          answer="The turbulence is in the bottom few kilometres of air. Going up, it bends the beam at the very start, and the small angle error grows over the next 500 km. Coming down, the beam is already many metres wide when it meets the turbulence, and only a few kilometres remain, so the extra spread is negligible."
+        />
       </Part>
       )}
 
@@ -491,7 +497,7 @@ export default function QuantumLinksChapter({ page = 0 }) {
         index={6}
         eyebrow="Background light"
         title="Day, night, and three ways to filter"
-        lede="A fibre is dark inside. A telescope pointed at the sky is not, and every stray photon that clicks a detector is a random bit in the key."
+        lede="What stops a free-space link from working in daylight? A fibre is dark inside, but a telescope pointed at the sky is not, and every stray photon that clicks a detector is a random bit in the key."
       >
         <Split>
         <Prose>
@@ -525,8 +531,14 @@ export default function QuantumLinksChapter({ page = 0 }) {
             1550 nm, where the daytime sky is about ten times darker and the
             photons carry less energy each, brings E to 4.95%.
           </p>
+          <p>
+            Walk Fig. 4 through it. Choose Day, 850 nm and the Wide filter, and
+            predict the QBER before you read it; then switch to Narrow, and to
+            1550 nm, and watch the error fall below the 11% line.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="background"
           label="Background photons per gate against the signal"
@@ -534,22 +546,7 @@ export default function QuantumLinksChapter({ page = 0 }) {
         >
           <QlBackground />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Narrow filtering in daylight"
-          question="The wide filter lets 11.4 background photons per gate through in daylight at 850 nm. Narrow the field of view from 100 to 20 µrad, the filter from 3 to 0.2 nm and the gate from 2 to 0.5 ns. What is left, and what is the QBER?"
-          steps={[
-            { do: 'Field of view: solid angle goes as the angle squared, (100/20)² = 25.', why: 'Spatial filter.' },
-            { do: 'Filter: 3/0.2 = 15. Gate: 2/0.5 = 4.', why: 'Spectral and temporal filters.' },
-            { do: '11.4 / (25 × 15 × 4) = 11.4 / 1500 = 7.60 × 10⁻³ per gate.', why: 'The three factors multiply.' },
-            { do: 'E = (0.01 × 0.0158 + 0.0038) / (0.0158 + 0.0076) = 16.9%.', why: 'Half the background clicks are errors.' },
-          ]}
-          answer={<p>16.9%, above the 11% at which BB84 stops making key. Daylight operation also needs the longer wavelength, which brings it to 4.95%.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             Background clicks are random bits. Filter in angle, wavelength and
             time; the factors multiply. Daylight links use 1550 nm and very
@@ -563,6 +560,18 @@ export default function QuantumLinksChapter({ page = 0 }) {
           </RealWorld>
         </Rail>
         </Split>
+
+        <Worked
+          title="Narrow filtering in daylight"
+          question="The wide filter lets 11.4 background photons per gate through in daylight at 850 nm. Narrow the field of view from 100 to 20 µrad, the filter from 3 to 0.2 nm and the gate from 2 to 0.5 ns. What is left, and what is the QBER?"
+          steps={[
+            { do: 'Field of view: solid angle goes as the angle squared, (100/20)² = 25.', why: 'Spatial filter.' },
+            { do: 'Filter: 3/0.2 = 15. Gate: 2/0.5 = 4.', why: 'Spectral and temporal filters.' },
+            { do: '11.4 / (25 × 15 × 4) = 11.4 / 1500 = 7.60 × 10⁻³ per gate.', why: 'The three factors multiply.' },
+            { do: 'E = (0.01 × 0.0158 + 0.0038) / (0.0158 + 0.0076) = 16.9%.', why: 'Half the background clicks are errors.' },
+          ]}
+          answer={<p>16.9%, above the 11% at which BB84 stops making key. Daylight operation also needs the longer wavelength, which brings it to 4.95%.</p>}
+        />
       </Part>
       )}
 
@@ -573,7 +582,7 @@ export default function QuantumLinksChapter({ page = 0 }) {
         index={7}
         eyebrow="Satellites"
         title="Slant range, air mass and the downlink budget"
-        lede="A satellite in low orbit is 500 km away when overhead and more than three times that near the horizon. Only the last few kilometres are air."
+        lede="How far away is a satellite, and how much does its link lose? In low orbit it is 500 km away overhead and more than three times that near the horizon, and only the last few kilometres are air."
       >
         <Split>
         <Prose>
@@ -603,8 +612,15 @@ export default function QuantumLinksChapter({ page = 0 }) {
             1200 km of fibre, a 10 GHz source would deliver one photon every
             3.17 million years.
           </p>
+          <p>
+            Pick 20° on Fig. 5 and read the slant range with its three losses:
+            18.4 dB down, 33.8 dB up, 239 dB through the same length of fibre.
+            Then predict how much each has grown by the time the satellite
+            drops to the horizon.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="pass"
           label="Loss through a satellite pass"
@@ -612,9 +628,15 @@ export default function QuantumLinksChapter({ page = 0 }) {
         >
           <QlPass />
         </Figure>
+
+          <Takeaway>
+            Slant range sets the geometric loss and air mass sets the
+            atmospheric loss. A satellite downlink loses tens of dB where
+            fibre of the same length loses hundreds.
+          </Takeaway>
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="Downlink at 20° elevation"
           question="Budget the downlink when the satellite is 20° above the horizon."
@@ -626,15 +648,6 @@ export default function QuantumLinksChapter({ page = 0 }) {
           ]}
           answer={<p>18.4 dB, a transmittance of about 1.4%. Detector efficiency and telescope optics add more in a real link, but the comparison with 239 dB of fibre is not close.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            Slant range sets the geometric loss and air mass sets the
-            atmospheric loss. A satellite downlink loses tens of dB where
-            fibre of the same length loses hundreds.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="The satellite moves from zenith to 10° elevation. By roughly what factor does the slant range grow, and what does that do to the geometric loss?"
@@ -649,8 +662,8 @@ export default function QuantumLinksChapter({ page = 0 }) {
         id="part-micius"
         index={8}
         eyebrow="Micius"
-        title="What one satellite showed, and why the uplink loses more"
-        lede="Micius used downlinks to share keys and entanglement, and an uplink to receive teleported states. The uplink was the harder direction, for two separate reasons."
+        title="One satellite, and why the uplink loses more"
+        lede="Why is sending a photon up to a satellite harder than receiving one down? Micius used downlinks to share keys and entanglement and an uplink to receive teleported states, and the uplink lost more for two separate reasons."
       >
         <Split>
         <Prose>
@@ -685,8 +698,14 @@ export default function QuantumLinksChapter({ page = 0 }) {
             out. The model&apos;s job is the comparison, and it gets the
             uplink penalty of about 13 to 18 dB about right.
           </p>
+          <p>
+            Pick zenith on Fig. 6 and read the two extras the uplink pays, then
+            predict which one grows as the satellite drops to the horizon and
+            which stays the same at every elevation.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="uplink"
           label="Why the uplink loses more"
@@ -694,15 +713,7 @@ export default function QuantumLinksChapter({ page = 0 }) {
         >
           <QlUplink />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <SelfCheck
-          question="An engineer proposes a 0.6 m radius telescope on the satellite. Which part of the uplink penalty does that remove, and which remains?"
-          answer="It removes the 12.0 dB from the smaller receiving telescope. The turbulence term remains, 1.2 dB at zenith and 5.7 dB at 10°, because it comes from the air next to the ground transmitter, not from the receiver."
-        />
-
-        <Rail>
           <Takeaway>
             Micius used downlinks for keys and entanglement and an uplink for
             teleportation. The uplink pays for the smaller telescope in orbit
@@ -715,6 +726,11 @@ export default function QuantumLinksChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <SelfCheck
+          question="An engineer proposes a 0.6 m radius telescope on the satellite. Which part of the uplink penalty does that remove, and which remains?"
+          answer="It removes the 12.0 dB from the smaller receiving telescope. The turbulence term remains, 1.2 dB at zenith and 5.7 dB at 10°, because it comes from the air next to the ground transmitter, not from the receiver."
+        />
       </Part>
       )}
 
@@ -725,7 +741,7 @@ export default function QuantumLinksChapter({ page = 0 }) {
         index={9}
         eyebrow="Networks"
         title="From links to networks"
-        lede="Every link in this lesson ends where its transmittance runs out. Longer networks join links, and how they join them decides what the network can do."
+        lede="How do you reach farther than any single link can carry a key? You join links, and how you join them decides what the network can do."
       >
         <Split>
         <Prose>
@@ -744,7 +760,7 @@ export default function QuantumLinksChapter({ page = 0 }) {
             Twin-field QKD and measurement-device-independent QKD remove
             trust from the <b>measuring</b> station, but still need a key per
             link. Removing trust from every node needs end-to-end
-            entanglement, and over long fibre that needs the
+            entanglement, and over long fibre that needs the{' '}
             <LessonLink id="quantum_repeaters" /> of this course, built from
             <LessonLink id="quantum_memories" />. Satellites offer a second
             path: a satellite sending one photon of a pair to each of two
@@ -789,7 +805,7 @@ export default function QuantumLinksChapter({ page = 0 }) {
         id="part-recap"
         index={10}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Nine claims, each next to the number or figure that supports it."
       >
         <Split>

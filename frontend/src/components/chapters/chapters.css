@@ -2529,6 +2529,28 @@
 
 @media (min-width: 900px) {
   .lesson-bar-where:has(.lesson-bar-part) { flex-wrap: nowrap; }
+  /* A long course name ("Introduction to Quantum Communication") used to
+     take the whole line and leave the part label a few letters. With a part
+     showing, the course and lesson names give way first (they truncate, and
+     the course page link keeps the full name), and the part keeps room for a
+     readable phrase. */
+  .lesson-bar-where:has(.lesson-bar-part) > .lesson-bar-course,
+  .lesson-bar-where:has(.lesson-bar-part) > .lesson-bar-title {
+    flex: 0 1 auto;
+    min-width: 3rem;
+    max-width: 12rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lesson-bar-where:has(.lesson-bar-part) > .lesson-bar-lesson-no {
+    flex: none;
+    white-space: nowrap;
+  }
+  .lesson-bar-where:has(.lesson-bar-part) > .lesson-bar-part {
+    flex: 1 1 14rem;
+    min-width: 8rem;
+  }
 }
 
 @media (max-width: 899px) {

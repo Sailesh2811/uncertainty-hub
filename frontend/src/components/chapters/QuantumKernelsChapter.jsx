@@ -386,7 +386,7 @@ export default function QuantumKernelsChapter({ page = 0 }) {
           <MathText value="f(x) = \sum_i \alpha_i\, y_i\, k(x_i, x) + b" display />
           <p>
             and reports the sign of f. The weights α<sub>i</sub> come from the
-            dual problem: maximise Σα<sub>i</sub> − ½ΣΣ α<sub>i</sub>α<sub>j</sub>y<sub>i</sub>y<sub>j</sub>k(x<sub>i</sub>, x<sub>j</sub>)
+            dual problem: maximise Σα<sub>i</sub> − ½ΣΣ α<sub>i</sub>α<sub>j</sub>y<sub>i</sub>y<sub>j</sub>k(x<sub>i</sub>, x<sub>j</sub>){' '}
             with 0 ≤ α<sub>i</sub> ≤ C and Σα<sub>i</sub>y<sub>i</sub> = 0. C limits
             how much any one point can pull on the boundary; here C = 10.
           </p>

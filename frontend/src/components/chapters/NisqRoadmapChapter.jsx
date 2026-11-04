@@ -126,9 +126,9 @@ export default function NisqRoadmapChapter({ page = 0 }) {
           <p>
             That second word is the definition that matters. A NISQ
             processor runs the circuit it is given on <b>physical
-            qubits</b>, the qubits of the chip itself. A <b>fault tolerant</b>
+            qubits</b>, the qubits of the chip itself. A <b>fault tolerant</b>{' '}
             processor runs it on <b>logical qubits</b>: each one is a code
-            block of many physical qubits, checked every cycle, as in
+            block of many physical qubits, checked every cycle, as in{' '}
             <LessonLink id="surface_code" />. On a NISQ machine errors only
             add up. On a fault tolerant machine they are found and removed
             faster than they arrive.
@@ -706,7 +706,7 @@ export default function NisqRoadmapChapter({ page = 0 }) {
           </p>
           <p>
             Running real circuits on today&apos;s processors, and measuring
-            their errors yourself, is the subject of
+            their errors yourself, is the subject of{' '}
             <LessonLink id="running_on_hardware" /> and
             <LessonLink id="benchmarking" />.
           </p>
