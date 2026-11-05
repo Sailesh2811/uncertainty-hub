@@ -141,8 +141,14 @@ export default function QuantumEntropyChapter({ page = 0 }) {
             <LessonLink id="quantum_networking" /> lesson used it to count the
             cost of errors in a key.
           </p>
+          <p>
+            Try it in Fig. 1. Pick the 1/2, 1/4, 1/8, 1/8 preset and read H.
+            Before you do, guess whether it comes out above or below the fair
+            die's 2 bits.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="shannon"
           label="Four outcomes and their entropy"
@@ -150,9 +156,15 @@ export default function QuantumEntropyChapter({ page = 0 }) {
         >
           <EntShannon />
         </Figure>
+
+          <Takeaway>
+            H(p) = −Σ p log₂ p bits. It is 0 for a certain outcome and log₂ N
+            for N equally likely outcomes. It counts the average yes or no
+            questions needed.
+          </Takeaway>
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="Questions for (1/2, 1/4, 1/8, 1/8)"
           question="Outcomes a, b, c, d have probabilities 1/2, 1/4, 1/8, 1/8. Compute H, and compare it with a question tree."
@@ -164,15 +176,6 @@ export default function QuantumEntropyChapter({ page = 0 }) {
           ]}
           answer={<p>The tree asks 1.75 questions on average, exactly H. When every probability is a power of one half the best tree meets H exactly; otherwise it comes within one question, and coding many draws together closes the gap.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            H(p) = −Σ p log₂ p bits. It is 0 for a certain outcome and log₂ N
-            for N equally likely outcomes. It counts the average yes or no
-            questions needed.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="What is the entropy of a fair coin, and of a coin that lands heads 90% of the time?"
@@ -188,7 +191,7 @@ export default function QuantumEntropyChapter({ page = 0 }) {
         index={2}
         eyebrow="von Neumann entropy"
         title="The entropy of a state is the entropy of its eigenvalues"
-        lede="A density matrix carries probabilities in its eigenvalues. Their Shannon entropy is the entropy of the quantum state."
+        lede="How do you measure the uncertainty in a quantum state, not just in a list of probabilities? A density matrix hides a list in its eigenvalues, and their Shannon entropy is the answer."
       >
         <Split>
         <Prose>
@@ -211,8 +214,14 @@ export default function QuantumEntropyChapter({ page = 0 }) {
             measure how mixed a state is, and both depend only on |r| for a
             qubit, but entropy is the one measured in bits.
           </p>
+          <p>
+            Drag the Bloch length in Fig. 2 from the surface toward the centre
+            and watch S climb. Predict first where it rises fastest: just off
+            the surface, or near the centre.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="vn"
           label="Entropy against Bloch length"
@@ -220,20 +229,7 @@ export default function QuantumEntropyChapter({ page = 0 }) {
         >
           <EntVonNeumann />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="A qubit with |r| = 0.6"
-          question="The state from the density matrices lesson has Bloch length 0.6. Find its entropy."
-          steps={[
-            { do: 'Eigenvalues: (1 ± 0.6)/2 = 0.8 and 0.2.', why: 'The qubit formula.' },
-            { do: 'S = −0.8 log₂ 0.8 − 0.2 log₂ 0.2 = 0.258 + 0.464 = 0.722 bits.', why: 'Shannon entropy of the eigenvalues.' },
-          ]}
-          answer={<p>S = 0.722 bits. Its purity is 0.68. Both say the state is mixed, but only the entropy can be compared with bits of information.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             S(ρ) = −Σ λ log₂ λ over the eigenvalues. Pure: 0. Maximally mixed:
             log₂ d. One qubit: h((1 + |r|)/2).
@@ -245,6 +241,16 @@ export default function QuantumEntropyChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="A qubit with |r| = 0.6"
+          question="The state from the density matrices lesson has Bloch length 0.6. Find its entropy."
+          steps={[
+            { do: 'Eigenvalues: (1 ± 0.6)/2 = 0.8 and 0.2.', why: 'The qubit formula.' },
+            { do: 'S = −0.8 log₂ 0.8 − 0.2 log₂ 0.2 = 0.258 + 0.464 = 0.722 bits.', why: 'Shannon entropy of the eigenvalues.' },
+          ]}
+          answer={<p>S = 0.722 bits. Its purity is 0.68. Both say the state is mixed, but only the entropy can be compared with bits of information.</p>}
+        />
 
         <SelfCheck
           question="A unitary U turns ρ into UρU†. What happens to S?"
@@ -260,7 +266,7 @@ export default function QuantumEntropyChapter({ page = 0 }) {
         index={3}
         eyebrow="Recipe against state"
         title="A mixture holds less than its recipe"
-        lede="A machine that picks |0⟩ or |+⟩ by a fair coin makes one bit of choices. The qubits it emits hold less than one bit."
+        lede="If a machine makes one bit of random choices, must the qubits it emits carry one bit? A fair coin between |0⟩ and |+⟩ says no."
       >
         <Split>
         <Prose>
@@ -283,8 +289,14 @@ export default function QuantumEntropyChapter({ page = 0 }) {
             The recipe built from the eigenvectors of ρ is the one with the
             least entropy, S(ρ) itself. No recipe for the same ρ has less.
           </p>
+          <p>
+            In Fig. 3 the two bars are the recipe entropy H(w) and the state
+            entropy S(ρ). Set the two states a right angle apart, then close
+            the angle toward 0: predict which bar moves and which holds.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="recipe"
           label="The entropy of a recipe and of its state"
@@ -292,9 +304,14 @@ export default function QuantumEntropyChapter({ page = 0 }) {
         >
           <EntRecipe />
         </Figure>
+
+          <Takeaway>
+            S(ρ) ≤ H(p) for any recipe of ρ, with equality only for
+            orthogonal states. Overlapping states hide part of the choice.
+          </Takeaway>
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="|0⟩ or |+⟩ by a fair coin"
           question="Compute the recipe entropy and the state entropy for |0⟩ and |+⟩, half each."
@@ -306,14 +323,6 @@ export default function QuantumEntropyChapter({ page = 0 }) {
           ]}
           answer={<p>One bit of choices produces 0.601 bits of state entropy. The other 0.399 bits are lost to the overlap between |0⟩ and |+⟩. Part 06 shows that a measurement does even worse.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            S(ρ) ≤ H(p) for any recipe of ρ, with equality only for
-            orthogonal states. Overlapping states hide part of the choice.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="The recipe |0⟩ or |1⟩, half each, and the recipe |+⟩ or |−⟩, half each, have the same ρ. Do they have the same S(ρ)? The same H(p)?"
@@ -329,7 +338,7 @@ export default function QuantumEntropyChapter({ page = 0 }) {
         index={4}
         eyebrow="The Schmidt form"
         title="Every pure pair is a sum of matched pairs of states"
-        lede="Any pure state of two qubits can be rewritten with at most two terms, each a product of one state of A and one state of B."
+        lede="Can every entangled pair be written in one standard form? Any pure state of two qubits rewrites with at most two terms, each a product of one state of A and one of B."
       >
         <Split>
         <Prose>
@@ -354,8 +363,14 @@ export default function QuantumEntropyChapter({ page = 0 }) {
             One coefficient equal to zero means a product state. Two equal
             coefficients, 1/√2 each, mean a maximally entangled pair such as Φ+.
           </p>
+          <p>
+            Draw a few random pairs in Fig. 4. Before each one, predict whether
+            qubit A and qubit B will come out with the same entropy or different
+            ones.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="schmidt"
           label="Two halves, one spectrum"
@@ -363,9 +378,14 @@ export default function QuantumEntropyChapter({ page = 0 }) {
         >
           <EntSchmidt />
         </Figure>
+
+          <Takeaway>
+            Every pure pair is c₁|a₁⟩|b₁⟩ + c₂|a₂⟩|b₂⟩. Both halves have
+            eigenvalues c₁² and c₂², so the same entropy.
+          </Takeaway>
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="The dial at θ = 60°"
           question="Find the Schmidt coefficients and the entropy of each half of cos(30°)|00⟩ + sin(30°)|11⟩."
@@ -376,14 +396,6 @@ export default function QuantumEntropyChapter({ page = 0 }) {
           ]}
           answer={<p>Both halves carry 0.811 bits. The pair itself is pure, with entropy 0.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            Every pure pair is c₁|a₁⟩|b₁⟩ + c₂|a₂⟩|b₂⟩. Both halves have
-            eigenvalues c₁² and c₂², so the same entropy.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="A pure pair has Schmidt coefficients 1 and 0. What can you say about it?"
@@ -399,7 +411,7 @@ export default function QuantumEntropyChapter({ page = 0 }) {
         index={5}
         eyebrow="Entanglement in bits"
         title="The whole can be less uncertain than its part"
-        lede="For a pure pair, the entropy of either half measures the entanglement. For entangled pairs a quantity that is never negative in classical information goes below zero."
+        lede="How entangled is a pair, counted in bits, and can the whole be more certain than its parts? For a pure pair the entropy of either half answers the first, and a classical impossibility answers the second."
       >
         <Split>
         <Prose>
@@ -433,8 +445,13 @@ export default function QuantumEntropyChapter({ page = 0 }) {
             never negative, quantum or classical, because S(AB) ≤ S(A) + S(B).
             That inequality is called subadditivity.
           </p>
+          <p>
+            Pick Φ+ in Fig. 5 and read the four bars. Predict first which one
+            is drawn left of the centre line.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="conditional"
           label="Entropy of a pair and of its parts"
@@ -442,22 +459,7 @@ export default function QuantumEntropyChapter({ page = 0 }) {
         >
           <EntConditional />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Φ+ against two correlated coins"
-          question="Compute S(AB), S(A), S(A|B) and I(A:B) for Φ+ and for |00⟩ or |11⟩ by a fair coin."
-          steps={[
-            { do: 'Φ+: pure, so S(AB) = 0. Each half is I/2, so S(A) = S(B) = 1.', why: 'From the density matrices lesson.' },
-            { do: 'Φ+: S(A|B) = 0 − 1 = −1, and I(A:B) = 1 + 1 − 0 = 2.', why: 'The definitions.' },
-            { do: 'Coins: ρ has eigenvalues 1/2, 1/2, 0, 0, so S(AB) = 1. Each half is I/2, so S(A) = S(B) = 1.', why: 'A diagonal mixture.' },
-            { do: 'Coins: S(A|B) = 0, I(A:B) = 1.', why: 'The definitions.' },
-          ]}
-          answer={<p>Both pairs give perfectly correlated Z outcomes. Φ+ also correlates X outcomes, and its information shows it: 2 bits of mutual information against 1, and a conditional entropy of −1.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             Entanglement entropy S(A) measures how entangled a pure pair is: 0
             for a product, 1 bit for Φ+. S(A|B) = S(AB) − S(B) can be negative,
@@ -473,6 +475,18 @@ export default function QuantumEntropyChapter({ page = 0 }) {
           </RealWorld>
         </Rail>
         </Split>
+
+        <Worked
+          title="Φ+ against two correlated coins"
+          question="Compute S(AB), S(A), S(A|B) and I(A:B) for Φ+ and for |00⟩ or |11⟩ by a fair coin."
+          steps={[
+            { do: 'Φ+: pure, so S(AB) = 0. Each half is I/2, so S(A) = S(B) = 1.', why: 'From the density matrices lesson.' },
+            { do: 'Φ+: S(A|B) = 0 − 1 = −1, and I(A:B) = 1 + 1 − 0 = 2.', why: 'The definitions.' },
+            { do: 'Coins: ρ has eigenvalues 1/2, 1/2, 0, 0, so S(AB) = 1. Each half is I/2, so S(A) = S(B) = 1.', why: 'A diagonal mixture.' },
+            { do: 'Coins: S(A|B) = 0, I(A:B) = 1.', why: 'The definitions.' },
+          ]}
+          answer={<p>Both pairs give perfectly correlated Z outcomes. Φ+ also correlates X outcomes, and its information shows it: 2 bits of mutual information against 1, and a conditional entropy of −1.</p>}
+        />
 
         <SelfCheck
           question="A pure pair has S(A) = 0.5 bits. What are S(B), S(AB) and S(A|B)?"
@@ -516,8 +530,14 @@ export default function QuantumEntropyChapter({ page = 0 }) {
             (1 − D)/2 and learns 1 − h((1 − D)/2) bits. That is less than χ
             unless the states are orthogonal.
           </p>
+          <p>
+            Open the angle Δ from 0 in Fig. 6. Predict whether the dashed curve,
+            what the measurement learns, ever catches the solid χ ceiling before
+            180°.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="holevo"
           label="The ceiling and what is reached"
@@ -525,9 +545,15 @@ export default function QuantumEntropyChapter({ page = 0 }) {
         >
           <EntHolevo />
         </Figure>
+
+          <Takeaway>
+            The Holevo quantity χ = S(ρ̄) − Σ p S(ρₓ) caps what any measurement
+            learns about the choice. For pure states χ = S(ρ̄). A real
+            measurement can fall short of it.
+          </Takeaway>
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="|0⟩ or |+⟩, again"
           question="Alice sends |0⟩ or |+⟩ by a fair coin. Compute χ and what the best measurement learns."
@@ -538,15 +564,6 @@ export default function QuantumEntropyChapter({ page = 0 }) {
           ]}
           answer={<p>One bit of choice, a ceiling of 0.601 bits, and 0.399 bits actually learned. For two pure states the guess is the best measurement for learning, too.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            The Holevo quantity χ = S(ρ̄) − Σ p S(ρₓ) caps what any measurement
-            learns about the choice. For pure states χ = S(ρ̄). A real
-            measurement can fall short of it.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="Alice sends |0⟩ or |1⟩ by a fair coin. What are χ and the accessible information?"
@@ -562,7 +579,7 @@ export default function QuantumEntropyChapter({ page = 0 }) {
         index={7}
         eyebrow="The bound, proved"
         title="Why one qubit never carries more than one bit"
-        lede="The proof is a short chain of inequalities. Only one link is cited rather than proved here."
+        lede="Why can one qubit never carry more than one bit, whatever it is chosen from? The proof is a short chain of inequalities, with one link cited rather than proved."
       >
         <Split>
         <Prose>
@@ -605,8 +622,13 @@ export default function QuantumEntropyChapter({ page = 0 }) {
             not break this: Bob ends up holding two qubits, d = 4, and the
             bound is 2 bits.
           </p>
+          <p>
+            Pick an ensemble in Fig. 7. Try BB84, four states: predict whether
+            its 2 bits of choice push the Holevo bar past the one-qubit limit.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="chain"
           label="Bits of choice against the Holevo ceiling"
@@ -614,21 +636,7 @@ export default function QuantumEntropyChapter({ page = 0 }) {
         >
           <EntChain />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Four states, one bit"
-          question="Alice sends one of the four BB84 states |0⟩, |1⟩, |+⟩, |−⟩ with equal odds. Bound what Bob can learn."
-          steps={[
-            { do: 'The choice is 2 bits: four equally likely options.', why: 'H = log₂ 4.' },
-            { do: 'ρ̄ = ¼(|0⟩⟨0| + |1⟩⟨1| + |+⟩⟨+| + |−⟩⟨−|) = I/2.', why: 'Each pair averages to I/2.' },
-            { do: 'All four states are pure, so χ = S(I/2) = 1 bit.', why: 'χ = S(ρ̄) for pure states.' },
-          ]}
-          answer={<p>Bob can learn at most 1 of the 2 bits. A Z measurement learns 0.5 bits: it settles the choice when Alice used |0⟩ or |1⟩, and gives a fair coin when she used |+⟩ or |−⟩. Quantum key distribution builds on this gap.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             I(X:Y) ≤ χ ≤ S(ρ̄) ≤ log₂ d. A qubit can carry at most one bit,
             however many states it is chosen from.
@@ -640,6 +648,17 @@ export default function QuantumEntropyChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Four states, one bit"
+          question="Alice sends one of the four BB84 states |0⟩, |1⟩, |+⟩, |−⟩ with equal odds. Bound what Bob can learn."
+          steps={[
+            { do: 'The choice is 2 bits: four equally likely options.', why: 'H = log₂ 4.' },
+            { do: 'ρ̄ = ¼(|0⟩⟨0| + |1⟩⟨1| + |+⟩⟨+| + |−⟩⟨−|) = I/2.', why: 'Each pair averages to I/2.' },
+            { do: 'All four states are pure, so χ = S(I/2) = 1 bit.', why: 'χ = S(ρ̄) for pure states.' },
+          ]}
+          answer={<p>Bob can learn at most 1 of the 2 bits. A Z measurement learns 0.5 bits: it settles the choice when Alice used |0⟩ or |1⟩, and gives a fair coin when she used |+⟩ or |−⟩. Quantum key distribution builds on this gap.</p>}
+        />
 
         <SelfCheck
           question="The trine is three pure states 120° apart on a great circle of the Bloch sphere. Its χ is 1 bit. The best measurement learns log₂ 3 − 1 ≈ 0.585 bits. Does that contradict the bound?"
@@ -654,7 +673,7 @@ export default function QuantumEntropyChapter({ page = 0 }) {
         id="part-claims"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Seven claims, each next to the formula or the figure that supports it."
       >
         <Split>

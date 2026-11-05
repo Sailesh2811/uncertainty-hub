@@ -97,7 +97,7 @@ export default function PowerLadder() {
           {rows.map((row) => (
             <tr key={row.q}>
               <th scope="row">q{row.q}</th>
-              <td>U^{row.applications}</td>
+              <td>U<sup>{row.applications}</sup></td>
               <td className="is-key">{row.turns.toFixed(4)}</td>
               <td>
                 <svg viewBox="-15 -15 30 30" className="fig-qpe-mini-dial" aria-hidden="true">

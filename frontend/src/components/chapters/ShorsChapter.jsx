@@ -98,12 +98,12 @@ const RECORD = [
    claim rests on. Plain strings, because the recap is read as sentences. */
 const RECAP = [
   { part: 1, claim: 'The best known classical factoring method grows faster than any power of the key length. Shor grows roughly as its cube.', basis: 'The number field sieve heuristic against the gate count of part 09. Classical hardness is believed, not proved.' },
-  { part: 2, claim: 'Factoring reduces to finding the order r of a random a modulo N.', basis: 'If r is even and a^(r/2) is not minus one, the gcd of a^(r/2) plus or minus 1 with N gives the factors.' },
-  { part: 3, claim: 'The order is the period of f(x) = a^x mod N, which is cheap at any point and may be nearly as large as N.', basis: 'a^r = 1 mod N, so f(x + r) = f(x). Repeated squaring computes one value fast.' },
+  { part: 2, claim: 'Factoring reduces to finding the order r of a random a modulo N.', basis: 'If r is even and a to the r/2 is not minus one, the gcd of a to the r/2 plus or minus 1 with N gives the factors.' },
+  { part: 3, claim: 'The order is the period of f(x) = aˣ mod N, which is cheap at any point and may be nearly as large as N.', basis: 'aʳ = 1 mod N, so f(x + r) = f(x). Repeated squaring computes one value fast.' },
   { part: 4, claim: 'Evaluating f on every exponent at once gives nothing by itself. Dropping the work register leaves a comb r apart with an unknown offset.', basis: 'Every outcome is equally likely before the transform, so one measurement is one random exponent.' },
-  { part: 5, claim: 'The inverse QFT turns the comb into peaks at multiples of 2^n / r, whatever the offset.', basis: 'The QFT lesson\'s period result. A shift changes only phases, and a phase changes no probability.' },
+  { part: 5, claim: 'The inverse QFT turns the comb into peaks at multiples of 2ⁿ / r, whatever the offset.', basis: 'The QFT lesson\'s period result. A shift changes only phases, and a phase changes no probability.' },
   { part: 6, claim: 'The circuit is Hadamards, modular exponentiation, then the inverse QFT, and the arithmetic dominates the cost.', basis: 'The transform is about n squared gates, the reversible multiplier about n cubed.' },
-  { part: 7, claim: 'One measured integer k gives r by continued fractions, checked exactly.', basis: 'k / 2^n is close to s / r, and with 2^n above N squared only one fraction with denominator below N is that close.' },
+  { part: 7, claim: 'One measured integer k gives r by continued fractions, checked exactly.', basis: 'k / 2ⁿ is close to s / r, and with 2ⁿ above N squared only one fraction with denominator below N is that close.' },
   { part: 8, claim: 'The algorithm is a repeat until success loop that never returns wrong factors.', basis: 'Quantum failures cost another shot, classical failures need a new base, and every factor is checked by multiplying.' },
   { part: 9, claim: 'Breaking 2048 bit RSA needs about twenty million physical qubits for several hours.', basis: 'About three logical qubits per bit, 0.3 n cubed Toffoli gates, and assumed error correction overhead and gate speed.' },
 ]
@@ -310,7 +310,7 @@ export default function ShorsChapter({ page = 0 }) {
             { do: 'gcd(7, 15) = 1.', why: 'The lucky shortcut is closed, so the order is needed.' },
             { do: 'Powers of 7 mod 15: 7, 4, 13, 1. So r = 4.', why: 'The order is the first exponent that returns to 1. This is the only line that needs a quantum computer at scale.' },
             { do: 'r = 4 is even, so r/2 = 2.', why: 'An odd order would stop the chain here.' },
-            { do: '7 squared is 49, and 49 mod 15 is 4.', why: 'This is a^(r/2). It is not 14, which would be minus one mod 15, so the chain continues.' },
+            { do: '7 squared is 49, and 49 mod 15 is 4.', why: 'This is a to the r/2. It is not 14, which would be minus one mod 15, so the chain continues.' },
             { do: 'gcd(3, 15) = 3 and gcd(5, 15) = 5.', why: 'The two brackets are 4 minus 1 and 4 plus 1. Each gcd pulls out one factor.' },
           ]}
           answer={<p>15 = 3 times 5. Every step was integer arithmetic, and the only hard one was step 2.</p>}
@@ -391,7 +391,7 @@ export default function ShorsChapter({ page = 0 }) {
         <Figure
           id="orbit"
           label="The sequence, and hunting its period by hand"
-          caption="The values of a^x mod N, laid out in rows. Drag the row length. When it matches the period every column holds one repeated value and the block is made of identical rows. When it does not, the pattern shears. A classical period finder tries lengths one at a time, and for a real modulus there are far too many to try."
+          caption="The values of aˣ mod N, laid out in rows. Drag the row length. When it matches the period every column holds one repeated value and the block is made of identical rows. When it does not, the pattern shears. A classical period finder tries lengths one at a time, and for a real modulus there are far too many to try."
         >
           <ModularOrbit />
         </Figure>
@@ -583,7 +583,7 @@ export default function ShorsChapter({ page = 0 }) {
         <Figure
           id="peaks"
           label="The counting register, before and after the transform"
-          caption="Both charts are the marginal of the same simulated two register state. Before the transform every outcome is equally likely, at every setting. After it the probability sits on multiples of 2^n over r. Nothing was measured more often and nothing was searched. The change is one layer of Fourier gates."
+          caption="Both charts are the marginal of the same simulated two register state. Before the transform every outcome is equally likely, at every setting. After it the probability sits on multiples of 2ⁿ over r. Nothing was measured more often and nothing was searched. The change is one layer of Fourier gates."
         >
           <PeakSpacing />
         </Figure>
@@ -593,8 +593,8 @@ export default function ShorsChapter({ page = 0 }) {
           title="Where the peaks are for N = 15, a = 7, n = 8"
           question={<p>The order is 4 and the register holds 256 outcomes.</p>}
           steps={[
-            { do: 'r = 4, and 2^8 = 256.', why: 'The comb has teeth 4 apart across 256 exponents.' },
-            { do: '256 divided by 4 is 64.', why: 'The peak spacing is 2^n over r, and here it is a whole number, so the peaks are exact.' },
+            { do: 'r = 4, and 2⁸ = 256.', why: 'The comb has teeth 4 apart across 256 exponents.' },
+            { do: '256 divided by 4 is 64.', why: 'The peak spacing is 2ⁿ over r, and here it is a whole number, so the peaks are exact.' },
             { do: 'The peaks sit at 0, 64, 128 and 192.', why: 'There are r of them, evenly spread across the register.' },
             { do: 'Each carries probability 1/4.', why: 'The r peaks share all the probability equally, so more counting qubits do not make a peak taller.' },
           ]}
@@ -722,7 +722,7 @@ export default function ShorsChapter({ page = 0 }) {
 
         <SelfCheck
           question="Why can the numbers a, a squared, a to the fourth and so on be computed classically before the circuit runs?"
-          answer="Because they do not depend on x. The ladder needs the constant a^(2^j) mod N for each wire, and each is one classical squaring of the previous one. The quantum circuit only has to multiply by a known constant, conditioned on a qubit. Computing a^x for a superposition of x is what the ladder achieves, and it never needs a quantum exponentiation."
+          answer="Because they do not depend on x. The ladder needs the constant a to the 2ʲ mod N for each wire, and each is one classical squaring of the previous one. The quantum circuit only has to multiply by a known constant, conditioned on a qubit. Computing aˣ for a superposition of x is what the ladder achieves, and it never needs a quantum exponentiation."
         />
       </Part>
       )}
@@ -734,7 +734,7 @@ export default function ShorsChapter({ page = 0 }) {
         index={7}
         eyebrow="The read out"
         title="From one integer to the period"
-        lede="The measurement gives a number near a multiple of 2^n over r. Turning that into r is a piece of classical number theory, and it is exact even though the measurement was not."
+        lede="The measurement gives a number near a multiple of 2ⁿ over r. Turning that into r is a piece of classical number theory, and it is exact even though the measurement was not."
       >
         <Split>
         <Prose>
@@ -826,7 +826,7 @@ export default function ShorsChapter({ page = 0 }) {
         </Row>
 
         <SelfCheck
-          question="Why is it safe to accept a candidate q as soon as a^q mod N equals 1?"
+          question="Why is it safe to accept a candidate q as soon as a to the q mod N equals 1?"
           answer="Because that congruence is the definition of a being an exponent that returns to 1, and it is verified exactly rather than estimated. The only subtlety is that q could be a multiple of the true order rather than the order itself. That is harmless: any such q is even or odd exactly as the reduction requires, and the final factors are checked by multiplying them together."
         />
       </Part>
@@ -1036,7 +1036,7 @@ export default function ShorsChapter({ page = 0 }) {
         <Rail>
           <Takeaway>
             Reduce factoring to order finding, classically. Build a superposition
-            over exponents and evaluate a^x mod N on it. Let the work register go,
+            over exponents and evaluate aˣ mod N on it. Let the work register go,
             leaving a comb of spacing r. Transform, so the spacing becomes peak
             positions that do not depend on the unknown offset. Measure once,
             recover r by continued fractions, check it exactly, and finish with a
@@ -1045,7 +1045,7 @@ export default function ShorsChapter({ page = 0 }) {
 
           <SelfCheck
             question="One sentence: what does the quantum computer contribute to factoring?"
-            answer="It measures the period of a^x mod N, by turning that period into the positions of the peaks in a probability distribution, which is something no classical method is known to do efficiently. Every other step of the algorithm, including the factoring itself, is classical arithmetic."
+            answer="It measures the period of aˣ mod N, by turning that period into the positions of the peaks in a probability distribution, which is something no classical method is known to do efficiently. Every other step of the algorithm, including the factoring itself, is classical arithmetic."
           />
         </Rail>
         </Split>

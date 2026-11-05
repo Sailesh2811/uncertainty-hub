@@ -115,8 +115,8 @@ export default function QueryComplexityChapter({ page = 0 }) {
         id="part-oracle-model"
         index={1}
         eyebrow="The query model"
-        title="The input is a box, and the cost is the number of times you open it"
-        lede="An oracle answers one question per call. Everything else an algorithm does is free. The only cost is the count of calls."
+        title="The cost is how often you open the box"
+        lede="What does it cost to compute a function you can only call, never read? In the query model the only charge is the number of calls; everything else is free."
       >
         <Split>
         <Prose>
@@ -156,6 +156,7 @@ export default function QueryComplexityChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="oracle"
           label="Pay one query per answer"
@@ -163,9 +164,18 @@ export default function QueryComplexityChapter({ page = 0 }) {
         >
           <QueryOracle />
         </Figure>
+        <Takeaway>
+          An oracle is Uf|x⟩|y⟩ = |x⟩|y ⊕ f(x)⟩. Query complexity counts
+          calls to it and nothing else, which is why its lower bounds can be
+          proved.
+        </Takeaway>
+        <Trap
+          claim="Fewer queries means a faster program."
+          truth="Only if the oracle is the expensive part and the rest of the work stays small. The query model ignores all other gates on purpose, so a query count is a statement about calls, not about running time."
+        />
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="The AND oracle on two bits"
           question="For f = AND on two bits, write Uf on |11⟩|0⟩ and on |11⟩|1⟩, then apply Uf twice to |10⟩|1⟩."
@@ -176,19 +186,6 @@ export default function QueryComplexityChapter({ page = 0 }) {
           ]}
           answer={<p>Uf permutes the eight basis states and undoes itself. That is why a reversible, unitary box can compute any f, even one that is not one-to-one.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            An oracle is Uf|x⟩|y⟩ = |x⟩|y ⊕ f(x)⟩. Query complexity counts
-            calls to it and nothing else, which is why its lower bounds can be
-            proved.
-          </Takeaway>
-          <Trap
-            claim="Fewer queries means a faster program."
-            truth="Only if the oracle is the expensive part and the rest of the work stays small. The query model ignores all other gates on purpose, so a query count is a statement about calls, not about running time."
-          />
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="Why can the oracle not simply be |x⟩|0⟩ → |f(x)⟩, overwriting the input with the answer?"
@@ -203,8 +200,8 @@ export default function QueryComplexityChapter({ page = 0 }) {
         id="part-classical-bounds"
         index={2}
         eyebrow="Classical bounds"
-        title="How many questions a classical algorithm must ask"
-        lede="Two small examples of classical lower bounds: OR of N bits, and recovering a hidden string from parities."
+        title="What a classical algorithm must ask"
+        lede="How many questions must a classical algorithm ask before it is sure? Two small lower bounds: OR of N bits, and a hidden string read from parities."
       >
         <Split>
         <Prose>
@@ -242,7 +239,7 @@ export default function QueryComplexityChapter({ page = 0 }) {
           <p>
             Bernstein-Vazirani. The oracle computes f(x) = s·x, the parity of
             the bits of x where s has a 1 (the dot product mod 2). The task is
-            to find the hidden n-bit string s. Querying the unit string e<sub>i</sub>,
+            to find the hidden n-bit string s. Querying the unit string e<sub>i</sub>,{' '}
             which has a single 1 in place i, returns bit i of s, so n queries
             suffice. They are also necessary: each answer is one bit, s has
             2<sup>n</sup> possible values, and k one-bit answers can tell apart
@@ -288,7 +285,7 @@ export default function QueryComplexityChapter({ page = 0 }) {
         index={3}
         eyebrow="Bernstein-Vazirani"
         title="One query reads the whole string"
-        lede={<>Spread the input over all strings, query once so each picks up the sign {SIGN_SX}, then undo the spread. Only s is left.</>}
+        lede={<>Can a single query read a whole n-bit string? Spread the input over all strings, query once so each picks up the sign {SIGN_SX}, then undo the spread. Only s is left.</>}
       >
         <Split>
         <Prose>
@@ -321,6 +318,7 @@ export default function QueryComplexityChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="bv"
           label="Three stages of Bernstein-Vazirani"
@@ -328,9 +326,18 @@ export default function QueryComplexityChapter({ page = 0 }) {
         >
           <QueryBv />
         </Figure>
+        <Takeaway>
+          Bernstein-Vazirani: H on all, one phase query {SIGN_SX}, H on all,
+          measure s. One query against n classical ones.
+        </Takeaway>
+        <RealWorld title="Small, but proved">
+          The gap is n against 1, not exponential. Its value is that it is
+          exact and provable, and that its last step is the n-qubit Hadamard
+          transform, which Simon’s algorithm uses again.
+        </RealWorld>
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="n = 3, s = 101"
           question="Follow Bernstein-Vazirani for s = 101. Give the signs after the query and the amplitudes of z = 101 and z = 000 at the end."
@@ -342,19 +349,6 @@ export default function QueryComplexityChapter({ page = 0 }) {
           ]}
           answer={<p>The register ends in |101⟩ exactly. One query found three bits that cost three classical queries.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            Bernstein-Vazirani: H on all, one phase query {SIGN_SX}, H on all,
-            measure s. One query against n classical ones.
-          </Takeaway>
-          <RealWorld title="Small, but proved">
-            The gap is n against 1, not exponential. Its value is that it is
-            exact and provable, and that its last step is the n-qubit Hadamard
-            transform, which Simon’s algorithm uses again.
-          </RealWorld>
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="With s = 000, what does Bernstein-Vazirani return, and what was the oracle?"
@@ -370,7 +364,7 @@ export default function QueryComplexityChapter({ page = 0 }) {
         index={4}
         eyebrow="Phase oracles"
         title="The target in |−⟩ turns an answer into a sign"
-        lede={<>The bit oracle writes f(x) into a qubit. Put that qubit in |−⟩ and the answer comes back as a factor {SIGN_F} on the input instead.</>}
+        lede={<>How does a bit oracle, which only writes f(x) into a qubit, ever produce a sign? Put that qubit in |−⟩ and the answer comes back as a factor {SIGN_F} on the input instead.</>}
       >
         <Split>
         <Prose>
@@ -402,16 +396,25 @@ export default function QueryComplexityChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="phase"
           label="Bit oracle or phase oracle"
-          caption="One input |x⟩ and the target. With the target in |0⟩ or |1⟩ and f(x) = 1, the target bit flips: the answer is written into it. With the target in |−⟩ and f(x) = 1, the target comes out as |−⟩ again and the input picks up −1. With f(x) = 0 nothing changes in any case."
+          caption="One input |x⟩ and the target. With the target in |0⟩ or |1⟩ and f(x) = 1, the target bit flips: the answer is written into it. Switch the target to |−⟩ and, with f(x) = 1, it comes out as |−⟩ again while the input picks up −1. With f(x) = 0 nothing changes in any case."
         >
           <QueryPhase />
         </Figure>
+        <Takeaway>
+          U<sub>f</sub>|x⟩|−⟩ = {SIGN_F}|x⟩|−⟩. A bit oracle with its target in |−⟩ is
+          a phase oracle, one query for one call.
+        </Takeaway>
+        <Trap
+          claim="Phase kickback changes the target qubit."
+          truth="The target starts and ends in |−⟩. The factor −1 multiplies the whole state, and in a superposition it sits on the inputs with f(x) = 1, so it is the input register that changes."
+        />
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="The sign on a superposition"
           question="Two inputs, (|0⟩ + |1⟩)/√2, f(0) = 0 and f(1) = 1, target |−⟩. What is the input after one call?"
@@ -422,18 +425,6 @@ export default function QueryComplexityChapter({ page = 0 }) {
           ]}
           answer={<p>The input went from |+⟩ to |−⟩, and an H now reads 1 with certainty. The sign that was global for one input is a relative sign between two.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            U<sub>f</sub>|x⟩|−⟩ = {SIGN_F}|x⟩|−⟩. A bit oracle with its target in |−⟩ is
-            a phase oracle, one query for one call.
-          </Takeaway>
-          <Trap
-            claim="Phase kickback changes the target qubit."
-            truth="The target starts and ends in |−⟩. The factor −1 multiplies the whole state, and in a superposition it sits on the inputs with f(x) = 1, so it is the input register that changes."
-          />
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="What happens if the target is |+⟩ instead of |−⟩?"
@@ -448,8 +439,8 @@ export default function QueryComplexityChapter({ page = 0 }) {
         id="part-simon"
         index={5}
         eyebrow="Simon’s problem"
-        title="Each run gives one equation, and about n equations give s"
-        lede="A function that repeats with a hidden shift s. One quantum query gives a random z with z·s = 0, and linear algebra over bits does the rest."
+        title="Each run gives one equation about s"
+        lede="What if the oracle hides a function that repeats with a shift s? One quantum query gives a random z with z·s = 0, and linear algebra over bits does the rest."
       >
         <Split>
         <Prose>
@@ -498,7 +489,6 @@ export default function QueryComplexityChapter({ page = 0 }) {
         </Figure>
         </Split>
 
-        <Split lean>
         <Worked
           title="Three bits, s = 110, seed 1"
           question="A seeded run returns z = 110, 000, 110, 111. Solve for s and count the queries."
@@ -510,17 +500,6 @@ export default function QueryComplexityChapter({ page = 0 }) {
           ]}
           answer={<p>Four queries, two of them wasted. The exact expected number of runs for three bits is 10/3 ≈ 3.333.</p>}
         />
-
-        <Rail>
-          <Figure
-            id="solver"
-            label="Elimination narrows the candidates"
-            caption="Four bits, hidden s = 1011. Press Run once: each press is one query and one outcome z. An outcome already in the span of the earlier ones, 0000 included, adds nothing. The candidates are the nonzero strings that satisfy every equation so far: 15, then 7, 3 and 1. The expected number of queries for four bits is 4.476."
-          >
-            <QuerySimonSolver />
-          </Figure>
-        </Rail>
-        </Split>
 
         <Split lean>
         <Prose>
@@ -543,6 +522,13 @@ export default function QueryComplexityChapter({ page = 0 }) {
         </Prose>
 
         <Rail>
+          <Figure
+            id="solver"
+            label="Elimination narrows the candidates"
+            caption="Four bits, hidden s = 1011. Press Run once: each press is one query and one outcome z. An outcome already in the span of the earlier ones, 0000 included, adds nothing. The candidates are the nonzero strings that satisfy every equation so far: 15, then 7, 3 and 1. The expected number of queries for four bits is 4.476."
+          >
+            <QuerySimonSolver />
+          </Figure>
           <Takeaway>
             Each run of Simon’s circuit gives a uniform z with z·s = 0. About
             n runs (fewer than n + 0.61 on average) give n − 1 independent
@@ -569,7 +555,7 @@ export default function QueryComplexityChapter({ page = 0 }) {
         index={6}
         eyebrow="The classical cost"
         title="A classical algorithm waits for a collision"
-        lede={<>Classically the only way to learn s is to find two inputs with the same value. With random queries that takes about {ROOT_N} = √(2ⁿ) of them.</>}
+        lede={<>How many questions does the same problem cost a classical algorithm? The only way to learn s is to find two inputs with the same value, and with random queries that takes about {ROOT_N} = √(2ⁿ) of them.</>}
       >
         <Split>
         <Prose>
@@ -603,6 +589,7 @@ export default function QueryComplexityChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="birthday"
           label="The chance of a collision"
@@ -610,9 +597,18 @@ export default function QueryComplexityChapter({ page = 0 }) {
         >
           <QueryBirthday />
         </Figure>
+        <Takeaway>
+          Classically, Simon’s problem needs about {ROOT_N} = √(2ⁿ) queries: k
+          queries find a collision with chance about {BIRTHDAY}. Quantumly it
+          needs about n.
+        </Takeaway>
+        <Trap
+          claim="A clever classical algorithm could choose its queries to force a collision."
+          truth={<>Until a collision appears every answer is a new value, which is equally consistent with every s not yet ruled out. Choosing queries cleverly does not change that, and Simon proved the Ω({ROOT_N}) bound for every classical algorithm, adaptive or not.</>}
+        />
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="Ten bits and twenty bits"
           question={<>For n = 10, compare {BIRTHDAY} at k = 32 with the exact chance. How many queries give half a chance at n = 20, and how many does the quantum algorithm expect?</>}
@@ -624,19 +620,6 @@ export default function QueryComplexityChapter({ page = 0 }) {
           ]}
           answer={<p>1206 classical queries for an even chance, against about 21 quantum ones. At n = 10 the counts are 38 against 10.6, and the gap widens exponentially from there.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            Classically, Simon’s problem needs about {ROOT_N} = √(2ⁿ) queries: k
-            queries find a collision with chance about {BIRTHDAY}. Quantumly it
-            needs about n.
-          </Takeaway>
-          <Trap
-            claim="A clever classical algorithm could choose its queries to force a collision."
-            truth={<>Until a collision appears every answer is a new value, which is equally consistent with every s not yet ruled out. Choosing queries cleverly does not change that, and Simon proved the Ω({ROOT_N}) bound for every classical algorithm, adaptive or not.</>}
-          />
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="Five bits. Roughly what chance does a classical search have after 4 queries, and what is the exact value?"
@@ -652,7 +635,7 @@ export default function QueryComplexityChapter({ page = 0 }) {
         index={7}
         eyebrow="Separations"
         title="Exponential in queries, relative to an oracle"
-        lede="Simon’s problem gives an exponential gap that a classical algorithm cannot close even with randomness. What that proves is narrower than it sounds."
+        lede="Does Simon’s exponential gap prove quantum computers are faster? Randomness cannot close it, yet what it proves is narrower than it sounds."
       >
         <Split>
         <Prose>
@@ -692,6 +675,7 @@ export default function QueryComplexityChapter({ page = 0 }) {
           </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="scaling"
           label="Quantum and classical query counts"
@@ -699,9 +683,18 @@ export default function QueryComplexityChapter({ page = 0 }) {
         >
           <QueryScaling />
         </Figure>
+        <Takeaway>
+          Simon’s problem separates quantum and classical query complexity
+          exponentially, relative to an oracle. It does not prove BQP ≠ BPP,
+          but it led to Shor’s algorithm.
+        </Takeaway>
+        <Trap
+          claim="Simon’s algorithm proves quantum computers are exponentially faster."
+          truth="It proves an exponential gap in calls to a black box. A problem with its function written out might have a fast classical algorithm that reads the circuit, and no one has proved otherwise for any problem."
+        />
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="Forty bits"
           question="For n = 40, compare the expected quantum runs with the classical queries for half a chance."
@@ -712,22 +705,9 @@ export default function QueryComplexityChapter({ page = 0 }) {
           answer={<p>About 41 queries against about 1.2 million. Every extra two bits doubles the classical count and adds about two quantum runs.</p>}
         />
 
-        <Rail>
-          <Takeaway>
-            Simon’s problem separates quantum and classical query complexity
-            exponentially, relative to an oracle. It does not prove BQP ≠ BPP,
-            but it led to Shor’s algorithm.
-          </Takeaway>
-          <Trap
-            claim="Simon’s algorithm proves quantum computers are exponentially faster."
-            truth="It proves an exponential gap in calls to a black box. A problem with its function written out might have a fast classical algorithm that reads the circuit, and no one has proved otherwise for any problem."
-          />
-        </Rail>
-        </Split>
-
         <SelfCheck
           question="Why is it harder to beat Simon’s separation classically than Deutsch-Jozsa’s?"
-          answer="Deutsch-Jozsa’s exponential gap is only against exact classical algorithms; a randomised one with small error needs a constant number of queries. Simon’s gap holds against randomised algorithms too: they still need Ω(2^(n/2)) queries."
+          answer={<>Deutsch-Jozsa’s exponential gap is only against exact classical algorithms; a randomised one with small error needs a constant number of queries. Simon’s gap holds against randomised algorithms too: they still need Ω(2<sup>n/2</sup>) queries.</>}
         />
       </Part>
       )}
@@ -738,7 +718,7 @@ export default function QueryComplexityChapter({ page = 0 }) {
         id="part-recap"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Seven claims, each next to the argument or the figure that supports it."
       >
         <Split>

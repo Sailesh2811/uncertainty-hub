@@ -135,7 +135,7 @@ export default function IntegerProgrammingChapter({ page = 0 }) {
             programs useful, because they let a linear model make choices.
           </p>
           <p>
-            To connect a choice to an amount, use a <b>big-M constraint</b>.
+            To connect a choice to an amount, use a <b>big-M constraint</b>.{' '}
             Suppose a production line costs 20 to set up and makes x units. With
             y binary, write
           </p>

@@ -121,8 +121,8 @@ function Choice({ label, options, value, onPick, format = (v) => v }) {
 
 const REASON_TEXT = {
   ok: 'Factors found.',
-  'odd-order': 'The period came back odd, so there is no a^(r/2) to work with. This base cannot factor N, however many shots you take.',
-  'minus-one': 'a^(r/2) is minus one mod N, so both gcds are trivial. This base cannot factor N either.',
+  'odd-order': 'The period came back odd, so there is no a to the r/2 to work with. This base cannot factor N, however many shots you take.',
+  'minus-one': 'a to the r/2 is minus one mod N, so both gcds are trivial. This base cannot factor N either.',
   trivial: 'Both gcds came back trivial. Pick another base.',
   'no-order': 'The outcome carried no usable fraction. This is the quantum part failing, and it costs one more shot.',
 }

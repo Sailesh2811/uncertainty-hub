@@ -112,9 +112,10 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
         index={1}
         eyebrow="Densities"
         title="Probability as an area"
-        lede="When a result can be any number in a range, single values have no probability. Ranges do, and a density says how much."
+        lede="If a reading can be any number in a range, what is the chance of one exact value? Zero. Ranges have probabilities, and a density says how much."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             A random variable is a number whose value is set by chance: the
@@ -130,7 +131,7 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
             it: the probability that X lands between a and b is the area
             under f from a to b.
           </p>
-          <MathText value="P(a < X < b) \;=\; \int_a^b f(x)\,dx, \qquad \int_{-\infty}^{\infty} f(x)\,dx = 1" display />
+          <MathText value="\begin{gathered} P(a < X < b) \;=\; \int_a^b f(x)\,dx \\ \int_{-\infty}^{\infty} f(x)\,dx = 1 \end{gathered}" display />
           <p>
             The total area is 1 because X lands somewhere. A density is never
             negative, but it can be larger than 1. Only an area is a
@@ -140,25 +141,25 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
             The mean and variance are the averages from the discrete case,
             with the sum replaced by an integral:
           </p>
-          <MathText value="\mu = \int x\,f(x)\,dx, \qquad \sigma^2 = \int (x - \mu)^2 f(x)\,dx" display />
+          <MathText value="\begin{gathered} \mu = \int x\,f(x)\,dx \\ \sigma^2 = \int (x - \mu)^2 f(x)\,dx \end{gathered}" display />
           <p>
             Our first example is the exponential density f(x) = e<sup>−x</sup> for
             x ≥ 0. It describes the time a qubit in |1⟩ waits before it decays
             to |0⟩, measured in units of its mean lifetime T<sub>1</sub>. Its
-            mean is 1 and its variance is 1.
+            mean is 1 and its variance is 1. <LessonLink id="differential_equations" />{' '}
+            derived this exponential as the solution of a decay equation;
+            here the same curve becomes a density.
+          </p>
+          <p>
+            Fig. 1 opens on a = 0.0 and b = 2.0, the case the worked example
+            below does by hand: P(0.0 &lt; X &lt; 2.0) reads 0.865. Before you
+            move anything, guess which is larger, the area from 0 to 1 or the
+            area from 1 to 2. Then set b to 1.0 and read 0.632. Set a to 1.0
+            and b back to 2.0 and read 0.233. The curve is highest near 0, so
+            the first lifetime holds most of the decays.
           </p>
         </Prose>
 
-        <Figure
-          id="density"
-          label="An exponential density and an area under it"
-          caption="The curve is the exponential density, the time to a decay in units of the mean lifetime. Move a and b: the shaded area is the probability that the decay happens between them, exp(−a) − exp(−b). From 0 to 2 it is 0.865. The curve starts at height 1, but the probability of any single instant is 0."
-        >
-          <SnDensity />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="When does the qubit decay?"
           question="A qubit has T1 = 100 µs, so its decay time in units of T1 has density exp(−x). What is the chance it decays within 200 µs? What is the chance it is still excited after 300 µs?"
@@ -168,8 +169,17 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
           ]}
           answer={<p>The qubit decays within 200 µs 86.5% of the time and survives past 300 µs 5.0% of the time. Survival falls by a factor e for each T1.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="density"
+            label="An exponential density and an area under it"
+            caption="The curve is the exponential density, the time to a decay in units of the mean lifetime. Move the a and b sliders: the shaded area is the probability that the decay happens between them, exp(−a) − exp(−b). From 0 to 2 it is 0.865. The curve starts at height 1, but the probability of any single instant is 0."
+          >
+            <SnDensity />
+          </Figure>
+
           <Takeaway>
             A density f(x) gives probability as area: P(a &lt; X &lt; b) is
             the integral of f from a to b. The total area is 1. A single exact
@@ -197,15 +207,16 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
         index={2}
         eyebrow="The Gaussian"
         title="The bell curve and the 68, 95, 99.7 rule"
-        lede="One density turns up in almost every measurement. It is fixed by two numbers, its mean and its standard deviation."
+        lede="How much of a measurement lands near its mean? For the density that turns up in almost every measurement, the answer depends only on how many standard deviations you go out."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             The Gaussian, or normal, density with mean μ and standard
             deviation σ is
           </p>
-          <MathText value="f(x) \;=\; \frac{1}{\sigma\sqrt{2\pi}}\, \exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)" display />
+          <MathText value="\begin{aligned} f(x) \;&=\; \frac{1}{\sigma\sqrt{2\pi}} \\ &\quad\times\, \exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right) \end{aligned}" display />
           <p>
             It is symmetric about μ, and σ sets its width. Every Gaussian is
             the same shape once you measure distance from the mean in units
@@ -224,18 +235,16 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
             the <LessonLink id="probability_for_quantum" /> lesson rounded it
             to two.
           </p>
+          <p>
+            Fig. 2 opens at k = 1.0: Inside μ ± 1.0σ reads 0.6827. Going out
+            from 1σ to 2σ adds about 27 points of probability. Predict how
+            many going from 2σ to 3σ adds, then step k to 2.0 and read
+            0.9545, and to 3.0 and read 0.9973. Only about 4 more: the tails
+            thin out so fast that each extra σ buys less. A misread, in the
+            worked example below, is one of those thin tails.
+          </p>
         </Prose>
 
-        <Figure
-          id="gaussian"
-          label="The Gaussian and the band μ ± kσ"
-          caption="The curve is a Gaussian with mean μ and standard deviation σ. The shaded band runs from μ − kσ to μ + kσ, and the number in it is the probability inside. Move k: 68.3% at k = 1, 95.4% at k = 2, 99.7% at k = 3. The tails outside 3σ hold only 0.3%."
-        >
-          <SnGaussian />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Readout error from two Gaussians"
           question="A qubit readout produces a voltage. For a qubit in |0⟩ it is Gaussian with mean 0; for |1⟩, mean 4; both with σ = 1. Readings above 2 are called 1. How often is a qubit in |0⟩ misread?"
@@ -246,8 +255,17 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
           ]}
           answer={<p>Each state is misread 2.3% of the time. Separating the two peaks by more standard deviations is how a better readout lowers its error.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="gaussian"
+            label="The Gaussian and the band μ ± kσ"
+            caption="The curve is a Gaussian with mean μ and standard deviation σ. The shaded band runs from μ − kσ to μ + kσ, and the number in it is the probability inside. Move the k slider: 68.3% at k = 1, 95.4% at k = 2, 99.7% at k = 3. The tails outside 3σ hold only 0.3%."
+          >
+            <SnGaussian />
+          </Figure>
+
           <Takeaway>
             A Gaussian is fixed by μ and σ. z = (x − μ)/σ. 68.3% lies within
             1σ, 95.4% within 2σ, 99.7% within 3σ, and 95% exactly within
@@ -265,7 +283,7 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
 
         <SelfCheck
           question="If the two readout peaks were 6σ apart with the threshold halfway, how often would a qubit in |0⟩ be misread?"
-          answer="The threshold is 3σ from each mean. P(z > 3) = (1 − 0.997)/2, about 0.0013, or roughly 1 in 740."
+          answer="The threshold is 3σ from each mean. P(z > 3) = (1 − 0.9973)/2 = 0.00135, or roughly 1 in 740. Rounding the band to 0.997 first would give 0.0015, so keep the fourth figure here."
         />
       </Part>
       )}
@@ -276,10 +294,11 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
         id="part-sums"
         index={3}
         eyebrow="Sums and averages"
-        title="Variances add, so averages settle as one over root n"
-        lede="Most quantities you report are sums or averages of many readings. Their spread follows two short rules."
+        title="Variances add; averages settle as σ/√n"
+        lede="If one reading has a spread σ, how good is the average of a hundred? Most quantities you report are sums or averages, and their spread follows two short rules."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Two random variables are independent when the value of one tells
@@ -309,20 +328,22 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
           <p>
             is a 95% confidence interval for μ. The interval is what is
             random: if you repeat the whole experiment many times, about 95%
-            of the intervals you draw contain the true value.
+            of the intervals you draw contain the true value. This is how{' '}
+            <LessonLink id="measurement" /> turns a run of shots into a
+            probability with an error bar.
+          </p>
+          <p>
+            Fig. 3 opens at n = 25: Half width 1.96σ/√n reads 0.078 and
+            Intervals covering 5.00 reads 19 of 20, the interval of the
+            worked example below. Before you press n = 100, predict the half
+            width. It reads 0.039: four times the readings, half the width.
+            Press n = 4 and it grows to 0.196. Now press New repeats a few
+            times and count the misses. They come and go, about one in
+            twenty, at every n: a larger n makes each interval narrower, not
+            more often right.
           </p>
         </Prose>
 
-        <Figure
-          id="intervals"
-          label="Twenty 95% confidence intervals"
-          caption="Twenty repeats of one experiment: average n readings of a quantity whose true value is 5.00 (dashed), each reading with σ = 0.20. Each row is one repeat's mean and its interval. At n = 25 the half width is 0.078 and 19 of the 20 intervals cross 5.00; the miss is hollow. Larger n narrows every interval, and about 1 in 20 still misses."
-        >
-          <SnIntervals />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="An average and its interval"
           question="Twenty-five readings, each with σ = 0.20, average to x̄ = 5.02. Give the 95% interval. How many readings would make it half as wide?"
@@ -334,8 +355,17 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
           ]}
           answer={<p>4.94 to 5.10. Halving it takes four times the readings, 100.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="intervals"
+            label="Twenty 95% confidence intervals"
+            caption="Twenty repeats of one experiment: average n readings of a quantity whose true value is 5.00 (dashed), each reading with σ = 0.20. Each row is one repeat's mean and its interval. At n = 25 the half width is 0.078 and 19 of the 20 intervals cross 5.00; the miss is hollow. Larger n narrows every interval, and about 1 in 20 still misses."
+          >
+            <SnIntervals />
+          </Figure>
+
           <Takeaway>
             Means add. For independent variables variances add, so σ values
             add in quadrature. The mean of n readings has spread σ/√n, and
@@ -363,9 +393,10 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
         index={4}
         eyebrow="Central limit"
         title="Why so much noise is Gaussian"
-        lede="Add up enough independent pieces and the total is Gaussian, whatever the pieces look like."
+        lede="Why is so much noise Gaussian, when the things that cause it are not? Add up enough independent pieces and the total is Gaussian, whatever the pieces look like."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Take n independent variables, all with the same distribution, with
@@ -391,20 +422,19 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
             This is why measured noise is so often Gaussian. A voltage
             fluctuation is the sum of many small kicks from many electrons. A
             readout signal averages many photons. Each kick need not be
-            Gaussian; their sum is.
+            Gaussian; their sum is. That is why the two readout clouds of
+            part 02 are Gaussian.
+          </p>
+          <p>
+            Fig. 4 opens on the Exponential base at n = 1: Inside ±1 reads
+            0.869 and Skewness reads 2.03. Predict which base gets closer to
+            the Gaussian&apos;s 0.683 at n = 5, Exponential or Uniform. Step n
+            through 2, 5 and 30 for each. Exponential reads 0.736, 0.703,
+            0.692; Uniform reads 0.644, 0.677, 0.685, closer at every step,
+            because it starts symmetric and has only its flatness to lose.
           </p>
         </Prose>
 
-        <Figure
-          id="clt"
-          label="Sums of n draws against the Gaussian"
-          caption="Bars: 10,000 seeded sums of n draws from the chosen distribution, shifted by nμ and divided by σ√n. Curve: the standard Gaussian. Start with Exponential at n = 1: the bars are lopsided, with skewness 2.03. Step n up to 30: the bars settle on the curve and the skewness falls to 0.36. Uniform gets there faster because it starts symmetric."
-        >
-          <SnClt />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Twelve uniform numbers"
           question="Add 12 independent numbers, each uniform on 0 to 1 (mean ½, variance 1/12). Give the mean and σ of the sum, and estimate the chance the sum is above 8."
@@ -413,10 +443,19 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
             { do: 'Variance = 12 × 1/12 = 1, so σ = 1.', why: 'Variances of independent terms add.' },
             { do: '8 is z = (8 − 6)/1 = 2. P(z > 2) ≈ 0.023.', why: 'The sum is close to Gaussian by the central limit theorem.' },
           ]}
-          answer={<p>Mean 6, σ = 1, and about a 2.3% chance of exceeding 8. Old random number libraries made Gaussian numbers exactly this way.</p>}
+          answer={<p>Mean 6, σ = 1, and about a 2.3% chance of exceeding 8. Old random number libraries used this very sum, minus 6, as a quick approximate Gaussian with mean 0 and σ = 1.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="clt"
+            label="Sums of n draws against the Gaussian"
+            caption="Bars: 10,000 seeded sums of n draws from the chosen distribution, shifted by nμ and divided by σ√n. Curve: the standard Gaussian. The figure opens on Exponential at n = 1: the bars are lopsided, with skewness 2.03. Step n up to 30: the bars settle on the curve and the skewness falls to 0.36. Uniform gets there faster because it starts symmetric."
+          >
+            <SnClt />
+          </Figure>
+
           <Takeaway>
             A sum of n independent, identically distributed terms with finite
             variance is close to Gaussian, with mean nμ and standard
@@ -443,16 +482,17 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
         id="part-boltzmann"
         index={5}
         eyebrow="Boltzmann and Gibbs"
-        title="Temperature sets the probability of every energy level"
-        lede="A system in contact with its surroundings does not sit in one state. Temperature decides how likely each state is."
+        title="Temperature sets the odds of every level"
+        lede="Does a qubit cooled to 20 mK start in |0⟩ every time? A system in contact with its surroundings does not sit in one state. Temperature decides how likely each state is."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Put a small system, such as a qubit, in contact with a large one
             at temperature T, such as the metal plate it is mounted on. After
             a while they reach thermal equilibrium: the averages stop
-            changing. The system is then in state i, with energy E<sub>i</sub>,
+            changing. The system is then in state i, with energy E<sub>i</sub>,{' '}
             with the Boltzmann probability
           </p>
           <MathText value="p_i \;=\; \frac{e^{-E_i/kT}}{Z}, \qquad Z \;=\; \sum_i e^{-E_i/kT}" display />
@@ -475,18 +515,18 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
             photon number sums a geometric series:
           </p>
           <MathText value="\langle n \rangle \;=\; \frac{1}{e^{hf/kT} - 1}" display />
+          <p>
+            Fig. 5 opens at 100 mK: hf/kT reads 2.40, Z reads 1.100 and ⟨n⟩
+            reads 0.100. Predict what halving the temperature does to ⟨n⟩:
+            does it halve, or fall much further? Choose 50 mK. hf/kT doubles
+            to 4.80 and ⟨n⟩ falls to 0.008, more than ten times lower,
+            because the Boltzmann factor is exponential. Choose 1 K and Z
+            reads 4.687: the photons spread over many levels. The worked
+            example below does the same sum for a qubit, which has only two
+            levels.
+          </p>
         </Prose>
 
-        <Figure
-          id="boltzmann"
-          label="Thermal populations of a 5 GHz resonator"
-          caption="The ladder of a 5 GHz resonator: level n holds n photons. Each bar is the probability exp(−n hf/kT)/Z of that level. At 20 mK hf/kT is 12.0 and the bottom level holds everything. At 100 mK the first level holds 0.083 and the mean photon number is 0.100. By 1 K many levels share the probability and the mean is 3.7."
-        >
-          <SnBoltzmann />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="A qubit at 20 mK and at room temperature"
           question="A qubit at f = 5 GHz is in equilibrium at 20 mK. What is the probability it is in its excited state? What would it be at 300 K?"
@@ -498,8 +538,17 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
           ]}
           answer={<p>At 20 mK the qubit starts in |0⟩ all but 6 times in a million. At room temperature it would be a fair coin, and useless as a qubit.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="boltzmann"
+            label="Thermal populations of a 5 GHz resonator"
+            caption="The ladder of a 5 GHz resonator: level n holds n photons. Each bar is the probability exp(−n hf/kT)/Z of that level. At 20 mK hf/kT is 12.0 and the bottom level holds everything. At 100 mK the first level holds 0.083 and the mean photon number is 0.100. By 1 K many levels share the probability and the mean is 3.7."
+          >
+            <SnBoltzmann />
+          </Figure>
+
           <Takeaway>
             p = exp(−E/kT)/Z. A qubit is cold when kT is well below hf: for
             5 GHz, hf/k = 0.240 K, so the qubit must sit far below that, in a
@@ -528,10 +577,11 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
         id="part-fluctuations"
         index={6}
         eyebrow="Thermal fluctuations"
-        title="Equipartition, and the noise in every resistor"
-        lede="Temperature is not only an average energy. It is a fluctuation, and in a circuit it shows up as a noise voltage."
+        title="Equipartition, and noise in every resistor"
+        lede="Where does a voltage come from across a resistor that carries no current? Temperature is not only an average energy. It is a fluctuation, and in a circuit it shows up as a noise voltage."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             When kT is much larger than the level spacing, the levels act like
@@ -561,18 +611,17 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
             bandwidth Δf. The formula is the classical limit, which holds
             while hf is well below kT for every frequency in the band.
           </p>
+          <p>
+            Fig. 6 opens at 300 K in 1 MHz: V<sub>rms</sub> reads 0.91 µV,
+            the answer of the worked example below. Predict the 4 K reading
+            before you choose it: V<sub>rms</sub> goes as √T, so about
+            √(4/300) of 0.91 µV. Choose 4 K and read 0.11 µV. Choose 20 mK and
+            read 7.4 nV, more than a hundred times below room temperature.
+            This is the noise the cold stages in{' '}
+            <LessonLink id="cryogenics_and_control" /> keep away from the chip.
+          </p>
         </Prose>
 
-        <Figure
-          id="johnson"
-          label="Johnson noise across 50 Ω"
-          caption="One seeded trace of Gaussian noise, scaled to the rms voltage √(4kTRΔf) for a 50 Ω resistor, on a fixed scale of ±30 µV. The shaded band is ± one rms. At 300 K in 1 MHz the rms is 0.91 µV. Cool to 4 K and it drops to 0.11 µV. Widen the band to 100 MHz and it grows ten times, to 9.1 µV."
-        >
-          <SnJohnson />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Noise in a 50 Ω line"
           question="Find the Johnson noise of a 50 Ω resistor at 300 K over a 1 MHz bandwidth, and at 4 K."
@@ -583,8 +632,17 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
           ]}
           answer={<p>0.91 µV at room temperature, 0.11 µV at 4 K. Qubit control lines pass through cold attenuators for this reason: a warm 50 Ω source would send its thermal noise down to the chip.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="johnson"
+            label="Johnson noise across 50 Ω"
+            caption="One seeded trace of Gaussian noise, scaled to the rms voltage √(4kTRΔf) for a 50 Ω resistor, on a fixed scale of ±30 µV. The shaded band is ± one rms. At 300 K in 1 MHz the rms is 0.91 µV. Cool to 4 K and it drops to 0.11 µV. Widen the band to 100 MHz and it grows ten times, to 9.1 µV."
+          >
+            <SnJohnson />
+          </Figure>
+
           <Takeaway>
             Equipartition: ½kT per quadratic term when kT ≫ hf. Johnson noise:
             V rms = √(4kTRΔf), Gaussian, growing as √T, √R and √Δf.
@@ -610,8 +668,8 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
         id="part-noise"
         index={7}
         eyebrow="Characterising noise"
-        title="Which noise do you have, and how long should you average?"
-        lede="Two noise records can have the same spread and behave completely differently when you average them. Two tools tell them apart."
+        title="Which noise, and how long to average?"
+        lede="Two noise records have the same spread. Which one gets better if you average longer? Two tools tell them apart."
       >
         <Split>
         <Prose>
@@ -631,6 +689,27 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
             three are straight lines of slope 0, −1 and −2.
           </p>
           <p>
+            Fig. 7 opens on White: Fitted slope reads −0.04 against an Ideal
+            of 0. Before you choose Flicker (1/f), look at the trace and
+            predict whether you could tell it from white noise by eye. Choose
+            it and the slope reads −1.11; choose Random walk and it reads
+            −1.99. The traces can look alike at a glance; the slopes cannot.
+          </p>
+        </Prose>
+
+        <Figure
+          id="spectrum"
+          label="Three noises and their spectra"
+          caption="Choose a noise kind. Top: the first 512 seconds of one seeded record of 4,096 readings. Bottom: its power spectral density on log axes, with the fitted slope dashed. White fits a slope of −0.04, close to 0. Flicker fits −1.11 and the random walk −1.99. The traces look alike at a glance; the slopes do not."
+        >
+          <SnSpectrum />
+        </Figure>
+        </Split>
+
+        <Split>
+        <div>
+        <Prose>
+          <p>
             The second tool asks the practical question directly. Average the
             record over blocks of length τ, and compare each block average
             with the next. The Allan deviation is
@@ -644,18 +723,17 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
             standard deviation cannot show this, because for drifting noise it
             keeps growing with the length of the record.
           </p>
+          <p>
+            Fig. 8 opens on Qubit drift: At τ = 1 s reads 2.01 kHz and Lowest
+            reads 0.232 kHz at 128 s, the point the worked example below
+            estimates by hand. Before you choose the pure noises, predict
+            which one rises from the very first point. Choose White: Fitted slope, 4
+            to 256 s reads −0.53, against an Ideal of −0.5. Flicker reads
+            −0.06, flat. Random walk reads 0.44: it rises from τ = 1 s, so
+            for it the shortest average is the best one.
+          </p>
         </Prose>
 
-        <Figure
-          id="spectrum"
-          label="Three noises and their spectra"
-          caption="Choose a noise kind. Top: the first 512 seconds of one seeded record of 4,096 readings. Bottom: its power spectral density on log axes, with the fitted slope dashed. White fits a slope of −0.04, close to 0. Flicker fits −1.11 and the random walk −1.99. The traces look alike at a glance; the slopes do not."
-        >
-          <SnSpectrum />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="How long to average a drifting qubit"
           question="A qubit frequency is measured once a second by a Ramsey experiment. Each reading has white noise of 2 kHz, and the frequency also wanders as a random walk of 0.02 kHz a second. Roughly how long should you average?"
@@ -667,6 +745,7 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
           ]}
           answer={<p>Average for about 3 minutes. The seeded record in Fig. 8 bottoms out at 0.232 kHz at τ = 128 s, the closest point it computes. Averaging longer makes the estimate worse.</p>}
         />
+        </div>
 
         <Rail>
           <Figure
@@ -706,8 +785,8 @@ export default function StatisticsNoiseChapter({ page = 0 }) {
         id="part-recap"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
-        lede="Seven claims, each next to the rule or the figure that supports it."
+        title="Every claim, and what it rests on"
+        lede="Can you name the rule or figure behind each claim before you read it? Seven claims, each next to its support."
       >
         <Split>
         <div className="fig-nm-recap">

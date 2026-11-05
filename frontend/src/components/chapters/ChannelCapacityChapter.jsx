@@ -114,7 +114,7 @@ export default function ChannelCapacityChapter({ page = 0 }) {
         index={1}
         eyebrow="Capacity"
         title="The best rate a noisy channel allows"
-        lede="Capacity is a number in bits per use. Below it, codes make errors as rare as you like. Above it, no code can."
+        lede="How fast can you send through a noisy channel with errors as rare as you like? That rate is the capacity, in bits per use. Below it codes succeed; above it none can."
       >
         <Split>
         <Prose>
@@ -141,6 +141,11 @@ export default function ChannelCapacityChapter({ page = 0 }) {
             The function h is the binary entropy. Every capacity in this
             lesson has the same shape: a perfect channel gives a whole unit,
             and the noise subtracts an entropy.
+          </p>
+          <p>
+            Drag f in Fig. 1 and watch C fall from 1 at f = 0 to 0 at f = ½,
+            then climb again. Before you pass ½, predict whether a channel
+            that flips almost every bit is useless or not.
           </p>
         </Prose>
 
@@ -193,7 +198,7 @@ export default function ChannelCapacityChapter({ page = 0 }) {
         index={2}
         eyebrow="Classical bits, quantum channel"
         title="The Holevo quantity of a channel's outputs"
-        lede="To send bits through a quantum channel, Alice encodes each symbol as a state. The Holevo quantity of what arrives sets the rate."
+        lede="A qubit holds a continuum of states, so how many classical bits can Alice push through a quantum channel? The Holevo quantity of what arrives sets the ceiling."
       >
         <Split>
         <Prose>
@@ -225,12 +230,17 @@ export default function ChannelCapacityChapter({ page = 0 }) {
             uses at once, C = lim χ(N<sup>⊗n</sup>)/n. For every channel in
             this lesson except amplitude damping, C = χ(N) is proved.
           </p>
+          <p>
+            Drag θ in Fig. 2 and watch χ grow as the two outputs swing apart;
+            at θ = 90°, the states |0⟩ and |+⟩, it reads 0.286. Predict which
+            angle makes the outputs easiest for Bob to tell apart.
+          </p>
         </Prose>
 
         <Figure
           id="holevo"
           label="χ of a two-state code through a depolarising channel"
-          caption="Alice sends |0⟩ or a second state at angle θ, each half the time. Open circles are the inputs; filled ones are the outputs, pulled in to the dashed circle by the channel. The cyan dot is the average output. Drag θ. At p = 0.2 and θ = 90° (|0⟩ and |+⟩), χ = 0.286. At θ = 180° (|0⟩ and |1⟩) the outputs are as far apart as possible and the average is at the centre: χ = 0.531, the best."
+          caption="Alice sends |0⟩ or a second state at angle θ, each half the time. Open circles are the inputs; filled ones are the outputs, pulled in to the dashed circle by the channel. The dot between them is the average output. Drag θ. At p = 0.2 and θ = 90° (|0⟩ and |+⟩), χ = 0.286. At θ = 180° (|0⟩ and |1⟩) the outputs are as far apart as possible and the average is at the centre: χ = 0.531, the best."
         >
           <CapHolevo />
         </Figure>
@@ -277,7 +287,7 @@ export default function ChannelCapacityChapter({ page = 0 }) {
         index={3}
         eyebrow="Four channels"
         title="How many bits each channel carries"
-        lede="Three channels have a formula. The fourth, amplitude damping, needs a search, and its best code is not the obvious one."
+        lede="Does every channel cost the same, and is the obvious basis always the best code? Three channels have a one-line formula; the fourth, amplitude damping, does not."
       >
         <Split>
         <Prose>
@@ -314,12 +324,17 @@ export default function ChannelCapacityChapter({ page = 0 }) {
             which King proved additivity in 2002, and erasure is additive
             directly. For amplitude damping, χ is the product-state rate.
           </p>
+          <p>
+            Drag the strength to 0.5 in Fig. 3 and read the four curves:
+            dephasing 1, erasure 0.5, depolarising 0.189, amplitude damping
+            0.472. Predict which channel keeps the most as the noise climbs.
+          </p>
         </Prose>
 
         <Figure
           id="classical"
           label="Classical capacity of four channels"
-          caption="χ against the channel strength p, ε or γ. Dashed grey: dephasing, flat at 1. Black: erasure, the straight line 1 − ε. Blue: depolarising, 1 − h(p/2). Cyan: amplitude damping. Drag the strength. At 0.5 the four are 1, 0.5, 0.189 and 0.472."
+          caption="χ against the channel strength p, ε or γ. The flat line at 1 is dephasing; the straight line 1 − ε is erasure; the curve 1 − h(p/2) is depolarising; the lowest curve is amplitude damping. Drag the strength. At 0.5 the four are 1, 0.5, 0.189 and 0.472."
         >
           <CapClassical />
         </Figure>
@@ -363,8 +378,8 @@ export default function ChannelCapacityChapter({ page = 0 }) {
         id="part-coherent-information"
         index={4}
         eyebrow="Sending qubits"
-        title="Coherent information: what Bob holds minus what the environment holds"
-        lede="To send a qubit is to keep its entanglement with a reference intact. The rate is set by how much more Bob holds than the environment."
+        title="Coherent information sets the qubit rate"
+        lede="Sending a qubit is not sending a bit, so what sets its rate? The answer is how much more Bob holds than the environment does."
       >
         <Split>
         <Prose>
@@ -394,17 +409,22 @@ export default function ChannelCapacityChapter({ page = 0 }) {
           </p>
           <MathText value="Q \;=\; \lim_{n\to\infty} \frac{1}{n} \max_{\rho} I_c\big(\rho, N^{\otimes n}\big)" display />
           <p>
-            One use gives the lower bound Q<sub>1</sub> = max I<sub>c</sub>.
+            One use gives the lower bound Q<sub>1</sub> = max I<sub>c</sub>.{' '}
             The erasure channel is a clean example. With probability ε the
             qubit goes to E and Bob receives a flag. Feed it half of a Bell
             pair, so S(ρ) = 1.
+          </p>
+          <p>
+            Drag ε in Fig. 4 and watch S(B) and S(E) climb together while
+            their gap Ic shrinks; at ε = 0.25 they read 1.561 and 1.061.
+            Predict the ε where the two entropy curves meet.
           </p>
         </Prose>
 
         <Figure
           id="erasure"
           label="Coherent information of the erasure channel"
-          caption="The input is half of a Bell pair. Blue: S(B), Bob's entropy. Dashed: S(E), the environment's. Cyan: their difference, Ic = 1 − 2ε. Drag ε. At 0.25, S(B) = 1.561 and S(E) = 1.061, so Ic = 0.5. At ε = ½ the two curves meet and Ic = 0."
+          caption="The input is half of a Bell pair. The solid curve is S(B), Bob's entropy; the dashed curve is S(E), the environment's; the third curve is their difference, Ic = 1 − 2ε. Drag ε. At 0.25, S(B) = 1.561 and S(E) = 1.061, so Ic = 0.5. At ε = ½ the two entropy curves meet and Ic = 0."
         >
           <CapErasure />
         </Figure>
@@ -448,8 +468,8 @@ export default function ChannelCapacityChapter({ page = 0 }) {
         id="part-quantum-capacity"
         index={5}
         eyebrow="Quantum capacity"
-        title="When one use tells the whole story, and when the answer is zero"
-        lede="For some channels the one-use number is the capacity. For others no-cloning forces the capacity to zero. Between them is a gap nobody has closed."
+        title="When quantum capacity is one use, or zero"
+        lede="When does one use of a channel tell you its whole quantum capacity, and when does no-cloning force that capacity to zero? Between them is a gap nobody has closed."
       >
         <Split>
         <Prose>
@@ -487,12 +507,18 @@ export default function ChannelCapacityChapter({ page = 0 }) {
             is open, and codes over many uses are known to beat the hashing
             bound slightly.
           </p>
+          <p>
+            Drag the strength in Fig. 5 and watch each Q curve reach zero:
+            amplitude damping at γ = ½, erasure at ε = ½. The depolarising
+            curve is dashed because it is a lower bound, not the answer.
+            Predict which channel&apos;s Q dies first.
+          </p>
         </Prose>
 
         <Figure
           id="quantum"
           label="Quantum capacity of four channels"
-          caption="Q against strength. Grey: dephasing, 1 − h(p), drawn to p = ½. Black: erasure, 1 − 2ε. Cyan: amplitude damping, zero from γ = ½. Dashed blue: the hashing bound for depolarising, a lower bound only. The shaded band, from 0.252 to 1/3, is where the depolarising Q is unknown; from 1/3 it is exactly zero."
+          caption="Q against strength. The curve 1 − h(p) is dephasing, drawn to p = ½; the straight line 1 − 2ε is erasure; the curve reaching zero at γ = ½ is amplitude damping; the dashed curve is the hashing bound for depolarising, a lower bound only. The shaded band, from 0.252 to 1/3, is where the depolarising Q is unknown; from 1/3 it is exactly zero."
         >
           <CapQuantum />
         </Figure>
@@ -539,8 +565,8 @@ export default function ChannelCapacityChapter({ page = 0 }) {
         id="part-assisted"
         index={6}
         eyebrow="Entanglement and secrecy"
-        title="Capacity with shared entanglement, and private capacity"
-        lede="If Alice and Bob already share entangled pairs, the same channel carries more classical bits. If they want secrecy, a third capacity applies."
+        title="Capacity with entanglement, and in secret"
+        lede="If Alice and Bob already share entangled pairs, how much more can the same noisy channel carry? And if they want secrecy, a third capacity applies."
       >
         <Split>
         <Prose>
@@ -570,12 +596,17 @@ export default function ChannelCapacityChapter({ page = 0 }) {
             capacity that <LessonLink id="quantum_key_distribution" /> aims
             at. For a degradable channel, P = Q.
           </p>
+          <p>
+            Pick the depolarising channel in Fig. 6 and drag to p = 0.2: the
+            three curves read CE 1.152, C 0.531, Q at least 0.152. Predict
+            whether shared entanglement helps more or less as the noise grows.
+          </p>
         </Prose>
 
         <Figure
           id="three"
           label="Three capacities of one channel"
-          caption="Pick a channel and drag its strength. Black: CE. Blue: C. Cyan: Q, dashed for depolarising where it is only a lower bound. At depolarising p = 0.2 they are 1.152, 0.531 and at least 0.152. Each curve starts at its noiseless value: 2, 1 and 1."
+          caption="Pick a channel and drag its strength. The top curve is CE, the middle is C, and the lowest is Q (dashed for depolarising, where it is only a lower bound). At depolarising p = 0.2 they are 1.152, 0.531 and at least 0.152. Each curve starts at its noiseless value: 2, 1 and 1."
         >
           <CapThree />
         </Figure>
@@ -620,8 +651,8 @@ export default function ChannelCapacityChapter({ page = 0 }) {
         id="part-loss"
         index={7}
         eyebrow="Networks"
-        title="Loss in fibre, and the bound repeaters must beat"
-        lede="A photon in fibre is lost with a probability that grows exponentially with length. The capacity of such a line has a simple bound, and it falls just as fast."
+        title="Loss in fibre, and the bound to beat"
+        lede="A fibre loses photons exponentially with its length, so how fast can a direct link still send without a repeater? The bound is simple, and it falls just as fast."
       >
         <Split>
         <Prose>
@@ -651,6 +682,11 @@ export default function ChannelCapacityChapter({ page = 0 }) {
             That station is a quantum repeater: see{' '}
             <LessonLink id="quantum_repeaters" /> and{' '}
             <LessonLink id="quantum_networking" />.
+          </p>
+          <p>
+            Drag the length in Fig. 7 from 100 km, where the bound is 0.0145
+            per use, out to 300 km, where it is 1.44 × 10<sup>−6</sup>. Predict
+            how much the bound costs you when a 100 km link is doubled to 200.
           </p>
         </Prose>
 
@@ -704,7 +740,7 @@ export default function ChannelCapacityChapter({ page = 0 }) {
         id="part-recap"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Seven claims, each next to the rule or the figure that supports it."
       >
         <Split>

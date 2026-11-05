@@ -92,17 +92,17 @@ export default function CostLadder() {
       </table>
 
       <p className="fig11-verdict is-warn">
-        The readout grows like n squared and the kickbacks grow like 2^n. Every
+        The readout grows like n squared and the kickbacks grow like 2<sup>n</sup>. Every
         counting qubit you add doubles the total amount of work U has to do, so
         the depth of the circuit, not the width, is what limits the precision on
         real hardware.
       </p>
 
       <p className="fig11-note">
-        This is only fatal when U^(2^j) has to be built by repeating U. When the
+        This is only fatal when U<sup>2<sup>j</sup></sup> has to be built by repeating U. When the
         power has a short circuit of its own the doubling is free, and that is
         the case in the one application everybody quotes: in Shor's algorithm U
-        is multiplication modulo N, and U^(2^j) is multiplication by a constant
+        is multiplication modulo N, and U<sup>2<sup>j</sup></sup> is multiplication by a constant
         that can be squared classically before the circuit is ever written.
       </p>
     </div>

@@ -134,7 +134,7 @@ export default function TransmittersChapter({ page = 0 }) {
             copy of itself, in the same direction and with the same phase.
             Mirrors at the ends keep feeding the light back. The result is a
             narrow beam and a line far narrower than a picometre. The physics
-            of a single emitter driven by light is in
+            of a single emitter driven by light is in{' '}
             <LessonLink id="light_matter_interaction" />.
           </p>
           <p>
@@ -222,7 +222,7 @@ export default function TransmittersChapter({ page = 0 }) {
             with V the active volume and τ<sub>n</sub> the carrier lifetime.
             Above threshold the carrier density stops rising: it is clamped
             at N<sub>th</sub>. Every extra electron per second then makes one
-            more photon per second in the mode, and a fraction η<sub>0</sub>
+            more photon per second in the mode, and a fraction η<sub>0</sub>{' '}
             of them leaves through the output facet. The output power is a
             straight line, the <b>LI curve</b>:
           </p>
@@ -477,7 +477,7 @@ export default function TransmittersChapter({ page = 0 }) {
           <p>
             <b>External modulation</b> keeps the laser on and modulates the
             light afterwards. The workhorse is the <b>Mach-Zehnder
-            modulator</b>: the interferometer of <LessonLink id="optical_bench" />
+            modulator</b>: the interferometer of <LessonLink id="optical_bench" />{' '}
             built in lithium niobate or silicon, with electrodes that shift
             the phase of the arms by a voltage V. The output power is
           </p>
@@ -650,7 +650,7 @@ export default function TransmittersChapter({ page = 0 }) {
           </p>
           <p>
             The strength of the noise is set by the <b>SNR</b>, here the
-            symbol energy over the noise spectral density, E<sub>s</sub>/N<sub>0</sub>,
+            symbol energy over the noise spectral density, E<sub>s</sub>/N<sub>0</sub>,{' '}
             in decibels. The chance a Gaussian goes more than x standard
             deviations to one side is the tail function Q(x). With it the
             symbol error rates are

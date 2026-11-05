@@ -466,7 +466,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
             stretch at all.
           </p>
           <p>
-            Fig. 5 opens on z = 2e<sup>i30°</sup> and w = 1.5e<sup>i60°</sup>.
+            Fig. 5 opens on z = 2e<sup>i30°</sup> and w = 1.5e<sup>i60°</sup>.{' '}
             Work out the product in your head first: lengths 2 × 1.5, angles
             30° + 60°. The readout agrees: zw = 0.000 + 3.000i, length 3.000,
             angle 90.0°. Now set Angle of w to 150°. The angle reads 180.0°,
@@ -534,7 +534,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
           <p>
             It keeps the real part and changes the sign of the imaginary part.
             On the plane that is a reflection in the real axis: the same
-            length, the opposite angle. In polar form the conjugate of r e<sup>iθ</sup>
+            length, the opposite angle. In polar form the conjugate of r e<sup>iθ</sup>{' '}
             is r e<sup>−iθ</sup>. Physics books often write z* for the conjugate; it is
             the same thing.
           </p>
@@ -631,7 +631,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
             different things you could do to a state.
           </p>
           <p>
-            A global phase multiplies every amplitude by the same e<sup>iθ</sup>.
+            A global phase multiplies every amplitude by the same e<sup>iθ</sup>.{' '}
             Each length is unchanged, so |e<sup>iθ</sup>α|² = |α|² and every probability is
             unchanged. In fact no measurement at all can detect a global
             phase, so states that differ only by one are treated as the same
@@ -687,7 +687,7 @@ export default function ComplexNumbersChapter({ page = 0 }) {
 
         <Rail>
           <Takeaway>
-            A global phase multiplies every amplitude by the same e<sup>iθ</sup>
+            A global phase multiplies every amplitude by the same e<sup>iθ</sup>{' '}
             and changes no probability. A relative phase changes the angle between
             amplitudes, and a later gate can turn it into a change of
             probability.

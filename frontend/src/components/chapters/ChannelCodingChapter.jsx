@@ -111,7 +111,7 @@ export default function ChannelCodingChapter({ page = 0 }) {
         index={1}
         eyebrow="Source codes"
         title="Writing symbols as bits"
-        lede="A code gives each symbol a string of bits. A good one is short on average and can be read back without help."
+        lede="How do you turn a stream of symbols into bits that stay short on average and can still be read back without any separators?"
       >
         <Split>
         <Prose>
@@ -139,13 +139,20 @@ export default function ChannelCodingChapter({ page = 0 }) {
             Short codewords use up room. Draw the codewords as nodes of a
             binary tree, 0 to the left and 1 to the right. A codeword of
             length l blocks every node below it, a fraction 2<sup>−l</sup> of
-            the tree. This gives the Kraft inequality: lengths l<sub>1</sub>,
+            the tree. This gives the Kraft inequality: lengths l<sub>1</sub>,{' '}
             l<sub>2</sub>, and so on can belong to a prefix code if and only
             if
           </p>
           <MathText value="\sum_i 2^{-l_i} \le 1" display />
+          <p>
+            Fig. 1 opens on the Prefix code 0, 10, 110, 111, whose Kraft sum
+            reads 1.000. Before you switch the Code chip to Not prefix, decide
+            what that sum should do. It jumps to 1.500 and Prefix free turns to
+            no, because two of the codewords are now just 0 and 1.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="tree"
           label="Three codes on one tree"
@@ -153,22 +160,7 @@ export default function ChannelCodingChapter({ page = 0 }) {
         >
           <CcCodeTree />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="A prefix code for an uneven source"
-          question="A source emits A, B, C, D with probabilities ½, ¼, ⅛, ⅛. Check the code 0, 10, 110, 111, and compare its average length with the 2 bits of the fixed-length code."
-          steps={[
-            { do: 'No codeword starts another: 0 is not the start of 10, 110 or 111, and 10 is not the start of 110 or 111.', why: 'The prefix property.' },
-            { do: 'Kraft sum = ½ + ¼ + ⅛ + ⅛ = 1.', why: 'Lengths 1, 2, 3, 3.' },
-            { do: 'L = ½ × 1 + ¼ × 2 + ⅛ × 3 + ⅛ × 3 = 1.75 bits.', why: 'L = Σ p(x) l(x).' },
-            { do: 'H = ½ × 1 + ¼ × 2 + ⅛ × 3 + ⅛ × 3 = 1.75 bits.', why: 'Here each −log₂ p(x) equals l(x).' },
-          ]}
-          answer={<p>The code is prefix free and averages 1.75 bits per symbol, 12.5% less than 2 bits. It also equals the entropy, which part 02 shows is the best any code can do.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             A prefix code can be read without separators. Lengths l work for
             a prefix code exactly when Σ 2⁻ˡ ≤ 1.
@@ -180,6 +172,18 @@ export default function ChannelCodingChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="A prefix code for an uneven source"
+          question="A source emits A, B, C, D with probabilities ½, ¼, ⅛, ⅛. Check the code 0, 10, 110, 111, and compare its average length with the 2 bits of the fixed-length code."
+          steps={[
+            { do: 'No codeword starts another: 0 is not the start of 10, 110 or 111, and 10 is not the start of 110 or 111.', why: 'The prefix property.' },
+            { do: 'Kraft sum = ½ + ¼ + ⅛ + ⅛ = 1.', why: 'Lengths 1, 2, 3, 3.' },
+            { do: 'L = ½ × 1 + ¼ × 2 + ⅛ × 3 + ⅛ × 3 = 1.75 bits.', why: 'L = Σ p(x) l(x).' },
+            { do: 'H = ½ × 1 + ¼ × 2 + ⅛ × 3 + ⅛ × 3 = 1.75 bits.', why: 'Here each −log₂ p(x) equals l(x).' },
+          ]}
+          answer={<p>The code is prefix free and averages 1.75 bits per symbol, 12.5% less than 2 bits. It also equals the entropy, which part 02 shows is the best any code can do.</p>}
+        />
 
         <SelfCheck
           question="Can three symbols have prefix codewords of lengths 1, 1 and 2?"
@@ -195,7 +199,7 @@ export default function ChannelCodingChapter({ page = 0 }) {
         index={2}
         eyebrow="Typical sequences"
         title="Why a source compresses to its entropy"
-        lede="Among all long strings a source could produce, it almost always produces one from a small set, and that set has about 2 to the power nH members."
+        lede="Why can a long message be squeezed to a size set by its entropy, and no smaller? Because a source almost always emits one string from a small set, with about 2 to the power nH members."
       >
         <Split>
         <Prose>
@@ -206,7 +210,7 @@ export default function ChannelCodingChapter({ page = 0 }) {
             numbers from <LessonLink id="probability_for_quantum" />.
           </p>
           <p>
-            A string with exactly np ones has probability 2<sup>−nh(p)</sup>,
+            A string with exactly np ones has probability 2<sup>−nh(p)</sup>,{' '}
             where h(p) is the binary entropy. Call a string typical when its
             probability is within a factor 2<sup>±nε</sup> of that value, for
             a small ε. The asymptotic equipartition property (AEP) says that
@@ -231,31 +235,23 @@ export default function ChannelCodingChapter({ page = 0 }) {
             a codeword, and the error then stays large however long the
             message.
           </p>
+          <p>
+            Fig. 2 opens at n = 100, where the typical set holds P(typical) =
+            0.382. Before you raise the flip count to 1,000, predict whether
+            that fraction climbs or falls. It climbs to 0.898, and the count of
+            typical strings reads log₂ = 510.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="typical"
           label="The typical set of a biased coin"
-          caption="The bars give the probability of k ones in n flips with P(1) = 0.1, against k/n. Cyan bars are the typical strings, within ε = 0.05 of h(0.1) per flip. At n = 100 they hold 0.382 of the probability; at n = 1,000 they hold 0.898. At n = 1,000 there are about 2 to the power 510 of them, out of 2 to the power 1,000 strings in all."
+          caption="The bars give the probability of k ones in n flips with P(1) = 0.1, against k/n. The highlighted bars are the typical strings, within ε = 0.05 of h(0.1) per flip. At n = 100 they hold 0.382 of the probability; at n = 1,000 they hold 0.898. At n = 1,000 there are about 2 to the power 510 of them, out of 2 to the power 1,000 strings in all."
         >
           <CcTypical />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Compressing 1,000 coin flips"
-          question="A coin gives 1 with probability 0.1. How many bits does it take to store 1,000 flips, and what does the typical set at ε = 0.05 look like?"
-          steps={[
-            { do: 'h(0.1) = −0.1 log₂ 0.1 − 0.9 log₂ 0.9 = 0.469 bits.', why: 'The entropy per flip.' },
-            { do: 'nH = 1,000 × 0.469 = 469 bits.', why: 'The source coding theorem.' },
-            { do: 'Typical strings have 85 to 115 ones. There are about 2 to the power 510 of them, under the bound n(H + ε) = 519.', why: 'Counted exactly in Fig. 2.' },
-            { do: 'They hold 0.898 of the probability.', why: 'The AEP: this tends to 1 as n grows.' },
-          ]}
-          answer={<p>About 469 bits are enough, against 1,000 stored raw. A practical code reaches close to this with blocks of flips, as part 03 shows.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             n symbols from a source of entropy H are almost always one of
             about 2 to the power nH typical strings. So they compress to about
@@ -268,6 +264,18 @@ export default function ChannelCodingChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Compressing 1,000 coin flips"
+          question="A coin gives 1 with probability 0.1. How many bits does it take to store 1,000 flips, and what does the typical set at ε = 0.05 look like?"
+          steps={[
+            { do: 'h(0.1) = −0.1 log₂ 0.1 − 0.9 log₂ 0.9 = 0.469 bits.', why: 'The entropy per flip.' },
+            { do: 'nH = 1,000 × 0.469 = 469 bits.', why: 'The source coding theorem.' },
+            { do: 'Typical strings have 85 to 115 ones. There are about 2 to the power 510 of them, under the bound n(H + ε) = 519.', why: 'Counted exactly in Fig. 2.' },
+            { do: 'They hold 0.898 of the probability.', why: 'The AEP: this tends to 1 as n grows.' },
+          ]}
+          answer={<p>About 469 bits are enough, against 1,000 stored raw. A practical code reaches close to this with blocks of flips, as part 03 shows.</p>}
+        />
 
         <SelfCheck
           question="By how much can 1,000 flips of a fair coin be compressed?"
@@ -283,7 +291,7 @@ export default function ChannelCodingChapter({ page = 0 }) {
         index={3}
         eyebrow="Huffman coding"
         title="The shortest prefix code for a known source"
-        lede="Merge the two least likely symbols, repeat, and read the codewords off the merges."
+        lede="What is the shortest prefix code for a source whose symbol frequencies you already know? Merge the two least likely symbols, repeat, and read the codewords off the merges."
       >
         <Split>
         <Prose>
@@ -310,8 +318,15 @@ export default function ChannelCodingChapter({ page = 0 }) {
             Coding blocks of k symbols at a time shrinks it to at most 1/k
             bits per symbol.
           </p>
+          <p>
+            Fig. 3 opens on the Skewed source, where L sits just 0.054 bit above
+            H. Switch the Source chip to Peaked and watch the gap L − H open to
+            0.402, the widest of the four, because its 0.85 symbol still has to
+            spend a whole bit.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="huffman"
           label="Huffman's code for four sources"
@@ -319,9 +334,19 @@ export default function ChannelCodingChapter({ page = 0 }) {
         >
           <CcHuffman />
         </Figure>
+
+          <Takeaway>
+            Huffman merges the two least likely nodes until one is left. It is
+            the best prefix code, and H ≤ L &lt; H + 1.
+          </Takeaway>
+
+          <Trap
+            claim="Huffman's code always reaches the entropy."
+            truth="Only when every probability is a power of ½. For 0.85, 0.05, 0.05, 0.05 it averages 1.25 bits against H = 0.848, because no codeword can be shorter than 1 bit."
+          />
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="Huffman's code for 0.4, 0.3, 0.2, 0.1"
           question="Build Huffman's code for A, B, C, D with probabilities 0.4, 0.3, 0.2, 0.1, and compare its average length with H."
@@ -334,19 +359,6 @@ export default function ChannelCodingChapter({ page = 0 }) {
           ]}
           answer={<p>L = 1.9 bits, 0.054 above H = 1.846 and well inside H + 1. Which branch is labelled 0 is a free choice; a different choice gives other codewords of the same lengths.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            Huffman merges the two least likely nodes until one is left. It is
-            the best prefix code, and H ≤ L &lt; H + 1.
-          </Takeaway>
-
-          <Trap
-            claim="Huffman's code always reaches the entropy."
-            truth="Only when every probability is a power of ½. For 0.85, 0.05, 0.05, 0.05 it averages 1.25 bits against H = 0.848, because no codeword can be shorter than 1 bit."
-          />
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="What does Huffman's code do for four equally likely symbols?"
@@ -362,7 +374,7 @@ export default function ChannelCodingChapter({ page = 0 }) {
         index={4}
         eyebrow="Noisy channels"
         title="What goes in is not always what comes out"
-        lede="A channel is described by the probability of each output for each input. Two simple channels cover most of the ideas."
+        lede="How do you describe a line that sometimes corrupts what you send? By the probability of each output for each input. Two simple channels cover most of the ideas."
       >
         <Split>
         <Prose>
@@ -393,31 +405,23 @@ export default function ChannelCodingChapter({ page = 0 }) {
             only uncertainty is whether the bit flipped. With a uniform input,
             Y is uniform too, so H(Y) = 1 and I(X;Y) = 1 − h(p).
           </p>
+          <p>
+            Fig. 4 opens at p = ε = 0.10. Before you drag the slider to 0.5,
+            predict which channel goes dead. The BSC capacity falls to 0.000,
+            because its output stops depending on the input, while the BEC still
+            reads 0.500: an erasure says which bits were lost, a flip does not.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="channels"
           label="The binary symmetric and erasure channels"
-          caption="Each line is a possible path from input to output, drawn thicker when more likely. Left, the BSC: a bit crosses with probability 1 − p and flips with probability p (cyan). Right, the BEC: a bit crosses with probability 1 − ε or becomes ? with probability ε. Move the slider to 0.5: the BSC output no longer depends on the input and its capacity is 0, while the BEC still delivers half the bits."
+          caption="Each line is a possible path from input to output, drawn thicker when more likely. Left, the BSC: a bit crosses with probability 1 − p and flips with probability p (the crossing lines). Right, the BEC: a bit crosses with probability 1 − ε or becomes ? with probability ε. Move the slider to 0.5: the BSC output no longer depends on the input and its capacity is 0, while the BEC still delivers half the bits."
         >
           <CcChannels />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Information through each channel"
-          question="Send uniformly random bits through a BSC with p = 0.1 and through a BEC with ε = 0.1. How much information does one use carry in each?"
-          steps={[
-            { do: 'BSC: H(Y) = 1, because the output is still uniform.', why: 'Flips swap 0 and 1 equally.' },
-            { do: 'BSC: H(Y | X) = h(0.1) = 0.469.', why: 'The only doubt is whether the bit flipped.' },
-            { do: 'BSC: I = 1 − 0.469 = 0.531 bits.', why: 'I = H(Y) − H(Y | X).' },
-            { do: 'BEC: 90% of bits arrive and are certain; 10% arrive as ? and say nothing. I = 0.9 bits.', why: 'For the BEC, I = (1 − ε) h(q) with q = ½.' },
-          ]}
-          answer={<p>0.531 bits per use for the BSC, 0.9 for the BEC. The same error rate costs much more when the receiver cannot see which bits are wrong.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             A channel is p(y | x). The BSC flips with probability p; the BEC
             erases with probability ε. One use carries I(X;Y) = H(Y) −
@@ -430,6 +434,18 @@ export default function ChannelCodingChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Information through each channel"
+          question="Send uniformly random bits through a BSC with p = 0.1 and through a BEC with ε = 0.1. How much information does one use carry in each?"
+          steps={[
+            { do: 'BSC: H(Y) = 1, because the output is still uniform.', why: 'Flips swap 0 and 1 equally.' },
+            { do: 'BSC: H(Y | X) = h(0.1) = 0.469.', why: 'The only doubt is whether the bit flipped.' },
+            { do: 'BSC: I = 1 − 0.469 = 0.531 bits.', why: 'I = H(Y) − H(Y | X).' },
+            { do: 'BEC: 90% of bits arrive and are certain; 10% arrive as ? and say nothing. I = 0.9 bits.', why: 'For the BEC, I = (1 − ε) h(q) with q = ½.' },
+          ]}
+          answer={<p>0.531 bits per use for the BSC, 0.9 for the BEC. The same error rate costs much more when the receiver cannot see which bits are wrong.</p>}
+        />
 
         <SelfCheck
           question="A BSC flips every bit, p = 1. How much information does it carry?"
@@ -445,7 +461,7 @@ export default function ChannelCodingChapter({ page = 0 }) {
         index={5}
         eyebrow="Capacity"
         title="The fastest reliable rate"
-        lede="The capacity is the most information one use can carry. Shannon proved it is also the fastest rate at which a message can be sent with errors as rare as you like."
+        lede="How fast can a message cross a noisy line and still arrive intact? The capacity is the most information one use can carry, and Shannon proved it is also that fastest reliable rate."
       >
         <Split>
         <Prose>
@@ -477,8 +493,15 @@ export default function ChannelCodingChapter({ page = 0 }) {
             build one that is fast to decode. Parts 06 and 07 look at codes
             people can use.
           </p>
+          <p>
+            Fig. 5 opens at flip p = 0.10 and input bias q = 0.20, where
+            I(X;Y) reads 0.358, below the dashed capacity line. Drag q toward
+            0.50 and watch the dot climb to the peak, 0.531: the capacity is
+            reached only when the input is balanced.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="capacity"
           label="Mutual information against the input"
@@ -486,21 +509,7 @@ export default function ChannelCodingChapter({ page = 0 }) {
         >
           <CcCapacity />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Using a capacity"
-          question="A link behaves as a BSC with p = 0.1. What is its capacity, and how many channel bits does a 1,000-bit message need at the least?"
-          steps={[
-            { do: 'C = 1 − h(0.1) = 1 − 0.469 = 0.531 bits per use.', why: 'The BSC capacity.' },
-            { do: 'n ≥ 1,000 / 0.531 = 1,883.2, so at least 1,884 uses.', why: 'A reliable code needs R = 1,000/n below C.' },
-            { do: 'Check the input q = 0.2: P(Y = 1) = 0.2 × 0.9 + 0.8 × 0.1 = 0.26, H(Y) = h(0.26) = 0.827, I = 0.827 − 0.469 = 0.358.', why: 'A biased input wastes capacity.' },
-          ]}
-          answer={<p>The capacity is 0.531 bits per use, so 1,000 message bits need at least 1,884 channel bits. Any code that tries to use fewer will make errors that do not go away.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             C = max I(X;Y). For the BSC, 1 − h(p); for the BEC, 1 − ε. Below C
             the error can be made as small as you like; above C it cannot.
@@ -514,6 +523,17 @@ export default function ChannelCodingChapter({ page = 0 }) {
           </RealWorld>
         </Rail>
         </Split>
+
+        <Worked
+          title="Using a capacity"
+          question="A link behaves as a BSC with p = 0.1. What is its capacity, and how many channel bits does a 1,000-bit message need at the least?"
+          steps={[
+            { do: 'C = 1 − h(0.1) = 1 − 0.469 = 0.531 bits per use.', why: 'The BSC capacity.' },
+            { do: 'n ≥ 1,000 / 0.531 = 1,883.2, so at least 1,884 uses.', why: 'A reliable code needs R = 1,000/n below C.' },
+            { do: 'Check the input q = 0.2: P(Y = 1) = 0.2 × 0.9 + 0.8 × 0.1 = 0.26, H(Y) = h(0.26) = 0.827, I = 0.827 − 0.469 = 0.358.', why: 'A biased input wastes capacity.' },
+          ]}
+          answer={<p>The capacity is 0.531 bits per use, so 1,000 message bits need at least 1,884 channel bits. Any code that tries to use fewer will make errors that do not go away.</p>}
+        />
 
         <SelfCheck
           question="What is the capacity of a BSC with p = 0.5, and why?"
@@ -529,7 +549,7 @@ export default function ChannelCodingChapter({ page = 0 }) {
         index={6}
         eyebrow="Repetition codes"
         title="The obvious code, and why it is not enough"
-        lede="Send each bit several times and take a vote. The error falls, but so does the rate."
+        lede="Does driving the error down always mean sending more copies? Repeat each bit and take a vote: the error falls, but so does the rate."
       >
         <Split>
         <Prose>
@@ -558,31 +578,23 @@ export default function ChannelCodingChapter({ page = 0 }) {
             as you like. A repetition code needs length 23, a rate of 1/23,
             before its error falls below 10<sup>−6</sup>.
           </p>
+          <p>
+            Fig. 6 opens at p = 0.10, with the repetition dots R3, R5 and R7 at
+            errors 0.0280, 0.0086 and 0.0027, each far to the left of the dashed
+            capacity line. Drag p down and watch every dot slide further left as
+            the channel quietens, yet none of them reaches the line.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="rate"
           label="Rate against error for codes on one channel"
-          caption="Each dot is a code on a BSC with flip probability p. Accent dots: repetition codes of length 1, 3, 5, 7 and 9, at rates 1, 1/3, 1/5, 1/7 and 1/9. The cyan dot is the Hamming [7,4] code of part 07, rate 4/7. The error axis is logarithmic. The dashed line is the capacity: the theorem allows any error, however small, anywhere to its left."
+          caption="Each dot is a code on a BSC with flip probability p. Accent dots: repetition codes of length 1, 3, 5, 7 and 9, at rates 1, 1/3, 1/5, 1/7 and 1/9. The highlighted dot is the Hamming [7,4] code of part 07, rate 4/7. The error axis is logarithmic. The dashed line is the capacity: the theorem allows any error, however small, anywhere to its left."
         >
           <CcRateError />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Majority vote at p = 0.1"
-          question="Find the error of the repetition codes of length 3 and 5 on a BSC with p = 0.1."
-          steps={[
-            { do: 'n = 3: two flips, 3 × 0.1² × 0.9 = 0.027.', why: 'Three choices of which two flipped.' },
-            { do: 'n = 3: three flips, 0.1³ = 0.001. Total 0.028.', why: 'The vote fails on two or more.' },
-            { do: 'n = 5: three or more flips, 10 × 0.001 × 0.81 + 5 × 0.0001 × 0.9 + 0.00001 = 0.0086.', why: 'C(5,3) = 10, C(5,4) = 5.' },
-            { do: 'Rates: 1/3 and 1/5.', why: 'One message bit per n channel bits.' },
-          ]}
-          answer={<p>The error falls from 0.1 to 0.028 to 0.0086, but the rate falls from 1 to 1/3 to 1/5. Length 7 gives 0.0027 at rate 1/7.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             Repetition of length n has rate 1/n and fails when more than half
             the copies flip. Its error goes to 0 only as its rate goes to 0.
@@ -594,6 +606,18 @@ export default function ChannelCodingChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Majority vote at p = 0.1"
+          question="Find the error of the repetition codes of length 3 and 5 on a BSC with p = 0.1."
+          steps={[
+            { do: 'n = 3: two flips, 3 × 0.1² × 0.9 = 0.027.', why: 'Three choices of which two flipped.' },
+            { do: 'n = 3: three flips, 0.1³ = 0.001. Total 0.028.', why: 'The vote fails on two or more.' },
+            { do: 'n = 5: three or more flips, 10 × 0.001 × 0.81 + 5 × 0.0001 × 0.9 + 0.00001 = 0.0086.', why: 'C(5,3) = 10, C(5,4) = 5.' },
+            { do: 'Rates: 1/3 and 1/5.', why: 'One message bit per n channel bits.' },
+          ]}
+          answer={<p>The error falls from 0.1 to 0.028 to 0.0086, but the rate falls from 1 to 1/3 to 1/5. Length 7 gives 0.0027 at rate 1/7.</p>}
+        />
 
         <SelfCheck
           question="What is the error of the length-3 repetition code at p = 0.01?"
@@ -609,7 +633,7 @@ export default function ChannelCodingChapter({ page = 0 }) {
         index={7}
         eyebrow="The Hamming code"
         title="Seven bits that find their own error"
-        lede="Three parity checks, each over a different set of positions, are enough to locate any single flip in seven bits."
+        lede="Can a code not just notice an error but point to the exact bit that flipped? Three parity checks, each over a different set of positions, locate any single flip in seven bits."
       >
         <Split>
         <Prose>
@@ -639,32 +663,23 @@ export default function ChannelCodingChapter({ page = 0 }) {
             of seven. Two flips produce a wrong syndrome, and the decoder then
             makes things worse.
           </p>
+          <p>
+            Fig. 7 opens on data 1011 with position 5 flipped, where the
+            syndrome reads 101 = 5. Press any other received position and
+            predict the syndrome before you read it: it always spells the
+            flipped position in binary.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="hamming"
           label="One flip, found by its syndrome"
-          caption="Top: four data bits; press one to change it. Middle: the received seven-bit word. Parity bits at 1, 2 and 4 are shaded; press a position to flip it in the channel, shown in cyan. Below: the three checks on the received word and the syndrome they spell. With data 1011 and a flip at 5, checks 4 and 1 fail, the syndrome is 101 = 5, and the data reads back as 1011."
+          caption="Top: four data bits; press one to change it. Middle: the received seven-bit word. Parity bits at 1, 2 and 4 are shaded; press a position to flip it in the channel, shown highlighted. Below: the three checks on the received word and the syndrome they spell. With data 1011 and a flip at 5, checks 4 and 1 fail, the syndrome is 101 = 5, and the data reads back as 1011."
         >
           <CcHamming />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Encode 1011, flip position 5, decode"
-          question="Encode the data 1011 with the Hamming [7,4] code. Position 5 is flipped in the channel. Find the syndrome and recover the data."
-          steps={[
-            { do: 'Data at 3, 5, 6, 7: 1, 0, 1, 1.', why: 'd1 to d4.' },
-            { do: 'Bit 1 = 1 ⊕ 0 ⊕ 1 = 0. Bit 2 = 1 ⊕ 1 ⊕ 1 = 1. Bit 4 = 0 ⊕ 1 ⊕ 1 = 0. Sent: 0110011.', why: 'Each parity bit makes its check even. ⊕ is addition modulo 2.' },
-            { do: 'Received: 0110111.', why: 'Position 5 flipped from 0 to 1.' },
-            { do: 'Check 1 (1, 3, 5, 7): 0 + 1 + 1 + 1 is odd, s1 = 1. Check 2 (2, 3, 6, 7): 1 + 1 + 1 + 1 is even, s2 = 0. Check 4 (4, 5, 6, 7): 0 + 1 + 1 + 1 is odd, s4 = 1.', why: 'Repeat each check on the received word.' },
-            { do: 'Syndrome 101 = 5. Flip position 5 back and read 1011.', why: 'The syndrome names the flipped position.' },
-          ]}
-          answer={<p>The syndrome 101 points at position 5, and the data 1011 comes back intact. The receiver never saw the sent word.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             Hamming [7,4]: 4 data bits, 3 parity bits, rate 4/7. The syndrome
             s4 s2 s1 is the position of a single flip in binary.
@@ -681,6 +696,19 @@ export default function ChannelCodingChapter({ page = 0 }) {
         </Rail>
         </Split>
 
+        <Worked
+          title="Encode 1011, flip position 5, decode"
+          question="Encode the data 1011 with the Hamming [7,4] code. Position 5 is flipped in the channel. Find the syndrome and recover the data."
+          steps={[
+            { do: 'Data at 3, 5, 6, 7: 1, 0, 1, 1.', why: 'd1 to d4.' },
+            { do: 'Bit 1 = 1 ⊕ 0 ⊕ 1 = 0. Bit 2 = 1 ⊕ 1 ⊕ 1 = 1. Bit 4 = 0 ⊕ 1 ⊕ 1 = 0. Sent: 0110011.', why: 'Each parity bit makes its check even. ⊕ is addition modulo 2.' },
+            { do: 'Received: 0110111.', why: 'Position 5 flipped from 0 to 1.' },
+            { do: 'Check 1 (1, 3, 5, 7): 0 + 1 + 1 + 1 is odd, s1 = 1. Check 2 (2, 3, 6, 7): 1 + 1 + 1 + 1 is even, s2 = 0. Check 4 (4, 5, 6, 7): 0 + 1 + 1 + 1 is odd, s4 = 1.', why: 'Repeat each check on the received word.' },
+            { do: 'Syndrome 101 = 5. Flip position 5 back and read 1011.', why: 'The syndrome names the flipped position.' },
+          ]}
+          answer={<p>The syndrome 101 points at position 5, and the data 1011 comes back intact. The receiver never saw the sent word.</p>}
+        />
+
         <SelfCheck
           question="On a BSC with p = 0.01, how often does a Hamming block of seven bits fail, and how does that compare with sending the four data bits raw?"
           answer="It fails when two or more of the seven bits flip: 1 − 0.99⁷ − 7 × 0.01 × 0.99⁶ = 0.0020. Four raw bits have at least one error with probability 1 − 0.99⁴ = 0.039, about twenty times more often."
@@ -694,7 +722,7 @@ export default function ChannelCodingChapter({ page = 0 }) {
         id="part-recap"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Seven claims, each next to the rule or the figure that supports it."
       >
         <Split>

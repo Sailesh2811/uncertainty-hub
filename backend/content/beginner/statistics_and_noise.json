@@ -91,7 +91,7 @@
         "0.5"
       ],
       "answer": "0.95",
-      "explanation": "90 and 110 are 2 standard deviations either side of the mean, and a Gaussian holds 95.4% of its probability within 2σ. 0.68 is the share within 1σ, which would be 95 to 105.",
+      "explanation": "90 and 110 are 2 standard deviations either side of the mean, and a Gaussian holds 95.4% of its probability within 2σ. 0.68 is the share within 1σ, which would be 95 to 105, and 0.997 is the share within 3σ, 85 to 115. 0.5 is the share on one side of the mean.",
       "drill": {
         "type": "numeric",
         "prompt": "X is Gaussian with mean 100 and σ = 5. Give P(90 < X < 110) to two decimal places or better.",

@@ -112,7 +112,7 @@ export default function QkdInPracticeChapter({ page = 0 }) {
         index={1}
         eyebrow="Reconciliation"
         title="Finding errors by comparing parities"
-        lede="Alice and Bob must make their keys equal without sending the keys. They send parities instead."
+        lede="How can Alice and Bob make their two keys identical without sending the keys themselves? They compare parities in public."
       >
         <Split>
         <Prose>
@@ -148,31 +148,23 @@ export default function QkdInPracticeChapter({ page = 0 }) {
             disagrees, and it must still hold another error. BINARY runs on it
             again, and each fix can reopen a block somewhere else.
           </p>
+          <p>
+            Before you step through Fig. 1, guess which of the three patterns
+            never gets fixed. Press Next to follow pass 1 parity by parity, then
+            Run to the end. Switch to Two that hide and run again, and watch
+            every parity agree while both errors survive.
+          </p>
         </Prose>
 
-        <Figure
-          id="cascade"
-          label="Cascade, step by step"
-          caption="48 bits with 3 errors (shown filled), so pass 1 uses blocks of 12. Press Next: each step is one announced parity or one fix, and the outlined bits are the block or half being compared. With two errors in one block, pass 1 misses both and pass 2 finds them. In the third pattern the two errors share a block in every pass and are never found."
-        >
-          <KpCascade />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="10,000 bits at Q = 3%"
-          question="Cascade runs four passes on a 10,000-bit key with 300 errors. Follow the passes in the run the lab shows by default."
-          steps={[
-            { do: 'k = 0.73/0.03 ≈ 24, so pass 1 has 417 blocks and announces 417 parities.', why: '10,000/24 rounded up.' },
-            { do: 'Pass 1 fixes 164 errors. 136 remain, sitting in pairs (or fours) inside blocks.', why: 'Even numbers of errors leave the parity unchanged.' },
-            { do: 'Pass 2 (blocks of 48, shuffled) fixes 134 errors, 67 of them by reopening pass 1 blocks. 2 remain.', why: 'Each fix in pass 2 makes a pass 1 block odd again.' },
-            { do: 'Pass 3 (blocks of 96) fixes the last 2; pass 4 finds nothing.', why: 'The keys now agree.' },
-          ]}
-          answer={<p>All 300 errors are found, at a cost of 2,239 announced parities. Part 02 asks what those 2,239 bits tell Eve.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="cascade"
+            label="Cascade, step by step"
+            caption="48 bits with 3 errors (shown filled), so pass 1 uses blocks of 12. Press Next: each step is one announced parity or one fix, and the outlined bits are the block or half being compared. With two errors in one block, pass 1 misses both and pass 2 finds them. In the third pattern the two errors share a block in every pass and are never found."
+          >
+            <KpCascade />
+          </Figure>
+
           <Takeaway>
             Cascade compares block parities, halves each block that disagrees
             (⌈log2 k⌉ parities), then shuffles, doubles the block size and
@@ -185,6 +177,18 @@ export default function QkdInPracticeChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="10,000 bits at Q = 3%"
+          question="Cascade runs four passes on a 10,000-bit key with 300 errors. Follow the passes in the run the lab shows by default."
+          steps={[
+            { do: 'k = 0.73/0.03 ≈ 24, so pass 1 has 417 blocks and announces 417 parities.', why: '10,000/24 rounded up.' },
+            { do: 'Pass 1 fixes 164 errors. 136 remain, sitting in pairs (or fours) inside blocks.', why: 'Even numbers of errors leave the parity unchanged.' },
+            { do: 'Pass 2 (blocks of 48, shuffled) fixes 134 errors, 67 of them by reopening pass 1 blocks. 2 remain.', why: 'Each fix in pass 2 makes a pass 1 block odd again.' },
+            { do: 'Pass 3 (blocks of 96) fixes the last 2; pass 4 finds nothing.', why: 'The keys now agree.' },
+          ]}
+          answer={<p>All 300 errors are found, at a cost of 2,239 announced parities. Part 02 asks what those 2,239 bits tell Eve.</p>}
+        />
 
         <SelfCheck
           question="A block of 32 bits has disagreeing parities. How many more parities does BINARY announce to find one error?"
@@ -200,7 +204,7 @@ export default function QkdInPracticeChapter({ page = 0 }) {
         index={2}
         eyebrow="Leakage"
         title="Every parity is a bit Eve reads"
-        lede="Reconciliation happens in public, so each announced parity tells Eve one fact about the key. Information theory says how few facts are enough."
+        lede="Every parity Alice announces is one Eve hears too. So how much does fixing the errors tell her, and how little could it?"
       >
         <Split>
         <Prose>
@@ -227,30 +231,22 @@ export default function QkdInPracticeChapter({ page = 0 }) {
             variants report figures in the same range, and modern
             error-correcting codes such as LDPC codes come closer to 1.
           </p>
+          <p>
+            In Fig. 2, predict whether Cascade ever drops below the dashed
+            Shannon limit. Drag Q and read the efficiency f beside each dot: the
+            dot stays 13% to 23% above the limit, so f never falls under 1.
+          </p>
         </Prose>
 
-        <Figure
-          id="leakage"
-          label="Leakage against the Shannon limit"
-          caption="The dashed curve is h(Q), the fewest bits per key bit that any reconciliation can announce. Each dot is a real Cascade run on 10,000 bits, counted parity by parity. Slide Q: the dots sit 13% to 23% above the curve, which is the efficiency f in the readout."
-        >
-          <KpLeakage />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="The leak at Q = 3%"
-          question="For the 10,000-bit run of part 01, find the Shannon limit, the leak and f."
-          steps={[
-            { do: 'h(0.03) = −0.03 log2 0.03 − 0.97 log2 0.97 = 0.152 + 0.043 = 0.194.', why: 'The binary entropy.' },
-            { do: 'Limit: 10,000 × 0.194 = 1,944 bits.', why: 'n h(Q).' },
-            { do: 'Cascade announced 2,239 parities, so f = 2,239/1,944 = 1.152.', why: 'f = leaked/(n h(Q)).' },
-          ]}
-          answer={<p>The leak is 2,239 bits, 15% above the limit. Over five error patterns the average is f = 1.16, the value the rest of the chapter uses.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="leakage"
+            label="Leakage against the Shannon limit"
+            caption="The dashed curve is h(Q), the fewest bits per key bit that any reconciliation can announce. Each dot is a real Cascade run on 10,000 bits, counted parity by parity. Slide Q: the dots sit 13% to 23% above the curve, which is the efficiency f in the readout."
+          >
+            <KpLeakage />
+          </Figure>
+
           <Takeaway>
             Reconciliation leaks f n h(Q) bits to Eve, with f ≥ 1. Cascade on
             10,000 bits at Q = 3% gives f ≈ 1.16.
@@ -262,6 +258,17 @@ export default function QkdInPracticeChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="The leak at Q = 3%"
+          question="For the 10,000-bit run of part 01, find the Shannon limit, the leak and f."
+          steps={[
+            { do: 'h(0.03) = −0.03 log2 0.03 − 0.97 log2 0.97 = 0.152 + 0.043 = 0.194.', why: 'The binary entropy.' },
+            { do: 'Limit: 10,000 × 0.194 = 1,944 bits.', why: 'n h(Q).' },
+            { do: 'Cascade announced 2,239 parities, so f = 2,239/1,944 = 1.152.', why: 'f = leaked/(n h(Q)).' },
+          ]}
+          answer={<p>The leak is 2,239 bits, 15% above the limit. Over five error patterns the average is f = 1.16, the value the rest of the chapter uses.</p>}
+        />
 
         <SelfCheck
           question="Reconciliation with f = 1.2 runs on 50,000 bits at Q = 2%. How many bits does it leak?"
@@ -277,7 +284,7 @@ export default function QkdInPracticeChapter({ page = 0 }) {
         index={3}
         eyebrow="Privacy amplification"
         title="Hash the key until Eve's knowledge is gone"
-        lede="After reconciliation Alice and Bob share the same key, and Eve knows part of it. A random hash makes it shorter and leaves her almost nothing."
+        lede="Alice and Bob now hold the same key, and Eve knows part of it. How do they shrink it down to the part she cannot know?"
       >
         <Split>
         <Prose>
@@ -321,31 +328,22 @@ export default function QkdInPracticeChapter({ page = 0 }) {
             the <LessonLink id="quantum_key_distribution" /> lesson, which
             reaches zero at Q ≈ 11%.
           </p>
+          <p>
+            In Fig. 3, toggle one input bit and predict how many of the three
+            output bits change. Then press New random matrix and watch the same
+            key hash to a different output.
+          </p>
         </Prose>
 
-        <Figure
-          id="toeplitz"
-          label="A Toeplitz hash"
-          caption="Eight key bits in, three out. The matrix is constant along each diagonal, so 10 random bits define it. Filled cells are where a 1 in the matrix meets a 1 in the key; each output bit is the parity of its row's filled cells. Toggle one key bit and some outputs flip; draw a new matrix and the same key gives a different hash."
-        >
-          <KpToeplitz />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="Two ways to count the cost"
-          question="Eve's min-entropy about a key is 1,000 bits and ε = 10⁻¹⁰. How long can the final key be? Then find the asymptotic fraction at Q = 3% for f = 1 and f = 1.16."
-          steps={[
-            { do: '2 log2(10¹⁰) = 2 × 33.2 = 66.4 bits.', why: 'The price of being ε close to uniform.' },
-            { do: 'ℓ = 1,000 − 66.4, rounded down: 933 bits.', why: 'The leftover hash lemma.' },
-            { do: 'At f = 1: r = 1 − 2 × 0.194 = 0.611.', why: 'r = 1 − h(Q) − f h(Q).' },
-            { do: 'At f = 1.16: r = 1 − 0.194 − 0.225 = 0.580.', why: 'The extra 16% of leakage costs three points.' },
-          ]}
-          answer={<p>933 bits survive from 1,000 bits of min-entropy. For a long key at 3% error, 58% of the sifted key becomes secret with our Cascade.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="toeplitz"
+            label="A Toeplitz hash"
+            caption="Eight key bits in, three out. The matrix is constant along each diagonal, so 10 random bits define it. Filled cells are where a 1 in the matrix meets a 1 in the key; each output bit is the parity of its row's filled cells. Toggle one key bit and some outputs flip; draw a new matrix and the same key gives a different hash."
+          >
+            <KpToeplitz />
+          </Figure>
+
           <Takeaway>
             A random Toeplitz matrix hashes the key to
             ℓ = H<sub>min</sub> − 2 log2(1/ε) bits. For long keys the secret fraction is 1 − h(Q) − f h(Q).
@@ -357,6 +355,18 @@ export default function QkdInPracticeChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Two ways to count the cost"
+          question="Eve's min-entropy about a key is 1,000 bits and ε = 10⁻¹⁰. How long can the final key be? Then find the asymptotic fraction at Q = 3% for f = 1 and f = 1.16."
+          steps={[
+            { do: '2 log2(10¹⁰) = 2 × 33.2 = 66.4 bits.', why: 'The price of being ε close to uniform.' },
+            { do: 'ℓ = 1,000 − 66.4, rounded down: 933 bits.', why: 'The leftover hash lemma.' },
+            { do: 'At f = 1: r = 1 − 2 × 0.194 = 0.611.', why: 'r = 1 − h(Q) − f h(Q).' },
+            { do: 'At f = 1.16: r = 1 − 0.194 − 0.225 = 0.580.', why: 'The extra 16% of leakage costs three points.' },
+          ]}
+          answer={<p>933 bits survive from 1,000 bits of min-entropy. For a long key at 3% error, 58% of the sifted key becomes secret with our Cascade.</p>}
+        />
 
         <SelfCheck
           question="For a universal family hashing to ℓ = 20 bits, what is the chance that two different keys collide?"
@@ -372,7 +382,7 @@ export default function QkdInPracticeChapter({ page = 0 }) {
         index={4}
         eyebrow="Finite keys"
         title="A sample is not the true error rate"
-        lede="The formula 1 − h(Q) − f h(Q) assumes Q is known exactly. A real block knows it only from a sample, and the uncertainty costs key."
+        lede="The secret fraction assumed Q was known exactly. What does it cost that a real block only estimates Q from a sample?"
       >
         <Split>
         <Prose>
@@ -405,18 +415,30 @@ export default function QkdInPracticeChapter({ page = 0 }) {
             blocks give no key at all: at Q = 3% the block must hold at least
             696 bits.
           </p>
+          <p>
+            In Fig. 4, predict what happens to the secret fraction as the block
+            shrinks. Drag the block size down and watch it fall to zero near 696
+            bits at Q = 3%; raise Q and that smallest useful block grows.
+          </p>
         </Prose>
 
-        <Figure
-          id="finite"
-          label="Key fraction against block size"
-          caption="The curve is ℓ/n for a block of n bits, with n test bits, ε = 10⁻¹⁰ and f = 1.16. The dashed line is the long-key limit 1 − h(Q) − f h(Q). At Q = 3% no key comes out below 696 bits; at 10,000 bits the fraction is 0.42 against a limit of 0.58. Raise Q and the smallest useful block grows."
-        >
-          <KpFinite />
-        </Figure>
+        <Rail>
+          <Figure
+            id="finite"
+            label="Key fraction against block size"
+            caption="The curve is ℓ/n for a block of n bits, with n test bits, ε = 10⁻¹⁰ and f = 1.16. The dashed line is the long-key limit 1 − h(Q) − f h(Q). At Q = 3% no key comes out below 696 bits; at 10,000 bits the fraction is 0.42 against a limit of 0.58. Raise Q and the smallest useful block grows."
+          >
+            <KpFinite />
+          </Figure>
+
+          <Takeaway>
+            A finite block bounds the phase error at Q + √(ln(1/ε)/(2k)) and
+            pays log2(1/ε) for checking and 2 log2(1/ε) for hashing. Small
+            blocks give no key.
+          </Takeaway>
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="The 10,000-bit block, to the last bit"
           question="Find the final key length of the block of part 01: n = 10,000, Q = 3%, 10,000 test bits, leak 2,239, ε = 10⁻¹⁰."
@@ -428,15 +450,6 @@ export default function QkdInPracticeChapter({ page = 0 }) {
           ]}
           answer={<p>4,232 secret bits. Without the finite terms the same block would give 10,000 − 1,944 − 2,239 = 5,817: the statistics cost about a quarter of the key.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            A finite block bounds the phase error at Q + √(ln(1/ε)/(2k)) and
-            pays log2(1/ε) for checking and 2 log2(1/ε) for hashing. Small
-            blocks give no key.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="Why does a larger block help, if every bit is checked at the same error rate?"
@@ -452,7 +465,7 @@ export default function QkdInPracticeChapter({ page = 0 }) {
         index={5}
         eyebrow="Weak laser pulses"
         title="Some pulses carry two photons"
-        lede="BB84 assumes one photon per pulse. Most systems send attenuated laser pulses instead, and their photon number is random."
+        lede="BB84 assumes one photon per pulse. What goes wrong when a real laser sometimes sends two?"
       >
         <Split>
         <Prose>
@@ -487,30 +500,22 @@ export default function QkdInPracticeChapter({ page = 0 }) {
             where Δ = P(n ≥ 2)/Q<sub>μ</sub> and Q<sub>μ</sub> is the fraction
             of pulses Bob detects (the gain). The price is a small μ, and a short range.
           </p>
+          <p>
+            Before moving μ in Fig. 5, guess whether the two-or-more share grows
+            faster than μ itself. Slide μ and read it: 4.9% of non-empty pulses
+            at μ = 0.1, already 23% by μ = 0.5.
+          </p>
         </Prose>
 
-        <Figure
-          id="poisson"
-          label="Photons per pulse"
-          caption="Slide the mean photon number μ. The bars are the chances of 0, 1, 2 and 3 or more photons in one pulse, and the cyan bars are the pulses a photon-number-splitting attack can read. At μ = 0.1 they are 4.9% of the pulses that carry any photon; at μ = 0.5 they are 23%."
-        >
-          <KpPoisson />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="μ = 0.1 over 25 km of fibre"
-          question={<>Find P(1) and P(n ≥ 2) at μ = 0.1. Bob detects a fraction Q<sub>μ</sub> = 1.34 × 10⁻³ of pulses at 25 km. Can multi-photon pulses explain all his clicks?</>}
-          steps={[
-            { do: <>P(0) = e<sup>−0.1</sup> = 0.905 and P(1) = 0.1 × 0.905 = 0.0905.</>, why: 'Poisson.' },
-            { do: 'P(n ≥ 2) = 1 − 0.90484 × 1.1 = 0.00468.', why: '1 − P(0) − P(1), with P(0) kept to five figures.' },
-            { do: 'Δ = 0.00468/0.00134 = 3.48.', why: 'More multi-photon pulses than clicks.' },
-          ]}
-          answer={<p>Yes: Eve could block every single photon and still supply all of Bob's clicks from multi-photon pulses, so without new tools no key is safe at μ = 0.1 and 25 km. With this system's 4.5% detectors the same holds even at 0 km.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="poisson"
+            label="Photons per pulse"
+            caption="Slide the mean photon number μ. The bars are the chances of 0, 1, 2 and 3 or more photons in one pulse, and the bars for two and three or more photons are the pulses a photon-number-splitting attack can read. At μ = 0.1 they are 4.9% of the pulses that carry any photon; at μ = 0.5 they are 23%."
+          >
+            <KpPoisson />
+          </Figure>
+
           <Takeaway>
             Laser pulses carry a Poisson number of photons. P(n ≥ 2) = 0.00468
             at μ = 0.1. Eve can read multi-photon pulses without causing errors,
@@ -523,6 +528,17 @@ export default function QkdInPracticeChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="μ = 0.1 over 25 km of fibre"
+          question={<>Find P(1) and P(n ≥ 2) at μ = 0.1. Bob detects a fraction Q<sub>μ</sub> = 1.34 × 10⁻³ of pulses at 25 km. Can multi-photon pulses explain all his clicks?</>}
+          steps={[
+            { do: <>P(0) = e<sup>−0.1</sup> = 0.905 and P(1) = 0.1 × 0.905 = 0.0905.</>, why: 'Poisson.' },
+            { do: 'P(n ≥ 2) = 1 − 0.90484 × 1.1 = 0.00468.', why: '1 − P(0) − P(1), with P(0) kept to five figures.' },
+            { do: 'Δ = 0.00468/0.00134 = 3.48.', why: 'More multi-photon pulses than clicks.' },
+          ]}
+          answer={<p>Yes: Eve could block every single photon and still supply all of Bob's clicks from multi-photon pulses, so without new tools no key is safe at μ = 0.1 and 25 km. With this system's 4.5% detectors the same holds even at 0 km.</p>}
+        />
 
         <SelfCheck
           question="Why can GLLP not simply use μ = 0.5 to get more clicks?"
@@ -538,7 +554,7 @@ export default function QkdInPracticeChapter({ page = 0 }) {
         index={6}
         eyebrow="Decoy states"
         title="Pulses Eve cannot tell apart"
-        lede="Alice randomly varies the intensity of her pulses. Eve sees only photon numbers, so she must treat every intensity alike, and that lets Alice and Bob catch her."
+        lede="If Eve can read a two-photon pulse for free, how do Alice and Bob measure what their single photons alone carry? They vary the intensity."
       >
         <Split>
         <Prose>
@@ -578,32 +594,23 @@ export default function QkdInPracticeChapter({ page = 0 }) {
             Q<sub>1</sub>, while reconciliation pays for every detection
             Q<sub>μ</sub> at error rate E<sub>μ</sub>.
           </p>
+          <p>
+            In Fig. 6, set μ = 0.5 and predict what the bottom bar (what GLLP may
+            trust without decoys) does as the distance grows. Drag the distance:
+            the single-photon share holds near 61% while that bottom bar stays
+            empty.
+          </p>
         </Prose>
 
-        <Figure
-          id="decoy"
-          label="Which detections can be trusted"
-          caption="Set the distance and μ. The top bar is every detection. The middle bar is the share from single-photon pulses, which the decoy method measures: about 61% at μ = 0.5, at any distance. The bottom bar is what GLLP may trust without decoys, all detections minus every multi-photon pulse. At μ = 0.5 it is empty at every distance."
-        >
-          <KpDecoy />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="50 km at μ = 0.479"
-          question={<>With the GYS parameters at 50 km and μ = 0.479 (the best μ there), find η, Q<sub>μ</sub>, E<sub>μ</sub>, Y<sub>1</sub>, e<sub>1</sub>, Q<sub>1</sub> and the rate R = ½{'{'}−Q<sub>μ</sub> f h(E<sub>μ</sub>) + Q<sub>1</sub>[1 − h(e<sub>1</sub>)]{'}'} with f = 1.22.</>}
-          steps={[
-            { do: <>η = 10<sup>−0.21 × 50/10</sup> × 0.045 = 0.0891 × 0.045 = 4.01 × 10⁻³.</>, why: '10.5 dB of fibre loss.' },
-            { do: <>Q<sub>μ</sub> = 1.7 × 10⁻⁶ + 1 − e<sup>−0.00192</sup> = 1.92 × 10⁻³, and E<sub>μ</sub> = 3.34%.</>, why: 'Detections are mostly signal; dark counts add a little error.' },
-            { do: <>Y<sub>1</sub> = 4.01 × 10⁻³, e<sub>1</sub> = 3.32%, Q<sub>1</sub> = Y<sub>1</sub> × 0.479 × e<sup>−0.479</sup> = 1.19 × 10⁻³.</>, why: '62% of the detections came from single photons.' },
-            { do: 'Reconciliation: 1.92 × 10⁻³ × 1.22 × h(0.0334) = 4.95 × 10⁻⁴.', why: 'h(0.0334) = 0.211.' },
-            { do: 'Single photons: 1.19 × 10⁻³ × (1 − 0.210) = 9.40 × 10⁻⁴.', why: 'h(0.0332) = 0.210.' },
-          ]}
-          answer={<p>R = ½ (9.40 − 4.95) × 10⁻⁴ = 2.23 × 10⁻⁴ secret bits per pulse. Without decoys the best μ at 50 km gives no key at all.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="decoy"
+            label="Which detections can be trusted"
+            caption="Set the distance and μ. The top bar is every detection. The middle bar is the share from single-photon pulses, which the decoy method measures: about 61% at μ = 0.5, at any distance. The bottom bar is what GLLP may trust without decoys, all detections minus every multi-photon pulse. At μ = 0.5 it is empty at every distance."
+          >
+            <KpDecoy />
+          </Figure>
+
           <Takeaway>
             Decoy pulses share Y<sub>n</sub> and e<sub>n</sub> with the
             signal, so the gains at several intensities reveal Y<sub>1</sub>{' '}
@@ -619,6 +626,19 @@ export default function QkdInPracticeChapter({ page = 0 }) {
         </Rail>
         </Split>
 
+        <Worked
+          title="50 km at μ = 0.479"
+          question={<>With the GYS parameters at 50 km and μ = 0.479 (the best μ there), find η, Q<sub>μ</sub>, E<sub>μ</sub>, Y<sub>1</sub>, e<sub>1</sub>, Q<sub>1</sub> and the rate R = ½{'{'}−Q<sub>μ</sub> f h(E<sub>μ</sub>) + Q<sub>1</sub>[1 − h(e<sub>1</sub>)]{'}'} with f = 1.22.</>}
+          steps={[
+            { do: <>η = 10<sup>−0.21 × 50/10</sup> × 0.045 = 0.0891 × 0.045 = 4.01 × 10⁻³.</>, why: '10.5 dB of fibre loss.' },
+            { do: <>Q<sub>μ</sub> = 1.7 × 10⁻⁶ + 1 − e<sup>−0.00192</sup> = 1.92 × 10⁻³, and E<sub>μ</sub> = 3.34%.</>, why: 'Detections are mostly signal; dark counts add a little error.' },
+            { do: <>Y<sub>1</sub> = 4.01 × 10⁻³, e<sub>1</sub> = 3.32%, Q<sub>1</sub> = Y<sub>1</sub> × 0.479 × e<sup>−0.479</sup> = 1.19 × 10⁻³.</>, why: '62% of the detections came from single photons.' },
+            { do: 'Reconciliation: 1.92 × 10⁻³ × 1.22 × h(0.0334) = 4.95 × 10⁻⁴.', why: 'h(0.0334) = 0.211.' },
+            { do: 'Single photons: 1.19 × 10⁻³ × (1 − 0.210) = 9.40 × 10⁻⁴.', why: 'h(0.0332) = 0.210.' },
+          ]}
+          answer={<p>R = ½ (9.40 − 4.95) × 10⁻⁴ = 2.23 × 10⁻⁴ secret bits per pulse. Without decoys the best μ at 50 km gives no key at all.</p>}
+        />
+
         <SelfCheck
           question="Why must the decoy intensity be chosen at random for each pulse?"
           answer="If Eve knew which pulses were decoys she could treat them as a normal channel and attack only the signal pulses. Chosen at random, an n-photon pulse gives her no way to tell, so her attack has to change the yields of every intensity alike."
@@ -633,7 +653,7 @@ export default function QkdInPracticeChapter({ page = 0 }) {
         index={7}
         eyebrow="The whole link"
         title="Key rate against distance"
-        lede="Put every step together and the key rate becomes one formula in the distance. Decoy states multiply the range by more than three."
+        lede="How far can one fibre carry a key, and how much does a decoy pulse buy? Put every step together and one formula in the distance answers both."
       >
         <Split>
         <Prose>
@@ -669,30 +689,22 @@ export default function QkdInPracticeChapter({ page = 0 }) {
             point-to-point protocol can beat a bound of that shape, and why
             repeaters are needed beyond it.
           </p>
+          <p>
+            In Fig. 7, predict how much further decoys reach. Drag the distance
+            and read both rates: the solid decoy curve ends at 142 km, the
+            dashed no-decoy curve at 40 km, from the same hardware.
+          </p>
         </Prose>
 
-        <Figure
-          id="rate"
-          label="Key rate against distance"
-          caption="Secret bits per pulse on a log scale, with the best μ at each distance, for the GYS link: 0.21 dB/km, 4.5% detector efficiency, dark counts 1.7 × 10⁻⁶ per pulse, 3.3% optical error, f = 1.22. Solid: decoy states, from 2.55 × 10⁻³ at 0 km to zero at 142 km. Dashed: no decoys (GLLP), from 1.5 × 10⁻⁴ to zero at 40 km. Drag the distance to read both rates and the best μ."
-        >
-          <KpRate />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="Ranges and best intensities"
-          question="With the GYS parameters (0.21 dB/km, 4.5% detectors, dark counts 1.7 × 10⁻⁶, 3.3% optical error, f = 1.22) and the best μ at each distance, compare decoy and no-decoy links at 0 km and find where each ends."
-          steps={[
-            { do: 'Decoy, 0 km: best μ = 0.486, R = 2.55 × 10⁻³.', why: 'μ near 0.5 balances more single photons against more multi-photon pulses.' },
-            { do: 'No decoys, 0 km: best μ = 0.026, R = 1.53 × 10⁻⁴.', why: 'Δ < 1 forces P(n ≥ 2) below the gain.' },
-            { do: 'The rates reach zero at 142.2 km with decoys and 40.2 km without.', why: 'Bisection on the distance.' },
-          ]}
-          answer={<p>Decoys give 17 times the rate at 0 km and 3.5 times the range, from the same hardware. Only the choice of pulse intensities changed.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="rate"
+            label="Key rate against distance"
+            caption="Secret bits per pulse on a log scale, with the best μ at each distance, for the GYS link: 0.21 dB/km, 4.5% detector efficiency, dark counts 1.7 × 10⁻⁶ per pulse, 3.3% optical error, f = 1.22. Solid: decoy states, from 2.55 × 10⁻³ at 0 km to zero at 142 km. Dashed: no decoys (GLLP), from 1.5 × 10⁻⁴ to zero at 40 km. Drag the distance to read both rates and the best μ."
+          >
+            <KpRate />
+          </Figure>
+
           <Takeaway>
             R = q{'{'}−Q<sub>μ</sub> f h(E<sub>μ</sub>) + Q<sub>1</sub>[1 − h(e<sub>1</sub>)]{'}'}.
             With the GYS parameters decoy states reach 142 km against 40 km
@@ -711,6 +723,17 @@ export default function QkdInPracticeChapter({ page = 0 }) {
         </Rail>
         </Split>
 
+        <Worked
+          title="Ranges and best intensities"
+          question="With the GYS parameters (0.21 dB/km, 4.5% detectors, dark counts 1.7 × 10⁻⁶, 3.3% optical error, f = 1.22) and the best μ at each distance, compare decoy and no-decoy links at 0 km and find where each ends."
+          steps={[
+            { do: 'Decoy, 0 km: best μ = 0.486, R = 2.55 × 10⁻³.', why: 'μ near 0.5 balances more single photons against more multi-photon pulses.' },
+            { do: 'No decoys, 0 km: best μ = 0.026, R = 1.53 × 10⁻⁴.', why: 'Δ < 1 forces P(n ≥ 2) below the gain.' },
+            { do: 'The rates reach zero at 142.2 km with decoys and 40.2 km without.', why: 'Bisection on the distance.' },
+          ]}
+          answer={<p>Decoys give 17 times the rate at 0 km and 3.5 times the range, from the same hardware. Only the choice of pulse intensities changed.</p>}
+        />
+
         <SelfCheck
           question="Why does the decoy rate end at a finite distance, if the single-photon part never reaches zero?"
           answer={<>As η falls, dark counts become a larger share of detections. E<sub>μ</sub> and e<sub>1</sub> rise towards ½, and the leakage term Q<sub>μ</sub> f h(E<sub>μ</sub>) overtakes the single-photon term. With these parameters that happens at 142 km.</>}
@@ -724,7 +747,7 @@ export default function QkdInPracticeChapter({ page = 0 }) {
         id="part-recap"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Seven claims, each next to the formula or the figure that supports it."
       >
         <Split>

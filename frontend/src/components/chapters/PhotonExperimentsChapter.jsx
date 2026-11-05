@@ -293,9 +293,9 @@ export default function PhotonExperimentsChapter({ page = 0 }) {
             behaves like a wave that splits or like a particle that chooses.
             The heralded photon goes to a 50:50 beam splitter with detectors
             A and B on its two outputs. Counting only while the herald h has
-            clicked, they measured four numbers: heralds N<sub>h</sub>,
+            clicked, they measured four numbers: heralds N<sub>h</sub>,{' '}
             heralded clicks of A and of B, N<sub>hA</sub> and
-            N<sub>hB</sub>, and heralded clicks of both, N<sub>hAB</sub>.
+            N<sub>hB</sub>, and heralded clicks of both, N<sub>hAB</sub>.{' '}
             The <b>anticorrelation parameter</b> is
           </p>
           <MathText value="\alpha = \frac{N_{hAB}\,N_h}{N_{hA}\,N_{hB}}." display />
@@ -470,7 +470,7 @@ export default function PhotonExperimentsChapter({ page = 0 }) {
             |Φ+⟩ = (|HH⟩ + |VV⟩)/√2 sends one photon to Alice and one to
             Bob. Each has a polariser at an angle and a detector. With
             polarisers at a and b, and at a + 90° and b + 90°, four counts
-            N<sub>++</sub>, N<sub>+−</sub>, N<sub>−+</sub> and N<sub>−−</sub>
+            N<sub>++</sub>, N<sub>+−</sub>, N<sub>−+</sub> and N<sub>−−</sub>{' '}
             give the <b>correlation</b>
           </p>
           <MathText value="E(a,b) = \frac{N_{++} + N_{--} - N_{+-} - N_{-+}}{N_{++} + N_{--} + N_{+-} + N_{-+}}." display />
@@ -858,7 +858,7 @@ export default function PhotonExperimentsChapter({ page = 0 }) {
           <p>
             Here Alice and Bob compared every sifted bit to find the QBER, a
             shortcut for teaching. A real run compares a random sample and
-            discards it, which leaves fewer bits and puts an error bar on E;
+            discards it, which leaves fewer bits and puts an error bar on E;{' '}
             <LessonLink id="qkd_in_practice" /> does that accounting.
           </p>
         </Prose>

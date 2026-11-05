@@ -134,7 +134,7 @@ export default function PhaseGrid() {
         Add a qubit and the grid doubles. That is the exponential in the usual
         claim, and it is exponential in the number of qubits rather than in
         anything the machine has to work harder at: the resolution is 1 over
-        2^n by construction.
+        2<sup>n</sup> by construction.
       </p>
     </div>
   )

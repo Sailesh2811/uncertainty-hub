@@ -112,7 +112,7 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
         index={1}
         eyebrow="Separable and entangled"
         title="A mixture of products, or not"
-        lede="For pure states, entangled means not a product. For mixed states the definition needs one more word: mixture."
+        lede="When is a mixed, noisy pair entangled at all? For a pure pair it means not a product, but a mixed state needs one more word: mixture."
       >
         <Split>
         <Prose>
@@ -144,11 +144,14 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
             systems, deciding separability is NP-hard (Gurvits, 2003).
           </p>
           <p>
-            One half alone does not help. Fig. 1 shows three states whose
-            qubit A is I/2 in every case. One is entangled, two are not.
+            One half alone does not help. In Fig. 1, before you look, guess
+            which of the three pairs is entangled. Then pick each and read
+            qubit A on the right: all three show I/2, so the half cannot tell,
+            yet only Φ+ is entangled.
           </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="twostates"
           label="Three pairs with the same half"
@@ -156,9 +159,14 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
         >
           <EmTwoStates />
         </Figure>
+
+          <Takeaway>
+            Separable means a mixture of product states. Correlation alone
+            does not mean entanglement, and one half alone cannot show it.
+          </Takeaway>
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="Is it a mixture of products?"
           question="Show that the classical coins ½|00⟩⟨00| + ½|11⟩⟨11| and the fully mixed pair I/4 are separable, and that Φ+ is not."
@@ -169,14 +177,6 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
           ]}
           answer={<p>The coins and I/4 are separable. Φ+ is entangled. All three have the same reduced state I/2.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            Separable means a mixture of product states. Correlation alone
-            does not mean entanglement, and one half alone cannot show it.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="Alice and Bob each hold a qubit. They flip one shared coin: heads, both prepare |+⟩; tails, both prepare |−⟩. Is their pair entangled?"
@@ -192,7 +192,7 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
         index={2}
         eyebrow="LOCC"
         title="What local operations cannot create"
-        lede="A measure of entanglement is defined by what it must never do: grow when the two sides act separately."
+        lede="What must any honest measure of entanglement never do? Grow when the two sides act only on their own halves."
       >
         <Split>
         <Prose>
@@ -223,10 +223,14 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
             Fig. 2 applies four local operations to qubit A of the pair
             cos(θ/2)|00⟩ + sin(θ/2)|11⟩ and reads two measures, the
             concurrence C and the negativity N, which parts 04 and 05 define.
-            Neither ever rises.
+            Set θ = 60° and, before you act, guess whether any operation can
+            raise C above where it starts. Then apply each: a Hadamard holds C
+            at 0.866, depolarizing lowers it, a Z measurement takes it to 0.
+            Neither measure ever rises.
           </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="locc"
           label="Local operations on one half"
@@ -234,22 +238,7 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
         >
           <EmLocc />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="A filter that sometimes wins"
-          question="The pair is cos 30°|00⟩ + sin 30°|11⟩ (θ = 60°), with E = 0.811 ebits. Alice applies the filter M = diag(tan 30°, 1) and measures whether it passed. What does she get, and is E raised on average?"
-          steps={[
-            { do: 'Pass: M takes cos 30°|00⟩ + sin 30°|11⟩ to sin 30°(|00⟩ + |11⟩), which normalises to Φ+.', why: 'tan 30° × cos 30° = sin 30°.' },
-            { do: 'Probability of passing = 2 sin² 30° = 0.5.', why: 'The squared length of the unnormalised result.' },
-            { do: 'Fail: the other outcome removes |11⟩ and leaves |00⟩, a product.', why: 'The complementary operator is zero on |1⟩.' },
-            { do: 'Average after = 0.5 × 1 + 0.5 × 0 = 0.5 ebits.', why: 'Weight each outcome by its probability.' },
-          ]}
-          answer={<p>Half the time Alice gets a perfect Bell pair, which is more than she started with. On average she has 0.5 ebits, less than 0.811. LOCC can concentrate entanglement into some runs, but not create it.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             An entanglement measure is zero on separable states, unchanged by
             local unitaries, and never increased by LOCC on average.
@@ -261,6 +250,18 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="A filter that sometimes wins"
+          question="The pair is cos 30°|00⟩ + sin 30°|11⟩ (θ = 60°), with E = 0.811 ebits. Alice applies the filter M = diag(tan 30°, 1) and measures whether it passed. What does she get, and is E raised on average?"
+          steps={[
+            { do: 'Pass: M takes cos 30°|00⟩ + sin 30°|11⟩ to sin 30°(|00⟩ + |11⟩), which normalises to Φ+.', why: 'tan 30° × cos 30° = sin 30°.' },
+            { do: 'Probability of passing = 2 sin² 30° = 0.5.', why: 'The squared length of the unnormalised result.' },
+            { do: 'Fail: the other outcome removes |11⟩ and leaves |00⟩, a product.', why: 'The complementary operator is zero on |1⟩.' },
+            { do: 'Average after = 0.5 × 1 + 0.5 × 0 = 0.5 ebits.', why: 'Weight each outcome by its probability.' },
+          ]}
+          answer={<p>Half the time Alice gets a perfect Bell pair, which is more than she started with. On average she has 0.5 ebits, less than 0.811. LOCC can concentrate entanglement into some runs, but not create it.</p>}
+        />
 
         <SelfCheck
           question="Alice measures her half of Φ+ in Z and tells Bob the result. How much entanglement do they share afterwards?"
@@ -276,7 +277,7 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
         index={3}
         eyebrow="Pure pairs"
         title="One number is enough: the entanglement entropy"
-        lede="For pure states there is a single right answer, and you met it in the entropy lesson."
+        lede="For a pure pair, how much entanglement is there in a single number? You already met the answer in the entropy lesson."
       >
         <Split>
         <Prose>
@@ -308,30 +309,23 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
             negativity is N = ½ sin θ. They rise with E but at different
             rates. All of them put any two pure pairs in the same order.
           </p>
+          <p>
+            In Fig. 3, move the θ slider and predict the order of the four
+            bars before you read them. At θ = 60° they come out C = 0.866,
+            E = 0.811, EF = 0.811 and N = 0.433: different heights, same
+            ranking of how entangled the pair is.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="pure"
           label="Four measures of one pure pair"
-          caption="Drag θ. The pair is cos(θ/2)|00⟩ + sin(θ/2)|11⟩. Every bar is 0 at θ = 0, a product, and reaches its largest value at θ = 90°, Φ+: 1 for E, C and EF, ½ for N. The entanglement of formation (part 05) equals E on every pure state. At 60° the Schmidt probabilities are 0.75 and 0.25, and E = 0.811."
+          caption="Move the θ slider. The pair is cos(θ/2)|00⟩ + sin(θ/2)|11⟩. Every bar is 0 at θ = 0, a product, and reaches its largest value at θ = 90°, Φ+: 1 for E, C and EF, ½ for N. The entanglement of formation (part 05) equals E on every pure state. At 60° the Schmidt probabilities are 0.75 and 0.25, and E = 0.811."
         >
           <EmPure />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Ebits in the pair at θ = 60°"
-          question="The pair is cos 30°|00⟩ + sin 30°|11⟩. Find E, and the number of Bell pairs 1,000 copies can be concentrated into."
-          steps={[
-            { do: 'p0 = cos² 30° = 0.75 and p1 = sin² 30° = 0.25.', why: 'The squared Schmidt coefficients.' },
-            { do: 'E = −0.75 log₂ 0.75 − 0.25 log₂ 0.25 = 0.311 + 0.5 = 0.811 ebits.', why: 'The entropy of the Schmidt probabilities.' },
-            { do: '1,000 × 0.811 ≈ 811 Bell pairs.', why: 'Concentration runs at the rate E.' },
-          ]}
-          answer={<p>E = 0.811 ebits. A thousand copies give about 811 Bell pairs; the count becomes exact only as the number of copies grows.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             For a pure pair, E = S(ρA) in ebits. It is the rate at which
             copies convert to and from Bell pairs.
@@ -344,6 +338,17 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
           </RealWorld>
         </Rail>
         </Split>
+
+        <Worked
+          title="Ebits in the pair at θ = 60°"
+          question="The pair is cos 30°|00⟩ + sin 30°|11⟩. Find E, and the number of Bell pairs 1,000 copies can be concentrated into."
+          steps={[
+            { do: 'p0 = cos² 30° = 0.75 and p1 = sin² 30° = 0.25.', why: 'The squared Schmidt coefficients.' },
+            { do: 'E = −0.75 log₂ 0.75 − 0.25 log₂ 0.25 = 0.311 + 0.5 = 0.811 ebits.', why: 'The entropy of the Schmidt probabilities.' },
+            { do: '1,000 × 0.811 ≈ 811 Bell pairs.', why: 'Concentration runs at the rate E.' },
+          ]}
+          answer={<p>E = 0.811 ebits. A thousand copies give about 811 Bell pairs; the count becomes exact only as the number of copies grows.</p>}
+        />
 
         <SelfCheck
           question="At θ = 30° the Schmidt probabilities are 0.933 and 0.067. What are E and C?"
@@ -359,7 +364,7 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
         index={4}
         eyebrow="The partial transpose"
         title="A test that works on mixed states"
-        lede="The entropy of one half fails once the pair is mixed. Transposing one half does not."
+        lede="How do you test a mixed pair once the entropy of one half no longer works? Transpose one half instead."
       >
         <Split>
         <Prose>
@@ -395,13 +400,19 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
           </p>
           <MathText value="N(\rho) \;=\; \sum_{\lambda_i < 0} |\lambda_i|, \qquad E_N \;=\; \log_2(1 + 2N)" display />
           <p>
-            where λ<sub>i</sub> are the eigenvalues of ρ<sup>TB</sup>. E<sub>N</sub>
+            where λ<sub>i</sub> are the eigenvalues of ρ<sup>TB</sup>. E<sub>N</sub>{' '}
             is the log-negativity, 1 for Φ+. Vidal and Werner (2002) showed
             that N is an entanglement monotone. It is easy to compute for any
             size, which is why experiments report it.
           </p>
+          <p>
+            In Fig. 4, pick a state and predict whether any bar turns red
+            before you read it. Φ+ drops one eigenvalue to −0.5, and a Werner
+            pair at v = 0.5 shows −0.125 beside 0.375 three times, so N = 0.125.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="pt"
           label="The partial transpose test"
@@ -409,21 +420,7 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
         >
           <EmPartialTranspose />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="The Werner pair at v = 0.5"
-          question="The pair is 0.5|Φ+⟩⟨Φ+| + 0.5 I/4. Its partial transpose has eigenvalues (1 + v)/4 three times and (1 − 3v)/4 once. Is it entangled, and what are N and EN?"
-          steps={[
-            { do: '(1 + 0.5)/4 = 0.375, three times. (1 − 1.5)/4 = −0.125.', why: 'The eigenvalues at v = 0.5.' },
-            { do: 'One eigenvalue is negative, so the pair is entangled.', why: 'The partial transpose test.' },
-            { do: 'N = 0.125. EN = log₂(1 + 0.25) = 0.322.', why: 'The definitions.' },
-          ]}
-          answer={<p>Entangled, with N = 0.125 and EN = 0.322. The negative eigenvalue appears for every v above 1/3.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             Transpose one half. A negative eigenvalue proves entanglement, and
             for two qubits its absence proves separability. N is the size of
@@ -436,6 +433,17 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="The Werner pair at v = 0.5"
+          question="The pair is 0.5|Φ+⟩⟨Φ+| + 0.5 I/4. Its partial transpose has eigenvalues (1 + v)/4 three times and (1 − 3v)/4 once. Is it entangled, and what are N and EN?"
+          steps={[
+            { do: '(1 + 0.5)/4 = 0.375, three times. (1 − 1.5)/4 = −0.125.', why: 'The eigenvalues at v = 0.5.' },
+            { do: 'One eigenvalue is negative, so the pair is entangled.', why: 'The partial transpose test.' },
+            { do: 'N = 0.125. EN = log₂(1 + 0.25) = 0.322.', why: 'The definitions.' },
+          ]}
+          answer={<p>Entangled, with N = 0.125 and EN = 0.322. The negative eigenvalue appears for every v above 1/3.</p>}
+        />
 
         <SelfCheck
           question="The classical coins have partial transpose eigenvalues 0, 0, 0.5 and 0.5. What does the test say, and what is N?"
@@ -451,7 +459,7 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
         index={5}
         eyebrow="Concurrence"
         title="The entanglement of formation, in closed form"
-        lede="The natural measure for a mixed state is a minimum over all its recipes. For two qubits, Wootters found the minimum exactly."
+        lede="How much entanglement does a mixed two-qubit state hold, as one number? It is a minimum over all its recipes, which Wootters solved exactly for two qubits."
       >
         <Split>
         <Prose>
@@ -483,32 +491,21 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
             Fig. 5 damps qubit A of Φ+ by amplitude damping of strength p,
             the T1 process of <LessonLink id="quantum_channels" />. The
             concurrence is √(1 − p): entanglement survives any damping short
-            of p = 1.
+            of p = 1. Move the p slider and predict where the dot lands on the
+            curve: at p = 0.36 it sits at C = 0.8 and EF = 0.722, below the
+            dashed diagonal.
           </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="concurrence"
           label="Entanglement of formation against concurrence"
-          caption="The curve is EF against C: it starts at 0, ends at 1, and stays below the dashed diagonal. The dot is Φ+ with qubit A damped by p. Drag p: at 0.36 the dot is at C = 0.8 and EF = 0.722 ebits. The largest CHSH value is also given: at p = 0.5 it is exactly 2, the local limit, although C is still 0.707."
+          caption="The curve is EF against C: it starts at 0, ends at 1, and stays below the dashed diagonal. The dot is Φ+ with qubit A damped by p. Move the p slider: at 0.36 the dot is at C = 0.8 and EF = 0.722 ebits. The largest CHSH value is also given: at p = 0.5 it is exactly 2, the local limit, although C is still 0.707."
         >
           <EmConcurrence />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Φ+ after damping of 0.36"
-          question="Qubit A of Φ+ is damped with p = 0.36. Find C and EF."
-          steps={[
-            { do: 'C = √(1 − 0.36) = √0.64 = 0.8.', why: 'The concurrence of a damped half, from Wootters’ formula.' },
-            { do: '√(1 − C²) = √0.36 = 0.6, so (1 + 0.6)/2 = 0.8.', why: 'The argument of h.' },
-            { do: 'EF = h(0.8) = −0.8 log₂ 0.8 − 0.2 log₂ 0.2 = 0.722 ebits.', why: 'The binary entropy.' },
-          ]}
-          answer={<p>C = 0.8 and EF = 0.722 ebits. The pair has lost 0.278 ebits, a little over a quarter, while 36% of qubit A&apos;s excitation leaked away.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             For two qubits, C = max(0, λ1 − λ2 − λ3 − λ4) and
             EF = h((1 + √(1 − C²))/2). Both are 0 exactly on separable states.
@@ -520,6 +517,17 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Φ+ after damping of 0.36"
+          question="Qubit A of Φ+ is damped with p = 0.36. Find C and EF."
+          steps={[
+            { do: 'C = √(1 − 0.36) = √0.64 = 0.8.', why: 'The concurrence of a damped half, from Wootters’ formula.' },
+            { do: '√(1 − C²) = √0.36 = 0.6, so (1 + 0.6)/2 = 0.8.', why: 'The argument of h.' },
+            { do: 'EF = h(0.8) = −0.8 log₂ 0.8 − 0.2 log₂ 0.2 = 0.722 ebits.', why: 'The binary entropy.' },
+          ]}
+          answer={<p>C = 0.8 and EF = 0.722 ebits. The pair has lost 0.278 ebits, a little over a quarter, while 36% of qubit A&apos;s excitation leaked away.</p>}
+        />
 
         <SelfCheck
           question="The damping is raised to p = 0.75. What are C and EF?"
@@ -535,7 +543,7 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
         index={6}
         eyebrow="The Werner pair"
         title="Entangled, certified, nonlocal: three different lines"
-        lede="One family of noisy pairs shows that entanglement, its certificate and a Bell violation start at three different noise levels."
+        lede="Does an entangled pair always violate a Bell inequality? One family of noisy pairs shows entanglement, its certificate and nonlocality starting at three different noise levels."
       >
         <Split>
         <Prose>
@@ -575,31 +583,22 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
             fails every CHSH test. Entanglement is not the same as Bell
             nonlocality.
           </p>
+          <p>
+            Move the v slider and predict where the dashed CHSH curve crosses
+            the local limit. The solid concurrence leaves zero at v = 1/3, and
+            at v = 0.6 it reads C = 0.4 while S = 1.697 stays below 2.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="werner"
           label="The Werner pair and its thresholds"
-          caption="Drag v. Solid: the concurrence, zero up to v = 1/3, then a straight line to 1. Dashed: S/2√2, which crosses the thin horizontal line, the local limit, at v = 1/√2. The marks are at 1/3, 1/2 and 1/√2. At v = 0.6 the pair is entangled with C = 0.4 and F = 0.7, and S = 1.697 is below 2."
+          caption="Move the v slider. Solid: the concurrence, zero up to v = 1/3, then a straight line to 1. Dashed: S/2√2, which crosses the thin horizontal line, the local limit, at v = 1/√2. The marks are at 1/3, 1/2 and 1/√2. At v = 0.6 the pair is entangled with C = 0.4 and F = 0.7, and S = 1.697 is below 2."
         >
           <EmWerner />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="A source with v = 0.6"
-          question="A source makes Werner pairs with v = 0.6. Find F, the witness value, N, C, EF and the largest CHSH value."
-          steps={[
-            { do: 'F = (1 + 1.8)/4 = 0.7, so ⟨W⟩ = 0.5 − 0.7 = −0.2.', why: 'Negative: the witness certifies entanglement.' },
-            { do: 'N = (1.8 − 1)/4 = 0.2 and C = (1.8 − 1)/2 = 0.4.', why: 'The closed forms.' },
-            { do: 'EF = h((1 + √(1 − 0.16))/2) = h(0.958) = 0.250 ebits.', why: 'Wootters’ formula from part 05.' },
-            { do: 'Smax = 2√2 × 0.6 = 1.697.', why: 'Below 2: no CHSH violation.' },
-          ]}
-          answer={<p>The pair is entangled, about a quarter of an ebit by EF, and a fidelity measurement proves it. A CHSH test would see nothing.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             Werner pair: entangled for v &gt; 1/3, CHSH violation only for
             v &gt; 1/√2. F &gt; ½ to a Bell state certifies entanglement.
@@ -612,6 +611,18 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
           </RealWorld>
         </Rail>
         </Split>
+
+        <Worked
+          title="A source with v = 0.6"
+          question="A source makes Werner pairs with v = 0.6. Find F, the witness value, N, C, EF and the largest CHSH value."
+          steps={[
+            { do: 'F = (1 + 1.8)/4 = 0.7, so ⟨W⟩ = 0.5 − 0.7 = −0.2.', why: 'Negative: the witness certifies entanglement.' },
+            { do: 'N = (1.8 − 1)/4 = 0.2 and C = (1.8 − 1)/2 = 0.4.', why: 'The closed forms.' },
+            { do: 'EF = h((1 + √(1 − 0.16))/2) = h(0.958) = 0.250 ebits.', why: 'Wootters’ formula from part 05.' },
+            { do: 'Smax = 2√2 × 0.6 = 1.697.', why: 'Below 2: no CHSH violation.' },
+          ]}
+          answer={<p>The pair is entangled, about a quarter of an ebit by EF, and a fidelity measurement proves it. A CHSH test would see nothing.</p>}
+        />
 
         <SelfCheck
           question="A source has v = 0.3. Is the pair entangled? Would a fidelity measurement show anything?"
@@ -627,7 +638,7 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
         index={7}
         eyebrow="Distillation"
         title="Many noisy pairs into fewer good ones"
-        lede="Noisy pairs can be purified by LOCC, at the price of throwing pairs away."
+        lede="If LOCC cannot create entanglement, how can noisy pairs be cleaned up? By spending pairs to concentrate the entanglement already there."
       >
         <Split>
         <Prose>
@@ -672,8 +683,14 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
             entanglement. This is bound entanglement (Horodecki, Horodecki and
             Horodecki, 1998).
           </p>
+          <p>
+            In Fig. 7, set F and predict how fast the fidelity climbs. From
+            F = 0.75 one round reaches 0.788 and keeps 0.361 pairs per pair,
+            and five rounds reach 0.923.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="distill"
           label="Five rounds of distillation"
@@ -681,22 +698,7 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
         >
           <EmDistill />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="One round from F = 0.75"
-          question="Two Werner pairs have F = 0.75. Find the success probability, the new fidelity, and how many pairs survive per starting pair."
-          steps={[
-            { do: '(1 − F)/3 = 0.0833.', why: 'The weight of each of the three wrong Bell states.' },
-            { do: 'Success = 0.5625 + 0.125 + 5 × 0.00694 = 0.722.', why: 'The denominator.' },
-            { do: 'F′ = (0.5625 + 0.00694)/0.722 = 0.788.', why: 'The recurrence.' },
-            { do: 'Kept per pair = 0.722/2 = 0.361.', why: 'Two pairs in, one out on success.' },
-          ]}
-          answer={<p>Fidelity rises from 0.75 to 0.788, and 361 of every 1,000 pairs survive as better pairs. Later protocols, such as DEJMPS (Deutsch and others, 1996) and hashing, climb faster for the same cost.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             Distillation trades pairs for fidelity by LOCC. For Werner pairs
             it works exactly when F &gt; ½. ED ≤ EC ≤ EF, with equality for
@@ -711,6 +713,18 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
         </Rail>
         </Split>
 
+        <Worked
+          title="One round from F = 0.75"
+          question="Two Werner pairs have F = 0.75. Find the success probability, the new fidelity, and how many pairs survive per starting pair."
+          steps={[
+            { do: '(1 − F)/3 = 0.0833.', why: 'The weight of each of the three wrong Bell states.' },
+            { do: 'Success = 0.5625 + 0.125 + 5 × 0.00694 = 0.722.', why: 'The denominator.' },
+            { do: 'F′ = (0.5625 + 0.00694)/0.722 = 0.788.', why: 'The recurrence.' },
+            { do: 'Kept per pair = 0.722/2 = 0.361.', why: 'Two pairs in, one out on success.' },
+          ]}
+          answer={<p>Fidelity rises from 0.75 to 0.788, and 361 of every 1,000 pairs survive as better pairs. Later protocols, such as DEJMPS (Deutsch and others, 1996) and hashing, climb faster for the same cost.</p>}
+        />
+
         <SelfCheck
           question="Two Werner pairs with F = 0.5 go through one BBPSSW round. What is F′?"
           answer="(1 − F)/3 = 1/6. F′ = (0.25 + 1/36)/(0.25 + 1/6 + 5/36) = (10/36)/(20/36) = 0.5. Nothing improves: F = ½ is the separable edge, and LOCC cannot create entanglement."
@@ -724,7 +738,7 @@ export default function EntanglementMeasuresChapter({ page = 0 }) {
         id="part-recap"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Seven claims, each next to the result or figure that supports it."
       >
         <Split>

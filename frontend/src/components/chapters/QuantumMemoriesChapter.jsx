@@ -114,7 +114,7 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
         index={1}
         eyebrow="Why store a photon"
         title="A repeater has to wait for its neighbour"
-        lede="Entanglement over a long link is built from short links that succeed at random times. Something has to hold the early ones."
+        lede="A long link is built from short links that each succeed at a random time. What holds the early successes while the rest catch up?"
       >
         <Split>
         <Prose>
@@ -122,7 +122,7 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
             Fibre loses light exponentially: 0.2 dB per kilometre at
             1550 nm, so 50 km pass one photon in ten. A quantum state cannot
             be amplified, because an amplifier would copy it and the
-            no-cloning theorem forbids that. A <b>quantum repeater</b>
+            no-cloning theorem forbids that. A <b>quantum repeater</b>{' '}
             instead cuts the distance into elementary links of length
             L<sub>0</sub>, entangles each link separately, and joins the
             links by entanglement swapping.
@@ -145,30 +145,24 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
             them must keep its half of the first link until the second one
             arrives. That keeping is the job of a <b>quantum memory</b>.
           </p>
+          <p>
+            Set the link length in Fig. 1 to 100 km: the pair of links needs
+            14.9 ms to both herald with one mode a round, and 0.506 ms once
+            100 modes are tried each round. Push it to 200 km and watch the
+            wait climb past a tenth of a second, because p falls
+            exponentially with length.
+          </p>
         </Prose>
 
-        <Figure
-          id="wait"
-          label="How long a repeater memory must wait"
-          caption="Expected time until two neighbouring links have both heralded, against link length, on a log axis. η0 = 0.5 and 0.2 dB/km. Solid: one mode at a time. Dashed: 100 modes tried in each round. At 100 km the pair needs 14.9 ms with one mode and 0.506 ms with 100. The wait grows quickly with length because p falls exponentially."
-        >
-          <QmWait />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="The wait for two links"
-          question="Two neighbouring 100 km links each succeed with p = 0.05 per 0.5 ms round. How long until both have succeeded?"
-          steps={[
-            { do: 'One link alone needs 1/p = 20 rounds on average.', why: 'Each round is an independent try with success probability p.' },
-            { do: 'Both links need the larger of two such waits: (3 − 2p)/(p(2 − p)) = 29.7 rounds.', why: 'For small p this is close to 3/(2p) = 30: the second link takes half as long again as the first.' },
-            { do: 'Multiply by the round time: 29.7 × 0.5 ms = 14.9 ms.', why: 'Each round costs one L0/c.' },
-          ]}
-          answer={<p>About 14.9 ms. The memory at the shared node must keep its state for at least that long, and much longer once links are nested into longer ones.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="wait"
+            label="How long a repeater memory must wait"
+            caption="Expected time until two neighbouring links have both heralded, against link length, on a log axis. η0 = 0.5 and 0.2 dB/km. Solid: one mode at a time. Dashed: 100 modes tried in each round. At 100 km the pair needs 14.9 ms with one mode and 0.506 ms with 100. The wait grows quickly with length because p falls exponentially."
+          >
+            <QmWait />
+          </Figure>
+
           <Takeaway>
             Links in a repeater succeed at random times. A node must store
             the first success until its neighbour succeeds, for many
@@ -181,6 +175,17 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="The wait for two links"
+          question="Two neighbouring 100 km links each succeed with p = 0.05 per 0.5 ms round. How long until both have succeeded?"
+          steps={[
+            { do: 'One link alone needs 1/p = 20 rounds on average.', why: 'Each round is an independent try with success probability p.' },
+            { do: 'Both links need the larger of two such waits: (3 − 2p)/(p(2 − p)) = 29.7 rounds.', why: 'For small p this is close to 3/(2p) = 30: the second link takes half as long again as the first.' },
+            { do: 'Multiply by the round time: 29.7 × 0.5 ms = 14.9 ms.', why: 'Each round costs one L0/c.' },
+          ]}
+          answer={<p>About 14.9 ms. The memory at the shared node must keep its state for at least that long, and much longer once links are nested into longer ones.</p>}
+        />
 
         <SelfCheck
           question="At 1,000 km, how long does a single herald take to cross the whole distance in fibre?"
@@ -196,7 +201,7 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
         index={2}
         eyebrow="Figures of merit"
         title="How to judge a memory"
-        lede="Six numbers describe a quantum memory, and no device yet is best at all of them."
+        lede="What makes one quantum memory better than another? Six numbers, and no device yet leads on all of them."
       >
         <Split>
         <Prose>
@@ -228,29 +233,23 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
             recall is <b>on demand</b> (any time we choose) or fixed in
             advance.
           </p>
+          <p>
+            Step the storage time in Fig. 2 and watch the two laws cross. The
+            Gaussian memory leads at first, 0.67 against 0.53 at 100 ns, then
+            falls behind, 0.21 against 0.28 at 200 ns. Both pass through 0.37
+            at 159 ns, where they are set to meet.
+          </p>
         </Prose>
 
-        <Figure
-          id="decay"
-          label="Two ways a stored excitation fades"
-          caption="Efficiency against storage time for two memories that both fall to 1/e at 159 ns. Solid: Gaussian dephasing with σ = 2π × 1 MHz. Dashed: exponential decay with τ = 1/σ. The Gaussian is higher at first, 0.67 against 0.53 at 100 ns, and then lower, 0.21 against 0.28 at 200 ns. Dephasing is reversible; exponential loss is not."
-        >
-          <QmDecay />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="Is the memory good enough?"
-          question="The 100 km pair wait is 14.9 ms. What fraction of a stored photon survives in a memory with τ = 100 ms? With τ = 10 ms?"
-          steps={[
-            { do: 'τ = 100 ms: exp(−14.9/100) = 0.86.', why: 'Exponential decay over 14.9 ms.' },
-            { do: 'τ = 10 ms: exp(−14.9/10) = 0.23.', why: 'The wait is longer than the lifetime.' },
-          ]}
-          answer={<p>86 % against 23 %. A rule of thumb follows: the storage time should be many times the expected wait, or the memory throws away most of what the links produced.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="decay"
+            label="Two ways a stored excitation fades"
+            caption="Efficiency against storage time for two memories that both fall to 1/e at 159 ns. Solid: Gaussian dephasing with σ = 2π × 1 MHz. Dashed: exponential decay with τ = 1/σ. The Gaussian is higher at first, 0.67 against 0.53 at 100 ns, and then lower, 0.21 against 0.28 at 200 ns. Dephasing is reversible; exponential loss is not."
+          >
+            <QmDecay />
+          </Figure>
+
           <Takeaway>
             Efficiency, storage time, bandwidth, modes, fidelity and
             on-demand recall. Ensembles dephase as a Gaussian, which a
@@ -265,6 +264,16 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
         </Rail>
         </Split>
 
+        <Worked
+          title="Is the memory good enough?"
+          question="The 100 km pair wait is 14.9 ms. What fraction of a stored photon survives in a memory with τ = 100 ms? With τ = 10 ms?"
+          steps={[
+            { do: 'τ = 100 ms: exp(−14.9/100) = 0.86.', why: 'Exponential decay over 14.9 ms.' },
+            { do: 'τ = 10 ms: exp(−14.9/10) = 0.23.', why: 'The wait is longer than the lifetime.' },
+          ]}
+          answer={<p>86 % against 23 %. A rule of thumb follows: the storage time should be many times the expected wait, or the memory throws away most of what the links produced.</p>}
+        />
+
         <SelfCheck
           question="Why can a dephasing loss be undone and an exponential loss not?"
           answer="In dephasing every atom keeps its coherence; the atoms only drift out of step because they run at different, fixed frequencies. Reversing the drift brings them back in step. In exponential decay coherence is lost to the environment, and nothing inside the memory remembers it."
@@ -278,8 +287,8 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
         id="part-eit"
         index={3}
         eyebrow="EIT"
-        title="A control laser makes an opaque cloud transparent"
-        lede="Electromagnetically induced transparency is the first memory mechanism: two paths to the same excited state interfere and cancel the absorption."
+        title="A control laser makes a cloud transparent"
+        lede="How can a second laser make an opaque cloud let a probe straight through? Two paths to the same excited state interfere and cancel the absorption."
       >
         <Split>
         <Prose>
@@ -289,7 +298,8 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
             to store, drives |1⟩ to |3⟩. A strong <b>control</b> field with
             Rabi frequency Ω<sub>c</sub> drives |2⟩ to |3⟩. The excited
             state decays, and γ, half its decay rate, is the rate at which
-            the optical coherence is lost.
+            the optical coherence is lost. In Fig. 3, follow the two arrows
+            into |3⟩: the interference between them is the whole mechanism.
           </p>
           <p>
             Without the control, a cloud of optical depth d transmits
@@ -336,23 +346,34 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
             The window has a width that grows as Ω<sub>c</sub>². For
             rubidium, γ = 2π × 3.03 MHz, and at d = 20 the window is
             0.123 MHz wide at Ω<sub>c</sub> = 2π × 2 MHz, 0.767 MHz at
-            2π × 5 MHz and 3.07 MHz at 2π × 10 MHz. A finite γ<sub>21</sub>
+            2π × 5 MHz and 3.07 MHz at 2π × 10 MHz. A finite γ<sub>21</sub>{' '}
             fills the window in: with γ<sub>21</sub> = 2π × 10 kHz the
             peak transmission is 0.56, 0.91 and 0.98 at the same three
             controls.
           </p>
+          <p>
+            Switch the control off in Fig. 4 and the cloud is an absorption
+            line, passing e⁻²⁰ on resonance. Turn it to 2π × 5 MHz and a
+            transparency window opens at δ = 0, 0.767 MHz wide.
+          </p>
         </Prose>
 
-        <Figure
-          id="eit"
-          label="The transparency window"
-          caption="Probe transmission through rubidium with d = 20 against probe detuning. Dashed: control off, an absorption line that passes e⁻²⁰ on resonance. Solid: control on, with a window at δ = 0. A stronger control widens the window and shortens the delay: 0.767 MHz and 0.772 µs at Ωc = 2π × 5 MHz."
-        >
-          <QmEit />
-        </Figure>
+        <Rail>
+          <Figure
+            id="eit"
+            label="The transparency window"
+            caption="Probe transmission through rubidium with d = 20 against probe detuning. Dashed: control off, an absorption line that passes e⁻²⁰ on resonance. Solid: control on, with a window at δ = 0. A stronger control widens the window and shortens the delay: 0.767 MHz and 0.772 µs at Ωc = 2π × 5 MHz."
+          >
+            <QmEit />
+          </Figure>
+
+          <Trap
+            claim="EIT works because the control laser saturates the transition."
+            truth="Saturation would need the probe transition itself to be driven hard. EIT is interference between two pathways into |3⟩; it works even when the probe is a single photon and the control is far below saturation of the probe line."
+          />
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="Transparency on resonance"
           question="Show that χ̃(0) = 0 when γ21 = 0 and the control is on, and that χ̃(0) = 1 when the control is off."
@@ -362,14 +383,6 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
           ]}
           answer={<p>On resonance the control switches the cloud from transmitting 2 × 10⁻⁹ to transmitting everything, for d = 20.</p>}
         />
-
-        <Rail>
-          <Trap
-            claim="EIT works because the control laser saturates the transition."
-            truth="Saturation would need the probe transition itself to be driven hard. EIT is interference between two pathways into |3⟩; it works even when the probe is a single photon and the control is far below saturation of the probe line."
-          />
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="The control is halved from 2π × 10 MHz to 2π × 5 MHz. By what factor does the window narrow?"
@@ -384,8 +397,8 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
         id="part-slow"
         index={4}
         eyebrow="Slow and stopped light"
-        title="The window slows the pulse, and switching off the control stops it"
-        lede="A narrow window means a steep change of refractive index, which means a slow group velocity. Taken to zero, the pulse is stored."
+        title="Slow light, and how to stop it"
+        lede="The window lets the probe through. Can the same window also bring the pulse to a halt and hold it?"
       >
         <Split>
         <Prose>
@@ -414,30 +427,23 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
             leaves (Fig. 5). The recall time is chosen by us, so EIT
             memories are <b>on demand</b>.
           </p>
+          <p>
+            In Fig. 5 the control ramps off and the pulse waits as a spin
+            wave. Set the storage time to 5 µs and the output pulse leaves
+            that much later; the quiet gap in the middle is the stored
+            interval.
+          </p>
         </Prose>
 
-        <Figure
-          id="store"
-          label="Stopping light by switching off the control"
-          caption="The timeline of an EIT memory. The probe enters (dashed) while the control is on and slows inside the cloud. The control ramps to zero and the pulse is held as a spin wave for the chosen time, then the control returns and the pulse leaves (solid). At Ωc = 2π × 5 MHz light moves at 12.9 km/s and a 1 µs pulse is 1.29 cm long inside."
-        >
-          <QmStore />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="Delay against bandwidth"
-          question="A weaker control gives a longer delay. Why not make the control weak and the delay long?"
-          steps={[
-            { do: 'At 2π × 2 MHz: delay 4.83 µs, window 0.123 MHz.', why: 'Delay grows as 1/Ωc², width as Ωc².' },
-            { do: 'At 2π × 10 MHz: delay 0.193 µs, window 3.07 MHz.', why: 'The same two scalings in reverse.' },
-            { do: 'Delay times width is 0.593 in both cases: √(d ln 2)/2π at d = 20.', why: 'The control cancels out of the product.' },
-          ]}
-          answer={<p>A longer delay comes with a narrower window, which only fits a longer pulse. To delay a pulse by many of its own lengths, raise the optical depth: quadrupling d to 80 doubles the product.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="store"
+            label="Stopping light by switching off the control"
+            caption="The timeline of an EIT memory. The probe enters (dashed) while the control is on and slows inside the cloud. The control ramps to zero and the pulse is held as a spin wave for the chosen time, then the control returns and the pulse leaves (solid). At Ωc = 2π × 5 MHz light moves at 12.9 km/s and a 1 µs pulse is 1.29 cm long inside."
+          >
+            <QmStore />
+          </Figure>
+
           <Takeaway>
             EIT delays a pulse by 2dγ/Ωc². Turning the control off maps the
             light onto a spin wave; turning it on maps it back, on demand.
@@ -452,6 +458,17 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
         </Rail>
         </Split>
 
+        <Worked
+          title="Delay against bandwidth"
+          question="A weaker control gives a longer delay. Why not make the control weak and the delay long?"
+          steps={[
+            { do: 'At 2π × 2 MHz: delay 4.83 µs, window 0.123 MHz.', why: 'Delay grows as 1/Ωc², width as Ωc².' },
+            { do: 'At 2π × 10 MHz: delay 0.193 µs, window 3.07 MHz.', why: 'The same two scalings in reverse.' },
+            { do: 'Delay times width is 0.593 in both cases: √(d ln 2)/2π at d = 20.', why: 'The control cancels out of the product.' },
+          ]}
+          answer={<p>A longer delay comes with a narrower window, which only fits a longer pulse. To delay a pulse by many of its own lengths, raise the optical depth: quadrupling d to 80 doubles the product.</p>}
+        />
+
         <SelfCheck
           question="Does stopping the light store the photon's energy in the atoms?"
           answer="No. The energy goes into the control field during the ramp down (by stimulated emission into it) and is taken back at readout. What is stored is the probe's quantum state, as a coherence between the two ground states."
@@ -465,8 +482,8 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
         id="part-echo"
         index={5}
         eyebrow="Rephasing"
-        title="Photon echoes: let the atoms drift apart, then bring them back"
-        lede="Solids doped with rare-earth ions hold coherence for a long time but have a wide spread of frequencies. A rephasing trick turns that spread into a feature."
+        title="Photon echoes: drift apart, then rephase"
+        lede="A doped crystal holds each ion's coherence for a long time but smears their frequencies. How do you store a photon in a line that dephases in a nanosecond?"
       >
         <Split>
         <Prose>
@@ -532,8 +549,8 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
         id="part-afc"
         index={6}
         eyebrow="Atomic frequency comb"
-        title="A comb of absorption lines rephases by itself"
-        lede="Shape the ensemble's absorption into evenly spaced teeth, and every absorbed photon comes back at a fixed time with no inverting pulse."
+        title="A comb of lines rephases by itself"
+        lede="How do you rephase an ensemble without the inverting pulse that drowns a single photon in noise? Shape its absorption into evenly spaced teeth."
       >
         <Split>
         <Prose>
@@ -564,30 +581,23 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
             η<sub>b</sub> = (1 − e<sup>−d/F</sup>)² e<sup>−7/F²</sup>, which
             approaches the tooth factor e<sup>−7/F²</sup> as d grows.
           </p>
+          <p>
+            At F = 4, d = 8 in Fig. 6, forward recall is at its best, 0.350.
+            Raise the depth to 20 and forward recall falls to 0.109 as the
+            dense comb re-absorbs its own echo, while backward recall climbs
+            to 0.637. Only backward recall keeps rising with depth.
+          </p>
         </Prose>
 
-        <Figure
-          id="afc"
-          label="The atomic frequency comb"
-          caption="Top: the comb's absorption, teeth spaced Δ apart with width Δ/F. Bottom: recall efficiency against peak optical depth d. Forward recall (solid) peaks at d/F = 2 and stays below 54 %; at F = 4 its best is 0.350, at d = 8. Backward recall (dashed) keeps rising: 0.483 at d = 8 and 0.637 at d = 20. A higher finesse raises the tooth factor exp(−7/F²): 0.646 at F = 4."
-        >
-          <QmAfc />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="The best forward efficiency at F = 4"
-          question="Find the best forward recall at finesse 4, and the depth that gives it."
-          steps={[
-            { do: 'The tooth factor is exp(−7/16) = 0.646.', why: 'Finite teeth dephase a little.' },
-            { do: 'x² exp(−x) peaks at x = d/F = 2, where it is 4e⁻² = 0.541.', why: 'Differentiate: 2x − x² = 0.' },
-            { do: 'So d = 8 and η = 0.541 × 0.646 = 0.350.', why: 'At d = 20, d/F = 5 and forward recall falls to 0.109.' },
-          ]}
-          answer={<p>35 % at d = 8. Backward recall at the same depth gives 48 %, and keeps improving with depth.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="afc"
+            label="The atomic frequency comb"
+            caption="Top: the comb's absorption, teeth spaced Δ apart with width Δ/F. Bottom: recall efficiency against peak optical depth d. Forward recall (solid) peaks at d/F = 2 and stays below 54 %; at F = 4 its best is 0.350, at d = 8. Backward recall (dashed) keeps rising: 0.483 at d = 8 and 0.637 at d = 20. A higher finesse raises the tooth factor exp(−7/F²): 0.646 at F = 4."
+          >
+            <QmAfc />
+          </Figure>
+
           <Takeaway>
             An AFC re-emits after 1/Δ with no inverting pulse. It holds
             about as many temporal modes as it has teeth: 100 MHz of comb
@@ -600,6 +610,17 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="The best forward efficiency at F = 4"
+          question="Find the best forward recall at finesse 4, and the depth that gives it."
+          steps={[
+            { do: 'The tooth factor is exp(−7/16) = 0.646.', why: 'Finite teeth dephase a little.' },
+            { do: 'x² exp(−x) peaks at x = d/F = 2, where it is 4e⁻² = 0.541.', why: 'Differentiate: 2x − x² = 0.' },
+            { do: 'So d = 8 and η = 0.541 × 0.646 = 0.350.', why: 'At d = 20, d/F = 5 and forward recall falls to 0.109.' },
+          ]}
+          answer={<p>35 % at d = 8. Backward recall at the same depth gives 48 %, and keeps improving with depth.</p>}
+        />
 
         <SelfCheck
           question="You need a 5 µs delay from an AFC. What tooth spacing do you prepare?"
@@ -615,7 +636,7 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
         index={7}
         eyebrow="DLCZ"
         title="A memory that announces its own contents"
-        lede="Instead of storing a photon that arrives, DLCZ creates a stored excitation and a photon together, and the photon says it happened."
+        lede="What if a memory made its own photon to store, and that photon told you the moment a storage succeeded?"
       >
         <Split>
         <Prose>
@@ -644,30 +665,23 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
             an ideal ensemble, measures this: 101 at p = 0.01, 21 at
             p = 0.05.
           </p>
+          <p>
+            Step p from 0.01 to 0.05 in Fig. 7 and watch the trade-off: the
+            cross-correlation drops from 101 to 21 as the chance of writing
+            two excitations at once climbs. Purity and rate pull against each
+            other on the same slider.
+          </p>
         </Prose>
 
-        <Figure
-          id="dlcz"
-          label="The DLCZ trade-off between rate and purity"
-          caption="Against the write probability p: the Stokes, anti-Stokes cross-correlation 1 + 1/p (solid) and the share of heralded attempts holding two or more excitations, p/(1 + p) (dashed). At p = 0.01 the correlation is 101, the multi-excitation share 0.0099, and a million attempts a second with detection efficiency 0.5 give 5,000 heralds a second."
-        >
-          <QmDlcz />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="Choosing p"
-          question="Compare p = 0.01 and p = 0.05 at a million attempts a second and detection efficiency 0.5."
-          steps={[
-            { do: 'Herald rate p × 0.5 × 10⁶: 5,000 and 25,000 per second.', why: 'Each attempt writes with probability p and the Stokes photon is seen half the time.' },
-            { do: 'Multi-excitation share p/(1 + p): 0.0099 and 0.048.', why: 'Thermal statistics.' },
-            { do: 'Cross-correlation 1 + 1/p: 101 and 21.', why: 'The measurable signature of the same error.' },
-          ]}
-          answer={<p>Five times the rate for about five times the error. Repeater protocols choose p near 0.01 and make up the rate with many modes.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="dlcz"
+            label="The DLCZ trade-off between rate and purity"
+            caption="Against the write probability p: the Stokes, anti-Stokes cross-correlation 1 + 1/p (solid) and the share of heralded attempts holding two or more excitations, p/(1 + p) (dashed). At p = 0.01 the correlation is 101, the multi-excitation share 0.0099, and a million attempts a second with detection efficiency 0.5 give 5,000 heralds a second."
+          >
+            <QmDlcz />
+          </Figure>
+
           <Takeaway>
             DLCZ writes a heralded spin wave with a Stokes photon and reads it
             as an anti-Stokes photon. Small p keeps it pure and slow.
@@ -681,6 +695,17 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
           </RealWorld>
         </Rail>
         </Split>
+
+        <Worked
+          title="Choosing p"
+          question="Compare p = 0.01 and p = 0.05 at a million attempts a second and detection efficiency 0.5."
+          steps={[
+            { do: 'Herald rate p × 0.5 × 10⁶: 5,000 and 25,000 per second.', why: 'Each attempt writes with probability p and the Stokes photon is seen half the time.' },
+            { do: 'Multi-excitation share p/(1 + p): 0.0099 and 0.048.', why: 'Thermal statistics.' },
+            { do: 'Cross-correlation 1 + 1/p: 101 and 21.', why: 'The measurable signature of the same error.' },
+          ]}
+          answer={<p>Five times the rate for about five times the error. Repeater protocols choose p near 0.01 and make up the rate with many modes.</p>}
+        />
 
         <SelfCheck
           question="Why does the read-out anti-Stokes photon leave in a definite direction, when spontaneous emission from one atom goes everywhere?"
@@ -696,7 +721,7 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
         index={8}
         eyebrow="What repeaters need"
         title="Efficiency, time and, above all, many modes"
-        lede="A memory is useful to a repeater only if it beats the wait it creates. Multimode capacity is the cheapest way to shorten that wait."
+        lede="Of a memory's six figures of merit, which matters most to a repeater? The cheapest way to shorten the wait is the one to watch."
       >
         <Split>
         <Prose>
@@ -711,7 +736,7 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
           <p>
             <b>Multimode capacity</b> is the lever that is easiest to pull.
             If a memory holds M modes, M attempts go out in each round, and
-            the chance that at least one succeeds is 1 − (1 − p)<sup>M</sup>.
+            the chance that at least one succeeds is 1 − (1 − p)<sup>M</sup>.{' '}
             With M = 100 and p = 0.05 that is almost certain, and the
             100 km pair wait drops from 14.9 ms to 0.506 ms. AFC memories in
             rare-earth crystals are attractive for exactly this reason:
@@ -767,7 +792,7 @@ export default function QuantumMemoriesChapter({ page = 0 }) {
         id="part-recap"
         index={9}
         eyebrow="The lesson on one page"
-        title="What the lesson showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Nine claims, each next to the number or figure that supports it."
       >
         <Split>

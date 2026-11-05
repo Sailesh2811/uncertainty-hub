@@ -123,7 +123,7 @@
         "0.75"
       ],
       "answer": "0.5",
-      "explanation": "Up along x is (|↑⟩ + |↓⟩)/√2, so each outcome has probability 0.5. Equivalently, the angle between x and z is 90° and cos²(45°) = 0.5."
+      "explanation": "Up along x is (|↑⟩ + |↓⟩)/√2, so each outcome has probability 0.5. Equivalently, the angle between x and z is 90° and cos²(45°) = 0.5. Answering 1 assumes up along x is also up along z; 0.75 would be the answer for an axis 60° from z, not 90°."
     },
     {
       "question": "A proton has γ/2π = 42.58 MHz per tesla. At what frequency does it precess in a 1.5 T MRI magnet?",

@@ -92,8 +92,8 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
 
       {/* 01 */}
       {show('part-defect') && (
-      <Part id="part-defect" index={1} eyebrow="A hole and a stranger" title="The defect: a nitrogen next to a missing carbon"
-        lede="Diamond is a lattice of carbon so rigid that a single flaw in it becomes an atom-like system you can address one at a time.">
+      <Part id="part-defect" index={1} eyebrow="A hole and a stranger" title="A nitrogen next to a missing carbon"
+        lede="How can a single flaw in a crystal become an atom-like system you address one at a time?">
         <Split>
         <Prose>
           <p>
@@ -120,6 +120,12 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
             The qubit is ms = 0 and one of the ±1 levels, driven by microwaves near 2.87 GHz. That 28
             MHz per millitesla is the reason the same qubit is a magnetometer.
           </p>
+          <p>
+            Fig. 1 opens at 3 mT. Before you move the field slider, work the
+            splitting from 2γB yourself, then read the card: it shows 168 MHz.
+            Slide the field down to zero and watch the two levels fall back
+            together at D.
+          </p>
         </Prose>
         <Rail>
           <Figure id="levels" label="Three levels and a field"
@@ -136,7 +142,7 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
 
       {/* 02 */}
       {show('part-making') && (
-      <Part id="part-making" index={2} eyebrow="Placed by chance" title="Making one takes two steps and a good deal of luck"
+      <Part id="part-making" index={2} eyebrow="Placed by chance" title="Making one: two steps and a lot of luck"
         lede="Nitrogen goes in, vacancies wander to it, and where each defect forms is a statistic.">
         <Split lean>
         <Prose>
@@ -205,7 +211,7 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
       {/* 04 */}
       {show('part-field') && (
       <Part id="part-field" index={4} eyebrow="The same curve" title="Reading a field with the same curve"
-        lede="Sweep a microwave while the green is on, and two dips appear. Where they are is the field.">
+        lede="How can the same green light that reads the spin also read a magnetic field?">
         <Split>
         <Prose>
           <p>
@@ -229,6 +235,13 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
             A single defect with a 1 MHz linewidth, 30 percent contrast and a hundred thousand photons a
             second reaches a few hundred nanotesla per root hertz. A dense ensemble of a billion defects in
             a millimetre of diamond reaches picotesla, enough to read a heartbeat through a shirt.
+          </p>
+          <p>
+            In Fig. 2, predict which way the two dips move as you raise the
+            field, then drag it: they pull apart, and the labels under them read
+            the field straight back. The other three sliders are the terms of η,
+            so narrowing the linewidth or adding photons sharpens and deepens
+            the dip.
           </p>
         </Prose>
         <Rail>
@@ -258,8 +271,8 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
 
       {/* 05 */}
       {show('part-coherence') && (
-      <Part id="part-coherence" index={5} eyebrow="The spin bath" title="Where diamond coherence comes from and where it goes"
-        lede="Nuclear spins around the defect blur its phase in microseconds. Purer carbon and pulse trains win it back.">
+      <Part id="part-coherence" index={5} eyebrow="The spin bath" title="Where coherence comes from, and goes"
+        lede="What blurs an NV's phase in microseconds, and how do you win it back?">
         <Split>
         <Prose>
           <p>
@@ -284,6 +297,11 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
             one state to the other. A train of them flips the spin repeatedly, so the slow bath field
             averages away. The coherence time under pulses is called T2. A single echo pulse buys a factor
             of about 30; more pulses buy more, roughly as the two thirds power of the count.
+          </p>
+          <p>
+            Try it in Fig. 3. Before you touch the pulse slider, predict what a
+            train of π pulses does to T2, then push it up: T2 climbs until it
+            stalls at T1, the ceiling no pulse train can pass.
           </p>
         </Prose>
         <Rail>
@@ -342,7 +360,7 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
       {/* 07 */}
       {show('part-uses') && (
       <Part id="part-uses" index={7} eyebrow="What it is for" title="Sensing at the nanoscale"
-        lede="A field falls as the cube of distance, so a sensor nanometres from its target sees what nothing else can.">
+        lede="Why is an NV's best job feeling something only a few nanometres away?">
         <Split lean>
         <Prose>
           <p>
@@ -364,6 +382,12 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
           <p>
             None of this needs cooling, vacuum or a cleanroom. That is why NV magnetometers are already
             commercial instruments while NV computers are not.
+          </p>
+          <p>
+            Fig. 4 opens with the defect 5 nm deep. Predict what happens to the
+            averaging time as you slide it deeper, then drag the depth toward 20
+            nm: a two hour measurement turns into months, because the time
+            climbs as the sixth power of the depth.
           </p>
         </Prose>
         <Rail>

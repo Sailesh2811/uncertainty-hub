@@ -569,7 +569,7 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
           <p>
             Since xᵢ² = xᵢ, the diagonal entries are linear terms. Substituting
             xᵢ = (1 − zᵢ)/2 turns any QUBO into an Ising cost in the spins
-            zᵢ = ±1, and replacing zᵢ by Zᵢ gives the diagonal Hamiltonian H<sub>P</sub>.
+            zᵢ = ±1, and replacing zᵢ by Zᵢ gives the diagonal Hamiltonian H<sub>P</sub>.{' '}
             So the two forms are the same problem written in different
             variables. The <LessonLink id="qaoa" /> lesson wrote MaxCut this
             way; this part does two other problems, and{' '}
@@ -693,7 +693,7 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
           <p>
             The <LessonLink id="qaoa" /> of Farhi, Goldstone and Gutmann (2014)
             starts from the same two Hamiltonians and cuts the path into p
-            layers, e<sup>−iγₖH<sub>P</sub></sup> then e<sup>−iβₖH₀</sup>.
+            layers, e<sup>−iγₖH<sub>P</sub></sup> then e<sup>−iβₖH₀</sup>.{' '}
             Reading the angles off a slow schedule gives an adiabatic run as p
             grows. QAOA then frees the angles and tunes them, so with few
             layers it can do better than the schedule it came from. The QAOA

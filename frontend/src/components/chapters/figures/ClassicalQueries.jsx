@@ -102,7 +102,7 @@ export default function ClassicalQueries() {
       </dl>
 
       <p className="fig9-note">
-        The worst case is <b>2^(n-1) + 1</b>, and it is a lower bound as well as
+        The worst case is <b>2<sup>n−1</sup> + 1</b>, and it is a lower bound as well as
         an upper one. No cleverer choice of which inputs to check helps, because
         the difficulty is not which inputs you pick: it is that half the table
         genuinely does not determine the answer.

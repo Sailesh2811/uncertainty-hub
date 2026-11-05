@@ -229,7 +229,7 @@ export default function BenchmarkingChapter({ page = 0 }) {
             all those directions has none.
           </p>
           <p>
-            What survives is the size. The average gate fidelity F<sub>avg</sub>,
+            What survives is the size. The average gate fidelity F<sub>avg</sub>,{' '}
             the mean over pure inputs of how well each survives (defined in
             the <LessonLink id="distance_measures" /> lesson), is the same
             before and after twirling. For a depolarising channel it is

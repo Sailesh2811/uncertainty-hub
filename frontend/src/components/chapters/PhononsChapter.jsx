@@ -127,7 +127,7 @@ export default function PhononsChapter({ page = 0 }) {
           </p>
           <p>
             Let u<sub>n</sub> be how far atom n has moved from its rest
-            position. The spring on its right pulls with C(u<sub>n+1</sub> − u<sub>n</sub>)
+            position. The spring on its right pulls with C(u<sub>n+1</sub> − u<sub>n</sub>){' '}
             and the spring on its left with C(u<sub>n−1</sub> − u<sub>n</sub>).
             Newton&apos;s second law gives one equation per atom:
           </p>
@@ -570,7 +570,7 @@ export default function PhononsChapter({ page = 0 }) {
             {' '}<LessonLink id="statistics_and_noise" />.
           </p>
           <p>
-            To add up over all modes we need the <b>density of states</b>
+            To add up over all modes we need the <b>density of states</b>{' '}
             g(ω): how many modes lie per unit of frequency. For the chain it is
             g(ω) = (2/π)/√(ω<sub>max</sub><sup>2</sup> − ω<sup>2</sup>) per
             atom. It grows without limit at the band top, because the curve is
@@ -658,7 +658,7 @@ export default function PhononsChapter({ page = 0 }) {
             Measured heat capacities fall more slowly, as T³. Debye (1912)
             explained this: the real modes reach down to zero frequency (the
             acoustic branches), and the lowest ones always stay active. Using
-            the ω<sup>2</sup> density of states up to a cutoff ω<sub>D</sub>,
+            the ω<sup>2</sup> density of states up to a cutoff ω<sub>D</sub>,{' '}
             and defining the <b>Debye temperature</b> θ<sub>D</sub> by
             kθ<sub>D</sub> = ħω<sub>D</sub>, he found at low temperature
           </p>

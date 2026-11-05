@@ -124,7 +124,9 @@ export function repeaterChain({
     keyRate,
     repeaterless,
     beatsBound: keyRate > repeaterless,
-    usable: fidelity > CLASSICAL_TELEPORT_BOUND,
+    // Judged on the teleported state, (2F + 1)/3 against the classical 2/3,
+    // not on the pair: a Werner pair is worth teleporting through above F = 1/2.
+    usable: (2 * fidelity + 1) / 3 > CLASSICAL_TELEPORT_BOUND,
     repairable: fidelity > PURIFY_THRESHOLD,
     secure: qber < QBER_LIMIT,
   }

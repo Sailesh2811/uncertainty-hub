@@ -614,7 +614,7 @@ export default function CrystalStructureChapter({ page = 0 }) {
           <p>
             where δ<sub>ij</sub> is 1 when i = j and 0 otherwise. Each
             reciprocal lattice vector G = h b<sub>1</sub> + k b<sub>2</sub> + l b<sub>3</sub> points
-            at right angles to the (hkl) planes, and its length is 2π/d<sub>hkl</sub>.
+            at right angles to the (hkl) planes, and its length is 2π/d<sub>hkl</sub>.{' '}
             Long distances in the crystal become short ones in k-space. The
             reciprocal of an FCC lattice of constant a is a BCC lattice of
             constant 4π/a, and the reciprocal of BCC is FCC.
@@ -631,7 +631,7 @@ export default function CrystalStructureChapter({ page = 0 }) {
           <p>
             Missing lines come from the <b>structure factor</b>, the sum of
             the phase factors e<sup>−iG·r</sup> over the atoms at positions r in the cell. For BCC
-            with atoms at (0, 0, 0) and (½, ½, ½) it is 1 + (−1)<sup>h+k+l</sup>,
+            with atoms at (0, 0, 0) and (½, ½, ½) it is 1 + (−1)<sup>h+k+l</sup>,{' '}
             which is 0 when h + k + l is odd.
           </p>
         </Prose>

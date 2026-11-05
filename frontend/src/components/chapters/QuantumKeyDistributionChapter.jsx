@@ -109,9 +109,10 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
         index={1}
         eyebrow="The one-time pad"
         title="A perfect cipher, if both sides hold the key"
-        lede="One kind of encryption cannot be broken by any amount of computing. It needs a key that is random, as long as the message, and used only once."
+        lede="Is there a cipher that no amount of computing can break? There is one, and it needs a key that is random, as long as the message, and used only once."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Write the message as bits, m. XOR, written ⊕, adds two bits and
@@ -145,18 +146,17 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
             distribution problem, and the rest of this chapter solves it with
             qubits.
           </p>
+          <p>
+            Try it in Fig. 1. It opens on an 8 bit message and key, and the
+            ciphertext reads 11010101. Before you click, predict which
+            ciphertext bits change when you flip the first bit of the key.
+            Click it: only the first one does. Now press Key used twice. The
+            figure XORs the two ciphertexts and gets 11011110, which is
+            m1 ⊕ m2. Flip any key bit you like; that row does not move,
+            because the key is no longer in it.
+          </p>
         </Prose>
 
-        <Figure
-          id="pad"
-          label="The one-time pad"
-          caption="Click any bit of the message m1 or the key k. The ciphertext c1 is their XOR, bit by bit. Choose Key used twice: a second message is sent with the same key, and c1 ⊕ c2 equals m1 ⊕ m2. The key has cancelled, so anyone holding both ciphertexts learns where the messages differ."
-        >
-          <QkdPad />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Encrypt, decrypt, and reuse"
           question="Encrypt m1 = 1011 with k = 0110. Then encrypt m2 = 0011 with the same key and XOR the two ciphertexts."
@@ -168,8 +168,17 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
           ]}
           answer={<p>The eavesdropper never sees k, yet learns 1000: the two messages differ in the first bit and agree in the other three.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="pad"
+            label="The one-time pad"
+            caption="Click any bit of the message m1 or the key k. The ciphertext c1 is their XOR, bit by bit. Choose Key used twice: a second message is sent with the same key, and c1 ⊕ c2 equals m1 ⊕ m2. The key has cancelled, so anyone holding both ciphertexts learns where the messages differ."
+          >
+            <QkdPad />
+          </Figure>
+
           <Takeaway>
             c = m ⊕ k is perfectly secret when k is uniform, as long as m,
             and used only once. The cipher is easy. Sharing the key is the problem.
@@ -195,17 +204,18 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
         id="part-states"
         index={2}
         eyebrow="Four states"
-        title="Two bases, four states, and a coin for the wrong guess"
-        lede="Alice writes each key bit into one qubit, in one of two bases she picks at random. Bob can read the bit only if he measures in the same basis."
+        title="Two bases, four states, a coin if you miss"
+        lede="How can a qubit carry a bit that Bob can read and Eve cannot? Alice writes it in one of two bases, picked at random, and only a measurement in the same basis reads it."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             A basis is a pair of states that a measurement can tell apart with
             certainty. BB84, proposed by Charles Bennett and Gilles Brassard in
             1984, uses two bases. The Z basis is |0⟩ and |1⟩. The X basis is
           </p>
-          <MathText value="|+\rangle = \tfrac{1}{\sqrt 2}\big(|0\rangle + |1\rangle\big), \qquad |-\rangle = \tfrac{1}{\sqrt 2}\big(|0\rangle - |1\rangle\big)" display />
+          <MathText value="\begin{gathered} |+\rangle = \tfrac{1}{\sqrt 2}\big(|0\rangle + |1\rangle\big), \\ |-\rangle = \tfrac{1}{\sqrt 2}\big(|0\rangle - |1\rangle\big) \end{gathered}" display />
           <p>
             In each basis the first state means bit 0 and the second means
             bit 1. So Alice has four states to choose from: |0⟩ and |+⟩ for 0,
@@ -227,18 +237,22 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
             must measure the one qubit she has, and parts 04 to 06 show what
             that costs her.
           </p>
+          <p>
+            Fig. 2 opens with Alice sending |+⟩ and Bob measuring in Z: both
+            bars read 0.50. Predict the bars before you press Bob measures X,
+            then press it. P(0) jumps to 1.00, because the axis now runs
+            through the state. Pick |1⟩ and switch between the two bases: the
+            matching basis always gives one bar of 1.00, the other always two
+            of 0.50.
+          </p>
+          <p>
+            These four states are the polarisations H, V, D and A that the
+            wave plates and beam splitters of{' '}
+            <LessonLink id="polarisation_optics_and_detectors" /> prepare and
+            measure, so everything in this chapter runs on that hardware.
+          </p>
         </Prose>
 
-        <Figure
-          id="states"
-          label="Four states, two bases"
-          caption="The circle is a slice through the Bloch sphere: |0⟩ at the top, |1⟩ at the bottom, |+⟩ on the right and |−⟩ on the left. Pick the state Alice sends and the basis Bob uses; his measurement axis is the dashed line. When the axis passes through the state, one bar is 1. When it is at right angles, both bars are 0.5."
-        >
-          <QkdStates />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Reading |−⟩ both ways"
           question="Alice sends |−⟩. Find Bob's outcome probabilities when he measures in X and when he measures in Z."
@@ -248,8 +262,17 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
           ]}
           answer={<p>In the matching basis Bob reads Alice&apos;s bit 1 for certain. In the other basis he gets 0 or 1 with probability 0.5 each, whatever bit Alice meant.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="states"
+            label="Four states, two bases"
+            caption="The circle is a slice through the Bloch sphere: |0⟩ at the top, |1⟩ at the bottom, |+⟩ on the right and |−⟩ on the left. Pick the state Alice sends and the basis Bob uses; his measurement axis is the dashed line. When the axis passes through the state, one bar is 1. When it is at right angles, both bars are 0.5."
+          >
+            <QkdStates />
+          </Figure>
+
           <Takeaway>
             Bit 0 is |0⟩ or |+⟩, bit 1 is |1⟩ or |−⟩. Same basis: the bit for
             certain. Other basis: a fair coin.
@@ -276,9 +299,10 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
         index={3}
         eyebrow="Sifting"
         title="Compare bases in public, keep the matches"
-        lede="After all the qubits have arrived, Alice and Bob say which basis they used for each one, but not which bit. They keep the rounds where the bases agree."
+        lede="Bob guessed a basis for every qubit, so how do the two ends find the bits they share? They say which basis they used for each one, never which bit, and keep the rounds where the bases agree."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Bob does not know Alice&apos;s basis, so he picks his own at random
@@ -307,23 +331,23 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
             others. So the sifted length from n rounds is a binomial count with
             mean and spread
           </p>
-          <MathText value="\text{mean} = \tfrac{n}{2}, \qquad \text{spread} = \sqrt{n \cdot \tfrac12 \cdot \tfrac12} = \tfrac{\sqrt n}{2}" display />
+          <MathText value="\begin{gathered} \text{mean} = \tfrac{n}{2}, \\ \text{spread} = \sqrt{n \cdot \tfrac12 \cdot \tfrac12} = \tfrac{\sqrt n}{2} \end{gathered}" display />
           <p>
             The spread is the standard deviation: about two runs in three land
             within one spread of the mean.
           </p>
+          <p>
+            Fig. 3 runs 400 simulated links at once. At its opening n = 1000
+            it reads a mean of 500, a spread of 15.8, and 285 of 400 links
+            within one spread. Before you move the n slider to 2000, guess
+            whether the band doubles in width. It does not: the mean doubles
+            to 1000 but the spread grows only to 22.4, a factor of √2. A
+            longer run makes the sifted length more predictable, relative to
+            its size. The factor of one half returns in the BB84 key rates
+            later in the course.
+          </p>
         </Prose>
 
-        <Figure
-          id="sift"
-          label="How many rounds survive"
-          caption="Choose the number of rounds n. The bars are the sifted lengths of 400 simulated links of n rounds each. The shaded band is n/2 plus or minus √n/2, and about two thirds of the links fall inside it. For 1,000 rounds the band is 500 ± 15.8."
-        >
-          <QkdSift />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="A thousand rounds"
           question="Alice sends n = 1,000 qubits. Estimate the sifted length and its spread."
@@ -333,8 +357,17 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
           ]}
           answer={<p>About 500 ± 16 bits survive. A run that keeps 502, as the lab&apos;s first run does, is well inside one spread.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="sift"
+            label="How many rounds survive"
+            caption="Choose the number of rounds n. The bars are the sifted lengths of 400 simulated links of n rounds each. The shaded band is n/2 plus or minus √n/2, and about two thirds of the links fall inside it. For 1,000 rounds the band is 500 ± 15.8."
+          >
+            <QkdSift />
+          </Figure>
+
           <Takeaway>
             Sifting keeps the rounds where the bases match: about n/2, give or
             take √n/2. Announcing bases reveals no bits.
@@ -361,9 +394,10 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
         index={4}
         eyebrow="Intercept and resend"
         title="Eve guesses a basis, and a wrong guess shows"
-        lede="The simplest attack: catch a qubit, measure it, and send Bob a fresh qubit in the state the result names. It leaves one sifted bit in four wrong."
+        lede="What does it cost Eve to read a qubit in transit? The simplest attack, catch it, measure it and send Bob a fresh qubit in the state the result names, leaves one sifted bit in four wrong."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Eve intercepts a fraction f of the qubits. For each one she picks
@@ -386,18 +420,16 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
             Eve knows the bit on the f/2 branch, and guesses right half the time
             on the rest.
           </p>
+          <p>
+            Fig. 4 opens at f = 1.00. The untouched leaf reads 0.000, the
+            right basis leaf 0.500, and the two wrong basis leaves 0.250 each,
+            one of them marked wrong. Before you move the f slider to 0.50,
+            predict the wrong leaf. It reads 0.125, and the untouched leaf
+            takes the 0.500 that Eve gave up. Whatever f you pick, the four
+            leaves still add to 1.000.
+          </p>
         </Prose>
 
-        <Figure
-          id="tree"
-          label="The intercept and resend tree"
-          caption="Drag f, the fraction of qubits Eve touches. Each leaf shows its probability, the product of the branches on its path. Only the bottom leaf, wrong basis and then Bob wrong, is an error, so the error rate is f/4: 0.250 at f = 1 and 0.125 at f = 0.5. The four leaves always add to 1."
-        >
-          <QkdTree />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="A full attack and a half attack"
           question="Find the sifted error rate and Eve's chance of guessing a sifted bit when she intercepts every qubit, then half of them."
@@ -408,8 +440,17 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
           ]}
           answer={<p>A full attack costs 25% errors for a guess of 0.75 per bit. Touching half the qubits halves the error rate to 12.5%, and halves what Eve learns beyond a blind guess too.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="tree"
+            label="The intercept and resend tree"
+            caption="Move the f slider, the fraction of qubits Eve touches. Each leaf shows its probability, the product of the branches on its path. Only the bottom leaf, wrong basis and then Bob wrong, is an error, so the error rate is f/4: 0.250 at f = 1 and 0.125 at f = 0.5. The four leaves always add to 1."
+          >
+            <QkdTree />
+          </Figure>
+
           <Takeaway>
             Intercept and resend on a fraction f leaves a QBER of f/4: wrong
             basis 1/2, then Bob wrong 1/2. A full attack leaves 25%.
@@ -435,10 +476,11 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
         id="part-sample"
         index={5}
         eyebrow="Sampling"
-        title="Reveal a few sifted bits, and an attack shows up"
-        lede="Alice and Bob announce a random sample of their sifted bits and compare them. Each matching bit makes an attack less likely, by a fixed factor."
+        title="Reveal a few bits, and an attack shows"
+        lede="How many bits must Alice and Bob give up to be sure Eve is not there? They compare a random sample, and each matching bit makes an attack less likely by a fixed factor."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Alice and Bob pick k sifted positions at random, announce their
@@ -471,18 +513,16 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
             shows up as errors in the sample before any message is encrypted,
             and an abort throws away only a key that was never used.
           </p>
+          <p>
+            Fig. 5 opens at f = 1.00 and k = 72: the chance an attack goes
+            unseen reads 1.01e-9, and the bits needed for one in a billion
+            read 73. Before you slide f down to 0.50, guess whether 73 bits
+            are still enough. They are not. The readout asks for 156, because
+            each sampled bit now agrees with probability 0.875 instead of
+            0.75, and the line on the plot tilts flatter.
+          </p>
         </Prose>
 
-        <Figure
-          id="sample"
-          label="Bits needed to see an attack"
-          caption={<>Set Eve&apos;s fraction f and the number of sampled bits k. The vertical axis is logarithmic, so (1 − f/4)<sup>k</sup> is a straight line. The dashed line is one in a billion, and the short mark is where the line crosses it: 73 bits at f = 1, where 72 bits give 1.01 × 10⁻⁹. Lower f and the line tilts flatter.</>}
-        >
-          <QkdSample />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="One in a billion"
           question="Eve attacks every qubit. How many sampled bits make the chance of missing her at most 10⁻⁹?"
@@ -492,10 +532,19 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
           ]}
           answer={<p>Seventy-three bits, out of a sifted key of hundreds or thousands, make a full intercept and resend attack fail to show up less than once in a billion runs.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="sample"
+            label="Bits needed to see an attack"
+            caption={<>Set Eve&apos;s fraction f and the number of sampled bits k. The vertical axis is logarithmic, so (1 − f/4)<sup>k</sup> is a straight line. The dashed line is one in a billion, and the short mark is where the line crosses it: 73 bits at f = 1, where 72 bits give 1.01 × 10⁻⁹. Lower f and the line tilts flatter.</>}
+          >
+            <QkdSample />
+          </Figure>
+
           <Takeaway>
-            A full attack passes k sampled bits with probability (3/4)<sup>k</sup>:
+            A full attack passes k sampled bits with probability (3/4)<sup>k</sup>:{' '}
             about 10⁻⁹ at k = 72. BB84 detects Eve; it does not stop her. The
             sample is revealed, so it is discarded.
           </Takeaway>
@@ -521,9 +570,10 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
         index={6}
         eyebrow="Information against disturbance"
         title="No attack learns without disturbing"
-        lede="Intercept and resend is one attack among many. Better ones exist, but every attack that learns something about the bits leaves errors, and the best possible trade has a formula."
+        lede="Can a cleverer Eve learn the bits without leaving errors? Better attacks than intercept and resend exist, but every one that learns something leaves errors, and the best possible trade has a formula."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Eve does not have to measure in Z or X. She can measure along any
@@ -563,18 +613,16 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
             Below 14.6% Bob knows more than Eve, and that advantage is what a
             secret key is distilled from.
           </p>
+          <p>
+            Fig. 6 opens with Eve&apos;s axis at θ = 0°: she guesses 0.750 and
+            leaves 25.0% errors, while the best possible at that error is
+            0.933. Before you move the θ slider to 45°, predict which of her
+            two numbers changes. Only the guess does: it rises to 0.854, the
+            error stays at 25.0%, and her dot moves straight up, still under
+            the curve.
+          </p>
         </Prose>
 
-        <Figure
-          id="tradeoff"
-          label="Guessing against disturbance"
-          caption="The curve is the most Eve can guess at disturbance D, 1/2 + √(D(1 − D)). Drag Eve's measurement axis θ: her dot moves up from 0.750 at 0° to 0.854 at 45° and back down, but it stays at D = 25%, below the curve's 0.933. The dashed line is 1 − D. It meets the curve at 14.6%, where Eve knows as much as Bob."
-        >
-          <QkdTradeoff />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="The optimal attack at two disturbances"
           question={<>Evaluate P<sub>guess</sub> = 1/2 + √(D(1 − D)) at D = 0.1 and D = 0.25, and compare with intercept and resend.</>}
@@ -586,8 +634,17 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
           ]}
           answer={<p>The optimal attack guesses 0.8 at only 10% disturbance. Simple attacks sit well under the curve. At the crossing, Eve&apos;s guess equals cos²(π/8), the Breidbart number, but bought with 14.6% error instead of 25%.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="tradeoff"
+            label="Guessing against disturbance"
+            caption="The curve is the most Eve can guess at disturbance D, 1/2 + √(D(1 − D)). Move the slider for Eve's measurement axis θ: her dot moves up from 0.750 at 0° to 0.854 at 45° and back down, but it stays at D = 25%, below the curve's 0.933. The dashed line is 1 − D. It meets the curve at 14.6%, where Eve knows as much as Bob."
+          >
+            <QkdTradeoff />
+          </Figure>
+
           <Takeaway>
             Every attack trades information for disturbance. The best attack
             on single qubits guesses 1/2 + √(D(1 − D)) at error D, and draws
@@ -615,10 +672,11 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
         id="part-threshold"
         index={7}
         eyebrow="Noise looks like Eve"
-        title="Every error is blamed on her, and 11% is the limit"
-        lede="Fibres and detectors flip some bits on their own. Alice and Bob cannot tell those flips from an attack, so they count them all as Eve's."
+        title="Every error is blamed on Eve; 11% is the limit"
+        lede="If the fibre itself flips bits, how can Alice and Bob tell noise from Eve? They cannot, so they count every error as hers."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             A real channel has noise: some bits arrive flipped with no
@@ -652,18 +710,15 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
             <LessonLink id="qkd_in_practice" />. How loss limits the distance a
             link can reach is in <LessonLink id="quantum_networking" />.
           </p>
+          <p>
+            Fig. 7 opens on a clean link, p = 0.02 with no Eve. Set the noise
+            p to 0.05 and Eve&apos;s f to 0.20: Q reads 9.5% and 1 − 2h(Q)
+            reads 0.094, the case worked below. Before you raise f to 0.40,
+            predict whether the link keeps or aborts. Q jumps to 14.0% and the
+            verdict reads Abort: no secret key.
+          </p>
         </Prose>
 
-        <Figure
-          id="threshold"
-          label="Noise, Eve and the secret fraction"
-          caption="Set the channel noise p and Eve's fraction f. The dot is the total error Q on the curve 1 − 2h(Q), the fraction of the key left secret. At p = 0.02 with no Eve, r = 0.717. Add Eve and the dot slides right; past 11.0% nothing is left and the link aborts, well before the 14.6% mark of part 06."
-        >
-          <QkdThreshold />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="An attack hidden in noise"
           question="The channel has p = 0.05 and Eve intercepts f = 0.2. Find Q and the secret fraction. How large can f get on a channel with p = 0.02?"
@@ -674,8 +729,17 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
           ]}
           answer={<p>At 9.5% the link keeps only 9.4% of its sifted bits as key, but the key it keeps is secret, because the shortening assumed all 9.5% was Eve&apos;s. On the cleaner channel, Eve can touch up to 37.5% of qubits before the link aborts, and every one of her errors is paid for in key length.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="threshold"
+            label="Noise, Eve and the secret fraction"
+            caption="Set the channel noise p and Eve's fraction f. The dot is the total error Q on the curve 1 − 2h(Q), the fraction of the key left secret. At p = 0.02 with no Eve, r = 0.717. Add Eve and the dot slides right; past 11.0% nothing is left and the link aborts, well before the 14.6% mark of part 06."
+          >
+            <QkdThreshold />
+          </Figure>
+
           <Takeaway>
             Q = e + p − 2ep, about p + f/4. All of it is blamed on Eve. The
             secret fraction 1 − 2h(Q) reaches zero at Q ≈ 11.0%.
@@ -701,8 +765,8 @@ export default function QuantumKeyDistributionChapter({ page = 0 }) {
         id="part-recap"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
-        lede="Seven claims, each next to the formula or the figure that supports it."
+        title="Every claim, and what it rests on"
+        lede="What did the chapter establish, and why should you believe it? Seven claims, each next to the formula or the figure that supports it."
       >
         <Split>
         <div className="fig-nm-recap">

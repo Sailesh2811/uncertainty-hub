@@ -2,6 +2,7 @@ import { useState } from 'react'
 import GuidedExperiments from './GuidedExperiments.jsx'
 import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 import { nestedRepeater, PURIFY_THRESHOLD, TELEPORT_BOUND } from '../../lib/quantum/repeaterMath.js'
+import { teleportFidelity } from '../chapters/figures/quantumNetworking.js'
 
 /*
  * The repeater lab: a nested repeater built from the chapter's parts.
@@ -9,10 +10,18 @@ import { nestedRepeater, PURIFY_THRESHOLD, TELEPORT_BOUND } from '../../lib/quan
  * Fresh link fidelity, swap levels (2ⁿ segments), purification rounds per
  * level, protocol (BBPSSW twirls to Werner, DEJMPS keeps the Bell-diagonal
  * weights), memory time T and segment length. The lab shows the fidelity
- * after each level against the lines 1/2 (purification threshold) and 2/3
- * (teleportation beats classical), the raw pairs behind one delivered pair,
- * the mean wait for two neighbouring links, and a lower bound on delivery
- * time. Every number is lib/quantum/repeaterMath.js::nestedRepeater.
+ * after each level against the purification threshold 1/2, the fidelity a
+ * qubit teleported through the delivered pair would have, the raw pairs
+ * behind one delivered pair, the mean wait for two neighbouring links, and a
+ * lower bound on delivery time. Every number is
+ * lib/quantum/repeaterMath.js::nestedRepeater.
+ *
+ * The bar of 2/3 (TELEPORT_BOUND) is for the teleported qubit, not for the
+ * pair. A pair of fidelity F with Φ+ teleports at (2F + 1)/3, which passes
+ * 2/3 exactly when F passes 1/2, so one line decides both whether the pair
+ * can be purified and whether it beats a classical channel. This lab used to
+ * compare F itself to 2/3 and called pairs between 1/2 and 2/3 unusable,
+ * which they are not.
  */
 
 const MEMORY = [1, 10, 100, 1000, 10000]
@@ -65,10 +74,13 @@ const formatCount = (v) => {
 }
 const formatSeconds = (s) => (s < 1 ? `${(s * 1000).toFixed(2)} ms` : `${s.toFixed(2)} s`)
 
+// Two tiers, not three: above 1/2 the pair teleports better than any
+// classical channel (teleportFidelity > TELEPORT_BOUND) and can be purified;
+// at or below 1/2 it does neither.
 function verdictOf(f) {
-  if (f > TELEPORT_BOUND) return 'Above 2/3: usable'
-  if (f > PURIFY_THRESHOLD) return 'Between 1/2 and 2/3'
-  return 'Below 1/2: lost'
+  return teleportFidelity(f) > TELEPORT_BOUND && f > PURIFY_THRESHOLD
+    ? 'Above 1/2: usable'
+    : 'Below 1/2: lost'
 }
 
 const W = 300
@@ -116,7 +128,7 @@ export default function RepeaterLab({ lesson }) {
           aria-label={`Fidelity after each level, ending at ${n.fidelity.toFixed(3)}.`}>
           <line x1={P} y1={H - P} x2={W - P} y2={H - P} stroke="var(--border)" />
           <line x1={P} y1={P} x2={P} y2={H - P} stroke="var(--border)" />
-          {[[PURIFY_THRESHOLD, '1/2'], [TELEPORT_BOUND, '2/3']].map(([v, t]) => (
+          {[[PURIFY_THRESHOLD, '1/2']].map(([v, t]) => (
             <g key={t}>
               <line x1={P} y1={sy(v)} x2={W - P} y2={sy(v)} stroke="var(--border-strong)" strokeDasharray="4 3" />
               <text x={W - P + 4} y={sy(v) + 3} fontSize="9" fill="var(--text-muted)">{t}</text>
@@ -142,6 +154,7 @@ export default function RepeaterLab({ lesson }) {
         <dl style={facts}>
           <Fact label="Distance">{`${n.totalKm} km in ${n.segments} segments`}</Fact>
           <Fact label="Final fidelity">{n.fidelity.toFixed(3)}</Fact>
+          <Fact label="Teleports at, (2F + 1)/3">{teleportFidelity(n.fidelity).toFixed(3)}</Fact>
           <Fact label="Verdict">{verdictOf(n.fidelity)}</Fact>
           <Fact label="Raw pairs per delivered pair">{formatCount(n.rawPairs)}</Fact>
           <Fact label="Link success p">{n.p.toFixed(3)}</Fact>

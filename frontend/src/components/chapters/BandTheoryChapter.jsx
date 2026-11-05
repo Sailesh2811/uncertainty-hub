@@ -120,7 +120,7 @@ export default function BandTheoryChapter({ page = 0 }) {
             regular crystal and each level spreads into a <b>band</b>, a
             range of allowed energies. Between bands are <b>gaps</b>, ranges
             where no electron state exists. Why this happens, from the
-            periodic potential and Bloch&apos;s theorem, is derived in
+            periodic potential and Bloch&apos;s theorem, is derived in{' '}
             <LessonLink id="electrons_in_solids" />. Here we take the result
             and use it.
           </p>
@@ -128,7 +128,7 @@ export default function BandTheoryChapter({ page = 0 }) {
             A crystal of N cells has N states in each band per spin, so each
             band holds two electrons per cell. Electrons fill the lowest
             states first, one per state, as the Pauli principle requires.
-            The energy where filling stops is the <b>Fermi level</b> E<sub>F</sub>:
+            The energy where filling stops is the <b>Fermi level</b> E<sub>F</sub>:{' '}
             states below it are full, states above it empty, with a blur
             about kT wide at temperature T.
           </p>
@@ -139,7 +139,7 @@ export default function BandTheoryChapter({ page = 0 }) {
           </p>
           <p>
             <b>Semiconductor and insulator.</b> The electrons exactly fill a
-            set of bands. The highest full band is the <b>valence band</b>,
+            set of bands. The highest full band is the <b>valence band</b>,{' '}
             with top edge E<sub>v</sub>. The lowest empty band is the
             <b> conduction band</b>, with bottom edge E<sub>c</sub>. The gap
             between is E<sub>g</sub> = E<sub>c</sub> − E<sub>v</sub>, and E<sub>F</sub> sits in it.
@@ -288,7 +288,7 @@ export default function BandTheoryChapter({ page = 0 }) {
         <Prose>
           <p>
             The number of electrons in the conduction band is the number of
-            states there times the chance each is occupied. Far from E<sub>F</sub>
+            states there times the chance each is occupied. Far from E<sub>F</sub>{' '}
             the Fermi-Dirac occupancy reduces to a Boltzmann factor, and the
             states near the edge add up to an <b>effective density of
             states</b> N<sub>c</sub>, as if all of them sat at E<sub>c</sub>:
@@ -388,7 +388,7 @@ export default function BandTheoryChapter({ page = 0 }) {
           <p>
             The full answer comes from <b>charge neutrality</b>: holes plus
             ionised donors equal electrons plus ionised acceptors. Each
-            ionised fraction depends on E<sub>F</sub>, so one equation fixes E<sub>F</sub>.
+            ionised fraction depends on E<sub>F</sub>, so one equation fixes E<sub>F</sub>.{' '}
             Fig. 4 solves it at every temperature.
           </p>
           <p>
@@ -605,7 +605,7 @@ export default function BandTheoryChapter({ page = 0 }) {
             Quantum wells are in every laser diode in a fibre link. Grown
             with one doped barrier, a GaAs/AlGaAs interface traps a sheet of
             electrons, the two-dimensional electron gas of part 07. How such
-            layers are grown, one atomic layer at a time, is
+            layers are grown, one atomic layer at a time, is{' '}
             <LessonLink id="material_growth" />.
           </RealWorld>
         </Rail>
@@ -651,7 +651,7 @@ export default function BandTheoryChapter({ page = 0 }) {
             that each photo-carrier gains enough energy to knock out more,
             multiplying the current. Biased beyond breakdown, one carrier
             starts a self-sustaining avalanche: a <b>single-photon avalanche
-            diode</b>, or SPAD, which clicks for single photons, as in
+            diode</b>, or SPAD, which clicks for single photons, as in{' '}
             <LessonLink id="quantum_photodetection" />.
           </p>
           <p>

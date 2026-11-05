@@ -107,7 +107,7 @@ export default function HhlAlgorithmChapter({ page = 0 }) {
         id="part-linear-systems"
         index={1}
         eyebrow="Linear systems"
-        title="The quantum answer is a state, not the vector x"
+        title="The answer is a state, not x"
         lede="A linear system asks for the vector x with Ax = b. HHL hands back a quantum state proportional to x, and that changes what you can do with the answer."
       >
         <Split>
@@ -190,7 +190,7 @@ export default function HhlAlgorithmChapter({ page = 0 }) {
         id="part-encoding"
         index={2}
         eyebrow="Encoding"
-        title="N numbers in log₂ N qubits, if you can load them"
+        title="N numbers in log₂ N qubits"
         lede="The input b must also become a quantum state. Writing it as amplitudes is compact. Preparing it is the first cost that can hide."
       >
         <Split>
@@ -353,7 +353,7 @@ export default function HhlAlgorithmChapter({ page = 0 }) {
         id="part-inversion"
         index={4}
         eyebrow="Inversion"
-        title="Rotate an ancilla by C/λ, keep the runs where it reads 1"
+        title="Rotate by C/λ, then post-select"
         lede="Division is not a unitary operation, so HHL does it with a probability: an extra qubit is rotated by C/λ, only the runs where it reads 1 are kept, and the eigenvalue register is then uncomputed."
       >
         <Split>
@@ -395,7 +395,7 @@ export default function HhlAlgorithmChapter({ page = 0 }) {
         <Figure
           id="rotation"
           label="The ancilla rotation and the kept state"
-          caption="The worked system: eigenvalues 1 and 3, b = |0⟩, two register qubits, simulated exactly. The curve is the ancilla amplitude min(1, C/λ); the dots sit on the two eigenvalues. At C = 1 the success probability is 0.556 and the kept state matches the classical answer with fidelity 1. At C = 0.5 the fidelity stays 1 but success falls to 0.139. At C = 2 the rotation is clipped at λ = 1, success rises to 0.722 and the fidelity drops to 0.931."
+          caption="The worked system: eigenvalues 1 and 3, b = |0⟩, two register qubits, simulated exactly. The curve is the ancilla amplitude min(1, C/λ); the dots sit on the two eigenvalues. Slide C from 1 down to 0.5: success drops to 0.139, but fidelity stays 1. Slide it past 1 to 2: the curve clips at λ = 1, success rises to 0.722, but fidelity falls to 0.931."
         >
           <HhlRotation />
         </Figure>
@@ -444,13 +444,13 @@ export default function HhlAlgorithmChapter({ page = 0 }) {
         id="part-condition-number"
         index={5}
         eyebrow="Condition number"
-        title="κ sets both the success probability and the run time"
+        title="κ sets the success and the cost"
         lede="The ratio of the largest to the smallest eigenvalue is the number that decides how hard a system is, for classical and quantum solvers alike."
       >
         <Split>
         <Prose>
           <p>
-            The condition number of A is κ = |λ|<sub>max</sub> / |λ|<sub>min</sub>,
+            The condition number of A is κ = |λ|<sub>max</sub> / |λ|<sub>min</sub>,{' '}
             the ratio of its largest and smallest eigenvalue sizes. A system with large κ is
             called ill-conditioned: a small change in b can change x a lot.
           </p>
@@ -566,7 +566,7 @@ export default function HhlAlgorithmChapter({ page = 0 }) {
         <Figure
           id="cost"
           label="Three cost formulas, constants dropped"
-          caption="Bars on a log scale for sparsity s = 4 and precision ε = 0.01. HHL 2009: log₂N s² κ²/ε. Optimal 2022: log₂N s κ ln(1/ε). Conjugate gradient, a classical method for a positive definite A: N s √κ ln(1/ε). At N = 2²⁰ and κ = 100 they are 3.2e8, 3.7e4 and 1.9e8. Constants are dropped, so read the growth, not the exact crossing."
+          caption="Bars on a log scale, constants dropped, s = 4, ε = 0.01. Slide log₁₀ κ to 2 at log₂ N = 20 and compare: the original HHL (3.2e8) is no better than conjugate gradient (1.9e8), while the optimal solver (3.7e4) is four orders cheaper. Push κ further and the gap grows. Read the growth, not the exact crossing."
         >
           <HhlCost />
         </Figure>
@@ -613,7 +613,7 @@ export default function HhlAlgorithmChapter({ page = 0 }) {
         id="part-fine-print"
         index={7}
         eyebrow="The fine print"
-        title="Four conditions, and any one can erase the speedup"
+        title="Four conditions, any one enough"
         lede="Scott Aaronson's 2015 essay in Nature Physics, Read the fine print, listed what an exponential speedup from HHL actually needs."
       >
         <Split>
@@ -707,7 +707,7 @@ export default function HhlAlgorithmChapter({ page = 0 }) {
         id="part-recap"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Seven claims, each next to the calculation or figure that supports it."
       >
         <Split>

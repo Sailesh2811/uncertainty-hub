@@ -388,7 +388,7 @@ export default function IsogenyMultivariateChapter({ page = 0 }) {
           <p>
             Isogeny walks do not commute, so each party cannot just repeat its
             walk from the other’s curve. Alice needs to know where her kernel
-            point lands on Bob’s curve. So Bob publishes, with his curve E<sub>B</sub>,
+            point lands on Bob’s curve. So Bob publishes, with his curve E<sub>B</sub>,{' '}
             the images φ<sub>B</sub>(P<sub>A</sub>) and φ<sub>B</sub>(Q<sub>A</sub>),
             and Alice does the same for Bob. These are called torsion-point
             images.

@@ -195,7 +195,7 @@ export default function MagnetismChapter({ page = 0 }) {
         <Prose>
           <p>
             Take n independent spins one half per cubic metre at temperature
-            T. Each sits in the lower level with Boltzmann weight e<sup>x</sup>
+            T. Each sits in the lower level with Boltzmann weight e<sup>x</sup>{' '}
             and in the upper with e<sup>−x</sup>, where x = μB B/kT. The
             average moment along B is μB times the difference of the two
             probabilities:
@@ -305,7 +305,7 @@ export default function MagnetismChapter({ page = 0 }) {
           <p>
             with spins in units of ħ. S1·S2 is +1/4 in the triplet and −3/4
             in the singlet, so the two levels are |J| apart. If J &gt; 0 the
-            triplet is lower and neighbours line up: <b>ferromagnetic</b>
+            triplet is lower and neighbours line up: <b>ferromagnetic</b>{' '}
             coupling. If J &lt; 0 the singlet is lower and neighbours point
             opposite: <b>antiferromagnetic</b>. Inside one atom J is
             positive, which is Hund&apos;s first rule. Between atoms it can
@@ -455,7 +455,7 @@ export default function MagnetismChapter({ page = 0 }) {
           <MathText value="\chi \;=\; \frac{C}{T - T_c}," display />
           <p>
             the Curie law with T replaced by T − T<sub>c</sub>. It grows
-            without limit as T falls to T<sub>c</sub>. At 1.1 T<sub>c</sub>
+            without limit as T falls to T<sub>c</sub>. At 1.1 T<sub>c</sub>{' '}
             the response is 11.0 times that of free spins, which is
             T/(T − T<sub>c</sub>) = 1.1/0.1.
           </p>
@@ -920,7 +920,7 @@ export default function MagnetismChapter({ page = 0 }) {
             of several electronvolts. The copper oxide layers of the
             high-temperature superconductors are antiferromagnetic insulators
             of this kind; removing a few electrons from them gives
-            superconductivity, which <LessonLink id="superconductivity" />
+            superconductivity, which <LessonLink id="superconductivity" />{' '}
             introduces.
           </p>
           <p>
@@ -928,7 +928,7 @@ export default function MagnetismChapter({ page = 0 }) {
             strongly entangled. One answer is to build the model: atoms in an
             optical lattice hop between sites and repel on a site, a
             Hubbard model you can tune and image site by site. That is
-            quantum simulation, a use of the trapped atoms of
+            quantum simulation, a use of the trapped atoms of{' '}
             <LessonLink id="trapped_ions_and_atoms" />.
           </p>
         </Prose>

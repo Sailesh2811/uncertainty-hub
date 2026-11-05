@@ -36,7 +36,7 @@ const STAGES = [
   {
     label: 'Spread the inputs',
     gates: 'H on every input wire',
-    says: 'The input register is an equal sum over all 2^n inputs. Every input is present, and all of them carry the same amplitude.',
+    says: 'The input register is an equal sum over all 2ⁿ inputs. Every input is present, and all of them carry the same amplitude.',
   },
   {
     label: 'Query',

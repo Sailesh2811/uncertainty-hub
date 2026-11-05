@@ -113,7 +113,7 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
         index={1}
         eyebrow="Why approximate"
         title="A solved problem plus something small"
-        lede="Perturbation theory starts from a problem you can solve and asks how much a small addition changes its answers."
+        lede="How do you find the energies of a system you cannot solve exactly? Start from one you can, and ask how much a small addition changes its answers."
       >
         <Split>
         <Prose>
@@ -154,31 +154,24 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
             levels come from writing H as a matrix in 80 oscillator states and
             finding the eigenvalues numerically.
           </p>
+          <p>
+            Fig. 1 opens at λ = 0.1, where the ground reads 0.5591 exact
+            against a first-order 0.5750. Before you move the slider, guess
+            which of the four levels its first-order tick will miss by the
+            most. Then push λ to 0.3 and watch the ticks drift from the exact
+            levels, the top one first.
+          </p>
         </Prose>
 
-        <Figure
-          id="levels"
-          label="A small term moves every level a little"
-          caption="Left: the four lowest levels of the oscillator, ½, 3/2, 5/2 and 7/2. Right: the exact levels once λx⁴ is added. The short cyan ticks are the first-order estimates of part 02. Drag λ: each level rises, the high ones most, and the ticks drift away from the exact levels first at the top."
-        >
-          <AmLevels />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="Two levels as H0 plus V"
-          question="A system has two states |a⟩ and |b⟩ with energies 0 and Δ, and a coupling g between them. Write H as H0 + V and say what is small."
-          steps={[
-            { do: 'H = [[0, g], [g, Δ]] in the basis |a⟩, |b⟩.', why: 'Energies on the diagonal, coupling off it.' },
-            { do: 'H0 = [[0, 0], [0, Δ]], with states |a⟩, |b⟩ and energies 0, Δ.', why: 'The diagonal part is already solved.' },
-            { do: 'V = [[0, g], [g, 0]]. Its diagonal is zero.', why: 'The perturbation only couples the two states.' },
-            { do: 'Small means |g| much less than |Δ|.', why: 'Part 05 shows why this is the condition.' },
-          ]}
-          answer={<p>H<sub>0</sub> is the diagonal and V the coupling. The exact levels are Δ/2 ± √(Δ²/4 + g²), so this problem can check every formula in the chapter.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="levels"
+            label="A small term moves every level a little"
+            caption="Left: the four lowest levels of the oscillator, ½, 3/2, 5/2 and 7/2. Right: the exact levels once λx⁴ is added. The short ticks on the right are the first-order estimates of part 02. Move the λ slider: each level rises, the high ones most, and the ticks drift away from the exact levels first at the top."
+          >
+            <AmLevels />
+          </Figure>
+
           <Takeaway>
             Write H = H0 + λV with H0 solved. Expand each energy and state in
             powers of λ. It works when λV is small next to the spacing of H0&apos;s
@@ -191,6 +184,18 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Two levels as H0 plus V"
+          question="A system has two states |a⟩ and |b⟩ with energies 0 and Δ, and a coupling g between them. Write H as H0 + V and say what is small."
+          steps={[
+            { do: 'H = [[0, g], [g, Δ]] in the basis |a⟩, |b⟩.', why: 'Energies on the diagonal, coupling off it.' },
+            { do: 'H0 = [[0, 0], [0, Δ]], with states |a⟩, |b⟩ and energies 0, Δ.', why: 'The diagonal part is already solved.' },
+            { do: 'V = [[0, g], [g, 0]]. Its diagonal is zero.', why: 'The perturbation only couples the two states.' },
+            { do: 'Small means |g| much less than |Δ|.', why: 'Part 05 shows why this is the condition.' },
+          ]}
+          answer={<p>H<sub>0</sub> is the diagonal and V the coupling. The exact levels are Δ/2 ± √(Δ²/4 + g²), so this problem can check every formula in the chapter.</p>}
+        />
 
         <SelfCheck
           question="In H = p²/2 + x²/2 + λx⁴ with λ = 0.1, what is H0 and what is V? What are the energies of H0?"
@@ -206,7 +211,7 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
         index={2}
         eyebrow="First order"
         title="The first correction is an average"
-        lede="To first order, a level moves by the average value of the perturbation in its own unperturbed state."
+        lede="By how much does a level move when the perturbation is small? The first answer is an average."
       >
         <Split>
         <Prose>
@@ -237,31 +242,24 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
           <p>
             Levels close in energy mix most. Levels far away barely mix.
           </p>
+          <p>
+            Fig. 2 draws |ψ<sub>n</sub>(x)|² times x⁴, and the area under the
+            product is the first-order shift. At n = 0 that area is 0.75.
+            Predict what it becomes when you press n = 1, then read it: 3.75,
+            five times larger, because the state has spread out to where x⁴ is
+            big.
+          </p>
         </Prose>
 
-        <Figure
-          id="average"
-          label="First order: the average of x⁴ in the state"
-          caption="The solid curve is the probability density |ψn(x)|² of level n. The dashed curve is x⁴, drawn forty times smaller. The cyan area is their product, drawn four times smaller: its full area is ⟨n|x⁴|n⟩, 0.75 for n = 0 and 3.75 for n = 1. Switch to n = 1: the density moves out to where x⁴ is large, and the shift is five times bigger."
-        >
-          <AmAverage />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="The quartic oscillator to first order"
-          question="Estimate the ground energy and the energy of level 1 for H = p²/2 + x²/2 + 0.1x⁴ to first order. Compare with the exact values 0.5591 and 1.7695."
-          steps={[
-            { do: 'Ground: 0.5 + 0.1 × 3/4 = 0.575.', why: 'E0 + λ⟨0|x⁴|0⟩, with ⟨0|x⁴|0⟩ = 3/4.' },
-            { do: 'Error: 0.575 − 0.5591 = 0.016, about 3% of the energy.', why: 'Compare with the exact value.' },
-            { do: 'Level 1: 1.5 + 0.1 × 15/4 = 1.875.', why: '⟨1|x⁴|1⟩ = (3/4)(2 + 2 + 1) = 15/4.' },
-            { do: 'Error: 1.875 − 1.7695 = 0.105.', why: 'Over six times the ground error.' },
-          ]}
-          answer={<p>First order gives 0.575 and 1.875. It overestimates both, and it is much worse for level 1, whose larger spread in x feels more of the x⁴ term.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="average"
+            label="First order: the average of x⁴ in the state"
+            caption="The solid curve is the probability density |ψn(x)|² of level n. The dashed curve is x⁴, drawn forty times smaller. The shaded area is their product, drawn four times smaller: its full area is ⟨n|x⁴|n⟩, 0.75 for n = 0 and 3.75 for n = 1. Press n = 1: the density moves out to where x⁴ is large, and the shift is five times bigger."
+          >
+            <AmAverage />
+          </Figure>
+
           <Takeaway>
             E⁽¹⁾ = ⟨n|V|n⟩: the average of V in the unperturbed state. The
             first-order state mixes in each |m⟩ with amplitude
@@ -274,6 +272,18 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="The quartic oscillator to first order"
+          question="Estimate the ground energy and the energy of level 1 for H = p²/2 + x²/2 + 0.1x⁴ to first order. Compare with the exact values 0.5591 and 1.7695."
+          steps={[
+            { do: 'Ground: 0.5 + 0.1 × 3/4 = 0.575.', why: 'E0 + λ⟨0|x⁴|0⟩, with ⟨0|x⁴|0⟩ = 3/4.' },
+            { do: 'Error: 0.575 − 0.5591 = 0.016, about 3% of the energy.', why: 'Compare with the exact value.' },
+            { do: 'Level 1: 1.5 + 0.1 × 15/4 = 1.875.', why: '⟨1|x⁴|1⟩ = (3/4)(2 + 2 + 1) = 15/4.' },
+            { do: 'Error: 1.875 − 1.7695 = 0.105.', why: 'Over six times the ground error.' },
+          ]}
+          answer={<p>First order gives 0.575 and 1.875. It overestimates both, and it is much worse for level 1, whose larger spread in x feels more of the x⁴ term.</p>}
+        />
 
         <SelfCheck
           question="A perturbation V = x is added to the oscillator. What is the first-order shift of every level?"
@@ -289,7 +299,7 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
         index={3}
         eyebrow="Second order"
         title="Coupled levels push each other apart"
-        lede="The second-order correction comes from mixing with other levels, and it has a sign you can predict."
+        lede="Where does the next correction come from, and can you tell its sign in advance? From mixing with other levels, and yes."
       >
         <Split>
         <Prose>
@@ -320,31 +330,23 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
             state, from levels 2 and 4, and adds up to −21/8. So
             E<sub>0</sub> ≈ ½ + 3λ/4 − 21λ²/8.
           </p>
+          <p>
+            Fig. 3 starts the two levels at 0 and 1. Predict whether raising the
+            coupling moves them together or apart, then drag g up from 0.1 and
+            watch the gap widen. The dashed parabolas (second order) track the
+            exact curves until about g = 0.3, then fall behind.
+          </p>
         </Prose>
 
-        <Figure
-          id="repulsion"
-          label="Two coupled levels repel"
-          caption="Two levels at 0 and 1, coupled by g. The solid curves are the exact levels, the dashed parabolas second order, −g² and 1 + g². First order is the flat pair 0 and 1, because V has no diagonal part. Drag g: the levels push apart. Second order stays within 10% of the exact lower level up to g = 0.3, then falls behind."
-        >
-          <AmRepulsion />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="Two levels to second order"
-          question="Two levels at 0 and Δ = 1 are coupled by g = 0.1. Find the second-order energy of the lower level, the first-order state, and compare with the exact answer."
-          steps={[
-            { do: 'E⁽²⁾ = g²/(0 − Δ) = 0.01/(−1) = −0.0100.', why: 'One term in the sum, from |b⟩.' },
-            { do: 'Exact: ½ − √(¼ + 0.01) = 0.5 − 0.5099 = −0.0099.', why: 'The closed form.' },
-            { do: 'First-order state: |a⟩ + (g/(0 − Δ))|b⟩ = |a⟩ − 0.1|b⟩.', why: 'The mixing amplitude ⟨b|V|a⟩/(Ea − Eb).' },
-            { do: 'Exact state: 0.995|a⟩ − 0.099|b⟩, a ratio of −0.099.', why: 'The lower eigenvector, found numerically.' },
-          ]}
-          answer={<p>Second order gives −0.0100 against an exact −0.0099, and the mixing amplitude −0.1 against an exact −0.099. With g ten times smaller than Δ, the errors are about 1%.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="repulsion"
+            label="Two coupled levels repel"
+            caption="Two levels at 0 and 1, coupled by g. The solid curves are the exact levels, the dashed parabolas second order, −g² and 1 + g². First order is the flat pair 0 and 1, because V has no diagonal part. Move the g slider: the levels push apart. Second order stays within 10% of the exact lower level up to g = 0.3, then falls behind."
+          >
+            <AmRepulsion />
+          </Figure>
+
           <Takeaway>
             E⁽²⁾ = Σ |Vmn|²/(En − Em). Levels above push down, levels below
             push up. The ground state&apos;s second-order shift is never
@@ -362,6 +364,18 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
         </Rail>
         </Split>
 
+        <Worked
+          title="Two levels to second order"
+          question="Two levels at 0 and Δ = 1 are coupled by g = 0.1. Find the second-order energy of the lower level, the first-order state, and compare with the exact answer."
+          steps={[
+            { do: 'E⁽²⁾ = g²/(0 − Δ) = 0.01/(−1) = −0.0100.', why: 'One term in the sum, from |b⟩.' },
+            { do: 'Exact: ½ − √(¼ + 0.01) = 0.5 − 0.5099 = −0.0099.', why: 'The closed form.' },
+            { do: 'First-order state: |a⟩ + (g/(0 − Δ))|b⟩ = |a⟩ − 0.1|b⟩.', why: 'The mixing amplitude ⟨b|V|a⟩/(Ea − Eb).' },
+            { do: 'Exact state: 0.995|a⟩ − 0.099|b⟩, a ratio of −0.099.', why: 'The lower eigenvector, found numerically.' },
+          ]}
+          answer={<p>Second order gives −0.0100 against an exact −0.0099, and the mixing amplitude −0.1 against an exact −0.099. With g ten times smaller than Δ, the errors are about 1%.</p>}
+        />
+
         <SelfCheck
           question="A level has two neighbours: one 2 above it with coupling 0.2, one 1 below it with coupling 0.1. What is its second-order shift?"
           answer="0.04/(−2) + 0.01/(+1) = −0.02 + 0.01 = −0.01. The level above pushes it down by 0.02, the level below pushes it up by 0.01."
@@ -376,7 +390,7 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
         index={4}
         eyebrow="Checking against exact answers"
         title="How far the series can be trusted"
-        lede="An approximation is only as good as a check against something known. Here are two checks, one that comes out perfect and one that does not."
+        lede="How far can you trust the series? Only a check against an exact answer tells you. Here are two, one that comes out perfect and one that does not."
       >
         <Split>
         <Prose>
@@ -408,31 +422,23 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
             small λ the first few terms are excellent. The rule is to stop
             adding terms once they stop getting smaller.
           </p>
+          <p>
+            Fig. 4 plots the exact ground energy against the first- and
+            second-order estimates. Predict whether adding the second-order
+            term always helps, then drag λ past 0.16 and watch the two-term
+            dotted curve dive away while the exact curve keeps climbing.
+          </p>
         </Prose>
 
-        <Figure
-          id="series"
-          label="Ground energy of the quartic oscillator"
-          caption="The solid curve is the exact ground energy of p²/2 + x²/2 + λx⁴. The dashed line is first order, ½ + 3λ/4. The dotted parabola adds second order, −21λ²/8. Drag λ: below about 0.1 both stay close, and second order is closer. From about λ = 0.16 the second-order curve heads down and away, and first order is the better of the two."
-        >
-          <AmSeries />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="A linear term, exactly"
-          question="The oscillator gets a term 0.5x. Find every level to second order, and check against the exact answer."
-          steps={[
-            { do: 'First order: 0.5 × ⟨n|x|n⟩ = 0.', why: 'x averages to zero in every oscillator state.' },
-            { do: 'Second order: −(0.5)²/2 = −0.125, for every n.', why: 'The two terms from n + 1 and n − 1 add to −λ²/2.' },
-            { do: 'Exact: x²/2 + 0.5x = (x + 0.5)²/2 − 0.125.', why: 'Complete the square.' },
-            { do: 'Levels: 0.375, 1.375, 2.375, …', why: 'n + ½ − 0.125.' },
-          ]}
-          answer={<p>Every level drops by 0.125, at second order and exactly. The diagonalisation in 80 states gives 0.375, 1.375 and 2.375 too.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="series"
+            label="Ground energy of the quartic oscillator"
+            caption="The solid curve is the exact ground energy of p²/2 + x²/2 + λx⁴. The dashed line is first order, ½ + 3λ/4. The dotted parabola adds second order, −21λ²/8. Move the λ slider: below about 0.1 both stay close, and second order is closer. From about λ = 0.16 the second-order curve heads down and away, and first order is the better of the two."
+          >
+            <AmSeries />
+          </Figure>
+
           <Takeaway>
             Check an approximation against something exact. Add terms only
             while they keep shrinking. For x⁴ at λ = 0.3, the second term is
@@ -445,6 +451,18 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="A linear term, exactly"
+          question="The oscillator gets a term 0.5x. Find every level to second order, and check against the exact answer."
+          steps={[
+            { do: 'First order: 0.5 × ⟨n|x|n⟩ = 0.', why: 'x averages to zero in every oscillator state.' },
+            { do: 'Second order: −(0.5)²/2 = −0.125, for every n.', why: 'The two terms from n + 1 and n − 1 add to −λ²/2.' },
+            { do: 'Exact: x²/2 + 0.5x = (x + 0.5)²/2 − 0.125.', why: 'Complete the square.' },
+            { do: 'Levels: 0.375, 1.375, 2.375, …', why: 'n + ½ − 0.125.' },
+          ]}
+          answer={<p>Every level drops by 0.125, at second order and exactly. The diagonalisation in 80 states gives 0.375, 1.375 and 2.375 too.</p>}
+        />
 
         <SelfCheck
           question="At λ = 0.01 the first-order term for the quartic ground state is 0.0075 and the second-order term is −0.00026. Should you trust a third term?"
@@ -460,7 +478,7 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
         index={5}
         eyebrow="Degeneracy"
         title="When two levels are close, solve them together"
-        lede="The formulas divide by energy differences. When a difference is small, they fail, and the fix is to treat the close levels exactly."
+        lede="The formulas divide by energy differences, so what happens when two levels are close? They fail, and the fix is to treat the close levels exactly."
       >
         <Split>
         <Prose>
@@ -494,31 +512,23 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
             degeneracy the exact levels never cross; they come within 2g of each
             other. This is an avoided crossing.
           </p>
+          <p>
+            Fig. 5 sweeps the detuning Δ through zero at fixed coupling g.
+            Predict whether the two exact levels ever touch, then move Δ towards
+            0: they bend apart and stop 2g short, while the dashed second-order
+            estimate runs off to infinity.
+          </p>
         </Prose>
 
-        <Figure
-          id="crossing"
-          label="An avoided crossing"
-          caption="Level |a⟩ at 0 and level |b⟩ at Δ, with Δ swept through zero. The thin lines are the uncoupled levels, which cross at Δ = 0. The solid curves are the exact levels with coupling g: they bend away and never come closer than 2g. The dashed curve is the second-order estimate for |a⟩, −g²/Δ, which runs off to infinity at the crossing. Drag Δ towards 0 and watch the estimate leave the exact curve."
-        >
-          <AmCrossing />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="Close, then equal"
-          question="Two levels are coupled by g = 0.1. Find the lower level by second order and exactly when Δ = 0.05, then when Δ = 0."
-          steps={[
-            { do: 'Δ = 0.05: second order −g²/Δ = −0.01/0.05 = −0.200.', why: 'The formula, applied outside its range.' },
-            { do: 'Exact: 0.025 − √(0.000625 + 0.01) = −0.078.', why: 'Δ/2 − √(Δ²/4 + g²).' },
-            { do: 'g/Δ = 2: the coupling is not small next to the gap.', why: 'The condition fails, so the estimate fails.' },
-            { do: 'Δ = 0: diagonalise [[0, 0.1], [0.1, 0]] to get ±0.1.', why: 'Degenerate perturbation theory.' },
-          ]}
-          answer={<p>At Δ = 0.05 second order gives −0.200 against an exact −0.078. At Δ = 0 the levels are ±0.1, split by 2g = 0.2, with states (|a⟩ ± |b⟩)/√2.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="crossing"
+            label="An avoided crossing"
+            caption="Level |a⟩ at 0 and level |b⟩ at Δ, with Δ swept through zero. The thin lines are the uncoupled levels, which cross at Δ = 0. The solid curves are the exact levels with coupling g: they bend away and never come closer than 2g. The dashed curve is the second-order estimate for |a⟩, −g²/Δ, which runs off to infinity at the crossing. Move the Δ slider towards 0 and watch the estimate leave the exact curve."
+          >
+            <AmCrossing />
+          </Figure>
+
           <Takeaway>
             Non-degenerate formulas need each coupling small next to its gap.
             For degenerate levels, diagonalise V inside their subspace; the
@@ -535,6 +545,18 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
         </Rail>
         </Split>
 
+        <Worked
+          title="Close, then equal"
+          question="Two levels are coupled by g = 0.1. Find the lower level by second order and exactly when Δ = 0.05, then when Δ = 0."
+          steps={[
+            { do: 'Δ = 0.05: second order −g²/Δ = −0.01/0.05 = −0.200.', why: 'The formula, applied outside its range.' },
+            { do: 'Exact: 0.025 − √(0.000625 + 0.01) = −0.078.', why: 'Δ/2 − √(Δ²/4 + g²).' },
+            { do: 'g/Δ = 2: the coupling is not small next to the gap.', why: 'The condition fails, so the estimate fails.' },
+            { do: 'Δ = 0: diagonalise [[0, 0.1], [0.1, 0]] to get ±0.1.', why: 'Degenerate perturbation theory.' },
+          ]}
+          answer={<p>At Δ = 0.05 second order gives −0.200 against an exact −0.078. At Δ = 0 the levels are ±0.1, split by 2g = 0.2, with states (|a⟩ ± |b⟩)/√2.</p>}
+        />
+
         <SelfCheck
           question="Two degenerate levels have V = [[0.3, 0.1], [0.1, 0.3]] in their subspace. What are the first-order energies?"
           answer="The eigenvalues of that matrix: 0.3 + 0.1 = 0.4 and 0.3 − 0.1 = 0.2, with states (|a⟩ + |b⟩)/√2 and (|a⟩ − |b⟩)/√2. The diagonal shifts both; the off-diagonal splits them."
@@ -549,7 +571,7 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
         index={6}
         eyebrow="The variational principle"
         title="No state has an average energy below the ground energy"
-        lede="The second method needs no small parameter. It rests on one inequality."
+        lede="The second method needs no small parameter. What keeps it honest? One inequality."
       >
         <Split>
         <Prose>
@@ -575,30 +597,24 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
             upper bound on E<sub>0</sub>. You do not need to know the
             eigenstates to compute ⟨ψ|H|ψ⟩: you only need H and your trial.
           </p>
+          <p>
+            Fig. 6 mixes |0⟩ and |2⟩ of the oscillator and shows ⟨H⟩ as the
+            balance point of their two weights. At θ = 30° it reads 1.00.
+            Predict whether any angle can drop the balance point below the
+            dashed line at E<sub>0</sub> = ½, then sweep θ and watch it touch
+            the line only at θ = 0.
+          </p>
         </Prose>
 
-        <Figure
-          id="mixture"
-          label="The trial energy is a weighted average"
-          caption="The trial state is cos θ|0⟩ + sin θ|2⟩ of the oscillator. The bars are its weights, cos²θ at energy ½ and sin²θ at energy 5/2. The triangle is ⟨H⟩, their balance point. Drag θ: the triangle moves between ½ and 5/2 and never passes the dashed line at E0 = ½. It touches it only at θ = 0."
-        >
-          <AmMixture />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="A mixed trial state"
-          question="For the oscillator, take the trial state cos 30°|0⟩ + sin 30°|2⟩. Compute ⟨H⟩ and check the variational principle."
-          steps={[
-            { do: 'Weights: cos²30° = 0.75 on |0⟩, sin²30° = 0.25 on |2⟩.', why: 'The squared sizes of the coefficients.' },
-            { do: '⟨H⟩ = 0.75 × 0.5 + 0.25 × 2.5 = 1.0.', why: 'The weighted average of the eigenvalues.' },
-            { do: '1.0 ≥ 0.5 = E0.', why: 'The bound holds.' },
-          ]}
-          answer={<p>⟨H⟩ = 1.0, twice the ground energy. A quarter of the weight on a level five times higher costs a lot.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="mixture"
+            label="The trial energy is a weighted average"
+            caption="The trial state is cos θ|0⟩ + sin θ|2⟩ of the oscillator. The bars are its weights, cos²θ at energy ½ and sin²θ at energy 5/2. The triangle is ⟨H⟩, their balance point. Move the θ slider: the triangle moves between ½ and 5/2 and never passes the dashed line at E0 = ½. It touches it only at θ = 0."
+          >
+            <AmMixture />
+          </Figure>
+
           <Takeaway>
             For every normalised |ψ⟩, ⟨ψ|H|ψ⟩ ≥ E0. Any trial state gives an
             upper bound on the ground energy, and equality needs the trial to be
@@ -611,6 +627,17 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="A mixed trial state"
+          question="For the oscillator, take the trial state cos 30°|0⟩ + sin 30°|2⟩. Compute ⟨H⟩ and check the variational principle."
+          steps={[
+            { do: 'Weights: cos²30° = 0.75 on |0⟩, sin²30° = 0.25 on |2⟩.', why: 'The squared sizes of the coefficients.' },
+            { do: '⟨H⟩ = 0.75 × 0.5 + 0.25 × 2.5 = 1.0.', why: 'The weighted average of the eigenvalues.' },
+            { do: '1.0 ≥ 0.5 = E0.', why: 'The bound holds.' },
+          ]}
+          answer={<p>⟨H⟩ = 1.0, twice the ground energy. A quarter of the weight on a level five times higher costs a lot.</p>}
+        />
 
         <SelfCheck
           question="Someone reports a trial state for the oscillator with ⟨H⟩ = 0.45. What do you conclude?"
@@ -626,7 +653,7 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
         index={7}
         eyebrow="A variational estimate"
         title="Choose a family of trials, then minimise"
-        lede="The method in practice: a trial state with an adjustable parameter, its energy as a function of that parameter, and the minimum."
+        lede="How do you turn the variational principle into a number? A trial state with an adjustable parameter, its energy as a function of that parameter, and the minimum."
       >
         <Split>
         <Prose>
@@ -660,31 +687,23 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
             0.5591, an error of 0.2%. Second-order perturbation theory gave
             0.5488, an error of 1.9%, and in the wrong direction to be a bound.
           </p>
+          <p>
+            Fig. 7 plots the trial energy against the width b for the quartic
+            well, which opens at b = 1 reading 1.00. Predict which way b must
+            move to lower it, then drag to the dip at b = 0.742 and read 0.6814,
+            still above the exact 0.6680.
+          </p>
         </Prose>
 
-        <Figure
-          id="trial"
-          label="Trial energy against the width b"
-          caption="The curve is ⟨H⟩ for a Gaussian of width b. The dashed line is the exact ground energy. Choose a potential and drag b: the curve dips towards the line but never crosses it. Its lowest point, marked, is the best Gaussian estimate. For x²/2 alone the minimum touches the line at b = 1, because the oscillator's ground state is this Gaussian."
-        >
-          <AmTrialWidth />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="The best Gaussian for x⁴"
-          question="For H = p²/2 + x⁴, compute ⟨H⟩ at b = 1, find the best width, and compare with the exact 0.6680."
-          steps={[
-            { do: 'At b = 1: ⟨H⟩ = 1/4 + 3/4 = 1.0.', why: 'Put b = 1 into 1/(4b²) + 3b⁴/4.' },
-            { do: 'dE/db = −1/(2b³) + 3b³ = 0 gives b⁶ = 1/6, b = 0.742.', why: 'The minimum of the curve.' },
-            { do: '⟨H⟩ = 0.4543 + 0.2271 = 0.6814.', why: 'Kinetic plus potential at b = 0.742.' },
-            { do: '(0.6814 − 0.6680)/0.6680 = 2.0%.', why: 'Compare with the exact value.' },
-          ]}
-          answer={<p>The best Gaussian gives 0.6814, 2.0% above the exact 0.6680. A trial with more parameters can only do as well or better.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="trial"
+            label="Trial energy against the width b"
+            caption="The curve is ⟨H⟩ for a Gaussian of width b. The dashed line is the exact ground energy. Choose a potential and move the b slider: the curve dips towards the line but never crosses it. Its lowest point, marked, is the best Gaussian estimate. For x²/2 alone the minimum sits right on the line, because the oscillator's ground state is itself this Gaussian."
+          >
+            <AmTrialWidth />
+          </Figure>
+
           <Takeaway>
             Choose trials with a parameter, minimise ⟨H⟩ over it, and the
             minimum is an upper bound on E0. Adding parameters can only lower
@@ -701,6 +720,18 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
         </Rail>
         </Split>
 
+        <Worked
+          title="The best Gaussian for x⁴"
+          question="For H = p²/2 + x⁴, compute ⟨H⟩ at b = 1, find the best width, and compare with the exact 0.6680."
+          steps={[
+            { do: 'At b = 1: ⟨H⟩ = 1/4 + 3/4 = 1.0.', why: 'Put b = 1 into 1/(4b²) + 3b⁴/4.' },
+            { do: 'dE/db = −1/(2b³) + 3b³ = 0 gives b⁶ = 1/6, b = 0.742.', why: 'The minimum of the curve.' },
+            { do: '⟨H⟩ = 0.4543 + 0.2271 = 0.6814.', why: 'Kinetic plus potential at b = 0.742.' },
+            { do: '(0.6814 − 0.6680)/0.6680 = 2.0%.', why: 'Compare with the exact value.' },
+          ]}
+          answer={<p>The best Gaussian gives 0.6814, 2.0% above the exact 0.6680. A trial with more parameters can only do as well or better.</p>}
+        />
+
         <SelfCheck
           question="For the plain oscillator, H = p²/2 + x²/2, the Gaussian gives ⟨H⟩(b) = 1/(4b²) + b²/4. What is the best b and the best ⟨H⟩?"
           answer="dE/db = −1/(2b³) + b/2 = 0 gives b = 1, and ⟨H⟩ = 1/4 + 1/4 = 0.5. That is exact, because the oscillator's ground state is this Gaussian."
@@ -714,7 +745,7 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
         id="part-recap"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Seven claims, each next to the formula or the figure that supports it."
       >
         <Split>

@@ -95,14 +95,14 @@ const FIGURES = [
    claim rests on. Plain strings, because the recap is read as sentences. */
 const RECAP = [
   { part: 1, claim: 'The task is one bit about f: constant or balanced. The promise says f is one of the two.', basis: 'Any single answer from the box fits both kinds, so the property is global.' },
-  { part: 2, claim: 'A deterministic classical algorithm needs 2^(n-1) + 1 queries in the worst case.', basis: 'Half the table can be all zeros for a balanced f, so one query past half is needed, whichever inputs you pick.' },
-  { part: 3, claim: 'The oracle U_f sends |x⟩|y⟩ to |x⟩|y XOR f(x)⟩.', basis: 'An overwrite sends two inputs to the same output and cannot be undone. XOR keeps every row distinct, so U_f is unitary.' },
-  { part: 4, claim: 'With the target in |−⟩, the oracle multiplies |x⟩ by (-1)^f(x) and leaves the target unchanged.', basis: 'X|−⟩ = -|−⟩, and a scalar in front of a product can be written on the input wire.' },
-  { part: 5, claim: 'One query writes the whole truth table into the register as signs, and measuring then tells you nothing.', basis: 'Every term keeps magnitude 1 over root 2^n, and probability ignores sign.' },
-  { part: 6, claim: 'After the closing Hadamards, the amplitude of |0...0⟩ is the average of the signs: plus or minus 1 if f is constant, 0 if f is balanced.', basis: 'Every sign enters that one amplitude with weight 1 over 2^n, and a balanced f has equal numbers of each sign.' },
+  { part: 2, claim: 'A deterministic classical algorithm needs 2ⁿ⁻¹ + 1 queries in the worst case.', basis: 'Half the table can be all zeros for a balanced f, so one query past half is needed, whichever inputs you pick.' },
+  { part: 3, claim: 'The oracle sends |x⟩|y⟩ to |x⟩|y XOR f(x)⟩.', basis: 'An overwrite sends two inputs to the same output and cannot be undone. XOR keeps every row distinct, so the oracle is unitary.' },
+  { part: 4, claim: 'With the target in |−⟩, the oracle multiplies |x⟩ by -1 when f(x) is 1 and leaves the target unchanged.', basis: 'X|−⟩ = -|−⟩, and a scalar in front of a product can be written on the input wire.' },
+  { part: 5, claim: 'One query writes the whole truth table into the register as signs, and measuring then tells you nothing.', basis: 'Every term keeps magnitude 1 over root 2ⁿ, and probability ignores sign.' },
+  { part: 6, claim: 'After the closing Hadamards, the amplitude of |0...0⟩ is the average of the signs: plus or minus 1 if f is constant, 0 if f is balanced.', basis: 'Every sign enters that one amplitude with weight 1 over 2ⁿ, and a balanced f has equal numbers of each sign.' },
   { part: 7, claim: 'All zeros means constant, anything else means balanced, with certainty. For f(x) = a.x the register reads a.', basis: 'The two possible amplitudes are exact, and the Hadamard transform of the signs of a parity is a single basis state.' },
   { part: 8, claim: 'Without the promise, the circuit still returns a verdict, and the verdict means nothing.', basis: 'The all zeros amplitude can take any value between -1 and 1, and the rule has no output for neither.' },
-  { part: 9, claim: 'The gap is exponential against exact classical algorithms and about thirty queries against one against randomized ones.', basis: 'k agreeing random queries fool a randomized algorithm with probability about 2^(1-k), whatever n is.' },
+  { part: 9, claim: 'The gap is exponential against exact classical algorithms and about thirty queries against one against randomized ones.', basis: 'k agreeing random queries fool a randomized algorithm with probability about 2¹⁻ᵏ, whatever n is.' },
 ]
 
 const RECORD = [
@@ -125,7 +125,7 @@ export default function DeutschJozsaChapter({ page = 0 }) {
       <ChapterCover
         lessonId="deutsch_jozsa"
         title="The Deutsch-Jozsa Algorithm"
-        lede="The first algorithm that is provably faster than every classical one. A function is hidden in a box, you are promised it is one of two kinds, and you have to say which. Classically that can cost more than half the table. Here it costs one query, at any size, with certainty."
+        lede="The first algorithm with a proven speedup over every exact classical method. A function is hidden in a box, you are promised it is one of two kinds, and you have to say which. A classical method that must be right every time can cost more than half the table. Here it costs one query, at any size, with certainty."
         meta={RECORD}
       >
         <div className="chapter-outcomes">
@@ -293,7 +293,7 @@ export default function DeutschJozsaChapter({ page = 0 }) {
             'Suppose the first eight queries all return 0. A constant 0 function produces this. So does a balanced function whose eight 1s are exactly the inputs not yet checked.',
             'Query a ninth input. If it returns 1 the function is balanced. If it returns 0 there are now nine zeros, and a balanced function has only eight to give, so it must be constant.',
           ]}
-          answer="Nine queries, which is 2^3 + 1. Either answer to the ninth query is decisive, which is what makes nine sufficient as well as necessary."
+          answer="Nine queries, which is 2³ + 1. Either answer to the ninth query is decisive, which is what makes nine sufficient as well as necessary."
         />
 
         <SelfCheck
@@ -320,7 +320,7 @@ export default function DeutschJozsaChapter({ page = 0 }) {
             that every quantum gate is unitary, and a unitary is reversible.
           </p>
           <p>
-            A function from n bits to 1 bit is not reversible. It has 2^n
+            A function from n bits to 1 bit is not reversible. It has 2<sup>n</sup>{' '}
             possible inputs and 2 possible outputs, so a great many inputs share
             an output and there is no way back.
           </p>
@@ -334,7 +334,7 @@ export default function DeutschJozsaChapter({ page = 0 }) {
           <p>
             The input wire x comes out unchanged. The target wire y comes out
             holding y XOR f(x). Nothing has been discarded, so the step can be
-            undone, and applying U_f twice returns everything to where it
+            undone, and applying U<sub>f</sub> twice returns everything to where it
             started because f(x) XOR f(x) is 0.
           </p>
           <p>
@@ -361,13 +361,13 @@ export default function DeutschJozsaChapter({ page = 0 }) {
         </Takeaway>
 
         <Trap
-          claim="One call to U_f is cheaper than one classical evaluation of f."
-          truth="It is not, and the algorithm does not claim it is. U_f is built from ordinary gates and costs about what evaluating f costs. What we are counting is how many calls are needed, and the answer will be one instead of exponentially many."
+          claim="One call to the oracle is cheaper than one classical evaluation of f."
+          truth="It is not, and the algorithm does not claim it is. The oracle is built from ordinary gates and costs about what evaluating f costs. What we are counting is how many calls are needed, and the answer will be one instead of exponentially many."
         />
         </Row>
 
         <SelfCheck
-          question="What does U_f do to the state |x⟩|1⟩, and how does that differ from |x⟩|0⟩?"
+          question="What does the oracle do to the state |x⟩|1⟩, and how does that differ from |x⟩|0⟩?"
           answer="It gives |x⟩ times |1 XOR f(x)⟩. So the target reads 1 when f(x) is 0, and 0 when f(x) is 1, which is the answer inverted. The input is untouched in both cases. Neither setting is more correct: the target holds whatever was there, exclusive-ored with the answer."
         />
       </Part>
@@ -461,13 +461,13 @@ export default function DeutschJozsaChapter({ page = 0 }) {
         index={5}
         eyebrow="One query, every input"
         title="The whole truth table, in signs, after a single call"
-        lede="Put the input register in a superposition of all 2^n inputs first. The one oracle call then marks every one of them."
+        lede="Put the input register in a superposition of all 2ⁿ inputs first. The one oracle call then marks every one of them."
       >
         <Split lean>
         <Prose>
           <p>
             Apply a Hadamard to each of the n input wires. <LessonLink id="superposition" /> showed what
-            this gives: an equal superposition of every n bit string, all 2^n of
+            this gives: an equal superposition of every n bit string, all 2<sup>n</sup> of
             them, each with the same amplitude.
           </p>
           <MathText value="H^{\otimes n}|0\rangle^{\otimes n} \;=\; \frac{1}{\sqrt{2^n}}\sum_{x} |x\rangle" display />
@@ -498,8 +498,8 @@ export default function DeutschJozsaChapter({ page = 0 }) {
 
         <Rail>
           <Trap
-            claim="The computer evaluated f at 2^n places, so it did 2^n times the work."
-            truth="It applied one gate to one register. Nothing was evaluated 2^n times, and nothing is stored 2^n ways that you can read out. The register holds one state, and it is the interference of that state that produces an answer."
+            claim="The computer evaluated f at 2ⁿ places, so it did 2ⁿ times the work."
+            truth="It applied one gate to one register. Nothing was evaluated 2ⁿ times, and nothing is stored 2ⁿ ways that you can read out. The register holds one state, and it is the interference of that state that produces an answer."
           />
 
           <Takeaway>
@@ -530,7 +530,7 @@ export default function DeutschJozsaChapter({ page = 0 }) {
 
         <SelfCheck
           question="Two different balanced oracles produce different sign patterns. What do their measurement statistics look like at this point in the circuit?"
-          answer="Identical, and identical to a constant oracle's as well. Every outcome has probability 1 over 2^n in all three cases. The sign patterns differ, and signs contribute nothing to probability, so no measurement here distinguishes anything."
+          answer="Identical, and identical to a constant oracle's as well. Every outcome has probability 1 over 2ⁿ in all three cases. The sign patterns differ, and signs contribute nothing to probability, so no measurement here distinguishes anything."
         />
       </Part>
       )}
@@ -542,7 +542,7 @@ export default function DeutschJozsaChapter({ page = 0 }) {
         index={6}
         eyebrow="Interference"
         title="Turning signs into heights"
-        lede="The closing Hadamards do the work. One sum, over 2^n terms, with only two possible answers."
+        lede="The closing Hadamards do the work. One sum, over 2ⁿ terms, with only two possible answers."
       >
         <Split>
         <Prose>
@@ -570,7 +570,7 @@ export default function DeutschJozsaChapter({ page = 0 }) {
           </p>
           <p>
             This is destructive interference doing the work, and it is the same
-            mechanism <LessonLink id="superposition" /> introduced with two paths. Here there are 2^n
+            mechanism <LessonLink id="superposition" /> introduced with two paths. Here there are 2<sup>n</sup>{' '}
             paths into the all zeros outcome, and a balanced function arranges
             for them to cancel in pairs.
           </p>
@@ -602,7 +602,7 @@ export default function DeutschJozsaChapter({ page = 0 }) {
           title="Both cases at n = 2"
           question="Four inputs. Work out the amplitude of |00⟩ for a constant oracle and for f(x) = x0."
           steps={[
-            'Constant 0 gives signs +1, +1, +1, +1. The sum is 4, divided by 2^2 = 4, so the amplitude is 1.',
+            'Constant 0 gives signs +1, +1, +1, +1. The sum is 4, divided by 2² = 4, so the amplitude is 1.',
             'An amplitude of 1 means probability 1, and every other outcome must therefore be 0.',
             'For f(x) = x0 the signs follow the first bit: +1, -1, +1, -1. The sum is 0, so the amplitude is 0.',
             'Probability 0 means the all zeros outcome never happens, so whatever is measured, the verdict is balanced.',
@@ -771,7 +771,7 @@ export default function DeutschJozsaChapter({ page = 0 }) {
         <Split lean>
         <Prose>
           <p>
-            The headline is exponential. One query against 2^(n-1) + 1 is as
+            The headline is exponential. One query against 2<sup>n−1</sup> + 1 is as
             large a separation as query complexity allows, and it is proved
             rather than observed. That is the result, and it was the first of
             its kind.

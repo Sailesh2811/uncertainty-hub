@@ -59,7 +59,7 @@ export default function EigenPhase() {
         <dl className="fig11-readout">
           <div>
             <dt>The equation</dt>
-            <dd>{gate.name} |1⟩ = e^(2 pi i phi) |1⟩</dd>
+            <dd>{gate.name} |1⟩ = e<sup>2πiφ</sup> |1⟩</dd>
           </div>
           <div>
             <dt>Eigenvector</dt>
@@ -67,7 +67,7 @@ export default function EigenPhase() {
           </div>
           <div>
             <dt>Eigenvalue</dt>
-            <dd>e^(i {gate.angle}), on the unit circle</dd>
+            <dd>e<sup>i {gate.angle}</sup>, on the unit circle</dd>
           </div>
           <div>
             <dt>phi, in turns</dt>

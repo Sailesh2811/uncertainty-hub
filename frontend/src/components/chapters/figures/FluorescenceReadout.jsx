@@ -51,7 +51,7 @@ export default function FluorescenceReadout() {
       </div>
       <SettledReadout text={`Window ${windowUs} microseconds: readout error ${error < 1e-4 ? 'below 0.01' : (error * 100).toFixed(2)} percent.`} />
       <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>
-        Grey is the dark state, blue the bright. The dashed line is the best count threshold. At 200 µs the error is already below a tenth of a percent; a transmon's readout is ten times faster and ten times worse, which is the trade in one figure.
+        Grey, bunched near zero, is the dark state; the filled histogram further right is the bright. The dashed line is the best count threshold. At 200 µs the error is already below a tenth of a percent; a transmon's readout is ten times faster and ten times worse, which is the trade in one figure.
       </p>
     </div>
   )

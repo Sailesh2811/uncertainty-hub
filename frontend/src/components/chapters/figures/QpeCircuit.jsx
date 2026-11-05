@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import { qpeProgram, countingProbs, bestEstimate } from './qpe.js'
 
+// Display only: the program labels a controlled power as "U^2". Render the
+// exponent as Unicode superscript digits so no raw caret reaches the page
+// (the module that builds the labels is shared with the lab and unchanged).
+const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' }
+const glyph = (s) => s.replace(/\^(\d+)/g, (_, d) => [...d].map((c) => SUP[c]).join(''))
+
 /**
  * Fig. — the whole circuit, one gate at a time.
  *
@@ -29,7 +35,7 @@ const PHASES = [
 const STAGE_TEXT = {
   prepare: 'Prepare the eigenvector. One X, because |1⟩ is the eigenvector of the phase gate U.',
   spread: 'Open the counting register. A Hadamard on each counting qubit puts it in an even superposition, so every one of them has a |1⟩ branch for U to act on.',
-  kick: 'Write the phase. Counting qubit j controls U applied 2^j times, so it picks up an angle of 2^j times phi. Nothing here changes any probability.',
+  kick: 'Write the phase. Counting qubit j controls U applied 2ʲ times, so it picks up an angle of 2ʲ times phi. Nothing here changes any probability.',
   decode: 'Read it back. The inverse Fourier transform turns the set of angles into a number, and only in these last gates does the histogram move.',
 }
 
@@ -105,7 +111,7 @@ export default function QpeCircuit() {
                   <line className="fig-qpe-link" x1={cx} y1={y(op.target)} x2={cx} y2={y(op.partner)} />
                   <circle className="fig-qpe-dot" cx={cx} cy={y(op.partner)} r="3.2" />
                   <rect className="fig-qpe-box" x={cx - 11} y={y(op.target) - 8} width="22" height="16" rx="2" />
-                  <text className="fig-qpe-glyph" x={cx} y={y(op.target) + 4}>{op.label}</text>
+                  <text className="fig-qpe-glyph" x={cx} y={y(op.target) + 4}>{glyph(op.label)}</text>
                 </g>
               )
             }
@@ -113,7 +119,7 @@ export default function QpeCircuit() {
             return (
               <g key={op.i} className={cls}>
                 <rect className="fig-qpe-box" x={cx - 9} y={y(op.target) - 8} width="18" height="16" rx="2" />
-                <text className="fig-qpe-glyph" x={cx} y={y(op.target) + 4}>{op.label}</text>
+                <text className="fig-qpe-glyph" x={cx} y={y(op.target) + 4}>{glyph(op.label)}</text>
               </g>
             )
           })}
@@ -182,7 +188,7 @@ export default function QpeCircuit() {
         </div>
         <div>
           <dt>Next gate</dt>
-          <dd>{at === program.length ? 'none, the circuit is finished' : `${current.label} on q${current.target}`}</dd>
+          <dd>{at === program.length ? 'none, the circuit is finished' : `${glyph(current.label)} on q${current.target}`}</dd>
         </div>
         <div>
           <dt>Most likely outcome</dt>

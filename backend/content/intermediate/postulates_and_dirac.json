@@ -103,7 +103,7 @@
         "2, −3 and their average"
       ],
       "answer": "Only 2 or −3",
-      "explanation": "The possible results of measuring an observable are its eigenvalues and nothing else. The diagonal entries 1 and −2 are the expectation values in |0⟩ and |1⟩, averages over many runs, not single results."
+      "explanation": "The possible results of measuring an observable are its eigenvalues and nothing else. \"Any number from −3 to 2\" treats the meter as a dial; a quantum measurement of A only ever lands on 2 or −3. The diagonal entries 1 and −2 are the expectation values in |0⟩ and |1⟩, averages over many runs, not single results, and an average is not a result either."
     },
     {
       "question": "A qubit in |0⟩ is measured with A, whose eigenvector for 2 is (2, 1)/√5. What is the probability of reading 2?",
