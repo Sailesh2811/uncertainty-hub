@@ -66,7 +66,7 @@ export default function SurfaceThreshold() {
         </g>
         <text className="fig12-axis-label" x={14} y={H + 20}>p = 0</text>
         <text className="fig12-axis-label" x={W - 6} y={H + 20} textAnchor="end">p = 0.03</text>
-        <text className="fig12-axis-label" x={xOf(P_THRESHOLD) + 16} y={14}>p_th</text>
+        <text className="fig12-axis-label" x={xOf(P_THRESHOLD) + 16} y={14}>pₜₕ</text>
       </svg>
 
       <dl className="fig12-readout">
@@ -90,10 +90,10 @@ export default function SurfaceThreshold() {
       </p>
 
       <p className="fig12-note">
-        The curves are the standard near-threshold scaling law, p_L
-        approximately p_th (p / p_th)^((d+1)/2), the same kind of closed-form
-        model the QEC chapter used for the three qubit code's own p_L. It is
-        the honest shape of the real curve near p_th, not a substitute for
+        The curves are the standard near-threshold scaling law, p<sub>L</sub>{' '}
+        approximately p<sub>th</sub>(p / p<sub>th</sub>)<sup>(d+1)/2</sup>, the same kind of closed-form
+        model the QEC chapter used for the three qubit code. It is
+        the honest shape of the real curve near threshold, not a substitute for
         running an actual decoder on an actual noise model, which is where
         published threshold numbers, including the one this chapter quotes,
         actually come from.

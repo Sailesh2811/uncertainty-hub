@@ -255,7 +255,7 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
         <Figure
           id="concat"
           label="Levels of encoding against error rate and cost"
-          caption="Concatenating the Steane code. Move the physical error rate across 10^-4 and watch the error column change direction while the qubit column does not."
+          caption="Concatenating the Steane code. Move the physical error rate across 10⁻⁴ and watch the error column change direction while the qubit column does not."
         >
           <FtConcatenation />
         </Figure>
@@ -270,8 +270,8 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
         </Takeaway>
 
         <SelfCheck
-          question="With p_th = 10^-4 and p = 10^-5, what is the logical error rate after two levels, and how many physical qubits does each logical qubit use?"
-          answer="p over p_th is 0.1, and two levels raise it to the power 2^2 = 4, so p_2 = 10^-4 times 10^-4 = 10^-8. The qubit cost is 7^2 = 49 physical qubits per logical qubit. A third level would give 10^-4 times 10^-8 = 10^-12 for 343 qubits."
+          question="With a threshold of 10⁻⁴ and p = 10⁻⁵, what is the logical error rate after two levels, and how many physical qubits does each logical qubit use?"
+          answer="p over the threshold is 0.1, and two levels raise it to the power 2² = 4, so the logical error is 10⁻⁴ times 10⁻⁴ = 10⁻⁸. The qubit cost is 7² = 49 physical qubits per logical qubit. A third level would give 10⁻⁴ times 10⁻⁸ = 10⁻¹² for 343 qubits."
         />
         </Row>
       </Part>
@@ -289,13 +289,13 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
         <Split lean>
         <Prose>
           <p>
-            Concatenation thresholds sit near 10^-4. The reason is that every
+            Concatenation thresholds sit near 10⁻⁴. The reason is that every
             level wraps the computation in a fresh layer of gadgets, and those
             gates can fail too. A level 1 gate is already a whole circuit of
             physical gates, so there are many places for a fault to land.
           </p>
           <p>
-            The surface code threshold is nearer 10^-2, about a hundred times
+            The surface code threshold is nearer 10⁻², about a hundred times
             more forgiving. It buys distance by growing one flat patch rather
             than by nesting layers. Each round of checks is local and has the
             same depth whatever the size of the patch.
@@ -306,7 +306,7 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
           <RealWorld title="Where hardware sits">
             <p>
               Good superconducting and trapped ion hardware reaches physical
-              error rates near 10^-3. That is below the surface code threshold
+              error rates near 10⁻³. That is below the surface code threshold
               and above the concatenation threshold. This single comparison is
               why the surface code became the default design.
             </p>
@@ -325,8 +325,8 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
         </Split>
 
         <SelfCheck
-          question="At p = 10^-3, concatenating the Steane code makes things worse at every level. The surface code at the same p works. Both have distance 3 at their smallest. What is different?"
-          answer="The threshold, and the threshold is about the gadgets rather than the distance. Concatenation runs correction with encoded gates, so each level adds many places for a fault. The surface code runs one round of local weight 4 checks whatever the patch size. At 10^-3 the first scheme is above its threshold of 10^-4 and the second is ten times below its own."
+          question="At p = 10⁻³, concatenating the Steane code makes things worse at every level. The surface code at the same p works. Both have distance 3 at their smallest. What is different?"
+          answer="The threshold, and the threshold is about the gadgets rather than the distance. Concatenation runs correction with encoded gates, so each level adds many places for a fault. The surface code runs one round of local weight 4 checks whatever the patch size. At 10⁻³ the first scheme is above its threshold of 10⁻⁴ and the second is ten times below its own."
         />
       </Part>
       )}
@@ -464,7 +464,7 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
           <p>
             It cannot come from a transversal operation, since Eastin-Knill
             rules that out. It comes from a physical preparation, which is
-            noisy, with an error rate near 10^-3. An algorithm that needs
+            noisy, with an error rate near 10⁻³. An algorithm that needs
             billions of T gates needs each magic state to be far cleaner than
             that.
           </p>
@@ -505,8 +505,8 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
           </p>
           <MathText value="p_{\text{out}} \;=\; 35\, p_{\text{in}}^{3}" display />
           <p>
-            The cube makes each round very effective. Feed it 10^-3 and one
-            round gives 3.5 x 10^-8. A second round gives about 10^-21, far
+            The cube makes each round very effective. Feed it 10⁻³ and one
+            round gives 3.5 x 10⁻⁸. A second round gives about 10⁻²1, far
             past what any algorithm asks for.
           </p>
           <p>
@@ -519,7 +519,7 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
         <Figure
           id="distill"
           label="Rounds of 15-to-1 distillation, in error rate and in cost"
-          caption="Move the raw error rate and read the two columns. Push it past 0.169, where 35p^3 exceeds p, and every round makes the state worse instead of better."
+          caption="Move the raw error rate and read the two columns. Push it past 0.169, where 35p³ exceeds p, and every round makes the state worse instead of better."
         >
           <FtDistillation />
         </Figure>
@@ -529,8 +529,8 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
           title="Where the machine's qubits actually go"
           question="Factoring RSA-2048 needs about 2.7 billion Toffoli gates. Each Toffoli costs about four T gates. What does that imply about the layout of the computer?"
           steps={[
-            { do: 'Count the magic states. Roughly 10^10 T gates means roughly 10^10 magic states consumed over the run.', why: 'Each T gate consumes one state, as part seven said.' },
-            { do: 'Count the raw states behind them. Two rounds of distillation cost 225 raw states per clean one, so about 2 x 10^12 raw preparations.', why: 'The factor is 15 per round, from the figure.' },
+            { do: 'Count the magic states. Roughly 10¹⁰ T gates means roughly 10¹⁰ magic states consumed over the run.', why: 'Each T gate consumes one state, as part seven said.' },
+            { do: 'Count the raw states behind them. Two rounds of distillation cost 225 raw states per clean one, so about 2 x 10¹² raw preparations.', why: 'The factor is 15 per round, from the figure.' },
             { do: 'Divide by the runtime. The computation runs for hours, so the factory has to deliver roughly a million magic states per second, continuously.', why: 'That rate sets the factory size. Published layouts spend a large fraction of the chip on regions that only make magic states.' },
           ]}
           answer={<p>A fault tolerant computer is mostly a factory feeding a small computation. The algorithm{"'"}s own logical qubits occupy a minority of the chip. The next part prices the computation, and its qubit totals come out lower than the published ones because its model counts the patches and not the factories.</p>}
@@ -551,8 +551,8 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
         </Row>
 
         <SelfCheck
-          question="A hardware team reports raw magic states with an error rate of 0.05. How many rounds does an algorithm needing 10^-12 require?"
-          answer="Three. One round gives 35 x 0.05^3, about 4 x 10^-3. Two rounds give about 3 x 10^-6. Three rounds reach about 9 x 10^-16, which clears the target, at 15^3 = 3375 raw states per clean output. From 10^-3, two rounds and 225 raw states would do. Better raw preparation saves a whole round."
+          question="A hardware team reports raw magic states with an error rate of 0.05. How many rounds does an algorithm needing 10⁻¹² require?"
+          answer="Three. One round gives 35 x 0.05³, about 4 x 10⁻³. Two rounds give about 3 x 10⁻⁶. Three rounds reach about 9 x 10⁻¹⁶, which clears the target, at 15³ = 3375 raw states per clean output. From 10⁻³, two rounds and 225 raw states would do. Better raw preparation saves a whole round."
         />
       </Part>
       )}
@@ -571,7 +571,7 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
           <p>
             The model is the surface code chapter{"'"}s own. A patch of
             distance d fails at about <MathText value="0.1\,(p/p_{\text{th}})^{(d+1)/2}" />
-            {' '}per code cycle, with the threshold near 10^-2.
+            {' '}per code cycle, with the threshold near 10⁻².
           </p>
           <p>
             A computation occupies a space-time volume: its logical qubits
@@ -582,7 +582,7 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
           <MathText value="N_{\text{logical}} \times N_{\text{cycles}} \times 0.1\left(\frac{p}{p_{\text{th}}}\right)^{(d+1)/2} \;<\; \tfrac{1}{2}" display />
           <p>
             Two numbers follow from that distance. A rotated patch costs about
-            2d^2 physical qubits. Consuming one magic state costs about d code
+            2d² physical qubits. Consuming one magic state costs about d code
             cycles, at roughly a microsecond each on superconducting hardware.
           </p>
           <p>
@@ -602,13 +602,13 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
 
           <Trap
             claim="Nine million physical qubits is the target, so a machine with nine million qubits can factor RSA-2048."
-            truth="Only if those qubits have an error rate of 10^-3 or better, sit in a two dimensional grid, can be measured and reset in a microsecond, and keep working together for a day. Raise the error rate to 5 x 10^-3 and the required distance climbs, and the qubit count with it. Qubit quality is worth more than qubit number."
+            truth="Only if those qubits have an error rate of 10⁻³ or better, sit in a two dimensional grid, can be measured and reset in a microsecond, and keep working together for a day. Raise the error rate to 5 x 10⁻³ and the required distance climbs, and the qubit count with it. Qubit quality is worth more than qubit number."
           />
 
           <Takeaway>
             Factoring RSA-2048 needs about nine million physical qubits and about
             a day. Searching an AES-128 key by Grover's algorithm needs a
-            comparable number of qubits and about 10^12 years. Space and time are
+            comparable number of qubits and about 10¹² years. Space and time are
             separate budgets, and which one binds depends on the algorithm.
           </Takeaway>
         </Rail>
@@ -625,7 +625,7 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
 
         <SelfCheck
           question="The model gives about nine million physical qubits for RSA-2048 and the paper it borrows its inputs from says twenty million. Is the model wrong?"
-          answer="It is incomplete in a way it states. It counts 2d^2 physical qubits per logical qubit, which pays for the patch and nothing else. It does not pay for the magic state factories, or for the routing space patches need to reach each other. Those two items are roughly the missing factor of two. The model still picks the same distance of 27, and the distance is the part that depends on the error model."
+          answer="It is incomplete in a way it states. It counts 2d² physical qubits per logical qubit, which pays for the patch and nothing else. It does not pay for the magic state factories, or for the routing space patches need to reach each other. Those two items are roughly the missing factor of two. The model still picks the same distance of 27, and the distance is the part that depends on the error model."
         />
       </Part>
       )}
@@ -675,7 +675,7 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
         deferred={[
           {
             k: 'How many physical qubits per logical qubit, really',
-            v: 'This chapter\'s model gives 2d^2 and comes out about half the published total for the same computation. The missing half is factories and routing, and how that floor plan is best arranged is an active question with orders of magnitude still in it.',
+            v: 'This chapter\'s model gives 2d² and comes out about half the published total for the same computation. The missing half is factories and routing, and how that floor plan is best arranged is an active question with orders of magnitude still in it.',
           },
           {
             k: 'Which code wins',

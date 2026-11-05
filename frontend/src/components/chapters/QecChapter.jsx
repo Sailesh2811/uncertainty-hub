@@ -878,8 +878,8 @@ export default function QecChapter({ page = 0 }) {
           <p>
             The error falls doubly exponentially in the number of levels L, for
             a price that only grows exponentially. Any accuracy you name is
-            reachable at some finite cost, as long as p is below the threshold
-            p_th. That is the threshold theorem, and it is why a hardware team
+            reachable at some finite cost, as long as p is below the
+            threshold p<sub>th</sub>. That is the threshold theorem, and it is why a hardware team
             quotes a gate error rate rather than a qubit count: below the
             threshold the qubit count is a matter of budget, and above it no
             budget is enough.

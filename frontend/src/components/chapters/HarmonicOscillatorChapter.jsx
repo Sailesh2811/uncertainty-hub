@@ -419,7 +419,7 @@ export default function HarmonicOscillatorChapter({ page = 0 }) {
           <Figure
             id="wavefunctions"
             label="Wavefunctions and the forbidden region"
-            caption="The curve is ψn(ξ), with ξ = x/x0. The dashed lines are the classical turning points ±√(2n + 1), and the shaded bands beyond them are the classically forbidden region. Move the n slider from 0 to 6: the number of nodes equals n, the shape alternates between even and odd, and the chance of being in the shaded region falls slowly, from 0.157 at n = 0 to 0.112 at n = 1."
+            caption="The curve is ψₙ(ξ), with ξ = x/x0. The dashed lines are the classical turning points ±√(2n + 1), and the shaded bands beyond them are the classically forbidden region. Move the n slider from 0 to 6: the number of nodes equals n, the shape alternates between even and odd, and the chance of being in the shaded region falls slowly, from 0.157 at n = 0 to 0.112 at n = 1."
           >
             <HoWavefunctions />
           </Figure>
@@ -509,14 +509,14 @@ export default function HarmonicOscillatorChapter({ page = 0 }) {
           <Figure
             id="classical"
             label="Quantum against classical probability density"
-            caption="The solid curve is |ψn(ξ)|². The dashed curve is the classical density at the same energy, which rises steeply at the turning points ±√(2n + 1). At n = 0 they look nothing alike. Drag n to 25: the quantum curve oscillates around the dashed one, and its average follows it."
+            caption="The solid curve is |ψₙ(ξ)|². The dashed curve is the classical density at the same energy, which rises steeply at the turning points ±√(2n + 1). At n = 0 they look nothing alike. Drag n to 25: the quantum curve oscillates around the dashed one, and its average follows it."
           >
             <HoClassicalLimit />
           </Figure>
 
           <Takeaway>
             In |n⟩: ⟨ξ²⟩ = ⟨p²⟩ = n + ½ and Δx Δp = (n + ½)ħ. The ground
-            state is a minimum-uncertainty state. At large n, |ψn|² averages
+            state is a minimum-uncertainty state. At large n, |ψₙ|² averages
             to the classical density.
           </Takeaway>
 

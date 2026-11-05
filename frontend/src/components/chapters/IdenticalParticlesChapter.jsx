@@ -63,11 +63,11 @@ const RECORD = [
 ]
 
 const RECAP = [
-  { claim: 'Identical particles carry no labels. Swapping them changes no measurement, so the state is an eigenstate of the exchange operator P12, with eigenvalue +1 or −1.', rests: 'P12 applied twice is the identity. A labelled product state fails: it gives density 4 at one point and 0 at its mirror (Fig. 1).' },
+  { claim: 'Identical particles carry no labels. Swapping them changes no measurement, so the state is an eigenstate of the exchange operator P₁₂, with eigenvalue +1 or −1.', rests: 'P₁₂ applied twice is the identity. A labelled product state fails: it gives density 4 at one point and 0 at its mirror (Fig. 1).' },
   { claim: 'Bosons have symmetric states and integer spin. Fermions have antisymmetric states and half-integer spin.', rests: 'The spin-statistics theorem. In levels 1 and 2 of a box, bosons have density 0 at (0.25, 0.75), fermions 4 (Fig. 2).' },
-  { claim: 'Symmetrising adds an exchange term to ⟨(x1 − x2)²⟩: bosons sit closer together, fermions further apart.', rests: 'rms separation 0.196, 0.321 and 0.410 for bosons, distinguishable particles and fermions in levels 1 and 2 (Fig. 3).' },
+  { claim: 'Symmetrising adds an exchange term to ⟨(x₁ − x₂)²⟩: bosons sit closer together, fermions further apart.', rests: 'rms separation 0.196, 0.321 and 0.410 for bosons, distinguishable particles and fermions in levels 1 and 2 (Fig. 3).' },
   { claim: 'For electrons the whole state, space times spin, is antisymmetric. A singlet takes a symmetric space part, a triplet an antisymmetric one.', rests: 'Two electrons in level 1 can only be a singlet. Triplet electrons sit further apart, which lowers their repulsion (Fig. 4).' },
-  { claim: 'No two fermions share a one-particle state. N fermions fill the levels from the bottom, and the top filled level is the Fermi level.', rests: 'A Slater determinant with two equal rows is zero. Five electrons in a 1 nm box: 19 E1 = 7.14 eV (Fig. 5).' },
+  { claim: 'No two fermions share a one-particle state. N fermions fill the levels from the bottom, and the top filled level is the Fermi level.', rests: 'A Slater determinant with two equal rows is zero. Five electrons in a 1 nm box: 19 E₁ = 7.14 eV (Fig. 5).' },
   { claim: 'At temperature T, a state holds 1/(eᵘ − 1) bosons or 1/(eᵘ + 1) fermions on average, with u = (E − μ)/kT.', rests: 'At u = 1: 0.582, 0.269, against 0.368 for Boltzmann. All three agree once u is a few (Fig. 6).' },
   { claim: 'Two identical photons meeting at a 50:50 beam splitter always leave together. The coincidence rate is (1 − M)/2, where M is their overlap.', rests: 'The two ways to get one photon at each output cancel. A delay of τc gives 0.316 (Fig. 7).' },
 ]
@@ -151,10 +151,10 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
             those particles are called anyons.)
           </p>
           <p>
-            Fig. 1 maps the labelled product ψ1(x1)ψ2(x2). Before you press the
-            button, predict what the swap does to the dark spot at A. Then press
-            After P12 and watch A drop to density 0 while its mirror B rises to
-            4. A state that trades values under a swap claims to know which
+            Fig. 1 maps the labelled product ψ<sub>1</sub>(x<sub>1</sub>)ψ<sub>2</sub>(x<sub>2</sub>).
+            Before you press After P<sub>12</sub>, predict what the swap does to
+            the dark spot at A. Then press it and watch A drop to density 0
+            while its mirror B rises to 4. A state that trades values under a swap claims to know which
             particle is where, so it cannot describe identical particles.
           </p>
         </Prose>
@@ -163,14 +163,14 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
           <Figure
             id="exchange"
             label="A labelled product, and what exchange does to it"
-            caption="The map is |ψ|² for particle 1 in level 1 and particle 2 in level 2 of a box, ψ1(x1)ψ2(x2). Darker means more likely. The dashed line is x1 = x2. Point A puts particle 1 at 0.5 and particle 2 at 0.25: density 4. Its mirror B swaps them: density 0. Press After P12: the map reflects in the diagonal, and A and B trade values. A state that changes under exchange claims to know which particle is where."
+            caption="The map is |ψ|² for particle 1 in level 1 and particle 2 in level 2 of a box, ψ₁(x₁)ψ₂(x₂). Darker means more likely. The dashed line is x₁ = x₂. Point A puts particle 1 at 0.5 and particle 2 at 0.25: density 4. Its mirror B swaps them: density 0. Press After P₁₂: the map reflects in the diagonal, and A and B trade values. A state that changes under exchange claims to know which particle is where."
           >
             <IpExchange />
           </Figure>
 
           <Takeaway>
             Identical particles have no labels. Their state satisfies
-            ψ(x2, x1) = ±ψ(x1, x2): it is an eigenstate of the exchange
+            ψ(x₂, x₁) = ±ψ(x₁, x₂): it is an eigenstate of the exchange
             operator with eigenvalue +1 or −1.
           </Takeaway>
 
@@ -183,18 +183,18 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
 
         <Worked
           title="A product state is not allowed"
-          question="Two identical particles in a box of width 1 are put in the state ψ1(x1)ψ2(x2), where ψn(x) = √2 sin(nπx). Compare the density at A = (0.5, 0.25) and at B = (0.25, 0.5)."
+          question="Two identical particles in a box of width 1 are put in the state ψ₁(x₁)ψ₂(x₂), where ψn(x) = √2 sin(nπx). Compare the density at A = (0.5, 0.25) and at B = (0.25, 0.5)."
           steps={[
-            { do: 'At A: ψ1(0.5) = √2 and ψ2(0.25) = √2 sin(π/2) = √2. Density (√2 × √2)² = 4.', why: 'ψ1(x1)ψ2(x2) at x1 = 0.5, x2 = 0.25.' },
-            { do: 'At B: ψ1(0.25) = 1 and ψ2(0.5) = √2 sin(π) = 0. Density 0.', why: 'The same product at the swapped point.' },
+            { do: 'At A: ψ₁(0.5) = √2 and ψ₂(0.25) = √2 sin(π/2) = √2. Density (√2 × √2)² = 4.', why: 'ψ₁(x₁)ψ₂(x₂) at x₁ = 0.5, x₂ = 0.25.' },
+            { do: 'At B: ψ₁(0.25) = 1 and ψ₂(0.5) = √2 sin(π) = 0. Density 0.', why: 'The same product at the swapped point.' },
             { do: 'A and B describe the same arrangement: one particle at 0.5, one at 0.25.', why: 'Only the labels differ.' },
           ]}
           answer={<p>The product gives 4 and 0 for one physical arrangement, so it is not a state of identical particles. The next part builds the states that are.</p>}
         />
 
         <SelfCheck
-          question="Why can the eigenvalues of P12 only be +1 or −1?"
-          answer="Exchanging twice puts every particle back, so P12² = 1. If P12ψ = λψ, then ψ = P12²ψ = λ²ψ, so λ² = 1 and λ = ±1."
+          question="Why can the eigenvalues of P₁₂ only be +1 or −1?"
+          answer="Exchanging twice puts every particle back, so P₁₂² = 1. If P₁₂ψ = λψ, then ψ = P₁₂²ψ = λ²ψ, so λ² = 1 and λ = ±1."
         />
       </Part>
       )}
@@ -257,13 +257,13 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
           <Figure
             id="joint"
             label="Two particles in levels 1 and 2, three ways"
-            caption="|ψ(x1, x2)|² for one particle in level 1 and one in level 2 of a box. Distinguishable is the plain product. Bosons pile probability near the diagonal x1 = x2. Fermions empty the diagonal completely. Point P is (0.25, 0.75): density 2 for distinguishable particles, 0 for bosons, 4 for fermions. The second readout is the chance both particles are in the same half of the box."
+            caption="|ψ(x₁, x₂)|² for one particle in level 1 and one in level 2 of a box. Distinguishable is the plain product. Bosons pile probability near the diagonal x₁ = x₂. Fermions empty the diagonal completely. Point P is (0.25, 0.75): density 2 for distinguishable particles, 0 for bosons, 4 for fermions. The second readout is the chance both particles are in the same half of the box."
           >
             <IpJoint />
           </Figure>
 
           <Takeaway>
-            ψ± = [ψa(x1)ψb(x2) ± ψb(x1)ψa(x2)]/√2. Bosons (integer spin)
+            ψ± = [ψa(x₁)ψb(x₂) ± ψb(x₁)ψa(x₂)]/√2. Bosons (integer spin)
             take +. Fermions (half-integer spin) take −, and are never at
             the same place.
           </Takeaway>
@@ -279,9 +279,9 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
           title="The three states at one point"
           question="Levels 1 and 2 of a box, ψn(x) = √2 sin(nπx). Find |ψ|² at P = (0.25, 0.75) for distinguishable particles, bosons and fermions."
           steps={[
-            { do: 'ψ1(0.25) = 1, ψ1(0.75) = 1, ψ2(0.25) = √2, ψ2(0.75) = −√2.', why: '√2 sin(π/4) = 1 and √2 sin(±π/2) = ±√2.' },
-            { do: 'Product: ψ1(0.25)ψ2(0.75) = −√2, so |ψ|² = 2.', why: 'Distinguishable particles.' },
-            { do: 'Swapped product: ψ2(0.25)ψ1(0.75) = √2.', why: 'The second term of ψ±.' },
+            { do: 'ψ₁(0.25) = 1, ψ₁(0.75) = 1, ψ₂(0.25) = √2, ψ₂(0.75) = −√2.', why: '√2 sin(π/4) = 1 and √2 sin(±π/2) = ±√2.' },
+            { do: 'Product: ψ₁(0.25)ψ₂(0.75) = −√2, so |ψ|² = 2.', why: 'Distinguishable particles.' },
+            { do: 'Swapped product: ψ₂(0.25)ψ₁(0.75) = √2.', why: 'The second term of ψ±.' },
             { do: 'ψ+ = (−√2 + √2)/√2 = 0 and ψ− = (−√2 − √2)/√2 = −2.', why: 'Add or subtract, then divide by √2.' },
           ]}
           answer={<p>|ψ|² = 2 for distinguishable particles, 0 for bosons and 4 for fermions. Same levels, same point, three different answers: the symmetry is physics, not bookkeeping.</p>}
@@ -346,13 +346,13 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
           <Figure
             id="separation"
             label="How far apart, for each kind of particle"
-            caption="Each bar is the root-mean-square separation √⟨(x1 − x2)²⟩ for one particle in each of two box levels, in units of the box width. For levels 1 and 2 the bosons sit closest, 0.196, and the fermions furthest, 0.410, either side of the distinguishable 0.321. Choose levels 1 and 3: the exchange term is 0 and the three bars are equal."
+            caption="Each bar is the root-mean-square separation √⟨(x₁ − x₂)²⟩ for one particle in each of two box levels, in units of the box width. For levels 1 and 2 the bosons sit closest, 0.196, and the fermions furthest, 0.410, either side of the distinguishable 0.321. Choose levels 1 and 3: the exchange term is 0 and the three bars are equal."
           >
             <IpSeparation />
           </Figure>
 
           <Takeaway>
-            Symmetrising adds ∓2|⟨x⟩ab|² to ⟨(x1 − x2)²⟩. Bosons bunch,
+            Symmetrising adds ∓2|⟨x⟩ab|² to ⟨(x₁ − x₂)²⟩. Bosons bunch,
             fermions spread out, and the effect needs overlapping
             wavefunctions.
           </Takeaway>
@@ -366,11 +366,11 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
 
         <Worked
           title="Separation in levels 1 and 2"
-          question="Use ⟨x⟩ = ½ in every level, ⟨x²⟩n = 1/3 − 1/(2n²π²) and ⟨x⟩12 = −0.180 to find the rms separation of distinguishable particles, bosons and fermions in levels 1 and 2."
+          question="Use ⟨x⟩ = ½ in every level, ⟨x²⟩ₙ = 1/3 − 1/(2n²π²) and ⟨x⟩₁₂ = −0.180 to find the rms separation of distinguishable particles, bosons and fermions in levels 1 and 2."
           steps={[
-            { do: '⟨x²⟩1 = 0.2827 and ⟨x²⟩2 = 0.3207.', why: 'The formula with n = 1 and n = 2.' },
+            { do: '⟨x²⟩₁ = 0.2827 and ⟨x²⟩₂ = 0.3207.', why: 'The formula with n = 1 and n = 2.' },
             { do: 'Distinguishable: 0.2827 + 0.3207 − 2 × ½ × ½ = 0.1033, root 0.321.', why: 'No exchange term.' },
-            { do: 'Exchange term: 2 × (−0.180)² = 0.0649.', why: '2|⟨x⟩12|².' },
+            { do: 'Exchange term: 2 × (−0.180)² = 0.0649.', why: '2|⟨x⟩₁₂|².' },
             { do: 'Bosons: 0.1033 − 0.0649 = 0.0384, root 0.196. Fermions: 0.1033 + 0.0649 = 0.1682, root 0.410.', why: 'Subtract for bosons, add for fermions.' },
           ]}
           answer={<p>0.321, 0.196 and 0.410. Measured another way, both particles are in the same half of the box with probability 0.500, 0.860 and 0.140.</p>}
@@ -378,7 +378,7 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
 
         <SelfCheck
           question="Two bosons are in levels 1 and 3 of a box. Is their rms separation smaller than for distinguishable particles?"
-          answer="No. ⟨x⟩13 = 0, because sin(πx) sin(3πx) is symmetric about the centre while x − ½ is antisymmetric. The exchange term vanishes and all three kinds give 0.332."
+          answer="No. ⟨x⟩₁₃ = 0, because sin(πx) sin(3πx) is symmetric about the centre while x − ½ is antisymmetric. The exchange term vanishes and all three kinds give 0.332."
         />
       </Part>
       )}
@@ -525,8 +525,9 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
           <p>
             Fig. 5 fills a box for each kind. Before you switch kinds, predict
             how five electrons compare with five bosons. Then read the total:
-            19 E1 = 7.14 eV for the electrons, stacked two per level up to
-            n = 3, against 5 E1 = 1.88 eV for bosons, all in level 1.
+            19 E<sub>1</sub> = 7.14 eV for the electrons, stacked two per level
+            up to n = 3, against 5 E<sub>1</sub> = 1.88 eV for bosons, all in
+            level 1.
           </p>
         </Prose>
 
@@ -534,7 +535,7 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
           <Figure
             id="filling"
             label="Filling the levels of a box"
-            caption="Levels n = 1, 2, 3 and so on of a box, drawn at their energies n²E1. Each dot is a particle. Bosons all crowd into level 1. Spin-½ fermions take two per level, and spinless fermions one, so the top level rises with N. The darker line is the highest filled level. The readout gives the total energy in E1 and in eV for an electron in a 1 nm box."
+            caption="Levels n = 1, 2, 3 and so on of a box, drawn at their energies n²E₁. Each dot is a particle. Bosons all crowd into level 1. Spin-½ fermions take two per level, and spinless fermions one, so the top level rises with N. The darker line is the highest filled level. The readout gives the total energy in E₁ and in eV for an electron in a 1 nm box."
           >
             <IpFilling />
           </Figure>
@@ -554,19 +555,19 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
 
         <Worked
           title="Five electrons in a 1 nm box"
-          question="Five electrons, ignoring their repulsion, are in a box of width 1 nm, where E1 = 0.376 eV. Find the ground-state energy and the Fermi energy. Compare five bosons."
+          question="Five electrons, ignoring their repulsion, are in a box of width 1 nm, where E₁ = 0.376 eV. Find the ground-state energy and the Fermi energy. Compare five bosons."
           steps={[
             { do: 'Fill two per level: 2 in n = 1, 2 in n = 2, 1 in n = 3.', why: 'Pauli: one per state, two spin states per level.' },
-            { do: 'Total = (2 × 1 + 2 × 4 + 1 × 9) E1 = 19 E1 = 7.14 eV.', why: 'En = n²E1.' },
-            { do: 'Fermi level n = 3, Fermi energy 9 E1 = 3.38 eV.', why: 'The highest filled level.' },
-            { do: 'Five bosons: all in n = 1, total 5 E1 = 1.88 eV.', why: 'No exclusion.' },
+            { do: 'Total = (2 × 1 + 2 × 4 + 1 × 9) E₁ = 19 E₁ = 7.14 eV.', why: 'En = n²E₁.' },
+            { do: 'Fermi level n = 3, Fermi energy 9 E₁ = 3.38 eV.', why: 'The highest filled level.' },
+            { do: 'Five bosons: all in n = 1, total 5 E₁ = 1.88 eV.', why: 'No exclusion.' },
           ]}
-          answer={<p>19 E1 = 7.14 eV for the electrons, against 5 E1 = 1.88 eV for bosons. Spinless fermions, one per level, would need 1 + 4 + 9 + 16 + 25 = 55 E1.</p>}
+          answer={<p>19 E<sub>1</sub> = 7.14 eV for the electrons, against 5 E<sub>1</sub> = 1.88 eV for bosons. Spinless fermions, one per level, would need 1 + 4 + 9 + 16 + 25 = 55 E<sub>1</sub>.</p>}
         />
 
         <SelfCheck
-          question="Six electrons in the same box. What is the total energy in units of E1, and which level is the Fermi level?"
-          answer="Two each in levels 1, 2 and 3: 2 × (1 + 4 + 9) = 28 E1. The Fermi level is n = 3, as for five electrons, now full."
+          question="Six electrons in the same box. What is the total energy in units of E₁, and which level is the Fermi level?"
+          answer="Two each in levels 1, 2 and 3: 2 × (1 + 4 + 9) = 28 E₁. The Fermi level is n = 3, as for five electrons, now full."
         />
       </Part>
       )}
@@ -577,7 +578,7 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
         id="part-statistics"
         index={6}
         eyebrow="Quantum statistics"
-        title="How many particles in a state, at a temperature"
+        title="Occupation at a temperature"
         lede="At a temperature T, how many identical particles share one state on average, and why do bosons and fermions count differently?"
       >
         <Split>

@@ -25,17 +25,23 @@ import SettledReadout from './SettledReadout'
 
 const TARGET = 1e-12
 
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' }
+const toSup = (n) => String(n).split('').map((c) => SUP[c] || c).join('')
+
 function sci(value) {
   if (value === 0) return '0'
   if (value >= 1e-3 && value < 1) return value.toPrecision(3)
   const exponent = Math.floor(Math.log10(value))
   const mantissa = value / 10 ** exponent
-  return `${mantissa.toFixed(1)} x 10^${exponent}`
+  return `${mantissa.toFixed(1)} × 10${toSup(exponent)}`
 }
 
-/** The same label read aloud: "x 10^-5" is spoken as "caret". */
 function spoken(value) {
-  return sci(value).replace(' x 10^', ' times 10 to the ')
+  if (value === 0) return '0'
+  if (value >= 1e-3 && value < 1) return value.toPrecision(3)
+  const exponent = Math.floor(Math.log10(value))
+  const mantissa = value / 10 ** exponent
+  return `${mantissa.toFixed(1)} times 10 to the ${exponent}`
 }
 
 export default function FtDistillation() {
@@ -108,8 +114,8 @@ export default function FtDistillation() {
 
       <p className={`fig12-verdict${works ? ' is-on' : ' is-warn'}`}>
         {works
-          ? `Two rounds and ${(DISTILL_INPUTS ** 2).toLocaleString('en-US')} raw states buy an output far cleaner than any algorithm in this chapter needs. The cube in 35p^3 is why: the output only fails when three of the fifteen inputs conspire.`
-          : `Above 0.169 the recursion runs backwards, because 35p^3 is now larger than p. Feeding this protocol states this noisy makes them worse with every round. A distillation factory is not a way to fix arbitrarily bad hardware; it needs states that are already fairly good.`}
+          ? `Two rounds and ${(DISTILL_INPUTS ** 2).toLocaleString('en-US')} raw states buy an output far cleaner than any algorithm in this chapter needs. The cube in 35p³ is why: the output only fails when three of the fifteen inputs conspire.`
+          : `Above 0.169 the recursion runs backwards, because 35p³ is now larger than p. Feeding this protocol states this noisy makes them worse with every round. A distillation factory is not a way to fix arbitrarily bad hardware; it needs states that are already fairly good.`}
       </p>
 
       <p className="fig12-note">

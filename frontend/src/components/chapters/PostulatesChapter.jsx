@@ -210,7 +210,7 @@ export default function PostulatesChapter({ page = 0 }) {
         id="part-observables"
         index={2}
         eyebrow="Postulate 2: observables"
-        title="What you can measure is a Hermitian operator"
+        title="An observable is a Hermitian operator"
         lede="Which numbers can a measurement return? Each measurable quantity is an operator, and only its eigenvalues ever appear on the meter."
       >
         <Split>
@@ -584,7 +584,7 @@ export default function PostulatesChapter({ page = 0 }) {
         id="part-evolution"
         index={6}
         eyebrow="Postulate 4: time evolution"
-        title="The Schrödinger equation and stationary states"
+        title="Schrödinger's equation and stationary states"
         lede="What happens to a state between measurements? It changes smoothly, by a unitary operator built from the energy."
       >
         <Split>
@@ -679,7 +679,7 @@ export default function PostulatesChapter({ page = 0 }) {
         id="part-position"
         index={7}
         eyebrow="Continuous bases"
-        title="A wavefunction is a state in the position basis"
+        title="Wavefunctions and the position basis"
         lede="How does a particle on a line fit the rules for kets? The basis becomes continuous, sums become integrals, and the components form a function."
       >
         <Split>
@@ -769,7 +769,7 @@ export default function PostulatesChapter({ page = 0 }) {
         id="part-composite"
         index={8}
         eyebrow="Postulate 5: composite systems"
-        title="Two systems together live in the tensor product"
+        title="Composite systems and the tensor product"
         lede="How do you describe two systems at once? Their spaces combine, dimensions multiply, and measuring one part can change what the other will show."
       >
         <Split>

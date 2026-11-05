@@ -20,17 +20,20 @@ import { resourceRows, SURFACE_THRESHOLD, patchQubits } from './faultTolerance.j
  */
 
 const RATES = [
-  { id: 'p3', label: 'p = 10^-3', value: 1e-3 },
-  { id: 'p4', label: 'p = 10^-4', value: 1e-4 },
-  { id: 'p25', label: 'p = 5 x 10^-3', value: 5e-3 },
+  { id: 'p3', label: 'p = 10⁻³', value: 1e-3 },
+  { id: 'p4', label: 'p = 10⁻⁴', value: 1e-4 },
+  { id: 'p25', label: 'p = 5 × 10⁻³', value: 5e-3 },
 ]
+
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' }
+const toSup = (n) => String(n).split('').map((c) => SUP[c] || c).join('')
 
 function bigCount(value) {
   if (value === null) return 'beyond the model'
   if (value < 10000) return Math.round(value).toLocaleString('en-US')
   const exponent = Math.floor(Math.log10(value))
   const mantissa = value / 10 ** exponent
-  return `${mantissa.toFixed(1)} x 10^${exponent}`
+  return `${mantissa.toFixed(1)} × 10${toSup(exponent)}`
 }
 
 /** Seconds in whatever unit stops the number being unreadable. */
@@ -125,14 +128,14 @@ export default function FtResources() {
       </p>
 
       <p className="fig12-note">
-        The model: a patch fails at about 0.1 (p / {SURFACE_THRESHOLD})^((d+1)/2)
+        The model: a patch fails at about 0.1 (p / {SURFACE_THRESHOLD})<sup>(d+1)/2</sup>{' '}
         per code cycle, the computation occupies logical qubits times cycles of
         space-time volume, and d is the smallest odd distance whose whole volume
-        fits inside a failure budget of one half. Physical qubits are 2d^2 per
+        fits inside a failure budget of one half. Physical qubits are 2d² per
         logical qubit and one non-Clifford operation costs d cycles of one
         microsecond. Given only the logical counts, that reproduces Gidney and
         Ekera's distance of 27 for RSA-2048 exactly. It undercounts their qubit
-        total because 2d^2 pays for the patch and not for the magic state
+        total because 2d² pays for the patch and not for the magic state
         factories beside it, and it overstates their runtime because they
         consume Toffolis faster than one per d cycles.
       </p>

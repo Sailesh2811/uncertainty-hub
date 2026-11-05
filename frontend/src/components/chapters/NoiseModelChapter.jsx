@@ -194,7 +194,7 @@ export default function NoiseModelChapter({ page = 0 }) {
         index={2}
         eyebrow="Where a shorter vector comes from"
         title="A mixture is a weighted average"
-        lede="Every channel in this chapter is built from one idea: if you do not know which of two states was prepared, the qubit is described by the average of their Bloch vectors."
+        lede="Why does noise shorten the Bloch vector? Every channel in this chapter is built from one idea: if you do not know which of two states was prepared, the qubit is described by the average of their Bloch vectors."
       >
         <Split>
         <Prose>
@@ -309,7 +309,8 @@ export default function NoiseModelChapter({ page = 0 }) {
             A state is an eigenstate of X when X leaves it unchanged up to a
             sign. |+⟩ and |−⟩ are the eigenstates of X, and they lie on the x
             axis. The bit flip channel leaves both of them exactly where they
-            were.
+            were. The next part shows the mirror image: a channel that leaves
+            the z axis alone instead.
           </p>
         </Prose>
 
@@ -352,7 +353,7 @@ export default function NoiseModelChapter({ page = 0 }) {
         id="part-phaseflip"
         index={4}
         eyebrow="The phase flip"
-        title="A Z error, and why it is a different error"
+        title="A Z error, and why it differs"
         lede="The phase flip channel applies Z with probability p. It damages the opposite axes from the bit flip, and on most hardware it is the more common of the two."
       >
         <Split>
@@ -380,7 +381,7 @@ export default function NoiseModelChapter({ page = 0 }) {
           <Figure
             id="slice"
             label="What each channel does to every state at once"
-            caption="The grey circle is every pure state in the x and z plane of the sphere. The coloured curve is where the chosen channel sends all of them at error probability p. A bit flip keeps the width along x and squashes z. A phase flip keeps the height along z and squashes x. Depolarizing shrinks the circle evenly, and damping shrinks it and moves its centre toward |0⟩."
+            caption="Switch between channels and move the error probability slider. The grey circle is every pure state in the x and z plane. The coloured curve is where the channel sends all of them. A bit flip keeps the width along x and squashes z. A phase flip keeps the height along z and squashes x. Depolarizing shrinks the circle evenly, and damping shrinks it and moves its centre toward |0⟩."
           >
             <NoiseSlice />
           </Figure>
@@ -582,7 +583,7 @@ export default function NoiseModelChapter({ page = 0 }) {
         index={7}
         eyebrow="Depolarizing"
         title="A channel with no favourite direction"
-        lede="The Pauli channels each leave one axis alone. Depolarizing shrinks all three axes by the same amount."
+        lede="What if the noise has no favourite axis? The Pauli channels each leave one axis alone. Depolarizing shrinks all three by the same amount."
       >
         <Split lean>
         <Prose>
@@ -666,15 +667,18 @@ export default function NoiseModelChapter({ page = 0 }) {
           <p>
             The transverse components shrink by the square root of 1 minus p,
             more slowly than rz moves. That is why damping on |+⟩ and damping
-            on |1⟩ trace different curves in the figure below, while
-            depolarizing gives every state the same straight line.
+            on |1⟩ trace different curves in the figure, while depolarizing
+            gives every state the same straight line. In{' '}
+            <LessonLink id="quantum_error_correction" />, the
+            distinction matters: a code has to correct both the decay (a bit
+            flip toward |0⟩) and the dephasing that comes with it.
           </p>
         </Prose>
 
         <Figure
           id="shrink"
           label="Bloch length against error probability"
-          caption="Depolarizing is a straight line from 1 to 0, the same for every state. Damping on |+⟩ and damping on |1⟩ are two different curves, and both return to length 1 at p = 1, because there the state is |0⟩. Damping on |0⟩ would stay at length 1 for every p."
+          caption="Move the error probability slider and watch the three curves. Depolarizing is a straight line from 1 to 0, the same for every state. Damping on |+⟩ and damping on |1⟩ are two different curves, and both return to length 1 at p = 1, because there the state is |0⟩."
         >
           <DepolShrink />
         </Figure>
@@ -832,7 +836,7 @@ export default function NoiseModelChapter({ page = 0 }) {
         id="part-claims"
         index={10}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Nine claims, each next to the rule or the figure that supports it."
       >
         <Split>
