@@ -1,5 +1,6 @@
 import asyncio
 import base64
+import json
 import secrets
 import subprocess
 import sys
@@ -8,6 +9,49 @@ import time
 from multiprocessing.connection import Listener
 
 from app.services.limits import thread_limit_env
+
+# The largest result the pool will read from a worker. A run returns at most a
+# handful of base64 plots and capped text; anything bigger is refused rather
+# than buffered.
+MAX_RESULT_BYTES = 48 * 1024 * 1024
+
+# The only variables a worker inherits. The API's environment holds the
+# Supabase service key, the Razorpay and Anthropic keys and the lab cookie
+# secret, and the Python-level sandbox does not stop a program reading
+# os.environ (see worker_seccomp.py), so the worker is given an allowlist,
+# never a copy. Windows needs its system variables for Python to start.
+WORKER_ENV_KEYS = (
+    "PATH", "HOME", "LANG", "LC_ALL", "TZ", "PYTHONPATH",
+    "EXECUTOR_MEMORY_MB", "EXECUTOR_CPU_SECONDS", "EXECUTOR_FSIZE_MB",
+    "EXECUTOR_LIMITS_REQUIRED", "EXECUTOR_SECCOMP",
+    "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "TMPDIR", "PATHEXT",
+)
+
+
+def worker_env(threads=1, base_env=None):
+    source = os.environ if base_env is None else base_env
+    env = {k: source[k] for k in WORKER_ENV_KEYS if k in source}
+    env.update({
+        # No user site directory: a program must not be able to plant a
+        # usercustomize.py that the next interpreter start would run.
+        "PYTHONNOUSERSITE": "1",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        # Qiskit's parallel transpile forks; the filter forbids that, so ask
+        # it to stay serial rather than fail.
+        "QISKIT_PARALLEL": "FALSE",
+        "MPLBACKEND": "Agg",
+    })
+    # thread_limit_env copies its base and adds the thread caps.
+    return thread_limit_env(base_env=env, threads=threads)
+
+
+def _encode(payload):
+    return json.dumps(payload).encode("utf-8")
+
+
+def _recv_result(conn):
+    """Read one result as JSON. Never pickle: the worker runs untrusted code."""
+    return json.loads(conn.recv_bytes(MAX_RESULT_BYTES).decode("utf-8"))
 
 
 def _executor_threads():
@@ -64,10 +108,19 @@ class WorkerProcess:
         # the container log. Piping them instead would park them in a buffer
         # nobody drains, and a worker that produced more than the pipe capacity
         # would block forever on the write.
+        # The key goes over stdin, not argv: every process can read
+        # /proc/<pid>/cmdline, including a peer worker running someone
+        # else's program.
         self.proc = subprocess.Popen(
-            [sys.executable, script_path, str(self.port), authkey_arg],
-            env=thread_limit_env(threads=_executor_threads()),
+            [sys.executable, script_path, str(self.port)],
+            env=worker_env(threads=_executor_threads()),
+            stdin=subprocess.PIPE,
         )
+        try:
+            self.proc.stdin.write(authkey_arg.encode("ascii") + b"\n")
+            self.proc.stdin.close()
+        except OSError:
+            pass
 
         # Accept the connection from the worker asynchronously
         loop = asyncio.get_running_loop()
@@ -91,12 +144,14 @@ class WorkerProcess:
             loop = asyncio.get_running_loop()
             try:
                 # Send code to execute
-                await loop.run_in_executor(None, self.conn.send, {"code": code, "plot_dir": plot_dir})
+                await loop.run_in_executor(
+                    None, self.conn.send_bytes, _encode({"code": code, "plot_dir": plot_dir})
+                )
 
                 # Receive result with timeout, or give up early when the
                 # reader presses Stop. Either way the worker is mid-run and
                 # cannot be reused, so both paths restart it below.
-                recv = asyncio.ensure_future(loop.run_in_executor(None, self.conn.recv))
+                recv = asyncio.ensure_future(loop.run_in_executor(None, _recv_result, self.conn))
                 waiters = {recv}
                 cancel_wait = None
                 if cancel_event is not None:

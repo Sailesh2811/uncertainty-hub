@@ -40,6 +40,13 @@ from app.routes.billing import router as billing_router
 from app.routes.labs import router as labs_router
 from app.services.worker_pool import get_pool
 from app.services.guard import RequestGuard
+from app.services.worker_seccomp import set_not_dumpable
+
+# The API's environment holds every secret. Compiler workers run as the same
+# user, and a same-user process can read /proc/<pid>/environ and /proc/<pid>/mem
+# of a dumpable one, so the API makes itself not dumpable before any worker
+# exists. A no-op off Linux. See app/services/worker_seccomp.py.
+set_not_dumpable()
 from app.services.http_cache import CachePolicyMiddleware
 from app.simulator.stim_simulator import qiskit_classes
 

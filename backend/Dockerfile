@@ -24,11 +24,19 @@ RUN pip install --no-cache-dir -r requirements.txt "msgpack>=1.2.1" "setuptools>
 
 COPY . .
 
+# /app stays owned by root: the runtime user can read the code but not change
+# it. Compiler workers run user programs as this user, and a program that
+# gets past the Python sandbox must not be able to rewrite a module the API
+# loads on its next start. The API writes only to temp directories.
 RUN useradd --create-home --uid 1000 appuser \
-    && chown -R appuser:appuser /app
+    && chmod -R a+rX,go-w /app
 USER appuser
 
-ENV PYTHONUNBUFFERED=1
+# No user site directory, for the same reason: a usercustomize.py planted in
+# ~/.local would run in every later interpreter, the API's included.
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONNOUSERSITE=1 \
+    PYTHONDONTWRITEBYTECODE=1
 
 EXPOSE 8000
 
@@ -55,4 +63,6 @@ EXPOSE 8000
 #                        here and as ingestion in the platform's log store;
 #                        errors still go to Sentry and to stderr. Set
 #                        ACCESS_LOG=1 to turn request logging back on.
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --limit-concurrency ${UVICORN_LIMIT_CONCURRENCY:-100} --timeout-keep-alive 5 --backlog 256 --forwarded-allow-ips='*' $( [ \"$ACCESS_LOG\" = \"1\" ] || echo --no-access-log )"]
+#   exec                 replaces the shell, so no dumpable `sh` parent keeps
+#                        the secrets in a /proc/<pid>/environ a worker could read
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --limit-concurrency ${UVICORN_LIMIT_CONCURRENCY:-100} --timeout-keep-alive 5 --backlog 256 --forwarded-allow-ips='*' $( [ \"$ACCESS_LOG\" = \"1\" ] || echo --no-access-log )"]

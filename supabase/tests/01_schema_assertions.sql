@@ -1414,6 +1414,42 @@ begin
   raise notice 'ok  cascade: deleting an account removes every row it owns';
 end $$;
 
+-- ── shared usage counters (0022) ──────────────────────────────────────────
+begin;
+set local role service_role;
+do $$
+declare n int;
+begin
+  assert public.bump_usage_counter('tutor:site', date '2026-11-09') = 1, 'a new day starts at one';
+  assert public.bump_usage_counter('tutor:site', date '2026-11-09') = 2, 'the same day counts up';
+  assert public.bump_usage_counter('tutor:user:a', date '2026-11-09') = 1, 'buckets are separate';
+  assert public.bump_usage_counter('tutor:site', date '2026-11-10') = 1, 'a new day starts again';
+  perform public.bump_usage_counter('tutor:site', date '2026-11-20');
+  select count(*) into n from public.usage_counters where bucket = 'tutor:site';
+  assert n = 1, format('days older than a week are trimmed, saw %s rows', n);
+end $$;
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+do $$
+declare n int;
+begin
+  begin
+    perform public.bump_usage_counter('tutor:site', date '2026-11-20');
+    assert false, 'a learner must not be able to bump a counter';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    select count(*) into n from public.usage_counters;
+    assert false, 'a learner must not be able to read the counters';
+  exception when insufficient_privilege then null;
+  end;
+  raise notice 'ok  usage counters: atomic per bucket and day, trimmed, server only';
+end $$;
+commit;
+
 -- ── every table is protected ───────────────────────────────────────────────
 -- A new table added later without RLS is the single most likely way this schema
 -- regresses, and it would not fail any of the tests above -- it would simply be
