@@ -110,7 +110,7 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
         index={1}
         eyebrow="The limits of a closed system"
         title="What a unitary cannot do"
-        lede="A closed system keeps its purity. A real qubit does not, so a real qubit is not closed."
+        lede="If a real qubit leaks energy and gets dephased, can a unitary still describe it? A closed system keeps its purity; a real qubit does not."
       >
         <Split>
         <Prose>
@@ -144,30 +144,24 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
             |1⟩ and |0⟩ towards |0⟩, and two different starting states that
             end at the same state cannot be told apart afterwards.
           </p>
+          <p>
+            The figure opens at t = 50 µs. Before you move the time slider,
+            predict which of the two points still has purity 1. Then read the
+            panel: the relaxing point shows 0.535 and the rotating point
+            1.000, and the relaxing point returns to 1 only when it reaches
+            |0⟩ at the top.
+          </p>
         </Prose>
 
-        <Figure
-          id="closed"
-          label="A closed evolution against an open one"
-          caption="The x-z slice of the Bloch ball. Both points start at |1⟩, the bottom. The accent point follows a unitary rotation: it stays on the circle and its purity stays 1. The cyan point relaxes with T1 = 50 µs: it moves straight up, inside the disc. Its purity falls to ½ at the centre and climbs back to 1 only when it reaches |0⟩. Drag the time."
-        >
-          <OsClosedOpen />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="Purity after relaxation"
-          question="A qubit in |1⟩ has T1 = 50 µs. After 50 µs, what are its populations, and what is its purity?"
-          steps={[
-            { do: 'P(1) = exp(−50/50) = exp(−1) = 0.368, and P(0) = 0.632.', why: 'Relaxation leaves exp(−t/T1) in |1⟩.' },
-            { do: 'Relaxation from |1⟩ creates no coherence, so ρ is diagonal.', why: 'ρ01 starts at 0 and decay only shrinks it.' },
-            { do: 'Tr ρ² = 0.632² + 0.368² = 0.535.', why: 'For a diagonal ρ the purity is the sum of the squared populations.' },
-          ]}
-          answer={<p>The populations are 0.632 and 0.368, and the purity is 0.535. A unitary would have kept it at 1.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="closed"
+            label="A closed evolution against an open one"
+            caption="The x-z slice of the Bloch ball. Both points start at |1⟩, the bottom. One point follows a unitary rotation: it stays on the circle and its purity stays 1. The other relaxes with T1 = 50 µs: it moves straight up, inside the disc. Its purity falls to ½ at the centre and climbs back to 1 only when it reaches |0⟩. Move the time slider."
+          >
+            <OsClosedOpen />
+          </Figure>
+
           <Takeaway>
             A unitary keeps Tr ρ² fixed and is reversible. A qubit that
             relaxes loses purity and forgets where it started, so its
@@ -180,6 +174,17 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Purity after relaxation"
+          question="A qubit in |1⟩ has T1 = 50 µs. After 50 µs, what are its populations, and what is its purity?"
+          steps={[
+            { do: 'P(1) = exp(−50/50) = exp(−1) = 0.368, and P(0) = 0.632.', why: 'Relaxation leaves exp(−t/T1) in |1⟩.' },
+            { do: 'Relaxation from |1⟩ creates no coherence, so ρ is diagonal.', why: 'ρ01 starts at 0 and decay only shrinks it.' },
+            { do: 'Tr ρ² = 0.632² + 0.368² = 0.535.', why: 'For a diagonal ρ the purity is the sum of the squared populations.' },
+          ]}
+          answer={<p>The populations are 0.632 and 0.368, and the purity is 0.535. A unitary would have kept it at 1.</p>}
+        />
 
         <SelfCheck
           question="A qubit in |+⟩ is rotated by a Hadamard gate, then by an X gate. What is its purity at the end?"
@@ -195,7 +200,7 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
         index={2}
         eyebrow="System and environment"
         title="Closed together, open alone"
-        lede="Put the qubit and its surroundings into one closed system. The qubit alone is then found by a partial trace."
+        lede="If the qubit alone is not closed, what is? Put the qubit and its surroundings together, and recover the qubit by a partial trace."
       >
         <Split>
         <Prose>
@@ -229,31 +234,24 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
             <LessonLink id="quantum_channels" /> lesson builds the same
             picture with Kraus operators.
           </p>
+          <p>
+            The figure opens at θ = 60°, where the panel reads coherence
+            0.250 and purity 0.625. Before you move the θ slider to 90°,
+            predict whether the two populations move. They hold at 0.5 while
+            the coherence falls to 0 and the environment ends with a perfect
+            copy of the bit.
+          </p>
         </Prose>
 
-        <Figure
-          id="environment"
-          label="One environment qubit learns a little"
-          caption="The system starts in |+⟩. Left: the two environment states, θ apart. Right: the system's reduced ρ. Drag θ. The populations stay at 0.5. The off-diagonal entries are ½ cos θ, so the coherence falls as the two environment states separate, and the purity (1 + cos²θ)/2 falls with it. At 90° the environment has copied the bit and ρ is diagonal."
-        >
-          <OsEnvironment />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="A 60° turn"
-          question="The environment turns by θ = 60° when the system is |1⟩. Find the system's coherence and purity. What changes at 90°?"
-          steps={[
-            { do: 'Overlap ⟨E0|E1⟩ = cos 60° = 0.5.', why: 'The overlap of the two environment states.' },
-            { do: '|ρ01| = ½ × 0.5 = 0.25.', why: 'Coherence = ½ × overlap for |+⟩.' },
-            { do: 'Tr ρ² = 0.5² + 0.5² + 2 × 0.25² = 0.625.', why: 'Purity is the sum of all |ρij|².' },
-            { do: 'At 90°: overlap 0, coherence 0, purity 0.5.', why: 'Orthogonal environment states are a perfect record.' },
-          ]}
-          answer={<p>The coherence is 0.25 and the purity 0.625. At 90° the system is fully mixed, while the pair of qubits is still in a pure state.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="environment"
+            label="One environment qubit learns a little"
+            caption="The system starts in |+⟩. Left: the two environment states, θ apart. Right: the system's reduced ρ. Move the θ slider. The populations stay at 0.5. The off-diagonal entries are ½ cos θ, so the coherence falls as the two environment states separate, and the purity (1 + cos²θ)/2 falls with it. At 90° the environment has copied the bit and ρ is diagonal."
+          >
+            <OsEnvironment />
+          </Figure>
+
           <Takeaway>
             System plus environment is closed. The system alone is the
             partial trace, and its coherence is multiplied by ⟨E0|E1⟩, the
@@ -267,6 +265,18 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="A 60° turn"
+          question="The environment turns by θ = 60° when the system is |1⟩. Find the system's coherence and purity. What changes at 90°?"
+          steps={[
+            { do: 'Overlap ⟨E0|E1⟩ = cos 60° = 0.5.', why: 'The overlap of the two environment states.' },
+            { do: '|ρ01| = ½ × 0.5 = 0.25.', why: 'Coherence = ½ × overlap for |+⟩.' },
+            { do: 'Tr ρ² = 0.5² + 0.5² + 2 × 0.25² = 0.625.', why: 'Purity is the sum of all |ρij|².' },
+            { do: 'At 90°: overlap 0, coherence 0, purity 0.5.', why: 'Orthogonal environment states are a perfect record.' },
+          ]}
+          answer={<p>The coherence is 0.25 and the purity 0.625. At 90° the system is fully mixed, while the pair of qubits is still in a pure state.</p>}
+        />
 
         <SelfCheck
           question="The environment turns by 30° instead. What is the system's purity?"
@@ -282,7 +292,7 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
         index={3}
         eyebrow="Decoherence"
         title="Many small records, an exponential loss, and a preferred basis"
-        lede="A real environment is not one qubit. It is many parts, each learning a little."
+        lede="A real environment is not one qubit but many parts, each learning a little. What does that do to a superposition?"
       >
         <Split>
         <Prose>
@@ -315,30 +325,24 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
             back. The change in ρ then depends only on ρ now, not on its
             past.
           </p>
+          <p>
+            Pick the θ = 10° chip and move the qubit-count slider to n = 100:
+            the coherence reads 0.108 and the small-angle form 0.109, nearly
+            on top of it, while the dotted pointer state holds flat. Lower θ
+            and predict whether the curve falls faster or slower before you
+            read it.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="pointer"
           label="Many weak kicks"
-          caption="The cyan curve is the coherence of |+⟩ after n environment qubits, ½ cosⁿ θ. The dashed curve is the small-angle form ½ exp(−nθ²/2), almost on top of it. The dotted line is a state of the pointer basis, |0⟩, which keeps its populations whatever n is. Choose θ and drag n: a weaker kick only stretches the same exponential."
+          caption="The falling curve is the coherence of |+⟩ after n environment qubits, ½ cosⁿ θ. The dashed curve is the small-angle form ½ exp(−nθ²/2), almost on top of it. The dotted line is a state of the pointer basis, |0⟩, which keeps its populations whatever n is. Pick a θ chip and move the n slider: a weaker kick only stretches the same exponential."
         >
           <OsPointer />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="A hundred kicks of 10°"
-          question="The system starts in |+⟩ and meets 100 environment qubits, each turned by 10° when the system is |1⟩. How much coherence is left? Compare the small-angle form."
-          steps={[
-            { do: 'cos 10° = 0.98481, so cos¹⁰⁰ 10° = 0.216.', why: 'Each meeting multiplies the coherence by cos θ.' },
-            { do: '|ρ01| = ½ × 0.216 = 0.108.', why: 'It started at ½.' },
-            { do: 'θ = 0.1745 rad, so nθ²/2 = 1.52, and ½ exp(−1.52) = 0.109.', why: 'The small-angle form.' },
-          ]}
-          answer={<p>About 0.108 of the starting 0.5 is left. The exponential form gives 0.109, close enough that the two curves of Fig. 3 nearly overlap.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             Many weak interactions multiply the coherence by a factor each,
             which is exponential decay. Pointer states, the states the
@@ -355,6 +359,17 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
         </Rail>
         </Split>
 
+        <Worked
+          title="A hundred kicks of 10°"
+          question="The system starts in |+⟩ and meets 100 environment qubits, each turned by 10° when the system is |1⟩. How much coherence is left? Compare the small-angle form."
+          steps={[
+            { do: 'cos 10° = 0.98481, so cos¹⁰⁰ 10° = 0.216.', why: 'Each meeting multiplies the coherence by cos θ.' },
+            { do: '|ρ01| = ½ × 0.216 = 0.108.', why: 'It started at ½.' },
+            { do: 'θ = 0.1745 rad, so nθ²/2 = 1.52, and ½ exp(−1.52) = 0.109.', why: 'The small-angle form.' },
+          ]}
+          answer={<p>About 0.108 of the starting 0.5 is left. The exponential form gives 0.109, close enough that the two curves of Fig. 3 nearly overlap.</p>}
+        />
+
         <SelfCheck
           question="A system starts in |1⟩ and meets the same 100 environment qubits. What is its state afterwards?"
           answer="Still |1⟩. Each environment qubit turns, so the pair is |1⟩ times a turned environment, a product state. |1⟩ is a pointer state, and a pointer state is not disturbed."
@@ -369,7 +384,7 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
         index={4}
         eyebrow="The master equation"
         title="An equation of motion for ρ"
-        lede="With a memoryless environment, ρ obeys a first-order differential equation of a fixed form."
+        lede="Is there one equation of motion for ρ, with the environment already traced out? With a memoryless environment, yes, and it has a fixed form."
       >
         <Split>
         <Prose>
@@ -403,8 +418,14 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
             tools of the <LessonLink id="differential_equations" /> lesson
             solve it.
           </p>
+          <p>
+            Pick ρ = |1⟩ with T1 = 50 µs: the sum panel shows +0.0200 per µs
+            filling ρ00 and −0.0200 draining ρ11, so the trace stays at 1.
+            Before you switch to ρ = |0⟩, predict what its sum panel shows.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="terms"
           label="The terms of the Lindblad equation, as matrices"
@@ -412,21 +433,7 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
         >
           <OsTerms />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Relaxation of |1⟩, term by term"
-          question="Take ρ = |1⟩⟨1| and the single jump operator L = √Γ1 σ− with T1 = 50 µs. Compute each term of dρ/dt."
-          steps={[
-            { do: 'LρL† = Γ1 |0⟩⟨1|1⟩⟨1|1⟩⟨0| = Γ1 |0⟩⟨0|.', why: 'The jump moves the weight to |0⟩.' },
-            { do: 'L†L = Γ1 σ+σ− = Γ1 |1⟩⟨1|, so −½{L†L, ρ} = −Γ1 |1⟩⟨1|.', why: 'Both products in the anticommutator give Γ1 |1⟩⟨1|.' },
-            { do: 'dρ/dt = Γ1 (|0⟩⟨0| − |1⟩⟨1|), with Γ1 = 1/50 = 0.02 per µs.', why: 'Add the two terms.' },
-          ]}
-          answer={<p>dρ11/dt = −0.02 per µs and dρ00/dt = +0.02 per µs: weight flows from |1⟩ to |0⟩ at 1/T1, and the trace stays 1.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             dρ/dt = −i[H, ρ] + Σ (LρL† − ½{'{'}L†L, ρ{'}'}). Relaxation is
             L = √Γ1 σ−, dephasing L = √(Γφ/2) Z.
@@ -438,6 +445,17 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Relaxation of |1⟩, term by term"
+          question="Take ρ = |1⟩⟨1| and the single jump operator L = √Γ1 σ− with T1 = 50 µs. Compute each term of dρ/dt."
+          steps={[
+            { do: 'LρL† = Γ1 |0⟩⟨1|1⟩⟨1|1⟩⟨0| = Γ1 |0⟩⟨0|.', why: 'The jump moves the weight to |0⟩.' },
+            { do: 'L†L = Γ1 σ+σ− = Γ1 |1⟩⟨1|, so −½{L†L, ρ} = −Γ1 |1⟩⟨1|.', why: 'Both products in the anticommutator give Γ1 |1⟩⟨1|.' },
+            { do: 'dρ/dt = Γ1 (|0⟩⟨0| − |1⟩⟨1|), with Γ1 = 1/50 = 0.02 per µs.', why: 'Add the two terms.' },
+          ]}
+          answer={<p>dρ11/dt = −0.02 per µs and dρ00/dt = +0.02 per µs: weight flows from |1⟩ to |0⟩ at 1/T1, and the trace stays 1.</p>}
+        />
 
         <SelfCheck
           question="For ρ = |+⟩⟨+| with T1 = 50 µs and Tφ = 100 µs, how fast does ρ01 fall at the start?"
@@ -453,7 +471,7 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
         index={5}
         eyebrow="Relaxation and dephasing"
         title="T1, T2 and the rule that ties them"
-        lede="With no drive the master equation can be solved by hand, and its solution defines the two times quoted for every qubit."
+        lede="Where do the two times quoted for every qubit come from? With no drive the master equation can be solved by hand."
       >
         <Split>
         <Prose>
@@ -482,31 +500,22 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
             picks up a phase exp(−iΔt). That turning is what a Ramsey
             experiment reads in part 06.
           </p>
+          <p>
+            The figure opens at T1 = 100 µs and Tφ = 200 µs, where T2 reads
+            100.0 µs, half of 2T1. Push the Tφ slider to ∞ and predict whether
+            T2 can pass 2T1 before you read the new value.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="decay"
           label="Relaxation and dephasing from the closed form"
-          caption="Accent: the chance that a qubit started in |1⟩ is still in |1⟩, exp(−t/T1). Cyan: the coherence of a qubit started in |+⟩, as a fraction of its start, exp(−t/T2). Drag T1 and Tφ. With Tφ at ∞ the cyan curve is the slower one, T2 = 2T1. Shorten Tφ and the cyan curve drops below the accent curve: dephasing is now the faster process."
+          caption="One curve is the chance that a qubit started in |1⟩ is still in |1⟩, exp(−t/T1). The other is the coherence of a qubit started in |+⟩, as a fraction of its start, exp(−t/T2). Move the T1 and Tφ sliders. With Tφ at ∞ the coherence curve is the slower one, T2 = 2T1. Shorten Tφ and the coherence curve drops below the relaxation curve: dephasing is now the faster process."
         >
           <OsDecay />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Combining the rates"
-          question="A qubit has T1 = 100 µs and Tφ = 200 µs. Find T2. What would it be with no pure dephasing?"
-          steps={[
-            { do: '1/(2T1) = 1/200 = 0.005 per µs.', why: 'The relaxation part.' },
-            { do: '1/Tφ = 1/200 = 0.005 per µs.', why: 'The pure dephasing part.' },
-            { do: '1/T2 = 0.010 per µs, so T2 = 100 µs.', why: 'Rates add.' },
-            { do: 'With no pure dephasing, T2 = 2T1 = 200 µs.', why: '1/Tφ = 0.' },
-          ]}
-          answer={<p>T2 = 100 µs. Removing pure dephasing would double it to the limit 2T1 = 200 µs.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             Populations relax at 1/T1. Coherences decay at
             1/T2 = 1/(2T1) + 1/Tφ. T2 is at most 2T1.
@@ -518,6 +527,18 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Combining the rates"
+          question="A qubit has T1 = 100 µs and Tφ = 200 µs. Find T2. What would it be with no pure dephasing?"
+          steps={[
+            { do: '1/(2T1) = 1/200 = 0.005 per µs.', why: 'The relaxation part.' },
+            { do: '1/Tφ = 1/200 = 0.005 per µs.', why: 'The pure dephasing part.' },
+            { do: '1/T2 = 0.010 per µs, so T2 = 100 µs.', why: 'Rates add.' },
+            { do: 'With no pure dephasing, T2 = 2T1 = 200 µs.', why: '1/Tφ = 0.' },
+          ]}
+          answer={<p>T2 = 100 µs. Removing pure dephasing would double it to the limit 2T1 = 200 µs.</p>}
+        />
 
         <SelfCheck
           question="A qubit has T1 = 80 µs and T2 = 100 µs. What is Tφ?"
@@ -533,7 +554,7 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
         index={6}
         eyebrow="Measuring T1 and T2"
         title="Three short experiments"
-        lede="Each time constant is read by preparing a state, waiting, and measuring many shots."
+        lede="How do you measure T1 and T2 on a real qubit? Each one is read by preparing a state, waiting, and counting many shots."
       >
         <Split>
         <Prose>
@@ -564,31 +585,22 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
             reverses the phase picked up so far, so a static offset cancels,
             and the echo envelope decays at the true T2.
           </p>
+          <p>
+            The figure opens at Δ/2π = 100 kHz with no spread, where P1 at
+            5 µs reads 0.059. Raise the spread σ to 10 kHz and predict whether
+            the echo envelope moves as T2* falls to 17.0 µs.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="ramsey"
           label="A Ramsey fringe and the echo envelope"
-          caption="T2 = 40 µs. The accent curve is the Ramsey signal P1 against the wait. The solid cyan line is its envelope; the dashed cyan line is the echo envelope, set by T2 alone. Drag the detuning Δ: the fringe gets faster, and the envelope does not move. Raise the spread σ: the Ramsey envelope collapses sooner, T2* falls below T2, and the echo envelope stays put."
+          caption="T2 = 40 µs. The oscillating curve is the Ramsey signal P1 against the wait. The solid line through its peaks is its envelope; the dashed line is the echo envelope, set by T2 alone. Move the detuning slider Δ: the fringe gets faster, and the envelope does not move. Raise the spread σ: the Ramsey envelope collapses sooner, T2* falls below T2, and the echo envelope stays put."
         >
           <OsRamsey />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Reading a Ramsey fringe"
-          question="T2 = 40 µs and Δ/2π = 100 kHz. Find P1 after waits of 5 µs and 10 µs. Then add a static spread σ/2π = 10 kHz: what is T2*?"
-          steps={[
-            { do: 'At 5 µs, Δt = 2π × 0.1 × 5 = π, so cos Δt = −1.', why: 'Half a fringe.' },
-            { do: 'P1 = ½(1 − exp(−5/40)) = ½(1 − 0.882) = 0.059.', why: 'The Ramsey formula.' },
-            { do: 'At 10 µs, cos Δt = 1, so P1 = ½(1 + exp(−0.25)) = 0.889.', why: 'A full fringe.' },
-            { do: 'Solve t/40 + σ²t²/2 = 1 with σ = 2π × 0.01 per µs: t = 17.0 µs.', why: 'T2* is where the envelope is 1/e.' },
-          ]}
-          answer={<p>P1 is 0.059 at 5 µs and 0.889 at 10 µs. A 10 kHz spread shortens the Ramsey envelope to T2* = 17.0 µs, while an echo would still show 40 µs.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             T1: inversion recovery. T2*: Ramsey, which includes slow
             frequency wander. T2: an echo, which cancels static offsets.
@@ -602,6 +614,18 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
           </RealWorld>
         </Rail>
         </Split>
+
+        <Worked
+          title="Reading a Ramsey fringe"
+          question="T2 = 40 µs and Δ/2π = 100 kHz. Find P1 after waits of 5 µs and 10 µs. Then add a static spread σ/2π = 10 kHz: what is T2*?"
+          steps={[
+            { do: 'At 5 µs, Δt = 2π × 0.1 × 5 = π, so cos Δt = −1.', why: 'Half a fringe.' },
+            { do: 'P1 = ½(1 − exp(−5/40)) = ½(1 − 0.882) = 0.059.', why: 'The Ramsey formula.' },
+            { do: 'At 10 µs, cos Δt = 1, so P1 = ½(1 + exp(−0.25)) = 0.889.', why: 'A full fringe.' },
+            { do: 'Solve t/40 + σ²t²/2 = 1 with σ = 2π × 0.01 per µs: t = 17.0 µs.', why: 'T2* is where the envelope is 1/e.' },
+          ]}
+          answer={<p>P1 is 0.059 at 5 µs and 0.889 at 10 µs. A 10 kHz spread shortens the Ramsey envelope to T2* = 17.0 µs, while an echo would still show 40 µs.</p>}
+        />
 
         <SelfCheck
           question="With no static spread, how do the Ramsey and echo envelopes compare?"
@@ -617,7 +641,7 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
         index={7}
         eyebrow="Driven and damped"
         title="A drive pumps, the environment drains, and the qubit settles"
-        lede="Add a drive and the qubit oscillates, but the oscillation dies away into a steady state."
+        lede="Drive a decaying qubit on and on: where does it end up? It oscillates, but the oscillation dies away into a steady state."
       >
         <Split>
         <Prose>
@@ -655,31 +679,22 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
             state of the <LessonLink id="statistics_and_noise" /> lesson, with
             excited population 1/(1 + exp(hf/kT)).
           </p>
+          <p>
+            The figure opens near Ω/2π = 16 kHz, where the steady P1 reads
+            about 0.33. Lower Ω to 8 kHz and predict whether the plateau rises
+            or falls before you read it.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="steady"
           label="A driven, damped qubit settles"
-          caption="T1 = 10 µs, no pure dephasing, resonant drive, start in |0⟩. The cyan curve is P1(t) from an RK4 integration of the master equation; the dashed line is the steady value from the formula. Drag the Rabi frequency Ω. A weak drive gives a slow climb to a low plateau; a strong drive gives fast oscillations that die away towards ½, never above it."
+          caption="T1 = 10 µs, no pure dephasing, resonant drive, start in |0⟩. The curve is P1(t) from an RK4 integration of the master equation; the dashed line is the steady value from the formula. Move the Rabi frequency slider Ω. A weak drive gives a slow climb to a low plateau; a strong drive gives fast oscillations that die away towards ½, never above it."
         >
           <OsSteady />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="A drive as strong as the decay"
-          question="T1 = 10 µs, no pure dephasing, and a resonant drive with Ω = 1/T1 = 0.1 per µs. What is the steady excited population? What happens in a 5 GHz qubit at 50 mK with no drive?"
-          steps={[
-            { do: 'No pure dephasing, so T2 = 2T1 = 20 µs.', why: '1/T2 = 1/(2T1).' },
-            { do: 'Ω²T1/T2 = 0.01 × 0.5 = 0.005, and 1/T2² = 0.0025.', why: 'The two pieces of the formula, per µs².' },
-            { do: 'ρ11 = (0.005/2)/(0.0025 + 0.005) = 0.0025/0.0075 = 1/3.', why: 'The steady state formula.' },
-            { do: 'hf/kT = 4.80 at 5 GHz and 50 mK, so p = 1/(1 + exp(4.80)) = 0.0082.', why: 'The Gibbs state.' },
-          ]}
-          answer={<p>The driven qubit settles with one third of its weight in |1⟩. The undriven qubit at 50 mK settles with 0.8% in |1⟩, which is a readout error before any gate is applied.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             The master equation for a qubit is three linear ODEs for the
             Bloch vector. A driven, damped qubit settles with at most ½ in
@@ -692,6 +707,18 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="A drive as strong as the decay"
+          question="T1 = 10 µs, no pure dephasing, and a resonant drive with Ω = 1/T1 = 0.1 per µs. What is the steady excited population? What happens in a 5 GHz qubit at 50 mK with no drive?"
+          steps={[
+            { do: 'No pure dephasing, so T2 = 2T1 = 20 µs.', why: '1/T2 = 1/(2T1).' },
+            { do: 'Ω²T1/T2 = 0.01 × 0.5 = 0.005, and 1/T2² = 0.0025.', why: 'The two pieces of the formula, per µs².' },
+            { do: 'ρ11 = (0.005/2)/(0.0025 + 0.005) = 0.0025/0.0075 = 1/3.', why: 'The steady state formula.' },
+            { do: 'hf/kT = 4.80 at 5 GHz and 50 mK, so p = 1/(1 + exp(4.80)) = 0.0082.', why: 'The Gibbs state.' },
+          ]}
+          answer={<p>The driven qubit settles with one third of its weight in |1⟩. The undriven qubit at 50 mK settles with 0.8% in |1⟩, which is a readout error before any gate is applied.</p>}
+        />
 
         <SelfCheck
           question="In the driven example, the drive is made very strong. What steady P1 does the formula give?"
@@ -706,7 +733,7 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
         id="part-recap"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Seven claims, each next to the rule or the figure that supports it."
       >
         <Split>

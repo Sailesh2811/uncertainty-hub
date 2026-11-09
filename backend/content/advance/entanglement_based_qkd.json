@@ -187,7 +187,7 @@
         "About 1.9"
       ],
       "answer": "About 2.687",
-      "explanation": "Noise scales every correlator by v, so S = 2√2 × 0.95 = 2.687. Its key error is Q = 2.5%, and the device-independent rate is 0.539.",
+      "explanation": "Noise scales every correlator by v, so S = 2√2 × 0.95 = 2.687. Its key error is Q = 2.5%, and the device-independent rate is 0.539. The tempting 2.828 is the noiseless value: it forgets that every correlator shrinks by v.",
       "drill": {
         "type": "numeric",
         "prompt": "Compute S = 2√2 v for a Werner pair with v = 0.95.",

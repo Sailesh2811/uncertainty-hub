@@ -280,7 +280,7 @@ export default function PhotonicComputingChapter({ page = 0 }) {
           <MathText value="P_{\text{c}} \;=\; T^2 + R^2 - 2TR\,x" display />
           <p>
             Delaying one photon by δ lowers x. For photons with a Gaussian time
-            profile, x = e<sup>−(δ/τ<sub>c</sub>)²</sup>, where τ<sub>c</sub>,
+            profile, x = e<sup>−(δ/τ<sub>c</sub>)²</sup>, where τ<sub>c</sub>,{' '}
             the coherence time, is set by the length of the photon. Plotting
             P<sub>c</sub> against δ gives a dip, the Hong-Ou-Mandel dip. Its
             depth measures how identical the photons are, which is how photon

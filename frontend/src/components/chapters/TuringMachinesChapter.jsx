@@ -16,6 +16,7 @@ import {
   ChapterExit,
   Split,
   Rail,
+  Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
 import TuTape from './figures/TuTape.jsx'
@@ -58,7 +59,7 @@ const FIGURES = ['tape', 'quadratic', 'growth', 'colouring', 'erase', 'gates', '
 const RECORD = [
   { k: 'Assumes', v: <>Logic gates (AND, OR, NOT) from <LessonLink id="electronics_for_quantum" />, qubits and the CNOT from <LessonLink id="multi_qubit_system" />, and the Toffoli gate from <LessonLink id="gate_decomposition" />. Big-O notation is defined here from the start.</> },
   { k: 'Figures', v: '7, each computed from the numbers it shows' },
-  { k: 'Practice', v: 'Ten worked examples, one self check per part' },
+  { k: 'Practice', v: 'Seven worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
@@ -112,8 +113,8 @@ export default function TuringMachinesChapter({ page = 0 }) {
         id="part-why"
         index={1}
         eyebrow="Why start here"
-        title="A quantum speedup is a claim about counting steps"
-        lede="To say a quantum computer is faster, we need a fixed model of a classical computer and a fixed way of counting its work."
+        title="A speedup is a claim about step counts"
+        lede="What has to be fixed before you can say a quantum computer is faster than a classical one?"
       >
         <Split>
         <Prose>
@@ -172,14 +173,14 @@ export default function TuringMachinesChapter({ page = 0 }) {
         index={2}
         eyebrow="The machine"
         title="A tape, a head and a table of rules"
-        lede="A Turing machine does one tiny thing per step. Everything a computer does is a long sequence of such steps."
+        lede="How little does a machine need in order to compute anything at all?"
       >
         <Split>
         <Prose>
           <p>
             A <b>Turing machine</b> has three parts. The <b>tape</b> is a row
             of cells, unlimited in both directions, each holding one symbol
-            from a finite alphabet such as 0, 1 and blank. The <b>head</b>
+            from a finite alphabet such as 0, 1 and blank. The <b>head</b>{' '}
             sits over one cell. The machine is in one of finitely many
             <b> states</b>, which is its only memory apart from the tape.
           </p>
@@ -198,6 +199,11 @@ export default function TuringMachinesChapter({ page = 0 }) {
             becomes 0 and the carry moves left; a 0 or a blank becomes 1 and
             the machine halts. Three states are enough.
           </p>
+          <p>
+            Press Step in Fig. 1 and watch one rule fire at a time: the head
+            walks right to the blank, the carry turns the trailing 1s into 0s,
+            and the Steps counter stops at 8 as 1011 becomes 1100.
+          </p>
         </Prose>
 
         <Figure
@@ -209,7 +215,6 @@ export default function TuringMachinesChapter({ page = 0 }) {
         </Figure>
         </Split>
 
-        <Split lean>
         <Worked
           title="Running binary increment by hand"
           question="Run the increment machine on 1011 and count its steps."
@@ -222,7 +227,7 @@ export default function TuringMachinesChapter({ page = 0 }) {
           answer={<p>The tape reads 1100 after 8 steps. On 111 the machine also takes 8 steps and writes 1000: the carry runs off the left end and the blank there becomes 1.</p>}
         />
 
-        <Rail>
+        <Row>
           <Takeaway>
             One step reads one cell, writes one cell, moves one cell and
             changes state. A finite rule table plus an unlimited tape is the
@@ -233,8 +238,7 @@ export default function TuringMachinesChapter({ page = 0 }) {
             claim="A Turing machine is a historical curiosity; real computers have random access memory."
             truth="A random access machine can be simulated on a Turing machine with a polynomial slowdown. Since complexity classes such as P ignore polynomial factors, the simple tape model gives the same classes."
           />
-        </Rail>
-        </Split>
+        </Row>
 
         <SelfCheck
           question="The unary addition machine turns 111+11 into 11111: it changes the + to 1, runs to the end and erases the last 1. How many steps does it take?"
@@ -249,8 +253,8 @@ export default function TuringMachinesChapter({ page = 0 }) {
         id="part-limits"
         index={3}
         eyebrow="What machines cannot do"
-        title="Universal machines, the Church-Turing thesis and the halting problem"
-        lede="One machine can run every other, and yet there is a simple question no machine can answer."
+        title="Universal machines and the halting problem"
+        lede="One machine can run every other, so what simple question can no machine answer?"
       >
         <Split>
         <Prose>
@@ -311,7 +315,7 @@ export default function TuringMachinesChapter({ page = 0 }) {
         index={4}
         eyebrow="Counting steps"
         title="Big-O: how the step count grows"
-        lede="We care how the number of steps grows with the length of the input, not its exact value."
+        lede="Should you count the exact steps a machine takes, or only how fast that count grows?"
       >
         <Split>
         <Prose>
@@ -338,6 +342,11 @@ export default function TuringMachinesChapter({ page = 0 }) {
             it takes (n + 1)(n + 2)/2 steps. That is O(n²). Binary increment,
             which crosses the number about once, is O(n).
           </p>
+          <p>
+            Watch the gaps between the dots in Fig. 2 widen: each time n
+            doubles, the step count roughly triples and then climbs towards
+            four times, which is what O(n²) looks like on a graph.
+          </p>
         </Prose>
 
         <Figure
@@ -349,7 +358,6 @@ export default function TuringMachinesChapter({ page = 0 }) {
         </Figure>
         </Split>
 
-        <Split lean>
         <Worked
           title="Reading off big-O"
           question="The palindrome machine takes (n + 1)(n + 2)/2 steps on n zeros. Expand it, find its big-O class, and check the count at n = 8."
@@ -361,7 +369,7 @@ export default function TuringMachinesChapter({ page = 0 }) {
           answer={<p>O(n²), with 45 steps at n = 8. A cleverer machine with two tapes checks palindromes in O(n), so the class depends on the model; P does not, as the next part explains.</p>}
         />
 
-        <Rail>
+        <Row>
           <Takeaway>
             T(n) = O(g(n)) means T grows no faster than g, up to a constant.
             Keep the leading term and drop its coefficient.
@@ -372,8 +380,7 @@ export default function TuringMachinesChapter({ page = 0 }) {
             different times. Big-O is the part of the count that survives a
             change of machine.
           </RealWorld>
-        </Rail>
-        </Split>
+        </Row>
 
         <SelfCheck
           question="One algorithm takes 100n steps and another takes n². Which is O(n)? Which is faster at n = 50?"
@@ -389,7 +396,7 @@ export default function TuringMachinesChapter({ page = 0 }) {
         index={5}
         eyebrow="P, NP and PSPACE"
         title="Solving, checking and remembering"
-        lede="Three classes of decision problems: those solved in polynomial time, those checked in polynomial time, and those solved in polynomial memory."
+        lede="Is checking that an answer is right any easier than finding it in the first place?"
       >
         <Split>
         <Prose>
@@ -400,6 +407,12 @@ export default function TuringMachinesChapter({ page = 0 }) {
             for some fixed k. Polynomial time is the working definition of
             efficient, because the polynomials stay usable while 2ⁿ does not
             (Fig. 3).
+          </p>
+          <p>
+            Press n = 40 in Fig. 3 and compare the two times: 2ⁿ has already
+            reached 18.3 minutes while every polynomial is still down in the
+            microseconds. That gap is why exponential time is called
+            intractable.
           </p>
           <p>
             A problem is in <b>NP</b> if every yes instance has a
@@ -430,7 +443,6 @@ export default function TuringMachinesChapter({ page = 0 }) {
         </Figure>
         </Split>
 
-        <Split lean>
         <Worked
           title="Brute force against a certificate"
           question="Take the formula (x1 ∨ x2) ∧ (¬x1 ∨ x3) ∧ (¬x2 ∨ ¬x3) ∧ (x1 ∨ ¬x3). Find a satisfying assignment by trying 000, 001, 010 and so on, then check the certificate x1 = 1, x2 = 0, x3 = 1."
@@ -442,7 +454,7 @@ export default function TuringMachinesChapter({ page = 0 }) {
           answer={<p>010 is found after 3 tries, and checking a given answer takes 5 reads. With n variables the search may need 2ⁿ tries while the check stays proportional to the formula: that gap is what NP is about.</p>}
         />
 
-        <Rail>
+        <Row>
           <Takeaway>
             P: solved in polynomial time. NP: a yes answer has a certificate
             checked in polynomial time. PSPACE: polynomial memory. P ⊆ NP ⊆
@@ -453,8 +465,7 @@ export default function TuringMachinesChapter({ page = 0 }) {
             claim="NP means not polynomial."
             truth="NP means nondeterministic polynomial: solvable in polynomial time by a machine allowed to guess, which is the same as checkable in polynomial time. Every problem in P is also in NP."
           />
-        </Rail>
-        </Split>
+        </Row>
 
         <SelfCheck
           question="With n = 60 variables, brute force SAT tries up to 2⁶⁰ assignments. At 10⁹ a second, how long is that?"
@@ -470,7 +481,7 @@ export default function TuringMachinesChapter({ page = 0 }) {
         index={6}
         eyebrow="Reductions"
         title="Rewriting one problem as another"
-        lede="If every instance of problem A can be translated quickly into an instance of problem B with the same answer, then B is at least as hard as A."
+        lede="How can a solver for one problem hand you the answer to a completely different one?"
       >
         <Split>
         <Prose>
@@ -498,9 +509,14 @@ export default function TuringMachinesChapter({ page = 0 }) {
             and reads the colours back.
           </p>
           <p>
+            Before you run it, guess whether four mutually joined vertices can
+            take three colours. Then pick the complete graph on four in Fig. 4
+            and watch all 4,096 assignments fail: it needs a fourth colour.
+          </p>
+          <p>
             A problem is <b>NP-complete</b> if it is in NP and every NP
             problem reduces to it. The Cook-Levin theorem says SAT is
-            NP-complete, and 3-colouring is too. The lesson
+            NP-complete, and 3-colouring is too. The lesson{' '}
             <LessonLink id="complexity_classes" /> takes this further.
           </p>
         </Prose>
@@ -514,7 +530,6 @@ export default function TuringMachinesChapter({ page = 0 }) {
         </Figure>
         </Split>
 
-        <Split lean>
         <Worked
           title="Counting the clauses"
           question="Reduce 3-colouring of the complete graph on four vertices (every pair joined) to SAT. How many variables and clauses?"
@@ -526,7 +541,7 @@ export default function TuringMachinesChapter({ page = 0 }) {
           answer={<p>12 variables and 34 clauses, unsatisfiable. The SAT answer and the colouring answer agree, as a reduction requires.</p>}
         />
 
-        <Rail>
+        <Row>
           <Takeaway>
             A reduction translates A into B with the same answer. If A reduces
             to B, B is at least as hard as A.
@@ -536,8 +551,7 @@ export default function TuringMachinesChapter({ page = 0 }) {
             claim="If a quantum computer could solve one NP problem fast, it could solve them all."
             truth="Only if that problem is NP-complete. Factoring is in NP but is not believed to be NP-complete, so Shor's algorithm does not carry over to SAT."
           />
-        </Rail>
-        </Split>
+        </Row>
 
         <SelfCheck
           question="The triangle has 6 proper 3-colourings. How many satisfying assignments does its SAT formula have?"
@@ -581,6 +595,11 @@ export default function TuringMachinesChapter({ page = 0 }) {
             0.811 bits of entropy. So AND destroys 1.19 bits, and XOR, whose
             output is 1 half the time, destroys exactly 1 (Fig. 5).
           </p>
+          <p>
+            In Fig. 5, switch the temperature from 300 K to 20 mK and watch the
+            heat per bit drop from 2.87 × 10⁻²¹ J to 1.91 × 10⁻²⁵ J, 15,000
+            times less, while the bits each gate destroys do not move at all.
+          </p>
         </Prose>
 
         <Figure
@@ -592,7 +611,6 @@ export default function TuringMachinesChapter({ page = 0 }) {
         </Figure>
         </Split>
 
-        <Split lean>
         <Worked
           title="The heat of erasing a gigabyte"
           question="What is the least heat released when 1 GB (8 × 10⁹ bits) is erased at 300 K?"
@@ -603,7 +621,7 @@ export default function TuringMachinesChapter({ page = 0 }) {
           answer={<p>2.30 × 10⁻¹¹ J, far less than a real memory spends. Today&apos;s chips dissipate many orders of magnitude more per operation than the bound, so the bound is a floor, not a description of current hardware.</p>}
         />
 
-        <Rail>
+        <Row>
           <Takeaway>
             Erasing one bit releases at least kT ln 2 of heat: 2.87 × 10⁻²¹ J
             at 300 K. Only information loss is charged; a reversible step has
@@ -615,8 +633,7 @@ export default function TuringMachinesChapter({ page = 0 }) {
             trap have measured heat approaching kT ln 2 when one bit is
             erased slowly.
           </RealWorld>
-        </Rail>
-        </Split>
+        </Row>
 
         <SelfCheck
           question="Why does XOR destroy exactly 1 bit on random inputs?"
@@ -632,7 +649,7 @@ export default function TuringMachinesChapter({ page = 0 }) {
         index={8}
         eyebrow="Reversible gates"
         title="Toffoli and Fredkin: logic as a permutation"
-        lede="A reversible gate has as many outputs as inputs and sends different inputs to different outputs, so nothing is lost."
+        lede="What makes a logic gate reversible, so that you can always read its inputs back?"
       >
         <Split>
         <Prose>
@@ -640,7 +657,7 @@ export default function TuringMachinesChapter({ page = 0 }) {
             A gate on k bits is <b>reversible</b> if it is a
             <b> permutation</b> of the 2<sup>k</sup> bit strings: every output
             string comes from exactly one input string. NOT is reversible on
-            one bit. The CNOT of
+            one bit. The CNOT of{' '}
             <LessonLink id="multi_qubit_system" /> flips its target when its control is 1, and is reversible on two.
           </p>
           <p>
@@ -651,12 +668,17 @@ export default function TuringMachinesChapter({ page = 0 }) {
             strings (Fig. 6), and each undoes itself when applied twice.
           </p>
           <p>
+            Switch between the two gates in Fig. 6 and check that every output
+            string still appears exactly once: the Toffoli swaps only 110 and
+            111, the Fredkin only 101 and 110, and the other six rows stay put.
+          </p>
+          <p>
             The Toffoli is <b>universal</b> for classical logic. With its
             target set to 1 it outputs 1 ⊕ ab, which is NAND, and NAND alone
             builds every Boolean function. With b set to 1 and c to 0 it
             copies a onto c, which is fan-out. The price is extra input
             bits fixed at 0 or 1, called <b>ancillas</b>, and extra output
-            bits that nobody asked for, called <b>garbage</b>. The lesson
+            bits that nobody asked for, called <b>garbage</b>. The lesson{' '}
             <LessonLink id="gate_decomposition" /> showed what a Toffoli costs
             on quantum hardware: six CNOTs and seven T gates.
           </p>
@@ -671,7 +693,6 @@ export default function TuringMachinesChapter({ page = 0 }) {
         </Figure>
         </Split>
 
-        <Split lean>
         <Worked
           title="NAND from a Toffoli"
           question="Set the Toffoli target to c = 1. What does the third output give for the four inputs a, b?"
@@ -682,7 +703,7 @@ export default function TuringMachinesChapter({ page = 0 }) {
           answer={<p>1, 1, 1, 0: the NAND truth table. Outputs a and b are still there, so the inputs are not lost; they are garbage if we only wanted the NAND.</p>}
         />
 
-        <Rail>
+        <Row>
           <Takeaway>
             Reversible gates are permutations of bit strings. The Toffoli,
             with ancillas, makes NAND and fan-out, so it can build any
@@ -693,8 +714,7 @@ export default function TuringMachinesChapter({ page = 0 }) {
             claim="A reversible circuit cannot compute AND, because AND loses information."
             truth="It computes AND onto a fresh bit: (a, b, 0) goes to (a, b, ab). The information is kept by keeping the inputs, so nothing is erased."
           />
-        </Rail>
-        </Split>
+        </Row>
 
         <SelfCheck
           question="Is the gate that sends (a, b) to (a, a AND b) reversible?"
@@ -733,6 +753,11 @@ export default function TuringMachinesChapter({ page = 0 }) {
             backwards returns b, c and d to their starting values.
           </p>
           <p>
+            Guess what copying alone does to the garbage count, then step the
+            three stages in Fig. 7: 3 garbage wires after Compute, still 3
+            after Compute and copy, and 0 after Compute, copy, uncompute.
+          </p>
+          <p>
             The cost is about twice the gates plus the copies, and enough
             wires to hold everything until the uncompute. For long programs
             Bennett&apos;s later schemes trade extra time for less memory.
@@ -748,7 +773,6 @@ export default function TuringMachinesChapter({ page = 0 }) {
         </Figure>
         </Split>
 
-        <Split lean>
         <Worked
           title="Following one input through"
           question="Run the compute stage on a = 1, b = 1, c = 0, d = 0."
@@ -761,7 +785,7 @@ export default function TuringMachinesChapter({ page = 0 }) {
           answer={<p>The wires read a, b, c, d = 1, 0, 0, 1: sum 0 and carry 1, since 1 + 1 + 0 = 2 is binary 10. b and d have changed, and after the uncompute they read 1 and 0 again.</p>}
         />
 
-        <Rail>
+        <Row>
           <Takeaway>
             Compute, copy the answer, uncompute. Every wire but the copy
             returns to its start, so the garbage is gone with nothing erased.
@@ -772,8 +796,7 @@ export default function TuringMachinesChapter({ page = 0 }) {
             Shor&apos;s algorithm, is built from Toffoli and CNOT gates in
             exactly this compute, copy, uncompute shape.
           </RealWorld>
-        </Rail>
-        </Split>
+        </Row>
 
         <SelfCheck
           question="Why does running the compute gates in reverse order undo them, rather than in the same order?"
@@ -788,7 +811,7 @@ export default function TuringMachinesChapter({ page = 0 }) {
         id="part-quantum"
         index={10}
         eyebrow="Into quantum circuits"
-        title="Why a quantum computer must compute reversibly"
+        title="Why quantum circuits are reversible"
         lede="Quantum gates are unitary, every unitary can be undone, and so a quantum circuit is a reversible circuit by construction."
       >
         <Split>
@@ -849,7 +872,7 @@ export default function TuringMachinesChapter({ page = 0 }) {
         id="part-recap"
         index={11}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Nine claims, each next to the number or figure that supports it."
       >
         <Split>

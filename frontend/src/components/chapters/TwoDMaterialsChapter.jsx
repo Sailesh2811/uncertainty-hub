@@ -227,7 +227,7 @@ export default function TwoDMaterialsChapter({ page = 0 }) {
             <b> π bands</b>.
           </p>
           <p>
-            The wavevectors of a crystal live in its Brillouin zone (see
+            The wavevectors of a crystal live in its Brillouin zone (see{' '}
             <LessonLink id="band_theory" />). For graphene the zone is a hexagon.
             Its centre is <b>Γ</b>, the midpoint of an edge is <b>M</b>, and
             its corners are <b>K</b> and <b>K′</b>, alternating. Opposite
@@ -394,7 +394,7 @@ export default function TwoDMaterialsChapter({ page = 0 }) {
           <p>
             Near K the two-by-two matrix becomes
             H = ħv(σ<sub>x</sub>q<sub>x</sub> + σ<sub>y</sub>q<sub>y</sub>),
-            where σ<sub>x</sub> and σ<sub>y</sub> are Pauli matrices (see
+            where σ<sub>x</sub> and σ<sub>y</sub> are Pauli matrices (see{' '}
             <LessonLink id="angular_momentum_and_spin" />). This is the Dirac
             equation for a massless particle in two dimensions, which is why
             K and K′ are called <b>Dirac points</b>.

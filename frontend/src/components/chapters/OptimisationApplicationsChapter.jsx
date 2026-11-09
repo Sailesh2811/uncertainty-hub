@@ -393,7 +393,7 @@ export default function OptimisationApplicationsChapter({ page = 0 }) {
             Small instances are solved <b>exactly</b> by listing every tour.
             Five cities (Fig. 4) have 12; the shortest is 13.48 and the
             longest 17.94. Larger ones use <b>heuristics</b>: rules that find
-            good tours fast without a guarantee. The classic is <b>2-opt</b>:
+            good tours fast without a guarantee. The classic is <b>2-opt</b>:{' '}
             remove two roads and reconnect the tour the other way round
             whenever that makes it shorter, and repeat until no such move
             helps.
@@ -551,7 +551,7 @@ export default function OptimisationApplicationsChapter({ page = 0 }) {
           <p>
             with no constraints. Substituting x<sub>i</sub> = (1 − z<sub>i</sub>)/2
             with z<sub>i</sub> = ±1 turns it into an <b>Ising energy</b>{' '}
-            c + Σ h<sub>i</sub> z<sub>i</sub> + Σ J<sub>ij</sub> z<sub>i</sub> z<sub>j</sub>,
+            c + Σ h<sub>i</sub> z<sub>i</sub> + Σ J<sub>ij</sub> z<sub>i</sub> z<sub>j</sub>,{' '}
             which is a Hamiltonian made of Z and ZZ terms. That is the form
             QAOA (<LessonLink id="qaoa" />) and quantum annealers (<LessonLink id="adiabatic_computing" />) take.
           </p>
@@ -633,7 +633,7 @@ export default function OptimisationApplicationsChapter({ page = 0 }) {
           <p>
             Return to the two-of-five portfolio at λ = 0.1. Each solver
             produces samples: a basket per run or per measurement. A fair,
-            simple score is the <b>chance that one sample is the optimum</b>,
+            simple score is the <b>chance that one sample is the optimum</b>,{' '}
             BANK + BOND, and from it the number of samples needed to see the
             optimum at least once with 99% confidence.
           </p>

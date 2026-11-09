@@ -111,7 +111,7 @@ export default function ModularOrbit() {
       </p>
 
       <p className="fig12-note">
-        Computing any single value is cheap. Repeated squaring gets a^x mod N
+        Computing any single value is cheap. Repeated squaring gets a<sup>x</sup> mod N
         in about log x multiplications, however large x is. What is expensive
         is that r itself can be nearly as large as N, so walking the sequence
         until it returns to 1 is a walk of exponentially many steps in the

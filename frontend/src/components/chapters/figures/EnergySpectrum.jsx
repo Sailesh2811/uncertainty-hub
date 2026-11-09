@@ -137,7 +137,7 @@ export default function EnergySpectrum() {
       </p>
 
       <p className="fig12-note">
-        A real Hamiltonian has 2^n levels rather than two, and the argument does
+        A real Hamiltonian has 2<sup>n</sup> levels rather than two, and the argument does
         not change. The energy is still an average over the whole spectrum with
         weights that add to one, so it still cannot fall below the lowest level.
         That is what makes every VQE answer an upper bound, and it is why a

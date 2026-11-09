@@ -111,7 +111,7 @@ export default function SuperconductingChip({ page = 0 }) {
 
       {/* 01 */}
       {show('part-junction') && (
-      <Part id="part-junction" index={1} eyebrow="A nanometre of oxide" title="The qubit is made by evaporating aluminium twice"
+      <Part id="part-junction" index={1} eyebrow="A nanometre of oxide" title="The junction: aluminium evaporated twice"
         lede="Everything on the chip is ordinary lithography except one part, and that part is made to a tolerance of a few atoms.">
         <Split>
         <Prose>
@@ -138,6 +138,13 @@ export default function SuperconductingChip({ page = 0 }) {
             shifted, and it overlaps the first only in the strip under the bridge. That overlap is
             the junction: metal, one nanometre of oxide, metal.
           </p>
+          <p>
+            Step through 1 to 4 in the figure and watch the stack build: the first film, then the
+            thin oxide line on top of it, then the second film landing offset. Before you reveal
+            step 4, predict where the two films overlap. Then drag the Junction side slider and
+            notice EJ on the panel following the junction's area, the one number on the chip set by
+            a few nanometres.
+          </p>
         </Prose>
         <Rail>
           <Figure id="junction" label="Two evaporations, one overlap"
@@ -156,14 +163,14 @@ export default function SuperconductingChip({ page = 0 }) {
       {/* 02 */}
       {show('part-junction-size') && (
       <Part id="part-junction-size" index={2} eyebrow="Reading EJ at room temperature" title="A multimeter tells you the qubit frequency"
-        lede="The junction's area sets its critical current, and one constant of aluminium turns a resistance into an energy.">
+        lede="How can a room temperature multimeter tell you a cold qubit's frequency? The junction's area sets its critical current, and one constant of aluminium turns a resistance into an energy.">
         <Split lean>
         <Prose>
           <p>
             The critical current Ic is the largest supercurrent the junction can carry with no
             voltage across it. It grows with the junction's area, at roughly one microamp per
             square micrometre for a typical oxide. A junction 150 nanometres on a side has an
-            area of 0.0225 square micrometres, so Ic is about 22.5 nA. The conversion from
+            area of 0.0225 square micrometres, so Ic is about 22.5 nA. The conversion from{' '}
             <LessonLink id="qubit_modalities" />, 0.497 GHz per nA, gives an EJ near 11 GHz.
           </p>
           <p>
@@ -199,7 +206,7 @@ export default function SuperconductingChip({ page = 0 }) {
 
       {/* 03 */}
       {show('part-readout') && (
-      <Part id="part-readout" index={3} eyebrow="Reading without touching" title="A resonator two gigahertz away tells you the state"
+      <Part id="part-readout" index={3} eyebrow="Reading without touching" title="A detuned resonator reads the state"
         lede="The qubit is never measured directly. A strip of metal next to it changes pitch depending on the qubit's state, and a weak tone listens.">
         <Split>
         <Prose>
@@ -226,6 +233,12 @@ export default function SuperconductingChip({ page = 0 }) {
             by, and its anharmonicity α corrects the result to χ = (g²/Δ) × α/(Δ + α). The
             correction factor is small, which is why real shifts are only half a megahertz to a
             megahertz.
+          </p>
+          <p>
+            The figure opens at g = 70 MHz and Δ = 1500 MHz, with the two peaks 2χ = 1.31 MHz
+            apart, just wider than the 1 MHz linewidth. Predict first: as you push Coupling g
+            toward 150 MHz, do the peaks move apart or together? Then drag it, and notice that the
+            Purcell T1 readout falls as the peaks separate, the tension the next part is about.
           </p>
         </Prose>
         <Rail>
@@ -294,7 +307,7 @@ export default function SuperconductingChip({ page = 0 }) {
 
       {/* 05 */}
       {show('part-lattice') && (
-      <Part id="part-lattice" index={5} eyebrow="A fabrication problem" title="Fixed frequency qubits collide with their neighbours"
+      <Part id="part-lattice" index={5} eyebrow="A fabrication problem" title="Fixed frequency qubits collide"
         lede="Junctions come out slightly different, so qubit frequencies scatter, and two coupled qubits that land too close stop working together.">
         <Split lean>
         <Prose>
@@ -315,6 +328,12 @@ export default function SuperconductingChip({ page = 0 }) {
             number of collisions on a chip is proportional to the number of coupled pairs. A
             lattice with fewer pairs has fewer collisions, for the same fabrication.
           </p>
+          <p>
+            In the figure below, press Re-roll the fab a few times at the opening ±200 MHz scatter
+            and compare the two collision counts: the square lattice, with up to four neighbours a
+            qubit, reddens more often than heavy hex with up to three. Predict before you widen
+            Frequency scatter toward ±400 MHz: which lattice tips into failure first?
+          </p>
         </Prose>
         <Rail>
           <Trap claim="A collision is a fabrication defect in one qubit." truth="Both qubits can be fine on their own. A collision is a property of a pair: two good qubits whose frequencies happen to line up. Move one of them to a different neighbour and the problem is gone." />
@@ -332,7 +351,7 @@ export default function SuperconductingChip({ page = 0 }) {
 
       {/* 06 */}
       {show('part-heavy-hex') && (
-      <Part id="part-heavy-hex" index={6} eyebrow="A yield calculation" title="Heavy hex: fewer neighbours, more working chips"
+      <Part id="part-heavy-hex" index={6} eyebrow="A yield calculation" title="Heavy hex: fewer pairs, higher yield"
         lede="IBM's chips connect each qubit to only two or three others. That looks like a weakness. It is an answer to the collision problem.">
         <Split lean>
         <Prose>
@@ -390,6 +409,11 @@ export default function SuperconductingChip({ page = 0 }) {
             Quasiparticles are stray broken Cooper pairs, produced by heat, cosmic rays and
             infrared light leaking down the wiring. They set a floor that shielding and filtering
             keep lowering.
+          </p>
+          <p>
+            In the figure, the dielectric bar opens as the shortest and shows red, with the T1
+            line to its left near 57 µs. Predict first: turn the Purcell filter off, and does that
+            line barely move or jump left?
           </p>
         </Prose>
         <Rail>

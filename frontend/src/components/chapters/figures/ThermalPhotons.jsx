@@ -26,7 +26,7 @@ export default function ThermalPhotons() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Thermal photon number against temperature" style={{ width: '100%', display: 'block' }}>
         {[1, 1e-2, 1e-4, 1e-6, 1e-8].map((n) => (
-          <g key={n}><line x1={L} x2={W - 6} y1={y(n)} y2={y(n)} stroke="var(--border)" strokeWidth="0.5" /><text x={L - 3} y={y(n) + 2} textAnchor="end" fontSize="5" fontFamily="var(--font-mono)" fill="var(--text-muted)">{n === 1 ? '1' : `10^${Math.log10(n)}`}</text></g>
+          <g key={n}><line x1={L} x2={W - 6} y1={y(n)} y2={y(n)} stroke="var(--border)" strokeWidth="0.5" /><text x={L - 3} y={y(n) + 2} textAnchor="end" fontSize="5" fontFamily="var(--font-mono)" fill="var(--text-muted)">{n === 1 ? '1' : `10${String(Math.round(Math.log10(n))).replace('-', '⁻').replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d])}`}</text></g>
         ))}
         <polyline points={pts} fill="none" stroke="var(--accent)" strokeWidth="1.6" />
         {MARKS.map((m) => (

@@ -85,7 +85,7 @@ export default function ContinuedFraction() {
       </div>
 
       <label className="fig12-slider">
-        <span>Or any outcome: k = <b>{outcome}</b>, so k over 2^n is <b>{(outcome / size).toFixed(5)}</b></span>
+        <span>Or any outcome: k = <b>{outcome}</b>, so k over 2<sup>n</sup> is <b>{(outcome / size).toFixed(5)}</b></span>
         <input
           type="range"
           min="0"
@@ -102,7 +102,7 @@ export default function ContinuedFraction() {
             <th scope="col">Convergent</th>
             <th scope="col">Value</th>
             <th scope="col">Denominator q</th>
-            <th scope="col">a^q mod N</th>
+            <th scope="col">a<sup>q</sup> mod N</th>
           </tr>
         </thead>
         <tbody>
@@ -143,14 +143,14 @@ export default function ContinuedFraction() {
       <SettledReadout text={`Measured k ${outcome}. Period returned ${r ?? 'none'}, true order ${order}. ${correct ? 'Correct' : 'Not the order'}`} />
 
       <p className={`fig12-verdict${correct ? ' is-on' : ' is-warn'}`}>
-        {correct && `The expansion of ${outcome} over ${size} reaches ${from.p} over ${from.q}, and a^${from.q} = 1, so r = ${r}. The check is exact even though the measurement was not.`}
+        {correct && `The expansion of ${outcome} over ${size} reaches ${from.p} over ${from.q}, and a to the power ${from.q} = 1, so r = ${r}. The check is exact even though the measurement was not.`}
         {!correct && r !== null && `The expansion returns ${r}, which passes the test but is not the full order ${order}. It is a divisor of it, which happens when the unknown numerator shares a factor with r. The run still fails and the next shot costs a few seconds.`}
-        {!correct && r === null && `No convergent denominator below ${N} satisfies a^q = 1, so this outcome carries no period. k = 0 is the clearest case: it is a legal outcome, it is as likely as any peak, and it says nothing.`}
+        {!correct && r === null && `No convergent denominator below ${N} satisfies a to the power q = 1, so this outcome carries no period. k = 0 is the clearest case: it is a legal outcome, it is as likely as any peak, and it says nothing.`}
       </p>
 
       <p className="fig12-note">
         This is why the counting register is made twice as long as the number.
-        Once 2^n is above N squared, no two fractions with denominators below N
+        Once 2<sup>n</sup> is above N squared, no two fractions with denominators below N
         can both sit within half a register step of the measured value, so the
         answer the expansion returns is the only one it could have returned.
       </p>

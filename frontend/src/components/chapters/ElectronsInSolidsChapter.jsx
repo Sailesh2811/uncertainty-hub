@@ -285,7 +285,7 @@ export default function ElectronsInSolidsChapter({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            Put free electrons in a box of side L. As in
+            Put free electrons in a box of side L. As in{' '}
             <LessonLink id="one_dimensional_potentials" />, only certain
             waves fit. With periodic edges the allowed wavevectors form a
             grid with spacing 2π/L in each direction. A state with wavevector
@@ -308,7 +308,7 @@ export default function ElectronsInSolidsChapter({ page = 0 }) {
             E<sub>F</sub> is the <b>Fermi energy</b>, the energy of the most
             energetic electrons at zero temperature. Two more numbers follow:
             the <b>Fermi velocity</b> v<sub>F</sub> = ħk<sub>F</sub>/m, the speed of
-            those electrons, and the <b>Fermi temperature</b>
+            those electrons, and the <b>Fermi temperature</b>{' '}
             T<sub>F</sub> = E<sub>F</sub>/k, the temperature at which kT would
             equal E<sub>F</sub>.
           </p>
@@ -376,7 +376,7 @@ export default function ElectronsInSolidsChapter({ page = 0 }) {
           <p>
             The <b>density of states</b> g(E) is the number of electron
             states per unit energy and volume. In three dimensions the
-            number of states inside a sphere grows as k³, so as E<sup>3/2</sup>,
+            number of states inside a sphere grows as k³, so as E<sup>3/2</sup>,{' '}
             and its derivative gives
           </p>
           <MathText value="g(E) \;=\; \frac{1}{2\pi^2}\left(\frac{2m}{\hbar^2}\right)^{3/2}\sqrt{E}." display />
@@ -400,7 +400,7 @@ export default function ElectronsInSolidsChapter({ page = 0 }) {
             This is why Drude&apos;s heat capacity failed. An electron deep in
             the sea cannot take a little thermal energy: every state just
             above it is full. Only the electrons within about kT of
-            E<sub>F</sub> can move up. That is a fraction of order T/T<sub>F</sub>,
+            E<sub>F</sub> can move up. That is a fraction of order T/T<sub>F</sub>,{' '}
             and the careful result is (π²/2)(T/T<sub>F</sub>)k per electron.
             For copper at 300 K that is 0.0181k, 83 times below
             Drude&apos;s 1.5k.
@@ -410,7 +410,7 @@ export default function ElectronsInSolidsChapter({ page = 0 }) {
             carry current and heat are those near E<sub>F</sub>, moving at
             v<sub>F</sub>, not at the thermal speed, so the mean free path is
             v<sub>F</sub>τ = 39 nm, not 2.9 nm. And with Fermi-Dirac statistics
-            the Lorenz number becomes (π²/3)(k/e)² = 2.44 × 10<sup>−8</sup>
+            the Lorenz number becomes (π²/3)(k/e)² = 2.44 × 10<sup>−8</sup>{' '}
             W Ω/K², close to what is measured.
           </p>
         </Prose>
@@ -494,7 +494,7 @@ export default function ElectronsInSolidsChapter({ page = 0 }) {
             The number k is the <b>crystal wavevector</b>. Adding
             G = 2π/a to k leaves e<sup>ika</sup> unchanged, so k and k + G
             label the same states. Every state can be labelled with k in the
-            first Brillouin zone, −π/a to π/a (see
+            first Brillouin zone, −π/a to π/a (see{' '}
             <LessonLink id="crystal_structure" />). That is the
             <b> reduced zone</b> used in the rest of this chapter.
           </p>
@@ -555,7 +555,7 @@ export default function ElectronsInSolidsChapter({ page = 0 }) {
             Ralph Kronig and William Penney (1931) took wells of width b with
             V = 0, separated by barriers of width c and height
             V<sub>0</sub>, repeating with period a = b + c. Inside each
-            region the solutions are the ones from
+            region the solutions are the ones from{' '}
             <LessonLink id="one_dimensional_potentials" />: waves in the
             wells, rising and falling exponentials in the barriers.
           </p>
@@ -646,7 +646,7 @@ export default function ElectronsInSolidsChapter({ page = 0 }) {
             reciprocal vector G = 2π/a. Most states barely change. But at
             k = π/a the waves e<sup>iπx/a</sup> and e<sup>−iπx/a</sup> have the same
             energy, and the potential couples them. This is Bragg
-            reflection: 2k = G is the diffraction condition of
+            reflection: 2k = G is the diffraction condition of{' '}
             <LessonLink id="crystal_structure" />.
           </p>
           <p>
@@ -768,7 +768,7 @@ export default function ElectronsInSolidsChapter({ page = 0 }) {
             has one more electron. That electron sits just below the upper
             band and is freed easily, so the carrier density is set by the
             dopant, not by the gap. This is how every transistor is made.
-            You can measure a band gap yourself in the band-gap bench of
+            You can measure a band gap yourself in the band-gap bench of{' '}
             <LessonLink id="experiments_showing_quantum" />.
           </p>
         </Prose>
@@ -807,7 +807,7 @@ export default function ElectronsInSolidsChapter({ page = 0 }) {
             sit deep in diamond&apos;s 5.5 eV gap, so it behaves like an atom
             held in a solid (<LessonLink id="diamond_and_spin_qubits" />). A
             superconductor has a gap of a different kind, from paired
-            electrons, which protects the qubits of
+            electrons, which protects the qubits of{' '}
             <LessonLink id="superconducting_chip" />. The platforms are
             compared in <LessonLink id="qubit_modalities" />.
           </RealWorld>

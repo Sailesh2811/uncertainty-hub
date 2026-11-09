@@ -71,7 +71,7 @@ export default function GroundStateCost() {
       <dl className="fig12-readout">
         <div>
           <dt>Matrix dimension</dt>
-          <dd className="is-key">2^{n} = {dimension.toLocaleString('en-US')}</dd>
+          <dd className="is-key">2<sup>{n}</sup> = {dimension.toLocaleString('en-US')}</dd>
         </div>
         <div>
           <dt>One state vector, dense</dt>

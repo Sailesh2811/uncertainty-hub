@@ -220,7 +220,7 @@ export default function LatticeCryptoChapter({ page = 0 }) {
           </p>
           <p>
             With a good basis there is a quick method for CVP, <b>Babai
-            rounding</b> (Babai, 1986). Write t in the basis, t = x<sub>1</sub>
+            rounding</b> (Babai, 1986). Write t in the basis, t = x<sub>1</sub>{' '}
             b<sub>1</sub> + x<sub>2</sub> b<sub>2</sub>, with real coefficients.
             Round each coefficient to the nearest whole number. The lattice
             point with those whole coefficients is the answer.

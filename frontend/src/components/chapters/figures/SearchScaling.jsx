@@ -21,6 +21,15 @@ import { scalingRow, humanCount } from './grover.js'
  * the quadratic factor has to be spent on a problem where it is enough.
  */
 
+// humanCount returns either a comma-grouped number or "about 2^NN" for the
+// large counts. Render the exponent as a real superscript so the page carries
+// no literal caret; the module (grover.js) and its test keep the "2^NN" form.
+function Count({ value }) {
+  const m = /^about 2\^(\d+)$/.exec(value)
+  if (m) return <>about 2<sup>{m[1]}</sup></>
+  return value
+}
+
 const ROWS = [
   { bits: 10, what: 'A thousand candidates' },
   { bits: 20, what: 'A million candidates' },
@@ -50,10 +59,10 @@ export default function SearchScaling() {
             return (
               <tr key={r.bits} className={i === open ? 'is-current' : ''}>
                 <th scope="row">
-                  <button type="button" className="chapter-row-pick" aria-pressed={i === open} onClick={() => setOpen(i)}>2^{r.bits}, {r.what}</button>
+                  <button type="button" className="chapter-row-pick" aria-pressed={i === open} onClick={() => setOpen(i)}>2<sup>{r.bits}</sup>, {r.what}</button>
                 </th>
-                <td>{humanCount(s.classical)}</td>
-                <td className="is-key">{humanCount(s.quantum)}</td>
+                <td><Count value={humanCount(s.classical)} /></td>
+                <td className="is-key"><Count value={humanCount(s.quantum)} /></td>
               </tr>
             )
           })}
@@ -65,11 +74,11 @@ export default function SearchScaling() {
       <dl className="fig12-readout">
         <div>
           <dt>Classical queries</dt>
-          <dd>{humanCount(row.classical)}</dd>
+          <dd><Count value={humanCount(row.classical)} /></dd>
         </div>
         <div>
           <dt>Grover queries</dt>
-          <dd className="is-key">{humanCount(row.quantum)}</dd>
+          <dd className="is-key"><Count value={humanCount(row.quantum)} /></dd>
         </div>
         <div>
           <dt>Bits of work saved</dt>
@@ -83,7 +92,7 @@ export default function SearchScaling() {
 
       <p className={`fig12-verdict${ROWS[open].bits >= 64 ? ' is-warn' : ' is-on'}`}>
         {ROWS[open].bits >= 64
-          ? 'Halving the exponent is a real saving and it is not enough here. 2^64 sequential oracle calls on error corrected hardware is not a computation anyone can run, so a 128 bit key stays out of reach.'
+          ? 'Halving the exponent is a real saving and it is not enough here. 2⁶⁴ sequential oracle calls on error corrected hardware is not a computation anyone can run, so a 128 bit key stays out of reach.'
           : 'At this size the saving is worth having. The quantum count is the square root of the classical one, and the constant in front of it is small.'}
       </p>
 

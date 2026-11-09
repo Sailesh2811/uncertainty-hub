@@ -114,9 +114,10 @@ export default function PostulatesChapter({ page = 0 }) {
         index={1}
         eyebrow="Postulate 1: the state"
         title="A state is a unit vector, written as a ket"
-        lede="Everything that can be known about an isolated system is in one vector."
+        lede="What describes an isolated system completely? One unit vector, and everything that can be known about the system is in it."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             <strong>Postulate 1.</strong> The state of an isolated system is a
@@ -149,18 +150,17 @@ export default function PostulatesChapter({ page = 0 }) {
             between α and β, is different: it changes inner products and can be
             measured.
           </p>
+          <p>
+            Fig. 1 opens on the worked example&apos;s state with
+            ⟨φ| = ⟨1|: the readout gives ⟨φ|ψ⟩ = 0.800i and |⟨φ|ψ⟩|² = 0.640.
+            The dashed arrows are the solid ones reflected in the real axis,
+            which is all a bra is. Before you press ⟨φ| = ⟨+|, guess the
+            probability, then press it and check your guess against step 4
+            of the worked example. Then choose |+⟩ with ⟨φ| = ⟨−|: two
+            states at right angles give 0.000.
+          </p>
         </Prose>
 
-        <Figure
-          id="ketbra"
-          label="A ket, its bra, and an inner product"
-          caption="Solid arrows: the two amplitudes α and β of |ψ⟩ on the complex plane. Dashed arrows: the bra's entries α* and β*, the same arrows reflected in the real axis. Pick a basis state |φ⟩ to read ⟨φ|ψ⟩ and its squared size. For the example state, ⟨1|ψ⟩ = 0.8i and the probability is 0.64."
-        >
-          <PdKetBra />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="A bra and two inner products"
           question="|ψ⟩ = (3|0⟩ + 4i|1⟩)/5. Check that it is a unit vector, write its bra, and find |⟨1|ψ⟩|² and |⟨+|ψ⟩|², where |+⟩ = (|0⟩ + |1⟩)/√2."
@@ -173,7 +173,17 @@ export default function PostulatesChapter({ page = 0 }) {
           answer={<p>|ψ⟩ is a unit vector with bra (3/5, −4i/5). It is found in |1⟩ with probability 0.64 and in |+⟩ with probability 0.5.</p>}
         />
 
+        </div>
+
         <Rail>
+          <Figure
+            id="ketbra"
+            label="A ket, its bra, and an inner product"
+            caption="Solid arrows: the two amplitudes α and β of |ψ⟩ on the complex plane. Dashed arrows: the bra's entries α* and β*, the same arrows reflected in the real axis. Pick a basis state |φ⟩ to read ⟨φ|ψ⟩ and its squared size. For the example state, ⟨1|ψ⟩ = 0.8i and the probability is 0.64."
+          >
+            <PdKetBra />
+          </Figure>
+
           <Takeaway>
             A state is a unit ket. Its bra has the conjugated amplitudes. ⟨φ|ψ⟩
             is a complex number, and |⟨φ|ψ⟩|² is a probability. A global phase
@@ -201,9 +211,10 @@ export default function PostulatesChapter({ page = 0 }) {
         index={2}
         eyebrow="Postulate 2: observables"
         title="What you can measure is a Hermitian operator"
-        lede="Each measurable quantity is an operator, and its eigenvalues are the only numbers a measurement can return."
+        lede="Which numbers can a measurement return? Each measurable quantity is an operator, and only its eigenvalues ever appear on the meter."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             <strong>Postulate 2.</strong> Every measurable quantity, called an
@@ -229,20 +240,22 @@ export default function PostulatesChapter({ page = 0 }) {
             a. When an eigenvalue has more than one eigenvector, it is called
             degenerate, and k counts them. On a qubit, Z has eigenvalues +1 and
             −1 with eigenvectors |0⟩ and |1⟩. X has the same eigenvalues with
-            |+⟩ and |−⟩.
+            |+⟩ and |−⟩. When a qubit is read out later in the course, the
+            measurement is of Z, so its two eigenvalues are the only two
+            outcomes, reported as 0 and 1.
+          </p>
+          <p>
+            Fig. 2 opens with v along |0⟩ (α = 0°), and the readout gives
+            Av = (1.00, 2.00): A has turned v, so |0⟩ is not an eigenvector
+            of A. Predict roughly where on the slider v and Av will line up,
+            then move the α slider until the readout says v is an
+            eigenvector: near 26.5° it reads Av = 2 v, and near −63.5° it
+            reads Av = −3 v. Those two numbers are the only results a
+            measurement of A can give. Press Z and the dashed lines become
+            the axes, at 0° and 90°.
           </p>
         </Prose>
 
-        <Figure
-          id="spectrum"
-          label="Eigenvectors are the directions an observable only stretches"
-          caption="v is a real unit vector at angle α; the cyan arrow is Av. The dashed lines are the eigenvectors of the chosen observable. Turn α until v lies on a dashed line: Av then lies on the same line, scaled by the eigenvalue. For A they sit at α = 26.5° (eigenvalue 2) and α = −63.5° (eigenvalue −3)."
-        >
-          <PdSpectrum />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="The spectrum of A"
           question="A has rows (1, 2) and (2, −2). Find its eigenvalues and unit eigenvectors, and check its spectral decomposition."
@@ -255,7 +268,17 @@ export default function PostulatesChapter({ page = 0 }) {
           answer={<p>A can only read 2 or −3. Its eigenvectors (2, 1)/√5 and (1, −2)/√5 are orthogonal: 2 − 2 = 0.</p>}
         />
 
+        </div>
+
         <Rail>
+          <Figure
+            id="spectrum"
+            label="Eigenvectors are the directions an observable only stretches"
+            caption="v is a real unit vector at angle α, and the arrow labelled Av is A applied to it. The dashed lines are the eigenvectors of the chosen observable. Move the α slider until v lies on a dashed line: Av then lies on the same line, scaled by the eigenvalue. For A the lines sit near α = 26.5° (eigenvalue 2) and α = −63.5° (eigenvalue −3)."
+          >
+            <PdSpectrum />
+          </Figure>
+
           <Takeaway>
             An observable is Hermitian. Its eigenvalues are the only possible
             results, and its eigenvectors form an orthonormal basis.
@@ -282,10 +305,11 @@ export default function PostulatesChapter({ page = 0 }) {
         id="part-born"
         index={3}
         eyebrow="Postulate 3: measurement"
-        title="Probabilities from projections, and the state after"
-        lede="The measurement rule has two halves: how likely each result is, and what the state becomes."
+        title="The Born rule, and the state it leaves"
+        lede="When you measure, how likely is each result, and what is the state afterwards? The measurement rule has one half for each question."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             <strong>Postulate 3.</strong> Measuring A on |ψ⟩ gives the eigenvalue
@@ -317,18 +341,17 @@ export default function PostulatesChapter({ page = 0 }) {
             state after is (|0⟩ + |1⟩)/√2. Both components survive, with their
             relative phase.
           </p>
+          <p>
+            Fig. 3 opens on |0⟩, the worked example&apos;s state. The readout
+            gives p(2) = 0.800 with the state after (0.89, 0.45), which is
+            (2, 1)/√5 to two places, and p(−3) = 0.200. Predict the θ that
+            makes p(2) reach 1, then move the θ slider until it does, and
+            read the state after: it is the eigenvector itself. This is also
+            how an experiment prepares a state: measure, and the result
+            tells you which eigenvector the system now holds.
+          </p>
         </Prose>
 
-        <Figure
-          id="projection"
-          label="The Born rule as a projection"
-          caption="The blue arrow is the state cos(θ/2)|0⟩ + sin(θ/2)|1⟩. The dashed lines are the eigenvectors of A. Each cyan segment is the projection of the state onto one of them: its squared length is the probability of that result, printed beside it, and its direction is the state after. At θ = 0 the state is |0⟩: 0.80 for 2 and 0.20 for −3."
-        >
-          <PdProjection />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Measuring A on |0⟩"
           question="A qubit in |0⟩ is measured with A, whose eigenvectors are |a₁⟩ = (2, 1)/√5 for 2 and |a₂⟩ = (1, −2)/√5 for −3. Find both probabilities and the state after each result."
@@ -341,7 +364,17 @@ export default function PostulatesChapter({ page = 0 }) {
           answer={<p>2 with probability 0.8 and −3 with 0.2. The result is then repeatable, because the state has become the eigenvector.</p>}
         />
 
+        </div>
+
         <Rail>
+          <Figure
+            id="projection"
+            label="The Born rule as a projection"
+            caption="The arrow labelled |ψ⟩ is the state cos(θ/2)|0⟩ + sin(θ/2)|1⟩. The dashed lines are the eigenvectors of A. Each thick segment along a dashed line is the projection of the state onto that eigenvector: its squared length is the probability of that result, printed beside it, and its direction is the state after. At θ = 0 the state is |0⟩: 0.80 for 2 and 0.20 for −3."
+          >
+            <PdProjection />
+          </Figure>
+
           <Takeaway>
             p(a) = ⟨ψ|P<sub>a</sub>|ψ⟩. After the result a the state is
             P<sub>a</sub>|ψ⟩, normalised. Measuring again repeats the result. A
@@ -368,10 +401,11 @@ export default function PostulatesChapter({ page = 0 }) {
         id="part-expectation"
         index={4}
         eyebrow="Expectation and spread"
-        title="The mean of many runs, from one sandwich"
-        lede="⟨ψ|A|ψ⟩ gives the average result without listing the probabilities first."
+        title="The mean of many runs is ⟨ψ|A|ψ⟩"
+        lede="Can you get the average of many runs without listing the probabilities first? ⟨ψ|A|ψ⟩ gives it in one line."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Repeat the same preparation and measurement many times. The average
@@ -396,18 +430,15 @@ export default function PostulatesChapter({ page = 0 }) {
             is 1, a number no single run ever shows: the runs give 2 and −3,
             and 1 is their average.
           </p>
+          <p>
+            Fig. 4 opens on |0⟩: the bars read 0.80 for 2 and 0.20 for −3, and
+            the triangle sits at ⟨A⟩ = 1.000, a point where no bar stands. The
+            band reaches ΔA = 2.000 to each side. Guess what the band does as
+            the state turns onto the eigenvector for 2, then move the θ
+            slider to 53°: ΔA reads 0.006 and ⟨A⟩ reads 2.000.
+          </p>
         </Prose>
 
-        <Figure
-          id="expectation"
-          label="Expectation value and spread of A"
-          caption="The bars are the probabilities of 2 and −3 for the state cos(θ/2)|0⟩ + sin(θ/2)|1⟩. The triangle is ⟨A⟩, the balance point of the bars. The shaded band is ⟨A⟩ ± ΔA. At θ = 0, ⟨A⟩ = 1 and ΔA = 2. Near θ = 53° the state is the eigenvector for 2 and the band shrinks to nothing."
-        >
-          <PdExpectation />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="⟨A⟩ and ΔA for |0⟩"
           question="Compute ⟨A⟩ and ΔA for |0⟩ two ways: from the probabilities, and from matrix entries."
@@ -420,7 +451,17 @@ export default function PostulatesChapter({ page = 0 }) {
           answer={<p>⟨A⟩ = 1 and ΔA = 2. For |1⟩ the same steps give ⟨A⟩ = −2 (the other diagonal entry) and ΔA = 2.</p>}
         />
 
+        </div>
+
         <Rail>
+          <Figure
+            id="expectation"
+            label="Expectation value and spread of A"
+            caption="The bars are the probabilities of 2 and −3 for the state cos(θ/2)|0⟩ + sin(θ/2)|1⟩. The triangle is ⟨A⟩, the balance point of the bars. The shaded band is ⟨A⟩ ± ΔA. At θ = 0, ⟨A⟩ = 1 and ΔA = 2. Near θ = 53° the state is the eigenvector for 2 and the band shrinks to nothing."
+          >
+            <PdExpectation />
+          </Figure>
+
           <Takeaway>
             ⟨A⟩ = ⟨ψ|A|ψ⟩ is the mean over many runs. ΔA = √(⟨A²⟩ − ⟨A⟩²) is
             the spread. ΔA = 0 only for an eigenvector.
@@ -450,9 +491,10 @@ export default function PostulatesChapter({ page = 0 }) {
         index={5}
         eyebrow="Commutators and uncertainty"
         title="When two observables cannot both be sharp"
-        lede="The order of two operators matters, and the size of that difference limits how small both spreads can be."
+        lede="Can two quantities both be sharp in the same state? Only if their operators commute. Otherwise the commutator puts a floor under the product of the spreads."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             The commutator of two operators is [A, B] = AB − BA. If it is zero,
@@ -469,7 +511,7 @@ export default function PostulatesChapter({ page = 0 }) {
             When they do not commute, Robertson&apos;s uncertainty relation
             bounds the product of the spreads in every state:
           </p>
-          <MathText value="\Delta A\,\Delta B \;\ge\; \tfrac{1}{2}\,\bigl|\langle [A, B] \rangle\bigr|" display />
+          <MathText value="\Delta A\,\Delta B \;\ge\; \tfrac{1}{2}\,\bigl\lvert \langle [A, B] \rangle \bigr\rvert" display />
           <p>
             For the Pauli operators, [X, Y] = 2iZ, so ΔX ΔY ≥ |⟨Z⟩|. In |0⟩,
             ⟨Z⟩ = 1 and each of ΔX and ΔY is 1: the product meets the bound.
@@ -479,20 +521,20 @@ export default function PostulatesChapter({ page = 0 }) {
           <p>
             The relation is about spreads over many identical preparations. It
             does not describe one measurement disturbing another; that is a
-            separate question, taken up in the sensing course.
+            separate question, taken up in{' '}
+            <LessonLink id="quantum_measurement_theory" />.
+          </p>
+          <p>
+            Fig. 5 opens on the worked example&apos;s state, θ = 60° and
+            φ = 45°. It reads ΔX = 0.791, ΔY = 0.791, ΔX ΔY = 0.625 and the
+            bound |⟨Z⟩| = 0.500: the filled dot sits above the open one.
+            Predict what happens to the gap when φ goes to 0°, then move the
+            φ slider there and watch the solid curve fall onto the dashed one
+            at every θ. Try φ = 90° as well. Part 07 applies the same
+            inequality to position and momentum.
           </p>
         </Prose>
 
-        <Figure
-          id="uncertainty"
-          label="Robertson's relation for X and Y"
-          caption="For the state with Bloch angles θ and φ, the cyan curve is ΔX ΔY against θ, and the dashed curve is the bound |⟨Z⟩|. Move φ and θ: the cyan curve never dips below the dashed one. At φ = 0° they coincide; at θ = 60°, φ = 45° the product is 0.625 against a bound of 0.5."
-        >
-          <PdUncertainty />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Checking the bound at θ = 60°, φ = 45°"
           question="For cos(θ/2)|0⟩ + exp(iφ) sin(θ/2)|1⟩ the expectations are ⟨X⟩ = sin θ cos φ, ⟨Y⟩ = sin θ sin φ, ⟨Z⟩ = cos θ. Check Robertson's relation for X and Y at θ = 60°, φ = 45°."
@@ -502,10 +544,20 @@ export default function PostulatesChapter({ page = 0 }) {
             { do: 'ΔX ΔY = √0.625 × √0.625 = 0.625.', why: 'Multiply the spreads.' },
             { do: 'Bound: ½|⟨2iZ⟩| = |cos 60°| = 0.5.', why: '[X, Y] = 2iZ.' },
           ]}
-          answer={<p>0.625 ≥ 0.5, so the relation holds with room to spare. It is met with equality whenever φ = 0° or the state is |0⟩ or |1⟩.</p>}
+          answer={<p>0.625 ≥ 0.5, so the relation holds with room to spare. It is met with equality whenever φ is a multiple of 90° or the state is |0⟩ or |1⟩: the gap (ΔX ΔY)² − ⟨Z⟩² works out to sin⁴θ cos²φ sin²φ.</p>}
         />
 
+        </div>
+
         <Rail>
+          <Figure
+            id="uncertainty"
+            label="Robertson's relation for X and Y"
+            caption="For the state with Bloch angles θ and φ, the solid curve is ΔX ΔY against θ, and the dashed curve is the bound |⟨Z⟩|. Move the φ and θ sliders: the solid curve never dips below the dashed one. At φ = 0° or 90° they coincide; at θ = 60°, φ = 45° the product is 0.625 against a bound of 0.5."
+          >
+            <PdUncertainty />
+          </Figure>
+
           <Takeaway>
             [A, B] = AB − BA. Commuting observables share eigenvectors and can
             both be sharp. Otherwise ΔA ΔB ≥ ½|⟨[A, B]⟩|. For X and Y the
@@ -532,10 +584,11 @@ export default function PostulatesChapter({ page = 0 }) {
         id="part-evolution"
         index={6}
         eyebrow="Postulate 4: time evolution"
-        title="The Schrödinger equation, and states that do not change"
-        lede="Between measurements a state changes smoothly, by a unitary operator built from the energy."
+        title="The Schrödinger equation and stationary states"
+        lede="What happens to a state between measurements? It changes smoothly, by a unitary operator built from the energy."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             <strong>Postulate 4.</strong> Between measurements, the state of an
@@ -551,31 +604,30 @@ export default function PostulatesChapter({ page = 0 }) {
             of a number. Its solution is the matrix exponential from{' '}
             <LessonLink id="matrices_and_operators" />:
           </p>
-          <MathText value="|\psi(t)\rangle = U(t)\,|\psi(0)\rangle, \qquad U(t) = e^{-iHt/\hbar} = \sum_E e^{-iEt/\hbar}\,|E\rangle\langle E|" display />
+          <MathText value="\begin{gathered} |\psi(t)\rangle = U(t)\,|\psi(0)\rangle \\ U(t) = e^{-iHt/\hbar} = \sum_E e^{-iEt/\hbar}\,|E\rangle\langle E| \end{gathered}" display />
           <p>
             U(t) is unitary, so lengths and inner products are kept and
             probabilities still add to 1.
           </p>
           <p>
-            An eigenvector |E⟩ of H only gains the phase e<sup>−iEt/ħ</sup>.
+            An eigenvector |E⟩ of H only gains the phase e<sup>−iEt/ħ</sup>.{' '}
             That is a global phase, so every probability stays fixed. Such a
             state is called stationary. A superposition of two energies gains
             two different phases. Their difference grows at the rate
             (E<sub>1</sub> − E<sub>0</sub>)/ħ, and probabilities in other bases
             oscillate at that rate.
           </p>
+          <p>
+            Fig. 6 opens on the worked example: H ∝ Z, start |+⟩ and
+            t = 0.25 µs, where P(+) = 0.500 and P(0) = 0.500. Move the t
+            slider to 0.50 and P(+) reads 0.000 while P(0) is still 0.500.
+            Now predict what happens to |+⟩ under the other Hamiltonian, then
+            press H ∝ X: both curves go flat, P(+) at 1.000 and P(0) at
+            0.500, because |+⟩ is an eigenvector of X and so a stationary
+            state.
+          </p>
         </Prose>
 
-        <Figure
-          id="evolution"
-          label="Time evolution under a Hamiltonian"
-          caption="H is (ω/2)Z or (ω/2)X, with ω = 2π × 1 MHz. Solid: the probability of + when X is measured. Dashed: the probability of 0 when Z is measured. Under Z, |+⟩ turns about the z axis: P(+) falls from 1 to 0 at 0.5 µs and returns at 1 µs, while P(0) stays at 0.5. Under X, |0⟩ reaches |1⟩ at 0.5 µs."
-        >
-          <PdEvolution />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="|+⟩ under H = (ω/2)Z"
           question="H = (ω/2)Z with ω = 2π × 1 MHz (ħ = 1). Start in |+⟩. Find the state at time t, P(+) at 0.25 µs and 0.5 µs, and P(0) at any time."
@@ -588,7 +640,17 @@ export default function PostulatesChapter({ page = 0 }) {
           answer={<p>The state turns into |−⟩ at 0.5 µs and back to |+⟩ at 1 µs, while the Z probabilities never move. Energy eigenstates |0⟩ and |1⟩ would not change at all.</p>}
         />
 
+        </div>
+
         <Rail>
+          <Figure
+            id="evolution"
+            label="Time evolution under a Hamiltonian"
+            caption="H is (ω/2)Z or (ω/2)X, with ω = 2π × 1 MHz. Solid: the probability of + when X is measured. Dashed: the probability of 0 when Z is measured. Under Z, |+⟩ turns about the z axis: P(+) falls from 1 to 0 at 0.5 µs and returns at 1 µs, while P(0) stays at 0.5. A starting state that is an eigenvector of the chosen H gives two flat lines."
+          >
+            <PdEvolution />
+          </Figure>
+
           <Takeaway>
             iħ d|ψ⟩/dt = H|ψ⟩, so |ψ(t)⟩ = e<sup>−iHt/ħ</sup>|ψ(0)⟩, a unitary
             step. An energy eigenstate only gains a phase. A superposition of
@@ -606,7 +668,7 @@ export default function PostulatesChapter({ page = 0 }) {
 
         <SelfCheck
           question="A qubit starts in |0⟩ under H = (ω/2)X, ω = 2π × 1 MHz. When does it first reach |1⟩?"
-          answer="P(1) = sin²(ωt/2), which first reaches 1 when ωt/2 = π/2, at t = 0.5 µs. This is a π pulse, the Rabi oscillation of the differential equations lesson."
+          answer="P(1) = sin²(ωt/2), which first reaches 1 when ωt/2 = π/2, at t = 0.5 µs. This is a π pulse, the Rabi oscillation of Differential Equations. Check it in Fig. 6 with H ∝ X and start |0⟩."
         />
       </Part>
       )}
@@ -618,9 +680,10 @@ export default function PostulatesChapter({ page = 0 }) {
         index={7}
         eyebrow="Continuous bases"
         title="A wavefunction is a state in the position basis"
-        lede="For a particle on a line the basis is continuous, sums become integrals, and the components form a function."
+        lede="How does a particle on a line fit the rules for kets? The basis becomes continuous, sums become integrals, and the components form a function."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             A particle moving on a line has a position eigenstate |x⟩ for every
@@ -645,21 +708,19 @@ export default function PostulatesChapter({ page = 0 }) {
             This is Robertson&apos;s relation with ⟨[x, p]⟩ = iħ in every state:
             Heisenberg&apos;s uncertainty principle. A Gaussian wavefunction
             meets it with equality. The box state √2 sin(πx) on 0 ≤ x ≤ 1, the
-            lowest state of the next lesson, has Δx = 0.181 and Δp = πħ, so
+            lowest state in <LessonLink id="one_dimensional_potentials" />, has Δx = 0.181 and Δp = πħ, so
             Δx Δp = 0.568ħ.
+          </p>
+          <p>
+            Fig. 7 opens on the box state with a = 0 and b = 0.25: the shaded
+            area reads 0.091, the first answer of the worked example. Before
+            you move the sliders, guess whether the middle half holds more or
+            less than half the probability, then set a to 0.25 and b to 0.75
+            and read it. The readout also gives Δx = 0.181 and Δp = 3.14ħ, a
+            product of 0.568ħ, above the floor of ħ/2.
           </p>
         </Prose>
 
-        <Figure
-          id="wavefunction"
-          label="A wavefunction and its probability density"
-          caption="The curve is |ψ(x)|² on 0 ≤ x ≤ 1. The shaded area between a and b is the probability of finding the particle there. Box state: P(0 to 0.25) = 0.091 and P(0.25 to 0.75) = 0.818. The Gaussian of width σ = 0.1 has Δx Δp = 0.5ħ exactly; the box state has 0.568ħ."
-        >
-          <PdWavefunction />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Where is the particle in the box?"
           question="ψ(x) = √2 sin(πx) for 0 ≤ x ≤ 1, zero outside. Find the probability that the particle is in the first quarter, 0 ≤ x ≤ 0.25, and in the middle half."
@@ -672,7 +733,17 @@ export default function PostulatesChapter({ page = 0 }) {
           answer={<p>About 9% in the first quarter and 82% in the middle half: the particle is most likely near the centre, where |ψ|² peaks at 2.</p>}
         />
 
+        </div>
+
         <Rail>
+          <Figure
+            id="wavefunction"
+            label="A wavefunction and its probability density"
+            caption="The curve is |ψ(x)|² on 0 ≤ x ≤ 1. Move the a and b sliders: the shaded area between them is the probability of finding the particle there. Box state: P(0 to 0.25) = 0.091 and P(0.25 to 0.75) = 0.818, with Δx Δp = 0.568ħ. After the self check, choose the Gaussian and compare its product with the box state's."
+          >
+            <PdWavefunction />
+          </Figure>
+
           <Takeaway>
             ψ(x) = ⟨x|ψ⟩. |ψ(x)|² is a probability density whose integral is 1.
             [x, p] = iħ, so Δx Δp ≥ ħ/2 in every state.
@@ -699,9 +770,10 @@ export default function PostulatesChapter({ page = 0 }) {
         index={8}
         eyebrow="Postulate 5: composite systems"
         title="Two systems together live in the tensor product"
-        lede="Combining systems multiplies dimensions, and measuring one part changes the state of the other."
+        lede="How do you describe two systems at once? Their spaces combine, dimensions multiply, and measuring one part can change what the other will show."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             <strong>Postulate 5.</strong> The state space of two systems taken
@@ -718,25 +790,26 @@ export default function PostulatesChapter({ page = 0 }) {
           <p>
             In the Z basis this means: keep the amplitudes whose left bit is a,
             and add their squared sizes. The state after keeps only those
-            amplitudes, rescaled. If the two systems are entangled, this changes
+            amplitudes, rescaled. If the two systems are entangled, which{' '}
+            <LessonLink id="entanglement" /> takes up in full, this changes
             what the right system will show.
           </p>
           <p>
             Nielsen and Chuang list four postulates: they fold observables into
             the measurement postulate. The content is the same.
           </p>
+          <p>
+            Fig. 8 opens on the worked example&apos;s state with the left
+            qubit reading 0: the kept rows |00⟩ and |01⟩ add to
+            p(left = 0) = 0.667, and the right qubit is left in
+            (0.707, 0.707), which is |+⟩. Press left reads 1 and it is left
+            in (1.000, 0.000) instead. Now predict for |+⟩|0⟩: does the state
+            left on the right depend on the left result? Choose it and press
+            both results: each leaves (1.000, 0.000), because a product state
+            carries no correlation.
+          </p>
         </Prose>
 
-        <Figure
-          id="composite"
-          label="Measuring one part of two qubits"
-          caption="The four amplitudes of the chosen state, left bit first. Choose the left qubit's result: the highlighted rows are the ones kept. Their squared sizes add to the probability, and their amplitudes, rescaled, are the right qubit's state. For (|00⟩ + |01⟩ + |10⟩)/√3, left = 0 has probability 0.667 and leaves the right qubit in |+⟩."
-        >
-          <PdComposite />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Measuring the left qubit"
           question="|ψ⟩ = (|00⟩ + |01⟩ + |10⟩)/√3. The left qubit is measured in Z. Find both probabilities and the right qubit's state after each."
@@ -748,7 +821,17 @@ export default function PostulatesChapter({ page = 0 }) {
           answer={<p>0 with 2/3, leaving |+⟩; 1 with 1/3, leaving |0⟩. Which state the right qubit is in depends on the left result: the pair is entangled.</p>}
         />
 
+        </div>
+
         <Rail>
+          <Figure
+            id="composite"
+            label="Measuring one part of two qubits"
+            caption="The four amplitudes of the chosen state, left bit first. Choose the left qubit's result: the highlighted rows are the ones kept. Their squared sizes add to the probability, and their amplitudes, rescaled, are the right qubit's state. For (|00⟩ + |01⟩ + |10⟩)/√3, left = 0 has probability 0.667 and leaves the right qubit in |+⟩."
+          >
+            <PdComposite />
+          </Figure>
+
           <Takeaway>
             A composite system lives in the tensor product, and dimensions
             multiply. Measuring one part uses P<sub>a</sub> ⊗ I, and the other
@@ -775,8 +858,8 @@ export default function PostulatesChapter({ page = 0 }) {
         id="part-recap"
         index={9}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
-        lede="Eight claims, each next to the example or the figure that supports it."
+        title="Every claim, and what it rests on"
+        lede="Which example backs each rule? Eight claims, each next to the example or the figure that supports it."
       >
         <Split>
         <div className="fig-nm-recap">

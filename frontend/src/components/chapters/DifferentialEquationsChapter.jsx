@@ -65,7 +65,7 @@ const RECAP = [
   { claim: 'Euler\'s step has an error that halves when h halves. RK4\'s error falls sixteen times.', rests: 'Euler at h = 0.1 misses e⁻¹ by 0.019; RK4 by 3 × 10⁻⁷ (Fig. 3).' },
   { claim: 'x\'\' + ω0²x = 0 has the solution C cos(ω0t − φ). The two initial values fix C and φ.', rests: 'x(0) = 3, v(0) = 8, ω0 = 2 give C = 5 and φ = 53.1° (Fig. 4).' },
   { claim: 'Damping γ splits the motion into three regimes at γ = 2ω0. The quality factor Q = ω0/γ counts how long it rings.', rests: 'The roots of r² + γr + ω0² = 0. ω0 = 10 gives critical damping at γ = 20 (Fig. 5).' },
-  { claim: 'A drive at ω gives a steady oscillation whose amplitude peaks at ω0, Q times the static value, with a 90° lag and a width of γ.', rests: 'A = f/√((ω0² − ω²)² + γ²ω²). ω0 = 10, γ = 1 give a peak 10 times the static amplitude (Fig. 6).' },
+  { claim: 'A drive at ω gives a steady oscillation whose amplitude peaks near ω0. At ω0 it is Q times the static value, with a 90° lag, and the resonance is γ wide.', rests: 'A = f/√((ω0² − ω²)² + γ²ω²). ω0 = 10, γ = 1 give a peak 10 times the static amplitude (Fig. 6).' },
   { claim: 'Resonators, ring-down measurements and qubit driving are these same equations.', rests: 'A 7 GHz resonator with a 1 MHz linewidth has Q = 7,000. A 10 MHz Rabi drive flips a qubit in 50 ns (Fig. 7).' },
 ]
 
@@ -107,9 +107,10 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
         index={1}
         eyebrow="What an ODE is"
         title="An equation for a rate of change"
-        lede="A differential equation does not give the answer directly. It gives a rule for how the answer changes."
+        lede="If an equation tells you only how fast something changes, how do you get the thing itself? A differential equation gives a rule for how the answer changes, and one starting value turns that rule into one answer."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Let x(t) be a quantity that depends on time t: a position, a
@@ -146,18 +147,21 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
             value. A second-order ODE, which contains d²x/dt², needs two:
             the starting position and the starting velocity.
           </p>
+          <p>
+            Fig. 1 draws this rule as dashes, with τ = 1, and opens at
+            x(0) = 1.50. Before you read it, guess whether x at t = τ is
+            above or below 1, and by how much. The readout says 0.55: about
+            0.368 of the start, as it is for every starting value. Now move
+            the x(0) slider to −1.00. The bold curve starts below the axis
+            and climbs towards it, reaching −0.37 at t = τ. Notice that no two
+            curves ever cross: each starting value picks its own solution.
+          </p>
+          <p>
+            Every equation in this lesson is an initial value problem like
+            this one, and so is the driven qubit in part 07.
+          </p>
         </Prose>
 
-        <Figure
-          id="slope"
-          label="A direction field and one solution"
-          caption="Each dash has the slope dx/dt = −x/τ that the equation requires at its point: steep and downward high up, flat on the axis, steep and upward low down. The faint curves are solutions from other starting values. Drag x(0): the cyan curve is the one solution that starts there, and it follows the dashes."
-        >
-          <DeSlopeField />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Checking a solution"
           question="Show that x(t) = 5 exp(−2t) solves the initial value problem dx/dt = −2x, x(0) = 5. Then check that x(t) = exp(−t) solves x'' + 3x' + 2x = 0, and say its order."
@@ -169,8 +173,17 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
           ]}
           answer={<p>Both are solutions. The second equation contains x&apos;&apos;, so it is second order, and an initial value problem for it would need both x(0) and x&apos;(0).</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="slope"
+            label="A direction field and one solution"
+            caption="Each dash has the slope dx/dt = −x/τ that the equation requires at its point: steep and downward high up, flat on the axis, steep and upward low down. The faint curves are solutions from other starting values. Move the x(0) slider: the bold curve is the one solution that starts there, and it follows the dashes."
+          >
+            <DeSlopeField />
+          </Figure>
+
           <Takeaway>
             An ODE relates a function to its derivatives. Its order is the
             highest derivative. A first-order initial value problem needs one
@@ -197,10 +210,11 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
         id="part-decay"
         index={2}
         eyebrow="First order"
-        title="Exponential decay, and how long a qubit stays excited"
-        lede="The simplest ODE is also one of the most measured: a rate of loss proportional to what is left."
+        title="Exponential decay, and a qubit's T1"
+        lede="A qubit in |1⟩ loses its energy at a rate proportional to the chance it still has it. How long does it stay excited? The simplest ODE answers, and its time constant is the qubit's T1."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Solve dx/dt = −x/τ by separation of variables. Move every x to
@@ -227,18 +241,16 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
             To measure T1, prepare |1⟩, wait t, measure, repeat for many t,
             and fit this exponential to the results.
           </p>
+          <p>
+            Fig. 2 opens on the worked example below: T1 = 100 µs and a wait
+            of 50 µs. Predict P1 before you look, then read it: 0.607. Slide
+            the wait to 100 µs, onto the T1 line, and P1 reads 0.368. Now set
+            T1 to 50 µs and watch the half time: it drops from 69.3 µs to
+            34.7 µs. The curve keeps its shape; a shorter T1 squeezes it
+            towards the start.
+          </p>
         </Prose>
 
-        <Figure
-          id="decay"
-          label="Energy relaxation of a qubit"
-          caption="The curve is P1(t) = exp(−t/T1), the chance a qubit prepared in |1⟩ is still in |1⟩ after waiting t. The dashed lines mark t = T1, where P1 = 0.368, and the half time T1 ln 2, where P1 = 0.5. Drag T1: the shape stays the same, only the time axis stretches. Drag the wait t to read P1."
-        >
-          <DeDecay />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="A qubit with T1 = 100 µs"
           question="A qubit has T1 = 100 µs. What is the chance it is still in |1⟩ after 50 µs? When is the chance one half? What is left after 300 µs?"
@@ -249,8 +261,17 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
           ]}
           answer={<p>0.607 after 50 µs, one half after 69.3 µs, and only 5% after 300 µs. A computation on this qubit must finish in a small fraction of T1.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="decay"
+            label="Energy relaxation of a qubit"
+            caption="The curve is P1(t) = exp(−t/T1), the chance a qubit prepared in |1⟩ is still in |1⟩ after waiting t. The dashed lines mark t = T1, where P1 = 0.368, and the half time T1 ln 2, where P1 = 0.5. Move T1: the curve keeps its shape and stretches along the time axis. Move the wait t to read P1."
+          >
+            <DeDecay />
+          </Figure>
+
           <Takeaway>
             dx/dt = −x/τ gives x(0) exp(−t/τ). After τ, 0.368 is left; after
             τ ln 2, one half. A qubit&apos;s T1 is this τ.
@@ -279,9 +300,10 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
         index={3}
         eyebrow="Numerical steps"
         title="When there is no formula, take small steps"
-        lede="Most ODEs met in practice have no closed-form solution. A computer solves them by stepping forward in time."
+        lede="Most ODEs met in practice have no closed-form solution. How does a computer solve them anyway? It steps forward in time, and the size of the step decides how wrong it is."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             An ODE dx/dt = F(t, x) tells you the slope at the point where you
@@ -312,18 +334,18 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
             velocity v: dx/dt = v and dv/dt = −ω<sub>0</sub>²x. The lab steps
             the oscillator this way.
           </p>
+          <p>
+            Fig. 3 opens on Euler with h = 0.5, the two steps worked below:
+            x(1) reads 0.2500 against the exact 0.3679, an error of 0.1179.
+            Before you press 0.25, guess the new error. It reads 0.0515,
+            a little under half. Press 0.1 and then 0.05 and the error goes
+            0.0192, 0.0094: closer and closer to halving each time, as a
+            first-order method should. Now choose RK4 and step through the
+            same chips. At h = 0.1 the error is 3.3e-7, and at 0.05 it is
+            2.0e-8, about sixteen times smaller, as h⁴ predicts.
+          </p>
         </Prose>
 
-        <Figure
-          id="stepper"
-          label="Euler and RK4 on dx/dt = −x"
-          caption="The line is the exact solution exp(−t), starting at 1. The dots are a numerical solution with step h. Choose h = 0.5 with Euler: two steps land at 0.25, well below the exact 0.368. Make h smaller and the dots move onto the line. Switch to RK4: even h = 0.5 lands within 0.0003."
-        >
-          <DeStepper />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Two Euler steps by hand"
           question="Use Euler's method with h = 0.5 to solve dx/dt = −x, x(0) = 1, up to t = 1. Compare with the exact value, then with h = 0.1 and h = 0.05."
@@ -335,8 +357,17 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
           ]}
           answer={<p>Halving h from 0.1 to 0.05 about halves the error, as a first-order method should. RK4 at h = 0.1 has an error of 3 × 10⁻⁷.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="stepper"
+            label="Euler and RK4 on dx/dt = −x"
+            caption="The line is the exact solution exp(−t), starting at 1. The dots are a numerical solution with step h. Choose h = 0.5 with Euler: two steps land at 0.25, well below the exact 0.368. Make h smaller and the dots move onto the line. Switch to RK4: even h = 0.5 lands within 0.0003."
+          >
+            <DeStepper />
+          </Figure>
+
           <Takeaway>
             Euler: x + h × slope, error proportional to h. RK4: four slopes a
             step, error proportional to h⁴. A second-order ODE is stepped as
@@ -364,9 +395,10 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
         index={4}
         eyebrow="The free oscillator"
         title="Two starting values fix an oscillation"
-        lede="A restoring force proportional to displacement gives the most important second-order ODE in physics."
+        lede="A spring pulls back harder the further you stretch it. What motion does that give, and what decides how big it is? The answer is the most important second-order ODE in physics."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             A mass m on a spring of stiffness k feels a force −kx. Newton&apos;s
@@ -386,7 +418,7 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
             e<sup>±iω₀t</sup> = cos ω<sub>0</sub>t ± i sin ω<sub>0</sub>t, so
             the real solutions are combinations of cos and sin:
           </p>
-          <MathText value="x(t) = A\cos\omega_0 t + B\sin\omega_0 t = C\cos(\omega_0 t - \varphi)" display />
+          <MathText value="\begin{aligned} x(t) &= A\cos\omega_0 t + B\sin\omega_0 t \\ &= C\cos(\omega_0 t - \varphi) \end{aligned}" display />
           <p>
             The two initial values fix the two constants: A = x(0) and
             B = v(0)/ω<sub>0</sub>, where v is the velocity. The amplitude is
@@ -395,21 +427,24 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
           </p>
           <p>
             The energy per unit mass, ½v² + ½ω<sub>0</sub>²x², stays constant
-            and equals ½ω<sub>0</sub>²C². Plotting x against v/ω<sub>0</sub>
+            and equals ½ω<sub>0</sub>²C². Plotting x against v/ω<sub>0</sub>{' '}
             therefore draws a circle of radius C.
+          </p>
+          <p>
+            Fig. 4 opens on the worked example below: x(0) = 3 and v(0) = 8,
+            so the amplitude reads 5.00 and the phase 53.1°. Before you move
+            anything, predict what setting v(0) to 0 does to the phase. Then
+            do it: the line from the centre lies flat along the x axis, the
+            phase reads 0.0° and the amplitude 3.00. Set x(0) to −3 and the
+            phase flips to 180.0°. Through all of it the period stays at
+            3.14 s, because it depends only on ω<sub>0</sub>.
+          </p>
+          <p>
+            The resonators and the qubit drive in part 07 start from this
+            equation.
           </p>
         </Prose>
 
-        <Figure
-          id="free"
-          label="A free oscillation and its circle"
-          caption="Left: x(t) over two periods. Right: the same motion as the point (x, v/ω0), which goes round a circle of radius C. Drag x(0) and v(0): the starting point moves, the circle's radius is the amplitude C, and the angle of the cyan line is the phase φ. The period does not change, because it depends only on ω0 = 2 rad/s."
-        >
-          <DeFreeOscillator />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Amplitude and phase from the start"
           question="An oscillator with ω0 = 2 rad/s starts at x(0) = 3 with velocity v(0) = 8. Find its amplitude, phase, period and energy per unit mass."
@@ -421,8 +456,17 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
           ]}
           answer={<p>x(t) = 5 cos(2t − 53.1°). It swings between −5 and +5 every 3.14 s, whatever the starting values, because the period depends only on ω0.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="free"
+            label="A free oscillation and its circle"
+            caption="Left: x(t) over two periods. Right: the same motion as the point (x, v/ω0), which goes round a circle of radius C. Move the x(0) and v(0) sliders: the starting point moves, the circle's radius is the amplitude C, and the angle of the line from the centre is the phase φ. The period does not change, because it depends only on ω0 = 2 rad/s."
+          >
+            <DeFreeOscillator />
+          </Figure>
+
           <Takeaway>
             x&apos;&apos; + ω0²x = 0 gives C cos(ω0t − φ). A = x(0),
             B = v(0)/ω0, C = √(A² + B²). The period 2π/ω0 does not depend on
@@ -449,10 +493,11 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
         id="part-damped"
         index={5}
         eyebrow="Damping"
-        title="Friction, three regimes, and the quality factor"
-        lede="Add a force that opposes the velocity and the oscillation dies away. How it dies depends on one comparison."
+        title="Damping: three regimes and the Q factor"
+        lede="Add friction and the swing dies away. Does more friction always stop it sooner? How it dies depends on one comparison."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Friction or electrical resistance adds a force proportional to
@@ -464,7 +509,7 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
             Try x = e<sup>rt</sup> again. It works when r solves the
             characteristic equation, an ordinary quadratic:
           </p>
-          <MathText value="r^2 + \gamma r + \omega_0^2 = 0, \qquad r = -\frac{\gamma}{2} \pm \sqrt{\frac{\gamma^2}{4} - \omega_0^2}" display />
+          <MathText value="\begin{gathered} r^2 + \gamma r + \omega_0^2 = 0 \\ r = -\frac{\gamma}{2} \pm \sqrt{\frac{\gamma^2}{4} - \omega_0^2} \end{gathered}" display />
           <p>
             The sign under the square root decides the motion:
           </p>
@@ -480,18 +525,20 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
             swings in each energy time constant 1/γ. A high Q means a long,
             clean ring.
           </p>
+          <p>
+            Fig. 5 opens on the first case worked below, γ = 1: the regime
+            reads Underdamped, the roots −0.50 ± 9.99i and Q 10.00. Before you
+            move the γ slider, predict which γ brings x back to 0 fastest
+            without crossing it. Slide to 20: Critically damped, both roots
+            −10.00. Go on to 25: Overdamped, roots −5.00 and −20.00, and the
+            curve takes longer to come back than it did at 20.
+          </p>
+          <p>
+            A readout resonator in part 07 is this equation, with γ written
+            κ.
+          </p>
         </Prose>
 
-        <Figure
-          id="damping"
-          label="Three regimes of damping"
-          caption="ω0 = 10 rad/s, released from x = 1 at rest. Drag γ. Below 20 the motion rings inside the dashed envelope ±exp(−γt/2), and the roots are complex. At γ = 20 the two roots meet and the motion returns fastest without crossing zero. Above 20 the roots are real and the return is slower."
-        >
-          <DeDamping />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Roots and regimes for ω0 = 10"
           question="For x'' + γx' + 100x = 0, find the roots and Q for γ = 1, the critical γ, and the roots for γ = 25."
@@ -503,8 +550,17 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
           ]}
           answer={<p>γ = 1 rings at 9.987 rad/s with Q = 10. γ = 20 is critical. γ = 25 decays as a mix of exp(−5t) and exp(−20t), and the slow root, −5, sets how long it takes.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="damping"
+            label="Three regimes of damping"
+            caption="ω0 = 10 rad/s, released from x = 1 at rest. Move γ. Below 20 the motion rings inside the dashed envelope ±exp(−γt/2), and the roots are complex. At γ = 20 the two roots meet and the motion returns fastest without crossing zero. Above 20 the roots are real and the return is slower."
+          >
+            <DeDamping />
+          </Figure>
+
           <Takeaway>
             r² + γr + ω0² = 0. γ &lt; 2ω0 rings, γ = 2ω0 is critical,
             γ &gt; 2ω0 creeps. Q = ω0/γ; energy decays as exp(−γt).
@@ -530,10 +586,11 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
         id="part-driven"
         index={6}
         eyebrow="Driving and resonance"
-        title="Push at the right frequency and the response is Q times larger"
-        lede="An oscillating force keeps the motion going. After a while the oscillator moves at the drive's frequency, and how much it moves depends on how close that is to ω0."
+        title="Drive at resonance, get Q times the response"
+        lede="Push an oscillator back and forth. How big does the motion get, and why does the push frequency matter so much? After a while it moves at the drive's frequency, and how much it moves depends on how close that is to ω0."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Add a drive: a force f cos ωt per unit mass, with drive frequency
@@ -547,7 +604,7 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
             the transient. What remains is the steady state, an oscillation at
             the drive frequency that lags the drive by an angle δ:
           </p>
-          <MathText value="x_{\text{ss}}(t) = A\cos(\omega t - \delta), \qquad A = \frac{f}{\sqrt{(\omega_0^2 - \omega^2)^2 + \gamma^2\omega^2}}" display />
+          <MathText value="\begin{gathered} x_{\text{ss}}(t) = A\cos(\omega t - \delta) \\ A = \frac{f}{\sqrt{(\omega_0^2 - \omega^2)^2 + \gamma^2\omega^2}} \end{gathered}" display />
           <p>
             The lag satisfies tan δ = γω/(ω<sub>0</sub>² − ω²). Three cases
             show the shape:
@@ -564,18 +621,21 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
             Q = ω<sub>0</sub>/γ is also the resonance frequency divided by
             its width.
           </p>
+          <p>
+            Fig. 6 opens on the worked example below: γ = 1 and a drive at
+            ω = 10. A / static reads 10.00, the lag 90°, Q 10.0 and the width
+            1.0 rad/s. Before you move ω to 12, guess how much of the peak is
+            left. It reads 2.19, and the lag is already 165°: just 2 rad/s
+            off resonance the response has fallen to under a quarter and swung almost
+            opposite to the drive. Put ω back to 10 and raise γ to 2. The
+            peak drops to 5.00 and the band widens to 2.0 rad/s.
+          </p>
+          <p>
+            Sweeping a drive across a readout resonator and reading this curve
+            is one of the two ways part 07 measures its linewidth.
+          </p>
         </Prose>
 
-        <Figure
-          id="resonance"
-          label="Resonance: amplitude and lag against drive frequency"
-          caption="ω0 = 10 rad/s. Top: the steady amplitude A divided by the static amplitude, so it starts at 1 and peaks near ω0 at Q. The shaded band is the half-power width, γ wide. Bottom: the lag δ, rising from 0° through 90° at ω0 to nearly 180°. Lower γ: the peak grows taller and narrower and the lag switches more sharply."
-        >
-          <DeResonance />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="A resonance with Q = 10"
           question="An oscillator has ω0 = 10 rad/s, γ = 1 and is driven with f = 1. Find the static amplitude, the amplitude and lag at ω = ω0, and the two half-power frequencies."
@@ -587,8 +647,17 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
           ]}
           answer={<p>The response at resonance is 0.1, Q = 10 times the static 0.01, a quarter cycle behind the drive. The resonance is 1 rad/s wide, centred on 10 rad/s.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="resonance"
+            label="Resonance: amplitude and lag against drive frequency"
+            caption="ω0 = 10 rad/s. Top: the steady amplitude A divided by the static amplitude, so it starts at 1 and peaks near ω0 at about Q. The shaded band is the half-power width, γ wide. Bottom: the lag δ, rising from 0° through 90° at ω0 to nearly 180°. Lower γ: the peak grows taller and narrower and the lag switches more sharply."
+          >
+            <DeResonance />
+          </Figure>
+
           <Takeaway>
             Steady state: A = f/√((ω0² − ω²)² + γ²ω²). At ω0 it is Q times
             the static amplitude and lags by 90°. The width is γ.
@@ -615,9 +684,10 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
         index={7}
         eyebrow="In quantum hardware"
         title="Resonators, ring-downs and driving a qubit"
-        lede="The equations of this chapter are what engineers solve when they design a quantum processor."
+        lede="Where do these equations show up inside a quantum processor? In the resonators that read qubits out, and in the pulses that flip them."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             An LC circuit is an inductor L joined to a capacitor C. The
@@ -651,18 +721,17 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
             never fully. The largest value, Ω²/(Ω² + Δ²), traces a resonance
             curve of width 2Ω.
           </p>
+          <p>
+            Fig. 7 opens on resonance, Δ / Ω = 0.00: Largest P1 reads 1.00,
+            and the curve first touches 1 at 50 ns, the π pulse in the worked
+            example below. Before you move the slider to 2.00, guess the new
+            top. It reads 0.20, one in five, and the oscillation runs at
+            22.4 MHz instead of 10.0. At 3.00 the top is only 0.10. A detuned
+            drive never finishes the flip, which is why pulses are calibrated
+            on resonance.
+          </p>
         </Prose>
 
-        <Figure
-          id="rabi"
-          label="Rabi oscillations of a driven qubit"
-          caption="The qubit is driven with Ω/2π = 10 MHz. The curve is P1(t), the chance of finding it in |1⟩ after driving for t. On resonance it reaches 1 at 50 ns, the π pulse. Drag the detuning Δ: the oscillation speeds up and its top, the dashed line, drops to Ω²/(Ω² + Δ²), which is 0.5 at Δ = Ω."
-        >
-          <DeRabi />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="A resonator and a π pulse"
           question="An LC resonator has L = 1 nH and C = 0.5 pF. A readout resonator at 7 GHz has κ/2π = 1 MHz. A qubit is driven with Ω/2π = 10 MHz. Find the LC frequency, the readout Q and energy lifetime, and the π pulse time."
@@ -674,8 +743,17 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
           ]}
           answer={<p>The LC circuit rings at 7.12 GHz. The readout resonator has Q = 7,000 and empties in about 159 ns. A 10 MHz drive flips the qubit in 50 ns.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="rabi"
+            label="Rabi oscillations of a driven qubit"
+            caption="The qubit is driven with Ω/2π = 10 MHz. The curve is P1(t), the chance of finding it in |1⟩ after driving for t. On resonance it reaches 1 at 50 ns, the π pulse. Move the detuning slider: the oscillation speeds up and its top, the dashed line, drops to Ω²/(Ω² + Δ²), which is 0.5 at Δ = Ω."
+          >
+            <DeRabi />
+          </Figure>
+
           <Takeaway>
             LC: ω0 = 1/√(LC). A resonator&apos;s Q is its frequency over its
             linewidth κ. A driven qubit follows Rabi&apos;s formula; a π pulse
@@ -704,8 +782,8 @@ export default function DifferentialEquationsChapter({ page = 0 }) {
         id="part-recap"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
-        lede="Seven claims, each next to the rule or the figure that supports it."
+        title="Every claim, and what it rests on"
+        lede="Could you defend each of these seven claims? Each sits next to the rule or the figure that supports it."
       >
         <Split>
         <div className="fig-nm-recap">

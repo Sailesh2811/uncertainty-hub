@@ -115,7 +115,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
         index={1}
         eyebrow="Why a ket is not enough"
         title="A ket cannot say what you do not know"
-        lede="A ket is a complete description of a qubit you prepared on purpose. A machine that might have prepared either of two states needs a different kind of description."
+        lede="What describes a qubit when you do not know which state the machine prepared? A ket cannot: the qubit is in one definite state, and the doubt is about which one."
       >
         <Split>
         <Prose>
@@ -145,8 +145,15 @@ export default function DensityMatricesChapter({ page = 0 }) {
             corners) are products of different amplitudes, so they carry the
             relative phase between |0⟩ and |1⟩.
           </p>
+          <p>
+            Fig. 1 opens on |+⟩ at θ = 90°, φ = 0, where every cell reads 0.50.
+            Before you drag φ, predict which cells move: the two diagonal cells,
+            P(0) and P(1), or the two corners. Drag it and watch only the corners
+            turn while 0.50 stays fixed on the diagonal.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="outer"
           label="The density matrix of a pure state"
@@ -154,9 +161,15 @@ export default function DensityMatricesChapter({ page = 0 }) {
         >
           <DmOuterProduct />
         </Figure>
+
+          <Takeaway>
+            The density matrix of a pure state is ρ = |ψ⟩⟨ψ|. Its diagonal is the
+            list of Born probabilities. Its off-diagonal entries carry the
+            relative phases.
+          </Takeaway>
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="The density matrix of |+⟩"
           question="Write |+⟩⟨+|, where |+⟩ = (|0⟩ + |1⟩)/√2."
@@ -167,15 +180,6 @@ export default function DensityMatricesChapter({ page = 0 }) {
           ]}
           answer={<p>|+⟩⟨+| has every entry equal to 1/2. Compare |0⟩⟨0|, which has a 1 in the top left and zeros elsewhere.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            The density matrix of a pure state is ρ = |ψ⟩⟨ψ|. Its diagonal is the
-            list of Born probabilities. Its off-diagonal entries carry the
-            relative phases.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <SelfCheck
           question={<>What is |1⟩⟨1|? And why does the density matrix of e<sup>iγ</sup>|ψ⟩ equal that of |ψ⟩ for any γ?</>}
@@ -191,7 +195,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
         index={2}
         eyebrow="Mixtures"
         title="A mixture is a weighted sum of outer products"
-        lede="A recipe that prepares |ψ₁⟩ with probability p₁, |ψ₂⟩ with probability p₂, and so on, has one density matrix: the same weighted average, taken entry by entry."
+        lede="How do you write one matrix for a machine that prepares several states at random? Average their outer products, each weighted by how often it is prepared."
       >
         <Split>
         <Prose>
@@ -219,8 +223,15 @@ export default function DensityMatricesChapter({ page = 0 }) {
             ρ₁₀ is the complex conjugate of ρ₀₁. And no outcome gets a negative
             probability, which part 06 turns into a test.
           </p>
+          <p>
+            Fig. 2 opens on |0⟩ and |+⟩ at w = 0.75, the worked example below:
+            read 0.875 and 0.125 off the grid. Now switch the pair to |+⟩ and
+            |−⟩ and slide w toward 0.50. Predict the corners first: they shrink
+            to 0 while the diagonal holds at 0.50 each.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="mix"
           label="Two states and the matrix of their mixture"
@@ -228,22 +239,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
         >
           <DmEnsembleMixer />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Mixing |0⟩ and |+⟩"
-          question="A machine prepares |0⟩ with probability 3/4 and |+⟩ with probability 1/4. Write ρ, and read P(0) off it."
-          steps={[
-            { do: '|0⟩⟨0| has 1 top left and zeros elsewhere. |+⟩⟨+| has 1/2 in every entry.', why: 'From part 01.' },
-            { do: 'Top left: 3/4 × 1 + 1/4 × 1/2 = 0.875. Bottom right: 3/4 × 0 + 1/4 × 1/2 = 0.125.', why: 'Each entry is the weighted average of the same entry.' },
-            { do: 'Both corners: 3/4 × 0 + 1/4 × 1/2 = 0.125.', why: 'Only |+⟩ contributes a coherence.' },
-            { do: 'P(0) is the top left entry, 0.875.', why: 'A population is the Z-basis probability, already averaged over the recipe.' },
-          ]}
-          answer={<p>ρ has 0.875 and 0.125 on the diagonal and 0.125 in both corners. The trace is 1, as it must be. Set w = 0.75 on |0⟩ and |+⟩ in Fig. 2 to see the same matrix.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             A mixture is ρ = Σ pᵢ |ψᵢ⟩⟨ψᵢ|. Populations on the diagonal give
             Z-basis probabilities. Coherences off the diagonal can cancel when
@@ -256,6 +252,18 @@ export default function DensityMatricesChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Mixing |0⟩ and |+⟩"
+          question="A machine prepares |0⟩ with probability 3/4 and |+⟩ with probability 1/4. Write ρ, and read P(0) off it."
+          steps={[
+            { do: '|0⟩⟨0| has 1 top left and zeros elsewhere. |+⟩⟨+| has 1/2 in every entry.', why: 'From part 01.' },
+            { do: 'Top left: 3/4 × 1 + 1/4 × 1/2 = 0.875. Bottom right: 3/4 × 0 + 1/4 × 1/2 = 0.125.', why: 'Each entry is the weighted average of the same entry.' },
+            { do: 'Both corners: 3/4 × 0 + 1/4 × 1/2 = 0.125.', why: 'Only |+⟩ contributes a coherence.' },
+            { do: 'P(0) is the top left entry, 0.875.', why: 'A population is the Z-basis probability, already averaged over the recipe.' },
+          ]}
+          answer={<p>ρ has 0.875 and 0.125 on the diagonal and 0.125 in both corners. The trace is 1, as it must be. Set w = 0.75 on |0⟩ and |+⟩ in Fig. 2 to see the same matrix.</p>}
+        />
 
         <SelfCheck
           question="Write ρ for the recipe |0⟩ with probability 1/2 and |1⟩ with probability 1/2. What is its trace?"
@@ -271,7 +279,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
         index={3}
         eyebrow="Predictions"
         title="The Born rule, read off ρ"
-        lede="Every probability the recipe could give you is a simple expression in ρ, so the matrix carries all of its predictions."
+        lede="If the recipe is lost once the qubit is made, how do you predict a measurement? Every probability turns out to be a simple expression in ρ alone."
       >
         <Split>
         <Prose>
@@ -305,8 +313,15 @@ export default function DensityMatricesChapter({ page = 0 }) {
             of part 02 and A = X it gives ⟨X⟩ = ρ₀₁ + ρ₁₀ = 0.25, which is
             P(+) − P(−) = 0.625 − 0.375.
           </p>
+          <p>
+            Fig. 3 opens on that mixture with the measurement at α = 45°. Pick a
+            preparation, then turn α and predict whether any angle can split the
+            two readouts, ⟨φ|ρ|φ⟩ from the matrix and the average over the
+            prepared states. Sweep it: they stay equal everywhere.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="measure"
           label="Two ways to get the same probability"
@@ -314,9 +329,14 @@ export default function DensityMatricesChapter({ page = 0 }) {
         >
           <DmMeasure />
         </Figure>
+
+          <Takeaway>
+            The probability of finding |φ⟩ is ⟨φ|ρ|φ⟩. It is linear in ρ, so the
+            density matrix of a recipe predicts every measurement of it.
+          </Takeaway>
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="An X measurement of the mixture"
           question="Take ρ from part 02 (|0⟩ with 3/4, |+⟩ with 1/4). What is the probability of the outcome + in the X basis?"
@@ -328,14 +348,6 @@ export default function DensityMatricesChapter({ page = 0 }) {
           ]}
           answer={<p>P(+) = 0.625 either way. The coherences add 0.125 to the answer: a matrix with the same populations and no coherence would give 0.5.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            The probability of finding |φ⟩ is ⟨φ|ρ|φ⟩. It is linear in ρ, so the
-            density matrix of a recipe predicts every measurement of it.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="Which entries of ρ does a Z measurement depend on, and which does an X measurement need?"
@@ -350,8 +362,8 @@ export default function DensityMatricesChapter({ page = 0 }) {
         id="part-recipes"
         index={4}
         eyebrow="Different recipes, one state"
-        title="If the matrices are equal, no experiment can tell the recipes apart"
-        lede="Two machines can follow different recipes and still produce qubits that behave identically in every test. The density matrix is exactly what they share."
+        title="Equal ρ means indistinguishable recipes"
+        lede="Can two machines follow different recipes and be impossible to tell apart? Yes, whenever their density matrices are equal, which is exactly what they share."
       >
         <Split>
         <Prose>
@@ -380,8 +392,16 @@ export default function DensityMatricesChapter({ page = 0 }) {
             of the z axis, because their x components cancel and their z
             components are both cos 60° = 1/2.
           </p>
+          <p>
+            Fig. 4 opens on two recipes that share one matrix, measured at
+            θ = 90°. Each card shows its recipe's matrix and its + probability
+            along the direction you aim. Before you move anything, predict
+            whether any direction can split the two bars, then aim it anywhere:
+            the difference stays 0.000.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="same"
           label="Different recipes, identical statistics"
@@ -389,6 +409,13 @@ export default function DensityMatricesChapter({ page = 0 }) {
         >
           <DmSameMatrix />
         </Figure>
+
+          <Takeaway>
+            Two ensembles with the same ρ give the same probabilities for every
+            measurement. The density matrix is the state; the recipe is not
+            observable.
+          </Takeaway>
+        </Rail>
         </Split>
 
         <Split lean>
@@ -402,12 +429,6 @@ export default function DensityMatricesChapter({ page = 0 }) {
         </Prose>
 
         <Rail>
-          <Takeaway>
-            Two ensembles with the same ρ give the same probabilities for every
-            measurement. The density matrix is the state; the recipe is not
-            observable.
-          </Takeaway>
-
           <Trap
             claim="An X measurement would show that a machine sends |+⟩ and |−⟩ rather than |0⟩ and |1⟩."
             truth="For both machines, X gives + half the time and − half the time. On the |+⟩ or |−⟩ machine each outcome does match the state sent, but you can only check that with the machine's record of what it sent. The counts alone are a fair coin, the same as for the |0⟩ or |1⟩ machine, and so are the counts in every other basis."
@@ -434,8 +455,8 @@ export default function DensityMatricesChapter({ page = 0 }) {
         id="part-ball"
         index={5}
         eyebrow="One qubit"
-        title="Every one-qubit ρ is a point in the Bloch ball"
-        lede="A 2 by 2 density matrix has three free real numbers. They are exactly the three components of the Bloch vector."
+        title="A one-qubit ρ is a point in the Bloch ball"
+        lede="How many numbers does a one-qubit state really need? Three, and they are exactly the three components of the Bloch vector."
       >
         <Split>
         <Prose>
@@ -476,8 +497,15 @@ export default function DensityMatricesChapter({ page = 0 }) {
             Only something outside the qubit can shorten r. That is the subject
             of the <LessonLink id="open_quantum_systems" /> lesson.
           </p>
+          <p>
+            Fig. 5 opens on r = (0.36, 0, 0.48), the worked example below. Before
+            you shorten the length, predict what happens to the corners and to
+            the diagonal, then drag it toward 0: the corners shrink while the
+            diagonal moves to 0.50 each, and the dot slides to the centre.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="ball"
           label="A Bloch vector and its density matrix"
@@ -485,9 +513,15 @@ export default function DensityMatricesChapter({ page = 0 }) {
         >
           <DmBlochBall />
         </Figure>
+
+          <Takeaway>
+            One qubit: ρ = (I + xX + yY + zZ)/2 with |r| at most 1. Pure states
+            are on the sphere, mixtures inside, I/2 at the centre. Purity is
+            (1 + |r|²)/2.
+          </Takeaway>
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="From a Bloch vector to ρ"
           question="Write ρ for r = (0.36, 0, 0.48), and compute its purity."
@@ -499,15 +533,6 @@ export default function DensityMatricesChapter({ page = 0 }) {
           ]}
           answer={<p>ρ has 0.74 and 0.26 on the diagonal and 0.18 in both corners, with purity 0.68. Check directly: Tr ρ² = 0.74² + 0.26² + 2 × 0.18² = 0.5476 + 0.0676 + 0.0648 = 0.68.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            One qubit: ρ = (I + xX + yY + zZ)/2 with |r| at most 1. Pure states
-            are on the sphere, mixtures inside, I/2 at the centre. Purity is
-            (1 + |r|²)/2.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="What is the Bloch vector of the mixture from part 02, with ρ₀₀ = 0.875 and both corners 0.125?"
@@ -523,7 +548,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
         index={6}
         eyebrow="What makes a matrix a state"
         title="The eigenvalues of ρ are probabilities"
-        lede="Not every Hermitian matrix with trace 1 is a state. The test is its eigenvalues, and they also give every ρ a recipe of its own."
+        lede="Which Hermitian, trace-1 matrices actually describe a state? The ones with no negative eigenvalue, and those eigenvalues double as a recipe."
       >
         <Split>
         <Prose>
@@ -552,8 +577,14 @@ export default function DensityMatricesChapter({ page = 0 }) {
             through r. A Bloch vector longer than 1 makes the second eigenvalue
             negative, which is why the ball stops at the sphere.
           </p>
+          <p>
+            Fig. 6 opens at length 0.6, where the bars read 0.8 and 0.2. Predict
+            where the lower bar reaches zero as you drag the length out, then push
+            past 1: it crosses into red, and the matrix is no longer a state.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="eigen"
           label="Eigenvalues, and where a matrix stops being a state"
@@ -561,21 +592,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
         >
           <DmEigenOdds />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Eigenvalues of the matrix from part 05"
-          question="ρ has 0.74 and 0.26 on the diagonal and 0.18 in the corners. Find its eigenvalues."
-          steps={[
-            { do: 'Its Bloch length is |r| = 0.6.', why: 'From part 05.' },
-            { do: 'λ = (1 ± 0.6)/2, so 0.8 and 0.2.', why: 'The one-qubit formula.' },
-            { do: 'Check: they add to 1, the trace, and 0.8 × 0.2 = 0.16 = 0.74 × 0.26 − 0.18², the determinant.', why: 'The sum of eigenvalues is the trace and the product is the determinant.' },
-          ]}
-          answer={<p>The eigenvalues are 0.8 and 0.2. The same ρ is the recipe "the pure state along r with probability 0.8, the opposite pure state with probability 0.2". Its purity is 0.8² + 0.2² = 0.68, matching part 05.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             A density matrix is Hermitian, has trace 1, and has no negative
             eigenvalue. Its eigenvalues are the probabilities of a recipe of
@@ -588,6 +605,17 @@ export default function DensityMatricesChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Eigenvalues of the matrix from part 05"
+          question="ρ has 0.74 and 0.26 on the diagonal and 0.18 in the corners. Find its eigenvalues."
+          steps={[
+            { do: 'Its Bloch length is |r| = 0.6.', why: 'From part 05.' },
+            { do: 'λ = (1 ± 0.6)/2, so 0.8 and 0.2.', why: 'The one-qubit formula.' },
+            { do: 'Check: they add to 1, the trace, and 0.8 × 0.2 = 0.16 = 0.74 × 0.26 − 0.18², the determinant.', why: 'The sum of eigenvalues is the trace and the product is the determinant.' },
+          ]}
+          answer={<p>The eigenvalues are 0.8 and 0.2. The same ρ is the recipe "the pure state along r with probability 0.8, the opposite pure state with probability 0.2". Its purity is 0.8² + 0.2² = 0.68, matching part 05.</p>}
+        />
 
         <SelfCheck
           question="What are the eigenvalues of I/2, and of a pure state?"
@@ -603,7 +631,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
         index={7}
         eyebrow="Half of a pair"
         title="The state of one qubit is a partial trace"
-        lede="The Entanglement lesson said that half of a Bell pair has no state of its own. With density matrices it does have one, and it is the most mixed state there is."
+        lede="The Entanglement lesson said half of a Bell pair has no state of its own. With a density matrix it does have one, so what is it? The most mixed state there is."
       >
         <Split>
         <Prose>
@@ -631,8 +659,15 @@ export default function DensityMatricesChapter({ page = 0 }) {
             (|00⟩ + |11⟩)/√2 the answer is different, and the worked example
             below computes it.
           </p>
+          <p>
+            Fig. 7 opens on Φ+ at θ = 90°, where the pair's purity reads 1.00 and
+            qubit A's reads 0.50. Slide θ down to 0° and predict which purity
+            moves: the pair stays pure throughout, while A climbs back to 1.00 at
+            the product state.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="half"
           label="A pure pair and its mixed halves"
@@ -640,22 +675,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
         >
           <DmHalfPair />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Each half of Φ+"
-          question={<>Compute ρ<sub>A</sub>, the state of qubit A alone, for Φ+ = (|00⟩ + |11⟩)/√2.</>}
-          steps={[
-            { do: 'ρ = |Φ+⟩⟨Φ+| has 1/2 in the four corner positions (00,00), (00,11), (11,00) and (11,11), and zeros elsewhere.', why: 'The only amplitudes are 1/√2 on |00⟩ and |11⟩.' },
-            { do: 'Top left of ρA: ρ(00,00) + ρ(01,01) = 1/2 + 0 = 1/2.', why: 'a = b = 0, summed over B\'s digit.' },
-            { do: 'Bottom right of ρA: ρ(10,10) + ρ(11,11) = 0 + 1/2 = 1/2.', why: 'a = b = 1.' },
-            { do: 'Corner of ρA: ρ(00,10) + ρ(01,11) = 0 + 0 = 0.', why: 'The entry (00,11) does not count: its B digits differ.' },
-          ]}
-          answer={<p>ρ<sub>A</sub> = I/2, the centre of the Bloch ball, with purity 1/2. The pair is pure and each half is as mixed as a qubit can be. By symmetry, ρ<sub>B</sub> = I/2 too.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             The state of one qubit of a pair is ρA = TrB ρ, the partial trace.
             A product state gives pure halves. An entangled pure state gives
@@ -668,6 +688,18 @@ export default function DensityMatricesChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Each half of Φ+"
+          question={<>Compute ρ<sub>A</sub>, the state of qubit A alone, for Φ+ = (|00⟩ + |11⟩)/√2.</>}
+          steps={[
+            { do: 'ρ = |Φ+⟩⟨Φ+| has 1/2 in the four corner positions (00,00), (00,11), (11,00) and (11,11), and zeros elsewhere.', why: 'The only amplitudes are 1/√2 on |00⟩ and |11⟩.' },
+            { do: 'Top left of ρA: ρ(00,00) + ρ(01,01) = 1/2 + 0 = 1/2.', why: 'a = b = 0, summed over B\'s digit.' },
+            { do: 'Bottom right of ρA: ρ(10,10) + ρ(11,11) = 0 + 1/2 = 1/2.', why: 'a = b = 1.' },
+            { do: 'Corner of ρA: ρ(00,10) + ρ(01,11) = 0 + 0 = 0.', why: 'The entry (00,11) does not count: its B digits differ.' },
+          ]}
+          answer={<p>ρ<sub>A</sub> = I/2, the centre of the Bloch ball, with purity 1/2. The pair is pure and each half is as mixed as a qubit can be. By symmetry, ρ<sub>B</sub> = I/2 too.</p>}
+        />
 
         <SelfCheck
           question="Why can nothing done to qubit B alone change the statistics of measurements on A?"
@@ -682,7 +714,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
         id="part-claims"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Eight claims, each next to the formula or the figure that supports it."
       >
         <Split>

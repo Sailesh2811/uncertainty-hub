@@ -66,7 +66,7 @@ export default function WorkCollapse() {
             <span
               key={x}
               className={`fig-shor-tooth${alive ? ' is-alive' : ''}${y !== null && alive ? ' is-tooth' : ''}`}
-              title={`x = ${x}, a^x mod N = ${value}`}
+              title={`x = ${x}, aˣ mod N = ${value}`}
             />
           )
         })}
@@ -74,7 +74,7 @@ export default function WorkCollapse() {
       <p className="fig12-label">
         {y === null
           ? 'Every exponent from 0 to 31 is present, with equal amplitude.'
-          : `Only the exponents with a^x = ${y} survive. They are the teeth of a comb.`}
+          : `Only the exponents with aˣ = ${y} survive. They are the teeth of a comb.`}
       </p>
 
       <div className="fig12-chips" role="group" aria-label="Possible residues">

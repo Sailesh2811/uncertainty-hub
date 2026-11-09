@@ -109,8 +109,8 @@ export default function ShannonEntropyChapter({ page = 0 }) {
         id="part-surprise"
         index={1}
         eyebrow="Surprise"
-        title="A rare outcome tells you more than a common one"
-        lede="Information is measured by how unlikely the outcome was before you saw it."
+        title="A rare outcome tells you more"
+        lede="What makes one outcome more informative than another?"
       >
         <Split>
         <Prose>
@@ -137,8 +137,15 @@ export default function ShannonEntropyChapter({ page = 0 }) {
             so −log₂ is the function that makes independent surprises add.
             Base 2 fixes the unit: one bit is the surprise of one fair coin.
           </p>
+          <p>
+            Set p and q with the two sliders in Fig. 1 and read the surprise of
+            each. Before you look at the third number, predict the surprise of
+            both outcomes together at p = ¼ and q = ¼: it is 2 + 2 = 4 bits, the
+            two added, and never their product.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="surprise"
           label="Surprise against probability"
@@ -146,9 +153,19 @@ export default function ShannonEntropyChapter({ page = 0 }) {
         >
           <ShSurprise />
         </Figure>
+
+        <Takeaway>
+          Surprise = −log₂ p bits. It is 0 for a certain outcome, 1 bit for
+          a fair coin, and the surprises of independent outcomes add.
+        </Takeaway>
+
+        <Trap
+          claim="Information is about what a message means."
+          truth="Shannon's information ignores meaning. It depends only on how probable the message was. A random string of letters carries more bits than a familiar sentence of the same length."
+        />
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="Three coins, and a rare event"
           question="Three fair coins are tossed. What is the surprise of all three landing heads? What is the surprise of an outcome with probability 0.01?"
@@ -159,19 +176,6 @@ export default function ShannonEntropyChapter({ page = 0 }) {
           ]}
           answer={<p>3 bits for three heads and 6.64 bits for a one in a hundred event.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            Surprise = −log₂ p bits. It is 0 for a certain outcome, 1 bit for
-            a fair coin, and the surprises of independent outcomes add.
-          </Takeaway>
-
-          <Trap
-            claim="Information is about what a message means."
-            truth="Shannon's information ignores meaning. It depends only on how probable the message was. A random string of letters carries more bits than a familiar sentence of the same length."
-          />
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="A fair six-sided die shows a 4. What is the surprise?"
@@ -187,7 +191,7 @@ export default function ShannonEntropyChapter({ page = 0 }) {
         index={2}
         eyebrow="Entropy"
         title="Entropy is the average surprise"
-        lede="Before the outcome is known, the information you expect to receive is the mean of the surprise."
+        lede="How much information do you expect from a source before you see its output?"
       >
         <Split>
         <Prose>
@@ -214,8 +218,14 @@ export default function ShannonEntropyChapter({ page = 0 }) {
             h(0.1) = 0.469 bits: each toss is, on average, less than half as
             informative as a fair one.
           </p>
+          <p>
+            Drag p in Fig. 2 and watch the readout split h(p) into each
+            outcome's probability times its surprise. Before you slide, predict
+            which p makes the coin most uncertain: the curve peaks at p = ½.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="binary"
           label="The binary entropy h(p)"
@@ -223,9 +233,14 @@ export default function ShannonEntropyChapter({ page = 0 }) {
         >
           <ShBinary />
         </Figure>
+
+        <Takeaway>
+          H(X) = −Σ p log₂ p, the average surprise. 0 ≤ H ≤ log₂ n, with 0
+          for a certain outcome and log₂ n for n equal ones.
+        </Takeaway>
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="A source with four outcomes"
           question="A source emits a, b, c, d with probabilities ½, ¼, ⅛, ⅛. Find its entropy."
@@ -236,14 +251,6 @@ export default function ShannonEntropyChapter({ page = 0 }) {
           ]}
           answer={<p>1.75 bits, less than the 2 bits four equally likely outcomes would have.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            H(X) = −Σ p log₂ p, the average surprise. 0 ≤ H ≤ log₂ n, with 0
-            for a certain outcome and log₂ n for n equal ones.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="Can a source with 4 outcomes have an entropy of 2.5 bits?"
@@ -259,7 +266,7 @@ export default function ShannonEntropyChapter({ page = 0 }) {
         index={3}
         eyebrow="Twenty questions"
         title="Entropy counts the questions you must ask"
-        lede="Entropy has an operational meaning: the average number of yes or no questions needed to find the outcome."
+        lede="How few yes or no questions does it take, on average, to pin down the outcome?"
       >
         <Split>
         <Prose>
@@ -292,18 +299,35 @@ export default function ShannonEntropyChapter({ page = 0 }) {
             <LessonLink id="channel_coding" />, uses this to show that H is the
             limit of data compression.
           </p>
+          <p>
+            Fig. 3 opens on Halves, where the tree and H agree. Switch to Skewed
+            and read both numbers: the tree needs 1.5 questions while H is only
+            1.357 bits, because 0.1 is not a power of ½.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="tree"
           label="The best question tree"
-          caption="Each cyan dot is one yes or no question, and each box is an outcome with its probability. Halves: a takes 1 question, b 2, c and d 3, so the average is 1.75, equal to H. Skewed (0.7, 0.1, 0.1, 0.1): the tree averages 1.5 questions against H = 1.357 bits, because 0.1 is not a power of ½. Fair four: 2 questions each, 2 bits."
+          caption="Each dot on a branch is one yes or no question, and each box is an outcome with its probability. Halves: a takes 1 question, b 2, c and d 3, so the average is 1.75, equal to H. Skewed (0.7, 0.1, 0.1, 0.1): the tree averages 1.5 questions against H = 1.357 bits, because 0.1 is not a power of ½. Fair four: 2 questions each, 2 bits."
         >
           <ShTree />
         </Figure>
+
+        <Takeaway>
+          H is the least average number of yes or no questions. The best
+          tree needs L with H ≤ L &lt; H + 1, and L = H when every
+          probability is a power of ½.
+        </Takeaway>
+
+        <Trap
+          claim="Six equally likely outcomes need log₂ 6 = 2.585 questions each."
+          truth="A question count is a whole number. The best tree asks 2 questions for two of the faces and 3 for the other four, 2.667 on average. Only by asking about many rolls at once does the average per roll approach 2.585."
+        />
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="A skewed source"
           question="A source emits a with probability 0.7 and b, c, d with 0.1 each. Find H and the average number of questions of the best tree."
@@ -315,20 +339,6 @@ export default function ShannonEntropyChapter({ page = 0 }) {
           ]}
           answer={<p>H = 1.357 bits and L = 1.5 questions: within one question of H, as the bound promises.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            H is the least average number of yes or no questions. The best
-            tree needs L with H ≤ L &lt; H + 1, and L = H when every
-            probability is a power of ½.
-          </Takeaway>
-
-          <Trap
-            claim="Six equally likely outcomes need log₂ 6 = 2.585 questions each."
-            truth="A question count is a whole number. The best tree asks 2 questions for two of the faces and 3 for the other four, 2.667 on average. Only by asking about many rolls at once does the average per roll approach 2.585."
-          />
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="Could some clever strategy find the outcome of the Halves source with 1.5 questions on average?"
@@ -343,8 +353,8 @@ export default function ShannonEntropyChapter({ page = 0 }) {
         id="part-joint"
         index={4}
         eyebrow="Joint and conditional"
-        title="Two variables, and what is left once you know one"
-        lede="Entropy extends to pairs of outcomes, and to the uncertainty that remains after one of them is known."
+        title="What is left once you know the other"
+        lede="How much uncertainty about one variable is left once you know the other?"
       >
         <Split>
         <Prose>
@@ -371,8 +381,14 @@ export default function ShannonEntropyChapter({ page = 0 }) {
             Fig. 4: each day is rainy half the time, and tomorrow matches today
             80% of the time.
           </p>
+          <p>
+            Fig. 4 opens on Weather. Switch to Independent and predict H(X | Y)
+            first: when Y says nothing about X, conditioning changes nothing, so
+            it stays at H(X) = 1 bit.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="chain"
           label="The chain rule"
@@ -380,9 +396,14 @@ export default function ShannonEntropyChapter({ page = 0 }) {
         >
           <ShChain />
         </Figure>
+
+        <Takeaway>
+          H(X, Y) = H(Y) + H(X | Y). Conditioning never raises entropy on
+          average, and leaves it unchanged only for independent variables.
+        </Takeaway>
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="Rain today and tomorrow"
           question="p(rain, rain) = p(dry, dry) = 0.4 and p(rain, dry) = p(dry, rain) = 0.1. Find H(X, Y), H(Y) and H(X | Y)."
@@ -394,14 +415,6 @@ export default function ShannonEntropyChapter({ page = 0 }) {
           ]}
           answer={<p>Knowing tomorrow&apos;s weather cuts the uncertainty about today&apos;s from 1 bit to 0.722 bits.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            H(X, Y) = H(Y) + H(X | Y). Conditioning never raises entropy on
-            average, and leaves it unchanged only for independent variables.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="Y is an exact copy of X, a fair bit. What are H(X, Y) and H(X | Y)?"
@@ -416,8 +429,8 @@ export default function ShannonEntropyChapter({ page = 0 }) {
         id="part-mutual"
         index={5}
         eyebrow="Mutual information"
-        title="How much one variable tells you about another"
-        lede="Mutual information is the drop in uncertainty about X when you learn Y."
+        title="What one variable tells you about another"
+        lede="How much does learning one variable tell you about another?"
       >
         <Split>
         <Prose>
@@ -445,18 +458,34 @@ export default function ShannonEntropyChapter({ page = 0 }) {
             it can carry. The <LessonLink id="channel_coding" /> lesson proves
             that.
           </p>
+          <p>
+            Drag Flip ε in Fig. 5 and watch the middle band. Predict it at ε = 0
+            before you look: a perfect copy shares all 1 bit of H(X). At ε = 0.1
+            the band shrinks to 0.531 bits.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="venn"
           label="Mutual information of a noisy copy"
-          caption="A fair bit X is copied to Y, and the copy is flipped with probability ε. The bar is H(X, Y); the cyan middle is I(X:Y). At ε = 0 the copy is perfect and the middle is all of H(X), 1 bit. At ε = 0.1 it is 0.531 bits. At ε = 0.5, Y is a fresh coin and the middle vanishes."
+          caption="A fair bit X is copied to Y, and the copy is flipped with probability ε. The bar is H(X, Y); the middle band is I(X:Y). At ε = 0 the copy is perfect and the middle is all of H(X), 1 bit. At ε = 0.1 it is 0.531 bits. At ε = 0.5, Y is a fresh coin and the middle vanishes."
         >
           <ShVenn />
         </Figure>
+
+        <Takeaway>
+          I(X:Y) = H(X) + H(Y) − H(X, Y). It is symmetric, never negative,
+          and 0 exactly for independent variables.
+        </Takeaway>
+
+        <Trap
+          claim="A 10% error rate leaves 90% of the information."
+          truth="The loss is h(0.1) = 0.469 bits, not 0.1 bits, because the receiver does not know which bits were flipped. Each received bit carries 0.531 bits."
+        />
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="A copy flipped one time in ten"
           question="X is a fair bit and Y is X flipped with probability 0.1. Find I(X:Y)."
@@ -467,19 +496,6 @@ export default function ShannonEntropyChapter({ page = 0 }) {
           ]}
           answer={<p>Each received bit carries 0.531 bits about the sent one: a 10% error rate costs almost half the information.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            I(X:Y) = H(X) + H(Y) − H(X, Y). It is symmetric, never negative,
-            and 0 exactly for independent variables.
-          </Takeaway>
-
-          <Trap
-            claim="A 10% error rate leaves 90% of the information."
-            truth="The loss is h(0.1) = 0.469 bits, not 0.1 bits, because the receiver does not know which bits were flipped. Each received bit carries 0.531 bits."
-          />
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="X is a fair bit and Y is a second, independent fair bit. What is I(X:Y)?"
@@ -495,7 +511,7 @@ export default function ShannonEntropyChapter({ page = 0 }) {
         index={6}
         eyebrow="Relative entropy"
         title="The cost of believing the wrong distribution"
-        lede="Relative entropy measures how much a wrong model of a source costs, in bits."
+        lede="What does it cost to build your code for the wrong distribution?"
       >
         <Split>
         <Prose>
@@ -521,18 +537,29 @@ export default function ShannonEntropyChapter({ page = 0 }) {
             version, the relative entropy of two density matrices, appears in{' '}
             <LessonLink id="quantum_entropy" />.
           </p>
+          <p>
+            Fig. 6 opens on p = (0.5, 0.5) and q = (0.9, 0.1). Read the two
+            readouts: 0.737 bits one way and 0.531 the other, so the order
+            matters. Set a = b with the sliders and predict both before you look.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="relative"
           label="Relative entropy is not symmetric"
-          caption="Two distributions over two outcomes: p (dark bars) and q (cyan bars). The readout gives D(p ‖ q) and D(q ‖ p). With p = (0.5, 0.5) and q = (0.9, 0.1), D(p ‖ q) = 0.737 bits and D(q ‖ p) = 0.531 bits. Set a = b and both are 0. Set b to 1 and D(p ‖ q) becomes infinite."
+          caption="Two distributions over two outcomes: p (the bars labelled p) and q (the bars labelled q). The readout gives D(p ‖ q) and D(q ‖ p). With p = (0.5, 0.5) and q = (0.9, 0.1), D(p ‖ q) = 0.737 bits and D(q ‖ p) = 0.531 bits. Set a = b and both are 0. Set b to 1 and D(p ‖ q) becomes infinite."
         >
           <ShRelative />
         </Figure>
+
+        <Takeaway>
+          D(p ‖ q) = Σ p log₂ (p/q) ≥ 0 is the extra bits a model q costs on
+          a source p. It is 0 only for p = q and is not symmetric.
+        </Takeaway>
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="A uniform tree on a skewed source"
           question="The Halves source (½, ¼, ⅛, ⅛) is coded with the tree for four equal outcomes, which asks 2 questions every time. What does that cost?"
@@ -544,14 +571,6 @@ export default function ShannonEntropyChapter({ page = 0 }) {
           ]}
           answer={<p>The uniform tree wastes 0.25 questions per outcome, exactly D(p ‖ q).</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            D(p ‖ q) = Σ p log₂ (p/q) ≥ 0 is the extra bits a model q costs on
-            a source p. It is 0 only for p = q and is not symmetric.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="p = (1, 0) and q = (0.5, 0.5). Find D(p ‖ q) and D(q ‖ p)."
@@ -567,7 +586,7 @@ export default function ShannonEntropyChapter({ page = 0 }) {
         index={7}
         eyebrow="Entropy in practice"
         title="Text, qubits, and why processing cannot help"
-        lede="Three places the quantities of this chapter show up, and one inequality that governs all of them."
+        lede="Where do surprise, entropy and mutual information actually show up?"
       >
         <Split>
         <Prose>
@@ -588,6 +607,11 @@ export default function ShannonEntropyChapter({ page = 0 }) {
             one measurement&apos;s outcomes, not of the state itself; the
             entropy of a state is the subject of{' '}
             <LessonLink id="quantum_entropy" />.
+          </p>
+          <p>
+            Fig. 7 opens on English, at 4.01 bits per letter. Switch to Vowels
+            and predict the entropy first: five equally common letters give
+            log<sub>2</sub> 5 = 2.32 bits.
           </p>
         </Prose>
 
@@ -614,8 +638,14 @@ export default function ShannonEntropyChapter({ page = 0 }) {
             step that proves the Holevo bound in{' '}
             <LessonLink id="quantum_entropy" />.
           </p>
+          <p>
+            Drag either slider in Fig. 8 and predict before you look: the right
+            bar, I(X:Z), is never taller than the left, I(X:Y). At ε₁ = ε₂ = 0.1
+            they read 0.531 and 0.320 bits; set ε₂ = 0 and the two match.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="processing"
           label="Data processing never adds information"
@@ -623,9 +653,23 @@ export default function ShannonEntropyChapter({ page = 0 }) {
         >
           <ShProcessing />
         </Figure>
+
+        <Takeaway>
+          English letters carry about 4 bits each on their own and far less in
+          context. A measured qubit&apos;s outcome has a binary entropy. And
+          I(X:Z) ≤ I(X:Y) whenever Z is made from Y alone.
+        </Takeaway>
+
+        <RealWorld title="Compression and error rates">
+          A file compressor builds its question tree from the context of
+          each symbol, which lowers the entropy it has to pay for. In quantum key
+          distribution, the cost of an error rate ε on the shared key is
+          h(ε) bits per bit, the noisy-copy loss of part 05; the{' '}
+          <LessonLink id="quantum_networking" /> lesson spends it.
+        </RealWorld>
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="A tilted qubit, and two noisy stages"
           question="(a) A qubit cos(θ/2)|0⟩ + sin(θ/2)|1⟩ with θ = 60° is measured in Z. What is the entropy of the outcome? (b) A fair bit passes two stages that each flip it with probability 0.1. How much does the final bit know about the first?"
@@ -637,23 +681,6 @@ export default function ShannonEntropyChapter({ page = 0 }) {
           ]}
           answer={<p>(a) 0.811 bits. (b) 0.320 bits, less than the 0.531 bits after one stage, as data processing requires.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            English letters carry about 4 bits each on their own and far less in
-            context. A measured qubit&apos;s outcome has a binary entropy. And
-            I(X:Z) ≤ I(X:Y) whenever Z is made from Y alone.
-          </Takeaway>
-
-          <RealWorld title="Compression and error rates">
-            A file compressor builds its question tree from the context of
-            each symbol, which lowers the entropy it has to pay for. In quantum key
-            distribution, the cost of an error rate ε on the shared key is
-            h(ε) bits per bit, the noisy-copy loss of part 05; the{' '}
-            <LessonLink id="quantum_networking" /> lesson spends it.
-          </RealWorld>
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="What is the entropy of the outcome when |+⟩ is measured in the X basis?"
@@ -668,7 +695,7 @@ export default function ShannonEntropyChapter({ page = 0 }) {
         id="part-recap"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Seven claims, each next to the rule or the figure that supports it."
       >
         <Split>

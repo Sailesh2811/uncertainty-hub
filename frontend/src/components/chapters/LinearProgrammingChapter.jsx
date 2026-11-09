@@ -711,7 +711,7 @@ export default function LinearProgrammingChapter({ page = 0 }) {
             The <b>revised simplex</b> method never stores the whole tableau.
             It keeps only B, the columns of the current basic variables, or
             rather B<sup>−1</sup>. Everything else follows: the basic values
-            are B<sup>−1</sup>b and the prices are c<sub>B</sub>B<sup>−1</sup>.
+            are B<sup>−1</sup>b and the prices are c<sub>B</sub>B<sup>−1</sup>.{' '}
             For the factory&apos;s final basis (s1, x2, x1) that gives the
             values (2, 6, 2) and the prices (0, 3/2, 1). With many more
             columns than rows, which is usual in practice, this saves most of

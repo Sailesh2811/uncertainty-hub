@@ -65,7 +65,7 @@ export default function GateCount() {
         <thead>
           <tr>
             <th>n</th>
-            <th>N = 2^n</th>
+            <th>N = 2<sup>n</sup></th>
             <th>QFT gates</th>
             <th>FFT operations</th>
           </tr>
@@ -92,7 +92,7 @@ export default function GateCount() {
 
       <p className="fig10-note">
         The honest statement of the cost is this: the QFT applies the Fourier
-        matrix to <b>2^n amplitudes using about n squared over two gates</b>,
+        matrix to <b>2<sup>n</sup> amplitudes using about n squared over two gates</b>,
         which is a real and remarkable fact about the circuit. Whether that
         buys you anything depends entirely on what you do with the register
         next, and on that question the gate count is silent.

@@ -17,6 +17,7 @@ import {
   ChapterExit,
   Split,
   Rail,
+  Row,
 } from './Chapter.jsx'
 import { useChapterPage } from './useChapterPage.js'
 import LbScaling from './figures/LbScaling.jsx'
@@ -121,7 +122,7 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
         index={1}
         eyebrow="The statement"
         title="Search needs about √N queries, and Grover uses about √N"
-        lede="A lower bound is a statement about every algorithm, including the ones nobody has thought of yet. This one is about queries."
+        lede="Can you prove that no algorithm beats about √N queries, including ones nobody has thought of yet? A lower bound is exactly that kind of claim, and this one counts queries."
       >
         <Split>
         <Prose>
@@ -168,13 +169,12 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
         <Figure
           id="scaling"
           label="Three query counts"
-          caption={<>Drag n, with N = 2<sup>n</sup> items, on a logarithmic axis. The grey bar is N, what a classical search can need. The accent bar is Grover's ⌊(π/4)√N⌋ and the cyan bar is the lower bound (2N/3 − 1)/(2√N) proved in this chapter. The last two grow at the same rate, so the gap between them stays a constant factor, while the classical bar pulls away.</>}
+          caption={<>Drag n, with N = 2<sup>n</sup> items, on a logarithmic axis. The grey bar is N, what a classical search can need. The accent bar is Grover's ⌊(π/4)√N⌋ and the bar marked Bound is the lower bound (2N/3 − 1)/(2√N) proved in this chapter. The last two grow at the same rate, so the gap between them stays a constant factor, while the classical bar pulls away.</>}
         >
           <LbScaling />
         </Figure>
         </Split>
 
-        <Split lean>
         <Worked
           title="How close Grover is, at N = 256"
           question="For N = 256, compare Grover's iteration count with the lower bound (2N/3 − 1)/(2√N)."
@@ -186,7 +186,7 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
           answer={<p>At the same target, success 2/3, Grover uses 8 queries against a floor of 6. Its full run of 12 is within a factor of about 2.3 of the bound. A classical search can need 255 checks. The gap between the quantum numbers is in the constant, not in the growth with N.</p>}
         />
 
-        <Rail>
+        <Row>
           <Trap
             claim="A lower bound only says that the known algorithms are slow."
             truth="It says that every algorithm in the model is slow, including ones nobody has found. The proof never looks at what the algorithm does between queries."
@@ -197,8 +197,7 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
             probability 2/3 needs Ω(√N) queries. Grover's ⌊(π/4)√N⌋ matches it
             up to a constant, and Zalka showed the constant π/4 is exact.
           </Takeaway>
-        </Rail>
-        </Split>
+        </Row>
 
         <SelfCheck
           question={<>An algorithm claims to search N = 10<sup>6</sup> items with 100 queries and success 2/3. Using T ≥ (2N/3 − 1)/(2√N), is that possible?</>}
@@ -214,7 +213,7 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
         index={2}
         eyebrow="One query"
         title={<>One query can move the state by at most 2|<Alpha />|</>}
-        lede="Compare two runs of the same algorithm: one with no marked item, one with item w marked. The runs differ only at the queries."
+        lede="How far can a single query move the state? Compare two runs of the same algorithm, one with no marked item and one with item w marked, which differ only at the queries."
       >
         <Split>
         <Prose>
@@ -254,13 +253,12 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
         <Figure
           id="one-query"
           label="Distance after each query"
-          caption={<>Two real Grover runs: nothing marked, and item 0 marked. Choose N. Grover's unmarked run stays in the uniform state, so <Alpha /> = 1/√N before every query and the bound (accent line) grows by 2/√N per query. The cyan dots are the measured distances. They touch the line after one query and then fall below it, and they never pass the dashed line at 2, the largest distance two unit vectors can have.</>}
+          caption={<>Two real Grover runs: nothing marked, and item 0 marked. Choose N. Grover's unmarked run stays in the uniform state, so <Alpha /> = 1/√N before every query and the bound (accent line) grows by 2/√N per query. The plotted dots are the measured distances. They touch the line after one query and then fall below it, and they never pass the dashed line at 2, the largest distance two unit vectors can have.</>}
         >
           <LbOneQuery />
         </Figure>
         </Split>
 
-        <Split lean>
         <Worked
           title="Grover at N = 16, item 5 marked"
           question="Measure the distance between the two runs after 1, 2 and 3 queries, and compare it with the hybrid bound."
@@ -272,7 +270,7 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
           answer={<p>The measured distances 0.5, 0.968, 1.375 stay under the bounds 0.5, 1.0, 1.5. The bound loses a little each step because the two changes do not point exactly the same way.</p>}
         />
 
-        <Rail>
+        <Row>
           <Trap
             claim="The unitaries between queries could amplify the small difference."
             truth={<>A unitary keeps the distance between any two states. Only the queries can change it, and each one by at most 2|<Alpha />|.</>}
@@ -283,8 +281,7 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
             the amplitude on w in the unmarked run just before it. So{' '}
             <Gap /> ≤ Σ<sub>t</sub> 2|<Alpha t="t" />|.
           </Takeaway>
-        </Rail>
-        </Split>
+        </Row>
 
         <SelfCheck
           question={<>An algorithm's unmarked run never puts amplitude on item 3: <Alpha t="t" w="3" /> = 0 for every t. What can it say when item 3 is marked?</>}
@@ -300,7 +297,7 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
         index={3}
         eyebrow="Summing"
         title="Over every marked item, the changes add to at most 2T√N"
-        lede="The squared amplitudes of one state add to 1, so it cannot put much amplitude on all N items. Summing over w turns that into the bound."
+        lede="Can one state probe every item at once? Its squared amplitudes add to 1, so summing over all N marked cases turns that limit into the bound."
       >
         <Split>
         <Prose>
@@ -338,7 +335,6 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
         </Figure>
         </Split>
 
-        <Split lean>
         <Worked
           title="The sum at N = 16"
           question="Add the sixteen distances after T = 1 and T = 3 Grover iterations and compare with 2T√N."
@@ -349,7 +345,7 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
           answer={<p>The sum 22 sits under 24. Cauchy-Schwarz is tight here because Grover spreads its amplitude evenly; the only loss is in the triangle inequality of part 02.</p>}
         />
 
-        <Rail>
+        <Row>
           <Trap
             claim="The bound is weak because it only uses the unmarked run."
             truth="That is its strength. The unmarked run is one fixed sequence of states that does not depend on w, and a single state cannot favour every w at once. Each marked run is then compared against it."
@@ -360,8 +356,7 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
             Cauchy-Schwarz. If each distance must be at least c, then
             T ≥ (c/2)√N.
           </Takeaway>
-        </Rail>
-        </Split>
+        </Row>
 
         <SelfCheck
           question="With N = 64 and T = 3, what is the largest the sum of the 64 distances can be?"
@@ -377,7 +372,7 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
         index={4}
         eyebrow="Success probability"
         title="A small distance means a small change in every outcome"
-        lede="The algorithm ends with a measurement. Close states give close outcome probabilities, which turns part 03 into a bound on success."
+        lede="If two runs end in nearly the same state, how differently can the final measurement behave? That gap is what turns part 03 into a bound on success."
       >
         <Split>
         <Prose>
@@ -408,13 +403,12 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
         <Figure
           id="ceiling"
           label="Success against queries"
-          caption="Choose N. The cyan dots are Grover's success probability after T queries. The grey line is the ceiling (1 + 2T√N)/N that no T-query algorithm can beat on every marked item. In the shaded strip the ceiling is below 2/3, so success 2/3 is impossible there. The dots stay under the line and peak near the dashed mark at (π/4)√N."
+          caption="Choose N. The plotted dots are Grover's success probability after T queries. The grey line is the ceiling (1 + 2T√N)/N that no T-query algorithm can beat on every marked item. In the shaded strip the ceiling is below 2/3, so success 2/3 is impossible there. The dots stay under the line and peak near the dashed mark at (π/4)√N."
         >
           <LbCeiling />
         </Figure>
         </Split>
 
-        <Split lean>
         <Worked
           title="Three distances at N = 16, T = 3"
           question={<>For Grover at N = 16 after 3 queries, with item 5 marked, compare <Gap />, the trace distance and the change in P(output w).</>}
@@ -426,7 +420,7 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
           answer={<p>0.8988 ≤ 0.9985 ≤ 1.375. At N = 256 the same argument says 6 queries allow success at most 0.754 for every item; Grover's 6 iterations reach 0.528.</p>}
         />
 
-        <Rail>
+        <Row>
           <Trap
             claim="If two states are at distance 1.375, they can be told apart with certainty."
             truth="Not necessarily. Certainty needs orthogonal states, trace distance 1. Here the trace distance is 0.9985, so even the best measurement errs a little."
@@ -437,8 +431,7 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
             is at most ‖a − b‖. With part 03 this gives T ≥ (pN − 1)/(2√N) and a
             success ceiling (1 + 2T√N)/N.
           </Takeaway>
-        </Rail>
-        </Split>
+        </Row>
 
         <SelfCheck
           question="With N = 16, what is the highest success probability any one-query algorithm can guarantee for every marked item?"
@@ -454,7 +447,7 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
         index={5}
         eyebrow="The polynomial method"
         title="After T queries every amplitude is a polynomial of degree T"
-        lede="A second proof technique, from Beals, Buhrman, Cleve, Mosca and de Wolf (2001). It looks at how the final state depends on the input bits."
+        lede="Can you bound the queries without tracking the state at all? A second method, from Beals, Buhrman, Cleve, Mosca and de Wolf (2001), watches how the answer depends on the input bits."
       >
         <Split>
         <Prose>
@@ -501,7 +494,6 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
         </Figure>
         </Split>
 
-        <Split lean>
         <Worked
           title="Deutsch's algorithm as a polynomial"
           question={<>With N = 2 and one query, write the amplitudes of Deutsch's algorithm and its acceptance probability as polynomials. Use y<sub>i</sub> = (−1)<sup>x<sub>i</sub></sup> = 1 − 2x<sub>i</sub>.</>}
@@ -513,7 +505,7 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
           answer={<p>One query gives a degree 2 acceptance polynomial, and here it is exactly the parity of the two bits. The simulated run gives P(1) = 0 for inputs 00 and 11 and 1 for 01 and 10.</p>}
         />
 
-        <Rail>
+        <Row>
           <Trap
             claim="A polynomial of low degree means a fast quantum algorithm."
             truth="Only one direction holds. A fast algorithm gives a low-degree polynomial; a low-degree polynomial need not come from any algorithm. The method proves lower bounds."
@@ -524,8 +516,7 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
             probabilities degree at most 2T. So computing f with error 1/3
             needs T ≥ deg̃(f)/2.
           </Takeaway>
-        </Rail>
-        </Split>
+        </Row>
 
         <SelfCheck
           question="An algorithm makes 5 queries. What is the largest degree its acceptance probability can have?"
@@ -541,13 +532,13 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
         index={6}
         eyebrow="Parity and OR"
         title="Parity needs N/2 queries; OR needs about √N"
-        lede="Two functions, two very different answers from the same method."
+        lede="Why does search speed up quadratically while parity barely moves? Two functions, one method, two very different answers."
       >
         <Split>
         <Prose>
           <p>
             Parity is x<sub>0</sub> ⊕ x<sub>1</sub> ⊕ … ⊕ x<sub>N−1</sub>. In the
-            ±1 variables it is the product y<sub>0</sub>y<sub>1</sub>⋯y<sub>N−1</sub>,
+            ±1 variables it is the product y<sub>0</sub>y<sub>1</sub>⋯y<sub>N−1</sub>,{' '}
             which has degree N. Symmetrise: q(k) must be near 0 at every even k
             and near 1 at every odd k, from 0 to N. So it crosses ½ at least N
             times and has degree at least N. Hence 2T ≥ N, so T ≥ N/2.
@@ -587,7 +578,6 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
         </Figure>
         </Split>
 
-        <Split lean>
         <Worked
           title="Four bits, one query"
           question="For N = 4, check that the alternating sums vanish below j = 4, and find the pairing algorithm's success with T = 1 and T = 2."
@@ -599,7 +589,7 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
           answer={<p>Parity of 4 bits needs 2 queries and no fewer; classically it needs all 4. Compare OR: at N = 256 the Chebyshev polynomial needs degree 15 (error 0.299, while degree 14 gives 0.337), against √N = 16.</p>}
         />
 
-        <Rail>
+        <Row>
           <RealWorld title="Why this matters for algorithm design">
             A problem whose answer depends on every input bit in a
             parity-like way cannot get more than a constant-factor quantum
@@ -613,8 +603,7 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
             Deutsch's algorithm achieves it. OR has approximate degree Θ(√N),
             which gives the search bound a second time.
           </Takeaway>
-        </Rail>
-        </Split>
+        </Row>
 
         <SelfCheck
           question="How many queries does a quantum algorithm need for the parity of 16 bits, and how many does a classical one need?"
@@ -630,7 +619,7 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
         index={7}
         eyebrow="Consequences"
         title="No quantum brute force for NP, and matching bounds for other problems"
-        lede="The search bound limits every algorithm that treats a problem as a black box. Related problems have their own matching bounds."
+        lede="What does the √N floor mean for brute-forcing NP problems? The search bound limits every algorithm that treats a problem as a black box, and related problems have their own matching bounds."
       >
         <Split>
         <Prose>
@@ -675,7 +664,6 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
         </Figure>
         </Split>
 
-        <Split lean>
         <Worked
           title="Brute force over 40-bit witnesses"
           question="How many checks does brute force need for a 40-bit witness, classically and with Grover?"
@@ -687,7 +675,7 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
           answer={<p>Quantum brute force halves the exponent: 40 bits cost like 20 classical bits. A 128-bit search still needs about 2<sup>64</sup> checks, as the <LessonLink id="grovers_algorithm" /> lesson found.</p>}
         />
 
-        <Rail>
+        <Row>
           <Trap
             claim="The search lower bound proves that quantum computers cannot solve NP-complete problems efficiently."
             truth="It proves that they cannot do so by treating the problem as a black box. An algorithm that uses the problem's structure is not covered, and whether one exists is open."
@@ -699,8 +687,7 @@ export default function OptimalityOfGroverChapter({ page = 0 }) {
             and element distinctness N<sup>2/3</sup>, each with a matching lower
             bound.
           </Takeaway>
-        </Rail>
-        </Split>
+        </Row>
 
         <SelfCheck
           question={<>At N = 10<sup>6</sup>, about how many queries do collision finding and element distinctness need on a quantum computer?</>}

@@ -49,7 +49,7 @@ export default function QaoaSearchSpace() {
       <dl className="fig12-readout">
         <div>
           <dt>Candidate bitstrings to check exhaustively</dt>
-          <dd className={n >= 40 ? 'is-bad' : 'is-key'}>2^{n} = {row.space.toLocaleString('en-US')}</dd>
+          <dd className={n >= 40 ? 'is-bad' : 'is-key'}>2<sup>{n}</sup> = {row.space.toLocaleString('en-US')}</dd>
         </div>
         <div>
           <dt>Best cut on this ring</dt>

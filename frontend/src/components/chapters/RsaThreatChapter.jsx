@@ -307,7 +307,7 @@ export default function RsaThreatChapter({ page = 0 }) {
           <p>
             Why does decryption give m back? Because ed ≡ 1 mod φ(N), we can
             write ed = 1 + kφ(N) for some whole number k. Then
-            c<sup>d</sup> = m<sup>ed</sup> = m · (m<sup>φ(N)</sup>)<sup>k</sup>,
+            c<sup>d</sup> = m<sup>ed</sup> = m · (m<sup>φ(N)</sup>)<sup>k</sup>,{' '}
             and Euler&apos;s theorem turns the bracket into 1. (The case where
             m shares a factor with N also works, by a short extra argument
             on p and q separately.)
@@ -553,7 +553,7 @@ export default function RsaThreatChapter({ page = 0 }) {
             divisions.
           </p>
           <p>
-            The best known method is the <b>general number field sieve</b>.
+            The best known method is the <b>general number field sieve</b>.{' '}
             Its cost is <b>sub-exponential</b>: it grows faster than any
             power of b, but slower than 2 to any fixed fraction of b. Fig. 6
             puts all of them on one scale, counted as powers of two, so each

@@ -21,15 +21,15 @@ const STAGES = [
     id: 'spread',
     label: 'Hadamards',
     title: 'Every exponent at once',
-    body: 'One Hadamard per counting qubit. The counting register now holds an equal superposition of every x from 0 to 2^n minus 1, and the work register holds the number 1.',
+    body: 'One Hadamard per counting qubit. The counting register now holds an equal superposition of every x from 0 to 2ⁿ minus 1, and the work register holds the number 1.',
     state: 'sum over x of |x> |1>',
   },
   {
     id: 'arith',
     label: 'Modular exponentiation',
     title: 'The expensive block',
-    body: 'Counting qubit j controls multiplication of the work register by a raised to 2^j, modulo N. Running the ladder leaves a^x mod N in the work register on the branch where the counting register holds x. This is n multiplications, not 2^n, and it is over ninety percent of the circuit.',
-    state: 'sum over x of |x> |a^x mod N>',
+    body: 'Counting qubit j controls multiplication of the work register by a raised to 2ʲ, modulo N. Running the ladder leaves aˣ mod N in the work register on the branch where the counting register holds x. This is n multiplications, not 2ⁿ, and it is over ninety percent of the circuit.',
+    state: 'sum over x of |x> |aˣ mod N>',
   },
   {
     id: 'comb',
@@ -42,8 +42,8 @@ const STAGES = [
     id: 'qft',
     label: 'Inverse QFT',
     title: 'Spacing becomes position',
-    body: 'The inverse quantum Fourier transform maps a comb of spacing r onto peaks of spacing 2^n over r. The unknown offset only changes phases, so the peaks land in the same place whatever the offset was. Measuring now returns an integer near a multiple of 2^n over r.',
-    state: 'peaks at k close to s 2^n / r',
+    body: 'The inverse quantum Fourier transform maps a comb of spacing r onto peaks of spacing 2ⁿ over r. The unknown offset only changes phases, so the peaks land in the same place whatever the offset was. Measuring now returns an integer near a multiple of 2ⁿ over r.',
+    state: 'peaks at k close to s 2ⁿ / r',
   },
 ]
 
@@ -78,7 +78,7 @@ export default function ShorCircuit() {
           <line className="fig-shor-link" x1="150" y1={TOP} x2="150" y2={BOTTOM} />
           <circle className="fig-shor-dot" cx="150" cy={TOP} r="4" />
           <rect className="fig-shor-box is-wide" x="112" y={BOTTOM - 15} width="76" height="30" rx="3" />
-          <text className="fig-shor-glyph" x="150" y={BOTTOM + 4}>y to a^x y mod N</text>
+          <text className="fig-shor-glyph" x="150" y={BOTTOM + 4}>y to aˣ y mod N</text>
         </g>
 
         {/* The work register leaving the story. */}

@@ -114,6 +114,12 @@ export default function CryogenicsAndControl({ page = 0 }) {
             about one in ten, and the qubit starts in the wrong state 8 percent of the time. At 15
             millikelvin n̄ is about one in ten million.
           </p>
+          <p>
+            Fig. 1 plots n̄ against temperature, with a card for each plate. Before you touch it, predict
+            what raising the qubit frequency does to the 4 K card: more photons or fewer? Slide the
+            frequency up and the whole curve drops, so the warm plates empty out and the cold ones were
+            already empty.
+          </p>
         </Prose>
         <Rail>
           <Figure id="thermal" label="Photons at the qubit's frequency, against temperature"
@@ -127,18 +133,18 @@ export default function CryogenicsAndControl({ page = 0 }) {
         <Worked title="Thermal population at a plate" question="How often is a 5 GHz qubit excited at 100 mK, and at 15 mK?"
           steps={[
             { do: 'hf/k for 5 GHz: 4.8 × 10⁻¹¹ K/Hz × 5 × 10⁹ Hz = 0.24 K.', why: 'The temperature a single photon is worth. Everything else is this number against the plate temperature.' },
-            { do: 'At 100 mK: n̄ = 1/(e^(0.24/0.1) − 1) = 1/(e^2.4 − 1) = 0.10. Excited fraction n̄/(1 + 2n̄) = 0.10/1.2 ≈ 8 %.', why: 'One shot in twelve starts wrong before any gate is applied.' },
-            { do: 'At 15 mK: n̄ = 1/(e^16 − 1) ≈ 10⁻⁷.', why: 'Ten million to one. Real qubits sit higher, because the wires bring warmer photons down, which is part 6.' },
+            { do: <>At 100 mK: n̄ = 1/(e<sup>0.24/0.1</sup> − 1) = 1/(e<sup>2.4</sup> − 1) = 0.10. Excited fraction n̄/(1 + 2n̄) = 0.10/1.2 ≈ 8 %.</>, why: 'One shot in twelve starts wrong before any gate is applied.' },
+            { do: <>At 15 mK: n̄ = 1/(e<sup>16</sup> − 1) ≈ 10⁻⁷.</>, why: 'Ten million to one. Real qubits sit higher, because the wires bring warmer photons down, which is part 6.' },
           ]}
           answer="8 percent at 100 mK, effectively zero at 15 mK. The refrigerator's coldest plate exists for that last factor." />
         <SelfCheck question="The still plate sits near 1 K. What is n̄ for a 5 GHz qubit there, and how often would the qubit be found excited?"
-          answer="hf/kT = 0.24/1 = 0.24, so n̄ = 1/(e^0.24 − 1) ≈ 3.7 photons per mode. The excited fraction n̄/(1 + 2n̄) = 3.7/8.4 ≈ 44 percent. The qubit would be close to a coin toss before any gate, which is why it cannot sit on the still." />
+          answer={<>hf/kT = 0.24/1 = 0.24, so n̄ = 1/(e<sup>0.24</sup> − 1) ≈ 3.7 photons per mode. The excited fraction n̄/(1 + 2n̄) = 3.7/8.4 ≈ 44 percent. The qubit would be close to a coin toss before any gate, which is why it cannot sit on the still.</>} />
       </Part>
       )}
 
       {/* 02 */}
       {show('part-frequency') && (
-      <Part id="part-frequency" index={2} eyebrow="Frequency sets the cold" title="A higher frequency qubit could run warmer, and why few do"
+      <Part id="part-frequency" index={2} eyebrow="Frequency sets the cold" title="A higher frequency qubit runs warmer"
         lede="The ratio that decides the photon count has the qubit's frequency on top. That gives designers a second knob, and it has a price.">
         <Split lean>
         <Prose>
@@ -174,14 +180,14 @@ export default function CryogenicsAndControl({ page = 0 }) {
         </Rail>
         </Split>
         <SelfCheck question="A 20 GHz qubit sits at 250 mK. Estimate n̄ and the excited fraction. Is it better or worse off than a 5 GHz qubit at 100 mK?"
-          answer="hf/kT = 0.96/0.25 ≈ 3.8, so n̄ = 1/(e^3.8 − 1) ≈ 0.022 and the excited fraction is about 2 percent. That is better than the 5 GHz qubit at 100 mK, which is excited 8 percent of the time, and far worse than a 5 GHz qubit at 15 mK." />
+          answer={<>hf/kT = 0.96/0.25 ≈ 3.8, so n̄ = 1/(e<sup>3.8</sup> − 1) ≈ 0.022 and the excited fraction is about 2 percent. That is better than the 5 GHz qubit at 100 mK, which is excited 8 percent of the time, and far worse than a 5 GHz qubit at 15 mK.</>} />
       </Part>
       )}
 
       {/* 03 */}
       {show('part-fridge') && (
-      <Part id="part-fridge" index={3} eyebrow="Five plates, five budgets" title="The dilution refrigerator is a stack of plates, each with a budget"
-        lede="The gold chandelier is a stack of colder and colder plates. Each can remove a fixed power and no more.">
+      <Part id="part-fridge" index={3} eyebrow="Five plates, five budgets" title="A fridge is five plates, each with a budget"
+        lede="What does the gold chandelier in the photographs actually do? It is a stack of colder and colder plates, each able to remove a fixed power and no more.">
         <Split lean>
         <Prose>
           <p>
@@ -235,6 +241,11 @@ export default function CryogenicsAndControl({ page = 0 }) {
             machine. With these numbers that plate is 4 K, and it fills at several hundred qubits. This is
             the wiring wall. It is why a thousand qubit machine in 2026 is several refrigerators, not one.
           </p>
+          <p>
+            Fig. 2 stacks each plate's heat load against its budget. Before you add qubits, guess which
+            plate's bar reaches the top first. Drag the count up and watch it fill: it is the 4 K plate,
+            not the coldest one, because the wires barely touch the bottom.
+          </p>
         </Prose>
         <Rail>
           <Figure id="fridge" label="The stack, and what the wires cost it"
@@ -260,8 +271,8 @@ export default function CryogenicsAndControl({ page = 0 }) {
 
       {/* 05 */}
       {show('part-pulse') && (
-      <Part id="part-pulse" index={5} eyebrow="A matrix is a pulse" title="A gate is a microwave pulse, and its angle is amplitude times duration"
-        lede="Every gate in this course has been a matrix. Physically it is a burst of microwaves tens of nanoseconds long.">
+      <Part id="part-pulse" index={5} eyebrow="A matrix is a pulse" title="A gate is a pulse: amplitude times time"
+        lede="A gate has been a matrix all course. What is it physically? A burst of microwaves tens of nanoseconds long.">
         <Split>
         <Prose>
           <p>
@@ -283,6 +294,11 @@ export default function CryogenicsAndControl({ page = 0 }) {
             The cure is pulse shaping. Adding a small quadrature component that cancels the leakage is
             called DRAG, and it cuts leakage about a hundredfold. Two qubit gates are the same idea at
             lower speed: a few hundred nanoseconds of drive, and their errors dominate every circuit.
+          </p>
+          <p>
+            Fig. 3 turns the pulse into a rotation on the left and shows its knobs on the right. Find the π
+            pulse; then, before you shorten it, predict what halving its length does to the leakage. Shorten
+            it, watch leakage climb, and switch DRAG on to watch it drop.
           </p>
         </Prose>
         <Rail>
@@ -344,7 +360,7 @@ export default function CryogenicsAndControl({ page = 0 }) {
             { do: 'Room: 1250 photons ÷ 10⁶ (all 60 dB below it) = 0.0013.', why: 'The room\'s radiation passes every attenuator.' },
             { do: '4 K: its own 16 photons ÷ 10⁴ (the 40 dB below it) = 0.0016.', why: 'The 4 K attenuator re-emits at 4 K, and only two stages remain to divide it.' },
             { do: 'Cold plate: its 0.10 photons ÷ 100 (20 dB below) = 0.0010. The 50 K plate and still add 0.0005 together.', why: 'Each plate contributes its own n̄ divided by what lies below it.' },
-            { do: 'Sum ≈ 0.0044 photons. Solving n̄ = 1/(e^(0.24/T) − 1) for T gives about 44 mK, and an excited fraction near 0.4 %.', why: 'An effective temperature is the plate temperature that would give the same photon number.' },
+            { do: <>Sum ≈ 0.0044 photons. Solving n̄ = 1/(e<sup>0.24/T</sup> − 1) for T gives about 44 mK, and an excited fraction near 0.4 %.</>, why: 'An effective temperature is the plate temperature that would give the same photon number.' },
           ]}
           answer="About 0.0044 photons, an effective 44 mK. The qubit starts in its ground state 99.6 percent of the time, and the largest share comes from the 4 K stage, not the room." />
         <SelfCheck question="The lab spreads a line's attenuation evenly over the three cold plates. Cut it from 60 dB to 40 dB. Roughly how warm does the qubit look?"
@@ -354,7 +370,7 @@ export default function CryogenicsAndControl({ page = 0 }) {
 
       {/* 07 */}
       {show('part-readout-chain') && (
-      <Part id="part-readout-chain" index={7} eyebrow="The first stage decides" title="Bringing a few photons back up through fifty kelvin of noise"
+      <Part id="part-readout-chain" index={7} eyebrow="The first stage decides" title="A few photons back up through the noise"
         lede="The readout tone that leaves the chip is a handful of microwave photons. Every amplifier on the way up adds noise, and the first one matters most.">
         <Split>
         <Prose>
@@ -382,6 +398,12 @@ export default function CryogenicsAndControl({ page = 0 }) {
             Every processor with single shot readout has one on every readout line, a JPA or a travelling
             wave TWPA.
           </p>
+          <p>
+            Fig. 4 sums each stage's noise, divided by the gain in front of it, into the noise the chip
+            sees. Before you untick the parametric amplifier, predict whether the one microsecond readout
+            error creeps up or jumps. Untick it and watch, then lengthen the integration to buy the accuracy
+            back and read the time it costs.
+          </p>
         </Prose>
         <Rail>
           <Figure id="amps" label="Noise referred to the chip"
@@ -401,7 +423,7 @@ export default function CryogenicsAndControl({ page = 0 }) {
 
       {/* 08 */}
       {show('part-readout-time') && (
-      <Part id="part-readout-time" index={8} eyebrow="Time buys signal" title="Integration time is what a noisy amplifier costs"
+      <Part id="part-readout-time" index={8} eyebrow="Time buys signal" title="A noisy amplifier is paid in time"
         lede="Noise can always be averaged down by listening longer. The question is how much longer, and whether the qubit waits.">
         <Split lean>
         <Prose>
@@ -437,7 +459,7 @@ export default function CryogenicsAndControl({ page = 0 }) {
           steps={[
             { do: 'Without it, the HEMT adds about 6 photons. At τ = 1 µs, SNR ≈ 1.6 and the error is about 12 %.', why: 'Error is half the complementary error function of SNR/2, the overlap of two Gaussian clouds.' },
             { do: 'Lengthen τ. The error passes below 2 % at about 3.2 µs.', why: 'SNR grows as √τ, so the clouds separate slowly.' },
-            { do: 'With it, the chain adds about 0.56 photons. At 1 µs SNR ≈ 3.5 and the error is about 0.7 %.', why: 'The divisor √(1 + n_add) falls from √7 to √1.56.' },
+            { do: 'With it, the chain adds about 0.56 photons. At 1 µs SNR ≈ 3.5 and the error is about 0.7 %.', why: 'The divisor √(1 + added noise) falls from √7 to √1.56.' },
             { do: 'With the amplifier, 2 % is reached at about 0.7 µs.', why: 'The same target, four or five times sooner.' },
           ]}
           answer="About 3.2 µs without the parametric amplifier and 0.7 µs with it. The amplifier saves about two and a half microseconds on every shot." />
@@ -448,7 +470,7 @@ export default function CryogenicsAndControl({ page = 0 }) {
 
       {/* 09 */}
       {show('part-machine') && (
-      <Part id="part-machine" index={9} eyebrow="The whole machine" title="What a quantum computer is, and where it stops"
+      <Part id="part-machine" index={9} eyebrow="The whole machine" title="The whole machine, and where it stops"
         lede="Put the five lessons of this course together and read a photograph of one.">
         <Split lean>
         <Prose>

@@ -100,8 +100,8 @@ export default function TrappedIonsAndAtoms({ page = 0 }) {
 
       {/* 01 */}
       {show('part-trap') && (
-      <Part id="part-trap" index={1} eyebrow="Hold it by shaking it" title="You cannot hold a charge still, so you shake the field"
-        lede="A theorem says no arrangement of static electrodes can trap an ion. The Paul trap gets around it by never being static.">
+      <Part id="part-trap" index={1} eyebrow="Hold it by shaking it" title="Hold a charge by shaking the field"
+        lede="How do you hold a charged atom still when a theorem says no static field can? The Paul trap gets around it by never being static.">
         <Split>
         <Prose>
           <p>
@@ -124,6 +124,11 @@ export default function TrappedIonsAndAtoms({ page = 0 }) {
           <p>
             Averaged over a cycle, the ion is pushed inward along every axis. The average of a
             flipping saddle is a bowl.
+          </p>
+          <p>
+            Try it in Fig. 1. Raise the RF voltage and predict whether the Stability q card
+            crosses 0.91, and the trap lets go, before you watch it happen. Then raise the
+            frequency instead and watch q fall again while the secular frequency climbs.
           </p>
         </Prose>
         <Rail>
@@ -182,7 +187,7 @@ export default function TrappedIonsAndAtoms({ page = 0 }) {
 
       {/* 03 */}
       {show('part-qubit') && (
-      <Part id="part-qubit" index={3} eyebrow="Clock states" title="The qubit is two levels the world barely touches"
+      <Part id="part-qubit" index={3} eyebrow="Clock states" title="A qubit in two untouchable levels"
         lede="The states are chosen for being deaf to stray fields, and the ion is cooled before every shot.">
         <Split lean>
         <Prose>
@@ -218,8 +223,8 @@ export default function TrappedIonsAndAtoms({ page = 0 }) {
 
       {/* 04 */}
       {show('part-readout') && (
-      <Part id="part-readout" index={4} eyebrow="Count the photons" title="You read the qubit by making one state glow"
-        lede="A laser scatters light off one state and not the other. Counting longer separates them further.">
+      <Part id="part-readout" index={4} eyebrow="Count the photons" title="Read the qubit by making one state glow"
+        lede="How do you tell two atomic states apart well enough to be almost never wrong? Scatter light off one and not the other, and count longer.">
         <Split>
         <Prose>
           <p>
@@ -240,10 +245,15 @@ export default function TrappedIonsAndAtoms({ page = 0 }) {
             tenth of a percent, then a hundredth, by waiting longer. No other platform reads this
             well. None reads this slowly.
           </p>
+          <p>
+            Widen the detection window in Fig. 2. Before the two histograms separate, predict
+            where the dashed threshold will sit against the grey dark-state peak, then read the
+            Readout error card as the window grows.
+          </p>
         </Prose>
         <Rail>
           <Figure id="fluorescence" label="Two Poisson histograms and a threshold"
-            caption="Grey: photons counted from the dark state. Blue: from the bright state. Lengthen the detection window and the two pull apart; the dashed line is the best threshold and the error card is the overlap past it. Hundreds of microseconds buy errors a transmon readout cannot reach in one.">
+            caption="Grey, bunched near zero: the dark state. The filled histogram further right: the bright state. Lengthen the detection window and the two pull apart; the dashed line is the best threshold and the error card is the overlap past it. Hundreds of microseconds buy errors a transmon readout cannot reach in one.">
             <FluorescenceReadout />
           </Figure>
         </Rail>
@@ -295,8 +305,8 @@ export default function TrappedIonsAndAtoms({ page = 0 }) {
 
       {/* 06 */}
       {show('part-gates') && (
-      <Part id="part-gates" index={6} eyebrow="Through the motion" title="Two ions that never touch, coupled by the chain they share"
-        lede="The gate that gives ions the best fidelities in the field, and the crowding that caps how many ions can share it.">
+      <Part id="part-gates" index={6} eyebrow="Through the motion" title="Two ions coupled by the chain they share"
+        lede="How do two ions that never touch run a gate, and why does a longer chain make that gate slower?">
         <Split>
         <Prose>
           <p>
@@ -327,10 +337,15 @@ export default function TrappedIonsAndAtoms({ page = 0 }) {
             thirty ions, and why Quantinuum holds its ions in short chains and moves them between
             zones of the trap to bring pairs together.
           </p>
+          <p>
+            Set Fig. 3 to 8 ions and note the Shortest gate card. Predict whether a 30 ion chain
+            keeps that gate under 100 µs, then raise the ion-count slider and read the Closest
+            mode gap as it closes.
+          </p>
         </Prose>
         <Rail>
           <Figure id="modes" label="More ions, closer modes, slower gates"
-            caption="Top: the equilibrium chain, its spacing set by Coulomb repulsion against an axial well that is weakened as ions are added. Below: the transverse mode frequencies in the worked trap. The highest, drawn darker, stays at the 3.6 MHz radial frequency and the band below it does not widen. Drag the ion count up and watch the modes crowd and the shortest allowed gate grow.">
+            caption="Top: the equilibrium chain, its spacing set by Coulomb repulsion against an axial well that is weakened as ions are added. Below: the transverse mode frequencies in the worked trap. The highest, drawn darker, stays at the 3.6 MHz radial frequency and the band below it does not widen. Raise the ion-count slider and watch the modes crowd and the shortest allowed gate grow.">
             <ChainModes />
           </Figure>
           <Trap claim="All to all connectivity means an ion computer has no wiring problem." truth="It moves the problem from space to time. Every ion can talk to every other, but the shared bus gets slower as the chain grows. The compiler's job on a transmon chip is routing; on an ion chain it is scheduling, and past a few dozen ions it is shuttling." />
@@ -344,7 +359,7 @@ export default function TrappedIonsAndAtoms({ page = 0 }) {
 
       {/* 07 */}
       {show('part-tweezers') && (
-      <Part id="part-tweezers" index={7} eyebrow="Held by light" title="A neutral atom is held in the focus of a laser"
+      <Part id="part-tweezers" index={7} eyebrow="Held by light" title="A neutral atom held in a laser focus"
         lede="Take the charge away and the electric trap stops working. Use light instead, and a thousand traps cost little more than one.">
         <Split lean>
         <Prose>
@@ -378,8 +393,8 @@ export default function TrappedIonsAndAtoms({ page = 0 }) {
 
       {/* 08 */}
       {show('part-atoms') && (
-      <Part id="part-atoms" index={8} eyebrow="Coupled by making it enormous" title="Two atoms interact only when one is made Rydberg"
-        lede="Neutral atoms ignore each other until a laser lifts one into a huge orbit. Then the r⁶ law makes a switch.">
+      <Part id="part-atoms" index={8} eyebrow="Coupled by making it enormous" title="Atoms couple only when one goes Rydberg"
+        lede="How do two atoms that ignore each other suddenly interact? Lift one into a huge orbit, and the r⁶ law makes a switch.">
         <Split lean>
         <Prose>
           <p>
@@ -406,10 +421,15 @@ export default function TrappedIonsAndAtoms({ page = 0 }) {
             which they do not. The costs are an atom occasionally lost from its tweezer, and a
             readout that is a camera exposure of tens of milliseconds which destroys the state.
           </p>
+          <p>
+            Move the separation slider in Fig. 4 and predict where the Verdict flips from
+            blockaded to free. Then raise the Rabi slider and watch how little the crossing point
+            moves, because the shift goes as the sixth power.
+          </p>
         </Prose>
         <Rail>
           <Figure id="blockade" label="The blockade radius is a switch"
-            caption="The dashed circle is the blockade radius for the chosen Rabi frequency; the second atom is grey when it cannot be excited. Drag it across the boundary and watch the shift cross Ω. Then raise Ω: the radius shrinks, but only as the sixth root.">
+            caption="The dashed circle is the blockade radius for the chosen Rabi frequency; the second atom is grey when it cannot be excited. Move the separation slider across the boundary and watch the shift cross Ω. Then raise Ω: the radius shrinks, but only as the sixth root.">
             <RydbergBlockade />
           </Figure>
           <Takeaway>Atoms ignore each other until one is made Rydberg. Then C6 / r⁶ blockades the neighbour inside a sharp radius, and that forbidden state is the gate.</Takeaway>
@@ -419,7 +439,7 @@ export default function TrappedIonsAndAtoms({ page = 0 }) {
           steps={[
             { do: 'The shift is C6 / r⁶ with C6 / h ≈ 8.6 × 10¹¹ Hz·µm⁶ for this state.', why: 'C6 grows as n¹¹; the choice of Rydberg level is the choice of interaction strength.' },
             { do: 'Set C6 / r⁶ = Ω: r⁶ = 8.6 × 10¹¹ / 5 × 10⁶ = 1.7 × 10⁵ µm⁶.', why: 'Blockade means the shift beats the drive.' },
-            { do: 'r = (1.7 × 10⁵)^(1/6) ≈ 7.5 µm.', why: 'The sixth root: a factor of 64 in C6 or Ω moves the radius by only a factor of 2.' },
+            { do: 'r = ⁶√(1.7 × 10⁵) ≈ 7.5 µm.', why: 'The sixth root: a factor of 64 in C6 or Ω moves the radius by only a factor of 2.' },
           ]}
           answer="About 7.5 µm. Atoms 5 µm apart see a 55 MHz shift and are firmly blockaded; atoms 10 µm apart see under 1 MHz and do not see each other." />
         <SelfCheck question="Tweezers sit on a square grid with 5 µm spacing and Ω = 5 MHz. Is a diagonal neighbour, 7.1 µm away, blockaded? What would keep it out?"
@@ -429,7 +449,7 @@ export default function TrappedIonsAndAtoms({ page = 0 }) {
 
       {/* 09 */}
       {show('part-uses') && (
-      <Part id="part-uses" index={9} eyebrow="What they are for" title="What atomic machines are good at, and the shot budget"
+      <Part id="part-uses" index={9} eyebrow="What they are for" title="What they are good at, and the shot budget"
         lede="The platform shape, the time one shot takes, and the record devices as ranges.">
         <Split lean>
         <Prose>

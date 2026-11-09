@@ -74,7 +74,7 @@ export default function CostTable() {
       </label>
 
       <label className="fig12-slider">
-        <span>Toffoli gates per second: <b>10^{rate}</b></span>
+        <span>Toffoli gates per second: <b>10<sup>{rate}</sup></b></span>
         <input
           type="range"
           min="3"
@@ -96,7 +96,7 @@ export default function CostTable() {
         </div>
         <div>
           <dt>Largest device built to date</dt>
-          <dd className="is-bad">about 10^3 physical qubits</dd>
+          <dd className="is-bad">about 10<sup>3</sup> physical qubits</dd>
         </div>
         <div>
           <dt>Of the circuit that is Fourier work</dt>

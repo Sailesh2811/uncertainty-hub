@@ -127,7 +127,7 @@
         "250 Hz"
       ],
       "answer": "500 Hz",
-      "explanation": "c = √(T/μ), so four times the tension doubles c, and f1 = c/2L doubles from 250 Hz to 500 Hz. 1000 Hz treats the frequency as proportional to T itself.",
+      "explanation": "c = √(T/μ), so four times the tension doubles c, and f1 = c/2L doubles from 250 Hz to 500 Hz. 1000 Hz treats the frequency as proportional to T itself, and 354 Hz is what doubling the tension, not quadrupling it, would give.",
       "drill": {
         "type": "numeric",
         "prompt": "f1 is 250 Hz. The tension is multiplied by 4. Compute the new f1 in Hz.",

@@ -111,7 +111,7 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
         index={1}
         eyebrow="What identical means"
         title="No label survives"
-        lede="Quantum particles of the same kind cannot be told apart, even in principle. The state of two of them has to respect that."
+        lede="If no experiment can tell two electrons apart, what does that force on the state that describes them?"
       >
         <Split>
         <Prose>
@@ -150,30 +150,24 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
             the whole story. (In two dimensions other phases are possible;
             those particles are called anyons.)
           </p>
+          <p>
+            Fig. 1 maps the labelled product ψ1(x1)ψ2(x2). Before you press the
+            button, predict what the swap does to the dark spot at A. Then press
+            After P12 and watch A drop to density 0 while its mirror B rises to
+            4. A state that trades values under a swap claims to know which
+            particle is where, so it cannot describe identical particles.
+          </p>
         </Prose>
 
-        <Figure
-          id="exchange"
-          label="A labelled product, and what exchange does to it"
-          caption="The map is |ψ|² for particle 1 in level 1 and particle 2 in level 2 of a box, ψ1(x1)ψ2(x2). Darker means more likely. The dashed line is x1 = x2. Point A puts particle 1 at 0.5 and particle 2 at 0.25: density 4. Its mirror B swaps them: density 0. Press After P12: the map reflects in the diagonal, and A and B trade values. A state that changes under exchange claims to know which particle is where."
-        >
-          <IpExchange />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="A product state is not allowed"
-          question="Two identical particles in a box of width 1 are put in the state ψ1(x1)ψ2(x2), where ψn(x) = √2 sin(nπx). Compare the density at A = (0.5, 0.25) and at B = (0.25, 0.5)."
-          steps={[
-            { do: 'At A: ψ1(0.5) = √2 and ψ2(0.25) = √2 sin(π/2) = √2. Density (√2 × √2)² = 4.', why: 'ψ1(x1)ψ2(x2) at x1 = 0.5, x2 = 0.25.' },
-            { do: 'At B: ψ1(0.25) = 1 and ψ2(0.5) = √2 sin(π) = 0. Density 0.', why: 'The same product at the swapped point.' },
-            { do: 'A and B describe the same arrangement: one particle at 0.5, one at 0.25.', why: 'Only the labels differ.' },
-          ]}
-          answer={<p>The product gives 4 and 0 for one physical arrangement, so it is not a state of identical particles. The next part builds the states that are.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="exchange"
+            label="A labelled product, and what exchange does to it"
+            caption="The map is |ψ|² for particle 1 in level 1 and particle 2 in level 2 of a box, ψ1(x1)ψ2(x2). Darker means more likely. The dashed line is x1 = x2. Point A puts particle 1 at 0.5 and particle 2 at 0.25: density 4. Its mirror B swaps them: density 0. Press After P12: the map reflects in the diagonal, and A and B trade values. A state that changes under exchange claims to know which particle is where."
+          >
+            <IpExchange />
+          </Figure>
+
           <Takeaway>
             Identical particles have no labels. Their state satisfies
             ψ(x2, x1) = ±ψ(x1, x2): it is an eigenstate of the exchange
@@ -186,6 +180,17 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="A product state is not allowed"
+          question="Two identical particles in a box of width 1 are put in the state ψ1(x1)ψ2(x2), where ψn(x) = √2 sin(nπx). Compare the density at A = (0.5, 0.25) and at B = (0.25, 0.5)."
+          steps={[
+            { do: 'At A: ψ1(0.5) = √2 and ψ2(0.25) = √2 sin(π/2) = √2. Density (√2 × √2)² = 4.', why: 'ψ1(x1)ψ2(x2) at x1 = 0.5, x2 = 0.25.' },
+            { do: 'At B: ψ1(0.25) = 1 and ψ2(0.5) = √2 sin(π) = 0. Density 0.', why: 'The same product at the swapped point.' },
+            { do: 'A and B describe the same arrangement: one particle at 0.5, one at 0.25.', why: 'Only the labels differ.' },
+          ]}
+          answer={<p>The product gives 4 and 0 for one physical arrangement, so it is not a state of identical particles. The next part builds the states that are.</p>}
+        />
 
         <SelfCheck
           question="Why can the eigenvalues of P12 only be +1 or −1?"
@@ -201,13 +206,13 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
         index={2}
         eyebrow="Bosons and fermions"
         title="Symmetric or antisymmetric"
-        lede="Two one-particle states give exactly two allowed two-particle states. Which one nature uses depends on the particle's spin."
+        lede="Given two one-particle states, how many two-particle states do identical particles allow, and which one does nature pick?"
       >
         <Split>
         <Prose>
           <p>
             Put one particle in state ψ<sub>a</sub> and one in state
-            ψ<sub>b</sub>. The product ψ<sub>a</sub>(x<sub>1</sub>)ψ<sub>b</sub>(x<sub>2</sub>)
+            ψ<sub>b</sub>. The product ψ<sub>a</sub>(x<sub>1</sub>)ψ<sub>b</sub>(x<sub>2</sub>){' '}
             is not an eigenstate of exchange. Its sum and its difference with
             the swapped product are:
           </p>
@@ -239,31 +244,24 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
             ψ<sub>−</sub> = 0: two identical fermions are never found at the
             same place.
           </p>
+          <p>
+            Fig. 2 draws the joint density for the three cases side by side.
+            Before you read point P at (0.25, 0.75), predict which map is dark
+            along the diagonal and which is empty there. Then read P: 2 for
+            distinguishable particles, 0 for bosons, 4 for fermions, one point
+            with three answers.
+          </p>
         </Prose>
 
-        <Figure
-          id="joint"
-          label="Two particles in levels 1 and 2, three ways"
-          caption="|ψ(x1, x2)|² for one particle in level 1 and one in level 2 of a box. Distinguishable is the plain product. Bosons pile probability near the diagonal x1 = x2. Fermions empty the diagonal completely. Point P is (0.25, 0.75): density 2 for distinguishable particles, 0 for bosons, 4 for fermions. The second readout is the chance both particles are in the same half of the box."
-        >
-          <IpJoint />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="The three states at one point"
-          question="Levels 1 and 2 of a box, ψn(x) = √2 sin(nπx). Find |ψ|² at P = (0.25, 0.75) for distinguishable particles, bosons and fermions."
-          steps={[
-            { do: 'ψ1(0.25) = 1, ψ1(0.75) = 1, ψ2(0.25) = √2, ψ2(0.75) = −√2.', why: '√2 sin(π/4) = 1 and √2 sin(±π/2) = ±√2.' },
-            { do: 'Product: ψ1(0.25)ψ2(0.75) = −√2, so |ψ|² = 2.', why: 'Distinguishable particles.' },
-            { do: 'Swapped product: ψ2(0.25)ψ1(0.75) = √2.', why: 'The second term of ψ±.' },
-            { do: 'ψ+ = (−√2 + √2)/√2 = 0 and ψ− = (−√2 − √2)/√2 = −2.', why: 'Add or subtract, then divide by √2.' },
-          ]}
-          answer={<p>|ψ|² = 2 for distinguishable particles, 0 for bosons and 4 for fermions. Same levels, same point, three different answers: the symmetry is physics, not bookkeeping.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="joint"
+            label="Two particles in levels 1 and 2, three ways"
+            caption="|ψ(x1, x2)|² for one particle in level 1 and one in level 2 of a box. Distinguishable is the plain product. Bosons pile probability near the diagonal x1 = x2. Fermions empty the diagonal completely. Point P is (0.25, 0.75): density 2 for distinguishable particles, 0 for bosons, 4 for fermions. The second readout is the chance both particles are in the same half of the box."
+          >
+            <IpJoint />
+          </Figure>
+
           <Takeaway>
             ψ± = [ψa(x1)ψb(x2) ± ψb(x1)ψa(x2)]/√2. Bosons (integer spin)
             take +. Fermions (half-integer spin) take −, and are never at
@@ -276,6 +274,18 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="The three states at one point"
+          question="Levels 1 and 2 of a box, ψn(x) = √2 sin(nπx). Find |ψ|² at P = (0.25, 0.75) for distinguishable particles, bosons and fermions."
+          steps={[
+            { do: 'ψ1(0.25) = 1, ψ1(0.75) = 1, ψ2(0.25) = √2, ψ2(0.75) = −√2.', why: '√2 sin(π/4) = 1 and √2 sin(±π/2) = ±√2.' },
+            { do: 'Product: ψ1(0.25)ψ2(0.75) = −√2, so |ψ|² = 2.', why: 'Distinguishable particles.' },
+            { do: 'Swapped product: ψ2(0.25)ψ1(0.75) = √2.', why: 'The second term of ψ±.' },
+            { do: 'ψ+ = (−√2 + √2)/√2 = 0 and ψ− = (−√2 − √2)/√2 = −2.', why: 'Add or subtract, then divide by √2.' },
+          ]}
+          answer={<p>|ψ|² = 2 for distinguishable particles, 0 for bosons and 4 for fermions. Same levels, same point, three different answers: the symmetry is physics, not bookkeeping.</p>}
+        />
 
         <SelfCheck
           question="A helium-4 atom has 2 protons, 2 neutrons and 2 electrons. Is it a boson or a fermion? What about helium-3, with one neutron fewer?"
@@ -291,7 +301,7 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
         index={3}
         eyebrow="The exchange term"
         title="Bosons bunch, fermions spread out"
-        lede="Symmetrising changes how far apart the particles are, by an amount that can be computed."
+        lede="By how much does making the state symmetric or antisymmetric change how far apart the two particles sit?"
       >
         <Split>
         <Prose>
@@ -323,31 +333,24 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
             two wavefunctions to overlap. For levels 1 and 3 of a box,
             ⟨x⟩<sub>13</sub> = 0 by symmetry, and all three answers agree.
           </p>
+          <p>
+            Fig. 3 draws the three separations as bars. Predict the order
+            before you read them, then check: bosons shortest at 0.196,
+            fermions longest at 0.410, distinguishable between at 0.321. Switch
+            to levels 1 and 3 and watch the three bars become equal, because the
+            overlap, and with it the exchange term, drops to zero.
+          </p>
         </Prose>
 
-        <Figure
-          id="separation"
-          label="How far apart, for each kind of particle"
-          caption="Each bar is the root-mean-square separation √⟨(x1 − x2)²⟩ for one particle in each of two box levels, in units of the box width. For levels 1 and 2 the bosons sit closest, 0.196, and the fermions furthest, 0.410, either side of the distinguishable 0.321. Choose levels 1 and 3: the exchange term is 0 and the three bars are equal."
-        >
-          <IpSeparation />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="Separation in levels 1 and 2"
-          question="Use ⟨x⟩ = ½ in every level, ⟨x²⟩n = 1/3 − 1/(2n²π²) and ⟨x⟩12 = −0.180 to find the rms separation of distinguishable particles, bosons and fermions in levels 1 and 2."
-          steps={[
-            { do: '⟨x²⟩1 = 0.2827 and ⟨x²⟩2 = 0.3207.', why: 'The formula with n = 1 and n = 2.' },
-            { do: 'Distinguishable: 0.2827 + 0.3207 − 2 × ½ × ½ = 0.1033, root 0.321.', why: 'No exchange term.' },
-            { do: 'Exchange term: 2 × (−0.180)² = 0.0649.', why: '2|⟨x⟩12|².' },
-            { do: 'Bosons: 0.1033 − 0.0649 = 0.0384, root 0.196. Fermions: 0.1033 + 0.0649 = 0.1682, root 0.410.', why: 'Subtract for bosons, add for fermions.' },
-          ]}
-          answer={<p>0.321, 0.196 and 0.410. Measured another way, both particles are in the same half of the box with probability 0.500, 0.860 and 0.140.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="separation"
+            label="How far apart, for each kind of particle"
+            caption="Each bar is the root-mean-square separation √⟨(x1 − x2)²⟩ for one particle in each of two box levels, in units of the box width. For levels 1 and 2 the bosons sit closest, 0.196, and the fermions furthest, 0.410, either side of the distinguishable 0.321. Choose levels 1 and 3: the exchange term is 0 and the three bars are equal."
+          >
+            <IpSeparation />
+          </Figure>
+
           <Takeaway>
             Symmetrising adds ∓2|⟨x⟩ab|² to ⟨(x1 − x2)²⟩. Bosons bunch,
             fermions spread out, and the effect needs overlapping
@@ -360,6 +363,18 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Separation in levels 1 and 2"
+          question="Use ⟨x⟩ = ½ in every level, ⟨x²⟩n = 1/3 − 1/(2n²π²) and ⟨x⟩12 = −0.180 to find the rms separation of distinguishable particles, bosons and fermions in levels 1 and 2."
+          steps={[
+            { do: '⟨x²⟩1 = 0.2827 and ⟨x²⟩2 = 0.3207.', why: 'The formula with n = 1 and n = 2.' },
+            { do: 'Distinguishable: 0.2827 + 0.3207 − 2 × ½ × ½ = 0.1033, root 0.321.', why: 'No exchange term.' },
+            { do: 'Exchange term: 2 × (−0.180)² = 0.0649.', why: '2|⟨x⟩12|².' },
+            { do: 'Bosons: 0.1033 − 0.0649 = 0.0384, root 0.196. Fermions: 0.1033 + 0.0649 = 0.1682, root 0.410.', why: 'Subtract for bosons, add for fermions.' },
+          ]}
+          answer={<p>0.321, 0.196 and 0.410. Measured another way, both particles are in the same half of the box with probability 0.500, 0.860 and 0.140.</p>}
+        />
 
         <SelfCheck
           question="Two bosons are in levels 1 and 3 of a box. Is their rms separation smaller than for distinguishable particles?"
@@ -375,7 +390,7 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
         index={4}
         eyebrow="Spin and space"
         title="Two electrons: antisymmetric overall"
-        lede="An electron also carries spin. The rule applies to the whole state, so the spin part and the space part must balance each other."
+        lede="An electron carries spin too. How do the spin part and the space part share the work of making the whole state antisymmetric?"
       >
         <Split>
         <Prose>
@@ -411,30 +426,25 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
             explains why the excited states of helium with parallel spins
             (orthohelium) lie below those with opposite spins (parahelium).
           </p>
+          <p>
+            In Fig. 4, pick a spin state and predict which space symmetry it
+            forces before you read the separation. The singlet pairs with the
+            symmetric space part, 0.196 apart; the triplet with the
+            antisymmetric one, 0.410 apart. Set both electrons to level 1 and
+            the triplet vanishes: there is no antisymmetric space part to hold
+            it.
+          </p>
         </Prose>
 
-        <Figure
-          id="spinspace"
-          label="Spin part times space part"
-          caption="The whole state of two electrons must be antisymmetric. Choose a spin state: the singlet is antisymmetric, so the space part must be symmetric; the triplet is symmetric, so the space part must be antisymmetric. The readout is the rms separation of that space part in levels 1 and 2. Choose both in level 1: the triplet has no space part left and the state is zero."
-        >
-          <IpSpinSpace />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="The helium ground state"
-          question="Helium has two electrons. In its ground state both are in the lowest orbital. What is their spin state, and why?"
-          steps={[
-            { do: 'Both electrons share one spatial orbital, so the space part is ψ(r1)ψ(r2).', why: 'A product of one function with itself is symmetric.' },
-            { do: 'The antisymmetric space combination is ψ(r1)ψ(r2) − ψ(r2)ψ(r1) = 0.', why: 'It cannot be used.' },
-            { do: 'The spin part must therefore be antisymmetric: the singlet.', why: 'Space times spin must be antisymmetric.' },
-          ]}
-          answer={<p>The two ground-state electrons of helium are in the singlet, with opposite spins. This is the Pauli principle of the next part in its most familiar form.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="spinspace"
+            label="Spin part times space part"
+            caption="The whole state of two electrons must be antisymmetric. Choose a spin state: the singlet is antisymmetric, so the space part must be symmetric; the triplet is symmetric, so the space part must be antisymmetric. The readout is the rms separation of that space part in levels 1 and 2. Choose both in level 1: the triplet has no space part left and the state is zero."
+          >
+            <IpSpinSpace />
+          </Figure>
+
           <Takeaway>
             For two electrons, space × spin is antisymmetric. Singlet goes
             with a symmetric space part, triplet with an antisymmetric one.
@@ -450,6 +460,17 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
         </Rail>
         </Split>
 
+        <Worked
+          title="The helium ground state"
+          question="Helium has two electrons. In its ground state both are in the lowest orbital. What is their spin state, and why?"
+          steps={[
+            { do: 'Both electrons share one spatial orbital, so the space part is ψ(r1)ψ(r2).', why: 'A product of one function with itself is symmetric.' },
+            { do: 'The antisymmetric space combination is ψ(r1)ψ(r2) − ψ(r2)ψ(r1) = 0.', why: 'It cannot be used.' },
+            { do: 'The spin part must therefore be antisymmetric: the singlet.', why: 'Space times spin must be antisymmetric.' },
+          ]}
+          answer={<p>The two ground-state electrons of helium are in the singlet, with opposite spins. This is the Pauli principle of the next part in its most familiar form.</p>}
+        />
+
         <SelfCheck
           question="Two electrons are in levels 1 and 2 of a box with both spins up. Which space state do they have, and what is their rms separation?"
           answer="Both up is a triplet state, which is symmetric, so the space part is antisymmetric, ψ−. The rms separation is 0.410."
@@ -464,7 +485,7 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
         index={5}
         eyebrow="The Pauli principle"
         title="One fermion per state"
-        lede="Antisymmetry forbids two identical fermions from sharing a one-particle state. Filling levels one by one builds atoms, metals and stars."
+        lede="What stops two identical fermions from sharing a state, and what does filling the levels one by one build?"
       >
         <Split>
         <Prose>
@@ -501,31 +522,23 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
             Fermi energy. For an electron in a box of width 1 nm,
             E<sub>1</sub> = 0.376 eV.
           </p>
+          <p>
+            Fig. 5 fills a box for each kind. Before you switch kinds, predict
+            how five electrons compare with five bosons. Then read the total:
+            19 E1 = 7.14 eV for the electrons, stacked two per level up to
+            n = 3, against 5 E1 = 1.88 eV for bosons, all in level 1.
+          </p>
         </Prose>
 
-        <Figure
-          id="filling"
-          label="Filling the levels of a box"
-          caption="Levels n = 1, 2, 3 and so on of a box, drawn at their energies n²E1. Each dot is a particle. Bosons all crowd into level 1. Spin-½ fermions take two per level, and spinless fermions one, so the top level rises with N. The darker line is the highest filled level. The readout gives the total energy in E1 and in eV for an electron in a 1 nm box."
-        >
-          <IpFilling />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="Five electrons in a 1 nm box"
-          question="Five electrons, ignoring their repulsion, are in a box of width 1 nm, where E1 = 0.376 eV. Find the ground-state energy and the Fermi energy. Compare five bosons."
-          steps={[
-            { do: 'Fill two per level: 2 in n = 1, 2 in n = 2, 1 in n = 3.', why: 'Pauli: one per state, two spin states per level.' },
-            { do: 'Total = (2 × 1 + 2 × 4 + 1 × 9) E1 = 19 E1 = 7.14 eV.', why: 'En = n²E1.' },
-            { do: 'Fermi level n = 3, Fermi energy 9 E1 = 3.38 eV.', why: 'The highest filled level.' },
-            { do: 'Five bosons: all in n = 1, total 5 E1 = 1.88 eV.', why: 'No exclusion.' },
-          ]}
-          answer={<p>19 E1 = 7.14 eV for the electrons, against 5 E1 = 1.88 eV for bosons. Spinless fermions, one per level, would need 1 + 4 + 9 + 16 + 25 = 55 E1.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="filling"
+            label="Filling the levels of a box"
+            caption="Levels n = 1, 2, 3 and so on of a box, drawn at their energies n²E1. Each dot is a particle. Bosons all crowd into level 1. Spin-½ fermions take two per level, and spinless fermions one, so the top level rises with N. The darker line is the highest filled level. The readout gives the total energy in E1 and in eV for an electron in a 1 nm box."
+          >
+            <IpFilling />
+          </Figure>
+
           <Takeaway>
             Two identical fermions cannot share a state. N fermions fill the
             levels from the bottom, two per level for spin ½. The top level
@@ -538,6 +551,18 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Five electrons in a 1 nm box"
+          question="Five electrons, ignoring their repulsion, are in a box of width 1 nm, where E1 = 0.376 eV. Find the ground-state energy and the Fermi energy. Compare five bosons."
+          steps={[
+            { do: 'Fill two per level: 2 in n = 1, 2 in n = 2, 1 in n = 3.', why: 'Pauli: one per state, two spin states per level.' },
+            { do: 'Total = (2 × 1 + 2 × 4 + 1 × 9) E1 = 19 E1 = 7.14 eV.', why: 'En = n²E1.' },
+            { do: 'Fermi level n = 3, Fermi energy 9 E1 = 3.38 eV.', why: 'The highest filled level.' },
+            { do: 'Five bosons: all in n = 1, total 5 E1 = 1.88 eV.', why: 'No exclusion.' },
+          ]}
+          answer={<p>19 E1 = 7.14 eV for the electrons, against 5 E1 = 1.88 eV for bosons. Spinless fermions, one per level, would need 1 + 4 + 9 + 16 + 25 = 55 E1.</p>}
+        />
 
         <SelfCheck
           question="Six electrons in the same box. What is the total energy in units of E1, and which level is the Fermi level?"
@@ -553,7 +578,7 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
         index={6}
         eyebrow="Quantum statistics"
         title="How many particles in a state, at a temperature"
-        lede="At a temperature T, levels are filled at random. Counting identical particles correctly gives two new laws, one for bosons and one for fermions."
+        lede="At a temperature T, how many identical particles share one state on average, and why do bosons and fermions count differently?"
       >
         <Split>
         <Prose>
@@ -587,30 +612,23 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
             the thermal photon number of the{' '}
             <LessonLink id="statistics_and_noise" /> lesson.
           </p>
+          <p>
+            Fig. 6 plots all three laws against u. Before you move the slider to
+            u = 1, predict which curve sits highest and which can never pass 1.
+            Then read 0.582 for Bose-Einstein, 0.269 for Fermi-Dirac and 0.368
+            for Boltzmann, and slide out to u = 4 to watch the three agree.
+          </p>
         </Prose>
 
-        <Figure
-          id="occupation"
-          label="Bose-Einstein, Fermi-Dirac and Boltzmann"
-          caption="Mean occupation of one state against u = (E − μ)/kT. The solid curve, Bose-Einstein, rises steeply as u approaches 0. The dashed curve, Fermi-Dirac, stays below 1. The dotted curve, Boltzmann, lies between. Drag u: at u = 1 the three are 0.582, 0.269 and 0.368; by u = 4 they all round to 0.02."
-        >
-          <IpOccupation />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="Three laws at two energies"
-          question="Find the three occupations at u = 1. Then find the Fermi-Dirac occupation of a state 2kT below μ."
-          steps={[
-            { do: 'e¹ = 2.718. BE: 1/1.718 = 0.582. FD: 1/3.718 = 0.269. MB: 1/2.718 = 0.368.', why: 'The three formulas at u = 1.' },
-            { do: 'A state 2kT below μ has u = −2, and e⁻² = 0.135.', why: 'u = (E − μ)/kT.' },
-            { do: 'FD: 1/(0.135 + 1) = 0.881.', why: 'Fermi-Dirac allows any u.' },
-          ]}
-          answer={<p>At u = 1, bosons 0.582, fermions 0.269, Boltzmann 0.368. A state 2kT below the Fermi energy is full 88.1% of the time.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="occupation"
+            label="Bose-Einstein, Fermi-Dirac and Boltzmann"
+            caption="Mean occupation of one state against u = (E − μ)/kT. The solid curve, Bose-Einstein, rises steeply as u approaches 0. The dashed curve, Fermi-Dirac, stays below 1. The dotted curve, Boltzmann, lies between. Drag u: at u = 1 the three are 0.582, 0.269 and 0.368; by u = 4 they all round to 0.02."
+          >
+            <IpOccupation />
+          </Figure>
+
           <Takeaway>
             n = 1/(eᵘ − 1) for bosons, 1/(eᵘ + 1) for fermions, e⁻ᵘ for
             distinguishable particles, with u = (E − μ)/kT. They agree when
@@ -626,6 +644,17 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
         </Rail>
         </Split>
 
+        <Worked
+          title="Three laws at two energies"
+          question="Find the three occupations at u = 1. Then find the Fermi-Dirac occupation of a state 2kT below μ."
+          steps={[
+            { do: 'e¹ = 2.718. BE: 1/1.718 = 0.582. FD: 1/3.718 = 0.269. MB: 1/2.718 = 0.368.', why: 'The three formulas at u = 1.' },
+            { do: 'A state 2kT below μ has u = −2, and e⁻² = 0.135.', why: 'u = (E − μ)/kT.' },
+            { do: 'FD: 1/(0.135 + 1) = 0.881.', why: 'Fermi-Dirac allows any u.' },
+          ]}
+          answer={<p>At u = 1, bosons 0.582, fermions 0.269, Boltzmann 0.368. A state 2kT below the Fermi energy is full 88.1% of the time.</p>}
+        />
+
         <SelfCheck
           question="Why can the Bose-Einstein formula not be used at u = 0, while Fermi-Dirac can?"
           answer="At u = 0 the Bose-Einstein denominator e⁰ − 1 is 0, so the occupation is infinite: μ must stay below the lowest energy. Fermi-Dirac gives 1/(1 + 1) = 0.5 there, which is fine."
@@ -640,7 +669,7 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
         index={7}
         eyebrow="Two photons at a beam splitter"
         title="The Hong-Ou-Mandel dip"
-        lede="Two identical photons that arrive together at a half-silvered mirror always leave by the same side. It is the cleanest demonstration that indistinguishability is physical."
+        lede="Two photons meet at a half-silvered mirror at the same instant. If they are truly identical, how often do they leave by different sides?"
       >
         <Split>
         <Prose>
@@ -675,30 +704,24 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
             photon by τ reduces M, so scanning τ traces a dip. Its depth, the
             visibility, equals M and measures how identical the photons are.
           </p>
+          <p>
+            Fig. 7 scans the dip. At zero delay and matched polarisation,
+            predict the coincidence rate before you read it: it is 0, the
+            photons always leave together. Now raise θ, the angle between their
+            polarisations, and watch the dip fill in, reaching the flat ½ of
+            distinguishable particles at θ = 90°.
+          </p>
         </Prose>
 
-        <Figure
-          id="hom"
-          label="The Hong-Ou-Mandel dip"
-          caption="Coincidence probability against the delay τ between two photons, in units of τc, the delay at which their overlap falls to 1/e. The solid curve is identical photons: 0 at τ = 0 and ½ far away. The dashed curve is identical fermions, a peak at 1. The dotted line at ½ is distinguishable particles. Increase θ, the angle between the polarisations: the photons become partly distinguishable and the dip gets shallower. At θ = 90° it is gone."
-        >
-          <IpHom />
-        </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="Reading a dip"
-          question="Gaussian photons have overlap M = exp(−(τ/τc)²)cos²θ. Find the coincidence probability at τ = τc with matched polarisation, and at τ = 0 with θ = 45°. A source gives a dip of visibility 0.9: what is M?"
-          steps={[
-            { do: 'τ = τc, θ = 0: M = e⁻¹ = 0.368, so Pc = (1 − 0.368)/2 = 0.316.', why: 'Pc = (1 − M)/2.' },
-            { do: 'τ = 0, θ = 45°: M = cos²45° = 0.5, so Pc = 0.25.', why: 'Half the overlap, half the dip.' },
-            { do: 'Visibility 0.9 at a 50:50 splitter means M = 0.9.', why: 'Visibility = (½ − Pc)/½ = M.' },
-          ]}
-          answer={<p>0.316 and 0.25, against 0 for perfect photons. A visibility of 0.9 says the photons overlap 90%: they are 90% indistinguishable.</p>}
-        />
-
         <Rail>
+          <Figure
+            id="hom"
+            label="The Hong-Ou-Mandel dip"
+            caption="Coincidence probability against the delay τ between two photons, in units of τc, the delay at which their overlap falls to 1/e. The solid curve is identical photons: 0 at τ = 0 and ½ far away. The dashed curve is identical fermions, a peak at 1. The dotted line at ½ is distinguishable particles. Increase θ, the angle between the polarisations: the photons become partly distinguishable and the dip gets shallower. At θ = 90° it is gone."
+          >
+            <IpHom />
+          </Figure>
+
           <Takeaway>
             Two identical photons at a 50:50 splitter leave together:
             Pc = (1 − M)/2. Fermions leave apart: (1 + M)/2. The dip
@@ -711,6 +734,17 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Reading a dip"
+          question="Gaussian photons have overlap M = exp(−(τ/τc)²)cos²θ. Find the coincidence probability at τ = τc with matched polarisation, and at τ = 0 with θ = 45°. A source gives a dip of visibility 0.9: what is M?"
+          steps={[
+            { do: 'τ = τc, θ = 0: M = e⁻¹ = 0.368, so Pc = (1 − 0.368)/2 = 0.316.', why: 'Pc = (1 − M)/2.' },
+            { do: 'τ = 0, θ = 45°: M = cos²45° = 0.5, so Pc = 0.25.', why: 'Half the overlap, half the dip.' },
+            { do: 'Visibility 0.9 at a 50:50 splitter means M = 0.9.', why: 'Visibility = (½ − Pc)/½ = M.' },
+          ]}
+          answer={<p>0.316 and 0.25, against 0 for perfect photons. A visibility of 0.9 says the photons overlap 90%: they are 90% indistinguishable.</p>}
+        />
 
         <SelfCheck
           question="Two photons arrive at the same time with perpendicular polarisations (θ = 90°). What is the coincidence probability?"
@@ -725,7 +759,7 @@ export default function IdenticalParticlesChapter({ page = 0 }) {
         id="part-recap"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Seven claims, each next to the rule or the figure that supports it."
       >
         <Split>

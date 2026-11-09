@@ -68,7 +68,7 @@ export default function HhlKappa() {
       <p className="fig-dm-readout">
         <span>P(success): <b>{p < 0.001 ? p.toExponential(2) : p.toFixed(4)}</b></span>
         <span>Runs per success: <b>{reps.plain < 1e4 ? reps.plain.toFixed(1) : reps.plain.toExponential(2)}</b></span>
-        <span>Amplification rounds:<b>{reps.amplified.toFixed(1)}</b></span>
+        <span>Amplification rounds: <b>{reps.amplified.toFixed(1)}</b></span>
       </p>
       <SettledReadout text={`Kappa ${kappa.toFixed(1)}, weight ${w.toFixed(2)}: success probability ${p.toPrecision(3)}, about ${reps.plain.toPrecision(3)} runs, or ${reps.amplified.toFixed(1)} rounds with amplitude amplification.`} />
     </div>

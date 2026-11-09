@@ -268,7 +268,7 @@ export default function BosonicCodesChapter({ page = 0 }) {
           />
           <Takeaway>
             Photon loss at rate κ keeps each photon with probability
-            e<sup>−κt</sup>. A Fock state |n⟩ keeps fidelity e<sup>−nκt</sup>.
+            e<sup>−κt</sup>. A Fock state |n⟩ keeps fidelity e<sup>−nκt</sup>.{' '}
             For one photon, loss is amplitude damping.
           </Takeaway>
         </Rail>
@@ -298,7 +298,7 @@ export default function BosonicCodesChapter({ page = 0 }) {
           </p>
           <MathText value="|C_\pm\rangle \propto |\alpha\rangle \pm |{-\alpha}\rangle" display />
           <p>
-            Write both in Fock states. |−α⟩ has amplitudes (−α)<sup>n</sup>,
+            Write both in Fock states. |−α⟩ has amplitudes (−α)<sup>n</sup>,{' '}
             so its odd terms have the opposite sign. Adding the two cancels
             every odd n; subtracting cancels every even n. So |C+⟩ contains
             only even photon numbers and |C−⟩ only odd ones.

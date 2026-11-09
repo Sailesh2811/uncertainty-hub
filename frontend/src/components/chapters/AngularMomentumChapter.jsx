@@ -109,7 +109,7 @@ export default function AngularMomentumChapter({ page = 0 }) {
         index={1}
         eyebrow="The algebra"
         title="Three components that do not commute"
-        lede="Rotations about different axes give different results in different orders. That fact, written as operators, is the whole theory of angular momentum."
+        lede="Does the order of two rotations matter? It does, and that one fact, written as operators, is the whole theory of angular momentum."
       >
         <Split>
         <Prose>
@@ -151,31 +151,24 @@ export default function AngularMomentumChapter({ page = 0 }) {
             So a state can have a sharp J² and a sharp value of one
             component. By convention that component is Jz.
           </p>
+          <p>
+            Before you touch the slider, guess whether doing the two turns in
+            the other order lands the arrow in the same place. Move the angle a
+            slider to 90° and read the Gap: 1.414, a quarter turn apart. Slide
+            it down to 10° and the Gap drops below 0.006. Small turns almost
+            commute; the commutator is the leftover.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="rotations"
           label="Two rotations in two orders"
-          caption="The arrow starts on the z axis. The solid path turns it by a about x, then by a about y. The dashed path does y first, then x. At a = 90° one ends at (0, −1, 0) and the other at (1, 0, 0), a gap of √2. Drag a down: the gap shrinks fast, to under 0.006 at 10°. Small rotations nearly commute, and the commutator measures the part that does not."
+          caption="The arrow starts on the z axis. The solid path turns it by a about x, then by a about y. The dashed path does y first, then x. At a = 90° one ends at (0, −1, 0) and the other at (1, 0, 0), a gap of √2. Move the a slider down and the gap shrinks fast, to under 0.006 at 10°. Small rotations nearly commute, and the commutator measures the part that does not."
         >
           <AjRotations />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="The commutator for spin one half"
-          question="For spin one half, Sx = (ħ/2)σx and Sy = (ħ/2)σy, with the Pauli matrices σx = rows (0, 1), (1, 0) and σy = rows (0, −i), (i, 0). Show that [Sx, Sy] = iħSz."
-          steps={[
-            { do: 'σxσy = rows (i, 0), (0, −i) = iσz.', why: 'Multiply the matrices.' },
-            { do: 'σyσx = rows (−i, 0), (0, i) = −iσz.', why: 'The other order.' },
-            { do: '[σx, σy] = iσz − (−iσz) = 2iσz.', why: 'Subtract.' },
-            { do: '[Sx, Sy] = (ħ/2)² × 2iσz = iħ (ħ/2)σz = iħSz.', why: 'Each S carries a factor ħ/2.' },
-          ]}
-          answer={<p>[Sx, Sy] = iħSz, exactly the general rule. The Pauli matrices are one example of angular momentum, the smallest one.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             [Jx, Jy] = iħJz and cyclic. J² commutes with every component. So
             a state can have sharp J² and sharp Jz, but not sharp Jx and Jz.
@@ -187,6 +180,18 @@ export default function AngularMomentumChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="The commutator for spin one half"
+          question="For spin one half, Sx = (ħ/2)σx and Sy = (ħ/2)σy, with the Pauli matrices σx = rows (0, 1), (1, 0) and σy = rows (0, −i), (i, 0). Show that [Sx, Sy] = iħSz."
+          steps={[
+            { do: 'σxσy = rows (i, 0), (0, −i) = iσz.', why: 'Multiply the matrices.' },
+            { do: 'σyσx = rows (−i, 0), (0, i) = −iσz.', why: 'The other order.' },
+            { do: '[σx, σy] = iσz − (−iσz) = 2iσz.', why: 'Subtract.' },
+            { do: '[Sx, Sy] = (ħ/2)² × 2iσz = iħ (ħ/2)σz = iħSz.', why: 'Each S carries a factor ħ/2.' },
+          ]}
+          answer={<p>[Sx, Sy] = iħSz, exactly the general rule. The Pauli matrices are one example of angular momentum, the smallest one.</p>}
+        />
 
         <SelfCheck
           question="Using [Jx, Jy] = iħJz, what is [Jy, Jx]?"
@@ -202,7 +207,7 @@ export default function AngularMomentumChapter({ page = 0 }) {
         index={2}
         eyebrow="The ladder"
         title="Which values are allowed"
-        lede="The commutators alone fix every value angular momentum can take. Two ladder operators step m up and down, and the ladder must end at both ends."
+        lede="Which values can angular momentum take? The commutators alone fix every one, through two operators that step m up and down and must stop at both ends."
       >
         <Split>
         <Prose>
@@ -246,8 +251,15 @@ export default function AngularMomentumChapter({ page = 0 }) {
             in the basis m = 1, 0, −1:
           </p>
           <MathText value="J_x = \frac{\hbar}{\sqrt 2}\begin{pmatrix}0&1&0\\1&0&1\\0&1&0\end{pmatrix},\qquad J_z = \hbar\begin{pmatrix}1&0&0\\0&0&0\\0&0&-1\end{pmatrix}" display />
+          <p>
+            Choose j = 1 in the figure and predict whether the vector can point
+            straight along z. The readout shows |J| = 1.414 ħ but a smallest
+            angle to z of 45.0°, so it always leans. Switch to j = 3/2 and that
+            angle drops to 39.2°; it keeps shrinking as j grows.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="ladder"
           label="The ladder of states for one j"
@@ -255,22 +267,7 @@ export default function AngularMomentumChapter({ page = 0 }) {
         >
           <AjLadder />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Climbing the j = 1 and j = 3/2 ladders"
-          question="Apply J+ to each state of j = 1. Then give the numbers J+ multiplies by for j = 3/2."
-          steps={[
-            { do: 'J+|1 −1⟩ = ħ√(2 − 0)|1 0⟩ = √2 ħ|1 0⟩.', why: 'j(j + 1) = 2, m(m + 1) = 0.' },
-            { do: 'J+|1 0⟩ = ħ√(2 − 0)|1 1⟩ = √2 ħ|1 1⟩.', why: 'm(m + 1) = 0 again.' },
-            { do: 'J+|1 1⟩ = ħ√(2 − 2) = 0.', why: 'The top rung.' },
-            { do: 'j = 3/2: from m = −3/2, −½, ½ the numbers are √3, 2, √3.', why: 'j(j + 1) = 15/4; m(m + 1) = 3/4, −1/4, 3/4.' },
-          ]}
-          answer={<p>j = 1 has three states and both steps up multiply by √2 ħ. j = 3/2 has four states, with steps √3 ħ, 2ħ and √3 ħ. The ladder is symmetric: it is widest in the middle.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             j = 0, ½, 1, 3/2, ...; m = −j to j in whole steps; 2j + 1 states.
             J² = j(j + 1)ħ², Jz = mħ, and J± moves m by one with the factor
@@ -283,6 +280,18 @@ export default function AngularMomentumChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Climbing the j = 1 and j = 3/2 ladders"
+          question="Apply J+ to each state of j = 1. Then give the numbers J+ multiplies by for j = 3/2."
+          steps={[
+            { do: 'J+|1 −1⟩ = ħ√(2 − 0)|1 0⟩ = √2 ħ|1 0⟩.', why: 'j(j + 1) = 2, m(m + 1) = 0.' },
+            { do: 'J+|1 0⟩ = ħ√(2 − 0)|1 1⟩ = √2 ħ|1 1⟩.', why: 'm(m + 1) = 0 again.' },
+            { do: 'J+|1 1⟩ = ħ√(2 − 2) = 0.', why: 'The top rung.' },
+            { do: 'j = 3/2: from m = −3/2, −½, ½ the numbers are √3, 2, √3.', why: 'j(j + 1) = 15/4; m(m + 1) = 3/4, −1/4, 3/4.' },
+          ]}
+          answer={<p>j = 1 has three states and both steps up multiply by √2 ħ. j = 3/2 has four states, with steps √3 ħ, 2ħ and √3 ħ. The ladder is symmetric: it is widest in the middle.</p>}
+        />
 
         <SelfCheck
           question="How many states does j = 2 have, and what number does J+ multiply |2 0⟩ by?"
@@ -297,8 +306,8 @@ export default function AngularMomentumChapter({ page = 0 }) {
         id="part-orbital"
         index={3}
         eyebrow="Orbital angular momentum"
-        title="Motion round a centre allows only whole numbers"
-        lede="The angular momentum of a particle moving in space follows the same algebra, with one extra rule."
+        title="Orbital motion allows only whole numbers"
+        lede="Does a particle orbiting a centre obey the same rules? The algebra is identical, with one extra rule that cuts the list in half."
       >
         <Split>
         <Prose>
@@ -332,8 +341,14 @@ export default function AngularMomentumChapter({ page = 0 }) {
             for l = 0, 1 and 2. The hydrogen atom, solved in Griffiths 4.2,
             is these angular parts times a radial function.
           </p>
+          <p>
+            Pick the l = 2, m = 0 state and predict how many m values share that
+            l. The readout gives 5, with |L| = 2.449 ħ and Lz = 0 ħ, and the
+            curve pinches to zero on two cones at 54.7° from the z axis.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="harmonics"
           label="Where an orbital state points"
@@ -341,22 +356,7 @@ export default function AngularMomentumChapter({ page = 0 }) {
         >
           <AjHarmonics />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="A d state"
-          question="An electron in an atom has l = 2. How many states are there, how long is L, what is the largest Lz, and what is the smallest angle L can make with the z axis?"
-          steps={[
-            { do: '2l + 1 = 5 states, m = −2 to 2.', why: 'The ladder rule.' },
-            { do: '|L| = √(2 × 3) ħ = √6 ħ = 2.449ħ.', why: 'L² = l(l + 1)ħ².' },
-            { do: 'Largest Lz = 2ħ, at m = 2.', why: 'Lz = mħ.' },
-            { do: 'cos θ = 2/√6 = 0.816, so θ = 35.3°.', why: 'The vector model of Fig. 2.' },
-          ]}
-          answer={<p>Five states, |L| = 2.449ħ, Lz at most 2ħ, and L leans at least 35.3° from z. As l grows the smallest angle shrinks, and the classical picture of a vector along z comes back.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             Orbital angular momentum: l = 0, 1, 2, ... only, because the
             wavefunction must come back to itself after a full turn. Its
@@ -369,6 +369,18 @@ export default function AngularMomentumChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="A d state"
+          question="An electron in an atom has l = 2. How many states are there, how long is L, what is the largest Lz, and what is the smallest angle L can make with the z axis?"
+          steps={[
+            { do: '2l + 1 = 5 states, m = −2 to 2.', why: 'The ladder rule.' },
+            { do: '|L| = √(2 × 3) ħ = √6 ħ = 2.449ħ.', why: 'L² = l(l + 1)ħ².' },
+            { do: 'Largest Lz = 2ħ, at m = 2.', why: 'Lz = mħ.' },
+            { do: 'cos θ = 2/√6 = 0.816, so θ = 35.3°.', why: 'The vector model of Fig. 2.' },
+          ]}
+          answer={<p>Five states, |L| = 2.449ħ, Lz at most 2ħ, and L leans at least 35.3° from z. As l grows the smallest angle shrinks, and the classical picture of a vector along z comes back.</p>}
+        />
 
         <SelfCheck
           question="Can an orbital state have l = 1 and m = 2?"
@@ -384,7 +396,7 @@ export default function AngularMomentumChapter({ page = 0 }) {
         index={4}
         eyebrow="Spin one half"
         title="The smallest angular momentum, and the qubit"
-        lede="Spin is angular momentum the particle carries itself. For the electron it is the j = ½ case of the ladder: two states and nothing else."
+        lede="What is the smallest angular momentum there can be, and why is it a qubit? For the electron, spin is the j = ½ rung of the ladder: two states and nothing else."
       >
         <Split>
         <Prose>
@@ -419,30 +431,23 @@ export default function AngularMomentumChapter({ page = 0 }) {
             formula: a qubit is a spin one half, |0⟩ is |↑⟩ and |1⟩ is |↓⟩,
             whatever the hardware.
           </p>
+          <p>
+            Set θ = 90° and predict the chance Sz reads up. The readout gives
+            both amplitudes 0.707 and P(Sz = +ħ/2) = 0.500: on the equator the
+            spin is a fair coin along z. Tilt θ toward 0° and watch that chance
+            climb toward 1.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="direction"
           label="A spin one half pointing along (θ, φ)"
-          caption="Set θ and φ. The arrow is the direction the spin points, the readout gives the two amplitudes cos(θ/2) and sin(θ/2) with relative phase φ, the expectation ⟨S⟩ = (ħ/2) times the arrow, and the chance a measurement of Sz gives +ħ/2, which is cos²(θ/2). At θ = 90° the spin lies in the equator and Sz is a fair coin."
+          caption="Move the θ and φ sliders. The arrow is the direction the spin points, the readout gives the two amplitudes cos(θ/2) and sin(θ/2) with relative phase φ, the expectation ⟨S⟩ = (ħ/2) times the arrow, and the chance a measurement of Sz gives +ħ/2, which is cos²(θ/2). At θ = 90° the spin lies in the equator and Sz is a fair coin."
         >
           <AjSpinDirection />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Spin along x"
-          question="A spin points along +x: θ = 90°, φ = 0. Write the state, find ⟨S⟩, and the chance a measurement of Sz gives +ħ/2."
-          steps={[
-            { do: 'cos 45° = sin 45° = 0.707, so the state is 0.707|↑⟩ + 0.707|↓⟩.', why: 'θ/2 = 45° and e⁰ = 1.' },
-            { do: '⟨S⟩ = (ħ/2)(1, 0, 0).', why: 'The direction (sin θ cos φ, sin θ sin φ, cos θ) = (1, 0, 0).' },
-            { do: 'P(+ħ/2 along z) = 0.707² = 0.5.', why: 'The Born rule on the |↑⟩ amplitude.' },
-          ]}
-          answer={<p>The state is (|↑⟩ + |↓⟩)/√2, the qubit state |+⟩. Its spin points along x, so Sz is ±ħ/2 with equal chances.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             Spin one half: S = (ħ/2)σ, eigenvalues ±ħ/2, S² = (3/4)ħ².
             cos(θ/2)|↑⟩ + e<sup>iφ</sup> sin(θ/2)|↓⟩ is spin up along (θ, φ).
@@ -456,6 +461,17 @@ export default function AngularMomentumChapter({ page = 0 }) {
           </RealWorld>
         </Rail>
         </Split>
+
+        <Worked
+          title="Spin along x"
+          question="A spin points along +x: θ = 90°, φ = 0. Write the state, find ⟨S⟩, and the chance a measurement of Sz gives +ħ/2."
+          steps={[
+            { do: 'cos 45° = sin 45° = 0.707, so the state is 0.707|↑⟩ + 0.707|↓⟩.', why: 'θ/2 = 45° and e⁰ = 1.' },
+            { do: '⟨S⟩ = (ħ/2)(1, 0, 0).', why: 'The direction (sin θ cos φ, sin θ sin φ, cos θ) = (1, 0, 0).' },
+            { do: 'P(+ħ/2 along z) = 0.707² = 0.5.', why: 'The Born rule on the |↑⟩ amplitude.' },
+          ]}
+          answer={<p>The state is (|↑⟩ + |↓⟩)/√2, the qubit state |+⟩. Its spin points along x, so Sz is ±ħ/2 with equal chances.</p>}
+        />
 
         <SelfCheck
           question="Which θ and φ describe the state (|↑⟩ − |↓⟩)/√2?"
@@ -471,7 +487,7 @@ export default function AngularMomentumChapter({ page = 0 }) {
         index={5}
         eyebrow="Stern-Gerlach"
         title="Measuring spin along any axis"
-        lede="A magnet with a non-uniform field sorts atoms by one component of their spin. Two magnets in a row show the commutator at work."
+        lede="How do you measure one component of a spin, and what happens to the others? A magnet with an uneven field sorts atoms by one component, and two in a row show the commutator at work."
       >
         <Split>
         <Prose>
@@ -506,8 +522,15 @@ export default function AngularMomentumChapter({ page = 0 }) {
             middle measurement erased the z information. This is the
             commutator [Sx, Sz] ≠ 0 seen in a beam of atoms.
           </p>
+          <p>
+            Set α = 90° and keep the third magnet on, and predict whether that
+            third magnet along z still splits the beam. The readout shows 0.500
+            through the second magnet, then 0.250 up and 0.250 down: the middle
+            measurement erased the original z value.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="stern-gerlach"
           label="Stern-Gerlach magnets in series"
@@ -515,21 +538,7 @@ export default function AngularMomentumChapter({ page = 0 }) {
         >
           <AjSternGerlach />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Flipping a spin by measuring it"
-          question="A beam is spin up along z. Compare three set-ups: one magnet at 180° (keeping its up beam); magnets at 90° then 180°; magnets at 60°, 120° and 180°. What fraction leaves the last magnet on its up exit, which points along −z?"
-          steps={[
-            { do: 'One magnet at 180°: cos²(90°) = 0.', why: 'α = 180°.' },
-            { do: '90° then 180°: cos²(45°) × cos²(45°) = 0.5 × 0.5 = 0.25.', why: 'Each step turns by 90°.' },
-            { do: '60°, 120°, 180°: cos²(30°)³ = 0.75³ = 0.422.', why: 'Three steps of 60°.' },
-          ]}
-          answer={<p>Measuring directly along −z flips none of the beam. Measuring in smaller steps flips more: a quarter in two steps, 42% in three. Each measurement leaves the spin along its own axis, so the beam is walked round.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             A spin up along one axis, measured along another at angle α,
             reads up with probability cos²(α/2). A measurement leaves the spin
@@ -542,6 +551,17 @@ export default function AngularMomentumChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Flipping a spin by measuring it"
+          question="A beam is spin up along z. Compare three set-ups: one magnet at 180° (keeping its up beam); magnets at 90° then 180°; magnets at 60°, 120° and 180°. What fraction leaves the last magnet on its up exit, which points along −z?"
+          steps={[
+            { do: 'One magnet at 180°: cos²(90°) = 0.', why: 'α = 180°.' },
+            { do: '90° then 180°: cos²(45°) × cos²(45°) = 0.5 × 0.5 = 0.25.', why: 'Each step turns by 90°.' },
+            { do: '60°, 120°, 180°: cos²(30°)³ = 0.75³ = 0.422.', why: 'Three steps of 60°.' },
+          ]}
+          answer={<p>Measuring directly along −z flips none of the beam. Measuring in smaller steps flips more: a quarter in two steps, 42% in three. Each measurement leaves the spin along its own axis, so the beam is walked round.</p>}
+        />
 
         <SelfCheck
           question="A spin is up along z. It is measured along an axis at 60° from z. What is the chance of up?"
@@ -556,8 +576,8 @@ export default function AngularMomentumChapter({ page = 0 }) {
         id="part-larmor"
         index={6}
         eyebrow="Precession"
-        title="A spin in a magnetic field turns at the Larmor frequency"
-        lede="A steady field does not line a spin up. It turns it round the field, at a rate set by the field strength."
+        title="A spin precesses at the Larmor frequency"
+        lede="What does a steady magnetic field do to a spin? It does not line the spin up. It turns the spin round the field, at a rate set by the field strength."
       >
         <Split>
         <Prose>
@@ -595,30 +615,24 @@ export default function AngularMomentumChapter({ page = 0 }) {
             are this idea. An MRI scanner at 1.5 T drives the protons in the
             body at 63.9 MHz.
           </p>
+          <p>
+            Pick the electron and predict whether it precesses faster or slower
+            than the proton. Move the B slider to 0.10 T and read 2.80 GHz;
+            switch to the proton at 1 T and it drops to 42.58 MHz, a period of
+            23.5 ns. The electron, hundreds of times faster, is already in the
+            microwave band.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="larmor"
           label="Larmor precession"
-          caption="The spin starts along x in a field B along z, which points out of the page. Left: seen from above, it turns round z once every period T = 1/f. Right: ⟨Sx⟩ over two periods, a cosine of amplitude ħ/2, with the chosen time marked. Pick the particle and drag B: the shape stays the same, and the readout shows how the frequency and period scale."
+          caption="The spin starts along x in a field B along z, which points out of the page. Left: seen from above, it turns round z once every period T = 1/f. Right: ⟨Sx⟩ over two periods, a cosine of amplitude ħ/2, with the chosen time marked. Pick the particle and move the B slider: the shape stays the same, and the readout shows how the frequency and period scale."
         >
           <AjLarmor />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Three Larmor frequencies"
-          question="Find the precession frequency of a proton at 1 T and in the Earth's field of 50 µT, and of an electron at 0.1 T."
-          steps={[
-            { do: 'Proton, 1 T: 42.58 MHz × 1 = 42.58 MHz. Period 1/f = 23.5 ns.', why: 'f = (γ/2π)B.' },
-            { do: 'Proton, 50 µT: 42.58 MHz × 5 × 10⁻⁵ = 2.13 kHz.', why: 'Linear in B.' },
-            { do: 'Electron, 0.1 T: 28.0 GHz × 0.1 = 2.80 GHz.', why: 'The electron\'s γ/2π is 28.0 GHz/T.' },
-          ]}
-          answer={<p>42.58 MHz, 2.13 kHz and 2.80 GHz. The electron at a tenth of a tesla is already in the microwave band, where superconducting qubits also live.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             In a field B a spin precesses round the field at f = (γ/2π)B,
             keeping its angle to the field. Electron: 28.0 GHz/T. Proton:
@@ -634,6 +648,17 @@ export default function AngularMomentumChapter({ page = 0 }) {
         </Rail>
         </Split>
 
+        <Worked
+          title="Three Larmor frequencies"
+          question="Find the precession frequency of a proton at 1 T and in the Earth's field of 50 µT, and of an electron at 0.1 T."
+          steps={[
+            { do: 'Proton, 1 T: 42.58 MHz × 1 = 42.58 MHz. Period 1/f = 23.5 ns.', why: 'f = (γ/2π)B.' },
+            { do: 'Proton, 50 µT: 42.58 MHz × 5 × 10⁻⁵ = 2.13 kHz.', why: 'Linear in B.' },
+            { do: 'Electron, 0.1 T: 28.0 GHz × 0.1 = 2.80 GHz.', why: 'The electron\'s γ/2π is 28.0 GHz/T.' },
+          ]}
+          answer={<p>42.58 MHz, 2.13 kHz and 2.80 GHz. The electron at a tenth of a tesla is already in the microwave band, where superconducting qubits also live.</p>}
+        />
+
         <SelfCheck
           question="A spin starts along x and precesses at f. After a quarter period, which way does it point, and what is ⟨Sx⟩?"
           answer="It has turned 90° round z, so it points along y and ⟨Sx⟩ = 0."
@@ -648,7 +673,7 @@ export default function AngularMomentumChapter({ page = 0 }) {
         index={7}
         eyebrow="Adding angular momenta"
         title="Two spin halves make a triplet and a singlet"
-        lede="Two spins together have a total angular momentum. Its states are not the obvious ones, and one of them is the most famous entangled state."
+        lede="What is the total spin of two spin halves, and why is it not obvious? Their combined states are not the four you would write first, and one of them is the most famous entangled state."
       >
         <Split>
         <Prose>
@@ -681,8 +706,15 @@ export default function AngularMomentumChapter({ page = 0 }) {
             state that <LessonLink id="bell_inequalities" /> tests against
             every classical explanation.
           </p>
+          <p>
+            Choose the ↑↓ state and predict whether its total spin is definitely
+            1, definitely 0, or neither. The readout splits it 0.500 and 0.500
+            with ⟨S²⟩ = 1.000 ħ²: a product state is half triplet, half singlet.
+            Switch to ↑↑ and the triplet share jumps to 1.000.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="addition"
           label="Two spin halves in two bases"
@@ -690,22 +722,7 @@ export default function AngularMomentumChapter({ page = 0 }) {
         >
           <AjAddition />
         </Figure>
-        </Split>
 
-        <Split lean>
-        <Worked
-          title="Splitting ↑↓"
-          question="Write |↑↓⟩ in the triplet and singlet states, and find the chance of each total spin and the average S²."
-          steps={[
-            { do: '|1,0⟩ + |0,0⟩ = (2/√2)|↑↓⟩ = √2|↑↓⟩.', why: 'The |↓↑⟩ terms cancel.' },
-            { do: 'So |↑↓⟩ = (|1,0⟩ + |0,0⟩)/√2.', why: 'Divide by √2.' },
-            { do: 'P(s = 1) = P(s = 0) = (1/√2)² = 0.5.', why: 'The Born rule.' },
-            { do: '⟨S²⟩ = 0.5 × 2ħ² + 0.5 × 0 = ħ².', why: 'The average of the two eigenvalues.' },
-          ]}
-          answer={<p>|↑↓⟩ is an equal mixture, in amplitude, of triplet and singlet. Its total S² is not sharp: a measurement gives 2ħ² or 0, each half the time, and the average is ħ².</p>}
-        />
-
-        <Rail>
           <Takeaway>
             ½ ⊗ ½ = 1 ⊕ 0: three triplet states with S² = 2ħ² and one singlet
             with S² = 0. The singlet reads opposite along every axis.
@@ -717,6 +734,18 @@ export default function AngularMomentumChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="Splitting ↑↓"
+          question="Write |↑↓⟩ in the triplet and singlet states, and find the chance of each total spin and the average S²."
+          steps={[
+            { do: '|1,0⟩ + |0,0⟩ = (2/√2)|↑↓⟩ = √2|↑↓⟩.', why: 'The |↓↑⟩ terms cancel.' },
+            { do: 'So |↑↓⟩ = (|1,0⟩ + |0,0⟩)/√2.', why: 'Divide by √2.' },
+            { do: 'P(s = 1) = P(s = 0) = (1/√2)² = 0.5.', why: 'The Born rule.' },
+            { do: '⟨S²⟩ = 0.5 × 2ħ² + 0.5 × 0 = ħ².', why: 'The average of the two eigenvalues.' },
+          ]}
+          answer={<p>|↑↓⟩ is an equal mixture, in amplitude, of triplet and singlet. Its total S² is not sharp: a measurement gives 2ħ² or 0, each half the time, and the average is ħ².</p>}
+        />
 
         <SelfCheck
           question="A pair is in the singlet. Both spins are measured along axes 90° apart. What is the chance they read opposite?"
@@ -731,7 +760,7 @@ export default function AngularMomentumChapter({ page = 0 }) {
         id="part-recap"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Eight claims, each next to the rule or the figure that supports it."
       >
         <Split>

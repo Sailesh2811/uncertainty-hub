@@ -283,7 +283,7 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
           <p>
             Encrypted traffic can be copied and stored. Storage is cheap. If the
             key exchange that protected it is later broken, the recording can be
-            decrypted then. This is called <b>harvest now, decrypt later</b>.
+            decrypted then. This is called <b>harvest now, decrypt later</b>.{' '}
             It means the danger to today&apos;s data starts today, not on the
             day a quantum computer is switched on.
           </p>
@@ -373,7 +373,7 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
             hardware. 2<sup>64</sup> Grover iterations cannot, for two
             reasons. First, the iterations are <b>serial</b>: each one runs a
             whole AES circuit on error-corrected qubits, and the next cannot
-            start until it ends. Second, Grover <b>parallelises badly</b>.
+            start until it ends. Second, Grover <b>parallelises badly</b>.{' '}
             Split the key space across M machines and each must search
             2<sup>k</sup>/M keys, which takes √(2<sup>k</sup>/M) iterations.
             M machines shorten the run by √M, not by M.

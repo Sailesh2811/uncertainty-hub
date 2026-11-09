@@ -112,7 +112,7 @@ export default function BellInequalitiesChapter({ page = 0 }) {
         index={1}
         eyebrow="Correlators"
         title="One number for how often two answers agree"
-        lede="Record each outcome as +1 or −1. The average of the product of Alice's and Bob's outcomes is the correlator."
+        lede="How do you capture in one number whether two measurements tend to agree? Record each outcome as +1 or −1 and average the product: that is the correlator."
       >
         <Split>
         <Prose>
@@ -148,18 +148,29 @@ export default function BellInequalitiesChapter({ page = 0 }) {
             above the line. The next two parts build a test that sees that
             bulge.
           </p>
+          <p>
+            Fig. 1 opens at Δ = 45°, where the pair reads 0.707 and the
+            straight line 0.500. Move the Δ slider and predict where the gap
+            between the two is widest before they meet again.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="correlator"
           label="Correlation against angle"
-          caption="Drag the angle Δ between the two axes. The solid curve is cos Δ, the correlation of Φ+. The dashed line is the hidden-direction model. They meet at 0°, 90° and 180°. At 45° the pair gives 0.707 and the model 0.500: the gap the CHSH test uses."
+          caption="Move the Δ slider for the angle between the two axes. The solid curve is cos Δ, the correlation of Φ+. The dashed line is the hidden-direction model. They meet at 0°, 90° and 180°. At 45° the pair gives 0.707 and the model 0.500: the gap the CHSH test uses."
         >
           <BellCorrelator />
         </Figure>
+          <Takeaway>
+            E(a, b) = P(same) − P(different) = Tr ρ(A ⊗ B). For Φ+ it is
+            cos(a − b), which lies above the straight line of a simple local
+            model between 0° and 90°.
+          </Takeaway>
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="Two axes 45° apart"
           question="Alice measures Φ+ at 0° and Bob at 45°. Find E and the chance their answers agree, and compare the hidden-direction model."
@@ -170,15 +181,6 @@ export default function BellInequalitiesChapter({ page = 0 }) {
           ]}
           answer={<p>The pair agrees 85.4% of the time at 45°, the model 75%. These are the two win rates of the CHSH game, and part 02 shows why that is no coincidence.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            E(a, b) = P(same) − P(different) = Tr ρ(A ⊗ B). For Φ+ it is
-            cos(a − b), which lies above the straight line of a simple local
-            model between 0° and 90°.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="What is E for Φ+ when both measure at the same angle, and when their axes are 90° apart?"
@@ -194,7 +196,7 @@ export default function BellInequalitiesChapter({ page = 0 }) {
         index={2}
         eyebrow="The CHSH inequality"
         title="Every prepared list gives |S| ≤ 2"
-        lede="Combine four correlators into one number. Any local model keeps it within 2, and the proof fits on one line."
+        lede="Can one number separate a quantum pair from every list of pre-agreed answers? Combine four correlators into S. A local model keeps it within 2, and the proof fits on one line."
       >
         <Split>
         <Prose>
@@ -237,8 +239,14 @@ export default function BellInequalitiesChapter({ page = 0 }) {
             anticorrelation, which no real source gives exactly. CHSH (1969)
             drops that assumption, which is why experiments test CHSH.
           </p>
+          <p>
+            In Fig. 2, toggle the four pre-agreed answers and watch the bars.
+            Before you start, predict whether any setting can push the total
+            past 2.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="strategies"
           label="Every list gives ±2"
@@ -246,21 +254,6 @@ export default function BellInequalitiesChapter({ page = 0 }) {
         >
           <BellStrategies />
         </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="From S to the win rate"
-          question="Show that the CHSH game win rate is ½ + S/8."
-          steps={[
-            { do: 'For questions (x, y) other than (1, 1), the round is won when the answers agree, with probability (1 + E)/2.', why: 'P(same) = (1 + E)/2.' },
-            { do: 'For (1, 1) the round is won when they differ, with probability (1 − E)/2.', why: 'P(different) = (1 − E)/2.' },
-            { do: 'Each pair of questions comes up a quarter of the time. The average is ½ + (E₀₀ + E₀₁ + E₁₀ − E₁₁)/8.', why: 'Add the four and divide by 4.' },
-          ]}
-          answer={<p>The win rate is ½ + S/8. S = 2 gives 0.75, the best a list can do, and S = 2√2 gives 0.854, the Bell pair of the entanglement lesson.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             S = E₀₀ + E₀₁ + E₁₀ − E₁₁. Each prepared list gives S = ±2, so every
             local model has |S| ≤ 2, which is a game win rate of at most 75%.
@@ -272,6 +265,17 @@ export default function BellInequalitiesChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="From S to the win rate"
+          question="Show that the CHSH game win rate is ½ + S/8."
+          steps={[
+            { do: 'For questions (x, y) other than (1, 1), the round is won when the answers agree, with probability (1 + E)/2.', why: 'P(same) = (1 + E)/2.' },
+            { do: 'For (1, 1) the round is won when they differ, with probability (1 − E)/2.', why: 'P(different) = (1 − E)/2.' },
+            { do: 'Each pair of questions comes up a quarter of the time. The average is ½ + (E₀₀ + E₀₁ + E₁₀ − E₁₁)/8.', why: 'Add the four and divide by 4.' },
+          ]}
+          answer={<p>The win rate is ½ + S/8. S = 2 gives 0.75, the best a list can do, and S = 2√2 gives 0.854, the Bell pair of the entanglement lesson.</p>}
+        />
 
         <SelfCheck
           question="Every answer is +1. What is S, and what is the game win rate?"
@@ -287,7 +291,7 @@ export default function BellInequalitiesChapter({ page = 0 }) {
         index={3}
         eyebrow="The quantum value"
         title="The right four angles reach 2√2"
-        lede="Choose the axes so that each correlator is as large as it can be with the sign S needs."
+        lede="Which four angles push S as high as a quantum pair allows? Choose the axes so that each correlator is as large as it can be with the sign S needs."
       >
         <Split>
         <Prose>
@@ -313,8 +317,14 @@ export default function BellInequalitiesChapter({ page = 0 }) {
             two averages, and a product state behaves like a list of answers.
             No angles take it past 2.
           </p>
+          <p>
+            Fig. 3 opens on Φ+ at these standard angles, with S sitting on 2√2.
+            Switch the state to the product |0⟩|+⟩ and predict whether any
+            angles can get the dot past 2 for it.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="angles"
           label="Choose the four angles"
@@ -322,9 +332,13 @@ export default function BellInequalitiesChapter({ page = 0 }) {
         >
           <BellAngles />
         </Figure>
+          <Takeaway>
+            Φ+ at 0°, 90°, 45° and −45° gives S = 2√2. Product states, like
+            lists of answers, never exceed 2.
+          </Takeaway>
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="The standard angles"
           question="Compute the four correlators of Φ+ at a0 = 0°, a1 = 90°, b0 = 45°, b1 = −45°, then S."
@@ -336,14 +350,6 @@ export default function BellInequalitiesChapter({ page = 0 }) {
           ]}
           answer={<p>S = 2√2 ≈ 2.828, and the win rate is 0.854. Each correlator is only 0.707, short of perfect, but all four carry the sign S needs, which no list of answers manages.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            Φ+ at 0°, 90°, 45° and −45° gives S = 2√2. Product states, like
-            lists of answers, never exceed 2.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="Bob moves both his axes to 0°. What is S for Φ+ with Alice at 0° and 90°?"
@@ -359,7 +365,7 @@ export default function BellInequalitiesChapter({ page = 0 }) {
         index={4}
         eyebrow="The quantum ceiling"
         title="No quantum state goes past 2√2"
-        lede="Quantum correlations beat every list, but not by an unlimited amount. Boris Tsirelson proved the ceiling in 1980."
+        lede="If a quantum pair beats 2, what stops it reaching 4? Quantum correlations beat every list, but not without limit. Boris Tsirelson proved the ceiling in 1980."
       >
         <Split>
         <Prose>
@@ -388,8 +394,14 @@ export default function BellInequalitiesChapter({ page = 0 }) {
             are fair coins. So no-signalling alone does not explain the quantum
             ceiling. Nature stops at 2√2 for reasons still being studied.
           </p>
+          <p>
+            Fig. 4 opens on the quantum resource at 2√2. Before you switch to
+            the PR box, predict how high it would push S and whether that would
+            let the two sides send a message.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="ladder"
           label="Three ceilings for one test"
@@ -397,22 +409,6 @@ export default function BellInequalitiesChapter({ page = 0 }) {
         >
           <BellLadder />
         </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="The bound at the standard angles"
-          question="With A0 = Z, A1 = X, B0 = (Z + X)/√2 and B1 = (Z − X)/√2, compute C² and the largest eigenvalue of C."
-          steps={[
-            { do: '[Z, X] = 2iY, and [B0, B1] = −[Z, X] = −2iY.', why: 'B0B1 − B1B0 = ½[(Z + X)(Z − X) − (Z − X)(Z + X)] = XZ − ZX.' },
-            { do: '[A0, A1] ⊗ [B0, B1] = (2iY) ⊗ (−2iY) = 4 Y⊗Y.', why: 'i times −i is 1.' },
-            { do: 'C² = 4I − 4 Y⊗Y. Y⊗Y has eigenvalues ±1, so C² has eigenvalues 0 and 8.', why: 'Its largest eigenvalue comes from Y⊗Y = −1.' },
-            { do: 'Φ+ has Y⊗Y = −1, so it reaches C² = 8 and S = √8 = 2√2.', why: 'Y⊗Y|00⟩ = −|11⟩ and Y⊗Y|11⟩ = −|00⟩.' },
-          ]}
-          answer={<p>The largest eigenvalue of C is 2√2, reached by Φ+. These are exactly the angles 0°, 90°, 45°, −45° of part 03.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             Tsirelson's bound: quantum S ≤ 2√2. The square of the CHSH operator
             is 4I minus a product of commutators, each of size at most 2.
@@ -424,6 +420,18 @@ export default function BellInequalitiesChapter({ page = 0 }) {
           />
         </Rail>
         </Split>
+
+        <Worked
+          title="The bound at the standard angles"
+          question="With A0 = Z, A1 = X, B0 = (Z + X)/√2 and B1 = (Z − X)/√2, compute C² and the largest eigenvalue of C."
+          steps={[
+            { do: '[Z, X] = 2iY, and [B0, B1] = −[Z, X] = −2iY.', why: 'B0B1 − B1B0 = ½[(Z + X)(Z − X) − (Z − X)(Z + X)] = XZ − ZX.' },
+            { do: '[A0, A1] ⊗ [B0, B1] = (2iY) ⊗ (−2iY) = 4 Y⊗Y.', why: 'i times −i is 1.' },
+            { do: 'C² = 4I − 4 Y⊗Y. Y⊗Y has eigenvalues ±1, so C² has eigenvalues 0 and 8.', why: 'Its largest eigenvalue comes from Y⊗Y = −1.' },
+            { do: 'Φ+ has Y⊗Y = −1, so it reaches C² = 8 and S = √8 = 2√2.', why: 'Y⊗Y|00⟩ = −|11⟩ and Y⊗Y|11⟩ = −|00⟩.' },
+          ]}
+          answer={<p>The largest eigenvalue of C is 2√2, reached by Φ+. These are exactly the angles 0°, 90°, 45°, −45° of part 03.</p>}
+        />
 
         <SelfCheck
           question="If Alice's two observables commute, can S exceed 2?"
@@ -439,7 +447,7 @@ export default function BellInequalitiesChapter({ page = 0 }) {
         index={5}
         eyebrow="Noise"
         title="How much noise a violation survives"
-        lede="Real pairs arrive mixed with noise. The violation shrinks in proportion, and it disappears before the entanglement does."
+        lede="How much noise can a Bell pair carry and still break the limit? Real pairs arrive mixed, the violation shrinks in proportion, and it fades before the entanglement does."
       >
         <Split>
         <Prose>
@@ -464,18 +472,28 @@ export default function BellInequalitiesChapter({ page = 0 }) {
             measurement the pair allows. Entanglement is needed for a
             violation, but it is not enough.
           </p>
+          <p>
+            Fig. 5 opens at visibility 0.90. Move the visibility slider down and
+            predict which it crosses first: the violation limit, or the point
+            where the pair stops being entangled.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="noise"
           label="S against visibility"
-          caption="Drag the visibility v. S falls on a straight line from 2√2 at v = 1 to 0 at v = 0, and crosses the local limit at 0.707. The second mark, at 1/3, is where entanglement ends. Between the marks the pair is entangled and the test sees nothing."
+          caption="Move the visibility slider. S falls on a straight line from 2√2 at v = 1 to 0 at v = 0, and crosses the local limit at 0.707. The second mark, at 1/3, is where entanglement ends. Between the marks the pair is entangled and the test sees nothing."
         >
           <BellNoise />
         </Figure>
+          <Takeaway>
+            A Bell pair with visibility v gives S = 2√2 v. It violates only for
+            v &gt; 0.707, although it is entangled for v &gt; 1/3.
+          </Takeaway>
+        </Rail>
         </Split>
 
-        <Split lean>
         <Worked
           title="A source with visibility 0.8"
           question="A source makes Φ+ with visibility 0.8. Find S and the game win rate."
@@ -485,14 +503,6 @@ export default function BellInequalitiesChapter({ page = 0 }) {
           ]}
           answer={<p>S = 2.263 still violates, with a margin of 0.263. The win rate is 78.3%: above 75%, but closer to it than the ideal 85.4%.</p>}
         />
-
-        <Rail>
-          <Takeaway>
-            A Bell pair with visibility v gives S = 2√2 v. It violates only for
-            v &gt; 0.707, although it is entangled for v &gt; 1/3.
-          </Takeaway>
-        </Rail>
-        </Split>
 
         <SelfCheck
           question="An experiment measures S = 2.1. What is the smallest visibility consistent with it?"
@@ -508,7 +518,7 @@ export default function BellInequalitiesChapter({ page = 0 }) {
         index={6}
         eyebrow="Three qubits"
         title="GHZ: a contradiction with no statistics"
-        lede="CHSH beats lists of answers only on average. With three qubits, four predictions that hold with certainty contradict every list."
+        lede="Can a single run, not an average, rule out every list? With three qubits, four predictions that each hold with certainty do exactly that."
       >
         <Split>
         <Prose>
@@ -534,8 +544,14 @@ export default function BellInequalitiesChapter({ page = 0 }) {
             mechanics says +1. No list passes all four checks, and the
             contradiction shows in definite outcomes, not in an average.
           </p>
+          <p>
+            In Fig. 6, set each qubit's X and Y answer and watch the four
+            checks. Predict how many of the four a single list can ever get
+            right at once.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="ghz"
           label="Try to pass all four checks"
@@ -543,21 +559,6 @@ export default function BellInequalitiesChapter({ page = 0 }) {
         >
           <BellGhz />
         </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="Why XXX is +1"
-          question="Check that X⊗X⊗X leaves |GHZ⟩ unchanged and that X⊗Y⊗Y flips its sign."
-          steps={[
-            { do: 'X flips a bit, so X⊗X⊗X takes |000⟩ to |111⟩ and back. The sum is unchanged: eigenvalue +1.', why: 'Each term maps to the other.' },
-            { do: 'Y = iXZ flips a bit and multiplies by i for |0⟩, −i for |1⟩.', why: 'Y|0⟩ = i|1⟩, Y|1⟩ = −i|0⟩.' },
-            { do: 'X⊗Y⊗Y takes |000⟩ to i·i|111⟩ = −|111⟩, and |111⟩ to (−i)(−i)|000⟩ = −|000⟩.', why: 'Two factors of Y.' },
-          ]}
-          answer={<p>X⊗Y⊗Y multiplies |GHZ⟩ by −1, so the product of those three outcomes is always −1. By symmetry the same holds for YXY and YYX.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             GHZ: XXX = +1 and XYY = YXY = YYX = −1 for certain. Any list of
             answers that satisfies the last three gives XXX = −1.
@@ -570,6 +571,17 @@ export default function BellInequalitiesChapter({ page = 0 }) {
           </RealWorld>
         </Rail>
         </Split>
+
+        <Worked
+          title="Why XXX is +1"
+          question="Check that X⊗X⊗X leaves |GHZ⟩ unchanged and that X⊗Y⊗Y flips its sign."
+          steps={[
+            { do: 'X flips a bit, so X⊗X⊗X takes |000⟩ to |111⟩ and back. The sum is unchanged: eigenvalue +1.', why: 'Each term maps to the other.' },
+            { do: 'Y = iXZ flips a bit and multiplies by i for |0⟩, −i for |1⟩.', why: 'Y|0⟩ = i|1⟩, Y|1⟩ = −i|0⟩.' },
+            { do: 'X⊗Y⊗Y takes |000⟩ to i·i|111⟩ = −|111⟩, and |111⟩ to (−i)(−i)|000⟩ = −|000⟩.', why: 'Two factors of Y.' },
+          ]}
+          answer={<p>X⊗Y⊗Y multiplies |GHZ⟩ by −1, so the product of those three outcomes is always −1. By symmetry the same holds for YXY and YYX.</p>}
+        />
 
         <SelfCheck
           question="Why does the GHZ argument need three qubits, when CHSH needs only two?"
@@ -585,7 +597,7 @@ export default function BellInequalitiesChapter({ page = 0 }) {
         index={7}
         eyebrow="Loopholes"
         title="What an experiment must rule out"
-        lede="A violation counts only if no local model could have produced the data some other way. Two ways mattered most."
+        lede="When does a measured violation actually prove something? Only when no local model could have produced the data another way. Two ways it could mattered most."
       >
         <Split>
         <Prose>
@@ -620,31 +632,21 @@ export default function BellInequalitiesChapter({ page = 0 }) {
             the violation of Bell inequalities and pioneered quantum
             information science, work that began decades before 2015.
           </p>
+          <p>
+            Fig. 7 opens at efficiency 0.90, still a violation. Move the
+            efficiency slider down and predict the value where the curve drops
+            below the local limit of 2.
+          </p>
         </Prose>
 
+        <Rail>
         <Figure
           id="detect"
           label="Detector efficiency and the violation"
-          caption="Drag the detector efficiency η. A silent detector answers +1 and the run is kept. The curve is the S that remains from a perfect Bell pair. It falls below the local limit 2 at η = 0.828: below that, missed detections alone could fake the data."
+          caption="Move the efficiency slider. A silent detector answers +1 and the run is kept. The curve is the S that remains from a perfect Bell pair. It falls below the local limit 2 at η = 0.828: below that, missed detections alone could fake the data."
         >
           <BellDetection />
         </Figure>
-        </Split>
-
-        <Split lean>
-        <Worked
-          title="Detectors at 90%"
-          question="Both detectors click 90% of the time. What S does a perfect Bell pair show?"
-          steps={[
-            { do: 'Runs where both click, η² = 0.81 of them, give 2√2: 0.81 × 2.828 = 2.291.', why: 'The ideal value.' },
-            { do: 'Runs where both are silent, (1 − η)² = 0.01, answer +1 on both sides and contribute 2.', why: 'Each correlator is 1 there, so S = 1 + 1 + 1 − 1.' },
-            { do: 'Runs where one side is silent contribute 0, because the clicking side is a fair coin.', why: 'Its average is 0.' },
-            { do: 'S = 2.291 + 0.02 = 2.311.', why: 'Add the parts.' },
-          ]}
-          answer={<p>S = 2.311 still violates. At η = 0.8 the same sum gives 1.89, and the test would prove nothing.</p>}
-        />
-
-        <Rail>
           <Takeaway>
             A Bell test must close the locality loophole (fast random settings,
             far apart) and the detection loophole (efficiency above about
@@ -662,6 +664,18 @@ export default function BellInequalitiesChapter({ page = 0 }) {
         </Rail>
         </Split>
 
+        <Worked
+          title="Detectors at 90%"
+          question="Both detectors click 90% of the time. What S does a perfect Bell pair show?"
+          steps={[
+            { do: 'Runs where both click, η² = 0.81 of them, give 2√2: 0.81 × 2.828 = 2.291.', why: 'The ideal value.' },
+            { do: 'Runs where both are silent, (1 − η)² = 0.01, answer +1 on both sides and contribute 2.', why: 'Each correlator is 1 there, so S = 1 + 1 + 1 − 1.' },
+            { do: 'Runs where one side is silent contribute 0, because the clicking side is a fair coin.', why: 'Its average is 0.' },
+            { do: 'S = 2.291 + 0.02 = 2.311.', why: 'Add the parts.' },
+          ]}
+          answer={<p>S = 2.311 still violates. At η = 0.8 the same sum gives 1.89, and the test would prove nothing.</p>}
+        />
+
         <SelfCheck
           question="Why can an experimenter not simply discard the runs where a detector failed?"
           answer="Because a local model could arrange to fail on exactly the runs that would have spoiled the violation. The surviving runs would then look quantum although nothing quantum happened. Either count the silent runs or assume fair sampling, and a loophole-free test does not assume it."
@@ -675,7 +689,7 @@ export default function BellInequalitiesChapter({ page = 0 }) {
         id="part-claims"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter showed, and what each claim rests on"
+        title="Every claim, and what it rests on"
         lede="Eight claims, each next to the formula or the figure that supports it."
       >
         <Split>

@@ -223,7 +223,7 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
             the pairs of places a fault can land.
           </p>
           <p>
-            Write that constant as one over a threshold rate p<sub>th</sub>.
+            Write that constant as one over a threshold rate p<sub>th</sub>.{' '}
             The encoded error rate is then <MathText value="p^2 / p_{\text{th}}" />.
             Encode again and the same argument applies to the new level. After
             L levels:

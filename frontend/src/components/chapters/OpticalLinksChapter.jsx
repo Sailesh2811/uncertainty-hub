@@ -604,7 +604,7 @@ export default function OpticalLinksChapter({ page = 0 }) {
         <Rail>
           <Takeaway>
             t<sub>sys</sub> = √(t<sub>tx</sub>² + t<sub>rx</sub>² + (DLΔλ)²),
-            and a non-return-to-zero link runs up to about 0.7/t<sub>sys</sub>.
+            and a non-return-to-zero link runs up to about 0.7/t<sub>sys</sub>.{' '}
             A narrow source keeps dispersion small.
           </Takeaway>
 

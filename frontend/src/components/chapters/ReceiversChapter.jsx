@@ -210,7 +210,7 @@ export default function ReceiversChapter({ page = 0 }) {
           </p>
           <p>
             <b>Transit time.</b> Carriers drift at about v<sub>d</sub> = 10<sup>5</sup> m/s,
-            their saturation speed. Crossing the layer takes τ<sub>tr</sub> = W/v<sub>d</sub>.
+            their saturation speed. Crossing the layer takes τ<sub>tr</sub> = W/v<sub>d</sub>.{' '}
             A wider layer is slower.
           </p>
           <p>
@@ -527,7 +527,7 @@ export default function ReceiversChapter({ page = 0 }) {
           </p>
           <p>
             The avalanche is random, so it adds noise. The shot noise is
-            multiplied by M² F(M), where F is the <b>excess noise factor</b>.
+            multiplied by M² F(M), where F is the <b>excess noise factor</b>.{' '}
             McIntyre&apos;s formula gives it in terms of k<sub>A</sub>, the ratio
             of hole to electron ionisation rates:
           </p>

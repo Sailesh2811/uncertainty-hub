@@ -56,7 +56,7 @@ import './chapters.css'
 const FIGURES = ['swap', 'convolve', 'cnot', 'bbpssw', 'race', 'waiting', 'nested', 'generations']
 
 const RECORD = [
-  { k: 'Assumes', v: <><LessonLink id="quantum_teleportation" />, <LessonLink id="quantum_networking" />, <LessonLink id="density_matrices" /> and <LessonLink id="entanglement_based_qkd" />: Bell states, Pauli corrections, ρ and fidelity.</> },
+  { k: 'Assumes', v: <><LessonLink id="quantum_teleportation" />, <LessonLink id="density_matrices" /> and <LessonLink id="entanglement_based_qkd" />: Bell states, Pauli corrections, ρ and fidelity.</> },
   { k: 'Figures', v: '8: seven computed from a simulation of what they show, one comparing the three generations' },
   { k: 'Practice', v: 'Six worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
@@ -109,10 +109,11 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
         id="part-swap-algebra"
         index={1}
         eyebrow="Entanglement swapping"
-        title="Two pairs, one Bell measurement, one longer pair"
-        lede="Qubits 1 and 2 share a Bell pair, and so do qubits 3 and 4. Measuring 2 and 3 together leaves 1 and 4 entangled, although they never met."
+        title="One Bell measurement makes a longer pair"
+        lede="How can two qubits that never met end up entangled? Qubits 1 and 2 share a Bell pair, and so do qubits 3 and 4. Measuring 2 and 3 together leaves 1 and 4 entangled."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Number four qubits 1 to 4. Alice holds qubit 1, a middle node holds
@@ -130,7 +131,7 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
             ½ Σ |xy⟩₁₄|xy⟩₂₃, a sum of the same basis state on both sides.
             The same sum written in the Bell basis has the same form:
           </p>
-          <MathText value="|\Phi^+\rangle_{12}|\Phi^+\rangle_{34} \;=\; \tfrac12\big(|\Phi^+\rangle_{14}|\Phi^+\rangle_{23} + |\Psi^+\rangle_{14}|\Psi^+\rangle_{23} + |\Phi^-\rangle_{14}|\Phi^-\rangle_{23} + |\Psi^-\rangle_{14}|\Psi^-\rangle_{23}\big)" display />
+          <MathText value="\begin{gathered} |\Phi^+\rangle_{12}|\Phi^+\rangle_{34} \;=\; \tfrac12\big(|\Phi^+\rangle_{14}|\Phi^+\rangle_{23} \\ +\; |\Psi^+\rangle_{14}|\Psi^+\rangle_{23} + |\Phi^-\rangle_{14}|\Phi^-\rangle_{23} \\ +\; |\Psi^-\rangle_{14}|\Psi^-\rangle_{23}\big) \end{gathered}" display />
           <p>
             Each outcome has amplitude ½, so probability ¼. Whatever the
             middle node finds on qubits 2 and 3, qubits 1 and 4 are left in the
@@ -139,18 +140,16 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
             its two-bit outcome to Bob, and Bob undoes that Pauli: nothing, X,
             Z, or X then Z. After the correction, qubits 1 and 4 hold Φ+.
           </p>
+          <p>
+            Check it in Fig. 1. Press Before, then press each outcome in turn.
+            Before you press Ψ−, decide which correction Bob needs. The figure
+            prints Probability 0.25 for every outcome, Correction on 4: X then
+            Z for Ψ−, and Fidelity after 1.000 each time. This is the step every
+            repeater in the rest of the chapter repeats, once per node. The
+            worked example below is the Ψ− case written out.
+          </p>
         </Prose>
 
-        <Figure
-          id="swap"
-          label="Four outcomes of the middle measurement"
-          caption="Pick an outcome of the Bell measurement on qubits 2 and 3. Each has probability 0.25. The arc shows the Bell state left on qubits 1 and 4, which is always the same as the outcome, and the correction Bob applies to qubit 4. After the correction the fidelity with Φ+ is 1.000 for every outcome."
-        >
-          <RepSwapOutcomes />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="The Ψ− outcome"
           question="The middle node reports Ψ−. Show that X then Z on qubit 4 returns Φ+."
@@ -161,8 +160,16 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
           ]}
           answer={<p>X then Z on qubit 4 turns Ψ− into Φ+. The outcome arrives with probability 0.25, like each of the others, and the module checks all four on the 16-amplitude state.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="swap"
+            label="Four outcomes of the middle measurement"
+            caption="Pick an outcome of the Bell measurement on qubits 2 and 3. Each has probability 0.25. The arc shows the Bell state left on qubits 1 and 4, which is always the same as the outcome, and the correction Bob applies to qubit 4. After the correction the fidelity with Φ+ is 1.000 for every outcome."
+          >
+            <RepSwapOutcomes />
+          </Figure>
           <Takeaway>
             Swapping is teleportation of half a pair. Each of the four
             outcomes has probability ¼ and leaves 1 and 4 in that same Bell
@@ -189,9 +196,10 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
         index={2}
         eyebrow="Noisy pairs"
         title="Swapping noisy pairs adds their errors"
-        lede="Real pairs are not exactly Φ+. When the noise is a random Pauli, swapping combines the two errors, and the Werner formula falls out."
+        lede="What happens to the noise when you swap two imperfect pairs? Real pairs are not exactly Φ+. When the noise is a random Pauli, swapping combines the two errors, and the Werner formula falls out."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             A Bell-diagonal state is a mixture of the four Bell states,
@@ -226,22 +234,20 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
           </p>
           <MathText value="F \;=\; F_1F_2 + \tfrac13 (1 - F_1)(1 - F_2)" display />
           <p>
-            This is the formula <LessonLink id="quantum_networking" /> stated.
+            This is the formula the next lesson, <LessonLink id="quantum_networking" />, builds on.
             A shorter way to use it: the Werner parameter w = (4F − 1)/3
             simply multiplies, w = w<sub>1</sub>w<sub>2</sub>.
           </p>
+          <p>
+            Fig. 2 opens on the worked example below: F1 = 0.90 and F2 = 0.80,
+            and Convolution, the formula and 16 by 16 swap all read 0.7267.
+            Before you drag both sliders to 0.90, predict the result: 0.81, or a
+            little more? All three readouts give 0.8133, a little more, because
+            two errors can cancel. Every level of a repeater pays this formula,
+            and parts 03 and 04 are about buying the loss back.
+          </p>
         </Prose>
 
-        <Figure
-          id="convolve"
-          label="Swapping as a convolution"
-          caption={<>Set the fidelities F1 and F2 of two Werner pairs. Each cell of the grid is one product p<sub>i</sub>q<sub>j</sub>, coloured by the Bell state i ⊕ j it feeds; the four diagonal cells feed Φ+. The bars are the output weights. The readout prints the Φ+ weight from the convolution, from the Werner formula, and from an explicit 16 by 16 density matrix swap. At 0.90 and 0.80 all three give 0.7267.</>}
-        >
-          <RepConvolution />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Swapping 0.90 with 0.80"
           question="Two Werner pairs of fidelity 0.90 and 0.80 are swapped. Find the fidelity of the result two ways."
@@ -252,8 +258,16 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
           ]}
           answer={<p>The swapped pair has fidelity 0.7267, below both inputs. A chain of 8 links at 0.95 ends at 0.682 and a chain of 16 at 0.499, below one half.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="convolve"
+            label="Swapping as a convolution"
+            caption={<>Set the fidelities F1 and F2 of two Werner pairs. Each cell of the grid is one product p<sub>i</sub>q<sub>j</sub>, coloured by the Bell state i ⊕ j it feeds; the four diagonal cells feed Φ+. The bars are the output weights. The readout prints the Φ+ weight from the convolution, from the Werner formula, and from an explicit 16 by 16 density matrix swap. At 0.90 and 0.80 all three give 0.7267.</>}
+          >
+            <RepConvolution />
+          </Figure>
           <Takeaway>
             Swapping two Bell-diagonal pairs convolves their weights over XOR.
             For Werner pairs F = F1F2 + (1 − F1)(1 − F2)/3, and (4F − 1)/3
@@ -280,7 +294,7 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
         index={3}
         eyebrow="Purification"
         title="BBPSSW: two pairs in, one better pair out"
-        lede="Bennett, Brassard, Popescu, Schumacher, Smolin and Wootters (1996) showed that local gates and a classical check can concentrate the fidelity of two noisy pairs into one."
+        lede="Can local gates and one classical message turn two noisy pairs into one cleaner pair? Bennett, Brassard, Popescu, Schumacher, Smolin and Wootters (1996) showed that they can, at the price of the second pair."
       >
         <Split>
         <Prose>
@@ -295,13 +309,20 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
             Fig. 3 runs this on every combination of two Bell states. Two
             rules come out. The round is kept exactly when the two pairs have
             the same bit-flip label x: a CNOT copies the bit flip of pair 1 onto
-            pair 2, so the measured parity is x<sub>1</sub> ⊕ x<sub>2</sub>.
+            pair 2, so the measured parity is x<sub>1</sub> ⊕ x<sub>2</sub>.{' '}
             And the phase label of pair 2 moves back to pair 1: the kept pair
             has labels (x<sub>1</sub>, z<sub>1</sub> ⊕ z<sub>2</sub>).
           </p>
           <p>
             So a bit flip on one pair only is caught, but a phase flip passes
             through unseen. Φ+ with Φ− is kept and comes out as Φ−.
+          </p>
+          <p>
+            Fig. 3 opens on exactly that cell: pair 1 Φ+, pair 2 Φ−, and the
+            readout says Results at the two ends: agree. Before you press Ψ+ for
+            pair 2, predict whether the check will catch it. It reads disagree,
+            and the round is thrown away. Then try Φ− against Φ−: agree, and
+            pair 1 comes out as Φ+, two errors cancelling.
           </p>
         </Prose>
 
@@ -315,6 +336,7 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
         </Split>
 
         <Split>
+        <div>
         <Prose>
           <p>
             Now feed in two Werner pairs of fidelity F. Write e = (1 − F)/3 for
@@ -324,7 +346,7 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
             fidelity comes from the two kept cells that give Φ+, namely Φ+ with
             Φ+ and Φ− with Φ−:
           </p>
-          <MathText value="N = F^2 + \tfrac23 F(1-F) + 5\Big(\tfrac{1-F}{3}\Big)^2, \qquad F' = \frac{F^2 + \big(\tfrac{1-F}{3}\big)^2}{N}" display />
+          <MathText value="\begin{gathered} N = F^2 + \tfrac23 F(1-F) + 5\Big(\tfrac{1-F}{3}\Big)^2 \\ F' = \frac{F^2 + \big(\tfrac{1-F}{3}\big)^2}{N} \end{gathered}" display />
           <p>
             The kept pair is not a Werner state, because its errors are not
             equal. BBPSSW then twirls it: Alice and Bob apply a matched pair of
@@ -336,20 +358,17 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
           <p>
             At F = ½, e = 1/6, N = 5/9 and F' = ½: a fixed point. Above ½ every
             round raises F; below it every round lowers it. That is the
-            threshold <LessonLink id="quantum_networking" /> stated.
+            threshold <LessonLink id="quantum_networking" /> uses to decide which links are worth repairing.
+          </p>
+          <p>
+            Fig. 4 opens at Start F0 = 0.70. Set it to 0.80 to run the worked
+            example below: One round reads 0.838 and Success N 0.769. Before
+            you drag F0 to 0.45, predict which way the staircase goes. One
+            round reads 0.441 and After four 0.405: below ½ purification makes
+            the pair worse, so a repeater has to keep every level above ½.
           </p>
         </Prose>
 
-        <Figure
-          id="bbpssw"
-          label="The BBPSSW map"
-          caption="The curve is F' against F for one round; the dashed diagonal is F' = F. The staircase follows a start F0 through four rounds. Above the fixed point at 1/2 the staircase climbs towards 1. Set F0 below 1/2 and it walks down towards 1/4 instead."
-        >
-          <RepBbpsswMap />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="One round at F = 0.8"
           question="Two Werner pairs of fidelity 0.8 go through one BBPSSW round. Find the success probability and the new fidelity."
@@ -360,8 +379,16 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
           ]}
           answer={<p>The round succeeds 76.9% of the time and gives 0.8382. Reaching 0.95 from 0.8 takes 5 rounds and about 76 raw pairs per pair kept.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="bbpssw"
+            label="The BBPSSW map"
+            caption="The curve is F' against F for one round; the dashed diagonal is F' = F. The staircase follows a start F0 through four rounds. Above the fixed point at 1/2 the staircase climbs towards 1. Set F0 below 1/2 and it walks down towards 1/4 instead."
+          >
+            <RepBbpsswMap />
+          </Figure>
           <Takeaway>
             BBPSSW keeps a round when the bit-flip labels agree. For Werner
             pairs N = F² + 2F(1 − F)/3 + 5((1 − F)/3)² and
@@ -387,10 +414,11 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
         id="part-dejmps"
         index={4}
         eyebrow="A faster protocol"
-        title="DEJMPS: rotate first, and keep the information"
-        lede="Deutsch, Ekert, Jozsa, Macchiavello, Popescu and Sanpera (1996) dropped the twirl and added one rotation at each end. The protocol then catches phase errors on alternate rounds."
+        title="DEJMPS: rotate first, keep the weights"
+        lede="BBPSSW throws away what it learned about the leftover error. Can a protocol that keeps it do better? Deutsch, Ekert, Jozsa, Macchiavello, Popescu and Sanpera (1996) dropped the twirl and added one rotation at each end, and their protocol catches phase errors on alternate rounds."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             BBPSSW leaves its kept pair with most of the error on Φ−, the phase
@@ -407,7 +435,7 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
             pairs:
           </p>
           <MathText value="N = (p_0 + p_3)^2 + (p_1 + p_2)^2" display />
-          <MathText value="p_0' = \frac{p_0^2 + p_3^2}{N},\;\; p_1' = \frac{p_1^2 + p_2^2}{N},\;\; p_2' = \frac{2p_0p_3}{N},\;\; p_3' = \frac{2p_1p_2}{N}" display />
+          <MathText value="\begin{gathered} p_0' = \frac{p_0^2 + p_3^2}{N},\;\; p_1' = \frac{p_1^2 + p_2^2}{N} \\ p_2' = \frac{2p_0p_3}{N},\;\; p_3' = \frac{2p_1p_2}{N} \end{gathered}" display />
           <p>
             The papers use other letters and orders for the Bell states; the
             map above is in this chapter's order and was checked against the
@@ -416,18 +444,16 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
             round on DEJMPS pulls ahead, because it targets the error the last
             round left behind.
           </p>
+          <p>
+            Fig. 5 opens at Start F0 = 0.80, the start of the worked example
+            below. Before you read the two counts, guess how many rounds each
+            protocol needs to reach 0.99. DEJMPS to 0.99 reads 4 rounds, 31.7
+            pairs; BBPSSW to 0.99 reads 10 rounds, 2916.9 pairs. Raw pairs are
+            what a repeater spends, so the faster protocol is also the cheaper
+            one, by a factor of about ninety here.
+          </p>
         </Prose>
 
-        <Figure
-          id="race"
-          label="Two protocols from one start"
-          caption="Set the start fidelity F0 of Werner pairs. The grey line is BBPSSW, the accent line DEJMPS, both over ten rounds, and the dashed line is 0.99. From 0.80, DEJMPS reaches 0.99 in 4 rounds for about 32 raw pairs; BBPSSW needs 10 rounds and about 2917 pairs."
-        >
-          <RepProtocolRace />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="The second round from 0.8"
           question="After one round from Werner 0.8 the weights are (0.8382, 0.0116, 0.1387, 0.0116). Run one DEJMPS round."
@@ -438,8 +464,16 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
           ]}
           answer={<p>DEJMPS reaches 0.9436 where BBPSSW reaches 0.8736. The Φ− weight 0.1387 was exactly the error BBPSSW threw back into the mix.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="race"
+            label="Two protocols from one start"
+            caption="Set the start fidelity F0 of Werner pairs. The grey line is BBPSSW, the accent line DEJMPS, both over ten rounds, and the dashed line is 0.99. From 0.80, DEJMPS reaches 0.99 in 4 rounds for about 32 raw pairs; BBPSSW needs 10 rounds and about 2917 pairs."
+          >
+            <RepProtocolRace />
+          </Figure>
           <Takeaway>
             DEJMPS adds Rx(π/2) at Alice and Rx(−π/2) at Bob and keeps all four
             weights. From F = 0.8 it reaches 0.99 in 4 rounds; BBPSSW needs 10.
@@ -465,9 +499,10 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
         index={5}
         eyebrow="Heralded links"
         title="Waiting for a link, and paying for the wait"
-        lede="A segment does not produce a pair on demand. Each attempt succeeds with some probability, and the node only learns the result after a signal comes back."
+        lede="How long does a segment take to deliver a pair, and what happens to the pair that arrives first? A segment does not produce a pair on demand. Each attempt succeeds with some probability, and the node only learns the result after a signal comes back."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             A heralded link is one where the nodes learn that an attempt
@@ -487,7 +522,7 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
             at the first attempt where either link succeeds. Since
             max + min = T₁ + T₂:
           </p>
-          <MathText value="E[\max(T_1, T_2)] \;=\; \frac{2}{p} - \frac{1}{p(2-p)} \;=\; \frac{3 - 2p}{p(2 - p)}" display />
+          <MathText value="\begin{aligned} E[\max(T_1, T_2)] &= \frac{2}{p} - \frac{1}{p(2-p)} \\ &= \frac{3 - 2p}{p(2 - p)} \end{aligned}" display />
           <p>
             Meanwhile the link that finished first sits in a memory. A memory
             with coherence time T turns a stored Werner pair towards the fully
@@ -497,18 +532,15 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
             E[x<sup>W</sup>] = (p/(2 − p))(1 + qx)/(1 − qx), with q = 1 − p
             and x = e<sup>−τ/T</sup>, the factor kept per attempt.
           </p>
+          <p>
+            Fig. 6 opens on the worked example's link: 50 km and a 10 ms
+            memory. It reads Both ready: 7.37 ms and Stored pair keeps 0.679.
+            Before you press 1 ms, predict how much of the stored pair is left.
+            It keeps 0.179; at 1000 ms it keeps 0.995. The memory, not the
+            fibre, decides whether a slow link is still worth swapping.
+          </p>
         </Prose>
 
-        <Figure
-          id="waiting"
-          label="Two links and the one that waits"
-          caption="Set the segment length L and the memory time T. The bars are the mean attempts for one link, for both of two links, and the idle time of the link that finished first. The readout adds a seeded simulation of 20,000 pairs of links beside the formula. At 50 km, p = 0.100: one link takes 10 attempts, both take 14.74, and with T = 10 ms the stored pair keeps 0.679 of its Werner parameter."
-        >
-          <RepWaiting />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="Two 50 km links"
           question="Two neighbouring 50 km links, memory time 10 ms, fresh pairs at F = 0.95. Find the mean time until both are ready and the expected swapped fidelity."
@@ -518,10 +550,18 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
             { do: <>x = e<sup>−0.5/10</sup> = 0.951; the stored pair keeps 0.679 of w = 0.933, so its F is 0.25 + 0.75 × 0.933 × 0.679 = 0.725.</>, why: 'E[xᵂ] with q = 0.9, then F = (3w + 1)/4.' },
             { do: 'Swap 0.95 with 0.725: F = 0.694.', why: 'The Werner formula of part 02.' },
           ]}
-          answer={<p>The pair arrives at 0.694, just above 2/3. Without the wait the swap would give 0.903: at this length the memory, not the swap, costs most of the fidelity.</p>}
+          answer={<p>The pair arrives at 0.694. It is still worth using: a qubit teleported through it arrives at (2 × 0.694 + 1)/3 = 0.796, past the classical 2/3, because a pair beats the classical bar whenever its own fidelity is above 1/2. Without the wait the swap would give 0.903: at this length the memory, not the swap, costs most of the fidelity.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="waiting"
+            label="Two links and the one that waits"
+            caption="Set the segment length L and the memory time T. The bars are the mean attempts for one link, for both of two links, and the idle time of the link that finished first. The readout adds a seeded simulation of 20,000 pairs of links beside the formula. At 50 km, p = 0.100: one link takes 10 attempts, both take 14.74, and with T = 10 ms the stored pair keeps 0.679 of its Werner parameter."
+          >
+            <RepWaiting />
+          </Figure>
           <Takeaway>
             One heralded link takes 1/p attempts, each a round trip 2L/c. Two
             take (3 − 2p)/(p(2 − p)), and the first one waits about
@@ -548,9 +588,10 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
         index={6}
         eyebrow="Nested repeaters"
         title="Swap in levels, purify at every level"
-        lede="Briegel, Dür, Cirac and Zoller (1998) arranged swapping and purification in a tree, so that fidelity stays up and the cost grows only as a power of the distance."
+        lede="How do you cover a long distance without the cost growing exponentially? Briegel, Dür, Cirac and Zoller (1998) arranged swapping and purification in a tree, so that fidelity stays up and the cost grows only as a power of the distance."
       >
         <Split>
+        <div>
         <Prose>
           <p>
             Cut the distance into 2ⁿ segments. At level 1, neighbouring pairs
@@ -571,7 +612,7 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
           <MathText value="c^{\,n} \;=\; c^{\log_2 (L/L_0)} \;=\; \Big(\frac{L}{L_0}\Big)^{\log_2 c}" display />
           <p>
             That is a power of the distance. Sending photons straight down the
-            fibre instead succeeds with probability η = 10<sup>−0.02 L</sup>
+            fibre instead succeeds with probability η = 10<sup>−0.02 L</sup>{' '}
             for L in km, so it needs 1/η attempts: an exponential.
           </p>
           <p>
@@ -588,18 +629,17 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
             only level 1 waits in memory, and purification at higher levels
             does not wait.
           </p>
+          <p>
+            Fig. 7 opens on three levels with Rounds m = 2, and Final F reads
+            0.947. Set Levels n to 5 to run the worked example below: Distance
+            800 km, Final F 0.945, Raw pairs per pair 1.0 × 10⁵. Now set Levels
+            n to 4. Before you drag Rounds m to 0, predict whether the end pair
+            stays above ½. Final F reads 0.497: without purification between
+            swaps, the chain falls below the line no later round can climb
+            back over.
+          </p>
         </Prose>
 
-        <Figure
-          id="nested"
-          label="A nested repeater"
-          caption="Set the number of levels n and the BBPSSW rounds m per level. Segments are 25 km, fresh pairs F = 0.95, memory 1 s. Each row is one level: the boxes are the pairs at that level, their fidelity and the raw pairs behind each. With m = 2 the fidelity stays near 0.95 and each level costs about ten times the one below; with m = 0 four levels end at 0.497."
-        >
-          <RepNested />
-        </Figure>
-        </Split>
-
-        <Split lean>
         <Worked
           title="800 km in five levels"
           question="32 segments of 25 km, F = 0.95, two BBPSSW rounds per level. Compare the cost with bare fibre."
@@ -611,8 +651,16 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
           ]}
           answer={<p>About 10⁵ raw pairs, each needing about 3 attempts over 25 km, against 10¹⁶ attempts directly. Doubling the distance multiplies the repeater's cost by about 10 and the fibre's by 10¹⁶.</p>}
         />
+        </div>
 
         <Rail>
+          <Figure
+            id="nested"
+            label="A nested repeater"
+            caption="Set the number of levels n and the BBPSSW rounds m per level. Segments are 25 km, fresh pairs F = 0.95, memory 1 s. Each row is one level: the boxes are the pairs at that level, their fidelity and the raw pairs behind each. With m = 2 the fidelity stays near 0.95 and each level costs about ten times the one below; with m = 0 four levels end at 0.497."
+          >
+            <RepNested />
+          </Figure>
           <Takeaway>
             A nested repeater with m purification rounds per level costs cⁿ raw
             pairs for 2ⁿ segments, which grows as L<sup>log₂ c</sup>: polynomial
@@ -639,8 +687,8 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
         id="part-generations"
         index={7}
         eyebrow="Three generations"
-        title="From two-way purification to one-way encoded repeaters"
-        lede="Muralidharan, Li, Kim, Lütkenhaus, Lukin and Jiang (2016) sorted repeater designs by how they deal with loss and with operation errors."
+        title="Three generations, from two-way to one-way"
+        lede="What has to come back before a repeater can take its next step? Muralidharan, Li, Kim, Lütkenhaus, Lukin and Jiang (2016) sorted repeater designs by how they deal with loss and with operation errors, and the answer differs for each."
       >
         <Split>
         <Prose>
@@ -658,6 +706,13 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
             the span being purified, and the memories have to hold their
             qubits for all of it. Hardware needs: long memory coherence time
             and a few qubits per node.
+          </p>
+          <p>
+            Fig. 8 opens on First. Press Second and Third and read the Signals
+            line each time. Before you press Third, predict whether any message
+            still has to come back. Signals reads One-way, forward only: no
+            arrow points back, and the Needs line shows what that costs in
+            hardware.
           </p>
         </Prose>
 
@@ -726,8 +781,8 @@ export default function QuantumRepeatersChapter({ page = 0 }) {
         id="part-recap"
         index={8}
         eyebrow="The chapter on one page"
-        title="What the chapter derived, and what each result rests on"
-        lede="Eight claims, each beside the identity or figure that supports it."
+        title="Every claim, and what it rests on"
+        lede="What does each result in this chapter rest on? Eight claims, each beside the identity or figure that supports it."
       >
         <Split>
         <div className="fig-nm-recap">

@@ -128,7 +128,7 @@ export function reductionChain(N, a) {
     label: 'order r of a mod N',
     value: String(r),
     holds: true,
-    note: `r is the smallest exponent with a^r = 1 mod ${N}. This is the only line a quantum computer is needed for.`,
+    note: `r is the smallest exponent with aʳ = 1 mod ${N}. This is the only line a quantum computer is needed for.`,
   })
 
   rows.push({
@@ -137,8 +137,8 @@ export function reductionChain(N, a) {
     value: r % 2 === 0 ? 'yes' : 'no',
     holds: r % 2 === 0,
     note: r % 2 === 0
-      ? 'r is even, so a^(r/2) is a whole number that can be squared back to 1.'
-      : 'r is odd, so there is no a^(r/2) to work with. Pick another a and start again.',
+      ? 'r is even, so a to the r/2 is a whole number that can be squared back to 1.'
+      : 'r is odd, so there is no a to the r/2 to work with. Pick another a and start again.',
   })
 
   const outcome = factorsFromOrder(N, a, r)
@@ -146,12 +146,12 @@ export function reductionChain(N, a) {
 
   rows.push({
     id: 'half',
-    label: 'a^(r/2) mod N',
+    label: 'a to the r/2 mod N',
     value: String(outcome.half),
     holds: outcome.half !== N - 1,
     note: outcome.half === N - 1
-      ? `a^(r/2) is ${N - 1}, which is -1 mod ${N}. Then a^(r/2) + 1 is a multiple of N and both gcds are trivial. Pick another a.`
-      : `Squaring this gives 1, so N divides (a^(r/2) - 1)(a^(r/2) + 1) while dividing neither factor on its own.`,
+      ? `a to the r/2 is ${N - 1}, which is -1 mod ${N}. Then a to the r/2 plus 1 is a multiple of N and both gcds are trivial. Pick another a.`
+      : `Squaring this gives 1, so N divides (a to the r/2 minus 1)(a to the r/2 plus 1) while dividing neither factor on its own.`,
   })
   if (outcome.half === N - 1) return { rows, factors: null, reason: outcome.reason, r }
 

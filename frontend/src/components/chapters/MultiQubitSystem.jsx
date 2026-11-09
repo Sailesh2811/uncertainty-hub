@@ -903,7 +903,7 @@ export default function MultiQubitSystem({ page = 0 }) {
             produce, and only the last gate brings it back in line.
           </p>
           <p>
-            T is the phase gate that multiplies the |1⟩ amplitude by e<sup>iπ/4</sup>,
+            T is the phase gate that multiplies the |1⟩ amplitude by e<sup>iπ/4</sup>,{' '}
             an eighth of a turn, and T† is its inverse. The decomposition uses
             seven of them, four T and three T†.
           </p>
