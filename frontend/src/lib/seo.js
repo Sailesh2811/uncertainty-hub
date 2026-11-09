@@ -806,8 +806,8 @@ export const STATIC_SEO = {
     title: HOME_TITLE,
     description: DEFAULT_DESCRIPTION,
   },
-  '/path': {
-    title: 'Q-Path: Quantum Computing for Complete Beginners',
+  '/explore': {
+    title: 'Explore: Quantum Computing for Complete Beginners',
     description: 'Learn quantum computing from zero with short, visual chapters. Drag a qubit, measure it, and build intuition one idea at a time. No maths needed to start.',
   },
   '/learn': {
@@ -887,9 +887,9 @@ export function metaForPath(pathname) {
 
   if (seg[0] === 'about' && seg.length === 1) return build(STATIC_SEO['/'], '/')
   if (seg[0] === 'track') return build(STATIC_SEO['/learn'], '/learn')
-  // A Q-Path chapter is an interactive player with no prose to index.
-  if (seg[0] === 'path' && seg.length === 2) {
-    return build({ title: 'Q-Path chapter', description: STATIC_SEO['/path'].description, index: false })
+  // An Explore chapter is an interactive player with no prose to index.
+  if (seg[0] === 'explore' && seg.length === 2) {
+    return build({ title: 'Explore chapter', description: STATIC_SEO['/explore'].description, index: false })
   }
 
   if (seg[0] === 'lesson' && (seg.length === 2 || seg.length === 3)) {

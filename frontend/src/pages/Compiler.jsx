@@ -30,6 +30,7 @@ import AddToNotebookButton from '../components/notebook/AddToNotebookButton.jsx'
 import { useRunAllowance } from '../components/compiler/useRunAllowance.js'
 import './lesson.css'
 import './compiler.css'
+import QubitLoader, { LoadingState } from '../components/ui/QubitLoader'
 
 // The modifier the platform actually uses, for the shortcut hints.
 const MOD_KEY = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || '') ? 'Cmd' : 'Ctrl'
@@ -936,7 +937,7 @@ export default function Compiler() {
                 )}
 
                 {snippetsBusy && snippets.length === 0 && (
-                  <p className="compiler-snippet-empty" role="status">Loading your snippets.</p>
+                  <p className="compiler-snippet-empty" role="status"><QubitLoader size="sm" /> Loading your snippets.</p>
                 )}
 
                 {!snippetsBusy && snippets.length === 0 && !snippetError && (
@@ -1107,7 +1108,7 @@ export default function Compiler() {
             onMount={handleEditorMount}
             beforeMount={monacoBeforeMount}
             theme={monacoTheme}
-            loading={<p className="compiler-editor-loading" role="status">Loading the editor.</p>}
+            loading={<LoadingState className="compiler-editor-loading" label="Loading the editor." />}
             options={{
               ariaLabel: `Program source, Python. ${MOD_KEY}+Enter runs it. Press ${MOD_KEY}+M, then Tab, to move focus out of the editor.`,
               fontSize: 14,

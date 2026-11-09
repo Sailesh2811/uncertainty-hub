@@ -76,7 +76,7 @@ export function TrackDoors() {
         const first = track.chapters[0]
         const course = courseByKey(track.leadsTo)
         return (
-          <Link key={track.id} className="qpc-door" to={`/path/${first.id}`}>
+          <Link key={track.id} className="qpc-door" to={`/explore/${first.id}`}>
             <b>{track.title}</b>
             <span>{track.blurb}</span>
             <span>

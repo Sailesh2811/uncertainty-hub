@@ -65,7 +65,7 @@ export const STEPS = [
     title: 'The machine reads the rhythm',
     body: (
       <p>
-        <Link to="/path/finding-a-rhythm">Chapter 16</Link> showed how: put every step number in superposition,
+        <Link to="/explore/finding-a-rhythm">Chapter 16</Link> showed how: put every step number in superposition,
         compute the list on all of them at once, and apply the Fourier step. The chances pile up on readings
         spaced evenly, and the spacing gives the period. Here it is for 7, with four counting qubits.
       </p>

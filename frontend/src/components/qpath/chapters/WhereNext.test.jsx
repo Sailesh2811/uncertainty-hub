@@ -103,7 +103,7 @@ describe('Q-Path chapter 24', () => {
     const doors = container.querySelectorAll('a.qpc-door')
     expect(doors.length).toBe(QPATH_TRACKS.length)
     QPATH_TRACKS.forEach((track, i) => {
-      expect(doors[i].getAttribute('href')).toBe(`/path/${track.chapters[0].id}`)
+      expect(doors[i].getAttribute('href')).toBe(`/explore/${track.chapters[0].id}`)
       expect(doors[i].textContent).toContain(track.title)
       expect(doors[i].textContent).toContain(courseTag(COURSES.find((c) => c.key === track.leadsTo)))
     })

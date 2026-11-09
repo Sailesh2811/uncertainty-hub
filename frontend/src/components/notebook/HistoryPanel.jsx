@@ -15,6 +15,7 @@ import { listVersions, describeReason } from '../../lib/notebook/versions.js'
 import { getNote } from '../../lib/notebook/notebookStore.js'
 import { noteToLines, diffLines, diffStats, withContext } from '../../lib/notebook/textDiff.js'
 import MarkdownView from './MarkdownView.jsx'
+import QubitLoader from '../ui/QubitLoader'
 
 // What restoring this version would change: lines it would bring back are
 // marked +, lines it would remove from the current note are marked -.
@@ -161,7 +162,7 @@ export default function HistoryPanel({ noteId, onClose, onRestore, onCopy }) {
 
         {state.loading && (
           <div className="nb-history-empty">
-            <Loader2 size={16} className="animate-spin" /> Loading history…
+            <QubitLoader size="sm" /> Loading history…
           </div>
         )}
 

@@ -11,7 +11,22 @@ export async function getCredits() {
 
 export async function unlockPerk(perk) {
   const res = await axios.post('/api/credits/unlock', { perk }, { headers: await authHeaders() })
+  notifyCreditsChanged()
   return res.data
+}
+
+// The header's balance listens for this; anything that spends or earns
+// credits in the page calls it so the number does not wait for a refocus.
+const CHANGED = 'qcb:credits-changed'
+
+export function notifyCreditsChanged() {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(CHANGED))
+}
+
+export function onCreditsChanged(fn) {
+  if (typeof window === 'undefined') return () => {}
+  window.addEventListener(CHANGED, fn)
+  return () => window.removeEventListener(CHANGED, fn)
 }
 
 // Presentation for the catalogue in credit_perks (0012). Keyed by the stored

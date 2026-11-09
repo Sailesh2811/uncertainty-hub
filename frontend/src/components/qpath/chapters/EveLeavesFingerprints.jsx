@@ -159,7 +159,7 @@ export const STEPS = [
     ),
     after: (
       <p>
-        <Link to="/path/why-it-cannot-be-copied">Chapter 12</Link> is the reason this whole track works.
+        <Link to="/explore/why-it-cannot-be-copied">Chapter 12</Link> is the reason this whole track works.
       </p>
     ),
   },

@@ -81,43 +81,6 @@
 
 /* Contents line — four anchors on one rule, in place of the three
    separate jump widgets this page used to carry. */
-.practicals-contents {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem 1.5rem;
-  margin-top: 2rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--pr-hair);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-}
-
-.practicals-contents-cap { color: var(--text-muted); }
-
-.practicals-contents a {
-  /* 24px tall at least (WCAG 2.5.8), as .learn-contents: the type is small,
-     the target is not. */
-  display: inline-block;
-  min-height: 24px;
-  padding: 4px 0 2px;
-  color: var(--text-secondary);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-  transition: color 0.18s ease, border-color 0.18s ease;
-}
-
-.practicals-contents a:hover {
-  color: var(--accent-strong);
-  border-bottom-color: var(--accent);
-}
-
-.practicals-contents a:focus-visible {
-  color: var(--accent-strong);
-}
-
 /* ── What next ────────────────────────────────────────────
    The one primary action: the project in progress, else the first open one
    not yet finished. A "what next" band takes the cobalt ground, as the next

@@ -46,3 +46,26 @@ export function markDone(id) {
   all[id] = { step: 0, done: true }
   writeAll(all)
 }
+
+// The path a reader picked at the fork on /explore. Stored on its own key so
+// a chapter's progress and the choice never clobber each other. Null means
+// no choice yet; the page then falls back to whichever path has been begun.
+const PATH_KEY = 'qcb-qpath-path'
+
+export function chosenPath() {
+  try {
+    const v = window.localStorage.getItem(PATH_KEY)
+    return typeof v === 'string' && v ? v : null
+  } catch {
+    return null
+  }
+}
+
+export function choosePath(id) {
+  try {
+    if (id) window.localStorage.setItem(PATH_KEY, id)
+    else window.localStorage.removeItem(PATH_KEY)
+  } catch {
+    // Storage refused: the choice lasts for this page only.
+  }
+}

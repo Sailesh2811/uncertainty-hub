@@ -9,7 +9,7 @@
 
 import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, cleanup, act } from '@testing-library/react'
+import { render, cleanup, act, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { COURSES } from '../lib/courses.js'
 
@@ -42,6 +42,25 @@ describe('Projects', () => {
     expect(container.querySelectorAll('.practical-card')).toHaveLength(29)
     expect(container.querySelectorAll('.practicals-part')).toHaveLength(4)
     expect(container.querySelectorAll('h1')).toHaveLength(1)
+  })
+
+  it('filters to one level or the tools, and All brings everything back', async () => {
+    const { container, getByRole } = await draw()
+    const parts = () => container.querySelectorAll('.practicals-part').length
+    const tools = () => container.querySelector('.shelf')
+    expect(tools()).not.toBeNull()
+
+    fireEvent.click(getByRole('button', { name: /^Beginner/ }))
+    expect(parts()).toBe(1)
+    expect(tools()).toBeNull()
+
+    fireEvent.click(getByRole('button', { name: /^Tools/ }))
+    expect(parts()).toBe(0)
+    expect(tools()).not.toBeNull()
+
+    fireEvent.click(getByRole('button', { name: 'All' }))
+    expect(parts()).toBe(4)
+    expect(container.querySelectorAll('.practical-card')).toHaveLength(29)
   })
 
   it('names the paper each project reproduces by authors and year', async () => {

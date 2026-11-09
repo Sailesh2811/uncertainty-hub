@@ -31,6 +31,7 @@ import Unitarity from './figures/Unitarity.jsx'
 import GateZoo from './figures/GateZoo.jsx'
 import FoundationsRecap from './figures/FoundationsRecap.jsx'
 import './chapters.css'
+import { LoadingState } from '../ui/QubitLoader'
 
 // The only figure here that draws a projected sphere, and the only one a
 // reader on page one will never reach. Split for the same reason chapter 1
@@ -740,7 +741,7 @@ export default function SingleGates({ page = 0 }) {
           wide
           caption="Pick an axis, drag the angle, and watch X, Y, Z, S and T appear at the round settings. H is not on this dial, because its axis sits between x and z. The faint arrow is where the state started. Turning about z moves the point around a horizontal circle and the probabilities never budge."
         >
-          <Suspense fallback={<div className="chapter-figure-loading">Loading the sphere</div>}>
+          <Suspense fallback={<LoadingState className="chapter-figure-loading" label="Loading the sphere" />}>
             <RotationAxes />
           </Suspense>
         </Figure>

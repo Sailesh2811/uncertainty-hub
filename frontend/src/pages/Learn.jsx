@@ -2,11 +2,11 @@ import { createElement, useCallback, useEffect, useMemo, useRef, useState } from
 import { useDialog } from '../lib/useDialog.js'
 import { createPortal } from 'react-dom'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, BookOpen, Check, Clock, Hammer, Lock, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Atom, BookOpen, Check, Clock, Hammer, Lock, Orbit, Snowflake, X } from 'lucide-react'
 import ContentSearch from '../components/ContentSearch.jsx'
 import { tokenize, matches, resultLabel } from '../lib/contentSearch.js'
 import { TRACKS } from '../lib/lessons.js'
-import { opensLesson, unlockContent, useEntitlements } from '../lib/entitlements.js'
+import { opensLab, opensLesson, unlockContent, useEntitlements } from '../lib/entitlements.js'
 import { curriculumProgress } from '../lib/curriculum.js'
 import { PASS_MARK } from '../lib/progress.js'
 import { useCompleted } from '../lib/useCompleted.js'
@@ -32,6 +32,9 @@ import { getLessonPosition } from '../lib/lastRead.js'
 import { READING_MINUTES } from '../lib/lessonMeta.js'
 import Paywall from '../components/Paywall.jsx'
 import CurriculumNotice from '../components/CurriculumNotice.jsx'
+import Shelf from '../components/Shelf.jsx'
+import FilterChips from '../components/FilterChips.jsx'
+import { HARDWARE_LABS } from '../lib/hardwareLabs.js'
 import './Learn.css'
 
 /**
@@ -130,6 +133,8 @@ function courseForLevel(levelKey) {
 
 const EMPTY = new Set()
 
+const LAB_ICONS = { superconducting: Snowflake, 'trapped-ion': Orbit, 'neutral-atom': Atom }
+
 export default function Learn() {
   const user = useSessionUser()
   const userId = user?.id
@@ -142,14 +147,18 @@ export default function Learn() {
   const [params, setParams] = useSearchParams()
   const cardRefs = useRef({})
   const [query, setQuery] = useState('')
+  // 'all', a section key as a string, or 'labs'.
+  const [show, setShow] = useState('all')
+  const sectionOn = (key) => show === 'all' || show === String(key)
 
   const found = useMemo(() => {
     const tokens = tokenize(query)
     if (!tokens.length) return null
     return SEARCHABLE_LESSONS.filter((l) =>
+      (show === 'all' || show === 'labs' || String(l.course.semester) === show) &&
       matches(tokens, l.label, l.blurb, l.course.title, l.course.short, l.track?.label),
     )
-  }, [query])
+  }, [query, show])
 
   // The page is behind sign-in; what a lesson needs past that is the
   // paywall's (0017). Until the plan has loaded nothing is drawn locked, since
@@ -194,83 +203,110 @@ export default function Learn() {
             the books to read alongside it.
           </p>
         </div>
-
-        <nav className="learn-contents" aria-label="Open a course">
-          <span className="learn-contents-cap">Contents</span>
-          {COURSES.map((c) => (
-            <button key={c.key} type="button" onClick={() => openCourse(c.key)}>
-              {c.short}
-            </button>
-          ))}
-        </nav>
       </header>
 
       <NextStep progress={progress} user={user} known={progressKnown} completed={completed} isReachable={isReachable} />
 
       <CurriculumNotice user={user} />
 
-      <section className="learn-courses" aria-labelledby="learn-courses-title">
-        <div className="learn-courses-head">
-          <h2 id="learn-courses-title" className="learn-courses-title">
-            {found ? 'Lessons' : 'The courses'}
-          </h2>
-          <LevelKey />
-        </div>
+      <FilterChips
+        className="learn-filter"
+        label="Show part of the page"
+        value={show}
+        onChange={setShow}
+        options={[
+          { key: 'all', label: 'All' },
+          ...SECTIONS.map((section) => ({
+            key: String(section.key),
+            label: section.title,
+            count: coursesIn(section.key).length,
+          })),
+          { key: 'labs', label: '3D labs', count: HARDWARE_LABS.length },
+        ]}
+      />
 
-        <ContentSearch
-          className="learn-search"
-          value={query}
-          onChange={setQuery}
-          placeholder="Search lessons"
-          label="Search lessons by name or subject"
-          resultText={resultLabel(found?.length ?? 0, 'lesson')}
-        />
-
-        {found ? (
-          <LessonResults
-            lessons={found}
-            completed={completed}
-            isReachable={isReachable}
-            onClear={() => setQuery('')}
-          />
-        ) : (
-          <div className="learn-sections">
-            {SECTIONS.map((section) => {
-              const courses = coursesIn(section.key)
-              return (
-                <section
-                  key={section.key}
-                  className="learn-section"
-                  aria-labelledby={`learn-section-${section.key}`}
-                >
-                  <header className="learn-section-head">
-                    <h3 id={`learn-section-${section.key}`} className="learn-section-title">{section.title}</h3>
-                    <p className="learn-section-blurb">{section.blurb}</p>
-                  </header>
-                  {courses.length > 0 && (
-                    <ul className="learn-course-grid">
-                      {courses.map((c) => (
-                        <li key={c.key}>
-                          <CourseCard
-                            course={c}
-                            completed={completed}
-                            isReachable={isReachable}
-                            known={progressKnown}
-                            current={c.key === nextCourseKey}
-                            next={c.key === nextCourseKey ? progress.next : null}
-                            onOpen={() => openCourse(c.key)}
-                            buttonRef={(el) => { cardRefs.current[c.key] = el }}
-                          />
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
-              )
-            })}
+      {show !== 'labs' && (
+        <section className="learn-courses" aria-labelledby="learn-courses-title">
+          <div className="learn-courses-head">
+            <h2 id="learn-courses-title" className="learn-courses-title">
+              {found ? 'Lessons' : 'The courses'}
+            </h2>
+            <LevelKey />
           </div>
-        )}
-      </section>
+
+          <ContentSearch
+            className="learn-search"
+            value={query}
+            onChange={setQuery}
+            placeholder="Search lessons"
+            label="Search lessons by name or subject"
+            resultText={resultLabel(found?.length ?? 0, 'lesson')}
+          />
+
+          {found ? (
+            <LessonResults
+              lessons={found}
+              completed={completed}
+              isReachable={isReachable}
+              onClear={() => setQuery('')}
+            />
+          ) : (
+            <div className="learn-sections">
+              {SECTIONS.filter((section) => sectionOn(section.key)).map((section) => {
+                const courses = coursesIn(section.key)
+                return (
+                  <section
+                    key={section.key}
+                    className="learn-section"
+                    aria-labelledby={`learn-section-${section.key}`}
+                  >
+                    <header className="learn-section-head">
+                      <h3 id={`learn-section-${section.key}`} className="learn-section-title">{section.title}</h3>
+                      <p className="learn-section-blurb">{section.blurb}</p>
+                    </header>
+                    {courses.length > 0 && (
+                      <ul className="learn-course-grid">
+                        {courses.map((c) => (
+                          <li key={c.key}>
+                            <CourseCard
+                              course={c}
+                              completed={completed}
+                              isReachable={isReachable}
+                              known={progressKnown}
+                              current={c.key === nextCourseKey}
+                              next={c.key === nextCourseKey ? progress.next : null}
+                              onOpen={() => openCourse(c.key)}
+                              buttonRef={(el) => { cardRefs.current[c.key] = el }}
+                            />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </section>
+                )
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
+      {(show === 'all' || show === 'labs') && (
+        <Shelf
+          id="learn-labs"
+          title="3D hardware labs"
+          blurb="Take a real quantum computer apart in 3D, from the whole machine down to the qubit, and run the physics that makes it work."
+          items={HARDWARE_LABS.map((lab) => ({
+            key: lab.key,
+            to: `/labs/${lab.key}`,
+            name: lab.name,
+            tag: lab.tag,
+            summary: lab.scale,
+            icon: LAB_ICONS[lab.key],
+            locked: opensLab(ent, lab.key) === false,
+          }))}
+          more={{ to: '/labs', label: 'All labs and how they compare' }}
+        />
+      )}
 
       <section className="learn-how" aria-labelledby="learn-how-title">
         <h2 id="learn-how-title" className="learn-how-title">Inside a lesson</h2>

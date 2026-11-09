@@ -8,7 +8,7 @@ import {
 } from '../lib/assessment/attempts.js'
 import { fetchMyContests, participantState } from '../lib/contests.js'
 import { passCount } from '../components/assessment/grading.js'
-import { useAuthUser } from '../lib/authContext.js'
+import { useSessionUser } from '../lib/useSessionUser.js'
 import StatusMessage from '../components/ui/StatusMessage.jsx'
 import ContentSearch from '../components/ContentSearch.jsx'
 import { tokenize, matches, resultLabel } from '../lib/contentSearch.js'
@@ -236,7 +236,7 @@ export default function Assessment() {
   const requested = params.get('mode')
   const mode = MODES.includes(requested) ? requested : 'tests'
   const [query, setQuery] = useState('')
-  const user = useAuthUser()
+  const user = useSessionUser()
   const uid = user?.id
   const mine = useMyContests(uid)
   const results = useMyResults(uid)

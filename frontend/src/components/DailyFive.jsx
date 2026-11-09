@@ -27,6 +27,7 @@ import { answerReview, drillReady, getDailyReview, initialAnswer, isDrill, whenD
 import { setDueCount } from '../lib/reviewDue.js'
 import { LESSON_TITLES } from '../lib/lessons.js'
 import './DailyFive.css'
+import { LoadingState } from './ui/QubitLoader'
 
 // The circuit editor and the puzzle widgets, fetched when the first drill is shown.
 const ReviewDrill = lazy(() => import('./ReviewDrill.jsx'))
@@ -105,8 +106,8 @@ export default function DailyFive({ gated = false, started = true, onQueue, onFi
 
   if (!queue) {
     return gated ? null : (
-      <div className="review-state" aria-busy="true">
-        <p>Loading today's review.</p>
+      <div className="review-state">
+        <LoadingState inline label="Loading today's review." />
       </div>
     )
   }
@@ -207,7 +208,7 @@ export default function DailyFive({ gated = false, started = true, onQueue, onFi
       <div className="review-question" id={promptId}>{text(drill ? q.prompt : q.question)}</div>
 
       {drill ? (
-        <Suspense fallback={<p className="review-state" aria-busy="true">Loading the exercise.</p>}>
+        <Suspense fallback={<div className="review-state"><LoadingState inline label="Loading the exercise." /></div>}>
           <ReviewDrill
             key={`${q.lesson_id}-${q.q_index}`}
             q={q}

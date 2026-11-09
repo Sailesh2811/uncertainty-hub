@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom'
 import Layout from './components/Layout'
 import RequireAuth from './components/RequireAuth'
 import RouteMeta from './components/RouteMeta'
@@ -56,6 +56,7 @@ const AdminContestDetail = lazy(() => import('./pages/admin/AdminContestDetail')
 function RouteFallback() {
   return (
     <div className="route-fallback" role="status" aria-busy="true">
+      <div className="route-progress" aria-hidden="true" />
       <span className="sr-only">Loading the page</span>
       <div className="skeleton-line skeleton-title-short" />
       <div className="skeleton-line skeleton-text" />
@@ -114,18 +115,30 @@ export default function App() {
                 guarded notebook/:id, or "shared" would be read as a note id. */}
             <Route path="notebook/shared/:slug" element={<SharedNote />} />
 
-            {/* Everything else needs an account (2026-10). The overview,
-                pricing and a shared note are what a signed-out visitor sees;
-                every other path goes to /login and back with ?next=. What a
-                signed-in free account may open past that is the paywall's
-                question (lib/entitlements.js, app/services/entitlements.py). */}
+            {/* The catalogue pages are public (2026-11-04): a visitor can
+                browse what each section holds, and is sent to sign in only
+                when they open something, a lesson, a chapter, a tool, a
+                project, a lab or a test. Each of these pages already reads
+                the user as optional (useSessionUser) and draws its signed-out
+                state. Q-Path (2026-10-31 redesign) is its own visual course
+                for complete beginners; the old map page (pages/QPath.jsx) is
+                kept but no longer routed. */}
+            <Route path="explore" element={<QPathHome />} />
+            <Route path="learn" element={<Learn />} />
+            <Route path="tools" element={<Tools />} />
+            <Route path="projects" element={<Projects />} />
+            <Route path="labs" element={<Labs />} />
+            <Route path="assessment" element={<Assessment />} />
+            {/* Renamed from Q-Path on 2026-11-04; old links still land. */}
+            <Route path="path" element={<Navigate to="/explore" replace />} />
+            <Route path="path/:chapter" element={<PathRedirect />} />
+
+            {/* Everything else needs an account (2026-10): it goes to /login
+                and back with ?next=. What a signed-in free account may open
+                past that is the paywall's question (lib/entitlements.js,
+                app/services/entitlements.py). */}
             <Route element={<RequireAuth />}>
-              {/* Q-Path (2026-10-31 redesign) is its own visual course for
-                  complete beginners, not a map over /learn. The old map page
-                  (pages/QPath.jsx) is kept but no longer routed. */}
-              <Route path="path" element={<QPathHome />} />
-              <Route path="path/:chapter" element={<QPathChapter />} />
-              <Route path="learn" element={<Learn />} />
+              <Route path="explore/:chapter" element={<QPathChapter />} />
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="settings" element={<Settings />} />
               <Route path="certificate" element={<Certificate />} />
@@ -140,22 +153,18 @@ export default function App() {
               <Route path="lesson/:id/:part" element={<Lesson />} />
               {/* The workbench. The three tools are their own destination
                   rather than a shelf on the lesson sidebar, see lib/tools.js. */}
-              <Route path="tools" element={<Tools />} />
               <Route path="compiler" element={<Compiler />} />
               <Route path="sandbox" element={<CircuitSandbox />} />
               <Route path="notebook" element={<Notebook />} />
               <Route path="notebook/:id" element={<NotebookNote />} />
-              <Route path="projects" element={<Projects />} />
               <Route path="projects/:slug" element={<ProjectWorkspace />} />
               {/* The 3D hardware labs are their own page entries (see
                   lib/hardwareLabs.js); /labs/:lab only hands over to them,
                   and each lab page checks its own entitlement before boot. */}
-              <Route path="labs" element={<Labs />} />
               <Route path="labs/:lab" element={<LabHandoff />} />
               {/* The assessment platform: open to every signed-in account for
                   now. Challenge routes carry :kind because circuit/code/
                   hardware challenge ids are not unique against each other. */}
-              <Route path="assessment" element={<Assessment />} />
               <Route path="assessment/test/:testId" element={<TestRunner />} />
               <Route path="assessment/challenge/:kind/:challengeId" element={<ChallengeRunner />} />
               <Route path="assessment/contest/:slug" element={<ContestRunner />} />
@@ -166,4 +175,10 @@ export default function App() {
       </Suspense>
     </BrowserRouter>
   )
+}
+
+// /path/:chapter was the address before the rename to Explore.
+function PathRedirect() {
+  const { chapter } = useParams()
+  return <Navigate to={`/explore/${chapter}`} replace />
 }

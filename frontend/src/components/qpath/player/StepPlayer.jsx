@@ -68,7 +68,7 @@ export default function StepPlayer({ chapter, steps, finale }) {
   return (
     <div className="qpc">
       <header className="qpc-top">
-        <Link to="/path" className="qpc-close" aria-label="Leave the chapter and go back to Q-Path">
+        <Link to="/explore" className="qpc-close" aria-label="Leave the chapter and go back to Explore">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5 L15 15 M15 5 L5 15" /></svg>
         </Link>
         <div
@@ -132,7 +132,7 @@ function ChapterDone({ chapter, finale, onReplay }) {
           </div>
         )}
         <div className="qpc-finish-actions">
-          <Link to="/path" className="btn-primary">Back to Q-Path</Link>
+          <Link to="/explore" className="btn-primary">Back to Explore</Link>
           <button type="button" className="btn-secondary" onClick={onReplay}>Play it again</button>
         </div>
       </main>

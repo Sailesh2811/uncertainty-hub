@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { chapterById } from '../lib/qpathChapters'
 import './qpath-player.css'
+import { LoadingState } from '../components/ui/QubitLoader'
 
 // One Q-Path chapter. Each chapter's steps are their own chunk, so opening
 // chapter 1 never downloads chapter 5.
@@ -69,12 +70,12 @@ export default function QPathChapter() {
 
   if (!Player) {
     return (
-      <div className="qph">
+      <div className="qph qph-plain">
         <header className="qph-masthead">
-          <p className="qph-eyebrow">Q-Path</p>
+          <p className="qph-eyebrow">Explore</p>
           <h1 className="qph-title">{chapter ? 'This chapter is not ready yet.' : 'There is no such chapter.'}</h1>
           <p className="qph-standfirst">
-            <Link to="/path">Back to Q-Path</Link>
+            <Link to="/explore">Back to Explore</Link>
           </p>
         </header>
       </div>
@@ -82,7 +83,7 @@ export default function QPathChapter() {
   }
 
   return (
-    <Suspense fallback={<div className="qpc-loading" role="status">Loading the chapter</div>}>
+    <Suspense fallback={<LoadingState className="qpc-loading" label="Loading the chapter" />}>
       <Player chapter={chapter} />
     </Suspense>
   )

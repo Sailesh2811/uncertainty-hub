@@ -219,6 +219,25 @@ describe('Learn', () => {
     expect(container.textContent).not.toMatch(/QTM|M\.Tech|AICTE|L:T:P|[Ss]emester|[Ee]lective/)
   })
 
+  it('filters the page to one section or the labs, and All brings everything back', async () => {
+    const { container, getByRole } = await draw()
+    const titles = () => [...container.querySelectorAll('.learn-section-title')].map((h) => h.textContent)
+    const labs = () => container.querySelector('.shelf')
+    expect(labs()).not.toBeNull()
+
+    fireEvent.click(getByRole('button', { name: /^Specialisations/ }))
+    expect(titles()).toEqual(['Specialisations'])
+    expect(labs()).toBeNull()
+
+    fireEvent.click(getByRole('button', { name: /^3D labs/ }))
+    expect(titles()).toEqual([])
+    expect(labs()).not.toBeNull()
+
+    fireEvent.click(getByRole('button', { name: 'All' }))
+    expect(titles()).toEqual(['Foundations', 'Quantum technologies', 'Specialisations'])
+    expect(labs()).not.toBeNull()
+  })
+
   // The one place the source curriculum is named: a one-time note for
   // accounts that existed before the reorganisation (CurriculumNotice.jsx).
   it('shows the curriculum note once to an existing account, and never to a new one', async () => {

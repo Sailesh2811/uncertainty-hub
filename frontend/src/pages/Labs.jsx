@@ -10,6 +10,7 @@ import Paywall from '../components/Paywall.jsx'
 import NotFound from './NotFound'
 import './Tools.css'
 import './Labs.css'
+import { LoadingState } from '../components/ui/QubitLoader'
 
 /**
  * Labs: the three 3D hardware models.
@@ -155,8 +156,8 @@ export function LabHandoff() {
     )
   }
   return (
-    <div className="dash-loading" role="status" aria-busy="true">
-      <span className="sr-only">Opening the {lab.name.toLowerCase()} lab.</span>
+    <div className="dash-loading">
+      <LoadingState label={`Opening the ${lab.name.toLowerCase()} lab.`} />
     </div>
   )
 }
@@ -242,15 +243,6 @@ export default function Labs() {
             best on a laptop or desktop.
           </p>
         </div>
-
-        <nav className="bench-contents" aria-label="Jump to a lab">
-          <span className="bench-contents-cap">Three machines</span>
-          {HARDWARE_LABS.map((lab, i) => (
-            <a key={lab.key} href={`#lab-${lab.key}`}>
-              {String(i + 1).padStart(2, '0')} · {lab.name}
-            </a>
-          ))}
-        </nav>
       </header>
 
       <ol className="bench-grid">

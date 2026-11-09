@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
-import { Loader2 } from 'lucide-react'
 import { checkSession, onAuthChange } from '../lib/auth.js'
 import { AuthUserContext } from '../lib/authContext.js'
+import { LoadingState } from './ui/QubitLoader'
 
 /**
  * Route guard for pages that require a verified session.
@@ -61,8 +61,8 @@ export default function RequireAuth() {
 
   if (user === undefined) {
     return (
-      <div className="dash-loading" role="status" aria-busy="true">
-        <Loader2 size={22} className="spin" aria-hidden="true" /> Checking your session.
+      <div className="dash-loading">
+        <LoadingState label="Checking your session." />
       </div>
     )
   }

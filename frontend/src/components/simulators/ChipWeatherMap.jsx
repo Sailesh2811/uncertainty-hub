@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import GuidedExperiments from './GuidedExperiments.jsx'
 import { bestChain, fetchDevices } from '../../lib/quantum/calibration.js'
+import { LoadingState } from '../ui/QubitLoader'
 
 // Read a real chip the way its operators do: as a map of today's calibration.
 // The same /api/devices feed that drives Hardware Weather, drawn as the chip.
@@ -26,7 +27,7 @@ export default function ChipWeatherMap({ lesson }) {
   const dev = data?.devices.find((d) => d.name === name)
   const chain = useMemo(() => (dev ? bestChain(dev, 3) : []), [dev])
 
-  if (!data) return <p className="cs-caption" role="status">Loading today's calibration…</p>
+  if (!data) return <LoadingState inline className="cs-caption" label="Loading today's calibration…" />
   if (data.failed) {
     return (
       <div role="alert" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>

@@ -1,4 +1,5 @@
-import { AlertCircle, Loader2, RotateCw } from 'lucide-react'
+import { AlertCircle, RotateCw } from 'lucide-react'
+import QubitLoader from './QubitLoader'
 
 /**
  * Loading, empty and error states as one family. A page that failed to load
@@ -20,7 +21,7 @@ export default function StatusMessage({ kind = 'empty', title, children, onRetry
       role={isError ? 'alert' : isLoading ? 'status' : undefined}
       aria-busy={isLoading || undefined}
     >
-      {isLoading && <Loader2 size={18} className="spin status-message-icon" aria-hidden="true" />}
+      {isLoading && <QubitLoader size="sm" className="status-message-icon" />}
       {isError && <AlertCircle size={18} className="status-message-icon" aria-hidden="true" />}
       <p>
         {title && <strong className="status-message-title">{title}</strong>}
