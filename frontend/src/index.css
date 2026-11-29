@@ -233,6 +233,9 @@
   --accent-electric: #C97B2E;
   --accent-dim: rgba(253, 224, 180, 0.5);
   --accent-rgb: 201, 123, 46;
+  /* The standing underline of a redirect link: toasted peach deepened toward
+     the ink, 3.8:1 on the floor, so the rule reads as a cue of its own. */
+  --redirect-rule: #AB6927;
 
   /* ── CTA accent: the same black ──
      A primary action does not get its own hue. It earns emphasis through
@@ -634,6 +637,9 @@
   --accent-electric: #FFC98A;
   --accent-dim: rgba(253, 224, 180, 0.12);
   --accent-rgb: 253, 224, 180;
+  /* Half-strength peach (about 4:1 on black), so the underline sits below
+     the peach ink and hover visibly lifts it to the ink colour. */
+  --redirect-rule: rgba(253, 224, 180, 0.5);
 
   --cta: #FDE0B4;
   --cta-strong: #FFEBCB;
@@ -936,6 +942,74 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   body { transition: none; }
+}
+
+/* ══════════════════ REDIRECT LINK ══════════════════
+   A text link that takes the reader to another page or tool ("Open the
+   compiler", "Course page"). It must not read as body text, as a label or as
+   a button, so it carries two cues at once: accent ink over a fine standing
+   underline in the toasted peach (3.8:1 on the day floor), and the arrow
+   held in a small ring. On hover the underline turns to the ink colour and
+   the ring fills with the accent, the arrow drawn in --on-accent, so the
+   arrow is the one solid mark that says "this goes somewhere".
+   Buttons are filled or outlined rectangles in the billing face; labels are
+   small, muted and never underlined; this is neither. Global because it is
+   shared by the home page, Learn, Projects, Dashboard, Credits and Login.
+   The ring is styled on the lucide <svg> itself (an outer SVG takes padding,
+   border and background), so a link needs only the class, no extra markup. */
+.redirect-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 24px;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.005em;
+  text-transform: none;
+  color: var(--accent);
+  text-decoration-line: underline;
+  text-decoration-color: var(--redirect-rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 0.18s ease;
+}
+.redirect-link svg {
+  flex: none;
+  box-sizing: content-box;
+  width: 12px;
+  height: 12px;
+  padding: 4px;
+  border: 1px solid var(--redirect-rule);
+  border-radius: 999px;
+  color: var(--accent);
+  background: transparent;
+  stroke-width: 2.25;
+  transition: transform 0.2s ease, background-color 0.18s ease,
+    border-color 0.18s ease, color 0.18s ease;
+}
+.redirect-link:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+.redirect-link:hover svg {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  transform: translateX(2px);
+}
+/* A way back ("Back to sign in"): the arrow leads and nudges left. */
+.redirect-link--back:hover svg { transform: translateX(-2px); }
+.redirect-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .redirect-link,
+  .redirect-link svg { transition: none; }
+  .redirect-link:hover svg { transform: none; }
 }
 
 #root {

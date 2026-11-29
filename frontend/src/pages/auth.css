@@ -561,17 +561,6 @@
 .auth-link:hover { text-decoration: underline; }
 .auth-back { margin-top: 4px; }
 
-.auth-home-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 24px;
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-  text-decoration: none;
-  transition: color 0.2s;
-}
-.auth-home-link:hover { color: var(--text-primary); text-decoration: underline; }
 
 .auth-success {
   display: flex;

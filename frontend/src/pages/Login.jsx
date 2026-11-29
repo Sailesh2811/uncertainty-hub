@@ -745,7 +745,7 @@ export default function Login() {
                 <ArrowLeft size={14} aria-hidden="true" /> Back to sign in
               </button>
             ) : (
-              <Link to="/" className="auth-home-link">
+              <Link to="/" className="redirect-link redirect-link--back">
                 <ArrowLeft size={14} aria-hidden="true" /> Back to {BRAND_NAME}
               </Link>
             )}

@@ -354,7 +354,7 @@ export default function About() {
               never shows up in a single measurement. Yet it is exactly what quantum
               algorithms use to make wrong answers cancel and right answers grow.
             </p>
-            <Link to="/sandbox" className="lab-link">
+            <Link to="/sandbox" className="redirect-link">
               Build a full circuit <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </div>
@@ -407,7 +407,7 @@ export default function About() {
                 <span className="spec-val">Account required</span>
               </div>
             </div>
-            <Link to="/compiler" className="lab-link">
+            <Link to="/compiler" className="redirect-link">
               Open the compiler <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </div>
@@ -465,7 +465,7 @@ export default function About() {
             <HomeActions user={user} align="center" />
           </LazyMount>
           <a
-            className="lab-close-external"
+            className="redirect-link lab-close-external"
             href="https://www.qauliumai.com/"
             target="_blank"
             rel="noopener noreferrer"
