@@ -21,6 +21,132 @@
   color: var(--text-primary);
 }
 
+/* ── Page shell: a persistent left contents rail beside the main column ──
+   Shown from 1024px up; below that the rail stacks above the content. */
+.learn-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.25rem, 2.5vw, 2.5rem);
+}
+
+@media (min-width: 1024px) {
+  .learn-shell {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.learn-main { min-width: 0; }
+
+@media (min-width: 1024px) {
+  .learn-sidebar {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    max-height: calc(100vh - 1.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.25rem 0.75rem 1rem 0;
+    border-right: 1px solid var(--ln-hair);
+  }
+}
+
+.learn-sidebar-cap {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  margin: 0 0 0.9rem;
+}
+
+.learn-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.learn-sidebar-group { display: flex; flex-direction: column; }
+
+.learn-sidebar-section {
+  text-align: left;
+  font-family: var(--font-bill);
+  font-size: var(--bill-6);
+  font-weight: 600;
+  letter-spacing: var(--bill-tracking);
+  color: var(--text-primary);
+  background: none;
+  border: 0;
+  padding: 0.15rem 0 0.5rem;
+  cursor: pointer;
+  transition: color 0.16s ease;
+}
+
+.learn-sidebar-section:hover { color: var(--accent-strong); }
+
+.learn-sidebar-section:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.learn-sidebar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border-left: 1px solid var(--ln-hair);
+}
+
+.learn-sidebar-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  width: 100%;
+  text-align: left;
+  text-decoration: none;
+  padding: 0.3rem 0.4rem 0.3rem 0.7rem;
+  margin-left: -1px;
+  border: 0;
+  border-left: 2px solid transparent;
+  background: none;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.learn-sidebar-item:hover {
+  color: var(--text-primary);
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.learn-sidebar-item:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: -2px;
+}
+
+.learn-sidebar-num {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+  min-width: 1.6rem;
+}
+
+.learn-sidebar-item:hover .learn-sidebar-num { color: var(--accent-strong); }
+
+.learn-sidebar-name {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: 1.3;
+}
+
+/* A jump lands clear of the viewport top. */
+.learn-section { scroll-margin-top: 1rem; }
+
 /* ── Masthead ─────────────────────────────────────────────
    Same shape as the Projects page masthead: eyebrow, a sentence-case
    title beside a serif standfirst, and a contents line under a rule. */
@@ -489,8 +615,16 @@ a.learn-result-hit:focus-visible {
   .learn-course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (min-width: 1080px) {
+@media (min-width: 900px) {
   .learn-course-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1200px) {
+  .learn-course-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1440px) {
+  .learn-course-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
 .learn-course-card {
@@ -722,43 +856,8 @@ a.learn-result-hit:focus-visible {
   margin-right: 0.35rem;
 }
 
-/* A course left alone on the last row takes the whole row, figure beside
-   text, rather than leaving empty slots under it. */
-@media (min-width: 640px) and (max-width: 1079px) {
-  .learn-course-grid > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .learn-course-grid > li:last-child:nth-child(odd) .learn-course-card { flex-direction: row; flex-wrap: wrap; }
-  .learn-course-grid > li:last-child:nth-child(odd) .learn-card-bar { flex: 1 0 100%; }
-  .learn-course-grid > li:last-child:nth-child(odd) .learn-card-topic.is-extra { display: block; }
-  .learn-course-grid > li:last-child:nth-child(odd) .learn-card-more { display: none; }
-  .learn-course-grid > li:last-child:nth-child(odd) .learn-card-figure {
-    flex: 0 0 calc(50% - 0.75rem);
-    border-bottom: 0;
-    border-right: 1px solid var(--ln-hair);
-  }
-  .learn-course-grid > li:last-child:nth-child(odd) .learn-card-body { flex: 1 1 0; }
-}
-
-@media (min-width: 1080px) {
-  .learn-course-grid > li:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
-  .learn-course-grid > li:last-child:nth-child(3n + 1) .learn-course-card { flex-direction: row; flex-wrap: wrap; }
-  .learn-course-grid > li:last-child:nth-child(3n + 1) .learn-card-bar { flex: 1 0 100%; }
-  .learn-course-grid > li:last-child:nth-child(3n + 1) .learn-card-topic.is-extra { display: block; }
-  .learn-course-grid > li:last-child:nth-child(3n + 1) .learn-card-more { display: none; }
-  .learn-course-grid > li:last-child:nth-child(3n + 1) .learn-card-figure {
-    flex: 0 0 calc((100% - 3rem) / 3);
-    border-bottom: 0;
-    border-right: 1px solid var(--ln-hair);
-  }
-  .learn-course-grid > li:last-child:nth-child(3n + 1) .learn-card-body {
-    flex: 1 1 0;
-    padding: 1.25rem 1.5rem;
-  }
-  .learn-course-grid > li:last-child:nth-child(3n + 1) .learn-card-topics {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 1.5rem;
-  }
-}
+/* The card grid aligns as an even 2-to-5 column grid; a short last row
+   is left-aligned rather than stretched, so every card keeps one size. */
 
 /* ── Course figures (components/CourseArt.jsx) ────────────── */
 

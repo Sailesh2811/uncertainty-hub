@@ -594,6 +594,59 @@ function Part({ level, rows, ent, visible }) {
   )
 }
 
+/**
+ * A persistent left rail of the whole schedule: each level, the projects under
+ * it and the tools. A level title reveals the page and scrolls to it; a project
+ * links straight to its workspace.
+ */
+function ProjectsSidebar({ onReveal }) {
+  const go = (id) => {
+    onReveal()
+    requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+  }
+  return (
+    <aside className="practicals-sidebar" aria-label="On this page">
+      <p className="practicals-sidebar-cap">On this page</p>
+      <nav className="practicals-sidebar-nav">
+        {LEVELS.map((level) => (
+          <div key={level.key} className="practicals-sidebar-group">
+            <button type="button" className="practicals-sidebar-section" onClick={() => go(`level-${level.key}`)} aria-label={`Jump to ${level.label}`}>
+              <span className="practicals-sidebar-level">Level {level.level}</span>
+              {level.label}
+            </button>
+            <ul className="practicals-sidebar-list">
+              {level.projects.map((project, i) => (
+                <li key={project.slug}>
+                  <Link className="practicals-sidebar-item" to={`/projects/${project.slug}`}>
+                    <span className="practicals-sidebar-num">{level.level}.{String(i + 1).padStart(2, '0')}</span>
+                    <span className="practicals-sidebar-name">{project.title}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <div className="practicals-sidebar-group">
+          <button type="button" className="practicals-sidebar-section" onClick={() => go('projects-tools')} aria-label="Jump to tools">
+            Tools
+          </button>
+          <ul className="practicals-sidebar-list">
+            {TOOLS.map((tool) => (
+              <li key={tool.key}>
+                <Link className="practicals-sidebar-item" to={tool.path}>
+                  <span className="practicals-sidebar-name">{tool.name}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
+    </aside>
+  )
+}
+
 export default function Projects() {
   const user = useSessionUser()
   const progress = useProjectState(Boolean(user?.id))
@@ -659,6 +712,10 @@ export default function Projects() {
         />
       </header>
 
+      <div className="practicals-shell">
+        <ProjectsSidebar onReveal={() => setShow('all')} />
+
+        <div className="practicals-main">
       {/* ── What next: the one primary action on the page ── */}
       <NextProject next={next} />
 
@@ -728,6 +785,8 @@ export default function Projects() {
           </li>
         </ol>
       </section>
+        </div>
+      </div>
     </div>
   )
 }

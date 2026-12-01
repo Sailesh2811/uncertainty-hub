@@ -2404,6 +2404,34 @@
   background: var(--sheet);
 }
 
+/* The Contents jump menu sits in the toolbar's own left corner, in the space
+   the centred breadcrumb leaves empty on wide screens. It is pinned to the
+   bar (position: sticky above is its containing block) so it does not move the
+   breadcrumb or page list. On narrow screens, where the centred row fills the
+   width and there is no gutter, it falls back into normal flow above the row
+   instead of overlapping the text. */
+.lesson-bar-leading {
+  position: absolute;
+  top: 7px;
+  left: clamp(0.75rem, 1.5vw, 1.25rem);
+  z-index: 2;
+  display: flex;
+}
+
+.lesson-bar-leading .cd-toggle {
+  font-size: 0.8125rem;
+  padding: 5px 11px;
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+@media (max-width: 1300px) {
+  .lesson-bar-leading {
+    position: static;
+    padding: 8px clamp(1rem, 2vw, 1.75rem) 0;
+  }
+}
+
 .lesson-bar-row {
   max-width: 92rem;
   margin: 0 auto;

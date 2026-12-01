@@ -135,6 +135,64 @@ const EMPTY = new Set()
 
 const LAB_ICONS = { superconducting: Snowflake, 'trapped-ion': Orbit, 'neutral-atom': Atom }
 
+/**
+ * A persistent left rail listing everything on the page: each section, the
+ * courses under it, and the 3D labs. A section title reveals the whole page
+ * (so a filtered view does not hide the target) and scrolls to it; a course
+ * opens its dialog, the same action as its card.
+ */
+function LearnSidebar({ onOpenCourse, onReveal }) {
+  const go = (id) => {
+    onReveal()
+    requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+  }
+  return (
+    <aside className="learn-sidebar" aria-label="On this page">
+      <p className="learn-sidebar-cap">On this page</p>
+      <nav className="learn-sidebar-nav">
+        {SECTIONS.map((section) => (
+          <div key={section.key} className="learn-sidebar-group">
+            <button
+              type="button"
+              className="learn-sidebar-section"
+              onClick={() => go(`learn-section-${section.key}`)}
+              aria-label={`Jump to ${section.title}`}
+            >
+              {section.title}
+            </button>
+            <ul className="learn-sidebar-list">
+              {coursesIn(section.key).map((c) => (
+                <li key={c.key}>
+                  <button type="button" className="learn-sidebar-item" onClick={() => onOpenCourse(c.key)}>
+                    <span className="learn-sidebar-num">{courseNumber(c)}</span>
+                    <span className="learn-sidebar-name">{c.title}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <div className="learn-sidebar-group">
+          <button type="button" className="learn-sidebar-section" onClick={() => go('learn-labs')} aria-label="Jump to 3D labs">
+            3D labs
+          </button>
+          <ul className="learn-sidebar-list">
+            {HARDWARE_LABS.map((lab) => (
+              <li key={lab.key}>
+                <Link className="learn-sidebar-item" to={`/labs/${lab.key}`}>
+                  <span className="learn-sidebar-name">{lab.name}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
+    </aside>
+  )
+}
+
 export default function Learn() {
   const user = useSessionUser()
   const userId = user?.id
@@ -205,6 +263,10 @@ export default function Learn() {
         </div>
       </header>
 
+      <div className="learn-shell">
+        <LearnSidebar onOpenCourse={openCourse} onReveal={() => setShow('all')} />
+
+        <div className="learn-main">
       <NextStep progress={progress} user={user} known={progressKnown} completed={completed} isReachable={isReachable} />
 
       <CurriculumNotice user={user} />
@@ -331,6 +393,8 @@ export default function Learn() {
           </li>
         </ol>
       </section>
+        </div>
+      </div>
 
       {open && (
         <CourseDialog
