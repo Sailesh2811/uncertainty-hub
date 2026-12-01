@@ -7,6 +7,9 @@ import { useSessionUser } from '../lib/useSessionUser.js'
 import { opensProject, useEntitlements } from '../lib/entitlements.js'
 import ContentSearch from '../components/ContentSearch.jsx'
 import { tokenize, matches, resultLabel } from '../lib/contentSearch.js'
+import Shelf from '../components/Shelf.jsx'
+import FilterChips from '../components/FilterChips.jsx'
+import { TOOLS } from '../lib/tools.js'
 import './Projects.css'
 
 /**
@@ -529,7 +532,7 @@ function Practical({ project, level, index, row, locked, price }) {
 
         <span className="practical-bar">
           <span>
-            {capstone ? `Capstone of ${capstone.code === 'Elective' ? capstone.short : capstone.code}` : paper ? `arXiv ${paper.arxiv}` : ' '}
+            {capstone ? `Capstone of ${capstone.short}` : paper ? `arXiv ${paper.arxiv}` : ' '}
           </span>
           <span className="practical-open">
             {done ? 'Revisit' : started ? 'Continue' : locked ? 'Unlock' : 'Open'} <ArrowRight size={13} aria-hidden="true" />
@@ -598,6 +601,9 @@ export default function Projects() {
   const { ent } = useEntitlements(user)
   const next = nextProject(progress, ent)
   const [query, setQuery] = useState('')
+  // 'all', a level key, or 'tools'.
+  const [show, setShow] = useState('all')
+  const levelOn = (key) => show === 'all' || show === key
 
   // One pass over the roster per keystroke: each level keeps its own filtered
   // list so the page can still show the schedule's shape, and a level with no
@@ -631,14 +637,17 @@ export default function Projects() {
           </p>
         </div>
 
-        <nav className="practicals-contents" aria-label="Jump to a level">
-          <span className="practicals-contents-cap">Contents</span>
-          {LEVELS.map((level) => (
-            <a key={level.key} href={`#level-${level.key}`}>
-              {level.level} · {level.label}
-            </a>
-          ))}
-        </nav>
+        <FilterChips
+          className="practicals-filter"
+          label="Show part of the page"
+          value={show}
+          onChange={setShow}
+          options={[
+            { key: 'all', label: 'All' },
+            ...LEVELS.map((level) => ({ key: level.key, label: level.label, count: level.projects.length })),
+            { key: 'tools', label: 'Tools', count: TOOLS.length },
+          ]}
+        />
 
         <ContentSearch
           className="practicals-search"
@@ -655,7 +664,7 @@ export default function Projects() {
 
       {/* ── The schedule ── */}
       <div className="practicals-parts">
-        {LEVELS.map((level) => (
+        {LEVELS.filter((level) => levelOn(level.key)).map((level) => (
           <Part
             key={level.key}
             level={level}
@@ -666,7 +675,7 @@ export default function Projects() {
         ))}
       </div>
 
-      {filtered && filtered.total === 0 ? (
+      {filtered && show !== 'tools' && LEVELS.every((l) => !levelOn(l.key) || !filtered.byLevel.get(l.key).length) ? (
         <div className="practicals-empty">
           <p className="practicals-empty-line">No project matches that.</p>
           <button type="button" className="practicals-empty-clear" onClick={() => setQuery('')}>
@@ -674,6 +683,24 @@ export default function Projects() {
           </button>
         </div>
       ) : null}
+
+      {/* ── Tools (their own tab until 2026-11-06) ── */}
+      {(show === 'all' || show === 'tools') && (
+        <Shelf
+          id="projects-tools"
+          title="Tools"
+          blurb="Build circuits, write up what you find and run real Python and Qiskit, inside a project or on their own."
+          items={TOOLS.map((tool) => ({
+            key: tool.key,
+            to: tool.path,
+            name: tool.name,
+            tag: tool.tag,
+            summary: tool.summary,
+            icon: tool.icon,
+          }))}
+          more={{ to: '/tools', label: 'More about the tools' }}
+        />
+      )}
 
       {/* ── How to work through them ── */}
       <section className="practicals-colophon" aria-labelledby="practicals-colophon-title">

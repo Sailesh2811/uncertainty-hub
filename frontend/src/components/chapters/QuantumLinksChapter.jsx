@@ -146,7 +146,7 @@ export default function QuantumLinksChapter({ page = 0 }) {
           </Takeaway>
 
           <RealWorld title="Where this lesson sits">
-            It is the last lesson of QTM 11. The protocols are already
+            It is the last lesson of the Quantum Communication course. The protocols are already
             built; this lesson asks how far each kind of link can carry
             them.
           </RealWorld>
@@ -352,7 +352,7 @@ export default function QuantumLinksChapter({ page = 0 }) {
             Rayleigh range z<sub>R</sub> = πw<sub>0</sub>²/λ and then spreads
             at the diffraction half-angle θ = λ/(πw<sub>0</sub>), so far away
             w ≈ θz. The Optical Links lesson of the Optical Communication
-            elective derives these.
+            course derives these.
           </p>
           <p>
             A telescope of radius r catches the fraction
@@ -862,7 +862,7 @@ export default function QuantumLinksChapter({ page = 0 }) {
         deferred={[
           {
             k: 'Where this goes next',
-            v: <>This is the last lesson of QTM 11. The stages of a quantum internet are in <LessonLink id="quantum_networking" />, and the hardware the upper stages need is in <LessonLink id="quantum_memories" /> and <LessonLink id="quantum_repeaters" />.</>,
+            v: <>This is the last lesson of the Quantum Communication course. The stages of a quantum internet are in <LessonLink id="quantum_networking" />, and the hardware the upper stages need is in <LessonLink id="quantum_memories" /> and <LessonLink id="quantum_repeaters" />.</>,
           },
           {
             k: 'Not covered',

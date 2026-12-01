@@ -89,7 +89,7 @@ describe('QuantumNeuralNetworksChapter', () => {
     expect(seen).toEqual([1, 2, 3, 4, 5, 6, 7])
   }, 60000)
 
-  it('puts the cover on the first page, and the exit panel, closing the elective on its capstone, on the practice page', () => {
+  it('puts the cover on the first page, and the exit panel, closing the course on its capstone, on the practice page', () => {
     const pages = chapterPagesFor(LESSON)
     const first = render(<QuantumNeuralNetworksChapter page={0} />)
     expect(first.container.textContent).toContain(lessonPlace(LESSON))
@@ -98,7 +98,7 @@ describe('QuantumNeuralNetworksChapter', () => {
 
     const last = render(<QuantumNeuralNetworksChapter page={pages.length - 1} />)
     expect(last.container.textContent).toContain('Where this leaves you')
-    expect(last.container.textContent).toContain('so does the Classical and Quantum-Assisted Machine Learning elective')
+    expect(last.container.textContent).toContain('so does the Classical and Quantum-Assisted Machine Learning course')
     expect(last.container.querySelector('a[href="/projects/quantum-kernel-svm"]')).not.toBeNull()
     expect(last.container.textContent).toContain('Schuld, R. Sweke and J. J. Meyer')
     last.unmount()

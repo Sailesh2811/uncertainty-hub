@@ -26,11 +26,14 @@ import { TRACKS } from '../lib/lessons.js'
 // The roster grows; the assertion should not have to be edited when it does.
 const TOTAL_LESSONS = TRACKS.reduce((n, t) => n + t.lessons.length, 0)
 
-const profileState = { fail: false }
+const profileState = { fail: false, plan: 'free', planUntil: null }
 vi.mock('../lib/auth.js', () => ({
   getProfile: vi.fn(async () => {
     if (profileState.fail) throw new Error('Network Error')
-    return { full_name: 'Ada Lovelace', created_at: '2026-01-04T00:00:00Z', bio: 'Stored bio' }
+    return {
+      full_name: 'Ada Lovelace', created_at: '2026-01-04T00:00:00Z', bio: 'Stored bio',
+      plan: profileState.plan, plan_until: profileState.planUntil,
+    }
   }),
   updateProfile: vi.fn(),
   MAX_INTERESTS: 6,
@@ -122,6 +125,8 @@ beforeEach(() => {
   engagement.awarded = []
   engagement.afterSync = null
   profileState.fail = false
+  profileState.plan = 'free'
+  profileState.planUntil = null
   creditState.fail = false
   entState.ent = null
   dueState.count = null
@@ -235,6 +240,47 @@ describe('Dashboard', () => {
     await settled()
     expect(screen.getByText('Stored bio')).toBeTruthy()
     expect(screen.getByRole('button', { name: /Edit your bio/ })).toBeTruthy()
+  })
+
+  it('names the plan the profile carries, and offers Pro only when the paywall is on', async () => {
+    mount()
+    await settled()
+    expect(screen.getByText('Free plan')).toBeTruthy()
+    expect(screen.queryByRole('link', { name: 'See Pro' })).toBeNull()
+    cleanup()
+
+    entState.ent = { paywall: true, pro: false, all_access: false, unlocks: {} }
+    mount()
+    await settled()
+    expect(screen.getByText('Free plan')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'See Pro' }).getAttribute('href')).toBe('/pricing')
+  })
+
+  it('shows Pro with the end of the paid period, and a lapsed period as free', async () => {
+    profileState.plan = 'pro'
+    profileState.planUntil = new Date(Date.now() + 20 * 86400e3).toISOString()
+    mount()
+    await settled()
+    expect(screen.getByText('Pro')).toBeTruthy()
+    expect(screen.getByText(/^until /)).toBeTruthy()
+    expect(screen.queryByText('Free plan')).toBeNull()
+    cleanup()
+
+    // The column still says 'pro' after the period ends (there is no timer
+    // in the database), so the page applies the lapse rule itself.
+    profileState.planUntil = new Date(Date.now() - 86400e3).toISOString()
+    mount()
+    await settled()
+    expect(screen.getByText('Free plan')).toBeTruthy()
+    expect(screen.queryByText('Pro')).toBeNull()
+  })
+
+  it('draws no plan at all when the profile failed to load', async () => {
+    profileState.fail = true
+    mount()
+    await settled('Ada')
+    expect(screen.queryByText('Free plan')).toBeNull()
+    expect(screen.queryByText('Pro')).toBeNull()
   })
 
   it('does not send Continue into the paywall once the free lessons are done', async () => {

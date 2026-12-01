@@ -108,7 +108,7 @@ describe('CirqPennylaneChapter', () => {
 
     const last = render(<CirqPennylaneChapter page={pages.length - 1} />)
     expect(last.container.textContent).toContain('Where this leaves you')
-    expect(last.container.textContent).toContain('so does QTM 05')
+    expect(last.container.textContent).toContain('so does the Programming course')
     expect(last.container.querySelector('a[href="/compiler"]')).not.toBeNull()
     expect(last.container.querySelector('a[href="/projects"]')).not.toBeNull()
     last.unmount()

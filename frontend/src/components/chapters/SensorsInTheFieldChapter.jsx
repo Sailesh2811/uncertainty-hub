@@ -807,7 +807,7 @@ export default function SensorsInTheFieldChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here, and so does QTM 08. The lab below builds a magnetometer, a clock and a gravimeter from the formulas of this chapter. The course capstone, the <Link to="/projects/ramsey-magnetometer" className="lesson-link">Ramsey magnetometer project</Link>, builds one sensor end to end.</>}
+        lede={<>The reading ends here, and so does the Quantum Sensing course. The lab below builds a magnetometer, a clock and a gravimeter from the formulas of this chapter. The course capstone, the <Link to="/projects/ramsey-magnetometer" className="lesson-link">Ramsey magnetometer project</Link>, builds one sensor end to end.</>}
         settled={[
           'Compute Ramsey and echo sensitivities of an NV and compare them with CW.',
           'Place NV, SQUID and atomic magnetometers by sensitivity, resolution and temperature.',

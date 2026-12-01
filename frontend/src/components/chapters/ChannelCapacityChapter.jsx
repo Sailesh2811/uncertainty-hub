@@ -782,7 +782,7 @@ export default function ChannelCapacityChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here, and so does QTM 04. The lab below plots C, Q and C<sub>E</sub> for four channels at any strength, finds the best code for amplitude damping, and computes the repeaterless bound for a fibre of any length. The course&apos;s project, the <Link to="/projects/quantum-state-tomography" className="lesson-link">state tomography project</Link>, rebuilds a state from its measurements and predicts what a noisy device reports.</>}
+        lede={<>The reading ends here, and so does the Information Theory course. The lab below plots C, Q and C<sub>E</sub> for four channels at any strength, finds the best code for amplitude damping, and computes the repeaterless bound for a fibre of any length. The course&apos;s project, the <Link to="/projects/quantum-state-tomography" className="lesson-link">state tomography project</Link>, rebuilds a state from its measurements and predicts what a noisy device reports.</>}
         settled={[
           'Compute a classical capacity as the best mutual information.',
           'Compute χ and state the HSW theorem.',

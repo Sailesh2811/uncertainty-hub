@@ -34,7 +34,7 @@ export default function CourseCertificate() {
 
   const course = COURSES.find(c => c.key === key)
   const back = <Link to="/certificate" className="cc-back"><ArrowLeft size={14} aria-hidden="true" /> All certificates</Link>
-  const title = course ? `${course.code === 'Elective' ? 'Elective' : course.code} certificate: ${course.title}` : 'Course certificate'
+  const title = course ? `Certificate: ${course.title}` : 'Course certificate'
 
   function shell(body) {
     return (

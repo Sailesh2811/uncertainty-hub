@@ -5,12 +5,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { X, Plus, FileText, Check, Loader2 } from 'lucide-react'
+import { X, Plus, FileText, Check } from 'lucide-react'
 import { useDialog } from '../../lib/useDialog.js'
 import { listNotes, syncWithRemote, pushRecentNote } from '../../lib/notebook/notebookStore.js'
 import { appendBlocks } from '../../lib/notebook/appendToNote.js'
 import '../ReviewDialog.css'
 import './AddToNotebook.css'
+import QubitLoader from '../ui/QubitLoader'
 
 const SHOWN = 8
 
@@ -128,7 +129,7 @@ export default function AddToNotebookDialog({ onClose, getBlocks, defaultTitle, 
                 placeholder="Find a note by title"
               />
               {syncing && notes.length === 0 && (
-                <p className="atn-empty" role="status"><Loader2 size={14} className="animate-spin" aria-hidden="true" /> Loading your notes.</p>
+                <p className="atn-empty" role="status"><QubitLoader size="sm" /> Loading your notes.</p>
               )}
               {!syncing && shown.length === 0 && (
                 <p className="atn-empty">{query ? 'No note has that in its title.' : 'No notes yet. Create one above.'}</p>

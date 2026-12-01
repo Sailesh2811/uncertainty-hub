@@ -87,7 +87,7 @@ function Totals({ data }) {
         <StatTile
           label="Total users"
           value={count(totals.total_users)}
-          hint={`${count(totals.new_users_7d)} joined in the last 7 days`}
+          hint={`${count(totals.new_users_7d)} joined in the last 7 days, ${count(totals.pro_users)} on Pro`}
         />
         <StatTile
           label="Active users"

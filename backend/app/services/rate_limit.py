@@ -4,10 +4,10 @@ Token-bucket rate limiting for expensive endpoints.
 Scope and honesty about it: this limiter lives in the process, so it bounds one
 uvicorn worker. That is the right shape for the current single-process
 deployment and it is what stops a single account from monopolising the
-executor pool. If this is ever scaled to multiple workers or replicas, the
-bucket store must move to Redis (or an edge/WAF limiter must sit in front) —
-otherwise the effective limit multiplies by the replica count. The interface
-here is deliberately narrow so that swap is a one-file change.
+executor pool. With N replicas a key's allowance is N times one replica's,
+which is accepted: these buckets protect each process's own CPU and pool.
+A ceiling that bounds spend must not live here; it belongs in
+usage_counters.py (Postgres, shared, survives scale to zero).
 """
 
 import asyncio

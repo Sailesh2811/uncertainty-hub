@@ -67,6 +67,7 @@ function userFromSession(session) {
     initials: initialsOf(name),
     avatar: meta.avatar_url || null,
     provider: u.app_metadata?.provider || 'email',
+    createdAt: u.created_at || null,
     signedInAt: Date.now(),
   })
 }
@@ -325,7 +326,9 @@ export async function getProfile() {
   if (!user) return null
   const { data, error } = await (await getSupabase())
     .from('profiles')
-    .select('id, email, full_name, bio, interests, avatar_url, created_at')
+    // plan and plan_until (0020) are a mirror of the subscription, read with
+    // lib/plan.js::effectivePlan, since a lapsed Pro period still reads 'pro'.
+    .select('id, email, full_name, bio, interests, avatar_url, created_at, plan, plan_until')
     .eq('id', user.id)
     .maybeSingle()
   if (error) throw error

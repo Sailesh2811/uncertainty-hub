@@ -54,7 +54,7 @@ import './chapters.css'
 const FIGURES = ['lz', 'spectrum', 'gap', 'search', 'thermal', 'qubo', 'trotter']
 
 const RECORD = [
-  { k: 'Assumes', v: <>From earlier in this elective: Hamiltonians and e<sup>−iHt</sup> from <LessonLink id="hamiltonian_simulation" />, and computing by letting a Hamiltonian act from <LessonLink id="quantum_walks" />. From the core course: search from <LessonLink id="grovers_algorithm" />.</> },
+  { k: 'Assumes', v: <>From earlier in this course: Hamiltonians and e<sup>−iHt</sup> from <LessonLink id="hamiltonian_simulation" />, and computing by letting a Hamiltonian act from <LessonLink id="quantum_walks" />. From the core course: search from <LessonLink id="grovers_algorithm" />.</> },
   { k: 'Figures', v: '7, each computed by exact evolution of a small system' },
   { k: 'Practice', v: 'Seven worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
@@ -794,7 +794,7 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The lab below runs every problem of the chapter: a two-level sweep, the three-qubit Ising instance, the partitioning instance and search over N items, with the run time and the schedule yours to set. Next in the elective is <LessonLink id="measurement_based_computing" />, a model that computes by measurement alone.</>}
+        lede={<>The lab below runs every problem of the chapter: a two-level sweep, the three-qubit Ising instance, the partitioning instance and search over N items, with the run time and the schedule yours to set. Next in the course is <LessonLink id="measurement_based_computing" />, a model that computes by measurement alone.</>}
         settled={[
           'State the adiabatic theorem and compute a Landau-Zener jump.',
           'Write H(s) and read its spectrum and minimum gap.',
@@ -813,7 +813,7 @@ export default function AdiabaticComputingChapter({ page = 0 }) {
           },
           {
             k: 'Other models',
-            v: <><LessonLink id="measurement_based_computing" />, next in this elective, computes by measurement alone. The Quantum Optics elective adds <LessonLink id="photonic_computing" />, which computes with light, and <LessonLink id="bosonic_codes" />, which stores a qubit in an oscillator.</>,
+            v: <><LessonLink id="measurement_based_computing" />, next in this course, computes by measurement alone. The Quantum Optics course adds <LessonLink id="photonic_computing" />, which computes with light, and <LessonLink id="bosonic_codes" />, which stores a qubit in an oscillator.</>,
           },
           {
             k: 'Further reading',

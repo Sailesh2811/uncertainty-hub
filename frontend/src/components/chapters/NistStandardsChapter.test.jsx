@@ -80,7 +80,7 @@ describe('NistStandardsChapter', () => {
     expect(seen).toEqual([1, 2, 3, 4, 5, 6, 7])
   }, 30000)
 
-  it('puts the cover first and the exit, which ends the elective and points to QKD, on the practice page', () => {
+  it('puts the cover first and the exit, which ends the course and points to QKD, on the practice page', () => {
     const pages = chapterPagesFor(LESSON)
     const first = render(<NistStandardsChapter page={0} />)
     expect(first.container.textContent).toContain(lessonPlace(LESSON))
@@ -89,7 +89,7 @@ describe('NistStandardsChapter', () => {
 
     const last = render(<NistStandardsChapter page={pages.length - 1} />)
     expect(last.container.textContent).toContain('Where this leaves you')
-    expect(last.container.textContent).toContain('so does the Post-Quantum Cryptography elective')
+    expect(last.container.textContent).toContain('so does the Post-Quantum Cryptography course')
     expect(last.container.querySelector('a[href="/lesson/quantum_key_distribution"]')).not.toBeNull()
     expect(last.container.querySelector('a[href="/lesson/qkd_in_practice"]')).not.toBeNull()
     expect(last.container.textContent).toContain('Further reading')

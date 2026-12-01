@@ -152,7 +152,7 @@ export default function TuringMachinesChapter({ page = 0 }) {
           </Takeaway>
 
           <RealWorld title="Two questions, one lesson">
-            The course QTM 10.3 asks where quantum speedups come from and
+            The Algorithms and Complexity course asks where quantum speedups come from and
             whether they are proved. This lesson supplies the classical side
             of every comparison that follows.
           </RealWorld>

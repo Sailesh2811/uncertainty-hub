@@ -969,7 +969,7 @@ export default function TwoDMaterialsChapter({ page = 0 }) {
           },
           {
             k: 'See also',
-            v: <>Lattices, reciprocal space and the Brillouin zone in general are in <LessonLink id="crystal_structure" />; tight binding in one dimension is in <LessonLink id="electrons_in_solids" />. Both belong to the Solid State Physics elective. Single-photon sources and how they are tested are in <LessonLink id="states_of_light" />.</>,
+            v: <>Lattices, reciprocal space and the Brillouin zone in general are in <LessonLink id="crystal_structure" />; tight binding in one dimension is in <LessonLink id="electrons_in_solids" />. Both belong to the Solid State Physics course. Single-photon sources and how they are tested are in <LessonLink id="states_of_light" />.</>,
           },
           {
             k: 'Further reading',

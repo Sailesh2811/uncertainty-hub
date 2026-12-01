@@ -135,7 +135,7 @@ export default function OptimisationApplicationsChapter({ page = 0 }) {
             is, and the loop starts again.
           </p>
           <p>
-            Each model belongs to a class taught earlier in this elective. A
+            Each model belongs to a class taught earlier in this course. A
             linear objective with linear constraints is a linear program (<LessonLink id="linear_programming" />).
             Whole-number or yes or no variables make an integer program (<LessonLink id="integer_programming" />).
             A curved objective makes a nonlinear program (<LessonLink id="nonlinear_optimisation" />).
@@ -764,7 +764,7 @@ export default function OptimisationApplicationsChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here, and so does the Optimization Problems elective. The lab below puts the portfolio, the travelling salesman and the capacity plan on three benches, with every solver on the same instance. The elective&apos;s capstone, the <Link to="/projects/portfolio-optimization-quantum-finance" className="lesson-link">portfolio optimisation project</Link>, builds the cardinality QUBO in Qiskit, runs QAOA on it and compares it with brute force and the greedy rule.</>}
+        lede={<>The reading ends here, and so does the Optimization Problems course. The lab below puts the portfolio, the travelling salesman and the capacity plan on three benches, with every solver on the same instance. The course&apos;s capstone, the <Link to="/projects/portfolio-optimization-quantum-finance" className="lesson-link">portfolio optimisation project</Link>, builds the cardinality QUBO in Qiskit, runs QAOA on it and compares it with brute force and the greedy rule.</>}
         settled={[
           'Go from a problem to a model and check the answer against the problem.',
           'Solve mean-variance with a budget from its KKT system.',

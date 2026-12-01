@@ -781,7 +781,7 @@ export default function NeuralNetworksChapter({ page = 0 }) {
             The next lessons replace a layer of neurons with a quantum
             circuit whose gates have adjustable angles, trained with
             gradients in the same way. Whether that helps, and when, is the
-            question the rest of the elective answers.
+            question the rest of the course answers.
           </RealWorld>
         </Rail>
         </Split>

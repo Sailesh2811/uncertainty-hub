@@ -789,7 +789,7 @@ export default function NisqRoadmapChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here, and so does QTM 10.5, Error Correction and the Road Ahead. The lab below has two benches: a circuit budget that says whether a circuit can run on a NISQ chip, and a fault tolerance bench that turns a measured Λ into a code distance and a qubit count.</>}
+        lede={<>The reading ends here, and so does the Error Correction course. The lab below has two benches: a circuit budget that says whether a circuit can run on a NISQ chip, and a fault tolerance bench that turns a measured Λ into a code distance and a qubit count.</>}
         settled={[
           'Say what NISQ means and what separates it from fault tolerance.',
           'Estimate a circuit fidelity from gate counts and error rates.',

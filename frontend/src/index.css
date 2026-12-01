@@ -1257,6 +1257,30 @@ body {
   font-size: 1.25rem;
 }
 
+/* Credit balance: a quiet link beside the due count, in the bar's ink. */
+.app-topbar-credits {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  color: var(--tb-ink);
+  font-family: var(--font-bill);
+  font-size: 1.0625rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.app-topbar-credits b { font-weight: 800; }
+
+.app-topbar-credits:hover { background: rgba(var(--accent-rgb), 0.14); }
+
+.app-topbar-credits:focus-visible {
+  outline: 2px solid var(--tb-ink);
+  outline-offset: 2px;
+}
+
 /* Light/dark toggle. Same square footprint as the hamburger: no border, no
    fill, just the sun/moon icon in the bar's ink. The icon itself tells the
    reader which mode a click will take them to. */
@@ -1322,7 +1346,8 @@ body {
 }
 
 @media (max-width: 400px) {
-  .app-topbar-due span {
+  .app-topbar-due span,
+  .app-topbar-credits-word {
     display: none;
   }
 }
@@ -2076,6 +2101,122 @@ button.mobile-nav-link {
 
 .status-message-icon {
   flex-shrink: 0;
+}
+
+/* ── The loading mark (components/ui/QubitLoader.jsx) ──
+   Explore's first qubit: an arrow swinging from |0> (along the axis) up to
+   |1> and back, its |0> shadow in --viz-1 and |1> shadow in --viz-4 scaled
+   by cos and sin of the same angle. One registered angle drives all three,
+   so the shadows are exact, not keyframed guesses. Global because the
+   status message and the route guards draw it on first paint. */
+@property --qa {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 35deg;
+}
+
+.qloader {
+  --qa: 35deg;
+  display: inline-block;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  line-height: 0;
+  vertical-align: middle;
+  animation: qloader-swing 1.15s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+}
+.qloader-sm { width: 1.35em; height: 1.35em; }
+.qloader-lg { width: 64px; height: 64px; }
+.qloader svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.qloader-rim {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.6;
+}
+
+.qloader-shadow,
+.qloader-arrow {
+  stroke-linecap: round;
+  transform-box: view-box;
+  transform-origin: 10px 38px;
+}
+.qloader-shadow { stroke-width: 4; }
+.qloader-zero { stroke: var(--viz-1); transform: scaleX(cos(var(--qa))); }
+.qloader-one { stroke: var(--viz-4); transform: scaleY(sin(var(--qa))); }
+
+.qloader-arm {
+  transform-box: view-box;
+  transform-origin: 10px 38px;
+  transform: rotate(calc(-1 * var(--qa)));
+}
+.qloader-arrow { stroke: var(--text-primary); stroke-width: 3.2; }
+.qloader-head,
+.qloader-pivot { fill: var(--text-primary); }
+
+/* The small mark sits in a line of text: thicker strokes so it reads. */
+.qloader-sm .qloader-rim { stroke-width: 2.4; }
+.qloader-sm .qloader-shadow { stroke-width: 5.5; }
+.qloader-sm .qloader-arrow { stroke-width: 4.4; }
+
+@keyframes qloader-swing {
+  from { --qa: 4deg; }
+  to { --qa: 86deg; }
+}
+
+/* A waiting region: the mark over one sentence, faded in after a beat so a
+   fast load never flashes. */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: 12rem;
+  padding: var(--space-xl) var(--space-md);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+  animation: loading-state-in 260ms ease-out 160ms both;
+}
+.loading-state.is-inline {
+  flex-direction: row;
+  justify-content: flex-start;
+  min-height: 0;
+  padding: var(--space-sm) 0;
+  text-align: left;
+}
+.loading-state-label { max-width: 40ch; }
+
+@keyframes loading-state-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Route change: a thin bar across the top while the next page's code loads,
+   under the skeleton. It waits a beat before showing, like the state above. */
+.route-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+  animation: loading-state-in 200ms ease-out 120ms both;
+}
+.route-progress::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+  animation: route-progress-run 1.1s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes route-progress-run {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(260%); }
 }
 
 /* ══════════════════ UTILITIES ══════════════════ */
@@ -2873,6 +3014,7 @@ h6,
   min-height: 50vh;
   color: var(--text-muted);
 }
+.dash-loading .loading-state { min-height: 50vh; }
 
 /* Settings rules live in pages/Settings.css. This one stays global because
    the auth pages share the input. */

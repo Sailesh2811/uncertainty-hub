@@ -34,6 +34,20 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # The corpus tests (lesson content, roster, no-dash, paywall mirrors
+      # of the Python free lists) are what catch drift between content and
+      # code; a green build alone says nothing about them.
+      - name: Unit tests
+        run: npm test
+
+      - name: Consistency guards
+        run: |
+          npm run check:roster
+          npm run check:schema
+          npm run check:auth
+          npm run check:assessments
+          npm run check:cryostat
+
       - name: Build
         run: npm run build
 

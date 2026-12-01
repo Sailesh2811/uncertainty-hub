@@ -31,7 +31,7 @@ from app.auth import get_authenticated_user
 from app.db import user_db
 from app.services.db_errors import run_query
 from app.services import billing, guardrails
-from app.services import entitlements
+from app.services import entitlements, usage_counters
 from app.services.lesson_content import load_lesson
 from app.services.rate_limit import RateLimiter
 from app.services.tutor import (
@@ -45,21 +45,16 @@ TUTOR_RATE_LIMIT = int(os.environ.get("TUTOR_RATE_LIMIT", "40"))
 TUTOR_RATE_WINDOW = int(os.environ.get("TUTOR_RATE_WINDOW", "3600"))
 _rate_limiter = RateLimiter(capacity=TUTOR_RATE_LIMIT, window_seconds=TUTOR_RATE_WINDOW)
 
-# Daily ceilings, per user and for the whole site. In-memory and keyed by the
-# UTC date, which is exact for one API process (the Dockerfile runs one) and a
-# per-replica cap otherwise. ponytail: move to a table if replicas multiply.
+# Daily ceilings, per user and for the whole site. Counted in Postgres
+# (services/usage_counters.py, migration 0022), so they hold across replicas
+# and survive the container scaling to zero; a database outage falls back to
+# a per-process count rather than no ceiling.
 TUTOR_DAILY_USER_CAP = int(os.environ.get("TUTOR_DAILY_USER_CAP", "150"))
 TUTOR_DAILY_SITE_CAP = int(os.environ.get("TUTOR_DAILY_SITE_CAP", "3000"))
-_daily: Dict[str, int] = {}
 
 
 def _count_today(key: str) -> int:
-    day = datetime.now(timezone.utc).date().isoformat()
-    k = f"{day}:{key}"
-    _daily[k] = _daily.get(k, 0) + 1
-    for stale in [x for x in _daily if not x.startswith(day)]:
-        _daily.pop(stale, None)
-    return _daily[k]
+    return usage_counters.bump_today(f"tutor:{key}")
 
 MAX_REPLY_TOKENS = 800  # a tutor turn is a few sentences; this is a hard ceiling, not a target
 
@@ -127,9 +122,9 @@ async def tutor(request: Request, req: TutorRequest):
     if not history:
         raise HTTPException(status_code=400, detail="Ask the tutor something first.")
 
-    if _count_today(user.id) > TUTOR_DAILY_USER_CAP:
+    if await run_in_threadpool(_count_today, f"user:{user.id}") > TUTOR_DAILY_USER_CAP:
         raise HTTPException(status_code=429, detail="You have reached today's limit with the tutor. It resets at midnight UTC.")
-    if _count_today("site") > TUTOR_DAILY_SITE_CAP:
+    if await run_in_threadpool(_count_today, "site") > TUTOR_DAILY_SITE_CAP:
         raise HTTPException(status_code=503, detail="The tutor has reached its limit for today across the site. Please try tomorrow.")
 
     # Walls before any model call. A refusal is a fixed sentence, never the model.

@@ -11,6 +11,7 @@ import axios from 'axios'
 import { authHeaders } from './auth.js'
 import { COURSES, LEGACY_COURSES } from './courses.js'
 import { setNoteAllowance } from './notebook/noteAllowance.js'
+import { notifyCreditsChanged } from './credits.js'
 
 // Mirrors FREE_LESSONS and FREE_PROJECTS in app/services/entitlements.py;
 // entitlements.test.js reads the Python and holds them equal.
@@ -74,6 +75,7 @@ export function forgetEntitlements() {
 export async function unlockContent(kind, item = '') {
   const res = await axios.post('/api/entitlements/unlock', { kind, item }, { headers: await authHeaders() })
   await getEntitlements({ fresh: true })
+  notifyCreditsChanged()
   return res.data
 }
 

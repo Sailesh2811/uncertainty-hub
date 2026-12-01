@@ -786,7 +786,7 @@ export default function PostQuantumCryptographyChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The overview of this elective ends here. The lab below runs the toy LWE scheme, the Mosca calculator and the size comparison. Next, <LessonLink id="lattice_cryptography" /> opens the family this chapter used most; the code, hash, isogeny and multivariate families follow, and <LessonLink id="nist_standards_and_attacks" /> closes the elective with the standards, the attacks and migration. The open questions below are as they stood in October 2026.</>}
+        lede={<>The overview of this course ends here. The lab below runs the toy LWE scheme, the Mosca calculator and the size comparison. Next, <LessonLink id="lattice_cryptography" /> opens the family this chapter used most; the code, hash, isogeny and multivariate families follow, and <LessonLink id="nist_standards_and_attacks" /> closes the course with the standards, the attacks and migration. The open questions below are as they stood in October 2026.</>}
         settled={[
           'Say which hard problem RSA, Diffie-Hellman and elliptic curves rest on, and why Shor breaks all three.',
           'Apply Mosca\'s inequality to decide whether a migration is already late.',

@@ -529,7 +529,7 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>QML is not a settled subject with two remaining details. Every open question below is a question this chapter&apos;s own figures ran into directly, which is why it belongs here rather than as a closing paragraph. Next in the elective, <LessonLink id="quantum_kernels_and_qsvm" /> builds the quantum support vector machine on the kernel of part 02.</>}
+        lede={<>QML is not a settled subject with two remaining details. Every open question below is a question this chapter&apos;s own figures ran into directly, which is why it belongs here rather than as a closing paragraph. Next in the course, <LessonLink id="quantum_kernels_and_qsvm" /> builds the quantum support vector machine on the kernel of part 02.</>}
         settled={[
           'Place encoding, the trainable circuit, and the readout into the VQA chapter\'s own loop, as the one genuinely new piece.',
           'State and check, exactly rather than approximately, the frequency bound that re-uploading depth sets on a model\'s output.',

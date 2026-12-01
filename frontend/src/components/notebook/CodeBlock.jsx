@@ -21,6 +21,7 @@ import { runCell, isStale, imageSrc } from '../../lib/notebook/runResult.js'
 import CountsChart from '../compiler/CountsChart.jsx'
 import { useSessionUser } from '../../lib/useSessionUser.js'
 import { useRunAllowance } from '../compiler/useRunAllowance.js'
+import { LoadingState } from '../ui/QubitLoader'
 
 // Rough editor height: grow with the code, clamped so a long script scrolls
 // internally instead of pushing the whole note down.
@@ -233,7 +234,7 @@ export default function CodeBlock({ block, onChange, noteId = null, getCodeAbove
           onMount={handleEditorMount}
           beforeMount={monacoBeforeMount}
           theme={monacoTheme}
-          loading={<div className="nb-block-loading">Loading editor…</div>}
+          loading={<LoadingState inline className="nb-block-loading" label="Loading editor…" />}
           options={{
             ariaLabel: `${fwLabel} code block. Ctrl+Enter runs it. Press Ctrl+M, then Tab, to move focus out of the editor.`,
             fontSize: 13.5,

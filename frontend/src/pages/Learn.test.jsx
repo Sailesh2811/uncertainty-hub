@@ -28,7 +28,7 @@ vi.mock('../lib/progress.js', () => ({
 }))
 
 // Every lesson in the curriculum is written now, so no real course has a row
-// in preparation. The page still draws one, so QTM 11 gets a made-up planned
+// in preparation. The page still draws one, so Quantum Communication gets a made-up planned
 // lesson here. The course objects are the module's own, so the page's helpers
 // see the row too.
 vi.mock('../lib/courses.js', async (importOriginal) => {
@@ -68,7 +68,7 @@ const panelTitle = () => document.querySelector('[role="dialog"] .learn-panel-ti
 const dialog = () => document.querySelector('[role="dialog"]')
 const cardOf = (container, key) => container.querySelector(`.learn-course-card[data-course="${key}"]`)
 
-// QTM 10.1, where a new reader starts. COURSES[0] is the toolkit (QTM 01),
+// Qubits and Gates, where a new reader starts. COURSES[0] is the toolkit,
 // which is read on demand.
 const FOUNDATIONS = COURSES.find((c) => c.key === 'foundations')
 const FOURIER = COURSES.find((c) => c.key === 'fourier')
@@ -120,7 +120,7 @@ describe('Learn', () => {
   it('places the next lesson in its course, not its level', async () => {
     const { container } = await draw({ completed: [TRACKS[0].lessons[0].id] })
     expect(container.querySelector('.learn-next-meta').textContent).toBe(
-      `QTM 10.1: ${FOUNDATIONS.title} · Lesson 2 of ${FOUNDATIONS.lessons.length}`
+      `${FOUNDATIONS.short}: ${FOUNDATIONS.title} · Lesson 2 of ${FOUNDATIONS.lessons.length}`
     )
   })
 
@@ -200,7 +200,7 @@ describe('Learn', () => {
     expect(cardOf(container, 'toolkit').querySelectorAll('.learn-card-seg')).toHaveLength(toolkit.outline.length)
     expect(cardOf(container, 'toolkit').querySelectorAll('.learn-card-seg.is-planned')).toHaveLength(toolkit.planned.length)
     expect(document.querySelector('.learn-panel-num').textContent).toBe(
-      `QTM 10.1 · Core · L:T:P 3:1:0 · 4 credits · ${FOUNDATIONS.lessons.length} lessons · Level 1 to 2`
+      `Core course · ${FOUNDATIONS.lessons.length} lessons · Level 1 to 2`
     )
     cleanup()
     // A course with lessons in preparation says how many.
@@ -211,15 +211,54 @@ describe('Learn', () => {
     )
   })
 
-  it('groups the courses by semester, and lists the courses an institution runs', async () => {
+  it('groups the courses into three sections, and never prints a curriculum code', async () => {
     const { container } = await draw()
     const titles = [...container.querySelectorAll('.learn-section-title')].map((h) => h.textContent)
-    expect(titles).toEqual(['Semester 1', 'Semester 2', 'Specialisation electives', 'Semesters 3 and 4'])
-    const codes = [...container.querySelectorAll('.learn-institution-code')].map((c) => c.textContent)
-    expect(codes).toEqual(['QTM 03', 'QTM 07', 'QTM 13', 'QTM 14', 'QTM 15'])
+    expect(titles).toEqual(['Foundations', 'Quantum technologies', 'Specialisations'])
+    // The source curriculum's bookkeeping stays in the data, off the page.
+    expect(container.textContent).not.toMatch(/QTM|M\.Tech|AICTE|L:T:P|[Ss]emester|[Ee]lective/)
   })
 
-  it('shows the AICTE syllabus, planned lessons and references in a course', async () => {
+  it('filters the page to one section or the labs, and All brings everything back', async () => {
+    const { container, getByRole } = await draw()
+    const titles = () => [...container.querySelectorAll('.learn-section-title')].map((h) => h.textContent)
+    const labs = () => container.querySelector('.shelf')
+    expect(labs()).not.toBeNull()
+
+    fireEvent.click(getByRole('button', { name: /^Specialisations/ }))
+    expect(titles()).toEqual(['Specialisations'])
+    expect(labs()).toBeNull()
+
+    fireEvent.click(getByRole('button', { name: /^3D labs/ }))
+    expect(titles()).toEqual([])
+    expect(labs()).not.toBeNull()
+
+    fireEvent.click(getByRole('button', { name: 'All' }))
+    expect(titles()).toEqual(['Foundations', 'Quantum technologies', 'Specialisations'])
+    expect(labs()).not.toBeNull()
+  })
+
+  // The one place the source curriculum is named: a one-time note for
+  // accounts that existed before the reorganisation (CurriculumNotice.jsx).
+  it('shows the curriculum note once to an existing account, and never to a new one', async () => {
+    localStorage.clear()
+    await draw({ user: { id: 'new', createdAt: '2026-11-05T10:00:00Z' } })
+    expect(document.querySelector('.curriculum-notice')).toBeNull()
+    cleanup()
+
+    await draw({ user: { id: 'old', createdAt: '2026-09-01T10:00:00Z' } })
+    const note = document.querySelector('.curriculum-notice')
+    expect(note.textContent).toContain('AICTE curriculum for Quantum Technologies')
+    expect(note.textContent).toContain('still refining')
+    fireEvent.click(note.querySelector('.btn-primary'))
+    expect(document.querySelector('.curriculum-notice')).toBeNull()
+    cleanup()
+
+    await draw({ user: { id: 'old', createdAt: '2026-09-01T10:00:00Z' } })
+    expect(document.querySelector('.curriculum-notice')).toBeNull()
+  })
+
+  it('shows what a course covers, planned lessons and books in a course', async () => {
     await draw({ url: '/learn?course=crypto' })
     const comms = COURSES.find((c) => c.key === 'crypto')
     expect(document.querySelectorAll('.learn-syllabus li')).toHaveLength(comms.syllabus.length)

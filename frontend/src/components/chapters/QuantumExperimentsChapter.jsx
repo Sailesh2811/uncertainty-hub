@@ -633,7 +633,7 @@ export default function QuantumExperimentsChapter({ page = 0 }) {
             semiconductor, a filled band and an empty band are separated by
             a band gap E<sub>g</sub> with no allowed energies. A photon can
             lift an electron across the gap only if hf ≥ E<sub>g</sub>. The
-            {' '}<LessonLink id="band_theory" /> lesson in QTM 09 explains
+            {' '}<LessonLink id="band_theory" /> lesson in the Quantum Materials course explains
             where the bands come from.
           </p>
           <p>
@@ -846,7 +846,7 @@ export default function QuantumExperimentsChapter({ page = 0 }) {
         deferred={[
           {
             k: 'Where the levels come from',
-            v: <>Discrete levels follow from the Schrödinger equation; the <LessonLink id="postulates_and_dirac" /> and <LessonLink id="one_dimensional_potentials" /> lessons start that story. Band theory in solids is taught in QTM 09, starting with <LessonLink id="band_theory" />.</>,
+            v: <>Discrete levels follow from the Schrödinger equation; the <LessonLink id="postulates_and_dirac" /> and <LessonLink id="one_dimensional_potentials" /> lessons start that story. Band theory in solids is taught in the Quantum Materials course, starting with <LessonLink id="band_theory" />.</>,
           },
           {
             k: 'Single photons',

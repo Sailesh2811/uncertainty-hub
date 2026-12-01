@@ -22,3 +22,6 @@ PyJWT[crypto]>=2.8,<3.0
 sentry-sdk[fastapi]>=2.0,<3.0
 anthropic>=1.0,<2.0
 qiskit-ibm-runtime>=0.30
+# Kernel syscall filter for the compiler worker (app/services/worker_seccomp.py).
+# ctypes over libseccomp.so.2, which the Debian base image already ships.
+pyseccomp==0.1.2; sys_platform == "linux"

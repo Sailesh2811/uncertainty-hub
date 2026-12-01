@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
-import { AlertTriangle, Loader2, RotateCw } from 'lucide-react'
+import { AlertTriangle, RotateCw } from 'lucide-react'
 import { timeAgo } from '../../lib/admin.js'
+import QubitLoader from '../ui/QubitLoader'
 
 /**
  * The pieces every admin screen is built from.
@@ -21,7 +22,7 @@ import { timeAgo } from '../../lib/admin.js'
 export function AdminLoading({ label = 'Loading' }) {
   return (
     <div className="admin-state" role="status" aria-busy="true">
-      <Loader2 size={20} className="spin" aria-hidden="true" />
+      <QubitLoader size="sm" />
       <span>{label}…</span>
     </div>
   )

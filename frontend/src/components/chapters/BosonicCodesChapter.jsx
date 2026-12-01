@@ -833,7 +833,7 @@ export default function BosonicCodesChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The Quantum Optics elective ends here. The lab below runs a cat qubit under loss, a GKP qubit under random shifts, and the Wigner functions of all three states. A related project, the <Link to="/projects/cluster-state-mbqc" className="lesson-link">cluster state project</Link>, returns to the photonic route of the previous lesson: computing by measurement.</>}
+        lede={<>The Quantum Optics course ends here. The lab below runs a cat qubit under loss, a GKP qubit under random shifts, and the Wigner functions of all three states. A related project, the <Link to="/projects/cluster-state-mbqc" className="lesson-link">cluster state project</Link>, returns to the photonic route of the previous lesson: computing by measurement.</>}
         settled={[
           'Describe Fock and coherent states and compute their fidelity under photon loss.',
           'Explain why a cat state has definite parity and why a lost photon flips it.',

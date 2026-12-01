@@ -57,7 +57,7 @@ import './chapters.css'
 const FIGURES = ['bands', 'mass', 'intrinsic', 'fermi', 'junction', 'well', 'detectors']
 
 const RECORD = [
-  { k: 'Assumes', v: <>Energy levels in wells and barriers from <LessonLink id="one_dimensional_potentials" />, and the Pauli principle and Fermi-Dirac filling from <LessonLink id="identical_particles" />. How bands arise from a periodic crystal is derived in <LessonLink id="electrons_in_solids" /> (Solid State Physics elective); part 01 recaps what this lesson needs.</> },
+  { k: 'Assumes', v: <>Energy levels in wells and barriers from <LessonLink id="one_dimensional_potentials" />, and the Pauli principle and Fermi-Dirac filling from <LessonLink id="identical_particles" />. How bands arise from a periodic crystal is derived in <LessonLink id="electrons_in_solids" /> (Solid State Physics course); part 01 recaps what this lesson needs.</> },
   { k: 'Figures', v: '7, each computed from the numbers it shows' },
   { k: 'Practice', v: 'Seven worked examples and a self check in every part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },

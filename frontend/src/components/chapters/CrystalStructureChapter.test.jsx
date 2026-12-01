@@ -102,7 +102,7 @@ describe('CrystalStructureChapter', () => {
     expect(last.container.querySelector('a[href="/lesson/phonons"]')).not.toBeNull()
     expect(last.container.textContent).toContain('Ashcroft and N. D. Mermin')
     // QTM 09 is not written yet, so it is named in plain text, never linked.
-    expect(last.container.textContent).toContain('QTM 09')
+    expect(last.container.textContent).toContain('the Quantum Materials course')
     last.unmount()
   })
 

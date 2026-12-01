@@ -870,7 +870,7 @@ export default function ElectronsInSolidsChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here, and so does the Solid State Physics elective. The lab below has three benches: Kronig-Penney bands with barrier height and width, a tight-binding band you fill with electrons, and the Fermi gas of three metals at any temperature. The next step is the QTM 09 Quantum Materials course, which takes bands on to semiconductor devices in <LessonLink id="band_theory" />, then magnetism, superconductivity and topological matter.</>}
+        lede={<>The reading ends here, and so does the Solid State Physics course. The lab below has three benches: Kronig-Penney bands with barrier height and width, a tight-binding band you fill with electrons, and the Fermi gas of three metals at any temperature. The next step is the Quantum Materials course, which takes bands on to semiconductor devices in <LessonLink id="band_theory" />, then magnetism, superconductivity and topological matter.</>}
         settled={[
           'Get τ and a mobility from a resistivity, and a carrier density from a Hall coefficient.',
           'Say where the Drude model fails and why.',
@@ -888,7 +888,7 @@ export default function ElectronsInSolidsChapter({ page = 0 }) {
           },
           {
             k: 'Real band structures',
-            v: <>Semiconductor devices, magnetism and superconductivity belong to QTM 09, Introduction to Quantum Materials, starting with <LessonLink id="band_theory" />.</>,
+            v: <>Semiconductor devices, magnetism and superconductivity belong to the Quantum Materials course, starting with <LessonLink id="band_theory" />.</>,
           },
           {
             k: 'Further reading',

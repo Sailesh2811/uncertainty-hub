@@ -14,6 +14,7 @@ import builtins as _builtins_module
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 from app.services.limits import apply_worker_limits
+from app.services.worker_seccomp import install_worker_filter, seccomp_mode, set_not_dumpable
 
 # Force Agg backend for matplotlib before importing pyplot
 try:
@@ -391,19 +392,26 @@ def execute_code(code, plot_dir):
         "circuit_qasm": _last_circuit_qasm(safe_globals),
     }
 
+def _send(conn, payload):
+    # JSON, never pickle: the pool must not unpickle bytes from a process
+    # that runs untrusted code (see worker_seccomp.py, layer 4).
+    conn.send_bytes(json.dumps(payload, default=str).encode("utf-8"))
+
+
 def main():
-    if len(sys.argv) < 3:
-        print("Usage: executor_worker.py <port> <authkey_b64>", file=sys.stderr)
+    if len(sys.argv) < 2:
+        print("Usage: executor_worker.py <port>  (IPC key on stdin)", file=sys.stderr)
         sys.exit(1)
 
-    import base64
     port = int(sys.argv[1])
-    authkey = base64.urlsafe_b64decode(sys.argv[2])
+    # The IPC key arrives on stdin, not argv: /proc/<pid>/cmdline is readable
+    # by every process, so a key there is a key any peer worker can read.
+    authkey = base64.urlsafe_b64decode(sys.stdin.buffer.readline().strip())
 
     # Applied here rather than at module scope so the warm-up imports above are
     # already resolved: RLIMIT_AS is an absolute ceiling on address space, and
     # a cap set before `import qiskit` would be spent on the import itself.
-    # Everything after this point — including the lazy pennylane/cirq loads —
+    # Everything after this point (including the lazy pennylane/cirq loads)
     # runs inside the budget.
     report = apply_worker_limits()
     print(f"[worker] resource limits: {report}", file=sys.stderr, flush=True)
@@ -421,26 +429,39 @@ def main():
     except Exception as e:
         print(f"Failed to connect to pool manager: {e}", file=sys.stderr)
         sys.exit(1)
-        
+
+    # The connection is open, so the filter can now forbid new sockets.
+    set_not_dumpable()
+    containment = install_worker_filter()
+    print(f"[worker] seccomp: {containment}", file=sys.stderr, flush=True)
+    if (not containment.get("applied") and sys.platform.startswith("linux")
+            and seccomp_mode() == "required"):
+        print(
+            "[worker] seccomp filter could not be installed; refusing to run "
+            "untrusted code without it. Set EXECUTOR_SECCOMP=0 to override.",
+            file=sys.stderr, flush=True,
+        )
+        sys.exit(1)
+
     while True:
         try:
-            msg = conn.recv()
+            msg = json.loads(conn.recv_bytes().decode("utf-8"))
             if msg == "ping":
-                conn.send("pong")
+                _send(conn, "pong")
                 continue
             if msg == "close":
                 break
-                
+
             code = msg.get("code", "")
             plot_dir = msg.get("plot_dir", ".")
-            
+
             result = execute_code(code, plot_dir)
-            conn.send(result)
+            _send(conn, result)
         except EOFError:
             break
         except Exception as e:
             try:
-                conn.send({
+                _send(conn, {
                     "stdout": "",
                     "stderr": f"Worker internal error: {str(e)}",
                     "success": False,

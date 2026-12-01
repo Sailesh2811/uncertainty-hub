@@ -1,0 +1,2351 @@
+/* ═══════════════════════════════════════════════════════════
+   Q-PATH (2026-10-31 redesign): the beginner chapters and their player.
+
+   Brilliant-style: one idea per screen, a figure the reader acts on, a
+   Continue that unlocks when the task is done. The figure is the largest
+   thing on the screen; the prose is two or three sentences above it.
+
+   Colour, by the site's rules:
+     --viz-1 / --viz-4  the |0> and |1> shadows (two data series)
+     --signal           a measured answer, and nothing else
+     --success          a right answer; --warning a wrong one (not --danger,
+                        which means an error, and a wrong guess is not one)
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── /explore: the roadmap (2026-11-06) ──────────────────
+   One page: the hero with the "what next" band, a sticky route bar, the
+   spine (a station per unit, chapters branching off left and right), then
+   the fork: six signposts, and the chosen path carries the same road on.
+   The road is one device, `.qph-seg`: a recessed
+   bed with a dashed centre line (::before) and a lit stripe in the accent
+   (::after) that scales in once on load, in chapter order. Everything else
+   is kept quiet so the road reads. */
+
+.qph {
+  --road-bed: var(--bg-card);
+  --road-edge: var(--border);
+  --road-dash: var(--border-strong);
+  --walked: var(--accent);
+  --bed-w: 14px;
+  --lit-w: 6px;
+  --spine-x: 50%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3rem) 16px 6rem;
+  color: var(--text-primary);
+}
+
+.qph-eyebrow,
+.qpc-kicker {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-bill);
+  font-size: var(--bill-8);
+  font-weight: 800;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.qph-title {
+  margin: 0;
+  font-family: var(--font-bill);
+  font-size: var(--bill-1);
+  line-height: 0.95;
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+.qph-standfirst {
+  margin: 1.25rem 0 0;
+  max-width: 44rem;
+  font-size: var(--text-read);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.qph-blurb {
+  margin: 0.35rem 0 0;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* A one-column page on the same ground (the chapter-not-found screen). */
+.qph.qph-plain { max-width: 46rem; }
+
+/* ── A piece of road ── */
+.qph-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--spine-x);
+  width: var(--bed-w);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.qph-seg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(to bottom, var(--road-dash) 0 6px, transparent 6px 14px) center / 2px 100% no-repeat,
+    var(--road-bed);
+  box-shadow: inset 1px 0 0 var(--road-edge), inset -1px 0 0 var(--road-edge);
+}
+
+.qph-seg::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--lit-w);
+  border-radius: 3px;
+  background: var(--walked);
+  transform: translateX(-50%) scaleY(0);
+  transform-origin: top center;
+}
+
+.qph-seg[data-lit='full']::after,
+.qph-seg[data-lit='half']::after {
+  transform: translateX(-50%) scaleY(1);
+  animation: qph-draw 700ms var(--ease-out-expo) both;
+  animation-delay: min(calc(var(--i, 0) * 35ms), 600ms);
+}
+
+.qph-seg[data-lit='half']::after { bottom: 50%; }
+
+@keyframes qph-draw {
+  from { transform: translateX(-50%) scaleY(0); }
+  to { transform: translateX(-50%) scaleY(1); }
+}
+
+/* ── Hero ── */
+.qph-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'text figure'
+    'band band';
+  gap: clamp(1.5rem, 3vw, 2.5rem) clamp(2rem, 5vw, 4rem);
+  align-items: center;
+}
+
+.qph-hero-text { grid-area: text; }
+
+.qph-figure {
+  grid-area: figure;
+  width: clamp(140px, 15vw, 200px);
+  height: auto;
+  overflow: visible;
+}
+
+.qph-fig-rim { fill: none; stroke: var(--border-strong); stroke-width: 2; }
+.qph-fig-tick { stroke: var(--border-strong); stroke-width: 2; stroke-linecap: round; }
+.qph-fig-axis { stroke: var(--border); stroke-width: 2; }
+.qph-fig-shadow-zero { stroke: var(--viz-1); stroke-width: 8; stroke-linecap: round; }
+.qph-fig-shadow-one { stroke: var(--viz-4); stroke-width: 8; stroke-linecap: round; }
+.qph-fig-drop { stroke: var(--text-muted); stroke-width: 1.5; stroke-dasharray: 3 5; opacity: 0.7; }
+.qph-fig-arrow { stroke: var(--text-primary); stroke-width: 4; stroke-linecap: round; }
+.qph-fig-head,
+.qph-fig-pivot { fill: var(--text-primary); }
+.qph-fig-label {
+  font-family: var(--font-bill);
+  font-size: 26px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+.qph-fig-zero { fill: var(--viz-1); }
+.qph-fig-one { fill: var(--viz-4); }
+
+/* The "what next" band: the one inverted ground on the page, as on /learn
+   and /projects. */
+.qph-next {
+  grid-area: band;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem 2rem;
+  align-items: center;
+  padding: clamp(1.1rem, 2.5vw, 1.6rem) clamp(1.1rem, 2.5vw, 1.75rem);
+  border-radius: var(--card-radius);
+  background: var(--bill-ground);
+  color: var(--bill-ink);
+}
+
+.qph-next-text { min-width: 0; }
+
+.qph-next-title {
+  margin: 0;
+  font-family: var(--font-bill);
+  font-size: var(--bill-3);
+  font-weight: 800;
+  line-height: var(--bill-leading);
+  text-wrap: balance;
+}
+
+.qph-next-meta {
+  margin: 0.4rem 0 0;
+  max-width: var(--measure);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--bill-ink-2);
+}
+
+.qph-next-go {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.6rem 1.25rem;
+  border: 2px solid var(--bill-ink);
+  border-radius: 8px;
+  background: var(--bill-ink);
+  color: var(--bill-ground);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.qph-next-go:hover { background: transparent; color: var(--bill-ink); }
+.qph-next-go:focus-visible { outline: 2px solid var(--bill-ink); outline-offset: 3px; }
+
+.qph-progress { margin-top: 0.9rem; max-width: 30rem; }
+
+.qph-progress-text {
+  margin: 0 0 6px;
+  font-size: var(--text-sm);
+  color: var(--bill-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.qph-meter {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--bill-ground-deep);
+  overflow: hidden;
+}
+
+.qph-meter > span {
+  display: block;
+  height: 100%;
+  background: var(--bill-ink);
+  transform-origin: left center;
+}
+
+/* ── Route bar: the units and the fork as stations on one line ── */
+.qph-route {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: clamp(2rem, 5vw, 3.5rem) -16px 0;
+  padding: 10px 16px 8px;
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.qph-route ol {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(6.5rem, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qph-route-stop { position: relative; }
+
+/* Each stop draws the half of the line on either side of its dot. */
+.qph-route-stop::before,
+.qph-route-stop::after {
+  content: '';
+  position: absolute;
+  top: 14px;
+  height: 2px;
+  background: var(--road-dash);
+}
+.qph-route-stop::before { left: 0; right: 50%; }
+.qph-route-stop::after { left: 50%; right: 0; }
+.qph-route-stop:first-child::before,
+.qph-route-stop:last-child::after { display: none; }
+.qph-route-stop.is-done::after,
+.qph-route-stop.is-done + .qph-route-stop::before { background: var(--walked); }
+
+.qph-route-stop a {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 0 6px 2px;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  text-align: center;
+  text-decoration: none;
+}
+
+.qph-route-stop a:hover { color: var(--text-primary); }
+.qph-route-stop a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.qph-route-dot {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--road-dash);
+  border-radius: 50%;
+  background: var(--bg-primary);
+  font-family: var(--font-bill);
+  font-size: var(--bill-7);
+  font-weight: 800;
+  color: var(--text-primary);
+  transition: transform 160ms var(--ease-out-expo), box-shadow 160ms ease;
+}
+
+.qph-route-name {
+  font-family: var(--font-bill);
+  font-size: var(--bill-7);
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.qph-route-count {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.qph-route-stop.is-started .qph-route-dot { border-color: var(--walked); }
+.qph-route-stop.is-done .qph-route-dot {
+  border-color: var(--walked);
+  background: var(--walked);
+  color: var(--on-accent);
+}
+
+.qph-route-stop.is-here a { color: var(--text-primary); }
+.qph-route-stop.is-here .qph-route-dot {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 4px var(--accent-dim);
+}
+
+/* ── The spine ── */
+.qph-map {
+  margin: clamp(1.5rem, 4vw, 3rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qph-station,
+.qph-fork { scroll-margin-top: 100px; }
+
+/* A station: its mark sits on the road, the sign under it interrupts the
+   road, and the road picks up again under the sign. */
+.qph-station-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: 2.25rem 0 2.5rem;
+  text-align: center;
+}
+
+.qph-station-head .qph-seg-in { bottom: auto; height: 2.25rem; }
+.qph-station-head .qph-seg-out { top: auto; height: 1.75rem; }
+
+.qph-station-mark {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 1rem;
+  border: 3px solid var(--road-dash);
+  border-radius: 18px;
+  background: var(--bg-card);
+  font-family: var(--font-bill);
+  font-size: var(--bill-3);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.qph-station.is-reached .qph-station-mark { border-color: var(--walked); }
+.qph-station.is-done .qph-station-mark,
+.qph-fork.is-reached .qph-fork-mark {
+  border-color: var(--walked);
+  background: var(--walked);
+  color: var(--on-accent);
+}
+
+.qph-station-title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  font-family: var(--font-bill);
+  font-size: var(--bill-2);
+  font-weight: 800;
+  line-height: 1;
+  text-wrap: balance;
+}
+.qph-station-title:focus { outline: none; }
+.qph-station-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+.qph-station-unit {
+  font-size: var(--bill-6);
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.qph-station-blurb {
+  margin: 0.75rem 0 0;
+  max-width: 34rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.qph-station-count {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0.9rem 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.qph-ticks { display: inline-flex; gap: 3px; }
+.qph-ticks i {
+  display: block;
+  width: 16px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--meter-track);
+}
+.qph-ticks i.is-done { background: var(--walked); }
+
+/* Chapters: a stop on the road, a short branch, a card to one side. */
+.qph-stops { margin: 0; padding: 0; list-style: none; }
+
+.qph-stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px minmax(0, 1fr);
+  align-items: center;
+  padding: 8px 0;
+}
+
+.qph-stop-dot {
+  position: relative;
+  z-index: 1;
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--road-dash);
+  border-radius: 50%;
+  background: var(--bg-primary);
+  font-family: var(--font-bill);
+  font-size: var(--bill-6);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.qph-stop.is-started .qph-stop-dot { border-color: var(--walked); }
+.qph-stop.is-done .qph-stop-dot {
+  border-color: var(--walked);
+  background: var(--walked);
+  color: var(--on-accent);
+}
+
+/* Here: a larger ring with a still halo, which settles into place once the
+   road has drawn up to it. */
+.qph-stop.is-next .qph-stop-dot {
+  width: 48px;
+  height: 48px;
+  border-width: 3px;
+  border-color: var(--walked);
+  box-shadow: 0 0 0 6px var(--accent-dim);
+  animation: qph-settle 520ms var(--ease-out-expo) both;
+  animation-delay: min(calc(var(--i, 0) * 35ms + 260ms), 860ms);
+}
+
+@keyframes qph-settle {
+  from { transform: scale(0.4); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.qph-card {
+  position: relative;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 27rem;
+  padding: 16px 18px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--bg-card);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 140ms ease;
+}
+
+.qph-stop.is-left .qph-card { grid-column: 1; justify-self: end; }
+.qph-stop.is-right .qph-card { grid-column: 3; justify-self: start; }
+
+/* The branch from the card to the road. */
+.qph-card::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 40px;
+  height: 2px;
+  background: var(--road-dash);
+}
+.qph-stop.is-left .qph-card::after { right: -41px; }
+.qph-stop.is-right .qph-card::after { left: -41px; }
+.qph-stop.is-done .qph-card::after,
+.qph-stop.is-next .qph-card::after { background: var(--walked); }
+
+.qph-card:hover { border-color: var(--border-hover); }
+.qph-card:hover .qph-name { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.qph-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.qph-name {
+  font-family: var(--font-bill);
+  font-size: var(--bill-4);
+  font-weight: 800;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.qph-card .qph-blurb { font-size: var(--text-sm); }
+
+.qph-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 12px;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.qph-card-go {
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.qph-card:hover .qph-card-go { color: var(--text-primary); }
+
+.qph-tag {
+  padding: 2px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+.qph-tag.is-here {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+/* The next chapter is billed largest. */
+.qph-stop.is-next .qph-card {
+  padding: 20px 22px 16px;
+  border: 2px solid var(--accent);
+}
+.qph-stop.is-next .qph-name { font-size: var(--bill-3); }
+.qph-stop.is-next .qph-card-go { color: var(--text-primary); }
+
+/* Done is quiet and struck. */
+.qph-stop.is-done .qph-card { background: transparent; }
+.qph-stop.is-done .qph-name {
+  color: var(--text-secondary);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.qph-stop.is-done .qph-blurb { display: none; }
+
+/* On a wide screen neighbouring cards sit on opposite sides, so each may
+   ride up beside the one before it and the road stays compact. */
+@media (min-width: 761px) {
+  .qph-stop + .qph-stop { margin-top: -3rem; }
+}
+
+/* ── The fork: a rail across, six signposts, then the chosen path ──
+   The road comes down into a rail that spans the first row of signs and
+   drops into each one. Picking a sign (a toggle button; the chosen one is
+   inverted, the site's rule for an active state) hangs a join from it to a
+   second rail under the grid, and the road picks up again in the centre as
+   a station like any unit's, so the page stays one road from top to
+   bottom. */
+.qph-fork { margin-top: 0.5rem; }
+.qph-fork-head { max-width: 40rem; padding-bottom: 1.5rem; }
+.qph-fork-head .qph-seg-out { height: 1.5rem; }
+
+.qph-signs {
+  --cols: 3;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 1.25rem 20px;
+  margin: 0;
+  padding: 28px 0 0;
+}
+
+/* The rail: a horizontal piece of road from the first column's centre to
+   the last's, which each sign in the first row hangs from. */
+.qph-signs::before,
+.qph-fork.has-path .qph-signs::after {
+  content: '';
+  position: absolute;
+  left: calc(100% / var(--cols) / 2);
+  right: calc(100% / var(--cols) / 2);
+  height: var(--bed-w);
+  border-radius: 7px;
+  background:
+    repeating-linear-gradient(to right, var(--road-dash) 0 6px, transparent 6px 14px) center / 100% 2px no-repeat,
+    var(--road-bed);
+  box-shadow: inset 0 1px 0 var(--road-edge), inset 0 -1px 0 var(--road-edge);
+}
+.qph-signs::before { top: 0; }
+.qph-fork.has-path .qph-signs { padding-bottom: 28px; }
+.qph-fork.has-path .qph-signs::after { bottom: 0; }
+
+.qph-sign {
+  --spine-x: 50%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  margin: 0;
+  padding: 18px 18px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease;
+}
+.qph-sign:hover { border-color: var(--border-hover); }
+.qph-sign:hover .qph-sign-title { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.qph-sign:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.qph-sign .qph-seg-drop { top: -29px; bottom: auto; height: 29px; }
+.qph-sign:nth-child(n + 4) .qph-seg-drop { display: none; }
+/* The join from the chosen sign to the lower rail. From the first row it
+   passes behind the sign below it (later siblings paint over it), which is
+   why the rows are held equal. */
+.qph-sign .qph-seg-join { top: auto; bottom: -29px; height: 29px; }
+.qph-sign:nth-child(-n + 3) .qph-seg-join { top: 100%; bottom: auto; height: calc(100% + 1.25rem + 29px); }
+
+/* The post the sign stands on: a ring where the drop meets it. */
+.qph-sign-post {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--road-dash);
+  border-radius: 50%;
+  background: var(--bg-primary);
+  transform: translateX(-50%);
+}
+.qph-sign:nth-child(n + 4) .qph-sign-post { display: none; }
+.qph-sign.is-started .qph-sign-post { border-color: var(--walked); }
+.qph-sign.is-done .qph-sign-post {
+  border-color: var(--walked);
+  background: var(--walked);
+  color: var(--on-accent);
+}
+
+.qph-sign-title {
+  font-family: var(--font-bill);
+  font-size: var(--bill-4);
+  font-weight: 800;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.qph-sign-blurb {
+  margin-top: 0.35rem;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.qph-sign-meta {
+  margin-top: 0.6rem;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Chosen: inverted, like a chosen tab. */
+.qph-sign.is-chosen {
+  border-color: var(--text-primary);
+  background: var(--text-primary);
+  color: var(--bg-primary);
+}
+.qph-sign.is-chosen .qph-sign-blurb,
+.qph-sign.is-chosen .qph-sign-meta { color: inherit; }
+.qph-sign.is-chosen:hover { border-color: var(--text-primary); }
+
+.qph-fork-hint {
+  position: relative;
+  margin: 1.5rem auto 0;
+  max-width: 34rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+/* The chosen path: the same station and stops as a unit. */
+.qph-path { position: relative; }
+.qph-path.is-reached .qph-station-mark { border-color: var(--walked); }
+.qph-path.is-done .qph-station-mark {
+  border-color: var(--walked);
+  background: var(--walked);
+  color: var(--on-accent);
+}
+
+/* Where the path ends: a post on the road and the course it leads to. */
+.qph-path-end {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  padding: 2.5rem 0 0;
+  text-align: center;
+}
+.qph-path-end .qph-seg-in { bottom: auto; height: 2.5rem; }
+
+.qph-path-end-mark {
+  position: relative;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  margin-bottom: 1rem;
+  border: 3px solid var(--road-dash);
+  background: var(--bg-primary);
+  transform: rotate(45deg);
+}
+.qph-path.is-done .qph-path-end-mark { border-color: var(--walked); background: var(--walked); }
+
+.qph-path-end-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.qph-path-end-link:hover .qph-path-end-name { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.qph-path-end-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+
+.qph-path-end-label {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.qph-path-end-name {
+  font-family: var(--font-bill);
+  font-size: var(--bill-3);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+/* ── Narrow: the road runs down the left, every card to its right ── */
+@media (max-width: 760px) {
+  .qph { --spine-x: 24px; }
+
+  .qph-hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'text'
+      'band';
+    align-items: start;
+  }
+  .qph-figure { display: none; }
+  .qph-next { grid-template-columns: minmax(0, 1fr); }
+  .qph-next-go { justify-self: stretch; justify-content: center; }
+
+  .qph-station-head,
+  .qph-fork-head {
+    align-items: flex-start;
+    max-width: none;
+    padding: 1.25rem 0 1.5rem 64px;
+    text-align: left;
+  }
+  .qph-station-head .qph-seg-in,
+  .qph-station-head .qph-seg-out { top: 0; bottom: 0; height: auto; }
+  .qph-station.is-first .qph-seg-out { top: 2.5rem; }
+  .qph-station-mark {
+    position: absolute;
+    left: 0;
+    top: 1.25rem;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    font-size: var(--bill-4);
+  }
+  .qph-station-title { font-size: var(--bill-3); }
+  .qph-station-count { flex-wrap: wrap; }
+
+  .qph-stop { grid-template-columns: 48px minmax(0, 1fr); column-gap: 18px; }
+  .qph-stop-dot { grid-column: 1; }
+  .qph-stop.is-left .qph-card,
+  .qph-stop.is-right .qph-card { grid-column: 2; justify-self: stretch; max-width: none; }
+  .qph-stop.is-left .qph-card::after,
+  .qph-stop.is-right .qph-card::after { left: -19px; right: auto; width: 18px; }
+  .qph-stop.is-next .qph-name { font-size: var(--bill-4); }
+
+  .qph-fork-head .qph-seg-out { display: none; }
+  .qph-signs { --cols: 2; padding: 0 0 0 64px; row-gap: 1rem; }
+  .qph-fork.has-path .qph-signs { padding-bottom: 0; }
+  .qph-signs::before,
+  .qph-fork.has-path .qph-signs::after,
+  .qph-sign .qph-seg-drop,
+  .qph-sign .qph-seg-join,
+  .qph-sign-post { display: none; }
+  .qph-fork-hint { margin-left: 64px; text-align: left; }
+  .qph-path-end { align-items: flex-start; padding: 1.5rem 0 0 64px; text-align: left; }
+  .qph-path-end .qph-seg-in { height: 100%; }
+  .qph-path-end-mark { position: absolute; left: var(--spine-x); top: 1.5rem; margin: 0; transform: translateX(-50%) rotate(45deg); }
+}
+
+@media (max-width: 480px) {
+  .qph-signs { --cols: 1; }
+  .qph-name { font-size: var(--bill-5); }
+  .qph-card { padding: 14px; }
+  .qph-stop { column-gap: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qph-seg::after,
+  .qph-stop.is-next .qph-stop-dot { animation: none; }
+  .qph-card,
+  .qph-next-go,
+  .qph-route-dot { transition: none; }
+}
+
+/* ── The player ─────────────────────────────────────────── */
+
+.qpc {
+  min-height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+  color: var(--text-primary);
+}
+
+.qpc-loading {
+  padding: 4rem 16px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.qpc-top {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 52rem;
+  width: 100%;
+  margin: 0 auto;
+  padding: 14px 16px;
+  background: var(--bg-primary);
+}
+
+.qpc-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  color: var(--text-secondary);
+}
+
+.qpc-close svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.qpc-close:hover { background: var(--accent-dim); color: var(--text-primary); }
+
+.qpc-progress {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+}
+
+.qpc-seg {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--meter-track);
+  transition: background-color 0.3s ease;
+}
+
+.qpc-seg.is-done { background: var(--accent); }
+.qpc-seg.is-here:not(.is-done) { background: var(--border-strong); }
+
+.qpc-stepcount {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.qpc-stage {
+  flex: 1;
+  width: 100%;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: clamp(1rem, 4vw, 2.5rem) 16px 2rem;
+}
+
+.qpc-title {
+  margin: 0;
+  font-family: var(--font-bill);
+  font-size: var(--bill-2);
+  line-height: 1;
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+.qpc-title:focus { outline: none; }
+
+.qpc-body,
+.qpc-body-lead {
+  margin-top: 0.9rem;
+  max-width: 60ch;
+  font-size: var(--text-read);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.qpc-body p { margin: 0; }
+.qpc-body b,
+.qpc-after b { color: var(--text-primary); }
+
+.qpc-ket {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.qpc-widget {
+  margin-top: 1.75rem;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--bg-card);
+}
+
+.qpc-after {
+  margin-top: 1.25rem;
+  padding: 14px 18px;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: var(--accent-dim);
+  font-size: var(--text-read);
+  line-height: 1.55;
+  animation: qpc-rise 0.35s ease both;
+}
+
+.qpc-after p { margin: 0; }
+
+.qpc-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  border-top: 1px solid var(--border);
+  background: var(--bg-primary);
+}
+
+.qpc-bar-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 12px 16px;
+}
+
+.qpc-task {
+  flex: 1;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.qpc-continue { min-width: 9rem; min-height: 48px; font-size: 1rem; }
+
+@media (max-width: 560px) {
+  .qpc-task { display: none; }
+  .qpc-continue { flex: 1; }
+}
+
+/* ── Layout helpers inside a widget ─────────────────────── */
+
+.qpc-center {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+}
+
+.qpc-stack { display: grid; gap: 24px; }
+
+.qpc-dial-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .qpc-dial-layout { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .qpc-dial-layout .qpc-panel { width: 100%; }
+}
+
+.qpc-panel { display: grid; gap: 14px; align-content: start; }
+
+.qpc-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.qpc-caption {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.qpc-goal {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+}
+
+.qpc-goal b { color: var(--text-primary); font-size: 1.2em; }
+
+.qpc-tally {
+  font-family: var(--font-mono);
+  color: var(--signal);
+  letter-spacing: 0.08em;
+}
+
+.qpc-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.qpc-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+}
+
+.qpc-checklist li::before {
+  content: '';
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+}
+
+.qpc-checklist li.is-done { color: var(--text-primary); }
+.qpc-checklist li.is-done::before {
+  border-color: var(--success);
+  background: var(--success);
+  box-shadow: inset 0 0 0 3px var(--bg-card);
+}
+
+/* ── The bit switch ─────────────────────────────────────── */
+
+.qpc-switch {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  border-radius: 14px;
+}
+
+.qpc-switch:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.qpc-switch-track {
+  position: relative;
+  display: block;
+  width: 64px;
+  height: 112px;
+  border-radius: 32px;
+  border: 2px solid var(--border-strong);
+  background: var(--surface-muted);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.qpc-switch-knob {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+  transition: transform 0.22s cubic-bezier(0.3, 1.4, 0.5, 1), background-color 0.2s ease;
+}
+
+.qpc-switch.is-on .qpc-switch-track { background: var(--accent-dim); border-color: var(--accent); }
+.qpc-switch.is-on .qpc-switch-knob { transform: translateY(-52px); background: var(--accent); }
+
+.qpc-switch-value {
+  font-family: var(--font-bill);
+  font-size: var(--bill-2);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.qpc-switch-md .qpc-switch-track { width: 52px; height: 90px; }
+.qpc-switch-md .qpc-switch-knob { width: 38px; height: 38px; }
+.qpc-switch-md.is-on .qpc-switch-knob { transform: translateY(-40px); }
+.qpc-switch-md .qpc-switch-value { font-size: var(--bill-3); }
+
+.qpc-switch-row { display: flex; gap: clamp(8px, 4vw, 28px); }
+
+.qpc-patterns {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: min(100%, 26rem);
+}
+
+.qpc-pattern {
+  padding: 8px 0;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 8px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+
+.qpc-pattern.is-found {
+  border-style: solid;
+  border-color: var(--accent);
+  color: var(--text-primary);
+  animation: qpc-pop 0.3s ease both;
+}
+
+.qpc-pattern.is-current { background: var(--accent-dim); }
+
+/* ── The qubit dial ─────────────────────────────────────── */
+
+.qpc-dial { width: 100%; max-width: 300px; }
+
+.qpc-dial-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  overflow: visible;
+}
+
+.qpc-dial.is-draggable .qpc-dial-svg { cursor: grab; }
+.qpc-dial.is-draggable .qpc-dial-svg:active { cursor: grabbing; }
+.qpc-dial-svg:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
+
+.qpc-track {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 2;
+  stroke-dasharray: 3 5;
+}
+
+.qpc-axis { stroke: var(--text-muted); stroke-width: 1.5; }
+
+.qpc-axis-label {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  fill: var(--text-primary);
+}
+
+.qpc-arrow {
+  stroke: var(--text-primary);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.qpc-arrowhead { fill: var(--text-primary); }
+.qpc-origin { fill: var(--text-primary); }
+
+.qpc-handle {
+  fill: var(--accent-dim);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.qpc-mark {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 2;
+  stroke-dasharray: 2 2;
+}
+
+.qpc-drop {
+  stroke: var(--text-muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.qpc-shadow-zero { stroke: var(--viz-1); stroke-width: 6; stroke-linecap: round; }
+.qpc-shadow-one { stroke: var(--viz-4); stroke-width: 6; stroke-linecap: round; }
+
+.qpc-square-zero { fill: var(--viz-1); fill-opacity: 0.16; stroke: var(--viz-1); stroke-width: 1; }
+.qpc-square-one { fill: var(--viz-4); fill-opacity: 0.18; stroke: var(--viz-4); stroke-width: 1; }
+
+.qpc-mirror line {
+  stroke: var(--text-secondary);
+  stroke-width: 1.5;
+  stroke-dasharray: 7 5;
+}
+
+.qpc-mirror text {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  fill: var(--text-secondary);
+}
+
+/* Where the arrow was before the last gate: ink, faded by a colour step. */
+.qpc-ghost {
+  stroke: var(--border-strong);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 4 5;
+}
+
+/* A program as a strip of gate chips, chapter 2 onward. */
+.qpc-program {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qpc-program-start {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.qpc-program-empty {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.qpc-chip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border: 2px solid var(--border-strong);
+  border-radius: 8px;
+  font-family: var(--font-bill);
+  font-size: var(--bill-5);
+  font-weight: 800;
+  color: var(--text-secondary);
+  background: var(--bg-primary);
+}
+
+.qpc-chip.is-done { color: var(--text-primary); border-color: var(--text-primary); }
+.qpc-chip.is-current { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+.qpc-chip-arrow {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+/* The gate buttons a reader presses to append to a program. */
+.qpc-gate-btn {
+  min-width: 48px;
+  height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--text-primary);
+  border-radius: 8px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-bill);
+  font-size: var(--bill-5);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.qpc-gate-btn:hover:not(:disabled) { background: var(--text-primary); color: var(--bg-primary); }
+.qpc-gate-btn:disabled { opacity: 0.45; cursor: default; }
+.qpc-gate-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.qpc-range {
+  display: grid;
+  gap: 6px;
+}
+
+.qpc-range label {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.qpc-range output {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.qpc-range input { width: 100%; accent-color: var(--accent); }
+
+.qpc-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 560px) {
+  .qpc-pair { grid-template-columns: 1fr; }
+}
+
+.qpc-key-zero { color: var(--viz-1); font-weight: 700; }
+.qpc-key-one { color: var(--viz-4); font-weight: 700; }
+
+.qpc-odds { margin-top: 10px; }
+
+.qpc-odds-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface-muted);
+}
+
+.qpc-odds-zero { background: var(--viz-1); flex-basis: 0; }
+.qpc-odds-one { background: var(--viz-4); flex-basis: 0; }
+
+.qpc-odds-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Measured answers ───────────────────────────────────── */
+
+.qpc-outcome {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 16px;
+  border: 2px solid var(--signal-border);
+  background: var(--signal-soft);
+}
+
+.qpc-outcome-empty {
+  font-family: var(--font-bill);
+  font-size: var(--bill-2);
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.qpc-outcome-value {
+  font-family: var(--font-bill);
+  font-size: var(--bill-1);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--signal);
+  animation: qpc-pop 0.32s ease both;
+}
+
+.qpc-counts { display: grid; gap: 8px; width: 100%; }
+.qpc-counts.is-empty { font-size: var(--text-sm); color: var(--text-muted); }
+
+.qpc-count-row {
+  display: grid;
+  grid-template-columns: 1.5rem 1fr 2.5rem;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.qpc-count-key { color: var(--text-primary); font-weight: 700; }
+.qpc-count-n { text-align: right; color: var(--text-secondary); }
+
+.qpc-count-bar {
+  height: 18px;
+  border-radius: 4px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.qpc-count-fill {
+  display: block;
+  height: 100%;
+  background: var(--signal);
+  transition: width 0.45s ease;
+}
+
+/* ── Two arrows side by side ────────────────────────────── */
+
+.qpc-twins {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 640px) {
+  .qpc-twins { grid-template-columns: minmax(0, 1fr); }
+}
+
+.qpc-twin {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+
+.qpc-twin .qpc-actions { justify-content: center; }
+
+.qpc-twin-name {
+  margin: 0;
+  font-family: var(--font-bill);
+  font-size: var(--bill-4);
+  font-weight: 800;
+}
+
+/* ── Questions ──────────────────────────────────────────── */
+
+.qpc-choice {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.qpc-choice-q {
+  padding: 0;
+  margin-bottom: 14px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+.qpc-choice-options { display: grid; gap: 10px; }
+
+.qpc-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 1.02rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.qpc-option:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-dim); }
+.qpc-option:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.qpc-option:disabled { cursor: default; color: var(--text-muted); }
+
+.qpc-option-letter {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-strong);
+  font-family: var(--font-bill);
+  font-weight: 800;
+  color: var(--text-secondary);
+}
+
+.qpc-option.is-right {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.qpc-option.is-right .qpc-option-letter { border-color: var(--success); background: var(--success); color: var(--bg-card); }
+
+.qpc-option.is-wrong {
+  border-color: var(--warning-border);
+  animation: qpc-shake 0.3s ease;
+}
+
+.qpc-option.is-wrong .qpc-option-letter { border-color: var(--warning); color: var(--warning); }
+
+.qpc-feedback {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  line-height: 1.55;
+}
+
+.qpc-feedback.is-right { background: var(--success-soft); }
+.qpc-feedback.is-right b { color: var(--success); }
+.qpc-feedback.is-wrong { background: var(--warning-soft); }
+.qpc-feedback.is-wrong b { color: var(--warning); }
+
+/* ── Recap and finish ───────────────────────────────────── */
+
+.qpc-recap ol {
+  margin: 0;
+  padding-left: 1.4rem;
+  display: grid;
+  gap: 14px;
+  font-size: var(--text-read);
+  line-height: 1.55;
+}
+
+.qpc-recap li::marker {
+  font-family: var(--font-bill);
+  font-weight: 800;
+}
+
+.qpc-fineprint {
+  margin: 1.5rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.qpc-finished .qpc-stage { padding-top: clamp(2rem, 8vw, 5rem); }
+
+.qpc-next {
+  display: grid;
+  gap: 4px;
+  margin-top: 2rem;
+  padding: 18px 20px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--card-radius);
+}
+
+.qpc-next-label { font-size: var(--text-sm); color: var(--text-muted); }
+.qpc-next-title { font-family: var(--font-bill); font-size: var(--bill-4); font-weight: 800; }
+.qpc-next-blurb { color: var(--text-secondary); }
+
+.qpc-finish-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 2rem; }
+
+/* ── Motion ─────────────────────────────────────────────── */
+
+@keyframes qpc-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes qpc-pop {
+  0% { transform: scale(0.7); opacity: 0; }
+  70% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@keyframes qpc-shake {
+  0%, 100% { transform: none; }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qpc-after,
+  .qpc-pattern.is-found,
+  .qpc-outcome-value,
+  .qpc-option.is-wrong { animation: none; }
+  .qpc-switch-knob,
+  .qpc-count-fill,
+  .qpc-seg { transition: none; }
+}
+
+/* Signed bars from a zero line (chapters 3 to 5). Tone is which shadow a
+   piece came from; a measured pattern takes --signal, like every answer. */
+.qpc-bars { width: 100%; }
+
+.qpc-bars-plot {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.qpc-bars-zero {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 2px solid var(--border-strong);
+}
+
+.qpc-bars-col {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+
+.qpc-bars-plot .qpc-bars-col.is-dim { opacity: 1; }
+
+.qpc-bars-bar {
+  position: absolute;
+  left: 25%;
+  width: 50%;
+  border-radius: 4px 4px 0 0;
+  background: var(--text-primary);
+  transition: height 0.35s ease, bottom 0.35s ease, top 0.35s ease;
+}
+
+.qpc-bars-bar.is-zero { background: var(--viz-1); }
+.qpc-bars-bar.is-one { background: var(--viz-4); }
+.qpc-bars-bar.is-measured { background: var(--signal); }
+.qpc-bars-col.is-dim .qpc-bars-bar { background: var(--border-strong); }
+
+.qpc-bars-labels {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.qpc-bars-key {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.qpc-bars-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.qpc-bars-chance {
+  font-family: var(--font-bill);
+  font-size: var(--bill-5);
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+/* The pieces an H sends to each answer, chapter 3: two groups of bars. */
+.qpc-pieces {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.qpc-pieces-group {
+  padding: 12px 12px 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.qpc-pieces-title {
+  margin: 0 0 6px;
+  font-family: var(--font-bill);
+  font-size: var(--bill-5);
+  font-weight: 800;
+}
+
+/* The interference fringe, chapter 3: a traced curve. */
+.qpc-fringe { width: 100%; max-width: 420px; }
+.qpc-fringe svg { width: 100%; height: auto; display: block; overflow: visible; }
+.qpc-fringe .axis { stroke: var(--border-strong); stroke-width: 1.5; }
+.qpc-fringe .curve { fill: none; stroke: var(--border); stroke-width: 2; stroke-dasharray: 3 4; }
+.qpc-fringe .traced { fill: var(--text-primary); }
+.qpc-fringe .here { fill: var(--accent); stroke: var(--bg-card); stroke-width: 2; }
+.qpc-fringe text { font-family: var(--font-sans); font-size: 11px; fill: var(--text-muted); }
+
+/* The two-switch pattern readout in chapter 4 reuses the chapter 1 grid. */
+.qpc-two-dials {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 560px) {
+  .qpc-pieces { grid-template-columns: 1fr; }
+  .qpc-two-dials { grid-template-columns: 1fr; }
+}
+
+/* A gate button that is a toggle (Z on or off, chapter 3). */
+.qpc-gate-btn.is-on { background: var(--text-primary); color: var(--bg-primary); }
+
+/* Two-qubit gate buttons sit in rows, one per qubit, chapters 4 and 5. */
+.qpc-gate-rows { display: grid; gap: 10px; }
+.qpc-gate-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.qpc-gate-row-label {
+  min-width: 7.5ch;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+/* ── Unit 2: the whole arrow ───────────────────────────────── */
+
+/* The globe (components/qpath/player/Globe.jsx). Far-side lines are dashed
+   and quieter; the near side is solid. The shading is a colour step of the
+   card ground, never a colour of its own. */
+.qpc-globe { width: 100%; max-width: 320px; }
+.qpc-globe.is-compact { max-width: 240px; }
+
+.qpc-globe-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  overflow: visible;
+}
+
+.qpc-globe.is-draggable .qpc-globe-svg { cursor: grab; }
+.qpc-globe.is-draggable .qpc-globe-svg:active { cursor: grabbing; }
+.qpc-globe-svg:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 50%; }
+.qpc-globe.is-dim { opacity: 0.55; }
+
+.qpg-shade-hi { stop-color: var(--bg-secondary); }
+.qpg-shade-lo { stop-color: var(--bg-primary); }
+.qpg-disc { stroke: none; }
+.qpg-outline { fill: none; stroke: var(--border-strong); stroke-width: 2; }
+
+.qpg-equator .qpg-near,
+.qpg-meridian .qpg-near,
+.qpg-latitude .qpg-near,
+.qpg-path .qpg-near { fill: none; stroke-linecap: round; }
+.qpg-equator .qpg-far,
+.qpg-meridian .qpg-far,
+.qpg-latitude .qpg-far,
+.qpg-path .qpg-far { fill: none; stroke-dasharray: 3 5; stroke-linecap: round; }
+
+.qpg-equator path { stroke: var(--text-muted); stroke-width: 1.5; }
+.qpg-meridian path { stroke: var(--border-strong); stroke-width: 1; }
+.qpg-meridian.is-side path { stroke-dasharray: 2 4; }
+.qpg-pole-axis { stroke: var(--text-muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+
+.qpg-latitude path { stroke: var(--accent); stroke-width: 1.5; }
+.qpg-latitude .qpg-near { stroke-dasharray: 5 4; }
+
+.qpg-axis line { stroke: var(--text-secondary); stroke-width: 2; }
+.qpg-axis circle { fill: var(--text-secondary); }
+.qpg-axis circle.is-minus { fill: var(--bg-card); stroke: var(--text-secondary); stroke-width: 2; }
+.qpg-axis circle.is-far { opacity: 0.5; }
+.qpg-axis text { font-family: var(--font-sans); font-size: 12px; fill: var(--text-secondary); }
+
+.qpg-path path { stroke: var(--accent); stroke-width: 2.5; }
+
+.qpg-named circle { fill: var(--text-primary); }
+.qpg-named text { font-family: var(--font-mono); font-size: 13px; fill: var(--text-primary); }
+.qpg-named.is-far circle { fill: var(--text-muted); }
+.qpg-named.is-far text { fill: var(--text-muted); }
+
+.qpg-height circle { fill: var(--text-muted); }
+
+.qpg-ghost line { stroke: var(--border-strong); stroke-width: 3; stroke-dasharray: 4 5; stroke-linecap: round; }
+.qpg-ghost circle { fill: none; stroke: var(--border-strong); stroke-width: 2; stroke-dasharray: 2 3; }
+
+.qpg-target { fill: none; stroke: var(--text-primary); stroke-width: 2; stroke-dasharray: 4 3; }
+.qpg-target.is-far { stroke: var(--text-muted); }
+
+.qpg-stem { stroke: var(--text-primary); stroke-width: 3.5; stroke-linecap: round; }
+.qpg-dot { fill: var(--text-primary); stroke: var(--bg-card); stroke-width: 2; }
+.qpg-point.is-far .qpg-stem { stroke: var(--text-muted); stroke-dasharray: 3 4; }
+.qpg-point.is-far .qpg-dot { fill: var(--bg-card); stroke: var(--text-muted); }
+
+.qpc-sliders { display: grid; gap: 12px; width: 100%; }
+
+.qpc-globe-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 640px) {
+  .qpc-globe-layout { grid-template-columns: 1fr; justify-items: center; }
+}
+
+/* The hidden dial (components/qpath/player/PhaseDial.jsx). */
+.qpc-phase { width: 100%; max-width: 220px; }
+
+.qpc-phase-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  overflow: visible;
+}
+
+.qpc-phase.is-draggable .qpc-phase-svg { cursor: grab; }
+.qpc-phase.is-draggable .qpc-phase-svg:active { cursor: grabbing; }
+.qpc-phase-svg:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 50%; }
+.qpc-phase.is-dim { opacity: 0.55; }
+
+.qpc-phase-ring { fill: none; stroke: var(--border-strong); stroke-width: 2; }
+.qpc-phase-tick { stroke: var(--text-muted); stroke-width: 1.5; }
+.qpc-phase-label { font-family: var(--font-mono); font-size: 18px; fill: var(--text-primary); }
+.qpc-phase-hand { stroke: var(--viz-4); stroke-width: 5; stroke-linecap: round; }
+
+/* The question picker (chapter 9) and the axis picker (chapter 8). */
+.qpc-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.qpc-picker .qpc-gate-btn { font-family: var(--font-sans); font-size: var(--text-sm); font-weight: 600; min-height: 40px; padding: 0 14px; }
+
+.qpc-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.qpc-readout b { color: var(--text-primary); font-family: var(--font-mono); font-weight: 600; }
+
+
+/* ── Units 3 to 6 and the tracks: shared figures ───────────── */
+
+/* Sixteen bars on a phone: smaller keys, no signed value under each. */
+.qpc-bars.is-wide .qpc-bars-plot,
+.qpc-bars.is-wide .qpc-bars-labels { gap: 4px; }
+.qpc-bars.is-wide .qpc-bars-key { font-size: 11px; }
+.qpc-bars.is-wide .qpc-bars-chance { font-size: var(--text-sm); }
+.qpc-bars.is-wide .qpc-bars-bar { left: 15%; width: 70%; }
+
+/* An oracle's mark: a sign is invisible, so the outline is the only pointer. */
+.qpc-bars-bar.is-marked { outline: 2px dashed var(--text-primary); outline-offset: 2px; }
+
+/* The average line the diffusion step reflects about. */
+.qpc-bars-mean {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed var(--accent);
+  pointer-events: none;
+}
+
+/* Level bars: upward from one baseline, for chances and scores. */
+.qpc-levels { width: 100%; }
+
+.qpc-levels-plot {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-items: end;
+  border-bottom: 2px solid var(--border-strong);
+}
+
+.qpc-levels.is-wide .qpc-levels-plot,
+.qpc-levels.is-wide .qpc-levels-labels { gap: 4px; }
+
+.qpc-levels-col {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  min-width: 0;
+  height: 100%;
+}
+
+button.qpc-levels-col {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 6px 6px 0 0;
+}
+
+button.qpc-levels-col:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.qpc-levels-bar {
+  width: 60%;
+  border-radius: 4px 4px 0 0;
+  background: var(--text-primary);
+  transition: height 0.35s ease;
+}
+
+.qpc-levels-col.is-best .qpc-levels-bar { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+.qpc-levels-col.is-measured .qpc-levels-bar { background: var(--signal); }
+.qpc-levels-col.is-dim .qpc-levels-bar { background: var(--border-strong); }
+
+.qpc-levels-labels {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.qpc-levels-labels .qpc-levels-col { height: auto; }
+
+.qpc-levels-key {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.qpc-levels.is-wide .qpc-levels-key { font-size: 11px; }
+
+.qpc-levels-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The generic plot shares the fringe look. */
+.qpc-plot { width: 100%; max-width: 420px; }
+.qpc-plot svg { width: 100%; height: auto; display: block; overflow: visible; }
+.qpc-plot .axis { stroke: var(--border-strong); stroke-width: 1.5; }
+.qpc-plot .curve { fill: none; stroke: var(--text-primary); stroke-width: 2; }
+.qpc-plot .curve.is-dashed,
+.qpc-plot .curve.is-second { stroke: var(--text-muted); stroke-dasharray: 4 4; }
+.qpc-plot .traced { fill: var(--text-primary); }
+.qpc-plot .here { fill: var(--accent); stroke: var(--bg-card); stroke-width: 2; }
+.qpc-plot .err line { stroke: var(--accent); stroke-width: 2; }
+.qpc-plot .band { fill: var(--accent); fill-opacity: 0.12; }
+.qpc-plot .mark line { stroke: var(--border-strong); stroke-dasharray: 2 4; }
+.qpc-plot text { font-family: var(--font-sans); font-size: 11px; fill: var(--text-muted); }
+
+/* A circuit diagram, drawn the way the Sandbox draws one. */
+.qpc-circuit { width: 100%; }
+.qpc-circuit svg { width: 100%; height: auto; display: block; overflow: visible; }
+.qpc-circuit-wire { stroke: var(--text-primary); stroke-width: 2; }
+.qpc-circuit-name { font-family: var(--font-mono); font-size: 13px; fill: var(--text-secondary); }
+.qpc-circuit-gate rect { fill: var(--bg-card); stroke: var(--text-primary); stroke-width: 2; }
+.qpc-circuit-gate text { font-family: var(--font-mono); font-size: 13px; font-weight: 600; fill: var(--text-primary); }
+.qpc-circuit-cnot line { stroke: var(--text-primary); stroke-width: 2; }
+.qpc-circuit-dot { fill: var(--text-primary); }
+.qpc-circuit-plus { fill: var(--bg-card); stroke: var(--text-primary); stroke-width: 2; }
+.qpc-circuit-meter rect { fill: var(--bg-card); stroke: var(--signal); stroke-width: 2; }
+.qpc-circuit-meter path,
+.qpc-circuit-meter line { fill: none; stroke: var(--signal); stroke-width: 2; }
+.qpc-circuit-gate.is-dim,
+.qpc-circuit-cnot.is-dim { opacity: 0.35; }
+.qpc-circuit-hit { fill: transparent; }
+.qpc-circuit-part[role='button'] { cursor: pointer; }
+.qpc-circuit-part[role='button']:focus-visible .qpc-circuit-hit,
+.qpc-circuit-part.is-selected .qpc-circuit-hit { fill: var(--accent); fill-opacity: 0.18; }
+
+/* A list the reader ticks off (a visit to another tool). */
+.qpc-ticks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.qpc-ticks label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.qpc-ticks input { width: 20px; height: 20px; accent-color: var(--text-primary); }
+.qpc-ticks li.is-done label { color: var(--text-primary); text-decoration: line-through; }
+
+/* Check lights: a lit light is a measured answer. */
+.qpc-lights { display: flex; flex-wrap: wrap; gap: 18px; }
+
+.qpc-light { display: inline-flex; align-items: center; gap: 8px; color: var(--text-secondary); }
+
+.qpc-light-lamp {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  background: var(--bg-card);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.qpc-light.is-on { color: var(--text-primary); }
+.qpc-light.is-on .qpc-light-lamp { background: var(--signal); border-color: var(--signal); box-shadow: 0 0 0 4px rgba(var(--signal-rgb), 0.18); }
+
+/* A heatmap of a two-dial landscape. */
+.qpc-heatmap { width: 100%; max-width: 360px; }
+.qpc-heatmap svg { width: 100%; height: auto; display: block; }
+.qpc-heatmap rect { fill: var(--text-primary); }
+.qpc-heatmap text { font-family: var(--font-sans); font-size: 11px; fill: var(--text-muted); }
+.qpc-heatmap-cross line { stroke: var(--accent); stroke-width: 2; }
+.qpc-heatmap-path { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 3 3; }
+
+/* The surface of qubits with its check lights. */
+.qpc-qgrid { width: 100%; max-width: 360px; }
+.qpc-qgrid svg { width: 100%; height: auto; display: block; overflow: visible; }
+.qpc-qgrid-data circle { fill: var(--bg-card); stroke: var(--text-primary); stroke-width: 2; }
+.qpc-qgrid-data text { font-family: var(--font-mono); font-size: 11px; fill: var(--text-primary); }
+.qpc-qgrid-data.is-flipped circle { fill: var(--viz-4); stroke: var(--viz-4); }
+.qpc-qgrid-data.is-flipped text { fill: var(--bg-card); }
+.qpc-qgrid-data.is-marked circle { stroke: var(--text-primary); stroke-width: 4; }
+.qpc-qgrid-data[role='button'] { cursor: pointer; }
+.qpc-qgrid-data[role='button']:focus-visible circle { outline: 2px solid var(--accent); }
+.qpc-qgrid-check rect { fill: var(--bg-secondary); stroke: var(--border-strong); stroke-width: 1.5; }
+.qpc-qgrid-check text { font-family: var(--font-mono); font-size: 10px; fill: var(--text-muted); }
+.qpc-qgrid-check.is-lit rect { fill: var(--signal); stroke: var(--signal); }
+.qpc-qgrid-check.is-lit text { fill: var(--bg-card); }
+.qpc-qgrid-check.is-x rect { stroke-dasharray: 3 3; opacity: 0.5; }
+.qpc-qgrid-chain { fill: none; stroke: var(--text-secondary); stroke-width: 3; stroke-dasharray: 6 4; }
+
+/* The ladder: log-scale bars revealed one at a time. */
+.qpc-ladder { display: grid; gap: 12px; width: 100%; }
+
+.qpc-ladder-marks { position: relative; height: 18px; margin-left: 11ch; }
+.qpc-ladder-mark {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.qpc-ladder-row {
+  display: grid;
+  grid-template-columns: 11ch minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.qpc-ladder-label { font-size: var(--text-sm); color: var(--text-secondary); }
+.qpc-ladder-row.is-shown .qpc-ladder-label { color: var(--text-primary); }
+
+.qpc-ladder-track {
+  height: 14px;
+  border-radius: 7px;
+  background: var(--meter-track);
+  overflow: hidden;
+}
+
+.qpc-ladder-bar {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  background: var(--text-primary);
+  transition: width 0.5s ease;
+}
+
+.qpc-ladder-value { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--text-primary); white-space: nowrap; }
+.qpc-ladder-note { color: var(--text-secondary); font-family: var(--font-sans); white-space: normal; }
+.qpc-ladder-reveal { min-height: 32px; padding: 4px 12px; font-size: var(--text-sm); }
+
+@media (max-width: 560px) {
+  .qpc-ladder-row { grid-template-columns: 1fr; gap: 4px; }
+  .qpc-ladder-marks { display: none; }
+}
+
+/* A strip of repeated readings (shot noise): dots on a line. */
+.qpc-dots {
+  position: relative;
+  height: 28px;
+  border-bottom: 1px solid var(--border-strong);
+  width: 100%;
+}
+
+.qpc-dot {
+  position: absolute;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  transform: translateX(-50%);
+  opacity: 0.7;
+}
+
+.qpc-dots.is-measured .qpc-dot { background: var(--signal); }
+
+.qpc-dots-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+/* Cards the reader orders or sorts. */
+.qpc-cards { display: grid; gap: 10px; }
+
+.qpc-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.qpc-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.qpc-card.is-placed { border-color: var(--text-primary); }
+.qpc-card.is-placed .qpc-card-num { background: var(--text-primary); color: var(--bg-primary); }
+.qpc-card.is-wrong { border-color: var(--warning); animation: qpc-shake 0.3s ease; }
+
+.qpc-card-num {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  display: inline-grid;
+  place-items: center;
+  font-family: var(--font-bill);
+  font-weight: 800;
+}
+
+.qpc-card-actions { display: flex; gap: 6px; }
+
+@keyframes qpc-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+/* Two labelled bars for a race (accuracies, counts): ink, not a measurement. */
+.qpc-race { display: grid; gap: 10px; width: 100%; }
+
+.qpc-race-row {
+  display: grid;
+  grid-template-columns: 12ch minmax(0, 1fr) 6ch;
+  align-items: center;
+  gap: 10px;
+}
+
+.qpc-race-label { font-size: var(--text-sm); color: var(--text-secondary); }
+.qpc-race-track { height: 14px; border-radius: 7px; background: var(--meter-track); overflow: hidden; }
+.qpc-race-bar { display: block; height: 100%; border-radius: 7px; background: var(--text-primary); transition: width 0.4s ease; }
+.qpc-race-value { font-family: var(--font-mono); font-size: var(--text-sm); text-align: right; color: var(--text-primary); }
+
+/* Chips the reader taps to move between two piles, or holds in a basket. */
+.qpc-piles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+.qpc-pile {
+  min-height: 120px;
+  padding: 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+}
+
+.qpc-pile-name { width: 100%; margin: 0 0 4px; font-family: var(--font-bill); font-size: var(--bill-5); font-weight: 800; }
+
+.qpc-chip-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-family: var(--font-bill);
+  font-size: var(--bill-5);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.qpc-chip-btn.is-fixed { cursor: default; border-style: dashed; color: var(--text-secondary); }
+.qpc-chip-btn.is-on { background: var(--text-primary); color: var(--bg-primary); }
+.qpc-chip-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* A one-dimensional terrain with a ball on it. */
+.qpc-terrain { width: 100%; max-width: 420px; }
+.qpc-terrain svg { width: 100%; height: auto; display: block; overflow: visible; }
+.qpc-terrain .ground { fill: none; stroke: var(--text-primary); stroke-width: 2; }
+.qpc-terrain .fill { fill: var(--text-primary); fill-opacity: 0.08; }
+.qpc-terrain .ball { fill: var(--accent); stroke: var(--bg-card); stroke-width: 2; }
+.qpc-terrain .bottom { fill: var(--signal); }
+.qpc-terrain text { font-family: var(--font-sans); font-size: 11px; fill: var(--text-muted); }
+
+/* A small table (a syndrome table, a key table). */
+.qpc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.qpc-table th,
+.qpc-table td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.qpc-table th { font-family: var(--font-sans); color: var(--text-secondary); font-weight: 600; }
+.qpc-table tr.is-kept td { background: rgba(var(--accent-rgb), 0.08); }
+.qpc-table tr.is-dropped td { color: var(--text-muted); text-decoration: line-through; }
+.qpc-table tr.is-error td { color: var(--warning); }
+.qpc-table td.is-measured { color: var(--signal); font-weight: 700; }
+
+/* A strip of numbers (a repeating list). */
+.qpc-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.qpc-strip-cell {
+  min-width: 36px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-align: center;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.qpc-strip-cell.is-period { border-color: var(--text-primary); background: rgba(var(--accent-rgb), 0.1); }
+.qpc-strip-cell.is-dim { color: var(--text-muted); }
+
+/* A ladder of orbitals with electron dots. */
+.qpc-orbitals { width: 100%; max-width: 260px; }
+.qpc-orbitals svg { width: 100%; height: auto; display: block; overflow: visible; }
+.qpc-orbitals .level { stroke: var(--text-primary); stroke-width: 3; stroke-linecap: round; }
+.qpc-orbitals .level.is-empty { stroke: var(--border-strong); }
+.qpc-orbitals .electron { fill: var(--viz-4); }
+.qpc-orbitals text { font-family: var(--font-sans); font-size: 11px; fill: var(--text-muted); }
+
+/* A pair of steppers (count up and down). */
+.qpc-stepper { display: inline-flex; align-items: center; gap: 6px; }
+.qpc-stepper output { min-width: 3ch; text-align: center; font-family: var(--font-mono); font-weight: 600; }
+.qpc-stepper button { min-width: 36px; min-height: 36px; }
+
+/* A lattice drawn on a grid. */
+.qpc-lattice { width: 100%; max-width: 360px; }
+.qpc-lattice svg { width: 100%; height: auto; display: block; overflow: visible; }
+.qpc-lattice .grid { stroke: var(--border); stroke-width: 1; }
+.qpc-lat-pt { fill: var(--text-primary); }
+.qpc-lat-pt[role='button'] { cursor: pointer; }
+.qpc-lat-pt.is-picked { fill: var(--accent); }
+.qpc-lat-pt.is-closest { stroke: var(--signal); stroke-width: 3; }
+.qpc-lat-pt.is-wrong { fill: var(--warning); }
+.qpc-lat-target { fill: none; stroke: var(--accent); stroke-width: 2; }
+.qpc-lat-vec { fill: none; stroke: var(--text-primary); stroke-width: 2.5; }
+.qpc-lat-vec.is-second { stroke: var(--text-secondary); }
+.qpc-lat-vec.is-bad { stroke-dasharray: 5 4; }
+.qpc-lattice text { font-family: var(--font-sans); font-size: 11px; fill: var(--text-muted); }
+
+/* Qubit boxes the reader taps (a square's corners, boxes to open). */
+.qpc-boxes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+
+.qpc-box {
+  min-height: 56px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-family: var(--font-bill);
+  font-size: var(--bill-5);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.qpc-box.is-open { border-style: dashed; color: var(--text-muted); }
+.qpc-box.is-prize { background: var(--signal); border-color: var(--signal); color: var(--bg-primary); }
+.qpc-box:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* A picture of a platform (unit 5, chapter 21). */
+.qpc-picture { width: 100%; max-width: 360px; }
+.qpc-picture svg { width: 100%; height: auto; display: block; overflow: visible; }
+.qpc-picture .outline { fill: none; stroke: var(--text-primary); stroke-width: 2; }
+.qpc-picture .fill { fill: var(--text-primary); fill-opacity: 0.08; }
+.qpc-picture .cold { stroke: var(--viz-1); }
+.qpc-picture .beam { stroke: var(--viz-4); stroke-width: 2; }
+.qpc-picture .dot { fill: var(--text-primary); }
+.qpc-picture text { font-family: var(--font-sans); font-size: 11px; fill: var(--text-muted); }
+
+/* A short list of named links out of the course (labs, courses). */
+.qpc-doors { display: grid; gap: 10px; }
+
+.qpc-door {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.qpc-door:hover,
+.qpc-door:focus-visible { border-color: var(--text-primary); }
+.qpc-door b { font-family: var(--font-bill); font-size: var(--bill-5); font-weight: 800; }
+.qpc-door span { color: var(--text-secondary); font-size: var(--text-sm); }
+
+@media (max-width: 560px) {
+  .qpc-piles { grid-template-columns: 1fr; }
+  .qpc-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qpc-levels-bar,
+  .qpc-ladder-bar,
+  .qpc-race-bar { transition: none; }
+  .qpc-card.is-wrong { animation: none; }
+}

@@ -42,7 +42,7 @@ const lessonHref = (lesson) => `${lesson.track.linkPrefix}${lesson.id}${lesson.t
  * course went on to phase_estimation. At either end of a course it steps into
  * the neighbouring course; past the last course it returns to /learn.
  */
-const tagOf = (course) => (course.code === 'Elective' ? course.short : course.code)
+const tagOf = (course) => course.short
 
 function courseNeighbours(id) {
   const course = courseFor(id)

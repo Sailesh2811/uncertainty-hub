@@ -10,19 +10,22 @@
 // sidebar. The sandbox, the notebook and the compiler are used *against*
 // whatever you happen to be working on, including nothing at all.
 export const TABS = [
-  // Q-Path is switched off (2026-10-29) while Learn is reorganised around the
-  // AICTE curriculum; /path redirects to /learn and the page code is kept.
-  { label: 'Learn', path: '/learn', match: ['/learn', '/lesson', '/track'] },
-  { label: 'Projects', path: '/projects', match: ['/projects'] },
-  { label: 'Labs', path: '/labs', match: ['/labs'] },
-  { label: 'Tools', path: '/tools', match: ['/tools', '/compiler', '/sandbox', '/notebook'] },
+  // Q-Path (redesigned 2026-10-31) is the visual beginner course; Learn is
+  // the AICTE curriculum.
+  { label: 'Explore', path: '/explore', match: ['/explore', '/path'] },
+  // Since 2026-11-06 the 3D labs are shown on Learn and the tools on
+  // Projects, so neither has a tab; their pages still exist and light up the
+  // tab they now sit under.
+  { label: 'Learn', path: '/learn', match: ['/learn', '/lesson', '/track', '/labs'] },
+  { label: 'Projects', path: '/projects', match: ['/projects', '/tools', '/compiler', '/sandbox', '/notebook'] },
   { label: 'Assessment', path: '/assessment', match: ['/assessment'] },
 ]
 
-// Signed out, every tab above is a detour to /login, so a visitor sees what
-// they can actually open: the overview and the plans.
+// Signed out (2026-11-04), a visitor can browse every section's index page,
+// and is asked to sign in only when they open a lesson, a tool, a project,
+// a lab or a test. They also get the plans; the wordmark is the way home.
 export const PUBLIC_TABS = [
-  { label: 'Overview', path: '/', match: ['/'] },
+  ...TABS,
   { label: 'Pricing', path: '/pricing', match: ['/pricing'] },
 ]
 

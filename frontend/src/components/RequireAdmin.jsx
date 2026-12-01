@@ -1,8 +1,8 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Outlet } from 'react-router-dom'
-import { Loader2 } from 'lucide-react'
 import { getAccountStatus } from '../lib/auth.js'
 import { AdminStatusContext } from '../lib/adminContext.js'
+import QubitLoader from './ui/QubitLoader'
 
 // Lazy, and not merely for weight. App.jsx code-splits NotFound too, and a
 // static import here would defeat that split — rollup cannot move a module
@@ -50,8 +50,8 @@ export default function RequireAdmin() {
   if (status === undefined) {
     return (
       <div className="admin-boot" aria-busy="true">
-        <Loader2 size={22} className="spin" aria-hidden="true" />
-        <span>Checking your permissions…</span>
+        <QubitLoader size="md" />
+        <span role="status">Checking your permissions…</span>
       </div>
     )
   }

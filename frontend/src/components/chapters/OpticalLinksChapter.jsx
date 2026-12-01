@@ -751,7 +751,7 @@ export default function OpticalLinksChapter({ page = 0 }) {
             distance using entanglement and stored states, the
             {' '}<LessonLink id="quantum_networking" /> that connects them,
             and satellites, whose loss grows as distance squared rather than
-            exponentially. The Quantum Communication course (QTM 11) ends with
+            exponentially. The Quantum Communication course ends with
             {' '}<LessonLink id="quantum_links" />, which works out those
             links in fibre, in free space and from orbit.
           </p>
@@ -866,7 +866,7 @@ export default function OpticalLinksChapter({ page = 0 }) {
           },
           {
             k: 'Amplifiers',
-            v: 'How an erbium-doped fibre amplifier works, and the noise it adds to classical signals, belong to a fuller treatment of optical networks than this elective gives.',
+            v: 'How an erbium-doped fibre amplifier works, and the noise it adds to classical signals, belong to a fuller treatment of optical networks than this course gives.',
           },
           {
             k: 'Further reading',

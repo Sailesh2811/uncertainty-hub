@@ -24,6 +24,7 @@ import { TOMBSTONE_RETENTION_DAYS } from '../../lib/notebook/retention.js'
 import { useDialog } from '../../lib/useDialog.js'
 import { useConfirm } from './ui/useConfirm.jsx'
 import { toastError, toastSuccess, toast } from './ui/toast.js'
+import QubitLoader from '../ui/QubitLoader'
 
 function deletedWhen(ts) {
   const diff = Date.now() - ts
@@ -148,7 +149,7 @@ export default function TrashPanel({ onClose, onRestored }) {
 
         {loading && (
           <div className="nb-trash-empty">
-            <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Looking for deleted notes…
+            <QubitLoader size="sm" /> Looking for deleted notes…
           </div>
         )}
 

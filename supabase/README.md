@@ -1,6 +1,6 @@
 # Supabase database
 
-The current schema is defined by the ordered SQL migrations in `migrations/` (currently `0001_foundation.sql` through `0015_billing.sql`). `legacy/` contains superseded migration history and should not be applied to a new database.
+The current schema is defined by the ordered SQL migrations in `migrations/` (currently `0001_foundation.sql` through `0020_profile_plan.sql`). `legacy/` contains superseded migration history and should not be applied to a new database.
 
 The schema supports Supabase Auth, learner profiles and progress, assessments and contests, notebook data and storage, saved work, engagement/review, admin functions, credits, and hardware jobs. Row-level security is a core authorization boundary. Backend callers normally use a PostgREST client carrying the authenticated user's access token; a small number of server-owned writes use the service-role key. See `backend/app/db.py` and the relevant migration policies before changing access rules.
 

@@ -807,7 +807,7 @@ export default function CrystalStructureChapter({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede={<>The reading ends here. The lab below builds any 2D lattice with its Wigner-Seitz cell, reciprocal lattice and Brillouin zone, predicts the powder pattern of a cubic crystal with copper or molybdenum X-rays, and finds reflections with the Ewald circle. Next in the elective is <LessonLink id="phonons" />, the vibrations of a crystal across the first Brillouin zone.</>}
+        lede={<>The reading ends here. The lab below builds any 2D lattice with its Wigner-Seitz cell, reciprocal lattice and Brillouin zone, predicts the powder pattern of a cubic crystal with copper or molybdenum X-rays, and finds reflections with the Ewald circle. Next in the course is <LessonLink id="phonons" />, the vibrations of a crystal across the first Brillouin zone.</>}
         settled={[
           'Tell a crystal from a glass by its long-range order.',
           'Describe a crystal as a lattice plus a basis, and name the 5 plane lattices.',
@@ -827,7 +827,7 @@ export default function CrystalStructureChapter({ page = 0 }) {
           },
           {
             k: 'Quantum materials',
-            v: <>Graphene and the other two-dimensional materials, built on the honeycomb lattice, are taught in <LessonLink id="two_dimensional_materials" />, part of QTM 09 Introduction to Quantum Materials.</>,
+            v: <>Graphene and the other two-dimensional materials, built on the honeycomb lattice, are taught in <LessonLink id="two_dimensional_materials" />, part of the Quantum Materials course.</>,
           },
           {
             k: 'Further reading',

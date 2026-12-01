@@ -1,0 +1,103 @@
+/* Shelf: the labs on Learn and the tools on Projects. */
+.shelf {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-strong);
+}
+
+.shelf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.shelf-title {
+  margin: 0;
+  font-family: var(--font-bill);
+  font-size: var(--bill-3);
+  font-weight: 400;
+  letter-spacing: var(--bill-tracking);
+  color: var(--text-primary);
+}
+
+.shelf-blurb {
+  margin: 0.35rem 0 0;
+  max-width: 60ch;
+  color: var(--text-secondary);
+}
+
+.shelf-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.shelf-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 1rem;
+}
+
+.shelf-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  height: 100%;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: border-color 0.18s ease;
+}
+
+.shelf-card:hover { border-color: var(--accent); }
+
+.shelf-card:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 3px;
+}
+
+.shelf-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+}
+
+.shelf-tag {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+}
+
+.shelf-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: var(--text-2xs);
+}
+
+.shelf-name {
+  font-family: var(--font-bill);
+  font-size: var(--bill-4);
+  letter-spacing: var(--bill-tracking);
+}
+
+.shelf-summary {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}

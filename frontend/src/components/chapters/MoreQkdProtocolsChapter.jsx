@@ -128,7 +128,7 @@ export default function MoreQkdProtocolsChapter({ page = 0 }) {
             so she raises the QBER.
           </p>
           <p>
-            Three protocols in the AICTE syllabus change this recipe.
+            Three more protocols change this recipe.
           </p>
           <ul>
             <li>

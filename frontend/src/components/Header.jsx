@@ -1,10 +1,11 @@
 import { useState, useRef, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Menu, X, LogOut, LayoutDashboard, Settings, ShieldCheck } from 'lucide-react'
+import { Coins, Menu, X, LogOut, LayoutDashboard, Settings, ShieldCheck } from 'lucide-react'
 import { BRAND_NAME, PRODUCT_NAME } from '../lib/branding.js'
 import { tabsFor, activeTab } from '../lib/nav.js'
 import { getDueCount, loadDueCount, subscribeDueCount } from '../lib/reviewDue.js'
 import { openReview } from '../lib/reviewDialog.js'
+import { getCredits, onCreditsChanged } from '../lib/credits.js'
 import ThemeToggle from './ThemeToggle.jsx'
 
 /**
@@ -36,6 +37,62 @@ function DueCount({ userId }) {
       <span>due</span>
       <span className="sr-only"> today</span>
     </button>
+  )
+}
+
+/**
+ * The credit balance, linking to /credits. Hidden until it is known: a failed
+ * read is not "0 credits" (the credits.js policy). Re-read when the tab
+ * regains focus, when the page says credits moved, and at most once a minute
+ * on navigation, since running code or the tutor can spend them.
+ */
+const CREDITS_REFRESH_MS = 60_000
+
+function CreditBalance({ userId, pathname }) {
+  // Keyed by account, so a sign-out and in never shows the last one's number.
+  const [held, setHeld] = useState({ uid: null, balance: null })
+  const last = useRef(0)
+  const reload = useRef(null)
+
+  useEffect(() => {
+    last.current = 0
+    if (!userId) return undefined
+    let alive = true
+    const load = () => {
+      last.current = Date.now()
+      getCredits()
+        .then((c) => {
+          if (alive && typeof c?.balance === 'number') setHeld({ uid: userId, balance: c.balance })
+        })
+        .catch(() => {})
+    }
+    load()
+    const offChange = onCreditsChanged(load)
+    window.addEventListener('focus', load)
+    reload.current = () => { if (Date.now() - last.current > CREDITS_REFRESH_MS) load() }
+    return () => {
+      alive = false
+      offChange()
+      window.removeEventListener('focus', load)
+      reload.current = null
+    }
+  }, [userId])
+
+  useEffect(() => { reload.current?.() }, [pathname])
+
+  const balance = held.uid === userId ? held.balance : null
+  if (!userId || balance === null) return null
+  const text = balance.toLocaleString('en-IN')
+  return (
+    <Link
+      to="/credits"
+      className="app-topbar-credits"
+      aria-label={`${text} ${balance === 1 ? 'credit' : 'credits'}`}
+    >
+      <Coins size={16} aria-hidden="true" />
+      <b>{text}</b>
+      <span className="app-topbar-credits-word">credits</span>
+    </Link>
   )
 }
 
@@ -197,6 +254,7 @@ export default function Header({
 
         <div className="app-topbar-actions">
           <DueCount userId={user?.id} />
+          <CreditBalance userId={user?.id} pathname={location.pathname} />
           <ThemeToggle />
 
           {user ? (

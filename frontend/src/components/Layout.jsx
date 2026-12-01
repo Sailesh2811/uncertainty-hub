@@ -396,6 +396,7 @@ export default function Layout() {
               <Suspense
                 fallback={
                   <div className="route-fallback" role="status" aria-busy="true">
+                    <div className="route-progress" aria-hidden="true" />
                     <span className="sr-only">Loading the page</span>
                     <div className="skeleton-line skeleton-title-short" />
                     <div className="skeleton-line skeleton-text" />

@@ -87,7 +87,7 @@ describe('OptimisationApplicationsChapter', () => {
     expect(seen).toEqual([1, 2, 3, 4, 5, 6, 7])
   }, 60000)
 
-  it('puts the cover first and the exit, ending the elective on its capstone, on the practice page', () => {
+  it('puts the cover first and the exit, ending the course on its capstone, on the practice page', () => {
     const pages = chapterPagesFor(LESSON)
     const first = render(<OptimisationApplicationsChapter page={0} />)
     expect(first.container.textContent).toContain(lessonPlace(LESSON))
@@ -96,7 +96,7 @@ describe('OptimisationApplicationsChapter', () => {
 
     const last = render(<OptimisationApplicationsChapter page={pages.length - 1} />)
     expect(last.container.textContent).toContain('Where this leaves you')
-    expect(last.container.textContent).toContain('so does the Optimization Problems elective')
+    expect(last.container.textContent).toContain('so does the Optimization Problems course')
     expect(last.container.querySelector('a[href="/projects/portfolio-optimization-quantum-finance"]')).not.toBeNull()
     expect(last.container.querySelector('a[href="/lesson/qaoa"]')).not.toBeNull()
     expect(last.container.textContent).toContain('Further reading')

@@ -197,15 +197,26 @@ function build() {
 
 const sha256 = (s) => createHash('sha256').update(s, 'utf-8').digest('hex')
 
+// The checksum is taken over the file with its line endings normalised to LF.
+// Git's core.autocrlf rewrites a checkout's endings per machine, so the same
+// committed file hashed differently on two machines (or on one machine before
+// and after a re-checkout) and read as "edited since it was applied" when
+// nothing in the SQL had changed. Rows recorded before this rule hold the hash
+// of whatever bytes were on disk at the time, so a ledger row also matches on
+// the raw-byte hash (`rawChecksum`); new rows record the normalised one.
+const normalise = (s) => s.replace(/\r\n?/g, '\n')
+
 function localMigrations() {
   return readdirSync(MIGRATIONS)
     .filter((f) => f.endsWith('.sql'))
     .sort() // zero-padded numeric prefixes, so lexical order is numeric order
     .map((f) => {
       const sql = readFileSync(join(MIGRATIONS, f), 'utf-8')
-      return { filename: f, sql, checksum: sha256(sql) }
+      return { filename: f, sql, checksum: sha256(normalise(sql)), rawChecksum: sha256(sql) }
     })
 }
+
+const recorded = (row, m) => row.checksum === m.checksum || row.checksum === m.rawChecksum
 
 async function appliedMigrations() {
   await db.run(LEDGER_DDL)
@@ -249,7 +260,7 @@ async function status() {
     if (!row) {
       pending++
       console.log(`  pending   ${m.filename}`)
-    } else if (row.checksum !== m.checksum) {
+    } else if (!recorded(row, m)) {
       problems++
       console.log(`  CHANGED   ${m.filename}   (applied ${row.appliedAt})`)
     } else {
@@ -269,7 +280,7 @@ async function status() {
 function refuseOnDrift(local, applied) {
   const changed = local.filter((m) => {
     const row = applied.get(m.filename)
-    return row && row.checksum !== m.checksum
+    return row && !recorded(row, m)
   })
   if (!changed.length) return
   die(

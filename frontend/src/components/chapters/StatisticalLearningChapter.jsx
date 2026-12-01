@@ -197,7 +197,7 @@ export default function StatisticalLearningChapter({ page = 0 }) {
         index={2}
         eyebrow="Fitting a line"
         title="Least squares by formula, and by walking downhill"
-        lede="The best line has a closed form. Gradient descent finds the same line by many small steps, and it is the method that scales to every model in this elective."
+        lede="The best line has a closed form. Gradient descent finds the same line by many small steps, and it is the method that scales to every model in this course."
       >
         <Split>
         <Prose>

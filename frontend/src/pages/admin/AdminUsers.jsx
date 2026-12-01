@@ -153,6 +153,7 @@ export default function AdminUsers() {
                 <tr>
                   <th>Account</th>
                   <th>Role</th>
+                  <th>Plan</th>
                   <th className="admin-col-right">Lessons</th>
                   <th className="admin-col-right">Projects</th>
                   <th className="admin-col-right">XP</th>
@@ -182,6 +183,9 @@ export default function AdminUsers() {
                       : user.role === 'admin'
                         ? <Pill tone="accent">admin</Pill>
                         : <Pill>learner</Pill>}
+                  </td>
+                  <td>
+                    {user.plan === 'pro' ? <Pill tone="accent">pro</Pill> : <Pill>free</Pill>}
                   </td>
                   <td className="admin-col-right">{count(user.lessons_completed)}</td>
                   <td className="admin-col-right">{count(user.projects_completed)}</td>

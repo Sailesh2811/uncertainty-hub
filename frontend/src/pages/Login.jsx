@@ -22,6 +22,7 @@ import {
 } from '../lib/passwordPolicy.js'
 import { BRAND_NAME, PRODUCT_NAME, TAGLINE } from '../lib/branding.js'
 import './auth.css'
+import QubitLoader from '../components/ui/QubitLoader'
 
 function GoogleIcon() {
   return (
@@ -458,7 +459,7 @@ export default function Login() {
         <div className="auth-shell auth-shell--solo">
           <main className="auth-card auth-card--checking" aria-busy="true">
             <h1 className="sr-only">Sign in</h1>
-            <Loader2 size={22} className="spin" aria-hidden="true" />
+            <QubitLoader size="lg" />
             <p className="auth-subtitle" role="status">Checking your session…</p>
           </main>
         </div>
