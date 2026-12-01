@@ -509,6 +509,13 @@
   padding: var(--space-md) var(--space-sm);
 }
 
+/* Non-chapter lessons have no sticky lesson bar, so the Contents jump menu
+   gets its own small bar at the top left. */
+.lesson-contents-bar {
+  display: flex;
+  margin-bottom: var(--space-sm);
+}
+
 /* Section running heads ("Lab", "Knowledge check") are labels, not
    categories, so they take the muted ink rather than a per-section hue. */
 .lesson-container .section-intro-label {

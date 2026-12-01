@@ -32,7 +32,7 @@ import { LESSON_TITLES } from '../../lib/lessons.js'
  * part label truncates rather than wrapping, because a sticky bar that grew
  * a row mid-scroll would push the text under it.
  */
-export default function ChapterPageNav({ lessonId, pages, index }) {
+export default function ChapterPageNav({ lessonId, pages, index, leading = null }) {
   const fillRef = useRef(null)
   const [part, setPart] = useState(null)
 
@@ -104,6 +104,7 @@ export default function ChapterPageNav({ lessonId, pages, index }) {
 
   return (
     <nav className="lesson-bar" aria-label="Where you are">
+      {leading && <div className="lesson-bar-leading">{leading}</div>}
       <div className="lesson-bar-row">
         <p className="lesson-bar-where">
           {course && (
