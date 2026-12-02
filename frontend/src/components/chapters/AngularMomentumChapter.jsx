@@ -153,10 +153,10 @@ export default function AngularMomentumChapter({ page = 0 }) {
           </p>
           <p>
             Before you touch the slider, guess whether doing the two turns in
-            the other order lands the arrow in the same place. Move the angle a
-            slider to 90° and read the Gap: 1.414, a quarter turn apart. Slide
-            it down to 10° and the Gap drops below 0.006. Small turns almost
-            commute; the commutator is the leftover.
+            the other order lands the arrow in the same place. The figure opens
+            at 90°: the Gap reads 1.414, a quarter turn apart. Slide it down
+            to 10° and the Gap drops below 0.006. Small turns almost commute;
+            the commutator is the leftover.
           </p>
         </Prose>
 
@@ -252,7 +252,7 @@ export default function AngularMomentumChapter({ page = 0 }) {
           </p>
           <MathText value="J_x = \frac{\hbar}{\sqrt 2}\begin{pmatrix}0&1&0\\1&0&1\\0&1&0\end{pmatrix},\qquad J_z = \hbar\begin{pmatrix}1&0&0\\0&0&0\\0&0&-1\end{pmatrix}" display />
           <p>
-            Choose j = 1 in the figure and predict whether the vector can point
+            The figure starts at j = 1. Predict whether the vector can point
             straight along z. The readout shows |J| = 1.414 ħ but a smallest
             angle to z of 45.0°, so it always leans. Switch to j = 3/2 and that
             angle drops to 39.2°; it keeps shrinking as j grows.
@@ -432,10 +432,10 @@ export default function AngularMomentumChapter({ page = 0 }) {
             whatever the hardware.
           </p>
           <p>
-            Set θ = 90° and predict the chance Sz reads up. The readout gives
-            both amplitudes 0.707 and P(Sz = +ħ/2) = 0.500: on the equator the
-            spin is a fair coin along z. Tilt θ toward 0° and watch that chance
-            climb toward 1.
+            With the figure at θ = 90°, predict the chance Sz reads up. The
+            readout gives both amplitudes 0.707 and P(Sz = +ħ/2) = 0.500: on
+            the equator the spin is a fair coin along z. Tilt θ toward 0° and
+            watch that chance climb toward 1.
           </p>
         </Prose>
 
@@ -523,8 +523,8 @@ export default function AngularMomentumChapter({ page = 0 }) {
             commutator [Sx, Sz] ≠ 0 seen in a beam of atoms.
           </p>
           <p>
-            Set α = 90° and keep the third magnet on, and predict whether that
-            third magnet along z still splits the beam. The readout shows 0.500
+            With α at 90° and the third magnet on, predict whether that third
+            magnet along z still splits the beam. The readout shows 0.500
             through the second magnet, then 0.250 up and 0.250 down: the middle
             measurement erased the original z value.
           </p>
@@ -707,10 +707,10 @@ export default function AngularMomentumChapter({ page = 0 }) {
             every classical explanation.
           </p>
           <p>
-            Choose the ↑↓ state and predict whether its total spin is definitely
-            1, definitely 0, or neither. The readout splits it 0.500 and 0.500
-            with ⟨S²⟩ = 1.000 ħ²: a product state is half triplet, half singlet.
-            Switch to ↑↑ and the triplet share jumps to 1.000.
+            The figure opens on the ↑↓ state. Predict whether its total spin is
+            definitely 1, definitely 0, or neither. The readout splits it 0.500
+            and 0.500 with ⟨S²⟩ = 1.000 ħ²: a product state is half triplet,
+            half singlet. Switch to ↑↑ and the triplet share jumps to 1.000.
           </p>
         </Prose>
 

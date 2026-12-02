@@ -1,0 +1,210 @@
+/* ═══════════════════════════════════════════════════════════
+   Contents drawer — a three-line toggle that opens a jump menu.
+
+   Shared by the curriculum menu carried inside a lesson (and anywhere
+   else that wants the same control). The Learn and Projects list pages
+   keep their own copies of these styles under their own class names; this
+   file is the standalone version so a route can pull in the drawer without
+   dragging a whole page's stylesheet.
+═══════════════════════════════════════════════════════════ */
+
+.cd-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 1rem;
+  font-family: var(--font-bill);
+  font-size: var(--bill-6);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.cd-toggle svg { color: var(--accent-strong); }
+
+.cd-toggle:hover {
+  color: var(--accent-strong);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-card));
+}
+
+.cd-toggle:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+/* The drawer is portalled to <body>, over the whole viewport. */
+.cd-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: color-mix(in srgb, #000 55%, transparent);
+  display: flex;
+  animation: cd-fade 0.18s ease;
+}
+
+@keyframes cd-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.cd-drawer {
+  width: min(20rem, 85vw);
+  height: 100%;
+  background: var(--bg-card);
+  border-right: 1px solid color-mix(in srgb, var(--border-strong) 70%, transparent);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  animation: cd-in 0.2s ease;
+}
+
+@keyframes cd-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+.cd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border-strong) 70%, transparent);
+}
+
+.cd-cap {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.cd-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--text-secondary);
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+.cd-close:hover {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+}
+
+.cd-close:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.cd-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1.1rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.cd-group { display: flex; flex-direction: column; }
+
+.cd-section {
+  text-align: left;
+  font-family: var(--font-bill);
+  font-size: var(--bill-6);
+  font-weight: 600;
+  letter-spacing: var(--bill-tracking);
+  color: var(--text-primary);
+  background: none;
+  border: 0;
+  padding: 0.15rem 0 0.5rem;
+  cursor: pointer;
+  transition: color 0.16s ease;
+}
+
+.cd-section:hover { color: var(--accent-strong); }
+
+.cd-section:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.cd-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border-left: 1px solid color-mix(in srgb, var(--border-strong) 70%, transparent);
+}
+
+.cd-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  width: 100%;
+  text-align: left;
+  text-decoration: none;
+  padding: 0.35rem 0.4rem 0.35rem 0.7rem;
+  margin-left: -1px;
+  border: 0;
+  border-left: 2px solid transparent;
+  background: none;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.cd-item:hover {
+  color: var(--text-primary);
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.cd-item.is-current {
+  color: var(--text-primary);
+  border-left-color: var(--accent);
+  font-weight: 600;
+}
+
+.cd-item:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: -2px;
+}
+
+.cd-code {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+  min-width: 3.9rem;
+}
+
+.cd-item:hover .cd-code,
+.cd-item.is-current .cd-code { color: var(--accent-strong); }
+
+.cd-name {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: 1.3;
+}
+
+.cd-item.is-institution { opacity: 0.8; }

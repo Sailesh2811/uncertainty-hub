@@ -45,7 +45,7 @@ export default function SurfaceDistance() {
 
       <dl className="fig12-readout">
         <div>
-          <dt>Data qubits, n = d^2</dt>
+          <dt>Data qubits, n = d²</dt>
           <dd className="is-key">{stats.n}</dd>
         </div>
         <div>

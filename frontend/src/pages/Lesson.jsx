@@ -19,6 +19,7 @@ import Paywall from '../components/Paywall.jsx'
 import { hasChapter } from '../components/chapters/chapterRegistry.js'
 import ChapterOutlet from '../components/chapters/ChapterOutlet.jsx'
 import ChapterPageNav from '../components/chapters/ChapterPageNav.jsx'
+import CurriculumContents from '../components/CurriculumContents.jsx'
 import { recordLastRead } from '../lib/lastRead.js'
 import { chapterPagesFor, chapterPageIndex, chapterPagePath } from '../components/chapters/chapterPages.js'
 import '../components/circuit/circuit.css'
@@ -314,6 +315,12 @@ export default function Lesson() {
 
   return (
     <div className="lesson-container" data-level={data?.level} style={lessonTrackStyle}>
+      {!isChapter && (
+        <div className="lesson-contents-bar">
+          <CurriculumContents currentId={id} />
+        </div>
+      )}
+
       {error && !isChapter && (
         <>
           <h1 className="sr-only">{lessonCtx?.lesson.label || 'Lesson'}</h1>
@@ -333,7 +340,12 @@ export default function Lesson() {
             /* The chapter carries its own cover and section rail; the lab
                and the check follow it on the practice page. */
             <>
-              <ChapterPageNav lessonId={id} pages={chapterPages} index={pageIndex} />
+              <ChapterPageNav
+                lessonId={id}
+                pages={chapterPages}
+                index={pageIndex}
+                leading={<CurriculumContents currentId={id} />}
+              />
               <ChapterOutlet
                 lessonId={id}
                 page={pageIndex}

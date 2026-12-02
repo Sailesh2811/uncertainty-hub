@@ -291,7 +291,7 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
         id="part-decoherence"
         index={3}
         eyebrow="Decoherence"
-        title="Many small records, an exponential loss, and a preferred basis"
+        title="An exponential loss and pointer states"
         lede="A real environment is not one qubit but many parts, each learning a little. What does that do to a superposition?"
       >
         <Split>
@@ -640,7 +640,7 @@ export default function OpenQuantumSystemsChapter({ page = 0 }) {
         id="part-steady-state"
         index={7}
         eyebrow="Driven and damped"
-        title="A drive pumps, the environment drains, and the qubit settles"
+        title="The driven, damped qubit"
         lede="Drive a decaying qubit on and on: where does it end up? It oscillates, but the oscillation dies away into a steady state."
       >
         <Split>

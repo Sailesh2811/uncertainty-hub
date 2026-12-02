@@ -8,7 +8,6 @@ import { opensProject, useEntitlements } from '../lib/entitlements.js'
 import ContentSearch from '../components/ContentSearch.jsx'
 import { tokenize, matches, resultLabel } from '../lib/contentSearch.js'
 import Shelf from '../components/Shelf.jsx'
-import FilterChips from '../components/FilterChips.jsx'
 import { TOOLS } from '../lib/tools.js'
 import './Projects.css'
 
@@ -594,6 +593,59 @@ function Part({ level, rows, ent, visible }) {
   )
 }
 
+/**
+ * A persistent left rail of the whole schedule: each level, the projects under
+ * it and the tools. A level title reveals the page and scrolls to it; a project
+ * links straight to its workspace.
+ */
+function ProjectsSidebar({ onReveal }) {
+  const go = (id) => {
+    onReveal()
+    requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+  }
+  return (
+    <aside className="practicals-sidebar" aria-label="On this page">
+      <p className="practicals-sidebar-cap">On this page</p>
+      <nav className="practicals-sidebar-nav">
+        {LEVELS.map((level) => (
+          <div key={level.key} className="practicals-sidebar-group">
+            <button type="button" className="practicals-sidebar-section" onClick={() => go(`level-${level.key}`)} aria-label={`Jump to ${level.label}`}>
+              <span className="practicals-sidebar-level">Level {level.level}</span>
+              {level.label}
+            </button>
+            <ul className="practicals-sidebar-list">
+              {level.projects.map((project, i) => (
+                <li key={project.slug}>
+                  <Link className="practicals-sidebar-item" to={`/projects/${project.slug}`}>
+                    <span className="practicals-sidebar-num">{level.level}.{String(i + 1).padStart(2, '0')}</span>
+                    <span className="practicals-sidebar-name">{project.title}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <div className="practicals-sidebar-group">
+          <button type="button" className="practicals-sidebar-section" onClick={() => go('projects-tools')} aria-label="Jump to tools">
+            Tools
+          </button>
+          <ul className="practicals-sidebar-list">
+            {TOOLS.map((tool) => (
+              <li key={tool.key}>
+                <Link className="practicals-sidebar-item" to={tool.path}>
+                  <span className="practicals-sidebar-name">{tool.name}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
+    </aside>
+  )
+}
+
 export default function Projects() {
   const user = useSessionUser()
   const progress = useProjectState(Boolean(user?.id))
@@ -601,9 +653,6 @@ export default function Projects() {
   const { ent } = useEntitlements(user)
   const next = nextProject(progress, ent)
   const [query, setQuery] = useState('')
-  // 'all', a level key, or 'tools'.
-  const [show, setShow] = useState('all')
-  const levelOn = (key) => show === 'all' || show === key
 
   // One pass over the roster per keystroke: each level keeps its own filtered
   // list so the page can still show the schedule's shape, and a level with no
@@ -637,18 +686,6 @@ export default function Projects() {
           </p>
         </div>
 
-        <FilterChips
-          className="practicals-filter"
-          label="Show part of the page"
-          value={show}
-          onChange={setShow}
-          options={[
-            { key: 'all', label: 'All' },
-            ...LEVELS.map((level) => ({ key: level.key, label: level.label, count: level.projects.length })),
-            { key: 'tools', label: 'Tools', count: TOOLS.length },
-          ]}
-        />
-
         <ContentSearch
           className="practicals-search"
           value={query}
@@ -659,12 +696,16 @@ export default function Projects() {
         />
       </header>
 
+      <div className="practicals-shell">
+        <ProjectsSidebar />
+
+        <div className="practicals-main">
       {/* ── What next: the one primary action on the page ── */}
       <NextProject next={next} />
 
       {/* ── The schedule ── */}
       <div className="practicals-parts">
-        {LEVELS.filter((level) => levelOn(level.key)).map((level) => (
+        {LEVELS.map((level) => (
           <Part
             key={level.key}
             level={level}
@@ -675,7 +716,7 @@ export default function Projects() {
         ))}
       </div>
 
-      {filtered && show !== 'tools' && LEVELS.every((l) => !levelOn(l.key) || !filtered.byLevel.get(l.key).length) ? (
+      {filtered && LEVELS.every((l) => !filtered.byLevel.get(l.key).length) ? (
         <div className="practicals-empty">
           <p className="practicals-empty-line">No project matches that.</p>
           <button type="button" className="practicals-empty-clear" onClick={() => setQuery('')}>
@@ -685,22 +726,20 @@ export default function Projects() {
       ) : null}
 
       {/* ── Tools (their own tab until 2026-11-06) ── */}
-      {(show === 'all' || show === 'tools') && (
-        <Shelf
-          id="projects-tools"
-          title="Tools"
-          blurb="Build circuits, write up what you find and run real Python and Qiskit, inside a project or on their own."
-          items={TOOLS.map((tool) => ({
-            key: tool.key,
-            to: tool.path,
-            name: tool.name,
-            tag: tool.tag,
-            summary: tool.summary,
-            icon: tool.icon,
-          }))}
-          more={{ to: '/tools', label: 'More about the tools' }}
-        />
-      )}
+      <Shelf
+        id="projects-tools"
+        title="Tools"
+        blurb="Build circuits, write up what you find and run real Python and Qiskit, inside a project or on their own."
+        items={TOOLS.map((tool) => ({
+          key: tool.key,
+          to: tool.path,
+          name: tool.name,
+          tag: tool.tag,
+          summary: tool.summary,
+          icon: tool.icon,
+        }))}
+        more={{ to: '/tools', label: 'More about the tools' }}
+      />
 
       {/* ── How to work through them ── */}
       <section className="practicals-colophon" aria-labelledby="practicals-colophon-title">
@@ -728,6 +767,8 @@ export default function Projects() {
           </li>
         </ol>
       </section>
+        </div>
+      </div>
     </div>
   )
 }

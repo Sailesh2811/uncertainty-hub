@@ -351,7 +351,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
 
         <SelfCheck
           question="Which entries of ρ does a Z measurement depend on, and which does an X measurement need?"
-          answer="A Z measurement gives P(0) = ρ₀₀ and P(1) = ρ₁₁, the populations only. An X measurement gives (1/2)(1 + ρ₀₁ + ρ₁₀), so it needs the real part of the coherence. That is why a phase change is invisible in Z and visible in X, as the Noise Model lesson found."
+          answer={<>A Z measurement gives P(0) = ρ₀₀ and P(1) = ρ₁₁, the populations only. An X measurement gives (1/2)(1 + ρ₀₁ + ρ₁₀), so it needs the real part of the coherence. That is why a phase change is invisible in Z and visible in X, as the <LessonLink id="noise_model" /> lesson found.</>}
         />
       </Part>
       )}
@@ -468,8 +468,8 @@ export default function DensityMatricesChapter({ page = 0 }) {
           </p>
           <MathText value="\rho \;=\; \tfrac{1}{2}\big(I + x X + y Y + z Z\big) \;=\; \tfrac{1}{2}\begin{pmatrix} 1 + z & x - i y \\ x + i y & 1 - z \end{pmatrix}" display />
           <p>
-            Here (x, y, z) is the Bloch vector r, the same vector the Noise
-            Model lesson used. Each component is an expectation value: x = Tr(ρX), the
+            Here (x, y, z) is the Bloch vector r, the same vector the{' '}
+            <LessonLink id="noise_model" /> lesson used. Each component is an expectation value: x = Tr(ρX), the
             average of the +1 and minus 1 outcomes of an X measurement, and
             likewise for y and z.
           </p>
@@ -482,7 +482,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
           <p>
             The purity Tr ρ² (the trace of the matrix product ρρ) measures how
             mixed a state is. For one qubit it works out to (1 + |r|²)/2, which
-            is the purity the Noise Model lesson read off the Bloch length. It is 1 on the
+            is the purity the <LessonLink id="noise_model" /> lesson read off the Bloch length. It is 1 on the
             sphere and 1/2 at the centre.
           </p>
           <p>
@@ -631,7 +631,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
         index={7}
         eyebrow="Half of a pair"
         title="The state of one qubit is a partial trace"
-        lede="The Entanglement lesson said half of a Bell pair has no state of its own. With a density matrix it does have one, so what is it? The most mixed state there is."
+        lede={<>The <LessonLink id="entanglement" /> lesson said half of a Bell pair has no state of its own. With a density matrix it does have one, so what is it? The most mixed state there is.</>}
       >
         <Split>
         <Prose>
@@ -703,7 +703,7 @@ export default function DensityMatricesChapter({ page = 0 }) {
 
         <SelfCheck
           question="Why can nothing done to qubit B alone change the statistics of measurements on A?"
-          answer={<>An operation on B alone acts only on B's digits: a gate on B, or a measurement of B whose result A's holder never hears. The partial trace sums B's digits away, and that sum comes out the same after any such operation, so ρ<sub>A</sub> does not change. Every prediction for A comes from ρ<sub>A</sub>, so A's statistics cannot change. This is the no-signalling result of the Entanglement lesson, written as a formula.</>}
+          answer={<>An operation on B alone acts only on B's digits: a gate on B, or a measurement of B whose result A's holder never hears. The partial trace sums B's digits away, and that sum comes out the same after any such operation, so ρ<sub>A</sub> does not change. Every prediction for A comes from ρ<sub>A</sub>, so A's statistics cannot change. This is the no-signalling result of the <LessonLink id="entanglement" /> lesson, written as a formula.</>}
         />
       </Part>
       )}
