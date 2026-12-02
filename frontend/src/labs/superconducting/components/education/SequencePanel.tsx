@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { exploration, useExploration } from "@lab-sc/systems/ExplorationStore";
 import { sequence as findSequence } from "@lab-sc/data/sequences";
 import type { SequenceDirector } from "@lab-sc/systems/SequenceDirector";
+import { narrator } from "@lab-sc/systems/narration";
 
 /**
  * The guided-experience surface.
@@ -26,7 +27,10 @@ export function SequencePanel({ director }: { director: SequenceDirector | null 
   const dwellMs = useExploration((s) => s.dwellMs);
   const [busy, setBusy] = useState(false);
 
+  const voiceOn = useSyncExternalStore(narrator.subscribe, () => narrator.on);
   const active = findSequence(sequenceId);
+  // The control is offered only where there is something to hear.
+  const narrated = useMemo(() => (active ? narrator.has(active.id, active.steps) : false), [active]);
   const step = active?.steps[stepIndex];
 
   // Arrow keys drive the sequence when one is running, and Space plays and
@@ -144,6 +148,21 @@ export function SequencePanel({ director }: { director: SequenceDirector | null 
           </span>
           {autoplay ? "Pause" : last ? "Replay" : "Auto play"}
         </button>
+        {narrated ? (
+          <button
+            type="button"
+            className="tool voice"
+            aria-pressed={voiceOn}
+            onClick={() => {
+              narrator.setOn(!voiceOn);
+              // Switched on part way through a step taken by hand: read it now.
+              if (!voiceOn && !autoplay) narrator.speak(active.id, step);
+            }}
+            title={voiceOn ? "Stop reading the steps aloud" : "Read the steps aloud"}
+          >
+            Voice
+          </button>
+        ) : null}
         {/* Not a live region: "Travelling", "Arriving" would be spoken on
             every move. The step itself is announced by the App's status. */}
         <span className="seq-hint">

@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { exploration, useExploration } from "@lab-ti/systems/ExplorationStore";
 import { sequence as findSequence } from "@lab-ti/data/sequences";
 import type { SequenceDirector } from "@lab-ti/systems/SequenceDirector";
+import { narrator } from "@lab-ti/systems/narration";
 import { getController } from "@lab-ti/systems/controllerRef";
 
 /**
@@ -28,7 +29,10 @@ export function SequencePanel({ director }: { director: SequenceDirector | null 
   const [busy, setBusy] = useState(false);
 
   const simTab = useExploration((s) => s.simTab);
+  const voiceOn = useSyncExternalStore(narrator.subscribe, () => narrator.on);
   const active = findSequence(sequenceId);
+  // The control is offered only where there is something to hear.
+  const narrated = useMemo(() => (active ? narrator.has(active.id, active.steps) : false), [active]);
 
   // The caption and the toolbar above it cover the bottom of the canvas, so
   // the view is shifted up to centre the model in what is left. The
@@ -169,6 +173,21 @@ export function SequencePanel({ director }: { director: SequenceDirector | null 
           </span>
           {autoplay ? "Pause" : last ? "Replay" : "Auto play"}
         </button>
+        {narrated ? (
+          <button
+            type="button"
+            className="tool voice"
+            aria-pressed={voiceOn}
+            onClick={() => {
+              narrator.setOn(!voiceOn);
+              // Switched on part way through a step taken by hand: read it now.
+              if (!voiceOn && !autoplay) narrator.speak(active.id, step);
+            }}
+            title={voiceOn ? "Stop reading the steps aloud" : "Read the steps aloud"}
+          >
+            Voice
+          </button>
+        ) : null}
         {/* Not a live region: "Travelling", "Arriving" would be spoken on
             every move. The step itself is announced by the App's status. */}
         <span className="seq-hint">

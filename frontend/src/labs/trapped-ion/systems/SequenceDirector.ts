@@ -1,4 +1,5 @@
 import { exploration } from "./ExplorationStore";
+import { narrator } from "./narration";
 import { sequence as findSequence, type Sequence, type Step } from "@lab-ti/data/sequences";
 import { graph } from "./graph";
 import type { MachineController } from "./MachineController";
@@ -65,6 +66,7 @@ export class SequenceDirector {
 
   pause() {
     this.playing = false;
+    narrator.pause();
     if (this.timer) {
       clearTimeout(this.timer);
       this.timer = null;
@@ -81,6 +83,10 @@ export class SequenceDirector {
 
   /** How long a step stays on screen: time to read it, plus the camera move. */
   private dwellFor(step: Step): number {
+    // A step that is read aloud stays for as long as the reading takes,
+    // with a breath after the last word.
+    const spoken = this.active ? narrator.duration(this.active.id, step) : 0;
+    if (spoken) return Math.max(spoken + 900, step.dwellMs ?? 0);
     if (step.dwellMs) return step.dwellMs;
     const words = `${step.title} ${step.body}`.split(/\s+/).length;
     return Math.min(17000, Math.max(7500, 2600 + words * 270));
@@ -90,6 +96,7 @@ export class SequenceDirector {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
     this.dwellRemaining = 0;
+    narrator.stop();
     this.controller.viewer.setDrift(false);
     exploration.set({ dwelling: false });
   }
@@ -100,11 +107,13 @@ export class SequenceDirector {
     const dwell = this.dwellFor(step);
     this.dwellRemaining = dwell;
     exploration.set({ dwellMs: dwell, dwellEpoch: exploration.get().dwellEpoch + 1 });
+    if (this.active) narrator.speak(this.active.id, step);
     this.resumeDwell();
   }
 
   private resumeDwell() {
     this.dwellStarted = performance.now();
+    narrator.resume();
     if (this.timer) clearTimeout(this.timer);
     this.timer = setTimeout(() => void this.advance(), this.dwellRemaining);
     this.controller.viewer.setDrift(true);
@@ -226,6 +235,9 @@ export class SequenceDirector {
       this.timer = setTimeout(() => {
         if (token === this.token) this.beginDwell();
       }, 1500);
+    } else if (this.active) {
+      // Stepping by hand: the step is read as soon as it is on screen.
+      narrator.speak(this.active.id, step);
     }
     return true;
   }

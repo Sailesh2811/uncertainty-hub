@@ -10,3 +10,6 @@ backend/lab_dist/
 # Local Python virtualenv for the backend.
 venv/
 .venv/
+
+# What the voice said on the last `npm run narration`, for a read-through.
+frontend/scripts/narration/last-run.txt
