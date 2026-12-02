@@ -44,23 +44,13 @@ describe('Projects', () => {
     expect(container.querySelectorAll('h1')).toHaveLength(1)
   })
 
-  it('filters to one level or the tools, and All brings everything back', async () => {
-    const { container, getByRole } = await draw()
-    const parts = () => container.querySelectorAll('.practicals-part').length
-    const tools = () => container.querySelector('.shelf')
-    expect(tools()).not.toBeNull()
-
-    fireEvent.click(getByRole('button', { name: /^Beginner/ }))
-    expect(parts()).toBe(1)
-    expect(tools()).toBeNull()
-
-    fireEvent.click(getByRole('button', { name: /^Tools/ }))
-    expect(parts()).toBe(0)
-    expect(tools()).not.toBeNull()
-
-    fireEvent.click(getByRole('button', { name: 'All' }))
-    expect(parts()).toBe(4)
-    expect(container.querySelectorAll('.practical-card')).toHaveLength(29)
+  it('shows every level and the tools at once, with no Show filter', async () => {
+    // The Show/filter chips were removed in favour of the left contents rail,
+    // so the whole schedule is always on screen.
+    const { container, queryByRole } = await draw()
+    expect(container.querySelectorAll('.practicals-part')).toHaveLength(4)
+    expect(container.querySelector('.shelf')).not.toBeNull()
+    expect(queryByRole('button', { name: 'All' })).toBeNull()
   })
 
   it('names the paper each project reproduces by authors and year', async () => {

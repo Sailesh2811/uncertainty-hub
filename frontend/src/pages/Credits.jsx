@@ -356,7 +356,7 @@ export default function Credits() {
                   </span>
                   <h3 className="cr-card-title">{r.title}</h3>
                   <p className="cr-card-copy">{r.copy}</p>
-                  <Link to={r.to} className="cr-card-link">
+                  <Link to={r.to} className="redirect-link cr-card-link">
                     {r.cta} <ArrowRight size={14} aria-hidden="true" />
                   </Link>
                 </li>

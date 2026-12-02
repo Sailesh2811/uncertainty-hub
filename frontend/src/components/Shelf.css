@@ -29,15 +29,6 @@
   color: var(--text-secondary);
 }
 
-.shelf-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 24px;
-  color: var(--accent-strong);
-  font-weight: 600;
-}
-
 .shelf-grid {
   list-style: none;
   margin: 0;

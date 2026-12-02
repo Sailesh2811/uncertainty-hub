@@ -105,30 +105,6 @@
 /* The page's buttons are the shared .btn-* family and HomeActions; the
    page-local .lab-btn (white fill, hover lift and glow) is gone. */
 
-.about-lab .lab-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--accent-strong);
-  text-decoration: none;
-  border-bottom: 1px solid rgba(var(--accent-rgb), 0.3);
-  padding-bottom: 2px;
-  transition: border-color 0.2s ease, color 0.2s ease;
-}
-
-.about-lab .lab-link:hover {
-  color: var(--text-primary);
-  border-bottom-color: var(--accent-strong);
-}
-
-.about-lab .lab-link:focus-visible {
-  outline: 2px solid var(--accent-strong);
-  outline-offset: 3px;
-}
-
 /* ── Section heads & captions ──────────────────────────── */
 
 .about-lab .section-head { margin-bottom: 1rem; }
@@ -885,19 +861,7 @@
 
 /* The closing decision, then the company link as a quiet secondary. */
 .about-lab .lab-close-actions-placeholder { min-height: 3.5rem; }
-.about-lab .lab-close-external {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 24px;
-  margin-top: 1.25rem;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--text-secondary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.about-lab .lab-close-external:hover { color: var(--accent); }
+.about-lab .lab-close-external { margin-top: 1.25rem; }
 
 /* ── Closing band in dark mode ────────────────────────────────────────
    The footer uses --bill-night as a solid dark band on the light page,

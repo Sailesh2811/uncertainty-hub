@@ -477,7 +477,7 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
         id="part-degenerate"
         index={5}
         eyebrow="Degeneracy"
-        title="When two levels are close, solve them together"
+        title="Close levels: solve them together"
         lede="The formulas divide by energy differences, so what happens when two levels are close? They fail, and the fix is to treat the close levels exactly."
       >
         <Split>
@@ -570,7 +570,7 @@ export default function ApproximationMethodsChapter({ page = 0 }) {
         id="part-variational-principle"
         index={6}
         eyebrow="The variational principle"
-        title="No state has an average energy below the ground energy"
+        title="The trial energy is an upper bound on E₀"
         lede="The second method needs no small parameter. What keeps it honest? One inequality."
       >
         <Split>

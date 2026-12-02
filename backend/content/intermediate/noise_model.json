@@ -112,7 +112,7 @@
         "Amplitude damping"
       ],
       "answer": "Bit flip",
-      "explanation": "A bit-flip channel acts like an unwanted X error, so it changes the computational-basis population directly."
+      "explanation": "A bit-flip channel acts like an unwanted X error, so it changes the computational-basis population directly. The tempting wrong pick is amplitude damping, which also moves probability from |1⟩ to |0⟩, but damping is one-directional: it cannot take |0⟩ to |1⟩."
     },
     {
       "question": "Why can phase noise look invisible in the Z basis?",

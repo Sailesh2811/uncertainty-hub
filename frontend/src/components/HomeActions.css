@@ -49,8 +49,7 @@
   transform: translateY(1px);
 }
 
-.home-btn:focus-visible,
-.home-link:focus-visible {
+.home-btn:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
@@ -62,24 +61,6 @@
   min-width: 14ch;
 }
 
-.home-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--accent);
-  font-family: var(--font-bill);
-  font-size: 1.1875rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  text-decoration: none;
-}
-
-.home-link:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
 
 
 .home-detail {

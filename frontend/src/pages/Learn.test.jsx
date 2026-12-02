@@ -219,23 +219,14 @@ describe('Learn', () => {
     expect(container.textContent).not.toMatch(/QTM|M\.Tech|AICTE|L:T:P|[Ss]emester|[Ee]lective/)
   })
 
-  it('filters the page to one section or the labs, and All brings everything back', async () => {
-    const { container, getByRole } = await draw()
-    const titles = () => [...container.querySelectorAll('.learn-section-title')].map((h) => h.textContent)
-    const labs = () => container.querySelector('.shelf')
-    expect(labs()).not.toBeNull()
-
-    fireEvent.click(getByRole('button', { name: /^Specialisations/ }))
-    expect(titles()).toEqual(['Specialisations'])
-    expect(labs()).toBeNull()
-
-    fireEvent.click(getByRole('button', { name: /^3D labs/ }))
-    expect(titles()).toEqual([])
-    expect(labs()).not.toBeNull()
-
-    fireEvent.click(getByRole('button', { name: 'All' }))
-    expect(titles()).toEqual(['Foundations', 'Quantum technologies', 'Specialisations'])
-    expect(labs()).not.toBeNull()
+  it('shows every section and the 3D labs at once, with no Show filter', async () => {
+    // The Show/filter chips were removed in favour of the left contents rail,
+    // so the whole page is always on screen.
+    const { container, queryByRole } = await draw()
+    const titles = [...container.querySelectorAll('.learn-section-title')].map((h) => h.textContent)
+    expect(titles).toEqual(['Foundations', 'Quantum technologies', 'Specialisations'])
+    expect(container.querySelector('.shelf')).not.toBeNull()
+    expect(queryByRole('button', { name: 'All' })).toBeNull()
   })
 
   // The one place the source curriculum is named: a one-time note for

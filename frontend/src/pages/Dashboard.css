@@ -452,18 +452,6 @@
   color: var(--text-secondary);
 }
 
-.record-section-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--accent);
-  text-decoration: none;
-}
-
-.record-section-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-
 .record-sub-title {
   margin: 0 0 0.6rem;
   font-family: var(--font-bill);
@@ -655,18 +643,7 @@
   .record-lesson-state { text-align: right; }
 }
 
-.record-course-open {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  margin: 0 0 1rem 3.25rem;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--accent);
-  text-decoration: none;
-}
-
-.record-course-open:hover { text-decoration: underline; text-underline-offset: 3px; }
+.record-course-open { margin: 0 0 1rem 3.25rem; }
 
 /* ── Activity ────────────────────────────────────────────── */
 
@@ -1002,21 +979,6 @@
   text-transform: uppercase;
   color: var(--success);
 }
-
-.record-check-retry {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  font-family: var(--font-bill);
-  font-size: var(--bill-6);
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--accent);
-  text-decoration: none;
-}
-
-.record-check-retry:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ── Profile: the About panel re-dressed for the sheet ───── */
 

@@ -10,11 +10,11 @@
 const ROWS = [
   { claim: 'Error correction is a property of a code. Fault tolerance is a property of the circuits that run it.', rests: 'The fault spread figure: one X fault on a shared ancilla lands on four data qubits of a distance 3 code.' },
   { claim: 'A gadget is fault tolerant when one fault inside it leaves at most one error per code block.', rests: 'The cat state ancilla in the same figure, where each ancilla controls one CNOT and one fault reaches one data qubit.' },
-  { claim: 'Below threshold, concatenation drives the logical error rate down doubly exponentially at polylogarithmic cost.', rests: 'The recursion p_L = p_th (p / p_th)^(2^L) and the concatenation figure, with 7^L qubits per logical qubit.' },
-  { claim: 'The surface code is the default because its threshold, near 10^-2, is a hundred times higher than concatenation.', rests: 'The same recursion with p_th = 10^-4, set against hardware at about 10^-3.' },
+  { claim: 'Below threshold, concatenation drives the logical error rate down doubly exponentially at polylogarithmic cost.', rests: 'The concatenation recursion and figure, with 7 to the power L qubits per logical qubit.' },
+  { claim: 'The surface code is the default because its threshold, near 10⁻², is a hundred times higher than concatenation.', rests: 'The same recursion with a threshold of 10⁻⁴, set against hardware at about 10⁻³.' },
   { claim: 'No code has a transversal universal gate set, so some gate is always built another way.', rests: 'The Eastin-Knill theorem, and the transversal gate table: Steane lacks T, Reed-Muller lacks H.' },
-  { claim: 'Magic state distillation turns 15 states with error p into one with error 35 p^3, using only Clifford gates.', rests: 'The distillation figure, including the fixed point near 0.169 above which rounds make things worse.' },
-  { claim: 'A computation spends two budgets: about 2d^2 physical qubits per logical qubit, and about d code cycles per non-Clifford gate.', rests: 'The resource table, which reproduces the published code distance of 27 for RSA-2048 from logical counts alone.' },
+  { claim: 'Magic state distillation turns 15 states with error p into one with error 35p³, using only Clifford gates.', rests: 'The distillation figure, including the fixed point near 0.169 above which rounds make things worse.' },
+  { claim: 'A computation spends two budgets: about 2d² physical qubits per logical qubit, and about d code cycles per non-Clifford gate.', rests: 'The resource table, which reproduces the published code distance of 27 for RSA-2048 from logical counts alone.' },
 ]
 
 export default function FtClaimsTable() {

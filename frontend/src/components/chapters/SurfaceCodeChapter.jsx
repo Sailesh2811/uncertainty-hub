@@ -81,7 +81,7 @@ const RECAP = [
   { claim: 'A decoder guesses the error from the syndrome, and can guess wrong.', basis: 'Part 04: two errors can light the same checks as a different pair.' },
   { claim: 'A logical operator is a string across the patch.', basis: 'Part 05: a row of X or a column of Z commutes with all eight checks.' },
   { claim: 'Distance d uses d squared data qubits and corrects floor((d-1)/2) errors.', basis: 'Part 06: the counting for the rotated layout.' },
-  { claim: 'A bigger patch helps only below the threshold error rate.', basis: 'Part 07: p over p_th is raised to a power that grows with d.' },
+  { claim: 'A bigger patch helps only below the threshold error rate.', basis: 'Part 07: p over the threshold is raised to a power that grows with d.' },
 ]
 
 const RECORD = [
@@ -538,8 +538,8 @@ export default function SurfaceCodeChapter({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            A rotated surface code of distance d uses d^2 data qubits and
-            d^2 - 1 ancillas, one fewer than the data qubits because the code
+            A rotated surface code of distance d uses d² data qubits and
+            d² − 1 ancillas, one fewer than the data qubits because the code
             protects a single logical qubit and the count of independent
             checks is always one less than the number of physical qubits for
             k = 1.
@@ -576,15 +576,15 @@ export default function SurfaceCodeChapter({ page = 0 }) {
 
         <Row>
         <Takeaway>
-          A distance d patch uses d^2 data qubits and corrects up to
-          floor((d-1)/2) errors anywhere on it. Qubit count grows as the
+          A distance d patch uses d² data qubits and corrects up to
+          floor((d − 1)/2) errors anywhere on it. Qubit count grows as the
           square of distance; tolerated errors grow only linearly with it.
           This is a cost paid regardless of how good the hardware is.
         </Takeaway>
 
         <Trap
           claim="Doubling the qubits roughly doubles the errors a code can survive."
-          truth="Doubling the qubits means the distance grows by about the square root of 2, since n = d^2, and tolerated errors grows with distance, not with qubit count directly. The figure's own numbers show tolerance climbing far slower than the qubit count spent on it."
+          truth="Doubling the qubits means the distance grows by about the square root of 2, since n = d², and tolerated errors grows with distance, not with qubit count directly. The figure's own numbers show tolerance climbing far slower than the qubit count spent on it."
         />
         </Row>
 
@@ -612,15 +612,15 @@ export default function SurfaceCodeChapter({ page = 0 }) {
             encoding lowers the error rate, and each extra level of nesting
             squares it again. A surface code follows the same shape, with
             distance playing the role concatenation depth played there. Near
-            the threshold error rate p_th, the logical error rate of a
+            the threshold error rate p<sub>th</sub>, the logical error rate of a
             distance d code scales roughly as:
           </p>
           <MathText value="p_L \;\approx\; p_{\text{th}} \left(\frac{p}{p_{\text{th}}}\right)^{(d+1)/2}" display />
           <p>
-            Below p_th, the ratio inside the parentheses is less than 1, so
-            raising the exponent by growing d drives p_L down, and a bigger
-            patch is a strictly better one. Above p_th, that same ratio is
-            greater than 1, and raising the exponent now drives p_L up: a
+            Below p<sub>th</sub>, the ratio inside the parentheses is less than 1, so
+            raising the exponent by growing d drives p<sub>L</sub> down, and a bigger
+            patch is a strictly better one. Above p<sub>th</sub>, that same ratio is
+            greater than 1, and raising the exponent now drives p<sub>L</sub> up: a
             bigger patch fails more often than a smaller one, not less.
           </p>
           <p>
@@ -671,7 +671,7 @@ export default function SurfaceCodeChapter({ page = 0 }) {
 
         <SelfCheck
           question="A device runs at a physical error rate just above threshold. A team proposes fixing this by moving from a distance 5 to a distance 9 code. What does the threshold curve say will happen?"
-          answer="It will get worse, not better. Above threshold, larger distance drives the logical error rate up rather than down, since the ratio p over p_th exceeds 1 and a larger exponent on a number above 1 makes it larger. The fix has to lower the physical error rate itself; no amount of extra distance helps from the wrong side of the threshold."
+          answer="It will get worse, not better. Above threshold, larger distance drives the logical error rate up rather than down, since the ratio p over the threshold exceeds 1 and a larger exponent on a number above 1 makes it larger. The fix has to lower the physical error rate itself; no amount of extra distance helps from the wrong side of the threshold."
         />
       </Part>
       )}

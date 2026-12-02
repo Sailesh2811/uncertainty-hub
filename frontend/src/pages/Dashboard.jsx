@@ -597,7 +597,7 @@ export default function Dashboard() {
                         )
                       })}
                     </ol>
-                    <Link to={`/learn?course=${course.key}`} className="record-course-open">
+                    <Link to={`/learn?course=${course.key}`} className="redirect-link record-course-open">
                       Course page <ArrowUpRight size={14} aria-hidden="true" />
                     </Link>
                   </details>
@@ -648,7 +648,7 @@ export default function Dashboard() {
                             {passed
                               ? <span className="record-check-pass">Passed</span>
                               : (
-                                <Link to={`/lesson/${q.lesson_id}`} className="record-check-retry">
+                                <Link to={`/lesson/${q.lesson_id}`} className="redirect-link">
                                   Retry <span className="sr-only">{LESSON_TITLES[q.lesson_id] || q.lesson_id}</span>
                                   <ArrowRight size={13} aria-hidden="true" />
                                 </Link>
@@ -758,7 +758,7 @@ export default function Dashboard() {
         <section id="profile" className="record-section" aria-labelledby="profile-title">
           <header className="record-section-head">
             <h2 id="profile-title" className="record-section-title">Profile</h2>
-            <Link to="/settings" className="record-section-link">
+            <Link to="/settings" className="redirect-link">
               Account settings <ArrowUpRight size={14} aria-hidden="true" />
             </Link>
           </header>

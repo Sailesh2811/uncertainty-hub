@@ -33,7 +33,6 @@ import { READING_MINUTES } from '../lib/lessonMeta.js'
 import Paywall from '../components/Paywall.jsx'
 import CurriculumNotice from '../components/CurriculumNotice.jsx'
 import Shelf from '../components/Shelf.jsx'
-import FilterChips from '../components/FilterChips.jsx'
 import { HARDWARE_LABS } from '../lib/hardwareLabs.js'
 import './Learn.css'
 
@@ -135,6 +134,61 @@ const EMPTY = new Set()
 
 const LAB_ICONS = { superconducting: Snowflake, 'trapped-ion': Orbit, 'neutral-atom': Atom }
 
+/**
+ * A persistent left rail listing everything on the page: each section, the
+ * courses under it, and the 3D labs. A section title reveals the whole page
+ * (so a filtered view does not hide the target) and scrolls to it; a course
+ * opens its dialog, the same action as its card.
+ */
+function LearnSidebar({ onOpenCourse }) {
+  const go = (id) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+  return (
+    <aside className="learn-sidebar" aria-label="On this page">
+      <p className="learn-sidebar-cap">On this page</p>
+      <nav className="learn-sidebar-nav">
+        {SECTIONS.map((section) => (
+          <div key={section.key} className="learn-sidebar-group">
+            <button
+              type="button"
+              className="learn-sidebar-section"
+              onClick={() => go(`learn-section-${section.key}`)}
+              aria-label={`Jump to ${section.title}`}
+            >
+              {section.title}
+            </button>
+            <ul className="learn-sidebar-list">
+              {coursesIn(section.key).map((c) => (
+                <li key={c.key}>
+                  <button type="button" className="learn-sidebar-item" onClick={() => onOpenCourse(c.key)}>
+                    <span className="learn-sidebar-num">{courseNumber(c)}</span>
+                    <span className="learn-sidebar-name">{c.title}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <div className="learn-sidebar-group">
+          <button type="button" className="learn-sidebar-section" onClick={() => go('learn-labs')} aria-label="Jump to 3D labs">
+            3D labs
+          </button>
+          <ul className="learn-sidebar-list">
+            {HARDWARE_LABS.map((lab) => (
+              <li key={lab.key}>
+                <Link className="learn-sidebar-item" to={`/labs/${lab.key}`}>
+                  <span className="learn-sidebar-name">{lab.name}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
+    </aside>
+  )
+}
+
 export default function Learn() {
   const user = useSessionUser()
   const userId = user?.id
@@ -147,18 +201,14 @@ export default function Learn() {
   const [params, setParams] = useSearchParams()
   const cardRefs = useRef({})
   const [query, setQuery] = useState('')
-  // 'all', a section key as a string, or 'labs'.
-  const [show, setShow] = useState('all')
-  const sectionOn = (key) => show === 'all' || show === String(key)
 
   const found = useMemo(() => {
     const tokens = tokenize(query)
     if (!tokens.length) return null
     return SEARCHABLE_LESSONS.filter((l) =>
-      (show === 'all' || show === 'labs' || String(l.course.semester) === show) &&
       matches(tokens, l.label, l.blurb, l.course.title, l.course.short, l.track?.label),
     )
-  }, [query, show])
+  }, [query])
 
   // The page is behind sign-in; what a lesson needs past that is the
   // paywall's (0017). Until the plan has loaded nothing is drawn locked, since
@@ -205,27 +255,30 @@ export default function Learn() {
         </div>
       </header>
 
+      <div className="learn-shell">
+        <LearnSidebar onOpenCourse={openCourse} />
+
+        <div className="learn-main">
       <NextStep progress={progress} user={user} known={progressKnown} completed={completed} isReachable={isReachable} />
 
       <CurriculumNotice user={user} />
 
-      <FilterChips
-        className="learn-filter"
-        label="Show part of the page"
-        value={show}
-        onChange={setShow}
-        options={[
-          { key: 'all', label: 'All' },
-          ...SECTIONS.map((section) => ({
-            key: String(section.key),
-            label: section.title,
-            count: coursesIn(section.key).length,
-          })),
-          { key: 'labs', label: '3D labs', count: HARDWARE_LABS.length },
-        ]}
+      <Shelf
+        id="learn-labs"
+        title="3D hardware labs"
+        blurb="Take a real quantum computer apart in 3D, from the whole machine down to the qubit, and run the physics that makes it work."
+        items={HARDWARE_LABS.map((lab) => ({
+          key: lab.key,
+          to: `/labs/${lab.key}`,
+          name: lab.name,
+          tag: lab.tag,
+          summary: lab.scale,
+          icon: LAB_ICONS[lab.key],
+          locked: opensLab(ent, lab.key) === false,
+        }))}
+        more={{ to: '/labs', label: 'All labs and how they compare' }}
       />
 
-      {show !== 'labs' && (
         <section className="learn-courses" aria-labelledby="learn-courses-title">
           <div className="learn-courses-head">
             <h2 id="learn-courses-title" className="learn-courses-title">
@@ -252,7 +305,7 @@ export default function Learn() {
             />
           ) : (
             <div className="learn-sections">
-              {SECTIONS.filter((section) => sectionOn(section.key)).map((section) => {
+              {SECTIONS.map((section) => {
                 const courses = coursesIn(section.key)
                 return (
                   <section
@@ -288,25 +341,6 @@ export default function Learn() {
             </div>
           )}
         </section>
-      )}
-
-      {(show === 'all' || show === 'labs') && (
-        <Shelf
-          id="learn-labs"
-          title="3D hardware labs"
-          blurb="Take a real quantum computer apart in 3D, from the whole machine down to the qubit, and run the physics that makes it work."
-          items={HARDWARE_LABS.map((lab) => ({
-            key: lab.key,
-            to: `/labs/${lab.key}`,
-            name: lab.name,
-            tag: lab.tag,
-            summary: lab.scale,
-            icon: LAB_ICONS[lab.key],
-            locked: opensLab(ent, lab.key) === false,
-          }))}
-          more={{ to: '/labs', label: 'All labs and how they compare' }}
-        />
-      )}
 
       <section className="learn-how" aria-labelledby="learn-how-title">
         <h2 id="learn-how-title" className="learn-how-title">Inside a lesson</h2>
@@ -331,6 +365,8 @@ export default function Learn() {
           </li>
         </ol>
       </section>
+        </div>
+      </div>
 
       {open && (
         <CourseDialog
