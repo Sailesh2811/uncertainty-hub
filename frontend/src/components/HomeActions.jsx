@@ -62,7 +62,7 @@ export default function HomeActions({ user, align = 'start' }) {
         <Link to={primary.to} className="home-btn">
           {primary.label} <ArrowRight size={18} aria-hidden="true" />
         </Link>
-        <Link to={secondary.to} className="home-link">
+        <Link to={secondary.to} className="redirect-link">
           {secondary.label} <ArrowRight size={14} aria-hidden="true" />
         </Link>
       </div>

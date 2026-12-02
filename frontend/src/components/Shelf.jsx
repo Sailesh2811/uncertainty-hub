@@ -19,7 +19,7 @@ export default function Shelf({ id, title, blurb, items, more }) {
           {blurb && <p className="shelf-blurb">{blurb}</p>}
         </div>
         {more && (
-          <Link to={more.to} className="shelf-more">
+          <Link to={more.to} className="redirect-link">
             {more.label} <ArrowRight size={14} aria-hidden="true" />
           </Link>
         )}

@@ -191,16 +191,7 @@
 
 .cr-card-foot { margin-top: var(--space-xs); }
 
-.cr-card-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 24px;
-  margin-top: var(--space-xs);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--accent-strong);
-}
+.cr-card-link { align-self: flex-start; margin-top: var(--space-xs); }
 
 .cr-owned {
   display: inline-flex;
