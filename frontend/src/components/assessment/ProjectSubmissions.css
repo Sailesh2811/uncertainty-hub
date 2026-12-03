@@ -49,6 +49,28 @@
 
 .asmt-field input[type="file"] { font: inherit; font-size: var(--text-sm); color: var(--text-secondary); }
 
+/* The browser's own picker button is unstyled and reads as foreign on the
+   night theme; drawn here as the site's secondary button. */
+.asmt-field input[type="file"]::file-selector-button {
+  margin-right: 0.75rem;
+  padding: 0.5rem 0.9rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.asmt-field input[type="file"]::file-selector-button:hover { border-color: var(--text-primary); }
+
+.asmt-field input[type="file"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
 .asmt-field input:focus-visible,
 .asmt-field textarea:focus-visible {
   outline: 2px solid var(--accent);
