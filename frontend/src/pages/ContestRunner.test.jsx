@@ -233,9 +233,15 @@ describe('ContestRunner, proctored (0024)', () => {
     mount()
     expect(await screen.findByText(/2 events recorded/i)).toBeTruthy()
 
-    const paste = new Event('paste', { cancelable: true, bubbles: true })
-    document.body.dispatchEvent(paste)
-    expect(paste.defaultPrevented).toBe(true)
+    // The listeners attach in an effect after the paper paints, so under load a
+    // paste sent the moment the count appears can beat them. Wait until one is
+    // actually caught; an uncaught paste reports nothing, so retries add no calls.
+    await waitFor(() => {
+      const paste = new Event('paste', { cancelable: true, bubbles: true })
+      document.body.dispatchEvent(paste)
+      expect(paste.defaultPrevented).toBe(true)
+    })
+    expect(api.reportProctorEvent).toHaveBeenCalledTimes(1)
     expect(api.reportProctorEvent).toHaveBeenCalledWith('spring-cup', 'paste')
     expect(await screen.findByText(/3 events recorded/i)).toBeTruthy()
   })
