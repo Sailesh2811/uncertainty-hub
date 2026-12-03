@@ -1,0 +1,91 @@
+/* Project submissions on /assessment (migration 0023). Imported by
+ ProjectSubmissions.jsx only, so it loads with the section. Every colour
+ is a token. */
+
+
+.asmt-upload {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+@media (min-width: 900px) {
+  .asmt-upload { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+.asmt-upload-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+  padding: 1.25rem;
+  border: 1px solid var(--am-hair);
+  border-radius: var(--am-radius);
+  background: var(--sheet);
+  align-content: start;
+}
+
+.asmt-field { display: grid; gap: 0.35rem; }
+
+.asmt-field label {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.asmt-optional { font-weight: 400; color: var(--text-muted); }
+
+.asmt-field input[type="text"],
+.asmt-field textarea {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.asmt-field textarea { resize: vertical; }
+
+.asmt-field input[type="file"] { font: inherit; font-size: var(--text-sm); color: var(--text-secondary); }
+
+.asmt-field input:focus-visible,
+.asmt-field textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.asmt-upload-help { margin: 0; font-size: var(--text-sm); color: var(--text-muted); }
+.asmt-upload-error { margin: 0; font-size: var(--text-sm); color: var(--danger); }
+.asmt-upload-done { margin: 0; font-size: var(--text-sm); color: var(--success); }
+.asmt-upload-go { justify-self: start; display: inline-flex; align-items: center; gap: 0.45rem; }
+
+.asmt-subhead {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-bill);
+  font-size: var(--bill-6);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bill-night);
+}
+
+.asmt-sub-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; }
+
+.asmt-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--am-hair);
+  border-radius: 10px;
+  background: var(--sheet);
+}
+
+.asmt-sub-main { display: grid; gap: 0.2rem; min-width: 0; }
+.asmt-sub-title { color: var(--text-primary); overflow-wrap: anywhere; }
+.asmt-sub-meta { font-size: var(--text-xs); color: var(--text-muted); overflow-wrap: anywhere; }
+.asmt-sub-note { font-size: var(--text-sm); color: var(--text-secondary); }
+.asmt-sub-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }

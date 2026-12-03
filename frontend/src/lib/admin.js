@@ -95,6 +95,13 @@ export function fetchProjectReport() {
   return get('/api/admin/projects', undefined, 'Could not load the project report.')
 }
 
+// ── project submissions (0023) ─────────────────────────────────────────────
+
+/** Project files learners handed in from the assessment page, newest first. */
+export function fetchSubmissions({ limit = 50, offset = 0 } = {}) {
+  return get('/api/admin/submissions', { limit, offset }, 'Could not load the project submissions.')
+}
+
 // ── content ────────────────────────────────────────────────────────────────
 
 /** Published note shares, newest first. */

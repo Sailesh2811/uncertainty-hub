@@ -67,6 +67,7 @@ node "$ROOT/supabase/migrate.mjs" status --db-url "$DB_URL"
 
 echo "── assertions ──"
 run "$ROOT/supabase/tests/01_schema_assertions.sql"
+run "$ROOT/supabase/tests/02_project_submissions.sql"
 
 echo
 echo "PASS — the schema applies from empty and behaves as documented."

@@ -58,6 +58,11 @@ drop policy if exists "Notebook assets are publicly readable" on storage.objects
 drop policy if exists "Users upload notebook assets under their own prefix" on storage.objects;
 drop policy if exists "Users update their own notebook assets" on storage.objects;
 drop policy if exists "Users delete their own notebook assets" on storage.objects;
+-- 0023_project_submissions.sql
+drop policy if exists "Users read their own project files" on storage.objects;
+drop policy if exists "Admins read every project file" on storage.objects;
+drop policy if exists "Users upload project files under their own prefix" on storage.objects;
+drop policy if exists "Users delete their own project files" on storage.objects;
 
 -- ── 2. the public schema ───────────────────────────────────────────────────
 -- Dropping and recreating the schema is the only reliable way to be sure

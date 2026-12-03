@@ -579,3 +579,54 @@ def revoke_share(request: Request, slug: str):
 
     logger.info("Admin %s revoked share %s", admin.id, slug)
     return {"status": "ok", "slug": slug}
+
+
+# ── project submissions (0023) ─────────────────────────────────────────────
+
+@router.get("/submissions")
+def list_submissions(
+    request: Request,
+    limit: int = Query(default=DEFAULT_PAGE, ge=1, le=MAX_PAGE),
+    offset: int = Query(default=0, ge=0),
+):
+    """Project files learners handed in from the assessment page, newest first.
+
+    Read as the calling admin: the admin SELECT policy on project_submissions
+    in 0023 is what widens this past the admin's own rows. The file itself is
+    not served here. The page asks Storage for a one-minute signed link, which
+    the admin read policy on the private bucket allows.
+    """
+    user = require_admin(request)
+
+    result = run_query(
+        user_db(user)
+        .table("project_submissions")
+        .select("id, user_id, title, note, file_path, file_name, file_size, mime_type, created_at", count="exact")
+        .order("created_at", desc=True)
+        .range(offset, offset + limit - 1),
+        "load the project submissions",
+    )
+    rows = result.data or []
+
+    uids = sorted({row["user_id"] for row in rows})
+    names = {}
+    if uids:
+        profiles = run_query(
+            user_db(user).table("profiles").select("id, full_name, email").in_("id", uids),
+            "load the learners",
+        )
+        names = {p["id"]: p for p in profiles.data or []}
+
+    return {
+        "submissions": [
+            {
+                **row,
+                "name": (names.get(row["user_id"]) or {}).get("full_name"),
+                "email": (names.get(row["user_id"]) or {}).get("email"),
+            }
+            for row in rows
+        ],
+        "total": result.count,
+        "limit": limit,
+        "offset": offset,
+    }
