@@ -959,6 +959,76 @@ begin
 end $$;
 commit;
 
+-- ── proctored contests (0024) ──────────────────────────────────────────────
+-- The leave record is the server's: a participant reads their own rows and
+-- cannot add, remove or forge one; another participant reads nothing; the
+-- admin reads all. A contest is unproctored unless an admin says otherwise.
+do $$
+begin
+  assert (select proctored from public.contests where id = 'c0000000-0000-0000-0000-000000000001') = false,
+         'a contest must default to unproctored';
+  begin
+    insert into public.contest_proctor_events (session_id, contest_id, user_id, kind)
+    select id, contest_id, user_id, 'looked-away' from public.contest_sessions
+     where user_id = '55555555-5555-5555-5555-555555555555';
+    assert false, 'an unknown proctor event kind was stored';
+  exception when check_violation then null;
+  end;
+end $$;
+
+insert into public.contest_proctor_events (session_id, contest_id, user_id, kind)
+select id, contest_id, user_id, 'hidden' from public.contest_sessions
+ where user_id = '55555555-5555-5555-5555-555555555555';
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '55555555-5555-5555-5555-555555555555';
+do $$
+declare n int;
+begin
+  select count(*) into n from public.contest_proctor_events;
+  assert n = 1, format('a participant should read their own proctor events, saw %s', n);
+
+  begin
+    insert into public.contest_proctor_events (session_id, contest_id, user_id, kind)
+    select session_id, contest_id, user_id, 'blur' from public.contest_proctor_events limit 1;
+    assert false, 'a participant was able to write a proctor event';
+  exception when insufficient_privilege then null;
+  end;
+
+  -- No delete policy: the delete matches nothing and the record survives.
+  delete from public.contest_proctor_events where user_id = auth.uid();
+  select count(*) into n from public.contest_proctor_events;
+  assert n = 1, 'a participant was able to delete their own proctor record';
+
+  raise notice 'ok  proctoring: a participant reads their record and cannot change it';
+end $$;
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '66666666-6666-6666-6666-666666666666';
+do $$
+declare n int;
+begin
+  select count(*) into n from public.contest_proctor_events;
+  assert n = 0, 'a participant must not read anyone else''s proctor events';
+  raise notice 'ok  proctoring: nobody else''s record is visible';
+end $$;
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '44444444-4444-4444-4444-444444444444';
+do $$
+declare n int;
+begin
+  select count(*) into n from public.contest_proctor_events;
+  assert n = 1, format('the admin should read every proctor event, saw %s', n);
+  raise notice 'ok  proctoring: the admin reads the whole record';
+end $$;
+commit;
+
 -- ── credits (0012) ─────────────────────────────────────────────────────────
 -- The ledger is server-written only; spending is atomic and refuses what it
 -- must; the balance is a sum.

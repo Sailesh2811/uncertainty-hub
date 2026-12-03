@@ -29,6 +29,7 @@ const api = vi.hoisted(() => ({
   saveContestAnswers: vi.fn(),
   submitContest: vi.fn(),
   fetchLeaderboard: vi.fn(),
+  reportProctorEvent: vi.fn(),
 }))
 
 vi.mock('../lib/contests.js', async (importOriginal) => ({
@@ -203,5 +204,67 @@ describe('ContestRunner', () => {
     expect(await screen.findByText(/could not be submitted yet: network down/i)).toBeTruthy()
     expect(screen.queryByText(/submitted for you/i)).toBeNull()
     expect(screen.getByRole('button', { name: /try again/i })).toBeTruthy()
+  })
+})
+
+describe('ContestRunner, proctored (0024)', () => {
+  const PROCTORED = { ...CONTEST, proctored: true }
+  const running = { ...PROCTORED, session: { status: 'active', expires_at: new Date(Date.now() + 600_000).toISOString() } }
+
+  afterEach(() => {
+    delete document.fullscreenEnabled
+    delete document.documentElement.requestFullscreen
+  })
+
+  it('says what is recorded, and what is not, before Start', async () => {
+    api.fetchContest.mockResolvedValue({ ...PROCTORED, session: { status: 'none' } })
+    mount()
+    expect(await screen.findByText(/this contest is proctored/i)).toBeTruthy()
+    expect(screen.getByText(/no camera, no microphone/i)).toBeTruthy()
+  })
+
+  it('blocks a paste, reports it, and shows the count the server answers with', async () => {
+    api.fetchContest.mockResolvedValue(running)
+    api.resumeContest.mockResolvedValue({
+      contest: PROCTORED, session: { status: 'active' }, questions: QUESTIONS, answers: {}, seconds_remaining: 600,
+      proctor_events: 2,
+    })
+    api.reportProctorEvent.mockResolvedValue({ recorded: true, count: 3 })
+    mount()
+    expect(await screen.findByText(/2 events recorded/i)).toBeTruthy()
+
+    const paste = new Event('paste', { cancelable: true, bubbles: true })
+    document.body.dispatchEvent(paste)
+    expect(paste.defaultPrevented).toBe(true)
+    expect(api.reportProctorEvent).toHaveBeenCalledWith('spring-cup', 'paste')
+    expect(await screen.findByText(/3 events recorded/i)).toBeTruthy()
+  })
+
+  it('covers the paper outside fullscreen until the participant goes back', async () => {
+    document.fullscreenEnabled = true
+    const request = vi.fn().mockResolvedValue(undefined)
+    document.documentElement.requestFullscreen = request
+    api.fetchContest.mockResolvedValue(running)
+    api.resumeContest.mockResolvedValue({
+      contest: PROCTORED, session: { status: 'active' }, questions: QUESTIONS, answers: {}, seconds_remaining: 600,
+    })
+    mount()
+    expect(await screen.findByRole('alertdialog', { name: /return to fullscreen/i })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /go fullscreen and continue/i }))
+    expect(request).toHaveBeenCalled()
+  })
+
+  it('an unproctored contest never reports', async () => {
+    api.fetchContest.mockResolvedValue({ ...CONTEST, session: running.session })
+    api.resumeContest.mockResolvedValue({
+      contest: CONTEST, session: { status: 'active' }, questions: QUESTIONS, answers: {}, seconds_remaining: 600,
+    })
+    mount()
+    await screen.findByRole('timer')
+    const paste = new Event('paste', { cancelable: true, bubbles: true })
+    document.body.dispatchEvent(paste)
+    expect(paste.defaultPrevented).toBe(false)
+    expect(api.reportProctorEvent).not.toHaveBeenCalled()
+    expect(screen.queryByText(/proctored/i)).toBeNull()
   })
 })

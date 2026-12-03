@@ -72,7 +72,7 @@ EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 CONTEST_FIELDS = (
     "id, slug, title, description, test_id, duration_minutes, question_count, "
     "shuffle, pass_mark, status, started_at, ends_at, results_released_at, visibility, "
-    "created_at, updated_at"
+    "proctored, created_at, updated_at"
 )
 
 
@@ -88,6 +88,9 @@ class ContestCreateRequest(BaseModel):
     # 'public' is the weekly contest: any signed-in account may enter, results
     # unseal on their own when the window closes (0011). 'invite' is 0009.
     visibility: Literal["invite", "public"] = "invite"
+    # A proctored contest's runner asks for fullscreen and logs leave events
+    # (0024). Evidence for this screen, never a grade.
+    proctored: bool = False
     # Scheduling. A contest with `starts_at` is created live with its window
     # already set, so it opens on its own: contest_phase reads 'scheduled'
     # until then. Without it the contest is a draft an admin starts by hand.
@@ -103,6 +106,7 @@ class ContestUpdateRequest(BaseModel):
     question_count: Optional[int] = Field(default=None, ge=1, le=200)
     shuffle: Optional[bool] = None
     pass_mark: Optional[float] = Field(default=None, gt=0, le=1)
+    proctored: Optional[bool] = None
 
 
 class InviteRequest(BaseModel):
@@ -141,6 +145,27 @@ def _load_contest(user, contest_id: str) -> dict:
     if not result.data:
         raise HTTPException(status_code=404, detail="No such contest.")
     return result.data[0]
+
+
+def _proctor_summary(user, contest_id: str) -> dict:
+    """{uid: {"total": n, "by_kind": {kind: n}}} for one proctored contest.
+
+    Read as the calling admin, through 0024's admin policy. Counted here
+    rather than in a view for the reason get_contest merges in Python: one
+    screen, usually a few hundred rows.
+    shortcut: one unpaginated select, so PostgREST's max-rows can undercount a
+    big contest full of noisy attempts; move to a grouped view if one does.
+    """
+    result = run_query(
+        user_db(user).table("contest_proctor_events").select("user_id, kind").eq("contest_id", contest_id),
+        "load the proctoring record",
+    )
+    summary: dict = {}
+    for row in result.data or []:
+        entry = summary.setdefault(row["user_id"], {"total": 0, "by_kind": {}})
+        entry["total"] += 1
+        entry["by_kind"][row["kind"]] = entry["by_kind"].get(row["kind"], 0) + 1
+    return summary
 
 
 def _clean_emails(raw: List[str]) -> tuple[list, list]:
@@ -251,6 +276,7 @@ def create_contest(request: Request, req: ContestCreateRequest):
         "shuffle": req.shuffle,
         "pass_mark": req.pass_mark,
         "visibility": req.visibility,
+        "proctored": req.proctored,
         "created_by": user.id,
     }
     if req.starts_at is not None:
@@ -302,6 +328,7 @@ def get_contest(request: Request, contest_id: str):
 
     by_user = {s["user_id"]: s for s in sessions.data or []}
     ranked = {row["user_id"]: row for row in rules.rank_sessions(sessions.data or [])}
+    proctor = _proctor_summary(user, contest_id) if contest.get("proctored") else {}
 
     # Names come from profiles, which an admin has a read policy on. A
     # participant who was invited but never signed in has no uid yet, so they
@@ -350,6 +377,7 @@ def get_contest(request: Request, contest_id: str):
             "points": session.get("points") if session else None,
             "rank": rank_row.get("rank"),
             "seconds_taken": rank_row.get("seconds_taken"),
+            "proctor": proctor.get(uid) if uid else None,
         }
 
     # A public contest has no invite list: anyone signed in may enter (0011),

@@ -21,14 +21,15 @@ def session(uid, score, points):
             "score": score, "total": 3, "passed": True, "points": points}
 
 
-def detail(visibility, invites):
+def detail(visibility, invites, proctored=False, events=None):
     contest = {"id": "c", "slug": "weekly", "visibility": visibility, "status": "live",
-               "starts_at": None, "ends_at": None, "duration_minutes": 60}
+               "starts_at": None, "ends_at": None, "duration_minutes": 60, "proctored": proctored}
     tables = {
         "contest_invites": invites,
         "contest_sessions": [session(A, 2, 220), session(B, 3, 340)],
         "profiles": [{"id": A, "full_name": "Ada", "email": "ada@example.com"},
                      {"id": B, "full_name": "Bo", "email": "bo@example.com"}],
+        "contest_proctor_events": events or [],
     }
     db = SimpleNamespace(table=lambda n: Q(tables[n]))
     with patch.object(routes, "require_admin", return_value=ADMIN), \
@@ -50,3 +51,16 @@ def test_an_invite_contest_still_lists_the_invites_and_surfaces_an_uninvited_att
     assert [p["email"] for p in out["participants"]] == ["ada@example.com"]
     assert out["participants"][0]["points"] == 220
     assert out["orphan_sessions"] == [B]
+
+
+def test_a_proctored_contest_counts_each_participants_leave_events_by_kind():
+    events = [{"user_id": A, "kind": "hidden"}, {"user_id": A, "kind": "hidden"}, {"user_id": A, "kind": "paste"}]
+    out = detail("public", [], proctored=True, events=events)
+    by_email = {p["email"]: p["proctor"] for p in out["participants"]}
+    assert by_email["ada@example.com"] == {"total": 3, "by_kind": {"hidden": 2, "paste": 1}}
+    assert by_email["bo@example.com"] is None
+
+
+def test_an_unproctored_contest_reports_no_proctor_record():
+    out = detail("public", [], events=[{"user_id": A, "kind": "hidden"}])
+    assert all(p["proctor"] is None for p in out["participants"])

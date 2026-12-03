@@ -263,3 +263,34 @@
   align-items: center;
   gap: 0.5rem;
 }
+
+/* ── proctoring (0024) ─────────────────────────────────────── */
+/* The record is shown to the participant as plainly as the organiser sees it:
+   neutral while empty, the warning tone once anything is on it. Never the
+   danger colour, because nothing here is an error or a penalty. */
+
+.ct-proctor-title { margin-top: 1.25rem; }
+
+.ct-proctor-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+.ct-proctor-bar.has-events {
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 10%, transparent);
+  border-color: color-mix(in srgb, var(--warning) 35%, transparent);
+}
+.ct-proctor-error { color: var(--text-secondary); }
+
+/* Above the confirm dialog: nothing on the paper is reachable from outside
+   fullscreen, Submit included. */
+.ct-gate { z-index: 110; }

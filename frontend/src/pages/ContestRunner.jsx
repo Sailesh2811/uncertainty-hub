@@ -3,14 +3,16 @@ import { createPortal } from 'react-dom'
 import { Link, useParams } from 'react-router-dom'
 import {
   AlertTriangle, ArrowLeft, Check, ChevronLeft, ChevronRight, Circle, Clock, Flag,
-  Loader2, Lock, RotateCw, Trophy, WifiOff,
+  Loader2, Lock, Maximize, RotateCw, ShieldCheck, Trophy, WifiOff,
 } from 'lucide-react'
 import { simulate } from '../lib/quantum/simulator.js'
 import { emptyCircuit } from '../lib/quantum/circuitModel.js'
 import {
   clockAnnouncement, clockTone, fetchContest, fetchLeaderboard, formatClock, formatDuration, isAnswered,
-  resultsOut, participantState, resumeContest, saveContestAnswers, secondsLeft, startContest, submitContest,
+  reportProctorEvent, resultsOut, participantState, resumeContest, saveContestAnswers, secondsLeft, startContest,
+  submitContest,
 } from '../lib/contests.js'
+import { AWAY_KINDS, fullscreenSupported, isFullscreen, requestFullscreen, watchLeaves } from '../lib/proctoring.js'
 import { useDialog } from '../lib/useDialog.js'
 import McqQuestion from '../components/assessment/questions/McqQuestion.jsx'
 import CircuitQuestion from '../components/assessment/questions/CircuitQuestion.jsx'
@@ -137,6 +139,9 @@ export default function ContestRunner() {
   async function begin() {
     setBusy(true)
     setError(null)
+    // Fullscreen must be asked for inside the click, before any await. A
+    // refusal is not fatal: the paper's own gate asks again.
+    if (contest?.proctored && fullscreenSupported()) await requestFullscreen().catch(() => {})
     try {
       const session = await startContest(slug)
       setContest(prev => ({ ...prev, ...session.contest, session: session.session }))
@@ -219,6 +224,7 @@ function toPaper(session) {
     questions: session.questions || [],
     answers: session.answers || {},
     anchor: { seconds: session.seconds_remaining ?? 0, at: monotonicNow() },
+    proctorEvents: session.proctor_events ?? 0,
   }
 }
 
@@ -245,7 +251,10 @@ function ContestBriefing({ contest, onStart, busy, error, slug, onRefresh, close
 
       <header className="ct-brief-head">
         <h1 className="qr-title">{contest.title}</h1>
-        <p className="ct-kind">{isPublic ? 'Weekly contest, open to everyone signed in.' : 'Contest by invitation.'}</p>
+        <p className="ct-kind">
+          {isPublic ? 'Weekly contest, open to everyone signed in.' : 'Contest by invitation.'}
+          {contest.proctored && <> <ShieldCheck size={14} aria-hidden="true" /> Proctored.</>}
+        </p>
         {contest.description && <p className="ct-brief-copy">{contest.description}</p>}
       </header>
 
@@ -279,6 +288,25 @@ function ContestBriefing({ contest, onStart, busy, error, slug, onRefresh, close
               <li>The contest closes {when(contest.ends_at)}. If you start late, you get the time left until then.</li>
             )}
           </ul>
+          {contest.proctored && (
+            <>
+              <h3 className="ct-card-title ct-proctor-title" id="ct-proctor-title">
+                <ShieldCheck size={16} aria-hidden="true" /> This contest is proctored
+              </h3>
+              <ul className="ct-list" aria-labelledby="ct-proctor-title">
+                <li>Start puts the page in fullscreen. If you leave fullscreen, the paper is covered until you return. The clock keeps running.</li>
+                <li>Switching tab or window, leaving fullscreen, copying, pasting and right-clicking are recorded with the time and shown to the organiser.</li>
+                <li>Copy, paste and the right-click menu are turned off on the paper.</li>
+                <li>The record never changes your score. You see the same count the organiser does.</li>
+                <li>Nothing else is recorded: no camera, no microphone, no screen capture.</li>
+              </ul>
+              {!fullscreenSupported() && (
+                <p className="ct-warning" role="status">
+                  <AlertTriangle size={15} aria-hidden="true" /> This browser cannot go fullscreen. Switching away and copy or paste are still recorded. A desktop browser is better.
+                </p>
+              )}
+            </>
+          )}
           {error && <p className="ct-error" role="alert"><AlertTriangle size={15} aria-hidden="true" /> {error}</p>}
           <button type="button" className="btn-primary btn-lg ct-start" onClick={onStart} disabled={busy}>
             {busy ? <Loader2 size={16} className="spin" aria-hidden="true" /> : <Clock size={16} aria-hidden="true" />} Start the contest
@@ -570,6 +598,7 @@ function ContestPaper({ slug, contest, paper, onFinished }) {
   // stronger than a visible count would be pretending it could. What it can do
   // is make sure a switch is never invisible to the participant themselves.
   useEffect(() => {
+    if (contest.proctored) return undefined
     const onVisibility = () => {
       if (document.visibilityState === 'hidden' && !submittedRef.current) {
         setTabLeaves(n => n + 1)
@@ -578,7 +607,45 @@ function ContestPaper({ slug, contest, paper, onFinished }) {
     }
     document.addEventListener('visibilitychange', onVisibility)
     return () => document.removeEventListener('visibilitychange', onVisibility)
-  }, [flush])
+  }, [flush, contest.proctored])
+
+  // ── proctoring (0024) ────────────────────────────────────────────────────
+  // A proctored paper reports every leave to the server and shows the
+  // participant the server's own count. The count is drawn optimistically and
+  // then replaced by what the server answers, so a lost request is not hidden
+  // behind a number that never reached the record.
+  const proctored = Boolean(contest.proctored)
+  const canFullscreen = proctored && fullscreenSupported()
+  const [proctorCount, setProctorCount] = useState(paper.proctorEvents || 0)
+  const [proctorError, setProctorError] = useState(null)
+  const [inFullscreen, setInFullscreen] = useState(() => isFullscreen())
+
+  useEffect(() => {
+    if (!proctored) return undefined
+    const onEvent = (kind) => {
+      if (submittedRef.current) return
+      if (AWAY_KINDS.includes(kind)) flushRef.current()
+      setProctorCount(n => n + 1)
+      reportProctorEvent(slug, kind)
+        .then(res => { setProctorCount(res.count); setProctorError(null) })
+        .catch(err => { if (err.status !== 409) setProctorError(err.message) })
+    }
+    return watchLeaves(onEvent)
+  }, [proctored, slug])
+
+  useEffect(() => {
+    if (!canFullscreen) return undefined
+    const sync = () => setInFullscreen(isFullscreen())
+    document.addEventListener('fullscreenchange', sync)
+    document.addEventListener('webkitfullscreenchange', sync)
+    return () => {
+      document.removeEventListener('fullscreenchange', sync)
+      document.removeEventListener('webkitfullscreenchange', sync)
+    }
+  }, [canFullscreen])
+
+  // Leaving the paper (submitted, or an in-app link) leaves fullscreen too.
+  useEffect(() => () => { if (isFullscreen()) document.exitFullscreen?.()?.catch?.(() => {}) }, [])
 
   const goto = (i) => {
     moved.current = true
@@ -640,6 +707,19 @@ function ContestPaper({ slug, contest, paper, onFinished }) {
           <AlertTriangle size={15} aria-hidden="true" />
           You left this tab {tabLeaves} time{tabLeaves === 1 ? '' : 's'}. The clock keeps running while you are away.
         </p>
+      )}
+      {proctored && (
+        <p className={`ct-proctor-bar${proctorCount > 0 ? ' has-events' : ''}`} role="status">
+          <ShieldCheck size={15} aria-hidden="true" />
+          {proctorCount === 0
+            ? 'Proctored. Nothing recorded so far.'
+            : `Proctored. ${proctorCount} event${proctorCount === 1 ? '' : 's'} recorded for the organiser. Your score is not affected.`}
+          {proctorError && <span className="ct-proctor-error"> The last one may not have reached the server: {proctorError}</span>}
+        </p>
+      )}
+      {canFullscreen && !inFullscreen && createPortal(
+        <FullscreenGate onReturn={() => requestFullscreen().catch(() => {})} anchor={paper.anchor} />,
+        document.body,
       )}
       {submitError && <p className="ct-error" role="alert"><AlertTriangle size={15} aria-hidden="true" /> {submitError}</p>}
 
@@ -817,6 +897,32 @@ function ConfirmSubmit({ anchor, answeredCount, total, unanswered, flaggedCount,
           </button>
           <button type="button" className="btn-primary" onClick={onSubmit} disabled={submitting}>
             {submitting ? <Loader2 size={15} className="spin" aria-hidden="true" /> : <Lock size={15} aria-hidden="true" />} Submit and lock
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The cover over a proctored paper while it is not fullscreen. Not a dismissible
+ * dialog: the only way past it is back into fullscreen, and the clock shows
+ * through so nobody is surprised by what it cost.
+ */
+function FullscreenGate({ onReturn, anchor }) {
+  const buttonRef = useRef(null)
+  useEffect(() => { buttonRef.current?.focus() }, [])
+  return (
+    <div className="ct-modal-scrim ct-gate" role="presentation">
+      <div className="ct-modal" role="alertdialog" aria-modal="true" aria-labelledby="ct-gate-title" aria-describedby="ct-gate-copy">
+        <h2 id="ct-gate-title" className="ct-card-title"><Maximize size={16} aria-hidden="true" /> Return to fullscreen</h2>
+        <p className="ct-card-copy" id="ct-gate-copy">
+          This contest is proctored, so the paper is covered outside fullscreen. Leaving was recorded.
+          Your answers are saved and the clock is still running: <Countdown anchor={anchor} bare />.
+        </p>
+        <div className="ct-modal-actions">
+          <button ref={buttonRef} type="button" className="btn-primary" onClick={onReturn}>
+            <Maximize size={15} aria-hidden="true" /> Go fullscreen and continue
           </button>
         </div>
       </div>
