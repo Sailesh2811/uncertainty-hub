@@ -1,0 +1,218 @@
+{
+  "voice": "am_michael",
+  "speed": 1,
+  "clips": {
+    "deeper-d1": {
+      "hash": "4cd71c24",
+      "ms": 11300
+    },
+    "deeper-d2": {
+      "hash": "e1c0fafb",
+      "ms": 16325
+    },
+    "deeper-d3": {
+      "hash": "435ee3d6",
+      "ms": 13825
+    },
+    "deeper-d4": {
+      "hash": "57b55e72",
+      "ms": 14975
+    },
+    "deeper-d5": {
+      "hash": "99d8f88b",
+      "ms": 16550
+    },
+    "helium-h1": {
+      "hash": "b14ab3f7",
+      "ms": 16425
+    },
+    "helium-h10": {
+      "hash": "8519a5b7",
+      "ms": 22075
+    },
+    "helium-h11": {
+      "hash": "f19484fd",
+      "ms": 19850
+    },
+    "helium-h12": {
+      "hash": "985fdd53",
+      "ms": 16100
+    },
+    "helium-h13": {
+      "hash": "792a815a",
+      "ms": 23375
+    },
+    "helium-h14": {
+      "hash": "d1cb9e54",
+      "ms": 22775
+    },
+    "helium-h2": {
+      "hash": "f9660477",
+      "ms": 19500
+    },
+    "helium-h3": {
+      "hash": "e3d416b6",
+      "ms": 16900
+    },
+    "helium-h4": {
+      "hash": "15a850a5",
+      "ms": 17700
+    },
+    "helium-h5": {
+      "hash": "f5c22419",
+      "ms": 22300
+    },
+    "helium-h6": {
+      "hash": "d417c048",
+      "ms": 17300
+    },
+    "helium-h7": {
+      "hash": "668c2d8d",
+      "ms": 21850
+    },
+    "helium-h8": {
+      "hash": "1424d01e",
+      "ms": 17575
+    },
+    "helium-h9": {
+      "hash": "047d4f54",
+      "ms": 26750
+    },
+    "signal-s01": {
+      "hash": "24836d65",
+      "ms": 11750
+    },
+    "signal-s02": {
+      "hash": "bed6a272",
+      "ms": 12550
+    },
+    "signal-s03": {
+      "hash": "e1988dec",
+      "ms": 15225
+    },
+    "signal-s04": {
+      "hash": "2642b1a4",
+      "ms": 15450
+    },
+    "signal-s05": {
+      "hash": "c56eba12",
+      "ms": 11900
+    },
+    "signal-s06": {
+      "hash": "481d6007",
+      "ms": 17125
+    },
+    "signal-s07": {
+      "hash": "e7a450a6",
+      "ms": 10650
+    },
+    "signal-s08": {
+      "hash": "57cd0787",
+      "ms": 14500
+    },
+    "signal-s09": {
+      "hash": "e554946e",
+      "ms": 15175
+    },
+    "signal-s10": {
+      "hash": "8c42c99e",
+      "ms": 14975
+    },
+    "signal-s11": {
+      "hash": "d9551ac3",
+      "ms": 17475
+    },
+    "signal-s12": {
+      "hash": "dd6527b8",
+      "ms": 13450
+    },
+    "signal-s13": {
+      "hash": "6bf9b202",
+      "ms": 13975
+    },
+    "signal-s14": {
+      "hash": "030667e3",
+      "ms": 12800
+    },
+    "tour-01": {
+      "hash": "32fac145",
+      "ms": 16475
+    },
+    "tour-02": {
+      "hash": "56732cda",
+      "ms": 14800
+    },
+    "tour-03": {
+      "hash": "dbaf326e",
+      "ms": 13875
+    },
+    "tour-04": {
+      "hash": "4ea2d758",
+      "ms": 16175
+    },
+    "tour-05": {
+      "hash": "3a9d43f2",
+      "ms": 16725
+    },
+    "tour-06": {
+      "hash": "88a7b051",
+      "ms": 14975
+    },
+    "tour-07": {
+      "hash": "e8f7183d",
+      "ms": 16725
+    },
+    "tour-08": {
+      "hash": "85bd6312",
+      "ms": 16050
+    },
+    "tour-09": {
+      "hash": "b8dcec88",
+      "ms": 15525
+    },
+    "tour-10": {
+      "hash": "74d0c67b",
+      "ms": 17325
+    },
+    "tour-11": {
+      "hash": "b55f87e2",
+      "ms": 13525
+    },
+    "tour-12": {
+      "hash": "90f7c243",
+      "ms": 13350
+    },
+    "tour-13": {
+      "hash": "e4dabcf2",
+      "ms": 12775
+    },
+    "tour-14": {
+      "hash": "c2a70bb9",
+      "ms": 14025
+    },
+    "tour-15": {
+      "hash": "65bb2202",
+      "ms": 11925
+    },
+    "tour-16": {
+      "hash": "8dea862d",
+      "ms": 14875
+    },
+    "tour-17": {
+      "hash": "0a82e12b",
+      "ms": 13650
+    },
+    "tour-18": {
+      "hash": "ac1eff6f",
+      "ms": 12300
+    },
+    "tour-19": {
+      "hash": "84b12019",
+      "ms": 15450
+    },
+    "tour-20": {
+      "hash": "bf696e67",
+      "ms": 14200
+    }
+  }
+}

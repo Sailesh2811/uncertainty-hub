@@ -1,0 +1,198 @@
+{
+  "voice": "am_michael",
+  "speed": 1,
+  "clips": {
+    "deeper-01": {
+      "hash": "c36e6951",
+      "ms": 9400
+    },
+    "deeper-02": {
+      "hash": "c70a275a",
+      "ms": 9975
+    },
+    "deeper-03": {
+      "hash": "07f6c18d",
+      "ms": 14125
+    },
+    "deeper-04": {
+      "hash": "4a409716",
+      "ms": 14875
+    },
+    "deeper-05": {
+      "hash": "7b58918a",
+      "ms": 16650
+    },
+    "deeper-06": {
+      "hash": "9a4fc209",
+      "ms": 19000
+    },
+    "gate-01": {
+      "hash": "da841aff",
+      "ms": 16050
+    },
+    "gate-02": {
+      "hash": "afa7313b",
+      "ms": 15500
+    },
+    "gate-03": {
+      "hash": "b7c27f23",
+      "ms": 17675
+    },
+    "gate-04": {
+      "hash": "a148b81c",
+      "ms": 19775
+    },
+    "gate-05": {
+      "hash": "ff715b41",
+      "ms": 12300
+    },
+    "gate-06": {
+      "hash": "35be68b4",
+      "ms": 11625
+    },
+    "gate-07": {
+      "hash": "2be2e46a",
+      "ms": 16050
+    },
+    "gate-08": {
+      "hash": "42718b92",
+      "ms": 17675
+    },
+    "gate-09": {
+      "hash": "5619b07d",
+      "ms": 13975
+    },
+    "gate-10": {
+      "hash": "f1d261d4",
+      "ms": 14625
+    },
+    "gate-11": {
+      "hash": "59898d32",
+      "ms": 18550
+    },
+    "loading-01": {
+      "hash": "3ea68a0e",
+      "ms": 13450
+    },
+    "loading-02": {
+      "hash": "f9563770",
+      "ms": 21750
+    },
+    "loading-03": {
+      "hash": "4b8fd436",
+      "ms": 16200
+    },
+    "loading-04": {
+      "hash": "00023dd2",
+      "ms": 13050
+    },
+    "loading-05": {
+      "hash": "afaaeb55",
+      "ms": 17225
+    },
+    "loading-06": {
+      "hash": "ff0cb062",
+      "ms": 18100
+    },
+    "loading-07": {
+      "hash": "28d9baaf",
+      "ms": 22425
+    },
+    "loading-08": {
+      "hash": "92c7af87",
+      "ms": 15350
+    },
+    "tour-01": {
+      "hash": "1852cb19",
+      "ms": 18200
+    },
+    "tour-02": {
+      "hash": "099ba994",
+      "ms": 25425
+    },
+    "tour-03": {
+      "hash": "91788b56",
+      "ms": 16925
+    },
+    "tour-04": {
+      "hash": "a9c7eb6e",
+      "ms": 19575
+    },
+    "tour-05": {
+      "hash": "c0cce70c",
+      "ms": 20950
+    },
+    "tour-06": {
+      "hash": "e2d39e44",
+      "ms": 17800
+    },
+    "tour-07": {
+      "hash": "e54eed35",
+      "ms": 18075
+    },
+    "tour-08": {
+      "hash": "c62f7088",
+      "ms": 17950
+    },
+    "tour-09": {
+      "hash": "2fd7fd6a",
+      "ms": 16675
+    },
+    "tour-10": {
+      "hash": "dd0f6de8",
+      "ms": 17375
+    },
+    "tour-11": {
+      "hash": "81ab33c0",
+      "ms": 16600
+    },
+    "tour-12": {
+      "hash": "423cf04a",
+      "ms": 17850
+    },
+    "tour-13": {
+      "hash": "0e3c90fe",
+      "ms": 20025
+    },
+    "tour-14": {
+      "hash": "d925f23f",
+      "ms": 14825
+    },
+    "tour-15": {
+      "hash": "8df9c707",
+      "ms": 18950
+    },
+    "tour-16": {
+      "hash": "25ba65ec",
+      "ms": 15925
+    },
+    "tour-17": {
+      "hash": "2881346d",
+      "ms": 16550
+    },
+    "tour-18": {
+      "hash": "72a05a40",
+      "ms": 19575
+    },
+    "tour-19": {
+      "hash": "8012b188",
+      "ms": 16450
+    },
+    "tour-20": {
+      "hash": "b37ce0bb",
+      "ms": 16675
+    },
+    "tour-21": {
+      "hash": "20c64bf4",
+      "ms": 16700
+    },
+    "tour-22": {
+      "hash": "2ad412b4",
+      "ms": 15250
+    },
+    "tour-23": {
+      "hash": "8fe3b8d4",
+      "ms": 16350
+    }
+  }
+}
