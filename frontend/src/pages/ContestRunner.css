@@ -294,3 +294,7 @@
 /* Above the confirm dialog: nothing on the paper is reachable from outside
    fullscreen, Submit included. */
 .ct-gate { z-index: 110; }
+
+/* The base layer draws icons as blocks; inline here so the label stays on the kind line. */
+.ct-kind-proctored { margin-left: 0.4em; white-space: nowrap; }
+.ct-kind-proctored svg { display: inline-block; vertical-align: -2px; margin-right: 3px; }

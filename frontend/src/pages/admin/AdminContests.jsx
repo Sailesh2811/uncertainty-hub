@@ -229,11 +229,11 @@ function CreateContestForm({ onCancel }) {
           <span>Public: anyone signed in can enter, no invites, results unseal when the window closes</span>
         </label>
 
-        <label className="admin-check">
+        <label className="admin-check admin-field--wide">
           <input type="checkbox" checked={form.proctored} onChange={e => set('proctored', e.target.checked)} />
           <span>
-            Proctored exam: taken in fullscreen with copy and paste off; tab switches, leaving fullscreen,
-            copy and paste are recorded for you on the results screen. Listed under Proctored exams. Scores are not affected.
+            Proctored exam: fullscreen, copy and paste off, and every switch away recorded on the results screen.
+            Listed under Proctored exams; scores are not affected.
           </span>
         </label>
 

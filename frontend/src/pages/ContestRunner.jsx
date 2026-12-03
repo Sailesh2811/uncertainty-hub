@@ -253,7 +253,9 @@ function ContestBriefing({ contest, onStart, busy, error, slug, onRefresh, close
         <h1 className="qr-title">{contest.title}</h1>
         <p className="ct-kind">
           {isPublic ? 'Weekly contest, open to everyone signed in.' : 'Contest by invitation.'}
-          {contest.proctored && <> <ShieldCheck size={14} aria-hidden="true" /> Proctored.</>}
+          {contest.proctored && (
+            <span className="ct-kind-proctored"><ShieldCheck size={14} aria-hidden="true" /> Proctored.</span>
+          )}
         </p>
         {contest.description && <p className="ct-brief-copy">{contest.description}</p>}
       </header>
