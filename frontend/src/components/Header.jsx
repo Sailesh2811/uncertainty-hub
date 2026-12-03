@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Coins, Menu, X, LogOut, LayoutDashboard, Settings, ShieldCheck } from 'lucide-react'
-import { BRAND_NAME, PRODUCT_NAME } from '../lib/branding.js'
+import { PRODUCT_NAME } from '../lib/branding.js'
+import BrandWordmark from './ui/BrandWordmark.jsx'
 import { tabsFor, activeTab } from '../lib/nav.js'
 import { getDueCount, loadDueCount, subscribeDueCount } from '../lib/reviewDue.js'
 import { openReview } from '../lib/reviewDialog.js'
@@ -233,7 +234,7 @@ export default function Header({
             see); "home" is added for screen readers only. */}
         <Link className="app-topbar-brand-logo" to="/">
           <span className="app-topbar-brand-product">{PRODUCT_NAME}</span>{' '}
-          <span className="app-topbar-brand-name">{BRAND_NAME}</span>
+          <BrandWordmark className="app-topbar-brand-name" />
           <span className="sr-only">, home</span>
         </Link>
       </div>

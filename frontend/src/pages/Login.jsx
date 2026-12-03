@@ -23,6 +23,7 @@ import {
 import { BRAND_NAME, PRODUCT_NAME, TAGLINE } from '../lib/branding.js'
 import './auth.css'
 import QubitLoader from '../components/ui/QubitLoader'
+import BrandWordmark from '../components/ui/BrandWordmark.jsx'
 
 function GoogleIcon() {
   return (
@@ -473,8 +474,7 @@ export default function Login() {
         {/* ── Brand rail — what the account is actually for ── */}
         <aside className="auth-brand">
           <Link to="/" className="auth-brand-mark">
-            <span className="auth-brand-glyph" aria-hidden="true">Q</span>
-            <span>{BRAND_NAME}</span>
+            <BrandWordmark className="auth-wordmark" />
           </Link>
 
           {/* Not a heading: the rail sits before <main> in the reading order,
@@ -505,8 +505,7 @@ export default function Login() {
         {/* ── Form panel ── */}
         <main className="auth-card">
           <Link to="/" className="auth-mobile-mark">
-            <span className="auth-brand-glyph" aria-hidden="true">Q</span>
-            <span>{BRAND_NAME}</span>
+            <BrandWordmark className="auth-wordmark" />
           </Link>
 
           <header className="auth-head">

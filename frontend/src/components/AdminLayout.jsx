@@ -3,8 +3,8 @@ import { ArrowLeft, ShieldCheck } from 'lucide-react'
 import { ADMIN_MODULES } from '../lib/adminNav.js'
 import { useAdminStatus } from '../lib/adminContext.js'
 import { useAuthUser } from '../lib/authContext.js'
-import { BRAND_NAME } from '../lib/branding.js'
 import ThemeToggle from './ThemeToggle.jsx'
+import BrandWordmark from './ui/BrandWordmark.jsx'
 import '../pages/admin/admin.css'
 
 /**
@@ -34,7 +34,7 @@ export default function AdminLayout() {
             <ShieldCheck size={16} />
           </span>
           <span className="admin-rail-title">
-            <strong>{BRAND_NAME}</strong>
+            <strong><BrandWordmark className="admin-rail-wordmark" /></strong>
             <small>Admin portal</small>
           </span>
         </div>
