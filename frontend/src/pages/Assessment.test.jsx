@@ -17,6 +17,11 @@ vi.mock('../lib/assessment/attempts.js', async (importOriginal) => ({
   fetchChallengeAttempts: vi.fn().mockResolvedValue([]),
 }))
 vi.mock('../lib/useSessionUser.js', () => ({ useSessionUser: () => ({ id: 'u-1' }) }))
+// The uploads half owns this component and its own tests; here it only has
+// to be what ?mode=projects mounts, whichever version of it is in the tree.
+vi.mock('../components/assessment/ProjectSubmissions.jsx', () => ({
+  default: () => <div data-testid="project-submissions" />,
+}))
 
 const { default: Assessment } = await import('./Assessment.jsx')
 const { SECTIONS } = await import('../lib/assessment/sections.js')
@@ -60,8 +65,10 @@ describe('Assessment left panel', () => {
     expect(screen.queryByText('Midterm exam')).toBeNull()
   })
 
-  it('opens the project submissions section', async () => {
+  it('mounts the project submissions section under Projects', async () => {
     mount('/assessment?mode=projects')
-    expect(await screen.findByText(/project submissions open soon/i)).toBeTruthy()
+    expect(await screen.findByTestId('project-submissions')).toBeTruthy()
+    const nav = screen.getByRole('navigation', { name: /assessment sections/i })
+    expect(within(nav).getByRole('link', { name: /project submissions/i }).getAttribute('aria-current')).toBe('page')
   })
 })
