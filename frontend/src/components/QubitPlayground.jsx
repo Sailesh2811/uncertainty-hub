@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState, useEffect, Suspense } from 'react'
 import { currentMode, subscribeMode } from '../lib/themeMode.js'
+import { publishBlochState } from '../lib/quantum/blochHandoff.js'
 import { Canvas, useFrame, useThree, extend } from '@react-three/fiber'
 import { OrbitControls as OrbitControlsImpl } from 'three/examples/jsm/controls/OrbitControls.js'
 import * as THREE from 'three'
@@ -587,6 +588,9 @@ export default function QubitPlayground() {
   const [mode, setMode] = useState(() => currentMode())
   useEffect(() => subscribeMode(setMode), [])
   const palette = useMemo(() => readPalette(mode), [mode])
+
+  // Tell the page's "Continue in the Sandbox" link which state to carry over.
+  useEffect(() => { publishBlochState(target) }, [target])
 
   const stageRef = useRef(null)
   const controlsApi = useRef(null)

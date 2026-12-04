@@ -19,6 +19,23 @@ import './About.css'
 // apparatus streams in behind. Same treatment as the hero figure on /learn.
 const Cryostat3D = lazy(() => import('../components/Cryostat3D'))
 const QubitPlayground = lazy(() => import('../components/QubitPlayground'))
+const BlochSandboxLink = lazy(() => import('../components/BlochSandboxLink'))
+import OpenInCompiler from '../components/OpenInCompiler.jsx'
+
+// The program the Fig. 4 card shows, so "Run this in the Compiler" opens
+// exactly what the reader just read.
+const BELL_CODE = `from qiskit import QuantumCircuit
+from qiskit_aer import AerSimulator
+
+# Two qubits, fully entangled
+qc = QuantumCircuit(2, 2)
+qc.h(0)          # superposition
+qc.cx(0, 1)      # entangle
+qc.measure([0, 1], [0, 1])
+
+counts = AerSimulator().run(qc).result().get_counts()
+print(counts)
+`
 import { BRAND_NAME } from '../lib/branding.js'
 import { TRACKS } from '../lib/lessons.js'
 import { COURSES } from '../lib/courses.js'
@@ -354,16 +371,21 @@ export default function About() {
               never shows up in a single measurement. Yet it is exactly what quantum
               algorithms use to make wrong answers cancel and right answers grow.
             </p>
-            <Link to="/sandbox" className="redirect-link">
-              Build a full circuit <ArrowRight size={14} aria-hidden="true" />
-            </Link>
           </div>
 
           <div className="demo-stage">
             <div className="box demo-figure">
-              <div className="box-bar">
+              <div className="box-bar box-bar--action">
                 <span>Fig. 3 · Bloch sphere</span>
-                <b>Interactive</b>
+                <Suspense
+                  fallback={(
+                    <Link to="/sandbox" className="redirect-chip redirect-chip--sm">
+                      Continue this state in the Sandbox <ArrowRight size={14} aria-hidden="true" />
+                    </Link>
+                  )}
+                >
+                  <BlochSandboxLink className="redirect-chip redirect-chip--sm" />
+                </Suspense>
               </div>
               <div className="demo-figure-body">
                 <LazyMount fallback={<div className="bloch-placeholder" />}>
@@ -407,18 +429,19 @@ export default function About() {
                 <span className="spec-val">Account required</span>
               </div>
             </div>
-            <Link to="/compiler" className="redirect-link">
-              Open the compiler <ArrowRight size={14} aria-hidden="true" />
-            </Link>
           </div>
 
           <div className="demo-stage">
             <div className="box term">
-              <div className="box-bar">
+              <div className="box-bar box-bar--action">
                 {/* One file name, not a row of tabs: a second "tab" here
                     looked like a control and did nothing. */}
                 <span className="term-tab is-active">bell_state.py</span>
-                <b>Qiskit-Aer</b>
+                <OpenInCompiler
+                  code={BELL_CODE}
+                  label="Run this in the Compiler"
+                  className="redirect-chip redirect-chip--sm"
+                />
               </div>
               <pre className="term-body" aria-hidden="true">
                 <code>

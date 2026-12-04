@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useId, useRef, useState } from 'r
 // capitalized identifiers as JSX components.
 import { AnimatePresence, motion as Motion, useReducedMotion } from 'framer-motion'
 import { lessonPlace, readingRow } from './useChapterPage.js'
+import OpenInCompiler from '../OpenInCompiler.jsx'
 
 /**
  * Chapter primitives — the furniture every long-form lesson is built from.
@@ -566,7 +567,12 @@ export function CodeListing({ title, code, output, language = 'python' }) {
   const labelId = useId()
   return (
     <div className="chapter-code" role="group" aria-labelledby={title ? labelId : undefined}>
-      {title && <p className="chapter-code-title" id={labelId}><code>{title}</code></p>}
+      <div className="chapter-code-head">
+        {title && <p className="chapter-code-title" id={labelId}><code>{title}</code></p>}
+        {language === 'python' && (
+          <OpenInCompiler code={code} label="Open in Compiler" className="redirect-chip redirect-chip--sm" />
+        )}
+      </div>
       <pre className="chapter-code-body"><code data-language={language}>{String(code).replace(/\n$/, '')}</code></pre>
       {output != null && (
         <>

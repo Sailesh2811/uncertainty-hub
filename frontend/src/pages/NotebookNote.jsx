@@ -929,8 +929,8 @@ export default function NotebookNote() {
         </button>
       )}
       <div className="nb-note-topbar">
-        <Link to="/notebook" className="nb-back-link">
-          <ArrowLeft size={15} /> All notes
+        <Link to="/notebook" className="redirect-link redirect-link--back redirect-chip--sm nb-back-link">
+          <ArrowLeft size={15} aria-hidden="true" /> All notes
         </Link>
         <div className="nb-note-topbar-right">
           {/* Announced only when a save fails; "Saving" / "Saved" on every

@@ -121,11 +121,7 @@
   color: var(--sheet);
 }
 
-.record-plan-link {
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-}
+/* .record-plan-link takes the shared redirector pill (.redirect-chip). */
 
 /* Motivation is quiet (principle 6): one line of text and a hairline bar. */
 .record-rank {

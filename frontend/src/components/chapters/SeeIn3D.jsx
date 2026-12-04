@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Box } from 'lucide-react'
+import { ArrowRight, Box } from 'lucide-react'
 import { HARDWARE_LABS } from '../../lib/hardwareLabs.js'
 import { LESSON_LAB_LINKS, labLinkPath } from '../../lib/lessonLabLinks.js'
 
@@ -22,8 +22,8 @@ export default function SeeIn3D({ lesson }) {
       <ul>
         {links.map((link) => (
           <li key={`${link.lab}-${link.route}`}>
-            <Link to={labLinkPath(link)} className="lesson-link">
-              {link.label}
+            <Link to={labLinkPath(link)} className="redirect-chip redirect-chip--sm">
+              {link.label} <ArrowRight size={14} aria-hidden="true" />
             </Link>
             <span className="see-in-3d-lab">{LAB_NAME[link.lab]} lab</span>
           </li>

@@ -26,8 +26,7 @@
 /* One billed-label rule, shared by every small uppercase line. */
 .asmt-mode,
 .asmt-card-top,
-.asmt-card-foot,
-.asmt-card-open {
+.asmt-card-foot {
   font-family: var(--font-bill);
   font-size: var(--bill-7);
   font-weight: 700;
@@ -336,25 +335,8 @@
 }
 
 /* The action: an outlined bill that inverts when the card is hovered. */
-.asmt-card-open {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.55rem 0.8rem 0.5rem;
-  border: 2px solid var(--bill-night);
-  border-radius: var(--am-radius);
-  color: var(--bill-night);
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.asmt-card-open svg { transition: transform 0.18s ease; }
-
-.asmt-card:hover .asmt-card-open {
-  background: var(--bill-night);
-  color: var(--text-inverse);
-}
-
-.asmt-card:hover .asmt-card-open svg { transform: translateX(3px); }
+/* The action is the shared redirector pill (.redirect-chip), lit by the card. */
+.asmt-card-open { align-self: flex-start; }
 
 /* ── Contest cards ────────────────────────────────────────── */
 

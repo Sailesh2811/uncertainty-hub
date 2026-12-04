@@ -662,29 +662,7 @@
    the right. Both are the same mono voice, so the row reads as one rule across
    the top of the page rather than as a control beside a label. */
 
-.lesson-page-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 0 6px;
-  border-bottom: 1px solid transparent;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  font-weight: 500;
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
-  color: var(--text-muted);
-  text-decoration: none;
-  transition: color 0.18s ease, border-color 0.18s ease;
-}
-
-.lesson-page-back:hover {
-  color: var(--text-primary);
-  border-bottom-color: var(--border-strong);
-}
-
-.lesson-page-back svg { transition: transform 0.18s ease; }
-.lesson-page-back:hover svg { transform: translateX(-2px); }
+/* The look is the shared back pill (.redirect-link--back). */
 
 /* The badge carried the row's bottom margin when it was the whole row. */
 

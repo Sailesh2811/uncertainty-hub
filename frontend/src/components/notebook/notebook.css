@@ -407,18 +407,7 @@
   margin-bottom: 18px;
 }
 
-.nb-back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.nb-back-link:hover {
-  color: var(--text-primary);
-}
+/* .nb-back-link takes the shared back pill (.redirect-link--back). */
 
 .nb-note-topbar-right {
   display: flex;

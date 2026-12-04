@@ -96,7 +96,7 @@ function TestCard({ test, index, record, loaded }) {
           <span>{test.questions.length} question{test.questions.length === 1 ? '' : 's'}</span>
           <TestStanding record={record} total={test.questions.length} loaded={loaded} />
         </span>
-        <span className="asmt-card-open" aria-hidden="true">
+        <span className="redirect-chip redirect-chip--sm asmt-card-open" aria-hidden="true">
           {record ? 'Retake' : 'Start'} <ArrowRight size={14} />
         </span>
       </span>
@@ -126,7 +126,7 @@ function ChallengeCard({ challenge, index, record, loaded }) {
           <span>{challenge.level}</span>
           <ChallengeStanding record={record} loaded={loaded} />
         </span>
-        <span className="asmt-card-open" aria-hidden="true">
+        <span className="redirect-chip redirect-chip--sm asmt-card-open" aria-hidden="true">
           {record ? 'Try again' : 'Try it'} <ArrowRight size={14} />
         </span>
       </span>
@@ -169,7 +169,7 @@ function ContestCard({ contest, index }) {
           {(state === 'missed' || state === 'expired') && <Lock size={13} aria-hidden="true" />}
           {meta.label}
         </span>
-        <span className="asmt-card-open" aria-hidden="true">
+        <span className="redirect-chip redirect-chip--sm asmt-card-open" aria-hidden="true">
           {meta.action} <ArrowRight size={14} />
         </span>
       </span>

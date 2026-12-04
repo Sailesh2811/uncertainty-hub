@@ -2162,7 +2162,7 @@
 .see-in-3d li {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 0.25rem 0.6rem;
 }
 .see-in-3d-lab {
@@ -10974,6 +10974,18 @@ svg.fig-grv-amps {
   color: var(--text-muted);
   border-bottom: 1px solid var(--border);
 }
+
+/* The title and the "Open in Compiler" redirector share one ruled head. */
+.chapter-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+  padding: 0.3rem 0.5rem 0.3rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.chapter-code-head .chapter-code-title { border-bottom: 0; flex: 1 1 auto; min-width: 0; }
 
 .chapter-code-output-label { border-top: 1px solid var(--border); }
 

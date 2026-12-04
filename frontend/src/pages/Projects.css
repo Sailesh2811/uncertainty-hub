@@ -350,7 +350,7 @@
 
 .practical-bar {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.6rem 1.1rem;
@@ -368,17 +368,19 @@
   text-overflow: ellipsis;
 }
 
-.practical-open {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--text-primary);
+/* The action is the shared redirector pill (.redirect-chip), lit by the card. */
+/* On the started card's accent bar an accent pill would vanish, so it takes
+   the bar's ink instead. */
+.practical-card.is-started .practical-open {
+  color: var(--bill-ink);
+  background: transparent;
+  border-color: var(--bill-ink);
 }
-
-.practical-open svg { transition: transform 0.15s ease; }
-.practical-card:hover .practical-open svg { transform: translateX(3px); }
+.practical-card.is-started .practical-open svg {
+  color: var(--bill-ground);
+  background: var(--bill-ink);
+}
+.practical-card.is-started:hover .practical-open { background: color-mix(in srgb, var(--bill-ink) 10%, transparent); box-shadow: none; }
 
 /* In progress: a started project is "what next", so its bar takes the
    cobalt ground, as the current course does on /learn. */
@@ -390,7 +392,6 @@
   border-top-color: var(--bill-ground);
 }
 
-.practical-card.is-started .practical-open { color: var(--bill-ink); }
 
 /* ── Not-found fallback (shared with ProjectWorkspace) ────── */
 

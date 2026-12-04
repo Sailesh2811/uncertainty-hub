@@ -49,7 +49,7 @@ export default function NotFound() {
         <ul className="not-found-links">
           {links.map((l) => (
             <li key={l.to}>
-              <Link to={l.to} className="not-found-link">{l.label}</Link>
+              <Link to={l.to} className="redirect-chip redirect-chip--sm not-found-link">{l.label} <ArrowRight size={14} aria-hidden="true" /></Link>
               <span className="not-found-note">{l.note}</span>
             </li>
           ))}

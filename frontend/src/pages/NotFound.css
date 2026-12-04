@@ -70,21 +70,13 @@
 .not-found-links li {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-xs) var(--space-md);
   padding: var(--space-sm) 0;
   border-bottom: 1px solid var(--rule);
 }
 
-.not-found-link {
-  min-height: 24px;
-  font-weight: 600;
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.not-found-link:hover { color: var(--accent-strong); }
+/* .not-found-link takes the shared redirector pill (.redirect-chip). */
 
 .not-found-note {
   font-size: var(--text-sm);

@@ -247,7 +247,7 @@ function ContestBriefing({ contest, onStart, busy, error, slug, onRefresh, close
 
   return (
     <div className="qr-shell">
-      <Link to={`/assessment?mode=${contest.proctored ? 'exams' : 'contests'}`} className="qr-back"><ArrowLeft size={14} aria-hidden="true" /> Assessment</Link>
+      <Link to={`/assessment?mode=${contest.proctored ? 'exams' : 'contests'}`} className="redirect-link redirect-link--back redirect-chip--sm qr-back"><ArrowLeft size={14} aria-hidden="true" /> Assessment</Link>
 
       <header className="ct-brief-head">
         <h1 className="qr-title">{contest.title}</h1>

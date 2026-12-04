@@ -33,7 +33,7 @@ export default function CourseCertificate() {
   const retry = useCallback(() => { setError(null); setReport(null); setAttempt(n => n + 1) }, [])
 
   const course = COURSES.find(c => c.key === key)
-  const back = <Link to="/certificate" className="cc-back"><ArrowLeft size={14} aria-hidden="true" /> All certificates</Link>
+  const back = <Link to="/certificate" className="redirect-link redirect-link--back redirect-chip--sm cc-back"><ArrowLeft size={14} aria-hidden="true" /> All certificates</Link>
   const title = course ? `Certificate: ${course.title}` : 'Course certificate'
 
   function shell(body) {

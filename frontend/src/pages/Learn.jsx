@@ -892,7 +892,7 @@ function CourseDialog({ course, completed, isReachable, ent, onClose, onSwitch }
                 </span>
                 {course.capstoneTitle}
               </p>
-              <Link to={`/projects/${course.capstone}`} className="btn-secondary">
+              <Link to={`/projects/${course.capstone}`} className="redirect-link">
                 Open the project <ArrowRight size={14} aria-hidden="true" />
               </Link>
             </div>

@@ -255,7 +255,7 @@ export default function ResearchWorkspace({ data }) {
   return (
     <div className="project-workspace is-research rw-workspace">
       <div className="pw-topbar">
-        <Link to="/projects" className="pw-back"><ArrowLeft size={15} aria-hidden="true" /> All projects</Link>
+        <Link to="/projects" className="redirect-link redirect-link--back redirect-chip--sm pw-back"><ArrowLeft size={15} aria-hidden="true" /> All projects</Link>
         <div className="pw-topbar-meta">
           <span className="pw-level-chip">{data.levelLabel}</span>
           <span className="pw-tag-chip">{data.tag}</span>
