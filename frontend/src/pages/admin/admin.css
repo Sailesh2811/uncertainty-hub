@@ -80,6 +80,13 @@
   color: var(--text-primary);
 }
 
+/* The logo in place of the name; sized to sit over "Admin portal". */
+.admin-rail-wordmark {
+  display: block;
+  height: 16px;
+  margin-bottom: 3px;
+}
+
 .admin-rail-title small {
   font-size: var(--text-xs);
   color: var(--text-muted);

@@ -5,8 +5,8 @@ import { getSupabase, updatePassword, signOut, AuthError } from '../lib/auth.js'
 import {
   RULES, validatePassword, strengthScore, STRENGTH_LABELS, MAX_LENGTH,
 } from '../lib/passwordPolicy.js'
-import { BRAND_NAME } from '../lib/branding.js'
 import './auth.css'
+import BrandWordmark from '../components/ui/BrandWordmark.jsx'
 
 export default function ResetPassword() {
   // 'checking' → still parsing the link; 'ready' → recovery session confirmed;
@@ -143,8 +143,7 @@ export default function ResetPassword() {
       <div className="auth-shell auth-shell--solo">
         <main className="auth-card">
           <Link to="/" className="auth-mobile-mark auth-mobile-mark--always">
-            <span className="auth-brand-glyph" aria-hidden="true">Q</span>
-            <span>{BRAND_NAME}</span>
+            <BrandWordmark className="auth-wordmark" />
           </Link>
 
           <header className="auth-head">

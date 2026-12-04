@@ -194,22 +194,12 @@
   text-decoration: none;
 }
 
-/* Typographic mark. The PNG wordmark in assets/ is near-white on transparency
-   and reads as a wordmark, so it both vanishes on the light card and repeats
-   the brand name beside it — this is set in type instead and works in both
-   themes. */
-.auth-brand-glyph {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 10px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1;
+/* The company logo (BrandWordmark). The PNG is near-white on transparency,
+   which used to vanish on the light card; drawn as a mask filled with the
+   link's colour it is ivory on night and black on day, so it replaces the
+   letter tile and the name set beside it. */
+.auth-wordmark {
+  height: 22px;
 }
 
 .auth-brand-body { margin-top: auto; }

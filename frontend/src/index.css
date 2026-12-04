@@ -1228,6 +1228,40 @@ body {
   color: var(--tb-ink-2);
 }
 
+/* The company's logo in place of its name set as text (BrandWordmark.jsx).
+   The white brand logo is the mask and currentColor the fill, so the mark is
+   ivory on night and black on day: the brand's logo-white and logo-dark.
+   Global, because the header and the route guards' shells draw it on first
+   paint. Height is in em, so each surface sizes it with its own font-size. */
+.brand-wordmark {
+  display: inline-block;
+  flex-shrink: 0;
+  height: 1em;
+  aspect-ratio: 563 / 79;
+  background-color: currentColor;
+  -webkit-mask: url('./assets/brand/qaulium-wordmark.png') center / contain no-repeat;
+  mask: url('./assets/brand/qaulium-wordmark.png') center / contain no-repeat;
+  /* The mark is a background colour, which print drops by default. */
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Forced colours drop background colours, which would erase the mark. */
+@media (forced-colors: active) {
+  .brand-wordmark {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+}
+
+/* In the header the mark takes the product name's line: centred on it rather
+   than sitting on its baseline, since a picture has no baseline of its own. */
+.app-topbar-brand-name.brand-wordmark {
+  align-self: center;
+  height: calc(var(--brand-lead) * 0.78);
+  color: var(--tb-ink);
+}
+
 @media (max-width: 1023px) {
   .app-topbar-brand-name {
     display: none;
