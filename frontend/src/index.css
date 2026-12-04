@@ -1241,6 +1241,9 @@ body {
   background-color: currentColor;
   -webkit-mask: url('./assets/brand/qaulium-wordmark.png') center / contain no-repeat;
   mask: url('./assets/brand/qaulium-wordmark.png') center / contain no-repeat;
+  /* The mark is a background colour, which print drops by default. */
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
 /* Forced colours drop background colours, which would erase the mark. */

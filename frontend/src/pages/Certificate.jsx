@@ -12,9 +12,10 @@ import { getCertificate, getCourseCertificates } from '../lib/certificate.js'
 import { LESSON_TITLES } from '../lib/lessons.js'
 import { COURSES, courseNumber } from '../lib/courses.js'
 import { CHALLENGE_KINDS } from '../lib/assessment/challenges.js'
-import { BRAND_NAME, PRODUCT_NAME } from '../lib/branding.js'
+import { PRODUCT_NAME } from '../lib/branding.js'
 import { friendlyError } from '../lib/apiError.js'
 import StatusMessage from '../components/ui/StatusMessage.jsx'
+import BrandWordmark from '../components/ui/BrandWordmark.jsx'
 import './Certificate.css'
 
 /** The course's place in the list (01 onward), by key from the API row. */
@@ -181,7 +182,8 @@ function Programme({ report, name }) {
           <section className="cert-sheet" aria-label="Programme certificate sheet">
             <div className="cert-sheet-inner">
               <Award className="cert-seal" size={56} aria-hidden="true" />
-              <p className="cert-sheet-cap">{BRAND_NAME} · {PRODUCT_NAME}</p>
+              <BrandWordmark className="cert-sheet-mark" />
+              <p className="cert-sheet-cap">{PRODUCT_NAME}</p>
               <p className="cert-sheet-title">Certificate of Mastery</p>
               <p className="cert-sheet-line">This certifies that</p>
               <p className="cert-sheet-name">{name}</p>
