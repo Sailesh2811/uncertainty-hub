@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -107,7 +107,9 @@ describe('ProjectSubmissions', () => {
     fireEvent.click(screen.getByRole('button', { name: /^withdraw grover search$/i }))
     fireEvent.click(screen.getByRole('button', { name: /withdraw grover search for good/i }))
     expect((await screen.findByRole('status')).textContent).toBe('"Grover search" is withdrawn.')
-    expect(document.activeElement).toBe(screen.getByRole('heading', { name: /handed in/i }))
+    // The withdraw resolves outside act(), so the focus effect lands a tick
+    // after the status message renders.
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { name: /handed in/i })))
   })
 
   it('drops the upload message once that submission is withdrawn', async () => {
