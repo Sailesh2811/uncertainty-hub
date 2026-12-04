@@ -50,6 +50,7 @@ const AdminProjects = lazy(() => import('./pages/admin/AdminProjects'))
 const AdminContent = lazy(() => import('./pages/admin/AdminContent'))
 const AdminContests = lazy(() => import('./pages/admin/AdminContests'))
 const AdminContestDetail = lazy(() => import('./pages/admin/AdminContestDetail'))
+const AdminSubmissions = lazy(() => import('./pages/admin/AdminSubmissions'))
 
 // The page-shaped placeholder shown while a route's code downloads: a title
 // bar and three lines of text, where the page's own title and copy will land.
@@ -95,6 +96,7 @@ export default function App() {
                 <Route path="content" element={<AdminContent />} />
                 <Route path="contests" element={<AdminContests />} />
                 <Route path="contests/:contestId" element={<AdminContestDetail />} />
+                <Route path="submissions" element={<AdminSubmissions />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Route>

@@ -11,7 +11,7 @@
  * as active on every child route, since NavLink matches by prefix.
  */
 
-import { BarChart3, BookOpen, FileStack, FolderKanban, Timer, Users } from 'lucide-react'
+import { BarChart3, BookOpen, FileStack, FileUp, FolderKanban, Timer, Users } from 'lucide-react'
 
 export const ADMIN_MODULES = [
   {
@@ -55,6 +55,14 @@ export const ADMIN_MODULES = [
     end: false,
     icon: Timer,
     blurb: 'Invite people by email, start a timed contest, release results.',
+  },
+  {
+    key: 'submissions',
+    name: 'Submissions',
+    path: '/admin/submissions',
+    end: true,
+    icon: FileUp,
+    blurb: 'Project files learners handed in from the assessment page.',
   },
   {
     key: 'content',
