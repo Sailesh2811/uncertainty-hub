@@ -32,8 +32,17 @@ export default function ProjectSubmissions() {
   const [done, setDone] = useState(null)
   const [list, setList] = useState({ rows: [], loading: true, error: null })
   const [rowError, setRowError] = useState(null)
+  const [listDone, setListDone] = useState(null)
   const [confirming, setConfirming] = useState(null)
   const [attempt, setAttempt] = useState(0)
+  // Each confirm step removes the button that has focus, so say where focus
+  // goes next or it falls to <body> and a keyboard reader loses their place.
+  const listRef = useRef(null)
+  const [focusNext, setFocusNext] = useState(null)
+  useEffect(() => {
+    if (focusNext) listRef.current?.querySelector(focusNext.selector)?.focus()
+  }, [focusNext])
+  const focusOn = selector => setFocusNext({ selector })
 
   useEffect(() => {
     if (!signedIn) return undefined
@@ -80,13 +89,30 @@ export default function ProjectSubmissions() {
 
   async function withdraw(row) {
     setRowError(null)
+    setListDone(null)
     setConfirming(null)
     try {
       await withdrawSubmission(row)
       setList(s => ({ ...s, rows: s.rows.filter(r => r.id !== row.id) }))
+      // The upload message may name this very submission as handed in.
+      setDone(null)
+      setListDone(`"${row.title}" is withdrawn.`)
+      focusOn('[data-focus="list-head"]')
     } catch (err) {
       setRowError(err.message)
+      focusOn(`[data-focus="withdraw-${row.id}"]`)
     }
+  }
+
+  function askWithdraw(row) {
+    setListDone(null)
+    setConfirming(row.id)
+    focusOn(`[data-focus="keep-${row.id}"]`)
+  }
+
+  function keep(row) {
+    setConfirming(null)
+    focusOn(`[data-focus="withdraw-${row.id}"]`)
   }
 
   if (!signedIn) {
@@ -148,9 +174,10 @@ export default function ProjectSubmissions() {
         </button>
       </form>
 
-      <div className="asmt-upload-list">
-        <h3 className="asmt-subhead">Handed in</h3>
+      <div className="asmt-upload-list" ref={listRef}>
+        <h3 className="asmt-subhead" tabIndex={-1} data-focus="list-head">Handed in</h3>
         {rowError && <p className="asmt-upload-error" role="alert">{rowError}</p>}
+        {listDone && <p className="asmt-upload-done" role="status">{listDone}</p>}
         {list.loading ? (
           <StatusMessage kind="loading">Loading your submissions.</StatusMessage>
         ) : list.error ? (
@@ -164,7 +191,7 @@ export default function ProjectSubmissions() {
                 <div className="asmt-sub-main">
                   <strong className="asmt-sub-title">{row.title}</strong>
                   <span className="asmt-sub-meta">
-                    {row.file_name}, {formatBytes(row.file_size)}, {new Date(row.created_at).toLocaleString()}
+                    {row.file_name}, {formatBytes(row.file_size)}, {new Date(row.created_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
                   </span>
                   {row.note && <span className="asmt-sub-note">{row.note}</span>}
                 </div>
@@ -181,14 +208,14 @@ export default function ProjectSubmissions() {
                         aria-label={`Withdraw ${row.title} for good`}>
                         Withdraw for good
                       </button>
-                      <button type="button" className="btn-quiet btn-sm" onClick={() => setConfirming(null)}
-                        aria-label={`Keep ${row.title}`}>
+                      <button type="button" className="btn-quiet btn-sm" onClick={() => keep(row)}
+                        aria-label={`Keep ${row.title}`} data-focus={`keep-${row.id}`}>
                         Keep it
                       </button>
                     </>
                   ) : (
-                    <button type="button" className="btn-quiet btn-sm" onClick={() => setConfirming(row.id)}
-                      aria-label={`Withdraw ${row.title}`}>
+                    <button type="button" className="btn-quiet btn-sm" onClick={() => askWithdraw(row)}
+                      aria-label={`Withdraw ${row.title}`} data-focus={`withdraw-${row.id}`}>
                       <Trash2 size={14} aria-hidden="true" /> Withdraw
                     </button>
                   )}

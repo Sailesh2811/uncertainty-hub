@@ -93,4 +93,38 @@ describe('ProjectSubmissions', () => {
     expect(await screen.findByText(/nothing handed in yet/i)).toBeTruthy()
     expect(api.withdrawSubmission).toHaveBeenCalledWith(ROW)
   })
+
+  it('keeps keyboard focus in place as each confirm step replaces the focused button', async () => {
+    api.listSubmissions.mockResolvedValue([ROW])
+    api.withdrawSubmission.mockResolvedValue()
+    mount()
+    await screen.findByText('Grover search', { selector: 'strong' })
+    fireEvent.click(screen.getByRole('button', { name: /^withdraw grover search$/i }))
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /^keep grover search/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^keep grover search/i }))
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /^withdraw grover search$/i }))
+
+    fireEvent.click(screen.getByRole('button', { name: /^withdraw grover search$/i }))
+    fireEvent.click(screen.getByRole('button', { name: /withdraw grover search for good/i }))
+    expect((await screen.findByRole('status')).textContent).toBe('"Grover search" is withdrawn.')
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: /handed in/i }))
+  })
+
+  it('drops the upload message once that submission is withdrawn', async () => {
+    api.uploadSubmission.mockResolvedValue(ROW)
+    api.withdrawSubmission.mockResolvedValue()
+    mount()
+    await screen.findByText(/nothing handed in yet/i)
+    fireEvent.change(screen.getByLabelText(/title/i), { target: { value: 'Grover search' } })
+    fireEvent.change(screen.getByLabelText(/^file$/i), {
+      target: { files: [new File(['%PDF'], 'g.pdf', { type: 'application/pdf' })] },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /upload project/i }))
+    await screen.findByText(/is handed in/i)
+
+    fireEvent.click(screen.getByRole('button', { name: /^withdraw grover search$/i }))
+    fireEvent.click(screen.getByRole('button', { name: /withdraw grover search for good/i }))
+    await screen.findByText(/is withdrawn/i)
+    expect(screen.queryByText(/is handed in/i)).toBeNull()
+  })
 })
