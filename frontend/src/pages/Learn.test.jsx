@@ -27,6 +27,15 @@ vi.mock('../lib/progress.js', () => ({
   getProgressDB: () => Promise.resolve(state.completed),
 }))
 
+// The plan is left unanswered, which locks nothing. Without this the page
+// asks /api/entitlements for real, and whatever happens to be listening on
+// the jsdom origin (localhost:3000) answers: a dev server's reply reads as a
+// plan with no access and every lesson draws locked.
+vi.mock('../lib/entitlements.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  useEntitlements: () => ({ ent: null, error: null, retry: () => {} }),
+}))
+
 // Every lesson in the curriculum is written now, so no real course has a row
 // in preparation. The page still draws one, so Quantum Communication gets a made-up planned
 // lesson here. The course objects are the module's own, so the page's helpers
