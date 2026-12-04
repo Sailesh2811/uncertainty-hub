@@ -5,10 +5,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Atom, BookOpen, Check, Clock, Hammer, Lock, Orbit, Snowflake, X } from 'lucide-react'
 import ContentSearch from '../components/ContentSearch.jsx'
 import { tokenize, matches, resultLabel } from '../lib/contentSearch.js'
-import { TRACKS } from '../lib/lessons.js'
 import { opensLab, opensLesson, unlockContent, useEntitlements } from '../lib/entitlements.js'
 import { curriculumProgress } from '../lib/curriculum.js'
-import { PASS_MARK } from '../lib/progress.js'
 import { useCompleted } from '../lib/useCompleted.js'
 import { lessonIcon } from '../lib/lessonIcons.js'
 import { LEVELS, LESSON_BLURBS } from '../lib/learningPath.js'
@@ -33,6 +31,7 @@ import { READING_MINUTES } from '../lib/lessonMeta.js'
 import Paywall from '../components/Paywall.jsx'
 import CurriculumNotice from '../components/CurriculumNotice.jsx'
 import Shelf from '../components/Shelf.jsx'
+import JumpBar from '../components/JumpBar.jsx'
 import { HARDWARE_LABS } from '../lib/hardwareLabs.js'
 import './Learn.css'
 
@@ -78,7 +77,6 @@ const COURSE_KEYS = new Set(COURSES.map((c) => c.key))
 
 /** The course that lists a lesson id, written or planned. */
 const outlineOwner = (id) => COURSES.find((c) => c.outline.includes(id)) ?? null
-const PASS_PERCENT = Math.round(PASS_MARK * 100)
 const lessonHref = (track, id) => `${track.linkPrefix}${id}${track.suffix || ''}`
 
 /* Where a lesson was left on this device, so a row and "Continue" open it
@@ -135,59 +133,17 @@ const EMPTY = new Set()
 const LAB_ICONS = { superconducting: Snowflake, 'trapped-ion': Orbit, 'neutral-atom': Atom }
 
 /**
- * A persistent left rail listing everything on the page: each section, the
- * courses under it, and the 3D labs. A section title reveals the whole page
- * (so a filtered view does not hide the target) and scrolls to it; a course
- * opens its dialog, the same action as its card.
+ * The contents row: one pill per section and the 3D labs. It replaced
+ * the left rail (2026-12-04), which listed every course a second time.
  */
-function LearnSidebar({ onOpenCourse }) {
-  const go = (id) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-  return (
-    <aside className="learn-sidebar" aria-label="On this page">
-      <p className="learn-sidebar-cap">On this page</p>
-      <nav className="learn-sidebar-nav">
-        {SECTIONS.map((section) => (
-          <div key={section.key} className="learn-sidebar-group">
-            <button
-              type="button"
-              className="learn-sidebar-section"
-              onClick={() => go(`learn-section-${section.key}`)}
-              aria-label={`Jump to ${section.title}`}
-            >
-              {section.title}
-            </button>
-            <ul className="learn-sidebar-list">
-              {coursesIn(section.key).map((c) => (
-                <li key={c.key}>
-                  <button type="button" className="learn-sidebar-item" onClick={() => onOpenCourse(c.key)}>
-                    <span className="learn-sidebar-num">{courseNumber(c)}</span>
-                    <span className="learn-sidebar-name">{c.title}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-        <div className="learn-sidebar-group">
-          <button type="button" className="learn-sidebar-section" onClick={() => go('learn-labs')} aria-label="Jump to 3D labs">
-            3D labs
-          </button>
-          <ul className="learn-sidebar-list">
-            {HARDWARE_LABS.map((lab) => (
-              <li key={lab.key}>
-                <Link className="learn-sidebar-item" to={`/labs/${lab.key}`}>
-                  <span className="learn-sidebar-name">{lab.name}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </nav>
-    </aside>
-  )
-}
+const JUMPS = [
+  ...SECTIONS.map((section) => ({
+    id: `learn-part-${section.key}`,
+    label: section.title,
+    count: coursesIn(section.key).length,
+  })),
+  { id: 'learn-labs', label: '3D labs', count: HARDWARE_LABS.length },
+]
 
 export default function Learn() {
   const user = useSessionUser()
@@ -241,32 +197,87 @@ export default function Learn() {
   return (
     <div className="learn-page">
       <header className="learn-masthead">
-        <div className="learn-masthead-top">
-          <div>
-            <p className="learn-eyebrow">{COURSES.length} courses · {progress.total} lessons</p>
-            <h1 className="learn-title">Quantum Technologies</h1>
-          </div>
-          <p className="learn-standfirst">
-            From the mathematics underneath to sensing, materials, computing and
-            communication. Start with the foundations, then go deeper in a
-            specialisation. Open a course to see what it covers, its lessons and
-            the books to read alongside it.
-          </p>
-        </div>
+        <h1 className="learn-title">Quantum Technologies</h1>
+        <p className="learn-tally">{COURSES.length} courses, {progress.total} lessons</p>
       </header>
 
-      <div className="learn-shell">
-        <LearnSidebar onOpenCourse={openCourse} />
-
-        <div className="learn-main">
       <NextStep progress={progress} user={user} known={progressKnown} completed={completed} isReachable={isReachable} />
 
       <CurriculumNotice user={user} />
 
+      <JumpBar
+        label="Sections of this page"
+        items={JUMPS}
+        onBeforeJump={() => setQuery('')}
+        watchKey={Boolean(found)}
+      >
+        <ContentSearch
+          className="learn-search"
+          value={query}
+          onChange={setQuery}
+          placeholder="Search lessons"
+          label="Search lessons by name or subject"
+          resultText={resultLabel(found?.length ?? 0, 'lesson')}
+        />
+      </JumpBar>
+
+      <section className="learn-courses" aria-labelledby="learn-courses-title">
+        <h2 id="learn-courses-title" className="sr-only">
+          {found ? 'Lessons' : 'The courses'}
+        </h2>
+
+        {found ? (
+          <LessonResults
+            lessons={found}
+            completed={completed}
+            isReachable={isReachable}
+            onClear={() => setQuery('')}
+          />
+        ) : (
+          <div className="learn-sections">
+            {SECTIONS.map((section) => {
+              const courses = coursesIn(section.key)
+              return (
+                <section
+                  key={section.key}
+                  id={`learn-part-${section.key}`}
+                  className="learn-section"
+                  aria-labelledby={`learn-section-${section.key}`}
+                >
+                  <header className="learn-section-head">
+                    <h3 id={`learn-section-${section.key}`} className="learn-section-title">{section.title}</h3>
+                    <p className="learn-section-count">
+                      {courses.length} {courses.length === 1 ? 'course' : 'courses'}
+                    </p>
+                  </header>
+                  {courses.length > 0 && (
+                    <ul className="learn-course-grid">
+                      {courses.map((c) => (
+                        <li key={c.key}>
+                          <CourseCard
+                            course={c}
+                            completed={completed}
+                            isReachable={isReachable}
+                            known={progressKnown}
+                            current={c.key === nextCourseKey}
+                            next={c.key === nextCourseKey ? progress.next : null}
+                            onOpen={() => openCourse(c.key)}
+                            buttonRef={(el) => { cardRefs.current[c.key] = el }}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              )
+            })}
+          </div>
+        )}
+      </section>
+
       <Shelf
         id="learn-labs"
         title="3D hardware labs"
-        blurb="Take a real quantum computer apart in 3D, from the whole machine down to the qubit, and run the physics that makes it work."
         items={HARDWARE_LABS.map((lab) => ({
           key: lab.key,
           to: `/labs/${lab.key}`,
@@ -276,97 +287,8 @@ export default function Learn() {
           icon: LAB_ICONS[lab.key],
           locked: opensLab(ent, lab.key) === false,
         }))}
-        more={{ to: '/labs', label: 'All labs and how they compare' }}
+        more={{ to: '/labs', label: 'Compare the labs' }}
       />
-
-        <section className="learn-courses" aria-labelledby="learn-courses-title">
-          <div className="learn-courses-head">
-            <h2 id="learn-courses-title" className="learn-courses-title">
-              {found ? 'Lessons' : 'The courses'}
-            </h2>
-            <LevelKey />
-          </div>
-
-          <ContentSearch
-            className="learn-search"
-            value={query}
-            onChange={setQuery}
-            placeholder="Search lessons"
-            label="Search lessons by name or subject"
-            resultText={resultLabel(found?.length ?? 0, 'lesson')}
-          />
-
-          {found ? (
-            <LessonResults
-              lessons={found}
-              completed={completed}
-              isReachable={isReachable}
-              onClear={() => setQuery('')}
-            />
-          ) : (
-            <div className="learn-sections">
-              {SECTIONS.map((section) => {
-                const courses = coursesIn(section.key)
-                return (
-                  <section
-                    key={section.key}
-                    className="learn-section"
-                    aria-labelledby={`learn-section-${section.key}`}
-                  >
-                    <header className="learn-section-head">
-                      <h3 id={`learn-section-${section.key}`} className="learn-section-title">{section.title}</h3>
-                      <p className="learn-section-blurb">{section.blurb}</p>
-                    </header>
-                    {courses.length > 0 && (
-                      <ul className="learn-course-grid">
-                        {courses.map((c) => (
-                          <li key={c.key}>
-                            <CourseCard
-                              course={c}
-                              completed={completed}
-                              isReachable={isReachable}
-                              known={progressKnown}
-                              current={c.key === nextCourseKey}
-                              next={c.key === nextCourseKey ? progress.next : null}
-                              onOpen={() => openCourse(c.key)}
-                              buttonRef={(el) => { cardRefs.current[c.key] = el }}
-                            />
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </section>
-                )
-              })}
-            </div>
-          )}
-        </section>
-
-      <section className="learn-how" aria-labelledby="learn-how-title">
-        <h2 id="learn-how-title" className="learn-how-title">Inside a lesson</h2>
-        <ol className="learn-steps">
-          <li>
-            <span className="learn-step-num" aria-hidden="true">1</span>
-            <strong>Read the idea.</strong>{' '}
-            Short sections with figures and the maths you need, explained as you go.
-          </li>
-          <li>
-            <span className="learn-step-num" aria-hidden="true">2</span>
-            <strong>Change the lab.</strong>{' '}
-            Move a gate or a setting and watch the state respond before you are told why.
-          </li>
-          <li>
-            <span className="learn-step-num" aria-hidden="true">3</span>
-            <strong>Pass the check.</strong>{' '}
-            Score {PASS_PERCENT}% or more to complete the lesson. Research lessons have no quiz
-            and complete when you read to the end. A completed lesson&apos;s questions come
-            back in your daily review, and count as mastered once you answer them right
-            on two separate days.
-          </li>
-        </ol>
-      </section>
-        </div>
-      </div>
 
       {open && (
         <CourseDialog
@@ -481,12 +403,6 @@ function NextStep({ progress, user, known, completed, isReachable }) {
             </span>
           ))}
         </span>
-        <p className="learn-strip-key" aria-hidden="true">
-          <span><span className="learn-card-seg is-done learn-key-seg" /> Complete</span>
-          <span><span className="learn-card-seg learn-key-seg" /> Not yet</span>
-          {lockedAhead > 0 && <span><span className="learn-card-seg is-locked learn-key-seg" /> Locked</span>}
-        </p>
-
         <p className="learn-next-note">
           {!user
             ? `Sign in to save your progress across all ${total} lessons.`
@@ -578,27 +494,6 @@ function LessonResults({ lessons, completed, isReachable, onClear }) {
 }
 
 /**
- * What the coloured segments on each card mean. Hue is difficulty everywhere
- * in the app, so the key names the levels and nothing else.
- */
-function LevelKey() {
-  return (
-    <ul className="learn-level-key" aria-label="Lesson levels">
-      <li className="learn-level-key-cap">Lesson level</li>
-      {TRACKS.map((t) => (
-        <li key={t.key} style={{ '--_track-color': t.color }}>
-          <span className="learn-level-swatch" aria-hidden="true" />
-          {LEVELS[t.key].part}
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-/** How many topic names a card lists before it says "and N more". */
-const TOPICS_ON_CARD = 4
-
-/**
  * One course as a catalogue entry: a captioned figure of its subject, the
  * number and title billed like a lineup, the topics it covers, and a strip
  * with one segment per lesson in that lesson's level colour, solid once done.
@@ -614,7 +509,6 @@ function CourseCard({ course, completed, isReachable, known, current, next, onOp
   // A course with lessons still in preparation is never struck as complete.
   const finished = known && stats.planned === 0 && stats.done === stats.reachable && stats.done > 0
   const state = finished ? ' is-complete' : current ? ' is-current' : ''
-  const more = outline.length - TOPICS_ON_CARD
   const span = spanLabel(course)
   const counts = [
     stats.total ? `${stats.total} ${stats.total === 1 ? 'lesson' : 'lessons'}` : null,
@@ -640,9 +534,6 @@ function CourseCard({ course, completed, isReachable, known, current, next, onOp
         <span className="learn-card-art">
           <CourseArt course={course} />
         </span>
-        <span className="learn-card-caption">
-          <span className="learn-card-fig">{courseTag(course)}</span> {course.figure}
-        </span>
       </span>
 
       <span className="learn-card-body">
@@ -656,26 +547,7 @@ function CourseCard({ course, completed, isReachable, known, current, next, onOp
               {finished && <span className="sr-only"> (complete)</span>}
             </span>
             <span className="learn-card-sub">{course.subtitle}</span>
-            <span className="learn-card-billing">{courseBilling(course)}</span>
           </span>
-        </span>
-
-        <span className="learn-card-topics">
-          {/* Every topic is rendered; past TOPICS_ON_CARD they are hidden by CSS
-              except on the full-width card, which has room for all of them. */}
-          {outline.map((l, i) => (
-            <span
-              key={l.id}
-              className={`learn-card-topic${completed.has(l.id) ? ' is-done' : ''}${
-                l.planned ? ' is-planned' : ''
-              }${i >= TOPICS_ON_CARD ? ' is-extra' : ''}`}
-            >
-              {l.label}
-              {completed.has(l.id) && <span className="sr-only"> (complete)</span>}
-              {l.planned && <span className="sr-only"> (in preparation)</span>}
-            </span>
-          ))}
-          {more > 0 && <span className="learn-card-more">and {more} more</span>}
         </span>
 
         <span className="learn-card-strip" aria-hidden="true">

@@ -229,7 +229,7 @@ describe('Learn', () => {
   })
 
   it('shows every section and the 3D labs at once, with no Show filter', async () => {
-    // The Show/filter chips were removed in favour of the left contents rail,
+    // The Show/filter chips were removed in favour of the jump bar,
     // so the whole page is always on screen.
     const { container, queryByRole } = await draw()
     const titles = [...container.querySelectorAll('.learn-section-title')].map((h) => h.textContent)

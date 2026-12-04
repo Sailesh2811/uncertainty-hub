@@ -8,6 +8,7 @@ import { opensProject, useEntitlements } from '../lib/entitlements.js'
 import ContentSearch from '../components/ContentSearch.jsx'
 import { tokenize, matches, resultLabel } from '../lib/contentSearch.js'
 import Shelf from '../components/Shelf.jsx'
+import JumpBar from '../components/JumpBar.jsx'
 import { TOOLS } from '../lib/tools.js'
 import './Projects.css'
 
@@ -559,19 +560,14 @@ function Part({ level, rows, ent, visible }) {
     >
       {/* Level is a word, not a hue or an icon tile. */}
       <header className="practicals-part-head">
-        <div className="practicals-part-name">
-          <p className="practicals-part-number">
-            Level {level.level} · {projects.length} projects
-            {signedIn && ` · ${done} complete`}
-          </p>
-          <h2 id={`level-${level.key}-title`} className="practicals-part-title">{level.label}</h2>
-        </div>
-        <div className="practicals-part-intro">
-          <p className="practicals-scope">{level.scope}</p>
-          <p className="practicals-assumes">
-            <span>Assumes</span> {level.assumes}
-          </p>
-        </div>
+        <h2 id={`level-${level.key}-title`} className="practicals-part-title">{level.label}</h2>
+        <p className="practicals-part-number">
+          Level {level.level} · {projects.length} projects
+          {signedIn && ` · ${done} complete`}
+        </p>
+        <p className="practicals-assumes">
+          <span>Assumes</span> {level.assumes}
+        </p>
       </header>
 
       <ol className="practicals-grid">
@@ -594,57 +590,13 @@ function Part({ level, rows, ent, visible }) {
 }
 
 /**
- * A persistent left rail of the whole schedule: each level, the projects under
- * it and the tools. A level title reveals the page and scrolls to it; a project
- * links straight to its workspace.
+ * The contents row: one pill per level and the tools. It replaced the
+ * left rail (2026-12-04), which listed every project a second time.
  */
-function ProjectsSidebar({ onReveal }) {
-  const go = (id) => {
-    onReveal()
-    requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    })
-  }
-  return (
-    <aside className="practicals-sidebar" aria-label="On this page">
-      <p className="practicals-sidebar-cap">On this page</p>
-      <nav className="practicals-sidebar-nav">
-        {LEVELS.map((level) => (
-          <div key={level.key} className="practicals-sidebar-group">
-            <button type="button" className="practicals-sidebar-section" onClick={() => go(`level-${level.key}`)} aria-label={`Jump to ${level.label}`}>
-              <span className="practicals-sidebar-level">Level {level.level}</span>
-              {level.label}
-            </button>
-            <ul className="practicals-sidebar-list">
-              {level.projects.map((project, i) => (
-                <li key={project.slug}>
-                  <Link className="practicals-sidebar-item" to={`/projects/${project.slug}`}>
-                    <span className="practicals-sidebar-num">{level.level}.{String(i + 1).padStart(2, '0')}</span>
-                    <span className="practicals-sidebar-name">{project.title}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-        <div className="practicals-sidebar-group">
-          <button type="button" className="practicals-sidebar-section" onClick={() => go('projects-tools')} aria-label="Jump to tools">
-            Tools
-          </button>
-          <ul className="practicals-sidebar-list">
-            {TOOLS.map((tool) => (
-              <li key={tool.key}>
-                <Link className="practicals-sidebar-item" to={tool.path}>
-                  <span className="practicals-sidebar-name">{tool.name}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </nav>
-    </aside>
-  )
-}
+const JUMPS = [
+  ...LEVELS.map((level) => ({ id: `level-${level.key}`, label: level.label, count: level.projects.length })),
+  { id: 'projects-tools', label: 'Tools', count: TOOLS.length },
+]
 
 export default function Projects() {
   const user = useSessionUser()
@@ -674,18 +626,20 @@ export default function Projects() {
 
   return (
     <div className="practicals-page">
-      {/* ── Masthead ── */}
       <header className="practicals-masthead">
-        <div className="practicals-masthead-top">
-          <h1 className="practicals-title">Build quantum projects from real papers</h1>
-          <p className="practicals-standfirst">
-            {TOTAL_PROJECTS} guided quantum projects in four levels, in step with the
-            lessons. Each one opens a workspace with the circuit, step-by-step code,
-            your measurements and the paper it comes from. Build it, measure it, and
-            compare your result with the one that was published.
-          </p>
-        </div>
+        <h1 className="practicals-title">Build quantum projects from real papers</h1>
+        <p className="practicals-tally">{TOTAL_PROJECTS} projects, {LEVELS.length} levels</p>
+      </header>
 
+      {/* ── What next: the one primary action on the page ── */}
+      <NextProject next={next} />
+
+      <JumpBar
+        label="Sections of this page"
+        items={JUMPS}
+        onBeforeJump={() => setQuery('')}
+        watchKey={Boolean(filtered)}
+      >
         <ContentSearch
           className="practicals-search"
           value={query}
@@ -694,14 +648,7 @@ export default function Projects() {
           label="Search projects by name, subject or topic"
           resultText={resultLabel(filtered?.total ?? 0, 'project')}
         />
-      </header>
-
-      <div className="practicals-shell">
-        <ProjectsSidebar />
-
-        <div className="practicals-main">
-      {/* ── What next: the one primary action on the page ── */}
-      <NextProject next={next} />
+      </JumpBar>
 
       {/* ── The schedule ── */}
       <div className="practicals-parts">
@@ -729,7 +676,6 @@ export default function Projects() {
       <Shelf
         id="projects-tools"
         title="Tools"
-        blurb="Build circuits, write up what you find and run real Python and Qiskit, inside a project or on their own."
         items={TOOLS.map((tool) => ({
           key: tool.key,
           to: tool.path,
@@ -741,34 +687,6 @@ export default function Projects() {
         more={{ to: '/tools', label: 'More about the tools' }}
       />
 
-      {/* ── How to work through them ── */}
-      <section className="practicals-colophon" aria-labelledby="practicals-colophon-title">
-        <h2 id="practicals-colophon-title" className="practicals-colophon-title">
-          How to get the most from them
-        </h2>
-        <ol className="practicals-advice">
-          <li>
-            <span className="practicals-advice-num" aria-hidden="true">1</span>
-            <strong>Finish three before you move up.</strong>{' '}
-            A level is a set of related ideas, and the third project is usually where
-            they connect.
-          </li>
-          <li>
-            <span className="practicals-advice-num" aria-hidden="true">2</span>
-            <strong>Write down the gap.</strong>{' '}
-            For each one, note what you built, what you measured, and how close your
-            number came to the paper's. The gap is often where you learn the most.
-          </li>
-          <li>
-            <span className="practicals-advice-num" aria-hidden="true">3</span>
-            <strong>Make it yours.</strong>{' '}
-            If a project fits your own field, swap the toy example for your own data,
-            molecules or network.
-          </li>
-        </ol>
-      </section>
-        </div>
-      </div>
     </div>
   )
 }

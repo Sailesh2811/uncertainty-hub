@@ -12,7 +12,7 @@ import './Shelf.css'
 export default function Shelf({ id, title, blurb, items, more }) {
   const titleId = `${id}-title`
   return (
-    <section className="shelf" aria-labelledby={titleId}>
+    <section id={id} className="shelf" aria-labelledby={titleId}>
       <div className="shelf-head">
         <div>
           <h2 id={titleId} className="shelf-title">{title}</h2>

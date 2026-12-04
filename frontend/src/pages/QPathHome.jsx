@@ -20,8 +20,8 @@ import './qpath-player.css'
 //   - the hero: the title, a drawn qubit arrow (the figure chapter 1 opens
 //     on), and the "what next" band naming the next chapter, the page's one
 //     primary action, on the same inverted ground /learn and /projects use;
-//   - the route bar: the six units and the fork as stations on one line,
-//     sticky, each a jump to its station below, the one in view marked;
+//   - the route bar: the six units and the fork as stations on one line
+//     (it scrolls away with the page since 2026-12-04), each a jump to its station below, the one in view marked;
 //   - the spine: a road down the middle (a recessed bed with a dashed centre
 //     line, lit in the accent as far as the reader has walked) with a station
 //     per unit and its chapters branching off it, left and right in turn; on
@@ -104,9 +104,7 @@ export default function QPathHome() {
         <div className="qph-hero-text">
           <h1 className="qph-title">Quantum, from zero.</h1>
           <p className="qph-standfirst">
-            A visual road for complete beginners: short chapters, one idea per screen, no maths needed to start.
-            Six units and {QPATH_CHAPTERS.length} chapters, about {hours(totalMinutes)} in all, then the road forks
-            into {QPATH_TRACKS.length} paths.
+            A visual course for complete beginners. {QPATH_CHAPTERS.length} short chapters, about {hours(totalMinutes)}, no maths needed.
           </p>
         </div>
         <HeroFigure />
@@ -297,7 +295,6 @@ function Station({ unit, progress, next, first }) {
           <span className="qph-station-unit">Unit {unit.number}</span>
           {unit.title}
         </h2>
-        <p className="qph-station-blurb">{unit.blurb}</p>
         <p className="qph-station-count">
           <span className="qph-ticks" aria-hidden="true">
             {chapters.map((c) => (
@@ -444,9 +441,7 @@ function Fork({ progress, spineDone, track, next, onChoose }) {
           The road forks. Choose your path.
         </h2>
         <p className="qph-station-blurb">
-          {spineDone
-            ? 'You have the whole picture. Each path is five short chapters and ends at the course that goes deeper. Pick one and the road goes on below.'
-            : 'Each path is five short chapters and ends at the course that goes deeper. They make most sense after unit 6, but you can pick one now and look ahead.'}
+          Five short chapters each, ending at the course that goes deeper.
         </p>
       </header>
 
@@ -517,7 +512,6 @@ function PathStation({ track, progress, next }) {
           <span className="qph-station-unit">Your path</span>
           {track.title}
         </h2>
-        <p className="qph-station-blurb">{track.blurb}</p>
         <p className="qph-station-count">
           <span className="qph-ticks" aria-hidden="true">
             {chapters.map((c) => (

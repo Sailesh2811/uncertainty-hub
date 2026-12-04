@@ -45,14 +45,23 @@
   height: 100%;
   padding: 1rem 1.1rem;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--bg-card);
   color: var(--text-primary);
   text-decoration: none;
-  transition: border-color 0.18s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
-.shelf-card:hover { border-color: var(--accent); }
+.shelf-card:hover {
+  border-color: var(--text-primary);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shelf-card { transition: none; }
+  .shelf-card:hover { transform: none; }
+}
 
 .shelf-card:focus-visible {
   outline: 2px solid var(--accent-strong);

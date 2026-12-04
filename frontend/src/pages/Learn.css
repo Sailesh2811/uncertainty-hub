@@ -23,152 +23,22 @@
   color: var(--text-primary);
 }
 
-/* ── Page shell: a persistent left contents rail beside the main column ──
-   Shown from 1024px up; below that the rail stacks above the content. */
-.learn-shell {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(1.25rem, 2.5vw, 2.5rem);
-}
-
-@media (min-width: 1024px) {
-  .learn-shell {
-    grid-template-columns: 15rem minmax(0, 1fr);
-    align-items: start;
-  }
-}
-
-.learn-main { min-width: 0; }
-
-@media (min-width: 1024px) {
-  .learn-sidebar {
-    position: sticky;
-    top: 0;
-    align-self: start;
-    max-height: calc(100vh - 1.5rem);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 0.25rem 0.75rem 1rem 0;
-    border-right: 1px solid var(--ln-hair);
-  }
-}
-
-.learn-sidebar-cap {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--text-muted);
-  margin: 0 0 0.9rem;
-}
-
-.learn-sidebar-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-}
-
-.learn-sidebar-group { display: flex; flex-direction: column; }
-
-.learn-sidebar-section {
-  text-align: left;
-  font-family: var(--font-bill);
-  font-size: var(--bill-6);
-  font-weight: 600;
-  letter-spacing: var(--bill-tracking);
-  color: var(--text-primary);
-  background: none;
-  border: 0;
-  padding: 0.15rem 0 0.5rem;
-  cursor: pointer;
-  transition: color 0.16s ease;
-}
-
-.learn-sidebar-section:hover { color: var(--accent-strong); }
-
-.learn-sidebar-section:focus-visible {
-  outline: 2px solid var(--accent-strong);
-  outline-offset: 2px;
-}
-
-.learn-sidebar-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  border-left: 1px solid var(--ln-hair);
-}
-
-.learn-sidebar-item {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  width: 100%;
-  text-align: left;
-  text-decoration: none;
-  padding: 0.3rem 0.4rem 0.3rem 0.7rem;
-  margin-left: -1px;
-  border: 0;
-  border-left: 2px solid transparent;
-  background: none;
-  cursor: pointer;
-  color: var(--text-secondary);
-  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
-}
-
-.learn-sidebar-item:hover {
-  color: var(--text-primary);
-  border-left-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 7%, transparent);
-}
-
-.learn-sidebar-item:focus-visible {
-  outline: 2px solid var(--accent-strong);
-  outline-offset: -2px;
-}
-
-.learn-sidebar-num {
-  flex: none;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: 0.02em;
-  color: var(--text-muted);
-  min-width: 1.6rem;
-}
-
-.learn-sidebar-item:hover .learn-sidebar-num { color: var(--accent-strong); }
-
-.learn-sidebar-name {
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  line-height: 1.3;
-}
-
 /* A jump lands clear of the viewport top. */
-.learn-section { scroll-margin-top: 1rem; }
+.learn-section,
+.learn-page .shelf { scroll-margin-top: 1rem; }
 
 /* ── Masthead ─────────────────────────────────────────────
-   Same shape as the Projects page masthead: eyebrow, a sentence-case
-   title beside a serif standfirst, and a contents line under a rule. */
+   The title and one line of tally. What the page is for is the band and the
+   cards under it, so nothing here explains it. */
 
 .learn-masthead {
-  padding: clamp(0.75rem, 1.5vw, 1.25rem) 0 clamp(0.75rem, 1.5vw, 1.25rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1.5rem;
+  padding: clamp(1rem, 2.2vw, 1.75rem) 0 clamp(1rem, 2vw, 1.5rem);
 }
-
-.learn-masthead-top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(1rem, 3vw, 3.5rem);
-  align-items: end;
-}
-
-@media (min-width: 900px) {
-  .learn-masthead-top { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); }
-}
-
-.learn-eyebrow { margin: 0 0 1.1rem; }
 
 .learn-title {
   text-wrap: balance;
@@ -177,18 +47,14 @@
   line-height: var(--bill-leading);
   font-weight: 800;
   margin: 0;
-  max-width: 18ch;
   color: var(--text-primary);
 }
 
-.learn-standfirst {
-  text-wrap: pretty;
-  font-family: var(--font-serif);
-  font-size: var(--text-read);
-  line-height: var(--leading-read);
-  color: var(--text-secondary);
-  max-width: 52ch;
+.learn-tally {
   margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
 }
 
 /* Buttons are the shared .btn-primary / .btn-secondary / .btn-quiet from
@@ -227,11 +93,8 @@
   .learn-next-progress { border-top: 0; border-left: 1px solid var(--ln-hair); }
 }
 
-.learn-eyebrow,
-.learn-section-cap,
 .learn-next-cap,
-.learn-panel-num,
-.learn-step-num {
+.learn-panel-num {
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   text-transform: uppercase;
@@ -315,31 +178,6 @@
 
 .learn-all-strip .learn-card-seg { height: 10px; }
 
-/* What the strip's three states mean, since "not yet" and "locked" must
-   not be told apart by tint alone. */
-.learn-strip-key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  margin: 0.15rem 0 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  color: var(--text-muted);
-}
-
-.learn-strip-key > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.learn-card-seg.learn-key-seg {
-  --_track-color: var(--track-intermediate);
-  flex: none;
-  width: 0.9rem;
-  height: 8px;
-}
-
 .learn-next-note {
   font-size: var(--text-2xs);
   line-height: 1.5;
@@ -347,142 +185,16 @@
   margin: 0;
 }
 
-/* ── Section captions ─────────────────────────────────────── */
-
-.learn-section-cap {
-  font-family: var(--font-bill);
-  font-size: var(--bill-7);
-  font-weight: 400;
-  letter-spacing: var(--bill-tracking);
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin: 0 0 0.65rem;
-  padding-bottom: 0.4rem;
-  border-bottom: 1px solid var(--ln-hair);
-}
-
-/* ── Inside a lesson ──────────────────────────────────────
-   Three sentences set like a footnote band, not three icon tiles. */
-
-.learn-how {
-  margin-top: clamp(2.5rem, 5vw, 4rem);
-  padding-top: 1rem;
-  border-top: 1px solid var(--border-strong);
-}
-
-.learn-how-title {
-  font-family: var(--font-bill);
-  font-size: var(--bill-3);
-  font-weight: 400;
-  letter-spacing: var(--bill-tracking);
-  margin: 0 0 1rem;
-  color: var(--text-primary);
-}
-
-.learn-steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem 0;
-}
-
-@media (min-width: 760px) {
-  .learn-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .learn-steps li + li { border-left: 1px solid var(--ln-hair); }
-  .learn-steps li { padding: 0 clamp(1rem, 2.5vw, 2rem); }
-  .learn-steps li:first-child { padding-left: 0; }
-}
-
-.learn-steps li {
-  text-wrap: pretty;
-  font-size: var(--text-sm);
-  line-height: 1.6;
-  color: var(--text-secondary);
-}
-
-.learn-step-num {
-  display: block;
-  font-family: var(--font-bill);
-  font-size: var(--bill-3);
-  line-height: 1;
-  color: var(--accent);
-  margin-bottom: 0.4rem;
-}
-
-.learn-steps strong {
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
 /* ── Course cards ─────────────────────────────────────────
    A catalogue entry, not a tile: a captioned figure on a flat plate tinted
    by the course's hardest level, the number and title billed like a lineup,
    the topics, and the lesson strip. No glow, no lift, no pill soup. */
 
-.learn-courses { margin-top: clamp(2rem, 4vw, 3rem); }
-
-.learn-courses-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  margin-bottom: 1.1rem;
-  padding-bottom: 0.6rem;
-  border-bottom: 1px solid var(--border-strong);
-}
-
-.learn-courses-title {
-  font-family: var(--font-bill);
-  font-size: var(--bill-3);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: var(--bill-tracking);
-  margin: 0;
-  color: var(--text-primary);
-}
-
-.learn-level-key {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem 0.75rem;
-  margin: 0;
-  padding: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  color: var(--text-muted);
-}
-
-.learn-level-key li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-
-.learn-level-key-cap {
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-  margin-right: 0.15rem;
-}
-
-.learn-level-swatch {
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 2px;
-  background: var(--_track-color);
-}
+.learn-courses { margin-top: clamp(1.5rem, 3vw, 2.25rem); }
 
 /* ── Search and its results ───────────────────────────────
    The box sits under the section rule, and a query swaps the course grid
    below it for a flat list of matching lessons. */
-
-.learn-search {
-  margin: 0 0 1.4rem;
-}
 
 .learn-results {
   list-style: none;
@@ -638,13 +350,16 @@ a.learn-result-hit:focus-visible {
   border-radius: var(--ln-radius);
   overflow: hidden;
   cursor: pointer;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .learn-course-card:hover {
   border-color: var(--text-primary);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
+
+.learn-course-card:active { transform: none; }
 
 .learn-course-card:focus-visible {
   outline: 2px solid var(--accent-strong);
@@ -662,35 +377,16 @@ a.learn-result-hit:focus-visible {
 .learn-card-art {
   display: block;
   aspect-ratio: 240 / 132;
-  padding: 0.9rem 1rem 0.2rem;
+  padding: 1.1rem 1.25rem 0.9rem;
 }
 
 .learn-card-art .course-art { width: 100%; height: 100%; }
-
-.learn-card-caption {
-  display: block;
-  text-wrap: pretty;
-  min-height: calc(2 * 1.45em + 0.7rem);
-  padding: 0 1rem 0.7rem;
-  font-size: var(--text-xs);
-  line-height: 1.45;
-  color: var(--text-muted);
-}
-
-.learn-card-fig {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--text-primary);
-  margin-right: 0.2rem;
-}
 
 .learn-card-body {
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding: 0.9rem 1rem 0.9rem;
+  padding: 1.1rem 1.25rem 1rem;
 }
 
 .learn-card-head {
@@ -751,44 +447,13 @@ a.learn-result-hit:focus-visible {
   color: var(--text-secondary);
 }
 
-/* The topics, as a short ruled list. */
-.learn-card-topics {
-  display: flex;
-  flex-direction: column;
-  margin: 0.6rem 0 0;
-  border-top: 1px solid var(--ln-hair);
-}
-
-.learn-card-topic,
-.learn-card-more {
-  padding: 0.3rem 0;
-  font-size: var(--text-xs);
-  line-height: 1.35;
-  border-bottom: 1px solid var(--ln-hair);
-}
-
-.learn-card-topic { color: var(--text-secondary); }
-
-.learn-card-topic.is-done {
-  color: var(--text-muted);
-  text-decoration: line-through;
-}
-
-.learn-card-topic.is-extra { display: none; }
-
-.learn-card-more {
-  color: var(--text-muted);
-  font-style: italic;
-  border-bottom: 0;
-}
-
 /* One segment per lesson: hue is the lesson's level, solid once complete.
    margin-top: auto pins the strip and foot to the bottom of every card. */
 .learn-card-strip {
   display: flex;
   gap: 3px;
   margin-top: auto;
-  padding-top: 0.9rem;
+  padding-top: 1.1rem;
 }
 
 .learn-card-seg {
@@ -820,7 +485,7 @@ a.learn-result-hit:focus-visible {
   align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.6rem 1rem;
+  padding: 0.7rem 1.25rem;
   border-top: 1px solid var(--ln-hair);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
@@ -1402,40 +1067,29 @@ a.learn-result-hit:focus-visible {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
+  justify-content: space-between;
   gap: 0.25rem 1rem;
-  margin-bottom: 0.9rem;
+  margin-bottom: 1.1rem;
 }
 
 .learn-section-title {
   margin: 0;
   font-family: var(--font-bill);
-  font-size: var(--bill-4);
+  font-size: var(--bill-3);
   font-weight: 400;
   line-height: 1;
   letter-spacing: var(--bill-tracking);
   color: var(--text-primary);
 }
 
-.learn-section-blurb {
+.learn-section-count {
   margin: 0;
-  max-width: 62ch;
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-}
-
-.learn-card-billing {
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
-  letter-spacing: 0.02em;
   color: var(--text-muted);
 }
 
 .learn-card-number { white-space: nowrap; }
-
-.learn-card-topic.is-planned {
-  color: var(--text-muted);
-  font-style: italic;
-}
 
 .learn-card-seg.is-planned {
   background: transparent;
@@ -1473,3 +1127,9 @@ a.learn-result-hit:focus-visible {
 .learn-refs { font-family: var(--font-serif); }
 
 .learn-dialog-cap svg { vertical-align: -1px; margin-right: 0.3rem; }
+
+/* The page's own motion: the card lift. */
+@media (prefers-reduced-motion: reduce) {
+  .learn-course-card { transition: none; }
+  .learn-course-card:hover { transform: none; }
+}

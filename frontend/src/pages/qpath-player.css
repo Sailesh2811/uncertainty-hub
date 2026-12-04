@@ -13,7 +13,7 @@
    ═══════════════════════════════════════════════════════════ */
 
 /* ── /explore: the roadmap (2026-11-06) ──────────────────
-   One page: the hero with the "what next" band, a sticky route bar, the
+   One page: the hero with the "what next" band, a route bar, the
    spine (a station per unit, chapters branching off left and right), then
    the fork: six signposts, and the chosen path carries the same road on.
    The road is one device, `.qph-seg`: a recessed
@@ -29,9 +29,9 @@
   --bed-w: 14px;
   --lit-w: 6px;
   --spine-x: 50%;
-  max-width: 72rem;
+  max-width: 76rem;
   margin: 0 auto;
-  padding: clamp(1.5rem, 4vw, 3rem) 16px 6rem;
+  padding: clamp(1rem, 2.5vw, 2rem) 16px 5rem;
   color: var(--text-primary);
 }
 
@@ -56,7 +56,7 @@
 }
 
 .qph-standfirst {
-  margin: 1.25rem 0 0;
+  margin: 0.9rem 0 0;
   max-width: 44rem;
   font-size: var(--text-read);
   line-height: 1.6;
@@ -235,12 +235,8 @@
 
 /* ── Route bar: the units and the fork as stations on one line ── */
 .qph-route {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  margin: clamp(2rem, 5vw, 3.5rem) -16px 0;
+  margin: clamp(1.5rem, 3vw, 2.25rem) -16px 0;
   padding: 10px 16px 8px;
-  background: var(--bg-primary);
   border-bottom: 1px solid var(--border);
   overflow-x: auto;
   scrollbar-width: none;
@@ -333,13 +329,13 @@
 
 /* ── The spine ── */
 .qph-map {
-  margin: clamp(1.5rem, 4vw, 3rem) 0 0;
+  margin: clamp(1rem, 2.5vw, 1.75rem) 0 0;
   padding: 0;
   list-style: none;
 }
 
 .qph-station,
-.qph-fork { scroll-margin-top: 100px; }
+.qph-fork { scroll-margin-top: 1rem; }
 
 /* A station: its mark sits on the road, the sign under it interrupts the
    road, and the road picks up again under the sign. */
@@ -350,23 +346,23 @@
   align-items: center;
   max-width: 38rem;
   margin: 0 auto;
-  padding: 2.25rem 0 2.5rem;
+  padding: 1.75rem 0 2rem;
   text-align: center;
 }
 
-.qph-station-head .qph-seg-in { bottom: auto; height: 2.25rem; }
-.qph-station-head .qph-seg-out { top: auto; height: 1.75rem; }
+.qph-station-head .qph-seg-in { bottom: auto; height: 1.75rem; }
+.qph-station-head .qph-seg-out { top: auto; height: 1.5rem; }
 
 .qph-station-mark {
   position: relative;
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
-  margin-bottom: 1rem;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 0.75rem;
   border: 3px solid var(--road-dash);
-  border-radius: 18px;
+  border-radius: 16px;
   background: var(--bg-card);
   font-family: var(--font-bill);
   font-size: var(--bill-3);
@@ -388,7 +384,7 @@
   gap: 0.35rem;
   margin: 0;
   font-family: var(--font-bill);
-  font-size: var(--bill-2);
+  font-size: var(--bill-3);
   font-weight: 800;
   line-height: 1;
   text-wrap: balance;
@@ -413,7 +409,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0.9rem 0 0;
+  margin: 0.6rem 0 0;
   font-size: var(--text-sm);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
@@ -489,14 +485,14 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 27rem;
-  padding: 16px 18px 14px;
+  max-width: 31rem;
+  padding: 16px 20px 14px;
   border: 1px solid var(--border);
   border-radius: var(--card-radius);
   background: var(--bg-card);
   color: inherit;
   text-decoration: none;
-  transition: border-color 140ms ease;
+  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
 }
 
 .qph-stop.is-left .qph-card { grid-column: 1; justify-self: end; }
@@ -516,7 +512,11 @@
 .qph-stop.is-done .qph-card::after,
 .qph-stop.is-next .qph-card::after { background: var(--walked); }
 
-.qph-card:hover { border-color: var(--border-hover); }
+.qph-card:hover {
+  border-color: var(--text-primary);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
 .qph-card:hover .qph-name { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
 .qph-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
@@ -528,7 +528,14 @@
   text-wrap: balance;
 }
 
-.qph-card .qph-blurb { font-size: var(--text-sm); }
+.qph-card .qph-blurb {
+  font-size: var(--text-sm);
+  /* Two lines: enough to choose by, and the road stays short. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 
 .qph-card-foot {
   display: flex;
@@ -847,6 +854,7 @@
   .qph-card,
   .qph-next-go,
   .qph-route-dot { transition: none; }
+  .qph-card:hover { transform: none; }
 }
 
 /* ── The player ─────────────────────────────────────────── */

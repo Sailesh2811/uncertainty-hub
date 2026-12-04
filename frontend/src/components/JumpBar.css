@@ -1,0 +1,83 @@
+/* JumpBar: the contents row on Learn and Projects. It scrolls away with the
+   page (owner's request, 2026-12-04); it is not sticky. */
+.jumpbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  margin: clamp(1.5rem, 3vw, 2.25rem) 0 0;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.jumpbar-nav {
+  display: flex;
+  gap: 0.4rem;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.jumpbar-nav::-webkit-scrollbar { display: none; }
+
+.jumpbar-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0.35rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-bill);
+  font-size: var(--bill-6);
+  font-weight: 600;
+  letter-spacing: var(--bill-tracking);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.jumpbar-pill:hover {
+  color: var(--text-primary);
+  border-color: var(--text-primary);
+}
+
+.jumpbar-pill:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+/* Active is inverted: ground on ink. */
+.jumpbar-pill.is-active {
+  color: var(--bg-primary);
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+}
+
+.jumpbar-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.jumpbar-tools {
+  flex: 1 1 16rem;
+  max-width: 24rem;
+  min-width: 0;
+}
+
+.jumpbar-tools .csearch { margin: 0; }
+
+@media (max-width: 640px) {
+  .jumpbar-tools { max-width: none; order: -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jumpbar-pill { transition: none; }
+}

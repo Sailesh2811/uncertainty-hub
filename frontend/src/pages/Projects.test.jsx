@@ -45,7 +45,7 @@ describe('Projects', () => {
   })
 
   it('shows every level and the tools at once, with no Show filter', async () => {
-    // The Show/filter chips were removed in favour of the left contents rail,
+    // The Show/filter chips were removed in favour of the jump bar,
     // so the whole schedule is always on screen.
     const { container, queryByRole } = await draw()
     expect(container.querySelectorAll('.practicals-part')).toHaveLength(4)
