@@ -861,6 +861,7 @@
 
 .qpc {
   min-height: calc(100vh - 64px);
+  min-height: calc(100dvh - 64px);
   display: flex;
   flex-direction: column;
   color: var(--text-primary);
@@ -879,10 +880,10 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  max-width: 52rem;
+  max-width: 80rem;
   width: 100%;
   margin: 0 auto;
-  padding: 14px 16px;
+  padding: 10px clamp(16px, 3vw, 32px);
   background: var(--bg-primary);
 }
 
@@ -913,16 +914,37 @@
   gap: 4px;
 }
 
+/* A segment is a button for its step. The bar is drawn by ::before so the
+   hit area can be taller than the 8px line. */
 .qpc-seg {
+  position: relative;
   flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.qpc-seg::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12px;
   height: 8px;
   border-radius: 4px;
   background: var(--meter-track);
-  transition: background-color 0.3s ease;
+  transition: background-color 0.3s ease, transform 0.2s var(--ease-out-expo);
 }
 
-.qpc-seg.is-done { background: var(--accent); }
-.qpc-seg.is-here:not(.is-done) { background: var(--border-strong); }
+.qpc-seg:disabled { cursor: default; }
+.qpc-seg.is-done::before { background: var(--accent); }
+.qpc-seg.is-here:not(.is-done)::before { background: var(--border-strong); }
+.qpc-seg.is-here::before { transform: scaleY(1.5); }
+.qpc-seg:not(:disabled):hover::before { transform: scaleY(1.75); }
+.qpc-seg:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 0; border-radius: 6px; }
 
 .qpc-stepcount {
   flex: none;
@@ -932,12 +954,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* One column by default: words, figure, insight. */
 .qpc-stage {
   flex: 1;
   width: 100%;
   max-width: 46rem;
   margin: 0 auto;
-  padding: clamp(1rem, 4vw, 2.5rem) 16px 2rem;
+  padding: clamp(1rem, 3vw, 2rem) 16px 2rem;
 }
 
 .qpc-title {
@@ -977,6 +1000,7 @@
   border: 1px solid var(--border);
   border-radius: var(--card-radius);
   background: var(--bg-card);
+  box-shadow: var(--shadow-md);
 }
 
 .qpc-after {
@@ -987,10 +1011,40 @@
   background: var(--accent-dim);
   font-size: var(--text-read);
   line-height: 1.55;
-  animation: qpc-rise 0.35s ease both;
+  animation: qpc-rise 0.45s var(--ease-out-expo) both;
 }
 
 .qpc-after p { margin: 0; }
+
+/* Wide: the words on the left, the figure on the right, both centred in the
+   height left under the top bar, so a step fits the screen. The insight
+   takes the second row of the left column, under the words it follows. */
+@media (min-width: 1100px) {
+  .qpc-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    column-gap: clamp(2rem, 4vw, 4rem);
+    max-width: 80rem;
+    padding: 0.5rem clamp(16px, 3vw, 32px) 0.75rem;
+  }
+
+  .qpc-widget { padding: 18px 24px; }
+  .qpc-widget .qpc-stack { gap: 16px; }
+  .qpc-head { grid-column: 1; grid-row: 1; align-self: end; }
+  .qpc-after-slot { grid-column: 1; grid-row: 2; align-self: start; }
+  .qpc-widget { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin-top: 0; }
+
+  .qpc-finished .qpc-stage { display: block; max-width: 46rem; }
+}
+
+/* A step arrives from the side it was reached from: words first, then the
+   figure a beat later. */
+.qpc-head { animation: qpc-in 0.42s var(--ease-out-expo) both; }
+.qpc-widget { animation: qpc-in 0.5s var(--ease-out-expo) 0.07s both; }
+.qpc-stage { --qpc-from: 28px; }
+.qpc-stage[data-dir='back'] { --qpc-from: -28px; }
 
 .qpc-bar {
   position: sticky;
@@ -1004,19 +1058,57 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  max-width: 46rem;
+  max-width: 80rem;
   margin: 0 auto;
-  padding: 12px 16px;
+  padding: 12px clamp(16px, 3vw, 32px);
+}
+
+.qpc-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 48px;
 }
 
 .qpc-task {
   flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
   font-size: var(--text-sm);
-  color: var(--text-muted);
+  color: var(--text-secondary);
   text-align: center;
 }
 
-.qpc-continue { min-width: 9rem; min-height: 48px; font-size: 1rem; }
+/* What is being asked, with a mark that breathes until it is done. */
+.qpc-task-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: qpc-breathe 1.8s ease-in-out infinite;
+}
+
+.qpc-task.is-done { color: var(--text-muted); }
+.qpc-task.is-done .qpc-task-dot { background: var(--success); animation: none; }
+
+.qpc-continue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 10rem;
+  min-height: 48px;
+  font-size: 1rem;
+}
+
+/* Unlocking is the reward: the button settles in once, and its arrow nudges
+   on hover. */
+.qpc-continue:not(:disabled) { animation: qpc-ready 0.6s var(--ease-out-expo); }
+.qpc-continue svg { transition: transform 0.18s ease; }
+.qpc-continue:not(:disabled):hover svg { transform: translateX(3px); }
 
 @media (max-width: 560px) {
   .qpc-task { display: none; }
@@ -1581,26 +1673,85 @@
 
 .qpc-finished .qpc-stage { padding-top: clamp(2rem, 8vw, 5rem); }
 
+/* The finish: a ring and a tick drawn once, then the words rise in turn. */
+.qpc-done-mark {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 1.25rem;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.qpc-done-mark circle {
+  stroke-dasharray: 176;
+  stroke-dashoffset: 176;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  animation: qpc-stroke 0.7s var(--ease-out-expo) 0.1s forwards;
+}
+
+.qpc-done-mark path {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: qpc-stroke 0.4s var(--ease-out-expo) 0.6s forwards;
+}
+
+.qpc-finished .qpc-kicker,
+.qpc-finished .qpc-title,
+.qpc-finished .qpc-body-lead,
+.qpc-finished .qpc-next,
+.qpc-finished .qpc-finish-actions { animation: qpc-rise 0.5s var(--ease-out-expo) both; }
+.qpc-finished .qpc-title { animation-delay: 0.08s; }
+.qpc-finished .qpc-body-lead { animation-delay: 0.16s; }
+.qpc-finished .qpc-next { animation-delay: 0.24s; }
+.qpc-finished .qpc-finish-actions { animation-delay: 0.32s; }
+
 .qpc-next {
   display: grid;
   gap: 4px;
   margin-top: 2rem;
   padding: 18px 20px;
-  border: 1px dashed var(--border-strong);
+  border: 1px solid var(--border-strong);
   border-radius: var(--card-radius);
+  background: var(--bg-card);
 }
 
 .qpc-next-label { font-size: var(--text-sm); color: var(--text-muted); }
 .qpc-next-title { font-family: var(--font-bill); font-size: var(--bill-4); font-weight: 800; }
 .qpc-next-blurb { color: var(--text-secondary); }
 
-.qpc-finish-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 2rem; }
+.qpc-finish-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 2rem; }
+.qpc-finish-actions a { display: inline-flex; align-items: center; gap: 0.45rem; }
 
 /* ── Motion ─────────────────────────────────────────────── */
 
 @keyframes qpc-rise {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
+}
+
+@keyframes qpc-in {
+  from { opacity: 0; transform: translateX(var(--qpc-from, 28px)); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes qpc-ready {
+  0% { transform: scale(0.94); box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.45); }
+  60% { transform: scale(1.03); }
+  100% { transform: none; box-shadow: 0 0 0 14px rgba(var(--accent-rgb), 0); }
+}
+
+@keyframes qpc-breathe {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.6); opacity: 0.45; }
+}
+
+@keyframes qpc-stroke {
+  to { stroke-dashoffset: 0; }
 }
 
 @keyframes qpc-pop {
@@ -1617,12 +1768,25 @@
 
 @media (prefers-reduced-motion: reduce) {
   .qpc-after,
+  .qpc-head,
+  .qpc-widget,
+  .qpc-task-dot,
+  .qpc-continue:not(:disabled),
+  .qpc-finished .qpc-kicker,
+  .qpc-finished .qpc-title,
+  .qpc-finished .qpc-body-lead,
+  .qpc-finished .qpc-next,
+  .qpc-finished .qpc-finish-actions,
   .qpc-pattern.is-found,
   .qpc-outcome-value,
   .qpc-option.is-wrong { animation: none; }
+  .qpc-done-mark circle,
+  .qpc-done-mark path { animation: none; stroke-dashoffset: 0; }
   .qpc-switch-knob,
   .qpc-count-fill,
-  .qpc-seg { transition: none; }
+  .qpc-continue svg,
+  .qpc-seg::before { transition: none; }
+  .qpc-continue:not(:disabled):hover svg { transform: none; }
 }
 
 /* Signed bars from a zero line (chapters 3 to 5). Tone is which shadow a
