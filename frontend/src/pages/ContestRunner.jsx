@@ -247,7 +247,7 @@ function ContestBriefing({ contest, onStart, busy, error, slug, onRefresh, close
 
   return (
     <div className="qr-shell">
-      <Link to="/assessment?mode=contests" className="qr-back"><ArrowLeft size={14} aria-hidden="true" /> Assessment</Link>
+      <Link to={`/assessment?mode=${contest.proctored ? 'exams' : 'contests'}`} className="qr-back"><ArrowLeft size={14} aria-hidden="true" /> Assessment</Link>
 
       <header className="ct-brief-head">
         <h1 className="qr-title">{contest.title}</h1>
@@ -481,7 +481,7 @@ function FinishedCard({ contest, session, released, slug, expired, closeError, o
         </>
       )}
       <div className="ct-card-actions">
-        <Link to="/assessment?mode=contests" className="btn-secondary">
+        <Link to={`/assessment?mode=${contest.proctored ? 'exams' : 'contests'}`} className="btn-secondary">
           <ArrowLeft size={15} aria-hidden="true" /> Back to Assessment
         </Link>
         <Link to="/credits" className="btn-quiet">Your credits</Link>

@@ -223,6 +223,13 @@ describe('ContestRunner, proctored (0024)', () => {
     expect(screen.getByText(/no camera, no microphone/i)).toBeTruthy()
   })
 
+  it('leads back to Proctored exams, where the exam is listed, not to Contests', async () => {
+    api.fetchContest.mockResolvedValue({ ...PROCTORED, session: { status: 'none' } })
+    mount()
+    const back = await screen.findByRole('link', { name: /assessment/i })
+    expect(back.getAttribute('href')).toBe('/assessment?mode=exams')
+  })
+
   it('blocks a paste, reports it, and shows the count the server answers with', async () => {
     api.fetchContest.mockResolvedValue(running)
     api.resumeContest.mockResolvedValue({
