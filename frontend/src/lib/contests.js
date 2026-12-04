@@ -76,6 +76,15 @@ export function submitContest(slug, answers) {
     'Could not submit your answers.')
 }
 
+/**
+ * Tell the server a proctored runner saw the participant leave the paper.
+ * Resolves to `{ recorded, count }`; refused (409) once the attempt is closed.
+ */
+export function reportProctorEvent(slug, kind) {
+  return call('post', `/api/contests/${encodeURIComponent(slug)}/proctor`, { kind },
+    'Could not record that event.')
+}
+
 /** The released leaderboard. 409 until an admin releases results. */
 export function fetchLeaderboard(slug) {
   return call('get', `/api/contests/${encodeURIComponent(slug)}/leaderboard`, undefined,

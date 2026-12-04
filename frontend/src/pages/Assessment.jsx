@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ClipboardCheck, Target, CircuitBoard, Code2, Cpu, ArrowRight, ShieldCheck, Lock } from 'lucide-react'
+import {
+  ClipboardCheck, Target, CircuitBoard, Code2, Cpu, ArrowRight, ShieldCheck, Lock, Trophy, FolderUp,
+} from 'lucide-react'
 import { TESTS } from '../lib/assessment/tests.js'
 import { CHALLENGE_KINDS } from '../lib/assessment/challenges.js'
+import { MODES, SECTIONS } from '../lib/assessment/sections.js'
 import {
   fetchAssessmentAttempts, fetchChallengeAttempts, summariseChallengeAttempts, summariseTestAttempts,
 } from '../lib/assessment/attempts.js'
@@ -37,7 +40,9 @@ const CHALLENGE_KIND_META = {
   hardware: { icon: Cpu, label: 'Hardware' },
 }
 
-const MODES = ['tests', 'challenges', 'contests']
+// Nirisha's half of the ticket owns this file; it is lazy so the upload code
+// stays out of the practice lists' chunk.
+const ProjectSubmissions = lazy(() => import('../components/assessment/ProjectSubmissions.jsx'))
 
 const ALL_CHALLENGES = [
   ...CHALLENGE_KINDS.circuit,
@@ -143,11 +148,13 @@ const CONTEST_STATE = {
 function ContestCard({ contest, index }) {
   const state = participantState(contest)
   const meta = CONTEST_STATE[state] || CONTEST_STATE.upcoming
+  const Icon = contest.proctored ? ShieldCheck : Trophy
   return (
     <li className="asmt-card">
       <span className="asmt-card-top">
         <span className="asmt-tag asmt-tag--kind">
-          <ShieldCheck size={14} aria-hidden="true" /> {contest.visibility === 'public' ? 'Weekly, open to all' : 'Invited'}
+          <Icon size={14} aria-hidden="true" /> {contest.visibility === 'public' ? 'Weekly, open to all' : 'Invited'}
+          {contest.proctored && ', proctored'}
         </span>
         <span className="asmt-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
       </span>
@@ -229,6 +236,51 @@ const COPY = {
     lead: 'Timed tests with a leaderboard.',
     body: 'The weekly contest is open to everyone signed in; others are by invitation. One attempt, the clock does not stop, the server marks every answer, and faster correct answers earn more points.',
   },
+  exams: {
+    lead: 'Exams taken in fullscreen, with a record.',
+    body: 'A proctored exam is a contest the server marks, taken in fullscreen. Switching away, leaving fullscreen, copying and pasting are recorded with the time for the organiser, and you see the same count. Nothing else is recorded: no camera, no microphone, and the record never changes your score.',
+  },
+  projects: {
+    lead: 'Hand in your project work.',
+    body: 'Upload the files for a project so your organiser can review them. Each submission keeps its files and the time you sent it.',
+  },
+}
+
+const MODE_META = {
+  tests: { icon: ClipboardCheck, label: 'Tests' },
+  challenges: { icon: Target, label: 'Challenges' },
+  contests: { icon: Trophy, label: 'Contests' },
+  exams: { icon: ShieldCheck, label: 'Proctored exams' },
+  projects: { icon: FolderUp, label: 'Project submissions' },
+}
+
+/** Contests, or proctored exams: the same server list, split by the flag. */
+function ContestList({ mine, proctored }) {
+  const shown = mine.contests.filter(c => Boolean(c.proctored) === proctored)
+  const noun = proctored ? 'proctored exam' : 'contest'
+  if (mine.loading) {
+    return <StatusMessage kind="loading" className="asmt-status">Loading your {noun}s.</StatusMessage>
+  }
+  if (mine.error) {
+    return <StatusMessage kind="error" onRetry={mine.retry} className="asmt-status">{mine.error}</StatusMessage>
+  }
+  if (shown.length === 0) {
+    return (
+      <StatusMessage kind="empty" title={`No ${noun} is open right now.`} className="asmt-status">
+        {proctored
+          ? ' A proctored exam your organiser invites you to appears here, with its date and length.'
+          : ' The weekly contest appears here when it is scheduled, and any contest an organiser invites you to shows up as well.'}
+      </StatusMessage>
+    )
+  }
+  return (
+    <section aria-labelledby="asmt-list-title">
+      <h2 id="asmt-list-title" className="sr-only">{proctored ? 'Proctored exams' : 'Contests'}</h2>
+      <ol className="asmt-grid">
+        {shown.map((contest, i) => <ContestCard key={contest.id} contest={contest} index={i} />)}
+      </ol>
+    </section>
+  )
 }
 
 export default function Assessment() {
@@ -240,7 +292,9 @@ export default function Assessment() {
   const uid = user?.id
   const mine = useMyContests(uid)
   const results = useMyResults(uid)
-  const liveCount = mine.contests.filter(c => ['open', 'running'].includes(participantState(c))).length
+  const live = mine.contests.filter(c => ['open', 'running'].includes(participantState(c)))
+  const liveContests = live.filter(c => !c.proctored).length
+  const liveExams = live.filter(c => c.proctored).length
 
   // Only the two static rosters are searchable. Contests are whatever the
   // server says is open for this reader, usually one or none, so a filter
@@ -262,11 +316,13 @@ export default function Assessment() {
   const shownCount = mode === 'tests' ? shownTests.length : shownChallenges.length
   const noun = mode === 'tests' ? 'test' : 'challenge'
 
-  const modes = [
-    { key: 'tests', icon: ClipboardCheck, label: 'Tests', count: `${TESTS.length}` },
-    { key: 'challenges', icon: Target, label: 'Challenges', count: `${ALL_CHALLENGES.length}` },
-    { key: 'contests', icon: ShieldCheck, label: 'Contests', count: liveCount > 0 ? `${liveCount} live` : null },
-  ]
+  const counts = {
+    tests: `${TESTS.length}`,
+    challenges: `${ALL_CHALLENGES.length}`,
+    contests: liveContests > 0 ? `${liveContests} live` : null,
+    exams: liveExams > 0 ? `${liveExams} live` : null,
+    projects: null,
+  }
   const copy = COPY[mode]
 
   return (
@@ -285,103 +341,102 @@ export default function Assessment() {
             )}
           </p>
         </div>
-
-        <nav className="asmt-modes" aria-label="Kind of assessment">
-          <ul>
-            {modes.map(({ key, icon: Icon, label, count }) => (
-              <li key={key}>
-                <Link
-                  to={key === 'tests' ? '/assessment' : `/assessment?mode=${key}`}
-                  className={`asmt-mode${mode === key ? ' is-active' : ''}`}
-                  aria-current={mode === key ? 'page' : undefined}
-                  replace
-                >
-                  <Icon size={16} aria-hidden="true" />
-                  {label}
-                  {count != null && <span className="asmt-mode-count">{count}</span>}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        {searchable ? (
-          <ContentSearch
-            className="asmt-search"
-            value={query}
-            onChange={setQuery}
-            placeholder={mode === 'tests' ? 'Search tests' : 'Search challenges'}
-            label={`Search ${mode} by name or subject`}
-            resultText={resultLabel(shownCount, noun)}
-          />
-        ) : null}
       </header>
 
-      {mode !== 'contests' && results.error && (
-        <StatusMessage kind="error" onRetry={results.retry} className="asmt-status">
-          Your results could not be loaded, so passed and best scores are not shown. {results.error}
-        </StatusMessage>
-      )}
+      <div className="asmt-layout">
+        <nav className="asmt-dirs" aria-label="Assessment sections">
+          {SECTIONS.map(section => (
+            <div key={section.title} className="asmt-dir">
+              <h2 className="asmt-dir-title" id={`asmt-dir-${section.title.toLowerCase()}`}>{section.title}</h2>
+              <ul aria-labelledby={`asmt-dir-${section.title.toLowerCase()}`}>
+                {section.modes.map(key => {
+                  const { icon: Icon, label } = MODE_META[key]
+                  return (
+                    <li key={key}>
+                      <Link
+                        to={key === 'tests' ? '/assessment' : `/assessment?mode=${key}`}
+                        className={`asmt-mode${mode === key ? ' is-active' : ''}`}
+                        aria-current={mode === key ? 'page' : undefined}
+                        replace
+                      >
+                        <Icon size={16} aria-hidden="true" />
+                        <span className="asmt-mode-label">{label}</span>
+                        {counts[key] != null && <span className="asmt-mode-count">{counts[key]}</span>}
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          ))}
+        </nav>
 
-      {mode === 'contests' ? (
-        mine.loading ? (
-          <StatusMessage kind="loading" className="asmt-status">Loading your contests.</StatusMessage>
-        ) : mine.error ? (
-          <StatusMessage kind="error" onRetry={mine.retry} className="asmt-status">{mine.error}</StatusMessage>
-        ) : mine.contests.length === 0 ? (
-          <StatusMessage kind="empty" title="No contest is open right now." className="asmt-status">
-            {' '}The weekly contest appears here when it is scheduled, and any contest an organiser invites you to shows up as well.
-          </StatusMessage>
-        ) : (
-          <section aria-labelledby="asmt-list-title">
-            <h2 id="asmt-list-title" className="sr-only">Contests</h2>
-            <ol className="asmt-grid">
-              {mine.contests.map((contest, i) => (
-                <ContestCard key={contest.id} contest={contest} index={i} />
-              ))}
-            </ol>
-          </section>
-        )
-      ) : shownCount === 0 ? (
-        <div className="asmt-empty">
-          <p className="asmt-note">No {noun} matches that.</p>
-          <button type="button" className="asmt-empty-clear" onClick={() => setQuery('')}>
-            Clear search
-          </button>
+        <div className="asmt-main">
+          {searchable ? (
+            <ContentSearch
+              className="asmt-search"
+              value={query}
+              onChange={setQuery}
+              placeholder={mode === 'tests' ? 'Search tests' : 'Search challenges'}
+              label={`Search ${mode} by name or subject`}
+              resultText={resultLabel(shownCount, noun)}
+            />
+          ) : null}
+
+          {searchable && results.error && (
+            <StatusMessage kind="error" onRetry={results.retry} className="asmt-status">
+              Your results could not be loaded, so passed and best scores are not shown. {results.error}
+            </StatusMessage>
+          )}
+
+          {mode === 'contests' || mode === 'exams' ? (
+            <ContestList mine={mine} proctored={mode === 'exams'} />
+          ) : mode === 'projects' ? (
+            <Suspense fallback={<StatusMessage kind="loading" className="asmt-status">Loading project submissions.</StatusMessage>}>
+              <ProjectSubmissions />
+            </Suspense>
+          ) : shownCount === 0 ? (
+            <div className="asmt-empty">
+              <p className="asmt-note">No {noun} matches that.</p>
+              <button type="button" className="asmt-empty-clear" onClick={() => setQuery('')}>
+                Clear search
+              </button>
+            </div>
+          ) : mode === 'tests' ? (
+            <section aria-labelledby="asmt-list-title">
+              <h2 id="asmt-list-title" className="sr-only">Tests</h2>
+              <ol className="asmt-grid" key="tests">
+                {shownTests.map((test) => (
+                  // Index is the test's place in the roster, not in the filtered
+                  // list, so a card keeps its billed number while searching.
+                  <TestCard
+                    key={test.id}
+                    test={test}
+                    index={TESTS.indexOf(test)}
+                    record={results.tests[test.id]}
+                    loaded={results.loaded}
+                  />
+                ))}
+              </ol>
+            </section>
+          ) : (
+            <section aria-labelledby="asmt-list-title">
+              <h2 id="asmt-list-title" className="sr-only">Challenges</h2>
+              <ol className="asmt-grid" key="challenges">
+                {shownChallenges.map((challenge) => (
+                  <ChallengeCard
+                    key={`${challenge.kind}-${challenge.id}`}
+                    challenge={challenge}
+                    index={ALL_CHALLENGES.indexOf(challenge)}
+                    record={results.challenges[`${challenge.kind}:${challenge.id}`]}
+                    loaded={results.loaded}
+                  />
+                ))}
+              </ol>
+            </section>
+          )}
         </div>
-      ) : mode === 'tests' ? (
-        <section aria-labelledby="asmt-list-title">
-          <h2 id="asmt-list-title" className="sr-only">Tests</h2>
-          <ol className="asmt-grid" key="tests">
-            {shownTests.map((test) => (
-              // Index is the test's place in the roster, not in the filtered
-              // list, so a card keeps its billed number while searching.
-              <TestCard
-                key={test.id}
-                test={test}
-                index={TESTS.indexOf(test)}
-                record={results.tests[test.id]}
-                loaded={results.loaded}
-              />
-            ))}
-          </ol>
-        </section>
-      ) : (
-        <section aria-labelledby="asmt-list-title">
-          <h2 id="asmt-list-title" className="sr-only">Challenges</h2>
-          <ol className="asmt-grid" key="challenges">
-            {shownChallenges.map((challenge) => (
-              <ChallengeCard
-                key={`${challenge.kind}-${challenge.id}`}
-                challenge={challenge}
-                index={ALL_CHALLENGES.indexOf(challenge)}
-                record={results.challenges[`${challenge.kind}:${challenge.id}`]}
-                loaded={results.loaded}
-              />
-            ))}
-          </ol>
-        </section>
-      )}
+      </div>
     </div>
   )
 }

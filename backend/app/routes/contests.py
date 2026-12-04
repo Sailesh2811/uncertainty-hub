@@ -34,7 +34,7 @@ is async and pushes its database work into the threadpool by hand.
 
 import logging
 import tempfile
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from pydantic import BaseModel, Field
@@ -69,8 +69,15 @@ router = APIRouter()
 # straight at the key.
 PARTICIPANT_CONTEST_FIELDS = (
     "id, slug, title, description, duration_minutes, question_count, "
-    "pass_mark, status, started_at, ends_at, results_released_at, visibility"
+    "pass_mark, status, started_at, ends_at, results_released_at, visibility, proctored"
 )
+
+# What a proctored runner may report (0024's CHECK holds the same list), and
+# how many rows one attempt may write. The cap is a bound on a client posting
+# in a loop, far above any honest attempt; past it the count stops growing and
+# the admin already has the story.
+PROCTOR_KINDS = ("hidden", "blur", "fullscreen_exit", "copy", "paste", "context_menu")
+MAX_PROCTOR_EVENTS = 500
 
 # Fields the server needs and the participant must not see. `_load_contest`
 # reads them -- the paper cannot be built without knowing which test it comes
@@ -100,6 +107,10 @@ class AnswerSaveRequest(BaseModel):
 
 class SubmitRequest(BaseModel):
     answers: Dict[str, Any] = Field(default_factory=dict)
+
+
+class ProctorEventRequest(BaseModel):
+    kind: Literal[PROCTOR_KINDS]  # type: ignore[valid-type]
 
 
 # ── shared lookups ─────────────────────────────────────────────────────────
@@ -332,7 +343,19 @@ def _resume_payload(user, contest: dict, session: dict) -> dict:
         "answers": session.get("answers") or {},
         "seconds_remaining": rules.seconds_remaining(expires) if session.get("status") == "active" else 0,
         "pass_fidelity": PASS_FIDELITY,
+        # A reload must not reset the count the participant was shown.
+        "proctor_events": _proctor_count(user, session["id"]) if contest.get("proctored") else 0,
     }
+
+
+def _proctor_count(user, session_id: str) -> int:
+    """How many leave events this attempt has on record, read through RLS."""
+    result = run_query(
+        user_db(user).table("contest_proctor_events")
+        .select("id", count="exact").eq("session_id", session_id).limit(1),
+        "load your proctoring record",
+    )
+    return result.count or 0
 
 
 def _load_test_or_500(contest: dict) -> dict:
@@ -393,6 +416,43 @@ def save_answers(request: Request, slug: str, req: AnswerSaveRequest, background
     # the participant; it is a cache the grader consults.
     background.add_task(_precheck_code, contest, session, answers)
     return {"status": "ok", "seconds_remaining": rules.seconds_remaining(rules.effective_expiry(session, contest))}
+
+
+@router.post("/{slug}/proctor")
+def record_proctor_event(request: Request, slug: str, req: ProctorEventRequest):
+    """Record that a proctored runner saw the participant leave the paper.
+
+    Evidence for the organiser, never a grade: nothing reads these rows when
+    scoring. Refused on an unproctored contest and on an attempt that no longer
+    takes answers, so the record covers the time the clock ran and nothing
+    else. service_role, because contest_proctor_events has no insert policy
+    (0024); uid, session and contest all come from rows this caller already
+    resolved, never from the body.
+    """
+    user = get_authenticated_user(request)
+    contest = _load_contest(user, slug)
+    if not contest.get("proctored"):
+        raise HTTPException(status_code=409, detail="This contest is not proctored.")
+    session = _load_session(user, contest["id"])
+    if not session:
+        raise HTTPException(status_code=404, detail="You have not started this contest.")
+    if not rules.session_is_live(session, contest=contest):
+        raise HTTPException(status_code=409, detail="This attempt is closed.")
+
+    count = _proctor_count(user, session["id"])
+    if count >= MAX_PROCTOR_EVENTS:
+        return {"recorded": False, "count": count}
+
+    run_query(
+        service_db().table("contest_proctor_events").insert({
+            "session_id": session["id"],
+            "contest_id": contest["id"],
+            "user_id": user.id,
+            "kind": req.kind,
+        }),
+        "record this proctoring event",
+    )
+    return {"recorded": True, "count": count + 1}
 
 
 async def _precheck_code(contest: dict, session: dict, answers: Dict[str, Any]) -> None:
