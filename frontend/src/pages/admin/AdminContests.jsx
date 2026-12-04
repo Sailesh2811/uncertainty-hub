@@ -109,6 +109,7 @@ function CreateContestForm({ onCancel }) {
     shuffle: true,
     pass_mark: 70,
     visibility: 'invite',
+    proctored: false,
     starts_at: '',
     window_minutes: 180,
   })
@@ -140,6 +141,7 @@ function CreateContestForm({ onCancel }) {
         shuffle: form.shuffle,
         pass_mark: Number(form.pass_mark) / 100,
         visibility: form.visibility,
+        proctored: form.proctored,
         starts_at: form.starts_at ? new Date(form.starts_at).toISOString() : null,
         window_minutes: form.starts_at ? Number(form.window_minutes) : null,
       })
@@ -225,6 +227,14 @@ function CreateContestForm({ onCancel }) {
         <label className="admin-check">
           <input type="checkbox" checked={form.visibility === 'public'} onChange={e => set('visibility', e.target.checked ? 'public' : 'invite')} />
           <span>Public: anyone signed in can enter, no invites, results unseal when the window closes</span>
+        </label>
+
+        <label className="admin-check admin-field--wide">
+          <input type="checkbox" checked={form.proctored} onChange={e => set('proctored', e.target.checked)} />
+          <span>
+            Proctored exam: fullscreen, copy and paste off, and every switch away recorded on the results screen.
+            Listed under Proctored exams; scores are not affected.
+          </span>
         </label>
 
         <label className="admin-field">

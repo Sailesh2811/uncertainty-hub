@@ -7,6 +7,7 @@ import {
 } from '../../components/admin/AdminPrimitives.jsx'
 import { useConfirm } from '../../components/admin/useConfirm.jsx'
 import { useAdminResource } from '../../lib/useAdminResource.js'
+import { KIND_LABEL } from '../../lib/proctoring.js'
 import { count, percent, rate, timeAgo } from '../../lib/admin.js'
 import {
   CONTEST_PHASE_META, deleteContest, endContestNow, fetchAdminContest, formatClock, formatDuration,
@@ -174,6 +175,7 @@ function LifecycleCard({ contest, participants, acting, act, onDeleted, isPublic
         <div><dt>Order</dt><dd>{contest.shuffle ? 'Shuffled per person' : 'Fixed'}</dd></div>
         <div><dt>Pass mark</dt><dd>{Math.round(contest.pass_mark * 100)}%</dd></div>
         <div><dt>Who</dt><dd>{isPublic ? 'Everyone signed in' : 'By invitation'}</dd></div>
+        <div><dt>Proctored</dt><dd>{contest.proctored ? 'Yes, fullscreen and a record' : 'No'}</dd></div>
         {contest.started_at && (
           <div><dt>{opensLater ? 'Opens' : 'Opened'}</dt><dd>{new Date(contest.started_at).toLocaleString()}</dd></div>
         )}
@@ -374,6 +376,20 @@ function InviteCard({ contest, participants, acting, act }) {
 
 // ── results ────────────────────────────────────────────────────────────────
 
+/** One participant's leave events (0024): the total, then each kind it holds. */
+function ProctorRecord({ record, started }) {
+  if (!started) return <span className="admin-dim">·</span>
+  if (!record?.total) return <span className="admin-dim">None</span>
+  return (
+    <>
+      <span className="admin-mono">{record.total}</span>
+      {Object.entries(record.by_kind).map(([kind, n]) => (
+        <span key={kind} className="admin-dim admin-block">{KIND_LABEL[kind] || kind}: {n}</span>
+      ))}
+    </>
+  )
+}
+
 function ResultsCard({ contest, participants, orphans, isPublic }) {
   const rows = useMemo(() => [...participants].sort((a, b) => {
     // Ranked rows first in rank order, then everyone who has not finished, by
@@ -399,6 +415,7 @@ function ResultsCard({ contest, participants, orphans, isPublic }) {
             <th className="admin-col-right">Score</th>
             <th>Time taken</th>
             <th>Submitted</th>
+            {contest.proctored && <th>Proctoring record</th>}
           </tr>
         )}
       >
@@ -417,6 +434,7 @@ function ResultsCard({ contest, participants, orphans, isPublic }) {
             </td>
             <td>{formatDuration(p.seconds_taken)}</td>
             <td className="admin-dim"><TimeAgo iso={p.submitted_at} /></td>
+            {contest.proctored && <td><ProctorRecord record={p.proctor} started={Boolean(p.started_at)} /></td>}
           </tr>
         ))}
       </AdminTable>
@@ -433,6 +451,13 @@ function ResultsCard({ contest, participants, orphans, isPublic }) {
         &quot;Timed out&quot; means the clock ran out and the participant never came back; releasing results
         grades those on their last saved answers.
       </p>
+      {contest.proctored && (
+        <p className="admin-footnote">
+          The proctoring record is what the participant&apos;s browser reported while their clock ran: one switch away
+          counts once even when several signals fire together. It is evidence, not a verdict. A phone call and a
+          looked-up answer look the same here, and nothing in it changes a score.
+        </p>
+      )}
       {orphans?.length > 0 && (
         <p className="admin-footnote admin-warn">
           {`${orphans.length} attempt${orphans.length === 1 ? '' : 's'} belong to accounts no longer on the invite list. Their scores still count.`}
