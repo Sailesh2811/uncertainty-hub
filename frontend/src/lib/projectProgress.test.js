@@ -6,7 +6,41 @@
  * would orphan every saved row.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { stepIds, parseStepIds, readCodes, writeCodes, readLocalSteps, writeLocalSteps } from './projectProgress.js'
+import { autoDoneSteps, stepIds, parseStepIds, readCodes, writeCodes, readLocalSteps, writeLocalSteps } from './projectProgress.js'
+
+describe('steps that tick themselves off', () => {
+  const steps = [
+    { title: 'read' },
+    { title: 'c1', workbench: 'code' },
+    { title: 'l1', workbench: 'lab' },
+    { title: 'l2', workbench: 'lab' },
+    { title: 'c2', workbench: 'code' },
+    { title: 'wrap up' },
+  ]
+
+  it('marks nothing before any work is done', () => {
+    expect(autoDoneSteps(steps)).toEqual([false, false, false, false, false, false])
+  })
+
+  it('spreads the code track evenly over the code steps', () => {
+    expect(autoDoneSteps(steps, { codeFraction: 0.5 })).toEqual([true, true, false, false, false, false])
+    expect(autoDoneSteps(steps, { codeFraction: 0.49 })[1]).toBe(false)
+  })
+
+  it('reads lab steps from the lab, and closes a reading step once the reader is past it', () => {
+    expect(autoDoneSteps(steps, { labFraction: 1 })).toEqual([false, false, true, true, false, false])
+    expect(autoDoneSteps(steps, { codeFraction: 1, labFraction: 1 })).toEqual([true, true, true, true, true, true])
+  })
+
+  it('treats a lab step as reading when the project has no lab', () => {
+    expect(autoDoneSteps(steps, { codeFraction: 1, hasLab: false })).toEqual([true, true, true, true, true, true])
+  })
+
+  it('handles thirds without a rounding miss', () => {
+    const three = [1, 2, 3].map(() => ({ workbench: 'code' }))
+    expect(autoDoneSteps(three, { codeFraction: 2 / 3 })).toEqual([true, true, false])
+  })
+})
 
 describe('project step ids', () => {
   it('round-trips guide marks and passed code steps', () => {

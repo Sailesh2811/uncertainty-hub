@@ -2,7 +2,7 @@ import { useState, useMemo, useRef, useEffect, Suspense } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft, ArrowRight, Target, ListChecks, Lightbulb, ExternalLink,
-  CheckCircle2, Circle, FlaskConical, Code2, Sparkles,
+  CheckCircle2, FlaskConical, Code2, Sparkles,
   Clock, FileText,
 } from 'lucide-react'
 import { loadProjectWorkspace } from '../lib/projectWorkspaces.js'
@@ -10,7 +10,7 @@ import { getResearchWorkspace } from '../lib/researchWorkspaces.js'
 import { PROJECT_LABS } from '../components/projects/labRegistry.js'
 import GuidedCodeTrack from '../components/projects/GuidedCodeTrack.jsx'
 import { SplitDivider, PresetButtons, PaneSwitch, TabStrip } from '../components/projects/WorkspaceShell.jsx'
-import { useSplit, tabPanelProps, useVisited } from '../components/projects/workspaceState.js'
+import { useSplit, tabPanelProps, useVisited, useRailProgress } from '../components/projects/workspaceState.js'
 import AttachedNotes from '../components/notebook/AttachedNotes.jsx'
 import ResearchWorkspace from './ResearchWorkspace.jsx'
 import Paywall from '../components/Paywall.jsx'
@@ -20,6 +20,7 @@ import { useSessionUser } from '../lib/useSessionUser.js'
 import { friendlyError } from '../lib/apiError.js'
 import {
   loadProjectProgress, saveProjectProgress, readLocalSteps, writeLocalSteps, stepIds, parseStepIds,
+  autoDoneSteps,
 } from '../lib/projectProgress.js'
 import RichMathText, { MathContent } from '../components/RichMathText.jsx'
 // The not-found fallback below is styled as part of the practicals page.
@@ -151,9 +152,15 @@ function useStepProgress(slug, project, signedIn) {
     return () => clearTimeout(t)
   }, [idsKey, canSave, saveAttempt]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  function toggleGuide(i) {
+  // Guide steps are finished by the work, never by hand (autoDoneSteps), and
+  // once finished they stay finished.
+  function markGuide(indices) {
     dirty.current = true
-    setSteps((prev) => ({ ...prev, guide: { ...prev.guide, [i]: !prev.guide[i] } }))
+    setSteps((prev) => {
+      const guide = { ...prev.guide }
+      indices.forEach((i) => { guide[i] = true })
+      return { ...prev, guide }
+    })
   }
   function setCodePassed(next) {
     dirty.current = true
@@ -161,7 +168,7 @@ function useStepProgress(slug, project, signedIn) {
   }
 
   return {
-    guideDone: steps.guide, toggleGuide, codePassed, setCodePassed, allCodePassed,
+    guideDone: steps.guide, markGuide, codePassed, setCodePassed, allCodePassed,
     sync, syncError,
     retryLoad: () => { setSync('loading'); setLoadAttempt((n) => n + 1) },
     retrySave: () => { dirty.current = true; setSaveAttempt((n) => n + 1) },
@@ -247,6 +254,19 @@ function Workspace({ slug, project, signedIn }) {
   const [mobilePane, setMobilePane] = useState('brief')
   const split = useSplit()
   const progress = useStepProgress(slug, project, signedIn)
+  const [labRef, labFraction] = useRailProgress()
+
+  // Tick off every guide step the reader's work has finished: code checks
+  // passed, lab stages reached. Only steps not yet marked are sent, so this
+  // settles after one pass.
+  const codeCount = project.codeTrack?.length ?? 0
+  const codeFraction = codeCount ? progress.codePassed.filter(Boolean).length / codeCount : 0
+  const { guideDone, markGuide } = progress
+  useEffect(() => {
+    const auto = autoDoneSteps(project.steps, { codeFraction, labFraction, hasLab: Boolean(LabComponent) })
+    const fresh = auto.flatMap((d, i) => (d && !guideDone[i] ? [i] : []))
+    if (fresh.length) markGuide(fresh)
+  }, [project.steps, codeFraction, labFraction, guideDone, LabComponent]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Progress counts procedure steps, not objectives: a step is something the
   // reader does and can tick off, while an objective states what they will be
@@ -284,6 +304,9 @@ function Workspace({ slug, project, signedIn }) {
               <Clock size={12} aria-hidden="true" /> <span className="sr-only">Estimated time:</span> {project.estimate}
             </span>
           )}
+          {/* The width presets are a control over the whole page, so they sit
+              in the page's bar and leave the guide's header to the title. */}
+          <PresetButtons split={split} />
         </div>
       </div>
 
@@ -304,7 +327,6 @@ function Workspace({ slug, project, signedIn }) {
           stepsTotal={stepsTotal}
           hasWorkbench={hasWorkbench}
           openWorkbench={openWorkbench}
-          split={split}
         />
 
         <SplitDivider split={split} controls="pw-brief" />
@@ -336,7 +358,7 @@ function Workspace({ slug, project, signedIn }) {
           {/* Each panel mounts the first time it is opened and then stays,
               hidden, so switching tabs keeps the code and the lab's state. */}
           {LabComponent && visited.has('lab') && (
-            <div className="pw-tabpanel" {...tabPanelProps('pw-wb', 'lab', tab === 'lab')}>
+            <div className="pw-tabpanel" ref={labRef} {...tabPanelProps('pw-wb', 'lab', tab === 'lab')}>
               <Suspense fallback={<StatusMessage kind="loading">Loading the lab.</StatusMessage>}>
                 <LabComponent />
               </Suspense>
@@ -380,7 +402,7 @@ const WORKBENCH_LABEL = { lab: 'Try it in the Lab', code: 'Build it in Code' }
 
 function BriefPane({
   project, progress, stepsDone, stepsTotal,
-  hasWorkbench, openWorkbench, split,
+  hasWorkbench, openWorkbench,
 }) {
   const hasFurther = Boolean(project.challenges?.length || project.paper)
   const sections = useMemo(() => ([
@@ -393,7 +415,9 @@ function BriefPane({
 
   const [active, setActive] = useState('guide')
   const bodyRef = useRef(null)
-  const { guideDone, toggleGuide } = progress
+  const { guideDone } = progress
+  // The step to do now: the first one the work has not finished yet.
+  const currentStep = project.steps.findIndex((_, i) => !guideDone[i])
 
   const go = (key) => {
     setActive(key)
@@ -410,13 +434,7 @@ function BriefPane({
   return (
     <aside className="pw-brief" id="pw-brief" aria-label="Project guide">
       <header className="pw-brief-header">
-        <p className="pw-eyebrow">{project.levelLabel} project</p>
         <h1 className="pw-title">{project.title}</h1>
-        <ul className="pw-concepts" aria-label="Concepts">
-          {project.concepts.map((c) => (
-            <li key={c} className="pw-concept">{c}</li>
-          ))}
-        </ul>
 
         <div className="pw-brief-meta">
           <div className="pw-progress-inline">
@@ -437,7 +455,6 @@ function BriefPane({
             </span>
             <span className="pw-progress-inline-count" aria-hidden="true">{stepsDone}/{stepsTotal}</span>
           </div>
-          <PresetButtons split={split} />
         </div>
         <SyncNote progress={progress} />
       </header>
@@ -450,16 +467,6 @@ function BriefPane({
         tabs={sections}
         value={active}
         onChange={go}
-        renderTab={(s) => (
-          <>
-            {s.label}
-            {s.key === 'guide' && (
-              <span className="pw-brief-tab-badge">
-                <span className="sr-only">, </span>{stepsDone}/{stepsTotal}<span className="sr-only"> steps done</span>
-              </span>
-            )}
-          </>
-        )}
       />
 
       <div className="pw-brief-body" ref={bodyRef} {...tabPanelProps('pw-brief', active, true)} tabIndex={0}>
@@ -467,6 +474,13 @@ function BriefPane({
           <>
             <section className="pw-section">
               <RichMathText as="p" value={project.summary} className="pw-summary" />
+              {Boolean(project.concepts?.length) && (
+                <ul className="pw-concepts" aria-label="Concepts">
+                  {project.concepts.map((c) => (
+                    <li key={c} className="pw-concept">{c}</li>
+                  ))}
+                </ul>
+              )}
             </section>
 
             <section className="pw-section">
@@ -481,11 +495,17 @@ function BriefPane({
             <section className="pw-section">
               <h2 className="pw-section-title">
                 <ListChecks size={15} aria-hidden="true" /> Steps
-                <span className="pw-progress" aria-hidden="true">{stepsDone}/{stepsTotal}</span>
               </h2>
+              <p className="pw-steps-note">
+                Each step ticks itself off as you work: when a code check passes, or when you reach that stage in the lab.
+              </p>
               <ol className="pw-steps">
                 {project.steps.map((step, i) => (
-                  <li key={i} className={`pw-step${guideDone[i] ? ' is-done' : ''}`}>
+                  <li
+                    key={i}
+                    className={`pw-step${guideDone[i] ? ' is-done' : ''}${i === currentStep ? ' is-current' : ''}`}
+                    aria-current={i === currentStep ? 'step' : undefined}
+                  >
                     <span className="pw-step-num" aria-hidden="true">
                       {guideDone[i] ? <CheckCircle2 size={15} /> : i + 1}
                     </span>
@@ -495,26 +515,17 @@ function BriefPane({
                         {guideDone[i] && <span className="sr-only"> (done)</span>}
                       </h3>
                       <RichMathText as="p" value={step.body} className="pw-step-body" />
-                      <div className="pw-step-actions">
-                        {step.workbench && hasWorkbench(step.workbench) && (
+                      {step.workbench && hasWorkbench(step.workbench) && (
+                        <div className="pw-step-actions">
                           <button
                             type="button"
-                            className="pw-step-link"
+                            className={`pw-step-link${i === currentStep ? ' is-primary' : ''}`}
                             onClick={() => openWorkbench(step.workbench)}
                           >
                             {WORKBENCH_LABEL[step.workbench]} <ArrowRight size={13} aria-hidden="true" />
                           </button>
-                        )}
-                        <button
-                          type="button"
-                          className={`pw-step-check${guideDone[i] ? ' is-done' : ''}`}
-                          onClick={() => toggleGuide(i)}
-                          aria-pressed={Boolean(guideDone[i])}
-                        >
-                          {guideDone[i] ? <CheckCircle2 size={13} aria-hidden="true" /> : <Circle size={13} aria-hidden="true" />}
-                          Mark done
-                        </button>
-                      </div>
+                        </div>
+                      )}
                     </div>
                   </li>
                 ))}

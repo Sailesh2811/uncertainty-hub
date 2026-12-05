@@ -105,3 +105,37 @@ export function parseStepIds(ids = []) {
   }
   return { guide, code }
 }
+
+/**
+ * Which guide steps the reader's own work has finished.
+ *
+ * Nobody ticks a step by hand: a step is done when the thing it asks for has
+ * happened. The brief does not say which code check or lab stage belongs to
+ * which step, so the two tracks are spread evenly over their steps: with m
+ * code steps in the guide, the j-th is done once j of m of the code track has
+ * passed, and the same for lab steps against the lab's own stage rail. A
+ * reading step (no workbench) is done once the next hands-on step after it
+ * is, since the reader has plainly moved past it; one at the very end is done
+ * when everything hands-on is.
+ *
+ * `codeFraction` and `labFraction` are 0 to 1. With no lab (`hasLab` false) a
+ * lab step counts as reading.
+ */
+export function autoDoneSteps(steps, { codeFraction = 0, labFraction = 0, hasLab = true } = {}) {
+  const kind = steps.map((s) => (
+    s.workbench === 'code' ? 'code' : s.workbench === 'lab' && hasLab ? 'lab' : 'read'
+  ))
+  const done = steps.map(() => false)
+  for (const [k, fraction] of [['code', codeFraction], ['lab', labFraction]]) {
+    const at = kind.flatMap((x, i) => (x === k ? [i] : []))
+    at.forEach((i, j) => { done[i] = fraction + 1e-9 >= (j + 1) / at.length })
+  }
+  const handsOn = kind.flatMap((x, i) => (x === 'read' ? [] : [i]))
+  if (!handsOn.length) return done
+  kind.forEach((x, i) => {
+    if (x !== 'read') return
+    const next = handsOn.find((h) => h > i)
+    done[i] = next === undefined ? handsOn.every((h) => done[h]) : done[next]
+  })
+  return done
+}

@@ -60,6 +60,42 @@ export function useSplit() {
   }
 }
 
+/**
+ * How far through a lab the reader is, read off the lab itself.
+ *
+ * Every bench draws the same stage rail (`.qrng-rail-step`, `.is-done` once
+ * a stage's own condition holds), so the workspace watches that rail rather
+ * than ask 23 labs to report. Stages that are done before the reader touches
+ * anything (a default source, a preset) are the baseline and count for
+ * nothing. The value only rises: a reader who resets a bench keeps the steps
+ * the work already earned.
+ *
+ * Returns `[ref, fraction]`; put `ref` on the element the lab renders into.
+ */
+export function useRailProgress() {
+  const [el, setEl] = useState(null)
+  const [fraction, setFraction] = useState(0)
+  useEffect(() => {
+    if (!el || typeof MutationObserver === 'undefined') return undefined
+    let base = null
+    const read = () => {
+      const total = el.querySelectorAll('.qrng-rail-step').length
+      if (!total) return
+      const done = el.querySelectorAll('.qrng-rail-step.is-done').length
+      base = base === null ? done : Math.min(base, done)
+      const span = total - base
+      if (span <= 0) return
+      const now = (done - base) / span
+      setFraction((prev) => (now > prev ? now : prev))
+    }
+    const observer = new MutationObserver(read)
+    observer.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] })
+    read()
+    return () => observer.disconnect()
+  }, [el])
+  return [setEl, fraction]
+}
+
 /** Props for the panel a TabStrip tab controls. */
 export function tabPanelProps(idPrefix, key, active) {
   return {

@@ -25,6 +25,11 @@ WORKER_ENV_KEYS = (
     "EXECUTOR_MEMORY_MB", "EXECUTOR_CPU_SECONDS", "EXECUTOR_FSIZE_MB",
     "EXECUTOR_LIMITS_REQUIRED", "EXECUTOR_SECCOMP",
     "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "TMPDIR", "PATHEXT",
+    # Windows' HOME. Without it Path.home() raises, matplotlib cannot find
+    # its config directory, and the worker dies on import before it ever
+    # connects: every run on a Windows dev machine then hung and failed.
+    # They hold a path, not a secret.
+    "USERPROFILE", "HOMEDRIVE", "HOMEPATH",
 )
 
 

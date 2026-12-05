@@ -151,20 +151,6 @@
   gap: 14px;
 }
 
-.pw-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  align-self: flex-start;
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--_level-color) 60%, var(--text-primary));
-}
-
 .pw-title {
   margin: 0;
   /* Billed like the page mastheads, one step smaller: this is a page inside
@@ -919,21 +905,6 @@
   background: var(--_level-color);
 }
 
-.pw-brief-tab-badge {
-  padding: 1px 6px;
-  border-radius: 999px;
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--_level-color) 60%, var(--text-primary));
-  background: color-mix(in srgb, var(--_level-color) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--_level-color) 22%, transparent);
-}
-
-.pw-brief-tab.is-active .pw-brief-tab-badge {
-  background: color-mix(in srgb, var(--_level-color) 18%, transparent);
-}
-
 /* ── Brief body: the one scroll region ── */
 .pw-brief-body {
   flex: 1;
@@ -1081,6 +1052,11 @@
   margin-top: var(--space-xl);
 }
 
+/* The concept tags sit under the summary now, not in the pinned header. */
+.pw-brief-body .pw-concepts {
+  margin-top: 14px;
+}
+
 .pw-brief-body .pw-summary {
   max-width: none;
 }
@@ -1150,45 +1126,7 @@
 }
 
 .pw-step-link,
-.pw-step-check {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border-radius: var(--pw-radius);
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-}
-
-.pw-step-link {
-  color: color-mix(in srgb, var(--_level-color) 60%, var(--text-primary));
-  background: color-mix(in srgb, var(--_level-color) 8%, transparent);
-  border: 1px solid color-mix(in srgb, var(--_level-color) 30%, transparent);
-}
-
-.pw-step-link:hover {
-  background: color-mix(in srgb, var(--_level-color) 14%, transparent);
-}
-
-.pw-step-check {
-  margin-left: auto;
-  color: var(--text-muted);
-  background: transparent;
-  border: 1px solid var(--pw-hair-strong);
-}
-
-.pw-step-check:hover { color: var(--text-primary); }
-
-.pw-step-check.is-done {
-  color: var(--success);
-  border-color: color-mix(in srgb, var(--success) 40%, transparent);
-}
-
 .pw-step-link:focus-visible,
-.pw-step-check:focus-visible,
 .pw-pane-btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -1252,108 +1190,170 @@
   .qrng-lab { padding: 12px; }
 }
 
-/* ===== Guided code track — a build station ===== */
+/* ── Steps that tick themselves off (2026-12-05) ──
+   Nobody marks a step by hand any more, so the three states have to read at a
+   glance: the one to do now is outlined in ink and carries the filled button,
+   a finished one goes quiet and struck, the rest are plain. */
+.pw-steps-note {
+  margin: -8px 0 14px;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.pw-step.is-current {
+  border-color: var(--text-primary);
+}
+
+.pw-step.is-current .pw-step-num {
+  color: var(--bg-card);
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+}
+
+.pw-step.is-done {
+  background: transparent;
+  border-color: var(--pw-hair);
+}
+
+.pw-step.is-done .pw-step-title {
+  text-decoration: line-through;
+  color: var(--text-secondary);
+}
+
+.pw-step.is-done .pw-step-body {
+  color: var(--text-muted);
+}
+
+.pw-step-actions {
+  justify-content: flex-start;
+}
+
+.pw-step-link {
+  min-height: 32px;
+  color: var(--text-primary);
+  background: transparent;
+  border: 1px solid var(--border-hover);
+}
+
+.pw-step-link:hover {
+  background: var(--soft-hover);
+  border-color: var(--text-primary);
+}
+
+.pw-step-link.is-primary {
+  color: var(--on-accent);
+  background: var(--cta);
+  border-color: var(--cta);
+}
+
+.pw-step-link.is-primary:hover {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+/* ===== Guided code track =====
+   Three bands in one column: the steps and the task, the editor, and a bottom
+   panel (Output, Hint, Solution). The editor and the panel are flush panes
+   split by a bar the reader can drag, so the output is never the thing that
+   gets squeezed. The whole track scrolls when the workbench is too short to
+   hold both at a usable height. */
 .gct {
   display: flex;
   flex-direction: column;
   min-height: 0;
   flex: 1;
+  overflow-y: auto;
   background: var(--bg-card);
 }
 
-/* Build checklist: step chips threaded on a progress rail */
-.gct-stepper {
-  position: relative;
+.gct-top {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 16px 16px 13px;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 16px 20px 0;
+}
+
+.gct-stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
-.gct-stepper-track {
-  position: absolute;
-  left: 30px;
-  right: 30px;
-  top: 28px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--border);
-  z-index: 0;
-}
-
-/* Drawn with transform, never width (the Lineup progress rule). */
-.gct-stepper-fill {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 2px;
-  background: var(--success);
-  transform-origin: left center;
-  transition: transform 0.45s var(--ease-out-expo);
-}
-
 .gct-step-dot {
-  position: relative;
-  z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 13px;
+  justify-content: center;
+  gap: 5px;
+  min-width: 36px;
+  height: 30px;
+  padding: 0 11px;
   border-radius: 999px;
   font-family: var(--font-mono);
   font-size: 0.76rem;
   font-weight: 600;
   border: 1px solid var(--border);
-  background: var(--surface-soft);
-  color: var(--text-muted);
+  background: transparent;
+  color: var(--text-secondary);
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
 
 .gct-step-dot:not(:disabled):hover {
   border-color: var(--border-hover);
+  color: var(--text-primary);
 }
 
-/* Active is inverted (ground on ink), the Lineup rule, and it clears AA in
-   both themes where white or night ink on a level hue did not. */
+.gct-step-dot.is-done {
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+}
+
+/* Active is inverted (ground on ink), the Lineup rule. It comes after the
+   done rule so the step being worked on reads as chosen even once passed. */
 .gct-step-dot.is-active {
   color: var(--bg-card);
   border-color: var(--text-primary);
   background: var(--text-primary);
 }
 
-.gct-step-dot.is-done {
-  color: var(--success);
-  border-color: color-mix(in srgb, var(--success) 45%, var(--border));
-  background: color-mix(in srgb, var(--success) 12%, var(--bg-card));
-}
-
 .gct-step-dot.is-locked {
-  opacity: 0.45;
+  color: var(--text-muted);
+  border-style: dashed;
   cursor: not-allowed;
 }
 
-.gct-step-num {
+.gct-step-dot:focus-visible,
+.gct-icon-btn:focus-visible,
+.gct-run-btn:focus-visible,
+.gct-tab:focus-visible,
+.gct-next-inline:focus-visible,
+.gct-solution-apply:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.gct-step-num,
+.gct-count {
   font-variant-numeric: tabular-nums;
 }
 
-/* Step header */
-.gct-head {
-  padding: 6px 16px 14px;
+.gct-count {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
 }
 
-.gct-step-kicker {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--_level-color) 60%, var(--text-primary));
+/* The task */
+.gct-head {
+  padding: 14px 20px 18px;
 }
 
 .gct-step-title {
-  margin: 7px 0 5px;
+  margin: 0 0 4px;
   font-family: var(--font-display);
   font-size: 1.1rem;
   font-weight: 700;
@@ -1363,161 +1363,68 @@
 
 .gct-step-goal {
   margin: 0;
-  max-width: 64ch;
-  font-size: 0.88rem;
-  line-height: 1.62;
+  max-width: 72ch;
+  font-size: 0.9rem;
+  line-height: 1.6;
   color: var(--text-secondary);
 }
 
-.gct-hint {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  margin: 0 16px 12px;
-  padding: 10px 13px;
-  border-radius: 14px;
-  font-size: 0.84rem;
-  line-height: 1.55;
-  color: var(--text-secondary);
-  background: color-mix(in srgb, var(--warning) 9%, var(--surface-soft));
-  border: 1px solid color-mix(in srgb, var(--warning) 26%, var(--border));
-}
-
-.gct-hint svg {
-  flex-shrink: 0;
-  margin-top: 1px;
-  color: var(--warning);
-}
-
-.gct-solution {
-  margin: 0 16px 12px;
-  border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--_level-color) 32%, var(--border));
-  background: var(--surface-soft);
-  overflow: hidden;
-}
-
-.gct-solution-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  padding: 9px 13px;
-  border-bottom: 1px solid var(--border);
-}
-
-.gct-solution-label {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--_level-color) 60%, var(--text-primary));
-}
-
-.gct-solution-apply {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  border-radius: 12px;
-  font-size: 0.76rem;
-  font-weight: 600;
-  cursor: pointer;
-  color: var(--on-accent);
-  background: var(--cta);
-  border: 1px solid var(--cta);
-}
-
-.gct-solution-apply:hover {
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
-}
-
-.gct-solution-code {
-  margin: 0;
-  padding: 13px 15px;
-  max-height: 240px;
-  overflow: auto;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  line-height: 1.55;
-  color: var(--surface-code-text);
-  background: var(--surface-code);
-  white-space: pre;
-}
-
-.gct-solution-note {
-  margin: 0;
-  padding: 9px 13px;
-  font-size: 0.74rem;
-  color: var(--text-muted);
-  border-top: 1px dashed var(--border);
-}
-
-/* ── Editor window (IDE chrome) ── */
-.gct-window {
-  flex: 1.15;
-  min-height: 190px;
+/* ── Editor over panel, split by the reader ── */
+.gct-stage {
+  flex: 1 1 0;
+  min-height: 440px;
   display: flex;
   flex-direction: column;
-  margin: 0 16px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  overflow: hidden;
-  background: var(--surface-code);
-  box-shadow: 0 12px 32px -20px rgba(var(--shadow-ink-rgb), 0.9);
+  border-top: 1px solid var(--border);
 }
 
-.gct-window-bar {
+.gct-window {
+  flex: var(--gct-editor, 50) 1 0;
+  min-height: 120px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-code);
+}
+
+.gct-window-bar,
+.gct-console-bar {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  flex-wrap: wrap;
-  padding: 8px 10px 8px 14px;
+  padding: 8px 14px 8px 20px;
   border-bottom: 1px solid var(--border);
   background: var(--bg-secondary);
 }
 
 .gct-filename {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
   flex-shrink: 0;
   white-space: nowrap;
   font-family: var(--font-mono);
   font-size: 0.78rem;
-  color: var(--text-secondary);
-}
-
-.gct-file-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--_level-color) 85%, transparent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--_level-color) 16%, transparent);
+  color: var(--text-muted);
 }
 
 .gct-window-actions {
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
 }
 
 .gct-icon-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px;
-  border-radius: 12px;
+  min-height: 32px;
+  padding: 5px 10px;
+  border-radius: 10px;
   font-size: 0.78rem;
   font-weight: 500;
   color: var(--text-secondary);
   background: transparent;
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   cursor: pointer;
   transition: color 0.15s, background 0.15s, border-color 0.15s;
 }
@@ -1525,22 +1432,17 @@
 .gct-icon-btn:hover {
   color: var(--text-primary);
   background: var(--soft-hover);
-  border-color: var(--border-hover);
-}
-
-.gct-icon-btn.is-active {
-  color: color-mix(in srgb, var(--_level-color) 60%, var(--text-primary));
-  border-color: color-mix(in srgb, var(--_level-color) 55%, var(--border));
-  background: color-mix(in srgb, var(--_level-color) 10%, transparent);
+  border-color: var(--border);
 }
 
 .gct-run-btn {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 12px;
-  border-radius: 12px;
-  font-size: 0.8rem;
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--on-accent);
   background: var(--cta);
@@ -1561,125 +1463,232 @@
 
 .gct-run-kbd {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 600;
   padding: 1px 5px;
-  border-radius: 8px;
+  border-radius: 6px;
   border: 1px solid color-mix(in srgb, var(--on-accent) 45%, transparent);
   color: var(--on-accent);
 }
 
+/* The editor fills this box absolutely. Monaco sizes itself in pixels, so as
+   a child in normal flow it held the box at its last height and the editor
+   never gave room back to the output when the bar moved up. */
 .gct-editor {
-  flex: 1;
-  min-height: 150px;
-}
-
-/* ── Console (terminal-style output) ── */
-.gct-console {
+  position: relative;
   flex: 1;
   min-height: 0;
+  overflow: hidden;
+}
+
+.gct-editor > * {
+  position: absolute !important;
+  inset: 0;
+  height: auto !important;
+}
+
+/* The bar between the editor and the panel. Nine pixels to grab, one drawn. */
+.gct-resizer {
+  flex: 0 0 9px;
+  position: relative;
+  cursor: row-resize;
+  touch-action: none;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  transition: background 0.15s ease;
+}
+
+.gct-resizer::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 36px;
+  height: 3px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  background: var(--border-hover);
+  transition: background 0.15s ease;
+}
+
+.gct-resizer:hover,
+.gct-stage.is-dragging .gct-resizer {
+  background: var(--soft-hover);
+}
+
+.gct-resizer:hover::before,
+.gct-resizer:focus-visible::before,
+.gct-stage.is-dragging .gct-resizer::before {
+  background: var(--text-primary);
+}
+
+.gct-resizer:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Monaco swallows pointer events over its own frame, which stalls a drag the
+   moment the pointer crosses into the editor. */
+.gct-stage.is-dragging .gct-editor {
+  pointer-events: none;
+}
+
+/* ── Bottom panel ── */
+.gct-console {
+  flex: calc(100 - var(--gct-editor, 50)) 1 0;
+  min-height: 120px;
   display: flex;
   flex-direction: column;
-  margin: 13px 16px 0;
-  border: 1px solid var(--border);
-  border-bottom: none;
-  border-radius: 16px 16px 0 0;
-  overflow: hidden;
   background: var(--surface-code);
 }
 
 .gct-console-bar {
+  padding: 0 14px 0 8px;
+  border-top: 1px solid var(--border);
+}
+
+.gct-tabs {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  padding: 8px 13px;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-secondary);
+  align-items: stretch;
+  gap: 2px;
 }
 
-.gct-console-title {
+.gct-tab {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.gct-console-prompt {
-  color: color-mix(in srgb, var(--_level-color) 60%, var(--text-primary));
-  font-weight: 700;
-  letter-spacing: 0;
-}
-
-.gct-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: none;
+  background: transparent;
+  font-size: 0.82rem;
   font-weight: 600;
-  padding: 3px 9px;
-  border-radius: 999px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.15s ease;
 }
 
-.gct-status.is-pass {
-  color: var(--success);
-  background: var(--success-soft);
-  border: 1px solid var(--success-border);
+.gct-tab:hover {
+  color: var(--text-primary);
 }
 
-.gct-status.is-fail {
-  color: var(--warning);
-  background: var(--warning-soft);
-  border: 1px solid var(--warning-border);
+.gct-tab.is-active {
+  color: var(--text-primary);
 }
+
+.gct-tab.is-active::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -1px;
+  height: 2px;
+  background: var(--text-primary);
+}
+
+/* The last run's verdict, readable from another tab. The words are in the
+   panel itself, so this dot is decoration and hidden from a screen reader. */
+.gct-tab-mark {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.gct-tab-mark.is-pass { background: var(--success); }
+.gct-tab-mark.is-fail { background: var(--warning); }
 
 .gct-console-body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: var(--space-md);
+  padding: 18px 20px 24px;
 }
 
-/* The shared .compiler-placeholder is a flex row (icon + text); inside the
-   console it holds a single sentence, so keep it as one flowing line. */
-.gct-console-body .compiler-placeholder {
-  display: block;
-  max-width: none;
+.gct-console-body[hidden] {
+  display: none;
+}
+
+.gct-console-body .compiler-stdout,
+.gct-console-body .compiler-stderr {
+  font-size: 0.86rem;
+}
+
+.gct-warnings {
+  color: var(--text-secondary);
+}
+
+.gct-console-body .compiler-plot {
+  max-width: 640px;
+}
+
+.gct-empty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+  line-height: 1.6;
   color: var(--text-muted);
 }
 
-.gct-console-body .compiler-placeholder::before {
-  content: '$ ';
-  color: color-mix(in srgb, var(--_level-color) 60%, var(--text-primary));
-  font-weight: 700;
+.gct-empty p {
+  margin: 0;
+  max-width: 56ch;
+}
+
+.gct-empty strong {
+  color: var(--text-secondary);
+}
+
+.gct-running {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
 }
 
 .gct-verdict {
   display: flex;
   align-items: center;
   gap: 9px;
+  flex-wrap: wrap;
   margin-bottom: var(--space-md);
-  padding: 11px 13px;
-  border-radius: 14px;
-  font-size: 0.86rem;
-  font-weight: 600;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.gct-verdict > span {
+  flex: 1 1 16rem;
+}
+
+.gct-verdict > svg {
+  flex-shrink: 0;
 }
 
 .gct-verdict.is-pass {
-  color: var(--success);
   background: var(--success-soft);
   border: 1px solid var(--success-border);
 }
 
+.gct-verdict.is-pass > svg,
+.gct-verdict.is-pass strong {
+  color: var(--success);
+}
+
 .gct-verdict.is-fail {
-  color: var(--warning);
   background: var(--warning-soft);
   border: 1px solid var(--warning-border);
+}
+
+.gct-verdict.is-fail > svg,
+.gct-verdict.is-fail strong {
+  color: var(--warning);
 }
 
 .gct-next-inline {
@@ -1687,84 +1696,116 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 6px 12px;
-  border-radius: 12px;
-  font-size: 0.8rem;
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--on-accent);
-  background: var(--success);
-  border: none;
+  background: var(--cta);
+  border: 1px solid var(--cta);
   cursor: pointer;
-  transition: filter 0.15s;
+  transition: background 0.15s, border-color 0.15s;
 }
 
 .gct-next-inline:hover {
-  filter: brightness(1.08);
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.gct-empty .gct-next-inline {
+  margin-left: 0;
+}
+
+.gct-stuck {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-md);
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.gct-stuck > svg {
+  flex-shrink: 0;
+  color: var(--warning);
+}
+
+.gct-hint {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--text-primary);
+}
+
+.gct-solution-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.gct-solution-note {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.gct-solution-apply {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 11px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text-primary);
+  background: transparent;
+  border: 1px solid var(--border-hover);
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.gct-solution-apply:hover {
+  background: var(--soft-hover);
+  border-color: var(--text-primary);
+}
+
+.gct-solution-code {
+  margin: 0;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--surface-code-text);
+  white-space: pre;
 }
 
 .gct-storage-note {
-  margin: 12px 16px 0;
-  padding: 9px 12px;
-  border: 1px solid var(--warning-border);
-  border-radius: var(--pw-radius, 8px);
+  margin: 0;
+  padding: 10px 20px;
+  border-top: 1px solid var(--warning-border);
   background: var(--warning-soft);
   color: var(--text-primary);
   font-size: var(--text-xs);
   line-height: 1.5;
 }
 
-/* ── Footer status bar ── */
-.gct-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 16px;
-  border-top: 1px solid var(--border);
-  background: var(--bg-secondary);
+@media (max-width: 560px) {
+  .gct-run-kbd,
+  .gct-icon-btn-text { display: none; }
+  .gct-stage { min-height: 520px; }
 }
 
-.gct-nav-count {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.gct-nav-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: 12px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  cursor: pointer;
-  transition: color 0.15s, background 0.15s, border-color 0.15s, transform 0.15s;
-}
-
-.gct-nav-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.gct-nav-btn.is-primary:not(:disabled) {
-  color: var(--on-accent);
-  background: var(--cta);
-  border-color: var(--cta);
-}
-
-.gct-nav-btn.is-primary:not(:disabled):hover {
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
-}
-
-.gct-nav-btn:not(:disabled):not(.is-primary):hover {
-  border-color: color-mix(in srgb, var(--_level-color) 45%, var(--border));
-  color: var(--text-primary);
+@media (prefers-reduced-motion: reduce) {
+  .gct-step-dot,
+  .gct-resizer,
+  .gct-resizer::before { transition: none; }
 }
 
 /* ===== QRNG interactive lab ===== */
@@ -5768,7 +5809,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
     -webkit-overflow-scrolling: touch;
   }
   .gct-editor {
-    min-height: 320px;
+    min-height: 240px;
   }
 }
 
@@ -8293,4 +8334,70 @@ circle.pulse-drag-line, circle.pulse-calibrated-line { fill: var(--_level-color,
   margin: 4px 0 0;
   font-size: 12px;
   color: var(--text-muted);
+}
+
+/* ── Bench spacing pass (2026-12-05) ──
+   Every bench shares these classes, so one block sets the rhythm for all 23:
+   20px from the workbench edge (the code track uses the same), 16px between
+   the console, the coach and the modules, and more air inside each of them.
+   The boxes used to sit at 12 to 14px inside and out, so a card inside a card
+   inside the pane read as one crowded block. This block is last on purpose:
+   it has to win over the per-bench rules above at equal specificity, and it
+   restates the narrow cases for the same reason. */
+.qrng-lab {
+  padding: 20px;
+  gap: 16px;
+}
+
+.qrng-console {
+  padding: 16px 18px 18px;
+  gap: 14px;
+}
+
+.qrng-screen {
+  padding: 16px 18px;
+}
+
+.qrng-coach {
+  padding: 14px 16px;
+  gap: 12px;
+}
+
+.qrng-coach-text {
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.qrng-modules .qrng-rail {
+  padding: 10px 14px;
+}
+
+.qrng-modules .qrng-rail-step {
+  padding: 5px 9px;
+}
+
+.qrng-module {
+  padding: 20px;
+}
+
+.qrng-module .qrng-stage {
+  gap: 16px;
+}
+
+@container (max-width: 560px) {
+  .qrng-console,
+  .qrng-screen,
+  .qrng-coach { padding: 12px; }
+  .qrng-module { padding: 14px; }
+  .qrng-modules .qrng-rail { padding: 8px 10px; }
+}
+
+@media (max-width: 900px) {
+  .qrng-lab {
+    padding: 12px;
+    gap: 12px;
+  }
+  .gct-top { padding: 12px 16px 0; }
+  .gct-head { padding: 12px 16px 14px; }
+  .gct-console-body { padding: 14px 16px 20px; }
 }
