@@ -270,7 +270,7 @@ export default function RCSXEBStudio({ scale = 1, budgetMs = 30 }) {
     <div className="qrng-lab ftq-lab">
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Gauge size={14} /> XEB bench</span>
+          <span className="qrng-console-name"><Gauge size={14} /> Does XEB measure fidelity?</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {NOISE_PRESETS[shown.preset].label}, {shown.model === 'white' ? 'white noise' : 'Pauli errors'}</span>
             <span className={`qrng-lamp is-${lamp.tone}`}><span className="qrng-lamp-dot" /> {lamp.label}</span>
@@ -280,7 +280,7 @@ export default function RCSXEBStudio({ scale = 1, budgetMs = 30 }) {
 
         <p className="qrng-mission">
           <Target size={14} />
-          <span><strong>Question:</strong> does linear XEB measure the fidelity of a noisy random circuit, and what does a cheap classical sampler score?</span>
+          <span><strong>Question:</strong> XEB is a score computed from a circuit&apos;s output samples. Does it equal the fidelity of a noisy random circuit, and what does a cheap classical imitation score?</span>
         </p>
 
         <div className="qrng-screen">
@@ -302,7 +302,7 @@ export default function RCSXEBStudio({ scale = 1, budgetMs = 30 }) {
             </span>
           </div>
           <div className="ftq-display">
-            <span className="qrng-screen-label">Fidelity estimates, log scale, 1σ bars</span>
+            <span className="qrng-screen-label">Three estimates of the fidelity (powers of ten, bars are 1σ)</span>
             <XebChart points={points} config={shown} />
             <span className="qrng-screen-hint ftq-model-line">
               {MODELS[shown.model].label} · e₁ {pct(shown.e1, 2)}, e₂ {pct(shown.e2, 2)}, readout {pct(shown.er, 2)} · {shown.axis === 'depth' ? `n = ${shown.n}` : `depth ${shown.depth}`} · {INSTANCES} circuits, {XEB_PRECISIONS[shown.precision].blurb} · seed {shown.seed}
@@ -374,7 +374,7 @@ export default function RCSXEBStudio({ scale = 1, budgetMs = 30 }) {
 
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">Noise model</span>
-                <span className="qrng-stage-note">Same error rates, two ways to apply them.</span>
+                <span className="qrng-stage-note">The same error rates, applied in two different ways.</span>
               </header>
               <div className="qrng-source-grid">
                 {Object.entries(MODELS).map(([id, m]) => (
@@ -403,11 +403,11 @@ export default function RCSXEBStudio({ scale = 1, budgetMs = 30 }) {
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">What to sweep</span>
-                <span className="qrng-stage-note">One seed gives every setting the same error draws.</span>
+                <span className="qrng-stage-note">With one seed, every setting sees the same random errors.</span>
               </header>
               <div className="ftq-sweep-grid">
                 <div className="ftq-field">
-                  <span className="ftq-field-label">Axis</span>
+                  <span className="ftq-field-label">What changes along the chart</span>
                   <div className="bell-gate-row" role="group" aria-label="Axis">
                     <button type="button" className={`qaoa-pill${axis === 'depth' ? ' is-on' : ''}`} onClick={() => change(setAxis)('depth')} aria-pressed={axis === 'depth'}>Depth 2 to 24</button>
                     <button type="button" className={`qaoa-pill${axis === 'qubits' ? ' is-on' : ''}`} onClick={() => change(setAxis)('qubits')} aria-pressed={axis === 'qubits'}>Qubits 4 to 12</button>
@@ -434,7 +434,7 @@ export default function RCSXEBStudio({ scale = 1, budgetMs = 30 }) {
                   <span className="ftq-field-note">{XEB_PRECISIONS[precision].blurb}, over {INSTANCES} circuits. A 12-qubit point takes a few seconds.</span>
                 </div>
                 <label className="ftq-field">
-                  <span className="ftq-field-label">Seeds: errors, circuits</span>
+                  <span className="ftq-field-label">Random seeds: for errors, for circuits</span>
                   <span className="ftq-seed">
                     <input type="number" min="1" value={seed} aria-label="Error seed" onChange={(e) => change(setSeed)(Math.max(1, Math.floor(Number(e.target.value) || 1)))} />
                     <input type="number" min="1" value={circuitSeed} aria-label="Circuit seed" onChange={(e) => change(setCircuitSeed)(Math.max(1, Math.floor(Number(e.target.value) || 1)))} />
@@ -455,12 +455,12 @@ export default function RCSXEBStudio({ scale = 1, budgetMs = 30 }) {
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title"><Gauge size={13} /> Points</span>
-                <span className="qrng-stage-note">{SHOTS_PER_TRAJECTORY} shots a trajectory; errors are over trajectories.</span>
+                <span className="qrng-stage-note">Each noisy run of the circuit gives {SHOTS_PER_TRAJECTORY} shots. Error bars are over the noisy runs.</span>
               </header>
               {points.length ? (
                 <div className="jss-scroll" tabIndex={0} role="region" aria-label="Sweep points table">
                   <table className="mc-sweep ftq-table">
-                    <thead><tr><th>{shown.axis === 'depth' ? 'depth' : 'n'}</th><th>XEB</th><th>true F</th><th>model</th><th>XEB/F</th><th>spoofer</th></tr></thead>
+                    <thead><tr><th>{shown.axis === 'depth' ? 'depth' : 'n'}</th><th>XEB</th><th>true fidelity F</th><th>error-rate model</th><th>XEB ÷ F</th><th>classical spoofer</th></tr></thead>
                     <tbody>
                       {points.map((p) => {
                         const r = ratioOf(p)

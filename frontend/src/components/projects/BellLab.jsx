@@ -9,6 +9,7 @@ import {
   sampleCounts, sampleOnce, playChsh, winRateFromS,
 } from '../../lib/quantum/bell.js'
 import { railKeyDown } from './labRail.js'
+import { useLabTasks } from './labTasks.js'
 
 // Interactive instrument for the Bell State / CHSH project.
 //
@@ -117,7 +118,8 @@ export default function BellLab() {
   }
 
   const total = counts ? counts.reduce((a, b) => a + b, 0) : 0
-  const maxCount = counts ? Math.max(1, ...counts) : 1
+  // The tallest bar stops short of the top, so its count fits above it.
+  const chartTop = (counts ? Math.max(1, ...counts) : 1) * 1.2
   const measuredAgree = total ? (counts[0] + counts[3]) / total : null
 
   const beatClassical = game && Math.abs(game.S) - 2 * game.sigma > CLASSICAL_LIMIT
@@ -127,13 +129,13 @@ export default function BellLab() {
     if (stage === 'pair') {
       if (!gates.h) {
         return {
-          text: 'q0 has no Hadamard, so both qubits start and stay in a basis state. There is no superposition to share. Switch on H.',
+          text: 'q0 has no H gate, so each qubit is simply 0 or 1. There is no superposition to share. Switch on H.',
           cta: { label: 'Switch on H', do: 'h' },
         }
       }
       if (!gates.cnot) {
         return {
-          text: 'The qubits are separable: each one can be described on its own, so measuring one tells you nothing about the other. Switch on the CNOT to entangle them.',
+          text: 'The qubits are separable: each one has a state of its own, so measuring one tells you nothing about the other. Switch on the CNOT to entangle them.',
           cta: { label: 'Switch on CNOT', do: 'cnot' },
         }
       }
@@ -142,52 +144,52 @@ export default function BellLab() {
       }
       return {
         text: info.agree > 0.99
-          ? 'Only 00 and 11 appear: the two results always agree, although each one alone is a 50/50 coin. Next, test whether this agreement could have been planned in advance.'
-          : 'Only 01 and 10 appear: the two results always disagree, although each one alone is a 50/50 coin. Next, test whether this could have been planned in advance.',
+          ? 'Only 00 and 11 appear. The two results always agree, although each one alone is a fair coin. Next, test whether this could have been planned in advance.'
+          : 'Only 01 and 10 appear. The two results always disagree, although each one alone is a fair coin. Next, test whether this could have been planned in advance.',
         jump: 'chsh',
       }
     }
 
     if (source === 'quantum' && !entangled) {
       return {
-        text: 'The state you built is not entangled, so no choice of angles can push S above 2. Go back and switch on H and the CNOT.',
+        text: 'The pair you built is not entangled, so no angles can push S above 2. Go back and switch on H and the CNOT.',
         jump: 'pair',
       }
     }
     if (source === 'quantum' && !atOptimal && (!game || Math.abs(game.S) <= CLASSICAL_LIMIT)) {
       return {
         text: game
-          ? `S = ${fmtSigned(game.S)}, not above 2. These angles do not show the effect. Try the angles that reach the quantum maximum.`
+          ? `S = ${fmtSigned(game.S)}, not above 2. These angles do not show the effect. Try the angles that give the highest score.`
           : ANGLE_FIELDS.every(({ key }) => angles[key] === 0)
-            ? 'Set the four angles, then press Play. With every angle at 0° the players measure the same way whatever they are asked, and S cannot pass 2.'
+            ? 'Set the four angles, then press Play. With every angle at 0° the players measure the same way whatever they are asked, so S cannot pass 2.'
             : `Press Play to test these angles. The predicted score is S = ${fmtSigned(predictedS)}.`,
         cta: { label: 'Use the best angles', do: 'best' },
       }
     }
     if (source === 'quantum' && predictedS < 0 && !flipBob) {
       return {
-        text: 'This pair tends to disagree, so S comes out negative and the players lose most rounds. Bob can simply invert his answer. That is a fair strategy and does not change |S|.',
+        text: 'This pair tends to disagree, so S comes out negative and the players lose most rounds. Bob can simply swap his answer (0 for 1). That is allowed, and it only changes the sign of S.',
         cta: { label: 'Let Bob flip his answer', do: 'flip' },
       }
     }
     if (!game) return { text: `Press Play to run ${rounds.toLocaleString()} rounds. The referee picks each question at random.` }
     if (source === 'quantum' && beatClassical) {
       return {
-        text: `S = ${fmtSigned(game.S)} ± ${game.sigma.toFixed(3)}, above the classical limit of 2 by more than the sampling error. Now give the players a pre-agreed plan instead of qubits and see if they can match it.`,
+        text: `S = ${fmtSigned(game.S)} ± ${game.sigma.toFixed(3)}. That is above 2 by more than chance can explain. Now give the players a plan agreed in advance instead of qubits, and see if they can match it.`,
         cta: { label: 'Try pre-agreed answers', do: 'classical' },
       }
     }
     if (source === 'quantum') {
-      return { text: 'S is above 2, but not by more than twice the sampling error. Play more rounds to make the result convincing.', cta: { label: 'Play 4,096 rounds', do: 'more' } }
+      return { text: 'S is above 2, but the gap is small enough to be chance. Play more rounds to make the result convincing.', cta: { label: 'Play 4,096 rounds', do: 'more' } }
     }
     if (source === 'classical') {
       return {
-        text: 'The pre-agreed plan scores exactly S = 2 and wins 75% of rounds. No fixed plan does better: that is the classical limit. Only the entangled pair passed it.',
+        text: 'The plan agreed in advance scores exactly S = 2 and wins 75% of rounds. No fixed plan does better. That is the classical limit, and only the entangled pair passed it.',
         cta: { label: 'Back to the entangled pair', do: 'quantum' },
       }
     }
     return {
-      text: 'With independent coins the answers are unrelated, so S is near 0 and the players win about half the rounds.',
+      text: 'With two separate coins the answers have nothing to do with each other, so S is near 0 and the players win about half the rounds.',
       cta: { label: 'Back to the entangled pair', do: 'quantum' },
     }
   }, [stage, gates, counts, shots, info.agree, source, entangled, atOptimal, angles, game, predictedS, flipBob, rounds, beatClassical])
@@ -199,6 +201,14 @@ export default function BellLab() {
     else if (cta.do === 'more') { setRounds(4096); setGame(playChsh({ state, angles, rounds: 4096, source, flipBob })) }
     else if (cta.do === 'classical' || cta.do === 'quantum') changeGame(() => setSource(cta.do))
   }
+
+  // What the guide's lab steps wait for (the brief's "done": "lab:...").
+  useLabTasks({
+    separable: !entangled,
+    measured: entangled && !!counts,
+    'classical-played': !!game && source === 'classical',
+    'beat-classical': !!game && source === 'quantum' && beatClassical,
+  })
 
   const stageDone = {
     pair: entangled && !!counts,
@@ -224,7 +234,7 @@ export default function BellLab() {
       {/* ── Console ── */}
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Link2 size={14} /> Bell pair bench</span>
+          <span className="qrng-console-name"><Link2 size={14} /> Entangled pair</span>
           <span className="qrng-lamps">
             <span className={`qrng-lamp is-${stateLamp.tone}`} role="status">
               <span className="qrng-lamp-dot" /> {stateLamp.label}
@@ -241,8 +251,8 @@ export default function BellLab() {
         <p className="qrng-mission">
           <Target size={14} />
           <span>
-            <strong>Goal:</strong> entangle two qubits, then win the CHSH game with a score
-            above <strong>S = 2</strong>, the most any pre-agreed classical plan can reach.
+            <strong>Goal:</strong> entangle two qubits, then score above <strong>S = 2</strong> in
+            the CHSH game. No plan agreed in advance can score more than 2.
           </span>
         </p>
 
@@ -262,14 +272,14 @@ export default function BellLab() {
               </span>
               <span className="qrng-readout-meta">
                 {total
-                  ? <>{total.toLocaleString()} shots · agree {pct(measuredAgree)}</>
+                  ? <>{total.toLocaleString()} shots · same bit in {pct(measuredAgree)}</>
                   : 'No shots yet'}
               </span>
             </div>
 
             <div className="qrng-histogram">
               <div className="qrng-hist-head">
-                <span className="qrng-screen-label">Counts per result (q0 q1)</span>
+                <span className="qrng-screen-label">How often each pair came up (Alice, Bob)</span>
               </div>
               <div className="qrng-bars" style={{ '--_bars': 4 }}>
                 {BASIS.map((label, i) => {
@@ -277,7 +287,8 @@ export default function BellLab() {
                   return (
                     <div key={label} className={`qrng-bar-col${c === 0 ? ' is-empty' : ''}`} title={`${label}: ${c} shots`}>
                       <div className="qrng-bar-track">
-                        <div className="qrng-bar-fill" style={{ height: `${(c / maxCount) * 100}%` }} />
+                        {c > 0 && <span className="qrng-bar-count">{c.toLocaleString()}</span>}
+                        <div className="qrng-bar-fill" style={{ height: `${(c / chartTop) * 100}%` }} />
                       </div>
                       <span className="qrng-bar-label">{label}</span>
                     </div>
@@ -286,8 +297,8 @@ export default function BellLab() {
               </div>
               <span className="qrng-screen-hint">
                 {counts
-                  ? 'Each bar counts one pair of results. On a Bell state, two of the four bars stay empty.'
-                  : 'Measure to fill this chart.'}
+                  ? 'Each bar counts one pair of results: Alice’s bit, then Bob’s. On a Bell state, two of the four bars stay empty.'
+                  : 'Press Measure to fill this chart.'}
               </span>
             </div>
           </div>
@@ -330,10 +341,10 @@ export default function BellLab() {
                     <span className="bell-corr-val">{fmtSigned(p.E, 3)}</span>
                   </li>
                 ))}
-                {!game && <li className="bell-corr-empty">Press Play to fill in the four correlations E.</li>}
+                {!game && <li className="bell-corr-empty">Press Play to fill in the four E values, one for each pair of questions.</li>}
               </ul>
               <span className="qrng-screen-hint">
-                S = E(a, b) + E(a, b′) + E(a′, b) − E(a′, b′). Each E is P(same) − P(different), from −1 to +1.
+                S = E(a, b) + E(a, b′) + E(a′, b) − E(a′, b′). Each E is how often the two answers match minus how often they differ, from −1 to +1.
               </span>
             </div>
           </div>
@@ -497,8 +508,8 @@ export default function BellLab() {
                   ))}
                 </div>
                 <p className="qrng-fault-hint">
-                  Each bar is an amplitude. Its square is the probability of that result. Concurrence
-                  (a measure of entanglement from 0 to 1) is <strong>{info.conc.toFixed(2)}</strong>:
+                  Each bar is an amplitude. Its square is the probability of that result. The
+                  entanglement score (called concurrence, from 0 to 1) is <strong>{info.conc.toFixed(2)}</strong>:
                   {entangled
                     ? ' neither qubit has a state of its own, only the pair does.'
                     : ' each qubit has its own state, so the pair is just two separate qubits.'}
@@ -513,8 +524,8 @@ export default function BellLab() {
                 <span className="qrng-register-title">The game</span>
                 <span className="qrng-stage-note">
                   Each round a referee sends Alice a random bit x and Bob a random bit y. They cannot
-                  talk. Each answers with one bit. They win when their answers differ exactly when
-                  x = y = 1, and agree otherwise.
+                  talk. Each answers with one bit. To win, their answers must differ when x and y
+                  are both 1, and match in every other case.
                 </span>
               </header>
 
@@ -561,12 +572,12 @@ export default function BellLab() {
                     </button>
                     <label className="bell-flip">
                       <input type="checkbox" checked={flipBob} onChange={(e) => { const v = e.target.checked; changeGame(() => setFlipBob(v)) }} />
-                      Bob inverts his answer
+                      Bob swaps his answer
                     </label>
                   </div>
                   <p className="qrng-fault-hint">
-                    An angle θ means: rotate the qubit by RY(−2θ), then measure 0 or 1. Predicted
-                    score for these settings: <strong>S = {fmtSigned(predictedS)}</strong>, which wins{' '}
+                    An angle θ means: rotate the qubit by RY(−2θ), then measure 0 or 1. With these
+                    angles the expected score is <strong>S = {fmtSigned(predictedS)}</strong>, which wins{' '}
                     {pct(Math.max(0, Math.min(1, winRateFromS(predictedS))))} of rounds.
                     {!entangled && ' The state is not entangled, so no angles can pass 2.'}
                   </p>
@@ -585,15 +596,15 @@ export default function BellLab() {
                   <span>
                     <strong>No message was sent.</strong> Bob saw 1 in {pct(game.bobOnesGivenA)} of rounds when
                     Alice used a, and in {pct(game.bobOnesGivenAp)} when she used a′. Bob’s results
-                    alone look the same whatever Alice does. The link only appears when both lists
-                    of results are compared.
+                    alone look the same whatever Alice does. The link shows only when the two lists
+                    of results are put side by side.
                   </span>
                 </div>
               )}
 
               <p className="qrng-alpha-note">
-                A pre-agreed plan fixes each answer in advance, so it can win at most 3 of the 4
-                questions: at most 75% of rounds, S ≤ 2. The entangled pair can reach S = 2√2 ≈ 2.83
+                A plan agreed in advance fixes every answer, so it can win at most 3 of the 4
+                question pairs: 75% of rounds, S ≤ 2. The entangled pair can reach S = 2√2 ≈ 2.83
                 and win about {pct(winRateFromS(TSIRELSON))}. The {STANDARD_ANGLES.a}°, {STANDARD_ANGLES.ap}°,{' '}
                 {STANDARD_ANGLES.b}°, {STANDARD_ANGLES.bp}° angles match code step 3.
               </p>

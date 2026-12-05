@@ -28,32 +28,38 @@
     {
       "title": "Prepare the state to send",
       "workbench": "lab",
-      "body": "In this project the state on q0 is made by two rotations: RY(\\theta) and then RZ(\\phi). That gives |\\psi\\rangle = \\cos(\\theta/2)|0\\rangle + e^{i\\phi}\\sin(\\theta/2)|1\\rangle, and these two angles reach every single-qubit state. The code uses \\theta = 1.0 and \\phi = 0, so |\\psi\\rangle = 0.878|0\\rangle + 0.479|1\\rangle. The angle \\phi is a phase: it changes no probability, so measuring 0 or 1 cannot see it. The Lab shows each state as three Bloch coordinates x, y and z. Each is the average result, +1 or -1, of measuring along one axis, and \\phi shows up in x and y. In the Lab, open Pick the state and try the presets."
+      "body": "In this project the state on q0 is made by two rotations: RY(\\theta) and then RZ(\\phi). That gives |\\psi\\rangle = \\cos(\\theta/2)|0\\rangle + e^{i\\phi}\\sin(\\theta/2)|1\\rangle, and these two angles reach every single-qubit state. The code uses \\theta = 1.0 and \\phi = 0, so |\\psi\\rangle = 0.878|0\\rangle + 0.479|1\\rangle. The angle \\phi is a phase: it changes no probability, so measuring 0 or 1 cannot see it. The Lab shows each state as three Bloch coordinates x, y and z. Each is the average result, +1 or -1, of measuring along one axis, and \\phi shows up in x and y. In the Lab, open Pick the state and try the presets.",
+      "done": "lab:state-changed"
     },
     {
       "title": "Share the Bell pair",
       "workbench": "code",
-      "body": "A Hadamard on q1 and then a CNOT from q1 to q2 make the Bell state \\Phi^{+} = (|00\\rangle + |11\\rangle)/\\sqrt{2} on those two qubits. q1 stays with Alice and q2 goes to Bob, and this can happen long before |\\psi\\rangle exists. On its own, Bob's q2 now reads 0 or 1 with probability \\tfrac{1}{2} each. Code step 1 builds the pair and prints that."
+      "body": "A Hadamard on q1 and then a CNOT from q1 to q2 make the Bell state \\Phi^{+} = (|00\\rangle + |11\\rangle)/\\sqrt{2} on those two qubits. q1 stays with Alice and q2 goes to Bob, and this can happen long before |\\psi\\rangle exists. On its own, Bob's q2 now reads 0 or 1 with probability \\tfrac{1}{2} each. Code step 1 builds the pair and prints that.",
+      "done": "code:1"
     },
     {
       "title": "Alice's Bell measurement",
       "workbench": "code",
-      "body": "The four Bell states are \\Phi^{\\pm} = (|00\\rangle \\pm |11\\rangle)/\\sqrt{2} and \\Psi^{\\pm} = (|01\\rangle \\pm |10\\rangle)/\\sqrt{2}. A Bell measurement asks which of the four a pair of qubits is in. A CNOT from q0 to q1 and then a Hadamard on q0 turn the four Bell states into 00, 01, 10 and 11, so measuring q0 and q1 after those gates is a Bell measurement. Call the results m0 (from q0) and m1 (from q1). Just before Alice measures, the three qubits are in \\tfrac{1}{2}\\sum_{m_0, m_1} |m_0 m_1\\rangle \\otimes X^{m_1} Z^{m_0} |\\psi\\rangle. So each of the four results has probability \\tfrac{1}{4} whatever |\\psi\\rangle is, and the bits say nothing about the state. Code step 2 adds these gates and the two measurements."
+      "body": "The four Bell states are \\Phi^{\\pm} = (|00\\rangle \\pm |11\\rangle)/\\sqrt{2} and \\Psi^{\\pm} = (|01\\rangle \\pm |10\\rangle)/\\sqrt{2}. A Bell measurement asks which of the four a pair of qubits is in. A CNOT from q0 to q1 and then a Hadamard on q0 turn the four Bell states into 00, 01, 10 and 11, so measuring q0 and q1 after those gates is a Bell measurement. Call the results m0 (from q0) and m1 (from q1). Just before Alice measures, the three qubits are in \\tfrac{1}{2}\\sum_{m_0, m_1} |m_0 m_1\\rangle \\otimes X^{m_1} Z^{m_0} |\\psi\\rangle. So each of the four results has probability \\tfrac{1}{4} whatever |\\psi\\rangle is, and the bits say nothing about the state. Code step 2 adds these gates and the two measurements.",
+      "done": "code:2"
     },
     {
       "title": "Bob's correction",
       "workbench": "lab",
-      "body": "After Alice measures, Bob's qubit is |\\psi\\rangle with an X flip if m1 = 1 and a Z flip if m0 = 1. With the code's state, the four cases are: 00 gives 0.878|0\\rangle + 0.479|1\\rangle, already right. 01 gives 0.479|0\\rangle + 0.878|1\\rangle, fixed by X. 10 gives 0.878|0\\rangle - 0.479|1\\rangle, fixed by Z. 11 gives -0.479|0\\rangle + 0.878|1\\rangle, fixed by X then Z. So Bob applies X if m1 = 1, then Z if m0 = 1. X and Z each undo themselves, which is why the same gates that did the damage repair it. In the Lab, open Teleport and press Teleport once: the card shows Bob's qubit before and after his correction next to Alice's original."
+      "body": "After Alice measures, Bob's qubit is |\\psi\\rangle with an X flip if m1 = 1 and a Z flip if m0 = 1. With the code's state, the four cases are: 00 gives 0.878|0\\rangle + 0.479|1\\rangle, already right. 01 gives 0.479|0\\rangle + 0.878|1\\rangle, fixed by X. 10 gives 0.878|0\\rangle - 0.479|1\\rangle, fixed by Z. 11 gives -0.479|0\\rangle + 0.878|1\\rangle, fixed by X then Z. So Bob applies X if m1 = 1, then Z if m0 = 1. X and Z each undo themselves, which is why the same gates that did the damage repair it. In the Lab, open Teleport and press Teleport once: the card shows Bob's qubit before and after his correction next to Alice's original.",
+      "done": "lab:once"
     },
     {
       "title": "No signal, no copy",
       "workbench": "lab",
-      "body": "Before the bits arrive, Bob does not know which of the four flips his qubit carries. Averaged over the four equally likely cases, the flips cancel, and his qubit reads 0 or 1 at random along every axis whatever |\\psi\\rangle is. He learns nothing until the bits come, and bits travel no faster than light. Meanwhile Alice's q0 and q1 are left in the plain states |m_0\\rangle and |m_1\\rangle. The state exists only on Bob's side, so there was never a copy and the no-cloning theorem holds. No matter moved either: q2 was with Bob all along. In the Lab, run many teleports and read the box that says what Bob would have seen without the bits."
+      "body": "Before the bits arrive, Bob does not know which of the four flips his qubit carries. Averaged over the four equally likely cases, the flips cancel, and his qubit reads 0 or 1 at random along every axis whatever |\\psi\\rangle is. He learns nothing until the bits come, and bits travel no faster than light. Meanwhile Alice's q0 and q1 are left in the plain states |m_0\\rangle and |m_1\\rangle. The state exists only on Bob's side, so there was never a copy and the no-cloning theorem holds. No matter moved either: q2 was with Bob all along. In the Lab, run many teleports and read the box that says what Bob would have seen without the bits.",
+      "done": "lab:many"
     },
     {
       "title": "Check that it arrived",
       "workbench": "code",
-      "body": "Comparing probabilities is not enough: 0.878|0\\rangle - 0.479|1\\rangle has the same probabilities as |\\psi\\rangle, so a missing Z would go unnoticed. Instead, undo the preparation on q2 (RZ(-\\phi), then RY(-\\theta)) and measure. If q2 holds exactly |\\psi\\rangle, this returns it to |0\\rangle and it reads 0 every time. In general it reads 0 with probability |\\langle\\psi|\\psi_{Bob}\\rangle|^2, called the fidelity, which is 1 for identical states. Code step 4 does this check. In the Lab, switch off the Z correction and teleport many times: the runs where m0 = 1 now pass only \\cos^2(1.0) \\approx 29% of the time, so the pass rate drops to about 65%."
+      "body": "Comparing probabilities is not enough: 0.878|0\\rangle - 0.479|1\\rangle has the same probabilities as |\\psi\\rangle, so a missing Z would go unnoticed. Instead, undo the preparation on q2 (RZ(-\\phi), then RY(-\\theta)) and measure. If q2 holds exactly |\\psi\\rangle, this returns it to |0\\rangle and it reads 0 every time. In general it reads 0 with probability |\\langle\\psi|\\psi_{Bob}\\rangle|^2, called the fidelity, which is 1 for identical states. Code step 4 does this check. In the Lab, switch off the Z correction and teleport many times: the runs where m0 = 1 now pass only \\cos^2(1.0) \\approx 29% of the time, so the pass rate drops to about 65%.",
+      "done": "code:4"
     }
   ],
   "codeTrack": [

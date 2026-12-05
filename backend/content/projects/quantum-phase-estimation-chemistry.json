@@ -25,42 +25,42 @@
   ],
   "steps": [
     {
-      "title": "An energy is a phase",
+      "title": "An energy is a phase", "done": "lab:run",
       "workbench": "lab",
       "body": "If H|u\\rangle = E|u\\rangle, then U = e^{-iH\\tau} gives U|u\\rangle = e^{-iE\\tau}|u\\rangle. Write that as e^{2\\pi i\\varphi} and \\varphi = -E\\tau/2\\pi \\bmod 1. A phase on its own is invisible, since multiplying a state by e^{2\\pi i\\varphi} changes no measurement. QPE makes it visible by putting it on a branch of a superposition, where it becomes a relative phase. For H₂ in a minimal basis the problem is one qubit, H = g_I I + g_Z Z + g_X X with |0\\rangle the Hartree-Fock state, and at 0.7414 Å its eigenvalues are E_0 = -1.137270 and E_1 = 0.479836 Ha. Open the Molecule module and move the bond length: the coefficients, and both energies, are computed from the molecule’s integrals."
     },
     {
-      "title": "Choose the window before you know the answer",
+      "title": "Choose the window before you know the answer", "done": "code:1",
       "workbench": "code",
       "body": "Because \\varphi only exists modulo 1, the energies QPE can report fill a window 2\\pi/\\tau wide, here [-\\pi/\\tau, \\pi/\\tau). Two energies further apart than that land on the same phase and cannot be told apart: that is aliasing. You cannot pick \\tau by diagonalising H, because then you would not need QPE. Instead use a bound that costs nothing: every eigenvalue satisfies |E| \\leq |g_I| + |g_Z| + |g_X|, the sum of the Pauli weights. At equilibrium that is 1.298 Ha, so \\tau = \\pi/(1.05 \\times 1.298) = 2.3051 with a 5% margin, and the ground state sits at \\varphi = 0.417233. Halve the window in the Precision module at 0.5 Å and watch the excited state wrap round."
     },
     {
-      "title": "Kickback, and the term you must not drop",
+      "title": "Kickback, and the term you must not drop", "done": "code:2",
       "workbench": "code",
       "body": "Put a control qubit in |+\\rangle, the molecule in an eigenstate, and apply controlled-U. The branch where the control is 1 picks up e^{2\\pi i\\varphi}, so the control ends in (|0\\rangle + e^{2\\pi i\\varphi}|1\\rangle)/\\sqrt{2}, and a final Hadamard gives P(0) = \\cos^2(\\pi\\varphi). With controlled-U^{2^j} it is \\cos^2(\\pi 2^j \\varphi): each power doubles the phase, which is how n qubits collect n binary digits. One trap is worth a whole step. The term g_I I looks like a global phase, and a global phase of U does nothing. But a global phase of U becomes a relative phase of controlled-U, so dropping g_I moves every energy by g_I: at equilibrium the answer comes out at -0.81 Ha instead of -1.15."
     },
     {
-      "title": "The inverse QFT turns phases into a number",
+      "title": "The inverse QFT turns phases into a number", "done": "code:3",
       "workbench": "code",
       "body": "With n counting qubits in |+\\rangle and qubit j controlling U^{2^j}, the register holds \\frac{1}{\\sqrt{2^n}}\\sum_x e^{2\\pi i x\\varphi}|x\\rangle: a Fourier state. The inverse QFT maps it to the integer nearest 2^n\\varphi. Exactly, P(k) = \\left|\\frac{1}{2^n}\\sum_x e^{2\\pi i x(\\varphi - k/2^n)}\\right|^2, one spike when \\varphi is a multiple of 1/2^n and a peak with leakage into its neighbours when it is not. For H₂ with n = 6 from the Hartree-Fock state the most likely outcome is k = 27, probability 0.732, which reports -1.149923 Ha: 12.7 mHa above the exact energy, inside the half-bin rounding limit of 21.3 mHa."
     },
     {
-      "title": "How many qubits chemical accuracy costs",
+      "title": "How many qubits chemical accuracy costs", "done": "lab:accurate",
       "workbench": "lab",
       "body": "One outcome bin is 2\\pi/(\\tau 2^n) wide in energy, so rounding to the nearest bin is off by at most half that. Chemical accuracy, 1.6 mHa, therefore needs 2\\pi/(\\tau 2^n) \\leq 3.2 mHa, and at \\tau = 2.3051 that is n = 10: bins of 2.66 mHa, and the nearest one reports the ground energy to within 0.66 mHa. Two honest caveats. The bound is on the bin, not on each run: the error for a fixed \\varphi does not halve cleanly with every qubit, because it depends on where \\varphi falls between bins; here eight and nine qubits give the same error, 2.01 mHa. And the nearest bin is only the most likely outcome, with about 80% of the probability here; the rest leaks to its neighbours. Use the coach to go from 6 qubits to 10 and watch the readout turn green."
     },
     {
-      "title": "The register reports whatever the input contains",
+      "title": "The register reports whatever the input contains", "done": "lab:input",
       "workbench": "lab",
       "body": "Start the molecule in a mixture of eigenstates, a|u_0\\rangle + b|u_1\\rangle, and each branch runs its own phase estimation: the outcome distribution is |a|^2 times the ground peak plus |b|^2 times the excited one. QPE does not find the ground state. It measures the input in the energy basis. At equilibrium Hartree-Fock is 98.7% ground state, so this hardly shows. Stretch the bond to 2.5 Å and Hartree-Fock is only 59.4% ground state: 41% of the runs report the excited energy, and the two peaks, 0.42 and 0.37 at ten qubits, are close enough that a short run can pick the wrong one. More counting qubits cannot fix this. A better input can, and on a real machine that input comes from something like VQE or an adiabatic preparation."
     },
     {
-      "title": "What the circuit costs",
+      "title": "What the circuit costs", "done": "code:5",
       "workbench": "code",
       "body": "Each controlled evolution here is a controlled one-qubit unitary, which costs two CNOTs, and the inverse QFT costs n(n-1) + 3\\lfloor n/2\\rfloor more. With n = 6 that is 12 + 39 = 51 CNOTs, exactly what Qiskit transpiles. But that count cheats in a way worth naming: U^{2^j} was computed on a laptop and applied as one gate, which works only because this Hamiltonian is a 2 by 2 matrix. For a real molecule U^{2^j} means running the evolution 2^j times, so n bits need 2^n - 1 controlled evolutions: 165 CNOTs at n = 6, and over two thousand at the ten qubits chemical accuracy needed. Precision is paid for in circuit depth, doubling with each bit. That total evolution time grows like 1/\\epsilon, where VQE’s shot count grows like 1/\\epsilon^2, which is the case for QPE on a machine deep enough to run it."
     },
     {
-      "title": "Noise, and why this is a fault-tolerant algorithm",
+      "title": "Noise, and why this is a fault-tolerant algorithm", "done": "lab:noisy",
       "workbench": "lab",
       "body": "Put a depolarising error of 1% on every CNOT and the chance of the right outcome at n = 6 falls from 0.732 to 0.513 in an Aer simulation; at 3% it is 0.26. The most likely outcome is still the right one at both, so repeating the run and taking the mode rescues the answer for now. But the gate count doubles with every bit, the chance of an error-free run falls exponentially with the gate count, and the deeper bits are exactly the ones chemical accuracy needs. Near-term chemistry uses VQE for that reason, and QPE is the algorithm a fault-tolerant machine runs, where error correction holds the per-gate error far below these numbers. The lab’s noise model is Aer’s own channel, applied the same way, and it is optimistic: it leaves out single-qubit errors and decoherence while qubits wait."
     }

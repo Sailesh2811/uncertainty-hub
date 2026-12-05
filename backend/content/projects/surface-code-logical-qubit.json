@@ -23,37 +23,37 @@
   ],
   "steps": [
     {
-      "title": "Measure the parity, never the value",
+      "title": "Measure the parity, never the value", "done": "code:1",
       "body": "Reading a qubit destroys its superposition, so error correction cannot work by looking. It works by measuring operators that commute with the information. In the surface code each parity check is a product of Pauli operators on a small patch of neighbouring qubits, and its outcome says only whether that patch holds an even or an odd number of errors. Two checks can be measured at the same time, over and over, only if they commute, and the layout is chosen so they do: any two checks share either no qubits or exactly two. The first thing to build, and the first thing to verify, is that property.",
       "workbench": "code"
     },
     {
-      "title": "The lattice, and why it has two kinds of edge",
+      "title": "The lattice, and why it has two kinds of edge", "done": "code:1",
       "body": "Put d \\times d data qubits on a square grid. Colour the faces like a chessboard: the faces of one colour are Z-type checks, which fire on X errors, and the other colour are X-type checks, which fire on Z errors. Along the top and bottom edges add weight-2 Z checks, and along the left and right edges add weight-2 X checks. Count what that costs: d^2 data qubits and d^2 - 1 checks, each needing its own ancilla qubit, for one logical qubit. At d = 5 that is 49 physical qubits for one good one, and the arithmetic is why fault tolerance is expensive.",
       "workbench": "code"
     },
     {
-      "title": "A chain lights only its ends",
+      "title": "A chain lights only its ends", "done": "lab:chain",
       "body": "Flip one data qubit. Every Z check holding it now counts an odd number of errors and fires. Flip its neighbour too, and every check holding both counts two and goes quiet again. So a connected chain of X errors lights only the checks at its two ends. That is the whole reason the syndrome is small and readable: the decoder never sees the chain, only its endpoints. Open the Lab and click qubits to see it. Notice which qubits light only one check: those sit on column 0 and column d-1, where a chain can stop without any check noticing, and those two columns are the boundaries everything that follows turns on.",
       "workbench": "lab"
     },
     {
-      "title": "Decoding is a shortest-path problem",
+      "title": "Decoding is a shortest-path problem", "done": "code:3",
       "body": "Build a graph whose nodes are the Z checks and whose edges are the data qubits: a qubit owned by two checks is an edge between them, a qubit owned by one check is an edge from that check to the open boundary. An error chain is then a path, its weight is the number of qubits it flips, and the lit checks are the odd-degree endpoints. Independent errors of probability p make a weight-w chain cost p^w, so the most likely explanation of a syndrome is the lightest set of paths that pairs up every lit check, each pair joined or sent to the boundary. That is a minimum-weight perfect matching, which Edmonds solved in 1965, and it is what every serious surface-code decoder still approximates.",
       "workbench": "code"
     },
     {
-      "title": "Distance, and the smallest way to lose",
+      "title": "Distance, and the smallest way to lose", "done": "lab:failure",
       "body": "Error plus correction always has zero syndrome, so it is either a product of checks, which does nothing, or a chain running from one boundary to the other, which is the logical X operator. The code distance is the weight of the lightest such crossing chain, and for this layout it is d. So a code of distance d corrects any \\lfloor (d-1)/2 \\rfloor errors and can be defeated by \\lceil d/2 \\rceil well placed ones: take half a crossing chain, and the decoder completes it the short way, which is the other half. In the Lab press Paint the smallest failure to watch exactly that happen, at d = 3, 5 and 7.",
       "workbench": "lab"
     },
     {
-      "title": "The threshold",
+      "title": "The threshold", "done": "lab:sweep",
       "body": "One lattice proves nothing, so sample thousands. Below a critical physical error rate the lightest wrong chain needs more errors than the lightest right one, and raising d suppresses the logical error rate by a factor Lambda per step; above it, more qubits only supply more places to fail, and the curves for d = 3, 5 and 7 cross. Under the friendly model used here, where each qubit takes an independent error and the syndrome is read once and read perfectly, the crossing sits near 10%. Run the sweep in the Lab, then reproduce it yourself in code and measure Lambda where it matters, well below the crossing.",
       "workbench": "lab"
     },
     {
-      "title": "What measuring the checks really costs",
+      "title": "What measuring the checks really costs", "done": "code:5",
       "body": "The friendly model charges nothing for reading the syndrome. In reality each round of syndrome extraction is four two-qubit gates on every data qubit, a reset and a measurement on every ancilla, and each of those can fail, including the measurement itself, which is why the syndrome has to be read d times and matched in three dimensions. Paying for all of it drops the threshold from around 10% to around 1%. In the last code step Stim builds the real circuit and you decode its detection events, which is the number to compare against hardware: Google reported Lambda = 2.14 in 2024, the first surface code that got better with every step in distance.",
       "workbench": "code"
     }

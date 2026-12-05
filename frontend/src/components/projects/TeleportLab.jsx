@@ -7,6 +7,7 @@ import {
   blochVector, sourceState, teleportBranches, sampleBranch, runTeleports,
 } from '../../lib/quantum/teleportation.js'
 import { railKeyDown } from './labRail.js'
+import { useLabTasks } from './labTasks.js'
 
 // Interactive instrument for the Quantum Teleportation project.
 //
@@ -227,14 +228,14 @@ export default function TeleportLab() {
   const coach = useMemo(() => {
     if (isBasis) {
       return {
-        text: 'This is a plain |0⟩ or |1⟩. One ordinary bit could carry it, so it tests nothing. Pick a state with some of each.',
+        text: 'This is a plain |0⟩ or |1⟩. One ordinary bit could carry it, so it is not a real test. Pick a state that is a mix of both.',
         cta: { label: 'Use a random state', do: 'random' },
         jump: stage === 'teleport' ? 'state' : undefined,
       }
     }
     if (stage === 'state') {
       return {
-        text: 'Alice’s qubit q0 holds this state. The protocol never looks at θ or φ: it works the same whatever the state is. Next, send it to Bob.',
+        text: 'Alice’s qubit q0 holds this state. The steps never look at θ or φ, so they work the same for any state. Next, send it to Bob.',
         jump: 'teleport',
       }
     }
@@ -244,40 +245,40 @@ export default function TeleportLab() {
         const failing = branches.filter((b) => b.fidelity < 0.999).map((b) => b.key)
         if (!failing.length) {
           return {
-            text: `With ${names} switched off, Bob still passed every check. This state is one that ${names} leaves unchanged, so there was nothing for it to fix. Try another state to see the correction matter.`,
+            text: `With ${names} switched off, Bob still passed every check. ${names} does not change this state, so there was nothing to fix. Try another state to see the fix matter.`,
             cta: { label: 'Use a random state', do: 'random' },
           }
         }
         return {
-          text: `With ${names} switched off, Bob’s qubit comes out wrong on the runs where Alice read ${failing.join(' or ')}. It passed the check in only ${pct(matchRate)} of runs. The bits are what finish the job. Switch the correction back on.`,
+          text: `With ${names} switched off, Bob’s qubit comes out wrong on the runs where Alice read ${failing.join(' or ')}. It passed the check in only ${pct(matchRate)} of runs. Bob needs the bits to finish the job. Switch the fix back on.`,
           cta: { label: `Switch on ${names}`, do: 'allOn' },
         }
       }
       return {
-        text: `The ${names} correction is off. Press Teleport ${shots.toLocaleString()}× to see which of Alice’s results now go wrong.`,
+        text: `The ${names} fix is off. Press Teleport ${shots.toLocaleString()}× to see which of Alice’s results now go wrong.`,
         cta: { label: `Teleport ${shots.toLocaleString()}×`, do: 'batch' },
       }
     }
     if (!batch) {
       if (!last) {
         return {
-          text: 'Press Teleport once. Alice measures her two qubits, sends the two bits, and Bob applies the correction they name.',
+          text: 'Press Teleport once. Alice measures her two qubits and sends the two bits. Bob applies the fix those bits call for.',
           cta: { label: 'Teleport once', do: 'once' },
         }
       }
       return {
-        text: `Alice got ${last.key}, so Bob applied ${correctionName(last.m0, last.m1, on)}. His qubit now matches the state Alice started with. One run could be luck, so run many and cover all four results.`,
+        text: `Alice got ${last.key}, so Bob applied ${correctionName(last.m0, last.m1, on)}. His qubit now matches the state Alice started with. One run could be luck, so run many and see all four results.`,
         cta: { label: `Teleport ${shots.toLocaleString()}×`, do: 'batch' },
       }
     }
     if (!triedWithout) {
       return {
-        text: `Each of Alice’s four results came up about a quarter of the time, and Bob’s qubit passed the check in ${pct(matchRate)} of runs. Now switch off the Z correction to see that her bits matter.`,
+        text: `Each of Alice’s four results came up about a quarter of the time, and Bob’s qubit passed the check in ${pct(matchRate)} of runs. Now switch off the Z fix to see that her bits matter.`,
         cta: { label: 'Switch off Z', do: 'offZ' },
       }
     }
     return {
-      text: 'Teleportation works with both corrections and fails without them. Try a state you did not choose and run it again.',
+      text: 'Teleportation works with both fixes and fails without them. Try a state you did not choose and run it again.',
       cta: { label: 'Use a random state', do: 'random' },
     }
   }, [isBasis, stage, missing, batch, branches, matchRate, shots, last, on, triedWithout])
@@ -290,15 +291,23 @@ export default function TeleportLab() {
     else if (cta.do === 'batch') teleportMany()
   }
 
+  // What the guide's lab steps wait for (the brief's "done": "lab:...").
+  useLabTasks({
+    'state-changed': Math.abs(theta - 1 / DEG) > 1e-6 || phi !== 0,
+    once: !!last,
+    many: !!batch,
+  })
+
   const stageDone = {
     state: !isBasis,
     teleport: !!batch && allOn && matchRate > 0.99,
   }
   const stageIdx = STAGES.findIndex((s) => s.id === stage)
-  const maxCount = batch ? Math.max(1, ...batch.counts) : 1
+  // The tallest bar stops short of the top, so its count fits above it.
+  const chartTop = (batch ? Math.max(1, ...batch.counts) : 1) * 1.2
 
   const stateLamp = isBasis
-    ? { tone: 'idle', label: 'Basis state' }
+    ? { tone: 'idle', label: 'Plain 0 or 1' }
     : { tone: 'ok', label: 'Superposition' }
 
   return (
@@ -306,13 +315,13 @@ export default function TeleportLab() {
       {/* ── Console ── */}
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Radio size={14} /> Teleportation bench</span>
+          <span className="qrng-console-name"><Radio size={14} /> Teleporter</span>
           <span className="qrng-lamps">
             <span className={`qrng-lamp is-${stateLamp.tone}`} role="status">
               <span className="qrng-lamp-dot" /> {stateLamp.label}
             </span>
             <span className={`qrng-lamp is-${allOn ? 'ok' : 'warn'}`}>
-              <span className="qrng-lamp-dot" /> {allOn ? 'Corrections on' : `${missing.join(', ')} off`}
+              <span className="qrng-lamp-dot" /> {allOn ? 'Both fixes on' : `${missing.join(', ')} off`}
             </span>
           </span>
         </header>
@@ -320,8 +329,8 @@ export default function TeleportLab() {
         <p className="qrng-mission">
           <Target size={14} />
           <span>
-            <strong>Goal:</strong> move the state on Alice’s qubit q0 onto Bob’s qubit q2, using
-            one shared entangled pair and two ordinary bits, and check that it arrived.
+            <strong>Goal:</strong> move the state of Alice’s qubit q0 onto Bob’s qubit q2. You may
+            use one shared entangled pair and two ordinary bits. Then check that it arrived.
           </span>
         </p>
 
@@ -336,17 +345,18 @@ export default function TeleportLab() {
               </span>
             </div>
             <div className="tele-display">
-              <BlochBars title="Bloch coordinates of q0" vec={alice} />
+              <BlochBars title="The state of q0 as three numbers (x, y, z)" vec={alice} />
               <span className="qrng-screen-hint">
-                Measuring along an axis gives +1 or −1. Each bar is the average result along
-                that axis. P(0) = {pct((1 + alice.z) / 2)}.
+                A qubit can be measured along three directions: x, y and z. Each measurement
+                gives +1 or −1, and each bar is the average. These three numbers are called the
+                Bloch coordinates. The chance of reading 0 is {pct((1 + alice.z) / 2)}.
               </span>
             </div>
           </div>
         ) : (
           <div className="qrng-screen">
             <div className="qrng-readout">
-              <span className="qrng-screen-label">Bob passed the check</span>
+              <span className="qrng-screen-label">Bob’s qubit passed the check</span>
               <span className="qrng-readout-value">{batch ? pct(matchRate) : '--'}</span>
               <span className="qrng-readout-meta">
                 {batch
@@ -356,7 +366,7 @@ export default function TeleportLab() {
             </div>
             <div className="tele-display">
               <div className="qrng-hist-head">
-                <span className="qrng-screen-label">Alice’s two bits (m0 m1), per run</span>
+                <span className="qrng-screen-label">How often Alice read each pair of bits (m0 m1)</span>
               </div>
               <div className="qrng-bars" style={{ '--_bars': 4 }}>
                 {OUTCOMES.map((label, i) => {
@@ -369,7 +379,8 @@ export default function TeleportLab() {
                       title={`${label}: ${c} runs, Bob ${ok ? 'correct' : 'wrong'}`}
                     >
                       <div className="qrng-bar-track">
-                        <div className="qrng-bar-fill" style={{ height: `${(c / maxCount) * 100}%` }} />
+                        {c > 0 && <span className="qrng-bar-count">{c.toLocaleString()}</span>}
+                        <div className="qrng-bar-fill" style={{ height: `${(c / chartTop) * 100}%` }} />
                       </div>
                       <span className="qrng-bar-label">{label}</span>
                     </div>
@@ -379,9 +390,9 @@ export default function TeleportLab() {
               <span className="qrng-screen-hint">
                 {batch
                   ? allOn
-                    ? 'All four results are equally likely, whatever the state. The bits alone say nothing about it.'
-                    : 'Red bars are results where Bob’s qubit comes out wrong, because the correction they need is off.'
-                  : 'Teleport many times to fill this chart.'}
+                    ? 'All four pairs come up about equally often, whatever the state is. So the bits alone tell you nothing about the state.'
+                    : 'A red bar is a pair where Bob’s qubit comes out wrong, because the fix it needs is switched off.'
+                  : 'Press Teleport many times to fill this chart.'}
               </span>
             </div>
           </div>
@@ -464,8 +475,8 @@ export default function TeleportLab() {
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">The state to send</span>
                 <span className="qrng-stage-note">
-                  q0 starts in |0⟩. RY(θ) tips it towards |1⟩, then RZ(φ) turns it around the
-                  z axis. Together they can make any single-qubit state.
+                  q0 starts in |0⟩. The gate RY(θ) tips it towards |1⟩. Then RZ(φ) turns it around
+                  the z axis. Together the two gates can make any state of one qubit.
                 </span>
               </header>
 
@@ -511,10 +522,10 @@ export default function TeleportLab() {
               </div>
 
               <p className="qrng-fault-hint">
-                φ does not change P(0) or P(1), so a measurement in the usual basis cannot see it.
-                It shows in the x and y bars. A teleport that got the phase wrong would still get
-                the probabilities right, which is why the check in module 2 undoes the whole
-                preparation instead of comparing probabilities.
+                φ does not change the chance of reading 0 or 1, so an ordinary measurement cannot
+                see it. It shows in the x and y bars. A teleport that got φ wrong would still get
+                those chances right. That is why the check in module 2 undoes the two gates above
+                instead of comparing chances.
               </p>
             </section>
           )}
@@ -524,7 +535,8 @@ export default function TeleportLab() {
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">Circuit</span>
                 <span className="qrng-stage-note">
-                  Click X or Z to switch a correction on or off. Double lines carry ordinary bits.
+                  Bob’s two fixes are the X and Z gates. Click one to switch it on or off. Double
+                  lines carry ordinary bits.
                 </span>
               </header>
 
@@ -535,7 +547,7 @@ export default function TeleportLab() {
                   <div className="bell-state-head">
                     <span className="qrng-stream-label">Last run</span>
                     <span className={`bell-state-tag${last.fidelity > 0.999 ? ' is-ent' : ' tele-tag-bad'}`}>
-                      Fidelity {last.fidelity.toFixed(3)}
+                      Match {last.fidelity.toFixed(3)}
                     </span>
                   </div>
                   <p className="tele-run-line">
@@ -544,13 +556,13 @@ export default function TeleportLab() {
                   </p>
                   <div className="tele-bloch-grid">
                     <BlochBars title="Alice’s original" vec={alice} note="Now gone: q0 reads a plain 0 or 1." />
-                    <BlochBars title="Bob before the bits" vec={blochVector(last.raw)} note={last.key === '00' ? 'Already the state: nothing to fix.' : 'The state with an X or Z flip still on it.'} />
-                    <BlochBars title="Bob after correcting" vec={blochVector(last.corrected)} />
+                    <BlochBars title="Bob before the bits" vec={blochVector(last.raw)} note={last.key === '00' ? 'Already the right state. Nothing to fix.' : 'The right state, but with an X or Z flip still on it.'} />
+                    <BlochBars title="Bob after the fix" vec={blochVector(last.corrected)} />
                   </div>
                   <p className="qrng-fault-hint">
-                    Fidelity is how much Bob’s qubit overlaps Alice’s original: 1 means identical.
-                    After her measurement Alice holds only the bits {last.m0} and {last.m1}. The
-                    state now exists on q2 alone, so no copy was made.
+                    The match score (called fidelity) says how close Bob’s qubit is to Alice’s
+                    original. 1 means identical. After her measurement Alice holds only the bits{' '}
+                    {last.m0} and {last.m1}. The state now exists on q2 alone, so no copy was made.
                   </p>
                 </div>
               ) : (
@@ -564,16 +576,16 @@ export default function TeleportLab() {
                   <span>
                     <strong>Nothing arrived before the bits.</strong> Had Bob measured his qubit before
                     Alice’s bits reached him, he would have read 0 in {pct(batch.rawZeros / batch.total)} of
-                    runs. That is a fair coin for every state you pick, so Bob learns nothing and no
-                    message travels faster than the bits.
+                    runs. That is a fair coin for every state you pick. So Bob learns nothing until
+                    the bits arrive, and no message travels faster than they do.
                   </span>
                 </div>
               )}
 
               <p className="qrng-alpha-note">
-                The check is code step 4: undo the preparation on q2 with RZ(−φ) then RY(−θ), and
-                measure. If Bob holds the exact state, q2 reads 0 every time. A run reads 0 with
-                probability equal to its fidelity.
+                The check is the same as code step 4. Undo the two starting gates on q2 with
+                RZ(−φ) then RY(−θ), and measure. If Bob holds the exact state, q2 reads 0 every
+                time. The closer his state, the more often it reads 0.
               </p>
             </section>
           )}

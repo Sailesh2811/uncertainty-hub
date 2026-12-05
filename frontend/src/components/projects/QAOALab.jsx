@@ -8,6 +8,7 @@ import {
   circuitFidelity, noisyExpectedCut, sampleShots, TOPOLOGIES, GAMMA_RANGE, BETA_RANGE,
 } from '../../lib/quantum/qaoa.js'
 import { railKeyDown } from './labRail.js'
+import { useLabTasks } from './labTasks.js'
 
 // Interactive instrument for the QAOA Max-Cut project (intermediate).
 //
@@ -260,47 +261,47 @@ export default function QAOALab() {
     }
     if (nearRandom) {
       return {
-        text: `These angles give ⟨C⟩ = ${ideal.toFixed(3)}, barely above random guessing (${random.toFixed(2)}). The p = 1 landscape shows where the good angles are.`,
-        cta: { label: 'Jump to the p = 1 peak', do: 'peak' },
+        text: `These angles give ⟨C⟩ = ${ideal.toFixed(3)}, barely above random guessing (${random.toFixed(2)}). The Landscape tab is a map of every pair of angles. It shows where the good ones are.`,
+        cta: { label: 'Jump to the best angles', do: 'peak' },
         jump: 'landscape',
       }
     }
     if (!sample) {
       return {
-        text: `The expected cut is ${noisy.toFixed(3)}, ${pct(ratio, 0)} of the Max-Cut ${mc.best}. A device returns bitstrings, not averages. Run shots to see the answer with an error bar.`,
+        text: `The average cut is ${noisy.toFixed(3)}, which is ${pct(ratio, 0)} of the best possible cut, ${mc.best}. A real device does not return an average. It returns one string of bits per shot. Run shots to see the answer with its error bar.`,
         cta: { label: `Run ${shots.toLocaleString()} shots`, do: 'shots' },
       }
     }
     if (isIdealDevice) {
       return {
-        text: `Sampled ⟨C⟩ = ${sample.mean.toFixed(3)} ± ${sample.stderr.toFixed(3)}, and an optimal cut in ${pct(sample.hitRate, 0)} of shots against ${pct(randomHit, 0)} for random guessing. That was a perfect device. Put it on realistic hardware.`,
+        text: `Sampled ⟨C⟩ = ${sample.mean.toFixed(3)} ± ${sample.stderr.toFixed(3)}. The best cut came up in ${pct(sample.hitRate, 0)} of shots, against ${pct(randomHit, 0)} for random guessing. That was a perfect device. Now try realistic hardware.`,
         cta: { label: 'Use a realistic device', do: 'realistic' },
       }
     }
     if (!sweep) {
       return {
-        text: `On this device the circuit needs ${route.cx} CNOTs, so it runs without a fault only ${pct(fidelity, 0)} of the time and ⟨C⟩ drops to ${noisy.toFixed(3)}. Is a deeper circuit worth its extra CNOTs here?`,
-        cta: { label: `Sweep p = 1 to ${P_MAX}`, do: 'sweep' },
+        text: `On this device the circuit needs ${route.cx} CNOT gates. It runs with no fault only ${pct(fidelity, 0)} of the time, so ⟨C⟩ drops to ${noisy.toFixed(3)}. Is a circuit with more layers worth its extra CNOTs here?`,
+        cta: { label: `Compare p = 1 to ${P_MAX}`, do: 'sweep' },
         jump: 'hardware',
       }
     }
     const best = sweep.rows.find((r) => r.p === sweep.bestP)
     if (p !== sweep.bestP) {
       return {
-        text: `On this device p = ${sweep.bestP} scores best: ⟨C⟩ = ${best.noisy.toFixed(3)} with ${best.cx} CNOTs. On a perfect device deeper is never worse, but here each layer adds CNOTs faster than it adds cut.`,
+        text: `On this device p = ${sweep.bestP} scores best: ⟨C⟩ = ${best.noisy.toFixed(3)} with ${best.cx} CNOTs. On a perfect device more layers never hurt. Here each layer adds errors faster than it adds cut edges.`,
         cta: { label: `Use p = ${sweep.bestP}`, do: 'useBest' },
         jump: 'hardware',
       }
     }
     if (device.eps2 < 0.03) {
       return {
-        text: `p = ${p} is the best depth for this device. Make the CNOTs worse and sweep again to see the best depth fall.`,
+        text: `p = ${p} is the best number of layers for this device. Make the CNOTs worse and compare again to see the best number fall.`,
         cta: { label: 'Set CNOT error to 3%', do: 'eps3' },
         jump: 'hardware',
       }
     }
     return {
-      text: 'At 3% CNOT error the shallow circuit wins. Now try a graph with triangles, where even the ideal p = 1 peak is lower.',
+      text: 'At 3% CNOT error the circuit with fewest layers wins. Now try a graph with triangles, where even a perfect device scores lower at p = 1.',
       cta: { label: 'Load the Prism', do: 'prism' },
     }
   }, [nE, nearRandom, ideal, random, sample, noisy, ratio, mc.best, shots, isIdealDevice, randomHit, sweep, route.cx, fidelity, p, device.eps2])
@@ -322,7 +323,17 @@ export default function QAOALab() {
     hardware: !!sweep,
   }
   const stageIdx = STAGES.findIndex((s) => s.id === stage)
-  const maxBar = Math.max(1e-9, ...(sample ? sample.byCut.map((c) => c / sample.shots) : []), ...predicted)
+
+  // What the guide's lab steps wait for (the brief's "done": "lab:...").
+  useLabTasks({
+    peak: nE > 0 && stageDone.landscape,
+    sampled: nE > 0 && !!sample,
+    sweep: !!sweep,
+  })
+
+  // The tallest bar stops short of the top, so its share fits above it.
+  const maxBar = 1.2 * Math.max(1e-9, ...(sample ? sample.byCut.map((c) => c / sample.shots) : []), ...predicted)
+  const showShares = nE + 1 <= 8
 
   // Landscape geometry.
   const LW = 360
@@ -342,7 +353,7 @@ export default function QAOALab() {
   }
 
   const deviceLamp = isIdealDevice
-    ? { tone: 'idle', label: 'Ideal device' }
+    ? { tone: 'idle', label: 'Perfect device' }
     : { tone: 'warn', label: `${pct(device.eps2)} CNOT error` }
 
   return (
@@ -350,9 +361,9 @@ export default function QAOALab() {
       {/* ── Console ── */}
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Network size={14} /> QAOA Max-Cut bench</span>
+          <span className="qrng-console-name"><Network size={14} /> Max-Cut with QAOA</span>
           <span className="qrng-lamps">
-            <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> p = {p}</span>
+            <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {p} layer{p === 1 ? '' : 's'} (p = {p})</span>
             <span className={`qrng-lamp is-${deviceLamp.tone}`} role="status"><span className="qrng-lamp-dot" /> {deviceLamp.label}</span>
           </span>
         </header>
@@ -360,25 +371,27 @@ export default function QAOALab() {
         <p className="qrng-mission">
           <Target size={14} />
           <span>
-            <strong>Goal:</strong> find angles that cut far more edges than random guessing, then
-            find the depth that still wins once the circuit runs on noisy hardware.
+            <strong>Goal:</strong> split the nodes into two groups so that as many edges as possible
+            join one group to the other (those edges are cut). First find angles that beat random
+            guessing. Then find the number of layers that still wins on noisy hardware.
           </span>
         </p>
 
         <div className="qrng-screen">
           <div className="qrng-readout">
-            <span className="qrng-screen-label">Expected cut ⟨C⟩</span>
+            <span className="qrng-screen-label">Average edges cut, ⟨C⟩</span>
             <span className="qrng-readout-value">{nE ? noisy.toFixed(3) : '--'}</span>
             <span className="qrng-readout-meta">
-              <span className="mc-meta-line">{pct(ratio, 1)} of Max-Cut {mc.best}</span>
+              <span className="mc-meta-line">{pct(ratio, 1)} of the best possible, {mc.best}</span>
               <span className="mc-meta-line">random guessing {random.toFixed(2)}</span>
-              {!isIdealDevice && <span className="mc-meta-line">ideal device {ideal.toFixed(3)}</span>}
+              {!isIdealDevice && <span className="mc-meta-line">perfect device {ideal.toFixed(3)}</span>}
             </span>
           </div>
 
           <div className="mc-display">
             <div className="qrng-hist-head">
-              <span className="qrng-screen-label">Share of shots per number of edges cut</span>
+              <span className="qrng-screen-label">How many edges each shot cut</span>
+              <span className="mc-hist-key">line: the share to expect</span>
             </div>
             <div className="qrng-bars" style={{ '--_bars': nE + 1 }}>
               {predicted.map((pr, c) => {
@@ -390,6 +403,7 @@ export default function QAOALab() {
                     title={`${c} edges cut: ${sample ? pct(got) : 'no shots'}, predicted ${pct(pr)}`}
                   >
                     <div className="qrng-bar-track">
+                      {showShares && got >= 0.005 && <span className="qrng-bar-count">{Math.round(got * 100)}%</span>}
                       <div className="qrng-bar-fill" style={{ height: `${(got / maxBar) * 100}%` }} />
                       <span className="mc-predicted" style={{ bottom: `${(pr / maxBar) * 100}%` }} />
                     </div>
@@ -400,8 +414,8 @@ export default function QAOALab() {
             </div>
             <span className="qrng-screen-hint">
               {sample
-                ? <>Sampled ⟨C⟩ = {sample.mean.toFixed(3)} ± {sample.stderr.toFixed(3)} from {sample.shots.toLocaleString()} shots. Optimal cut in {pct(sample.hitRate)} of shots; random guessing gets {pct(randomHit)}.</>
-                : 'Ticks show the predicted share. Run shots to fill the bars.'}
+                ? <>Sampled ⟨C⟩ = {sample.mean.toFixed(3)} ± {sample.stderr.toFixed(3)} from {sample.shots.toLocaleString()} shots. The best possible cut came up in {pct(sample.hitRate)} of shots. Random guessing finds it in {pct(randomHit)}. The green bar is the best cut.</>
+                : 'Each line is the share of shots to expect for that number of edges. Press Run to fill the bars.'}
             </span>
           </div>
         </div>
@@ -484,11 +498,11 @@ export default function QAOALab() {
                 <GraphView n={n} edges={edges} assignment={nE ? shownAssignment : null} selected={selectedNode} onNode={clickNode} />
                 <table className="lab-facts">
                   <tbody>
-                    <tr><th>Max-Cut (brute force)</th><td>{mc.best} of {nE} edges</td></tr>
-                    <tr><th>Optimal assignments</th><td>{mc.count} of {1 << n}</td></tr>
-                    <tr><th>Random guessing expects</th><td>{random.toFixed(2)} edges</td></tr>
-                    <tr><th>Random guess is optimal</th><td>{pct(randomHit)}</td></tr>
-                    <tr><th>Shown on the graph</th><td>{bitsOf(shownAssignment, n)}, cuts {mc.cuts[shownAssignment]}<br /><small>{sample ? 'best cut in the last shots' : 'most likely outcome'}</small></td></tr>
+                    <tr><th>Best possible cut (every split tried)</th><td>{mc.best} of {nE} edges</td></tr>
+                    <tr><th>Splits that reach it</th><td>{mc.count} of {1 << n}</td></tr>
+                    <tr><th>Random guessing cuts on average</th><td>{random.toFixed(2)} edges</td></tr>
+                    <tr><th>A random guess is the best cut</th><td>{pct(randomHit)} of the time</td></tr>
+                    <tr><th>Shown on the graph</th><td>{bitsOf(shownAssignment, n)}, cuts {mc.cuts[shownAssignment]}<br /><small>{sample ? 'the best cut found in the last shots' : 'the most likely result'}</small></td></tr>
                   </tbody>
                 </table>
               </div>
@@ -502,9 +516,9 @@ export default function QAOALab() {
               </div>
 
               <p className="qrng-fault-hint">
-                Filled nodes are one group, hollow nodes the other. A solid edge is cut. Bit k of
-                the bitstring is node k, the same order Qiskit uses, so 01010 puts nodes 1 and 3 in
-                the filled group.
+                Filled nodes are one group and hollow nodes are the other. A solid edge is cut.
+                Each result is a string of bits, one per node, in the order Qiskit uses. So 01010
+                puts nodes 1 and 3 in the filled group.
               </p>
             </section>
           )}
@@ -512,9 +526,9 @@ export default function QAOALab() {
           {stage === 'landscape' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title"><Mountain size={13} /> p = 1 landscape</span>
+                <span className="qrng-register-title"><Mountain size={13} /> Map of the angles (p = 1)</span>
                 <span className="qrng-stage-note">
-                  ⟨C⟩ from the exact p = 1 formula. Stronger colour is a bigger cut; the ring marks the peak. Click the map, or use the two sliders under it, to set γ and β{p > 1 ? ' (this sets p back to 1)' : ''}.
+                  One layer has two angles, γ and β. The map shows the average cut for every pair. A stronger colour is a bigger cut, and the ring marks the best pair. Click the map, or use the two sliders under it, to set γ and β{p > 1 ? ' (this sets p back to 1)' : ''}.
                 </span>
               </header>
 
@@ -557,22 +571,22 @@ export default function QAOALab() {
 
               <table className="lab-facts">
                 <tbody>
-                  <tr><th>Peak</th><td>⟨C⟩ = {land.best.value.toFixed(3)} at γ = {land.best.gamma.toFixed(3)}, β = {land.best.beta.toFixed(3)}</td></tr>
-                  <tr><th>Its twin</th><td>γ = {(GAMMA_RANGE - land.best.gamma).toFixed(3)}, β = {(BETA_RANGE - land.best.beta).toFixed(3)}, same value</td></tr>
+                  <tr><th>Best angles</th><td>⟨C⟩ = {land.best.value.toFixed(3)} at γ = {land.best.gamma.toFixed(3)}, β = {land.best.beta.toFixed(3)}</td></tr>
+                  <tr><th>A second pair, just as good</th><td>γ = {(GAMMA_RANGE - land.best.gamma).toFixed(3)}, β = {(BETA_RANGE - land.best.beta).toFixed(3)}, same value</td></tr>
                   {p === 1 && <tr><th>Your angles</th><td>formula {p1Formula(n, edges, angles.gammas[0], angles.betas[0]).toFixed(4)}, simulation {ideal.toFixed(4)}</td></tr>}
-                  <tr><th>Floor</th><td>{land.min.toFixed(3)}: the worst angles push the cut below random guessing</td></tr>
+                  <tr><th>Worst angles</th><td>{land.min.toFixed(3)}, which is below random guessing</td></tr>
                 </tbody>
               </table>
 
               <div className="bell-angle-actions">
-                <button type="button" className="qrng-inline-fix" onClick={toPeak}>Go to the peak</button>
+                <button type="button" className="qrng-inline-fix" onClick={toPeak}>Go to the best angles</button>
               </div>
 
               <p className="qrng-fault-hint">
-                The picture repeats with period π in γ and π/2 in β, and every peak has a twin at
-                (π − γ, π/2 − β). On a ring each edge gives ½ − ¼ sin 4β sin 4γ, so the peak is ¾ per
-                edge. Load the Bowtie or K4: triangles lower the peak, because a triangle can never
-                have all three edges cut.
+                The map repeats every π in γ and every π/2 in β. Every best pair has a twin at
+                (π − γ, π/2 − β). On a ring each edge gives ½ − ¼ sin 4β sin 4γ, so the best is ¾ of
+                an edge. Load the Bowtie or K4 to compare. Triangles lower the best score, because a
+                triangle can never have all three edges cut.
               </p>
             </section>
           )}
@@ -580,7 +594,7 @@ export default function QAOALab() {
           {stage === 'hardware' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title"><Layers size={13} /> Depth</span>
+                <span className="qrng-register-title"><Layers size={13} /> Layers (depth p)</span>
                 <span className="qaoa-layer-pick">
                   {Array.from({ length: P_MAX }, (_, i) => i + 1).map((d) => (
                     <button key={d} type="button" className={`qaoa-pill${p === d ? ' is-on' : ''}`} onClick={() => setDepth(d)} aria-pressed={p === d}>p = {d}</button>
@@ -601,7 +615,7 @@ export default function QAOALab() {
 
               <header className="qrng-stage-head">
                 <span className="qrng-register-title"><Cpu size={13} /> Device</span>
-                <span className="qrng-stage-note">Changing the device clears its shots and sweep.</span>
+                <span className="qrng-stage-note">Changing the device clears its shots and its comparison table.</span>
               </header>
               <div className="qrng-source-grid">
                 {TOPOLOGIES.map((t) => (
@@ -624,20 +638,20 @@ export default function QAOALab() {
 
               <table className="lab-facts">
                 <tbody>
-                  <tr><th>CNOTs after routing</th><td>{route.cx} ({route.rzz} ZZ blocks × 2{route.swaps ? ` + ${route.swaps} SWAPs × 3` : ''})</td></tr>
-                  <tr><th>Chance of no CNOT fault, F</th><td>{fidelity.toFixed(3)}</td></tr>
-                  <tr><th>Expected cut</th><td>ideal {ideal.toFixed(3)} → on this device {noisy.toFixed(3)}</td></tr>
+                  <tr><th>CNOT gates the device needs</th><td>{route.cx} ({route.rzz} ZZ blocks × 2{route.swaps ? ` + ${route.swaps} SWAPs × 3` : ''})</td></tr>
+                  <tr><th>Chance that no CNOT fails, F</th><td>{fidelity.toFixed(3)}</td></tr>
+                  <tr><th>Average cut</th><td>perfect {ideal.toFixed(3)} → on this device {noisy.toFixed(3)}</td></tr>
                 </tbody>
               </table>
 
               <div className="bell-angle-actions">
-                <button type="button" className="qrng-inline-fix" onClick={runSweep} disabled={!nE}>Sweep p = 1 to {P_MAX} on this device</button>
+                <button type="button" className="qrng-inline-fix" onClick={runSweep} disabled={!nE}>Compare p = 1 to {P_MAX} on this device</button>
               </div>
 
               {sweep && (
                 <table className="mc-sweep">
                   <thead>
-                    <tr><th>p</th><th>CNOTs</th><th>F</th><th>ideal ⟨C⟩</th><th>on device</th><th /></tr>
+                    <tr><th>Layers p</th><th>CNOTs</th><th>No fault, F</th><th>Perfect ⟨C⟩</th><th>On this device</th><th /></tr>
                   </thead>
                   <tbody>
                     {sweep.rows.map((r) => (
@@ -662,11 +676,19 @@ export default function QAOALab() {
               )}
 
               <p className="qrng-alpha-note">
-                Noise model: with probability F no CNOT fails; otherwise the register comes out
-                random. Each bit is then misread with the readout error r. So ⟨C⟩ on the device is
-                |E|/2 + F(1 − 2r)²(⟨C⟩ − |E|/2). It is pessimistic: a real local error does not
-                scramble every qubit, so a full noisy simulation (code step 5) lands a little higher.
-                The router applies each layer&apos;s ZZ gates in any order, since they commute. For the 5-ring on a line it needs 19 CNOTs at p = 1, the same as Qiskit&apos;s transpiler, and 35 at p = 2, where Qiskit at optimisation level 1 keeps the listed order and needs 42.
+                How the noise is modelled. With chance F no CNOT fails. Otherwise every bit comes
+                out random. Each bit is then misread with the readout error r. So ⟨C⟩ on the device
+                is |E|/2 + F(1 − 2r)²(⟨C⟩ − |E|/2), where |E| is the number of edges. This is a
+                little too harsh. A real error does not scramble every qubit, so the full noisy
+                simulation in code step 5 lands a little higher.
+              </p>
+              <p className="qrng-alpha-note">
+                A device can only join qubits that sit next to each other. Reaching a far pair
+                needs SWAP gates, and each SWAP costs 3 CNOTs. This is called routing. The gates
+                inside one layer can go in any order, so the Lab picks a cheap order. For the
+                5-ring on a line it needs 19 CNOTs at p = 1, the same as the Qiskit transpiler. At
+                p = 2 it needs 35, where Qiskit at optimisation level 1 keeps the listed order and
+                needs 42.
               </p>
             </section>
           )}

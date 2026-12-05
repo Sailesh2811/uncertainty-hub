@@ -90,7 +90,7 @@ describe('ShorLab', () => {
     expect(container.querySelector('.qrng-lamps').textContent).toMatch(/0.10% per two-qubit gate/)
     expect(meta(container)).toMatch(/perfect gates would give \d+%/)
     const rows = [...container.querySelectorAll('.lab-facts tr')].map((r) => r.textContent)
-    const peakRow = rows.find((t) => /Mass still on the peaks/.test(t))
+    const peakRow = rows.find((t) => /Chance still on the peaks/.test(t))
     expect(parseFloat(peakRow.match(/([\d.]+)%/)[1])).toBeLessThan(100)
   })
 

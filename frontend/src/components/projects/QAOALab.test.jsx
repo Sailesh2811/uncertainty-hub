@@ -26,18 +26,18 @@ describe('QAOALab', () => {
     expect(screen.getByText('4 of 5 edges')).toBeTruthy()
     expect(screen.getByText('10 of 32')).toBeTruthy()
     expect(readout(container)).toBeCloseTo(2.566, 3)
-    expect(coachButton('Jump to the p = 1 peak')).toBeTruthy()
+    expect(coachButton('Jump to the best angles')).toBeTruthy()
   })
 
   it('jumps to the p = 1 peak, the proven 3.75', async () => {
     const { container } = render(<QAOALab />)
-    await click(coachButton('Jump to the p = 1 peak'))
+    await click(coachButton('Jump to the best angles'))
     expect(readout(container)).toBe(3.75)
   })
 
   it('runs shots, then a realistic device lowers the cut and clears the shots', async () => {
     const { container } = render(<QAOALab />)
-    await click(coachButton('Jump to the p = 1 peak'))
+    await click(coachButton('Jump to the best angles'))
     await click(coachButton('Run 2,000 shots'))
     expect(hint()).toMatch(/Sampled ⟨C⟩ =/)
     const before = readout(container)
@@ -49,11 +49,11 @@ describe('QAOALab', () => {
 
   it('sweeps depth on the device and offers the best one', async () => {
     const { container } = render(<QAOALab />)
-    await click(coachButton('Jump to the p = 1 peak'))
+    await click(coachButton('Jump to the best angles'))
     await click(coachButton('Run 2,000 shots'))
     await click(coachButton('Use a realistic device'))
     await click(coachButton('Run 2,000 shots'))
-    await click(coachButton('Sweep p = 1 to 4'))
+    await click(coachButton('Compare p = 1 to 4'))
     const rows = container.querySelectorAll('.mc-sweep tbody tr')
     expect(rows.length).toBe(4)
     expect(container.querySelectorAll('.mc-sweep tr.is-best').length).toBe(1)

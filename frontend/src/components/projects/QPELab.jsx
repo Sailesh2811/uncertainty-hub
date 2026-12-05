@@ -8,6 +8,7 @@ import {
   phaseOf, CHEMICAL_ACCURACY,
 } from '../../lib/quantum/qpeChemistry.js'
 import { railKeyDown } from './labRail.js'
+import { useLabTasks } from './labTasks.js'
 
 // Interactive instrument for the phase estimation project (intermediate).
 //
@@ -141,6 +142,7 @@ function EnergyChart({ ideal, counts, n, tau, mol }) {
 
   return (
     <div className="qpc-plot">
+      <span className="qrng-screen-label">Chance of each energy the run can report</span>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Probability of each reported energy">
         <line x1={pad} y1={H - pad} x2={W - 8} y2={H - pad} className="qpc-axis" />
         {[mol.E0, mol.E1].map((E, i) => (
@@ -166,8 +168,9 @@ function EnergyChart({ ideal, counts, n, tau, mol }) {
         <text x={W - 8} y={H - 9} textAnchor="end" className="qpc-axis-text">{hi.toFixed(2)} Ha</text>
       </svg>
       <span className="qrng-screen-hint">
-        Every outcome k is a candidate energy. Bars are the exact probabilities, dots are the
-        fraction of your last run that landed there, and the lines mark the true levels.
+        Each position along the line is one energy the circuit can report. A bar is the exact
+        chance of that energy. A dot is the share of your last run that landed there. The dashed
+        lines mark the two true energies of the molecule.
       </span>
     </div>
   )
@@ -239,47 +242,55 @@ export default function QPELab() {
   let coach
   if (aliased) {
     coach = {
-      text: <>The window is now {(2 * Math.PI / tau).toFixed(2)} Ha wide, narrower than the spectrum, so the excited state at {fixed(mol.E1, 3)} Ha wraps round and lands on a phase that reads as a different energy. The norm bound {fixed(normBound(mol), 3)} Ha is what a real run would use to rule that out.</>,
+      text: <>The window is now only {(2 * Math.PI / tau).toFixed(2)} Ha wide. That is too narrow to hold both energies, so the excited state at {fixed(mol.E1, 3)} Ha wraps round and is read as a different energy. A real run avoids this with the safe bound, {fixed(normBound(mol), 3)} Ha.</>,
       cta: { label: 'Go back to the safe window', run: () => changeWindow(1) },
       jump: 'precision',
     }
   } else if (!run) {
     coach = {
-      text: <>H₂ at {R.toFixed(2)} Å, started in the Hartree-Fock state. Run {SHOTS.toLocaleString()} shots and read the energy off the most common outcome. With {n} counting qubits each outcome is {mha(binWidth(tau, n))} wide, so expect to be off by up to half that.</>,
+      text: <>This is H₂ with its atoms {R.toFixed(2)} Å apart, started in the simple Hartree-Fock state. Run {SHOTS.toLocaleString()} shots and read the energy from the most common result. With {n} counting qubits the results are {mha(binWidth(tau, n))} apart, so expect to be off by up to half that.</>,
       cta: { label: `Run ${SHOTS.toLocaleString()} shots`, run: () => shoot() },
       jump: null,
     }
   } else if (Math.abs(run.error) > CHEMICAL_ACCURACY && n < Math.min(bits, N_MAX) && !run.p2) {
     coach = {
-      text: <>The run reports {fixed(run.energy)} Ha, {mha(Math.abs(run.error))} from the exact energy. Chemical accuracy is 1.6 mHa, and at this window that needs {bits} counting qubits: each one halves the bin, which is the rounding error's ceiling.</>,
+      text: <>The run reports {fixed(run.energy)} Ha. That is {mha(Math.abs(run.error))} from the exact energy, and chemical accuracy asks for 1.6 mHa. Each extra counting qubit halves the step between results, and the step limits how close you can get. This window needs {bits} counting qubits.</>,
       cta: { label: `Use ${Math.min(bits, N_MAX)} counting qubits and run`, run: () => shoot({ n: Math.min(bits, N_MAX) }) },
       jump: 'precision',
     }
   } else if (run.R !== STRETCHED && run.prep === 'hf' && !run.p2) {
     coach = {
-      text: <>{Math.abs(run.error) <= CHEMICAL_ACCURACY ? 'Chemically accurate.' : 'Close.'} The Hartree-Fock input is {pct(mol.hfGround, 1)} ground state here, so almost every shot lands near the ground energy. Stretch the bond and that stops being true, however many qubits you spend.</>,
+      text: <>{Math.abs(run.error) <= CHEMICAL_ACCURACY ? 'That is within chemical accuracy.' : 'Close.'} Here the Hartree-Fock input is {pct(mol.hfGround, 1)} ground state, so almost every shot lands near the lowest energy. Pull the atoms apart and that stops being true, however many qubits you add.</>,
       cta: { label: `Stretch to ${STRETCHED} Å and run`, run: () => shoot({ R: STRETCHED }) },
       jump: 'molecule',
     }
   } else if (run.prep === 'hf' && !run.p2) {
     coach = {
-      text: <>At {STRETCHED} Å only {pct(run.nearGround)} of the shots land on the ground energy, because the Hartree-Fock state is only {pct(molecule(STRETCHED).hfGround)} ground state. The rest report the excited state. Phase estimation reads out whatever eigenstates the input contains, in proportion.</>,
+      text: <>At {STRETCHED} Å only {pct(run.nearGround)} of the shots land on the lowest energy, because the Hartree-Fock state is only {pct(molecule(STRETCHED).hfGround)} ground state. The other shots report the excited energy. Phase estimation reports each energy as often as the input state contains it.</>,
       cta: { label: 'Start from the exact ground state and run', run: () => shoot({ prep: 'ground' }) },
       jump: 'molecule',
     }
   } else if (!run.p2) {
     coach = {
-      text: <>With a good input every shot finds the ground energy. Now put the circuit on a device: at {n} counting qubits it is {cost.cx.toLocaleString()} CNOTs even with U<sup>2<sup>j</sup></sup> computed in one go, and each one can fail.</>,
+      text: <>With a good input every shot finds the lowest energy. Now put the circuit on a real device. At {n} counting qubits it needs {cost.cx.toLocaleString()} CNOT gates, even with the shortcut for U<sup>2<sup>j</sup></sup>, and each one can fail.</>,
       cta: { label: 'Add 1% gate error and run', run: () => shoot({ p2: 0.01 }) },
       jump: 'hardware',
     }
   } else {
     coach = {
-      text: <>At {(run.p2 * 100).toFixed(1)}% per CNOT, {pct(run.nearGround)} of the shots land on the ground energy against {pct(pIdeal)} on perfect gates. The most common outcome can still be right, which is why repetition rescues a noisy QPE long after single shots have become unreliable.{compressed ? ' Switch off the shortcut to see what a real molecule would cost.' : ''}</>,
+      text: <>At {(run.p2 * 100).toFixed(1)}% error per CNOT, {pct(run.nearGround)} of the shots land on the lowest energy. It was {pct(pIdeal)} on perfect gates. The most common result can still be right, so repeating the run helps even when one shot cannot be trusted.{compressed ? ' Switch off the shortcut to see what a real molecule would cost.' : ''}</>,
       cta: null,
       jump: 'hardware',
     }
   }
+
+  // What the guide's lab steps wait for (the brief's "done": "lab:...").
+  useLabTasks({
+    run: run != null,
+    accurate: run != null && Math.abs(run.error) <= CHEMICAL_ACCURACY,
+    input: run != null && run.R >= 1.5,
+    noisy: run != null && run.p2 > 0,
+  })
 
   const stageIdx = STAGES.findIndex((s) => s.id === stage)
   const survive = (1 - p2) ** cost.cx
@@ -288,14 +299,14 @@ export default function QPELab() {
     <div className="qrng-lab qpc-lab">
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Atom size={14} /> Phase estimation bench</span>
+          <span className="qrng-console-name"><Atom size={14} /> Reading an energy from a phase</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> H₂ at {R.toFixed(2)} Å</span>
             <span className={`qrng-lamp is-${prep === 'hf' ? 'idle' : 'ok'}`}>
               <span className="qrng-lamp-dot" /> {prep === 'hf' ? 'Hartree-Fock input' : 'exact ground input'}
             </span>
             <span className={`qrng-lamp is-${noisy ? 'warn' : 'idle'}`} role="status">
-              <span className="qrng-lamp-dot" /> {noisy ? `${(p2 * 100).toFixed(1)}% per CNOT` : 'perfect gates'}
+              <span className="qrng-lamp-dot" /> {noisy ? `${(p2 * 100).toFixed(1)}% per CNOT` : 'no noise'}
             </span>
           </span>
         </header>
@@ -303,8 +314,8 @@ export default function QPELab() {
         <p className="qrng-mission">
           <Target size={14} />
           <span>
-            <strong>Goal:</strong> read the ground-state energy of H₂ out of a phase to chemical
-            accuracy, and find out what it costs in qubits, gates and a good starting state.
+            <strong>Goal:</strong> measure the lowest energy of the H₂ molecule to within 1.6 mHa
+            (chemical accuracy). Then see what that costs in qubits, in gates and in a good starting state.
           </span>
         </p>
 
@@ -316,14 +327,14 @@ export default function QPELab() {
               {run ? `Run finished: ${fixed(run.energy, 4)} Hartree, off by ${mha(Math.abs(run.error))}.` : ''}
             </span>
             <span className="qrng-readout-meta">
-              <span className="qpc-meta-line">Ha, most common of {run ? run.shots.toLocaleString() : SHOTS.toLocaleString()} shots</span>
+              <span className="qpc-meta-line">Ha (Hartree), the most common result of {run ? run.shots.toLocaleString() : SHOTS.toLocaleString()} shots</span>
               <span className="qpc-meta-line">exact {fixed(mol.E0)} Ha</span>
               {run && (
                 <span className={`qpc-meta-line ${Math.abs(run.error) <= CHEMICAL_ACCURACY ? 'qpc-good' : 'qpc-bad'}`}>
                   off by {mha(Math.abs(run.error))}
                 </span>
               )}
-              <span className="qpc-meta-line">Hartree-Fock {fixed(mol.hf)} Ha</span>
+              <span className="qpc-meta-line">simple guess (Hartree-Fock) {fixed(mol.hf)} Ha</span>
             </span>
           </div>
           <div className="qpc-display">
@@ -333,7 +344,7 @@ export default function QPELab() {
 
         <div className="qrng-transport">
           <label className="qrng-shots">
-            <span>Counting qubits <strong>{n}</strong> (bins {mha(binWidth(tau, n))} wide)</span>
+            <span>Counting qubits <strong>{n}</strong> (energy steps of {mha(binWidth(tau, n))})</span>
             <input type="range" min={N_MIN} max={N_MAX} step="1" value={n}
               onChange={(e) => changeN(Number(e.target.value))} aria-label="Counting qubits"
               aria-valuetext={`${n} counting qubits, bins ${mha(binWidth(tau, n))} wide`} />
@@ -381,7 +392,7 @@ export default function QPELab() {
               <span className="qrng-rail-label">{st.label}</span>
               {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
               {st.id === 'molecule' && <span className="qrng-rail-note">{R.toFixed(2)} Å</span>}
-              {st.id === 'precision' && <span className="qrng-rail-note">{bits} bits for 1.6 mHa</span>}
+              {st.id === 'precision' && <span className="qrng-rail-note">{bits} qubits for 1.6 mHa</span>}
               {st.id === 'hardware' && <span className="qrng-rail-note">{cost.cx.toLocaleString()} CNOTs</span>}
             </button>
           ))}
@@ -391,16 +402,18 @@ export default function QPELab() {
           {stage === 'molecule' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title">The Hamiltonian and the input state</span>
+                <span className="qrng-register-title">The molecule and the starting state</span>
               </header>
               <p className="qrng-alpha-note">
-                After the symmetry reduction H₂ in a minimal basis is one qubit:
-                H = g<sub>I</sub> I + g<sub>Z</sub> Z + g<sub>X</sub> X, with |0⟩ the Hartree-Fock
-                determinant. The coefficients come from the molecule's integrals at this bond length,
-                the same numbers the VQE project uses. Phase estimation runs U = e<sup>−iHτ</sup>.
+                The Hamiltonian H is the matrix that holds the molecule's energies. For H₂ in its
+                simplest model it fits on one qubit:
+                H = g<sub>I</sub> I + g<sub>Z</sub> Z + g<sub>X</sub> X. The three numbers depend on
+                how far apart the atoms are, and they are the same ones the VQE project uses. |0⟩ is
+                the Hartree-Fock state, the simple first guess. The circuit runs
+                U = e<sup>−iHτ</sup>: the molecule evolving for a time τ.
               </p>
               <label className="qrng-shots">
-                <span>Bond length <strong>{R.toFixed(2)} Å</strong></span>
+                <span>Distance between the atoms (bond length) <strong>{R.toFixed(2)} Å</strong></span>
                 <input type="range" min="0.3" max="2.5" step="0.01" value={R}
                   onChange={(e) => changeR(Number(e.target.value))} aria-label="Bond length"
                   aria-valuetext={`${R.toFixed(2)} ångström`} />
@@ -415,24 +428,24 @@ export default function QPELab() {
                 <table className="lab-facts">
                   <tbody>
                     <tr><th>g<sub>I</sub>, g<sub>Z</sub>, g<sub>X</sub></th><td>{fixed(mol.gI, 4)}, {fixed(mol.gZ, 4)}, {fixed(mol.gX, 4)}</td></tr>
-                    <tr><th>Ground energy</th><td>{fixed(mol.E0)} Ha</td></tr>
-                    <tr><th>Excited energy</th><td>{fixed(mol.E1)} Ha</td></tr>
+                    <tr><th>Lowest (ground) energy</th><td>{fixed(mol.E0)} Ha</td></tr>
+                    <tr><th>Higher (excited) energy</th><td>{fixed(mol.E1)} Ha</td></tr>
                     <tr><th>Hartree-Fock energy</th><td>{fixed(mol.hf)} Ha<small> {mha(mol.hf - mol.E0)} above</small></td></tr>
                   </tbody>
                 </table>
                 <table className="lab-facts">
                   <tbody>
                     <tr>
-                      <th>Hartree-Fock is ground state</th>
+                      <th>How much of Hartree-Fock is the ground state</th>
                       <td className={mol.hfGround > 0.9 ? 'qpc-good' : 'qpc-bad'}>{pct(mol.hfGround, 1)}</td>
                     </tr>
                     <tr>
-                      <th>A run finds the ground energy</th>
-                      <td>{pct(prep === 'hf' ? mol.hfGround : 1)}<small> at most, however many qubits</small></td>
+                      <th>Shots that can find the ground energy</th>
+                      <td>{pct(prep === 'hf' ? mol.hfGround : 1)}<small> at most, however many qubits you add</small></td>
                     </tr>
                     <tr>
-                      <th>Where the exact state comes from</th>
-                      <td><small>here, from diagonalising; on a real machine, from VQE or adiabatic preparation</small></td>
+                      <th>Where the exact ground state comes from</th>
+                      <td><small>here it is worked out exactly. A real machine would prepare it with VQE or a slow (adiabatic) change.</small></td>
                     </tr>
                   </tbody>
                 </table>
@@ -443,12 +456,14 @@ export default function QPELab() {
           {stage === 'precision' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title">The circuit, the window and the bits</span>
+                <span className="qrng-register-title">The circuit, the energy window and the qubits</span>
               </header>
               <p className="qrng-alpha-note">
-                A phase only exists modulo 1, so the energies the register can report fill a window
-                2π/τ wide. τ is chosen so the window covers ±{fixed(normBound(mol), 3)} Ha, the sum of
-                the Pauli weights, which bounds every eigenvalue without diagonalising anything.
+                A phase is an angle, so it repeats after one full turn. That means the circuit can
+                only report energies inside a window 2π/τ wide. Here τ is set so the window covers
+                ±{fixed(normBound(mol), 3)} Ha. That bound is the sum of the sizes of g<sub>I</sub>,
+                g<sub>Z</sub> and g<sub>X</sub>. No energy can lie outside it, and you can work it out
+                without solving the molecule first.
               </p>
               <QpeCircuit n={n} theta={theta} compressed={compressed} />
               <div className="qrng-control-btns" style={{ flexWrap: 'wrap' }}>
@@ -459,18 +474,18 @@ export default function QPELab() {
               </div>
               <table className="lab-facts">
                 <tbody>
-                  <tr><th>Evolution time τ</th><td>{fixed(tau, 3)} per Hartree</td></tr>
+                  <tr><th>Evolution time τ</th><td>{fixed(tau, 3)}<small> in units of 1 / Hartree</small></td></tr>
                   <tr>
                     <th>Energy window</th>
                     <td className={aliased ? 'qpc-bad' : undefined}>
                       {fixed(-Math.PI / tau, 3)} to {fixed(Math.PI / tau, 3)} Ha
-                      {aliased && <small> the excited state falls outside and aliases</small>}
+                      {aliased && <small> the excited state falls outside and is read as a wrong energy</small>}
                     </td>
                   </tr>
-                  <tr><th>Ground-state phase</th><td>{fixed(phaseOf(mol.E0, tau), 5)}<small> read as k over {(2 ** n).toLocaleString()}</small></td></tr>
-                  <tr><th>Nearest outcome</th><td>k = {best.k}, reporting {fixed(best.energy)} Ha<small> {mha(Math.abs(best.energy - mol.E0))} off</small></td></tr>
-                  <tr><th>Chance of that outcome</th><td>{pct(pIdeal, 1)}<small> the rest leaks into neighbouring bins</small></td></tr>
-                  <tr><th>Bits for chemical accuracy</th><td>{bits}<small> bin width 2π/(τ2ⁿ) at most 3.2 mHa</small></td></tr>
+                  <tr><th>Phase of the ground state</th><td>{fixed(phaseOf(mol.E0, tau), 5)}<small> read as k over {(2 ** n).toLocaleString()}</small></td></tr>
+                  <tr><th>Nearest result</th><td>k = {best.k}, reporting {fixed(best.energy)} Ha<small> {mha(Math.abs(best.energy - mol.E0))} off</small></td></tr>
+                  <tr><th>Chance of that result</th><td>{pct(pIdeal, 1)}<small> the rest lands on the results next to it</small></td></tr>
+                  <tr><th>Bits for chemical accuracy</th><td>{bits}<small> counting qubits, so the step 2π/(τ2ⁿ) is at most 3.2 mHa</small></td></tr>
                 </tbody>
               </table>
             </section>
@@ -479,17 +494,17 @@ export default function QPELab() {
           {stage === 'hardware' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title">What it costs, and what breaks</span>
+                <span className="qrng-register-title">What the circuit costs, and what noise does</span>
               </header>
               <p className="qrng-alpha-note">
-                This Hamiltonian is one qubit, so U<sup>2<sup>j</sup></sup> can be computed on a laptop
-                and applied as a single controlled gate. A real molecule has no such shortcut: U
-                <sup>2<sup>j</sup></sup> means running the evolution 2<sup>j</sup> times, so every extra
-                bit of precision doubles the depth.
+                This molecule fits on one qubit, so a laptop can work out U<sup>2<sup>j</sup></sup>
+                and the circuit applies it as one gate. That is a shortcut. A real molecule has none: U
+                <sup>2<sup>j</sup></sup> means running U 2<sup>j</sup> times in a row, so each extra
+                counting qubit doubles the length of the circuit.
               </p>
               <div className="qrng-control-btns" style={{ flexWrap: 'wrap' }}>
                 <button type="button" aria-pressed={compressed} className={compressed ? 'qrng-btn-primary' : 'qrng-btn-ghost'}
-                  onClick={() => changeCompressed(true)}>U to the power computed classically</button>
+                  onClick={() => changeCompressed(true)}>Shortcut: each power of U as one gate</button>
                 <button type="button" aria-pressed={!compressed} className={!compressed ? 'qrng-btn-primary' : 'qrng-btn-ghost'}
                   onClick={() => changeCompressed(false)}>U repeated, as a real molecule needs</button>
               </div>
@@ -497,8 +512,8 @@ export default function QPELab() {
                 <table className="lab-facts">
                   <tbody>
                     <tr><th>Qubits</th><td>{cost.qubits}<small> {n} counting and 1 for H₂</small></td></tr>
-                    <tr><th>Controlled evolutions</th><td>{cost.uses.toLocaleString()}</td></tr>
-                    <tr><th>CNOTs in them</th><td>{cost.ladderCx.toLocaleString()}<small> two per controlled evolution</small></td></tr>
+                    <tr><th>Controlled runs of U</th><td>{cost.uses.toLocaleString()}</td></tr>
+                    <tr><th>CNOTs in them</th><td>{cost.ladderCx.toLocaleString()}<small> two for each run of U</small></td></tr>
                     <tr><th>CNOTs in the inverse QFT</th><td>{cost.qftCx.toLocaleString()}</td></tr>
                     <tr><th>Total</th><td className="qpc-bad">{cost.cx.toLocaleString()}</td></tr>
                     <tr>
@@ -523,19 +538,19 @@ export default function QPELab() {
                   </label>
                   <table className="lab-facts">
                     <tbody>
-                      <tr><th>Circuit runs with no gate error</th><td>{pct(survive, 1)}</td></tr>
-                      <tr><th>Shots on the ground energy</th><td>{run ? pct(run.nearGround, 1) : '--'}<small> {pct(pIdeal, 1)} on a perfect device</small></td></tr>
+                      <tr><th>Runs where no gate fails</th><td>{pct(survive, 1)}</td></tr>
+                      <tr><th>Shots on the ground energy</th><td>{run ? pct(run.nearGround, 1) : '--'}<small> {pct(pIdeal, 1)} with no noise</small></td></tr>
                     </tbody>
                   </table>
                 </div>
               </div>
               <p className="qrng-attack-verdict is-warn">
                 <Cpu size={13} style={{ verticalAlign: '-2px' }} />{' '}
-                The noise is Qiskit's two-qubit depolarising channel after every CNOT, plus an
-                independent flip of each counting bit on readout. That channel commutes with any gate
-                on the same pair, so it can be applied after each controlled gate as a whole and still
-                be exactly Aer's model; the code track checks it against Aer. Single-qubit gate errors
-                and decoherence while idle are left out, so this is optimistic.
+                The noise model: after every CNOT the two qubits are scrambled with the chance you
+                set (Qiskit's depolarising error), and each counting bit can flip when it is read.
+                This matches the Aer simulator, and the code track checks it against Aer. Errors in
+                one-qubit gates and the decay of waiting qubits are left out, so the model is
+                optimistic.
               </p>
             </section>
           )}

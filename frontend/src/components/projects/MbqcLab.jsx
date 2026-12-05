@@ -7,6 +7,7 @@ import {
   flipBit, DEFAULT_ANGLES, PAIR_ORDER, bondProbability, percolate, spanningFraction, SQUARE_BOND_THRESHOLD,
 } from '../../lib/quantum/mbqcProject.js'
 import { railKeyDown } from './labRail.js'
+import { useLabTasks } from './labTasks.js'
 
 // Interactive instrument for the cluster-state-mbqc project, the capstone of
 // the Alternative Models of Computation course. Four modules:
@@ -218,7 +219,7 @@ export default function MbqcLab() {
   // ── The coach: one next action, read off the current state ──────────────
   const coach = useMemo(() => {
     if (stage === 'wire') {
-      if (!outcomes.length) return { text: `The wire should apply Rx(${fmt(angles.gamma, 2)}) Rz(${fmt(angles.beta, 2)}) Rx(${fmt(angles.alpha, 2)}) to the input on q0. Measure q0 at angle 0: it teleports the input to q1 with an H and a random byproduct.`, cta: { label: 'Measure next', do: 'next' } }
+      if (!outcomes.length) return { text: `The wire should apply Rx(${fmt(angles.gamma, 2)}) Rz(${fmt(angles.beta, 2)}) Rx(${fmt(angles.alpha, 2)}) to the input on q0. Measure q0 at angle 0. That moves the input one qubit along, to q1, with an H applied and a random extra flip (the byproduct).`, cta: { label: 'Measure next', do: 'next' } }
       if (!wireDone) {
         const st = wire.steps[wire.steps.length - 1]
         return {
@@ -231,33 +232,33 @@ export default function MbqcLab() {
           ? { text: `Fidelity ${fmt(wire.fidelity, 6)} after undoing X${sup(frame.x)} Z${sup(frame.z)}${flips ? `, with ${flips} angle${flips > 1 ? 's' : ''} flipped on the way` : ''}. Switch off Adapt angles and try new runs until an early outcome is 1.`, cta: { label: 'Switch off adaptation', do: 'adaptOff' } }
           : { text: `Fidelity ${fmt(wire.fidelity, 6)}: ${earlyOne ? 'the sign flips this pattern needed happen to change nothing at these angles' : 'q0 to q2 all gave 0, so no angle needed a flip'}. Start a new run.`, cta: { label: 'New run', do: 'new' } }
       }
-      return { text: `Fidelity ${fmt(wire.fidelity)}: an early outcome of 1 reached a later rotation and turned its sign, and the final Pauli correction cannot undo that. Switch adaptation back on, then compare all 16 patterns.`, cta: !adapt ? { label: 'Switch on adaptation', do: 'adaptOn' } : null, jump: 'all' }
+      return { text: `Fidelity ${fmt(wire.fidelity)}: an early outcome of 1 reached a later rotation and turned its sign. The correction at the end cannot undo that. Switch adaptation back on, then compare all 16 patterns.`, cta: !adapt ? { label: 'Switch on adaptation', do: 'adaptOn' } : null, jump: 'all' }
     }
     if (stage === 'all') {
       const fails = 16 - summary.off.right
       return {
-        text: `With adaptation ${summary.on.right} of 16 patterns are exact. Without it ${summary.off.right} are, the worst gives ${fmt(summary.off.min)} and the average is ${fmt(summary.off.mean)}. Every pattern has probability 1/16, so fixed angles at these settings give the wrong rotation in ${Math.round((100 * fails) / 16)}% of runs.`,
+        text: `With adaptation ${summary.on.right} of 16 patterns are exact. Without it ${summary.off.right} are, the worst gives ${fmt(summary.off.min)} and the average is ${fmt(summary.off.mean)}. Every pattern is equally likely (1 in 16), so fixed angles at these settings give the wrong rotation in ${Math.round((100 * fails) / 16)}% of runs.`,
         jump: 'pair',
       }
     }
     if (stage === 'lattice') {
       const where = pBond > SQUARE_BOND_THRESHOLD + 1e-9 ? 'above' : pBond < SQUARE_BOND_THRESHOLD - 1e-9 ? 'below' : 'exactly at'
-      const lead = `Each bond exists with probability ${pFusion.toFixed(2)} × ${eta.toFixed(2)}² = ${pBond.toFixed(4)}, ${where} the square-grid threshold 1/2.`
+      const lead = `Each bond forms with chance ${pFusion.toFixed(2)} × ${eta.toFixed(2)}² = ${pBond.toFixed(4)}, ${where} the threshold of 1/2 for a square grid.`
       if (!sweep) return { text: `${lead} Run the sweep to see how often grids of side 8, 16 and 32 have a cluster joining left to right.`, cta: { label: 'Run the sweep', do: 'sweep' } }
       const [small, , big] = sweep.rows
       const trend = big.f < small.f ? 'falls' : big.f > small.f ? 'rises' : 'stays level'
-      const read = `The spanning fraction ${trend} from ${small.f.toFixed(2)} at side 8 to ${big.f.toFixed(2)} at side 32.`
+      const read = `The share of grids that are joined from side to side ${trend} from ${small.f.toFixed(2)} at side 8 to ${big.f.toFixed(2)} at side 32.`
       if (where === 'below') {
-        if (pFusion < 0.75) return { text: `${lead} ${read} Below 1/2 the fraction tends to 0 as the grid grows: large grids break into pieces. Try boosted fusion, which succeeds 3/4 of the time.`, cta: { label: 'Use boosted fusion (0.75)', do: 'boost' } }
+        if (pFusion < 0.75) return { text: `${lead} ${read} Below 1/2 that share heads to 0 as the grid grows: large grids break into pieces. Try boosted fusion, which succeeds 3/4 of the time.`, cta: { label: 'Use boosted fusion (0.75)', do: 'boost' } }
         if (eta < 0.95) return { text: `${lead} ${read} Even boosted fusion falls below 1/2 at this loss. Cut the loss to 5%.`, cta: { label: 'Set survival to 0.95', do: 'lessLoss' } }
-        return { text: `${lead} ${read} Below 1/2 the fraction tends to 0 as the grid grows, so this hardware cannot grow a large square cluster.` }
+        return { text: `${lead} ${read} Below 1/2 that share heads to 0 as the grid grows, so this hardware cannot grow a large square cluster.` }
       }
-      if (where === 'above' && eta > 0.8) return { text: `${lead} ${read} Above 1/2 the fraction tends to 1 as the grid grows. Now lose 20% of the photons.`, cta: { label: 'Set survival to 0.80', do: 'moreLoss' } }
-      return { text: `${lead} ${read} ${where === 'above' ? 'Above 1/2 the fraction tends to 1 as the grid grows, which is the regime a photonic machine must stay in.' : 'At the threshold the fraction stays near one half at every size, and any loss at all pushes it below.'}` }
+      if (where === 'above' && eta > 0.8) return { text: `${lead} ${read} Above 1/2 that share heads to 1 as the grid grows. Now lose 20% of the photons.`, cta: { label: 'Set survival to 0.80', do: 'moreLoss' } }
+      return { text: `${lead} ${read} ${where === 'above' ? 'Above 1/2 that share heads to 1 as the grid grows. A photonic machine has to stay on this side.' : 'At the threshold the share stays near one half at every size, and any loss at all pushes it below.'}` }
     }
     if (!pairDone) return { text: `Measure q${PAIR_ORDER[pairOut.length]} at angle 0. ${rung ? 'The rung between q1 and q4 is the only bond between the wires.' : 'With no rung the wires never touch.'}`, cta: { label: 'Measure next', do: 'pairNext' } }
-    if (rung) return { text: `Fidelity ${fmt(pair.fidelity, 6)} with H on both, CZ, H on both, and wire A's purity is ${fmt(pairPurity)}, below 1, so the outputs are entangled. Remove the rung and run again.`, cta: { label: 'Remove the rung', do: 'rungOff' } }
-    return { text: `Without the rung the fidelity is ${fmt(pair.fidelity)} and wire A's purity is ${fmt(pairPurity)}: two wires with nothing between them only make product states. One bond is what makes a two-qubit gate.`, cta: { label: 'Put the rung back', do: 'rungOn' } }
+    if (rung) return { text: `Fidelity ${fmt(pair.fidelity, 6)} with H on both, CZ, H on both, and wire A's purity is ${fmt(pairPurity)}, below 1, which means the two outputs are entangled. Remove the rung and run again.`, cta: { label: 'Remove the rung', do: 'rungOff' } }
+    return { text: `Without the rung the fidelity is ${fmt(pair.fidelity)} and wire A's purity is ${fmt(pairPurity)}: two wires with nothing between them stay independent (a product state). One bond is what makes a two-qubit gate.`, cta: { label: 'Put the rung back', do: 'rungOn' } }
   }, [stage, outcomes, angles, wire, wireDone, frame, adapt, flips, earlyOne, summary, pairOut, rung, pairDone, pair, pairPurity, pBond, pFusion, eta, sweep])
 
   function runCoach(cta) {
@@ -282,15 +283,22 @@ export default function MbqcLab() {
   }
   const stageIdx = STAGES.findIndex((s) => s.id === stage)
 
+  // What the guide's lab steps wait for (the brief's "done": "lab:...").
+  useLabTasks({
+    broken: wireDone && !adapt && !exact(wire.fidelity),
+    norung: pairDone && !rung,
+    sweep: !!sweep,
+  })
+
   const announcement = stage === 'wire' && wireDone ? `Fidelity ${fmt(wire.fidelity)} with the target rotation.`
     : stage === 'pair' && pairDone ? `Fidelity ${fmt(pair.fidelity)} with the circuit.`
       : stage === 'lattice' && sweep ? `Spanning fraction ${sweep.rows.map((r) => r.f.toFixed(2)).join(', ')} for sides 8, 16 and 32.` : ''
 
   return (
-    <div className="qrng-lab tomo-lab">
+    <div className="qrng-lab tomo-lab mbqc-lab">
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Network size={14} /> Cluster state computer</span>
+          <span className="qrng-console-name"><Network size={14} /> Computing by measuring</span>
           <span className="qrng-lamps">
             {stage === 'lattice' ? (
               <span className={`qrng-lamp is-${pBond > SQUARE_BOND_THRESHOLD ? 'ok' : 'warn'}`}>
@@ -298,7 +306,7 @@ export default function MbqcLab() {
               </span>
             ) : (
               <span className={`qrng-lamp is-${adapt ? 'ok' : 'warn'}`}>
-                <span className="qrng-lamp-dot" /> {adapt ? 'Feed-forward on' : 'Feed-forward off'}
+                <span className="qrng-lamp-dot" /> {adapt ? 'Adapting angles' : 'Fixed angles'}
               </span>
             )}
             <span className="sr-only" role="status">{announcement}</span>
@@ -313,22 +321,23 @@ export default function MbqcLab() {
         <p className="qrng-mission">
           <Target size={14} />
           <span>
-            <strong>Goal:</strong> compute with measurements alone: apply a rotation along a wire of five qubits, correct the
-            random byproducts by choosing later angles, join two wires into a two-qubit gate, and see when lossy fusion can still build a large cluster.
+            <strong>Goal:</strong> compute using measurements alone. Apply a rotation along a wire of five entangled
+            qubits, fix the random flips by choosing later angles, join two wires into a two-qubit gate, and see when a
+            large cluster can still be built from photons that are sometimes lost.
           </span>
         </p>
 
         {stage === 'wire' && (
           <div className="qrng-screen">
             <div className="qrng-readout">
-              <span className="qrng-screen-label">Fidelity with the target</span>
+              <span className="qrng-screen-label">Match to the target (fidelity)</span>
               <span className="qrng-readout-value">{wireDone ? fmt(wire.fidelity) : '--'}</span>
               <span className="qrng-readout-meta">
                 {outcomes.length ? <>outcomes {outcomes.join('')} · byproduct X<sup>{frame.x}</sup> Z<sup>{frame.z}</sup></> : 'Nothing measured yet'}
               </span>
             </div>
             <div className="tomo-sweep-wrap">
-              <span className="qrng-screen-label">The wire (filled: measured, with its outcome; ring: next)</span>
+              <span className="qrng-screen-label">The wire (filled: measured, with its result. Ring: next)</span>
               <WireDiagram steps={wire.steps} />
               {wireDone && (
                 <span className="qrng-readout-meta">
@@ -342,14 +351,14 @@ export default function MbqcLab() {
         {stage === 'all' && (
           <div className="qrng-screen">
             <div className="qrng-readout">
-              <span className="qrng-screen-label">Exact patterns</span>
+              <span className="qrng-screen-label">Patterns that give the exact answer</span>
               <span className="qrng-readout-value">{summary.on.right} / 16</span>
               <span className="qrng-readout-meta">without adaptation {summary.off.right} / 16, worst {fmt(summary.off.min)}</span>
             </div>
             <div className="grover-table-wrap" tabIndex={0} role="region" aria-label="Fidelity for every outcome pattern, scrolls sideways">
               <table className="grover-table">
                 <thead>
-                  <tr><th>outcomes</th><th>angles used</th><th>adapted</th><th>fixed</th></tr>
+                  <tr><th>outcomes</th><th>angles used</th><th>fidelity, adapted</th><th>fidelity, fixed</th></tr>
                 </thead>
                 <tbody>
                   {rows.on.map((r, i) => (
@@ -369,7 +378,7 @@ export default function MbqcLab() {
         {stage === 'pair' && (
           <div className="qrng-screen">
             <div className="qrng-readout">
-              <span className="qrng-screen-label">Fidelity with the circuit</span>
+              <span className="qrng-screen-label">Match to the circuit (fidelity)</span>
               <span className="qrng-readout-value">{pairDone ? fmt(pair.fidelity) : '--'}</span>
               <span className="qrng-readout-meta">
                 {pairDone
@@ -387,15 +396,15 @@ export default function MbqcLab() {
         {stage === 'lattice' && (
           <div className="qrng-screen">
             <div className="qrng-readout">
-              <span className="qrng-screen-label">Bond probability</span>
+              <span className="qrng-screen-label">Chance a bond forms</span>
               <span className="qrng-readout-value">{pBond.toFixed(4)}</span>
               <span className="qrng-readout-meta">
                 p<sub>f</sub> η² with p<sub>f</sub> = {pFusion.toFixed(2)}, η = {eta.toFixed(2)} · threshold 1/2 ·
-                {' '}this {GRID} × {GRID} grid {grid.spans ? 'spans' : 'does not span'}
+                {' '}this {GRID} × {GRID} grid {grid.spans ? 'is joined side to side' : 'is not joined side to side'}
               </span>
             </div>
             <div className="tomo-sweep-wrap">
-              <span className="qrng-screen-label">One seeded grid (accent: the cluster joining left to right)</span>
+              <span className="qrng-screen-label">One random grid (highlighted: the cluster that joins left to right)</span>
               <LatticeDiagram grid={grid} />
             </div>
           </div>
@@ -412,7 +421,7 @@ export default function MbqcLab() {
           ) : stage === 'pair' ? (
             <label className="tomo-switch">
               <input type="checkbox" checked={rung} onChange={(e) => { setRung(e.target.checked); setPairOut([]) }} />
-              Rung between q1 and q4
+              Rung (a bond) between q1 and q4
             </label>
           ) : (
             <label className="tomo-switch">
@@ -507,7 +516,7 @@ export default function MbqcLab() {
           {(stage === 'wire' || stage === 'all') && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title">Target rotation</span>
+                <span className="qrng-register-title">The rotation to apply</span>
                 <span className="qrng-stage-note">Rx(γ) Rz(β) Rx(α), measured as angles 0, α, β, γ on q0 to q3.</span>
               </header>
               <div className="tomo-device">
@@ -518,10 +527,12 @@ export default function MbqcLab() {
                 ))}
               </div>
               <p className="qrng-fault-hint">
-                Measuring at angle θ means the basis (|0⟩ ± e<sup>−iθ</sup>|1⟩)/√2, outcome 0 for + and 1 for −. Each step applies
-                X<sup>m</sup> H R<sub>z</sub>(θ). A byproduct X that reaches a later R<sub>z</sub> turns its sign, so with feed-forward
-                q1 flips on m<sub>0</sub>, q2 on m<sub>1</sub> and q3 on m<sub>0</sub> ⊕ m<sub>2</sub>. The final byproduct is
-                X<sup>x</sup> Z<sup>z</sup> with x = m<sub>1</sub> ⊕ m<sub>3</sub> and z = m<sub>0</sub> ⊕ m<sub>2</sub>, undone at the end.
+                Measuring at angle θ means asking which of the two states (|0⟩ ± e<sup>−iθ</sup>|1⟩)/√2 the qubit is in:
+                outcome 0 for + and 1 for −. Each step applies X<sup>m</sup> H R<sub>z</sub>(θ), where m is the outcome. The
+                X<sup>m</sup> is the byproduct: an extra flip that happens when m = 1. A flip that reaches a later
+                R<sub>z</sub> turns its sign. Adapting the angles (feed-forward) cancels this: q1 is flipped on m<sub>0</sub>,
+                q2 on m<sub>1</sub> and q3 on m<sub>0</sub> ⊕ m<sub>2</sub>. The byproduct left at the end is
+                X<sup>x</sup> Z<sup>z</sup> with x = m<sub>1</sub> ⊕ m<sub>3</sub> and z = m<sub>0</sub> ⊕ m<sub>2</sub>, and it is undone there.
               </p>
               {stage === 'wire' && wire.steps.length > 0 && (
                 <p className="qrng-alpha-note">
@@ -539,8 +550,8 @@ export default function MbqcLab() {
                 <span className="qrng-stage-note">Wire A is q0, q1, q2; wire B is q3, q4, q5. Measured in the order q0, q3, q1, q4, all at angle 0.</span>
               </header>
               <p className="qrng-fault-hint">
-                Each measurement at angle 0 applies H, so with the rung the outputs hold H on both, CZ, H on both, applied to the inputs.
-                The rung also moves byproducts: CZ turns an X on one wire into X there and Z on the other. The byproduct is
+                Each measurement at angle 0 applies H. With the rung in place, the outputs hold the inputs after H on both, CZ, H on both.
+                The rung also spreads byproducts: CZ turns an X on one wire into X there and Z on the other. The byproduct is
                 X<sup>a2 ⊕ b1</sup> Z<sup>a1</sup> on A and X<sup>b2 ⊕ a1</sup> Z<sup>b1</sup> on B. Wire B&apos;s input is cos(1)|0⟩ + e<sup>−0.5i</sup> sin(1)|1⟩.
               </p>
             </section>
@@ -549,13 +560,13 @@ export default function MbqcLab() {
           {stage === 'lattice' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title">Spanning fraction</span>
-                <span className="qrng-stage-note">{SWEEP_TRIALS} seeded grids per side, at bond probability {pBond.toFixed(4)}.</span>
+                <span className="qrng-register-title">How often a grid is joined side to side</span>
+                <span className="qrng-stage-note">{SWEEP_TRIALS} random grids for each size, at bond chance {pBond.toFixed(4)}.</span>
               </header>
               {sweep ? (
                 <div className="grover-table-wrap" tabIndex={0} role="region" aria-label="Spanning fraction for each grid size">
                   <table className="grover-table">
-                    <thead><tr><th>side</th><th>bonds</th><th>spans</th><th>± 1 s.e.</th></tr></thead>
+                    <thead><tr><th>grid side</th><th>bonds tried</th><th>share joined</th><th>± 1 standard error</th></tr></thead>
                     <tbody>
                       {sweep.rows.map((r) => (
                         <tr key={r.L}>
@@ -569,15 +580,15 @@ export default function MbqcLab() {
                   </table>
                 </div>
               ) : (
-                <p className="qrng-alpha-note">Press Run the sweep. Changing either slider clears the table, because it belongs to one bond probability.</p>
+                <p className="qrng-alpha-note">Press Run the sweep. Changing either slider clears the table, because the table is for one bond chance only.</p>
               )}
               <p className="qrng-fault-hint">
-                Model: each bond is one fusion, attempted once. It exists when both photons arrive (probability η each) and the
-                fusion succeeds (p<sub>f</sub>), independently of every other bond. On the infinite square grid a cluster crossing
-                from side to side appears exactly when the bond probability passes 1/2. Left out: loss of the photons that stay in
-                the cluster, Pauli errors, and the damage a failed fusion does to its neighbours. Real designs use three-dimensional
-                lattices, whose threshold is lower (about 0.249 for the simple cubic grid), and treat failed fusions as erasures
-                inside error correction.
+                Model: each bond is one fusion, a joint measurement of two photons, tried once. The bond forms when both
+                photons arrive (chance η each) and the fusion succeeds (p<sub>f</sub>), independently of every other bond. On a
+                very large square grid, a cluster crossing from side to side appears exactly when the bond chance passes 1/2.
+                This is called the percolation threshold. Left out: loss of the photons that stay in the cluster, gate errors,
+                and the damage a failed fusion does to its neighbours. Real designs use three-dimensional grids, whose threshold
+                is lower (about 0.249 for the simple cubic grid), and let error correction handle the failed fusions.
               </p>
             </section>
           )}

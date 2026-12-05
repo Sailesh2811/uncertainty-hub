@@ -1,5 +1,5 @@
-import { useRef } from 'react'
-import { BookOpen, FlaskConical, GripVertical } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { BookOpen, FlaskConical, GripVertical, MonitorSmartphone, X } from 'lucide-react'
 import { DEFAULT_BRIEF_PCT, MIN_BRIEF_PCT, MAX_BRIEF_PCT, PRESETS } from './workspaceState.js'
 
 /*
@@ -96,6 +96,40 @@ export function PaneSwitch({ pane, onChange, briefLabel = 'Guide', briefCount, w
         onClick={() => onChange('workbench')}
       >
         <FlaskConical size={14} aria-hidden="true" /> {workbenchLabel}
+      </button>
+    </div>
+  )
+}
+
+const SMALL_SCREEN_KEY = 'qcb-pw-small-screen-note'
+
+function noteDismissed() {
+  try { return window.localStorage.getItem(SMALL_SCREEN_KEY) === '1' } catch { return false }
+}
+
+/**
+ * Below 900px the page says once that a larger screen is the better place for
+ * this work. CSS decides whether it shows (the same breakpoint as the pane
+ * switch), so nothing here measures the window. Dismissal is kept per browser.
+ */
+export function SmallScreenNote({ kind = 'project' }) {
+  const [hidden, setHidden] = useState(noteDismissed)
+  if (hidden) return null
+  const dismiss = () => {
+    try { window.localStorage.setItem(SMALL_SCREEN_KEY, '1') } catch { /* private mode: hide for this visit */ }
+    setHidden(true)
+  }
+  return (
+    <div className="pw-small-note" role="note">
+      <MonitorSmartphone size={16} aria-hidden="true" />
+      <p>
+        <strong>Best on a laptop or desktop.</strong>{' '}
+        {kind === 'studio'
+          ? 'The studio works by touch, but its charts and tables are easier to read on a larger screen.'
+          : 'The lab works by touch, but writing code on a phone is slow. You can read the guide and use the lab here, then do the code steps on a computer.'}
+      </p>
+      <button type="button" className="pw-small-note-close" onClick={dismiss} aria-label="Dismiss this note">
+        <X size={16} aria-hidden="true" />
       </button>
     </div>
   )

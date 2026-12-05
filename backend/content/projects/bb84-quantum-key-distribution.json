@@ -27,32 +27,32 @@
       "body": "A one-time pad is unbreakable: add a random key to the message, bit by bit, and use each key bit once. The hard part is giving the other person the key without anyone else seeing it. BB84 builds such a key over an open channel. Alice and Bob need two channels: a quantum one that carries single qubits, and an ordinary public one for messages anyone can read. The public channel must be authenticated, meaning each side can check that the messages really come from the other. Without that, Eve could pretend to be Bob to Alice and Alice to Bob, and no physics would catch her. BB84 does not stop Eve listening. It tells Alice and Bob whether she did."
     },
     {
-      "title": "Two bases",
+      "title": "Two bases", "done": "code:1",
       "workbench": "code",
       "body": "The + basis (the Z basis) uses the states |0\\rangle and |1\\rangle. The × basis (the X basis) uses |+\\rangle = (|0\\rangle + |1\\rangle)/\\sqrt{2} and |-\\rangle = (|0\\rangle - |1\\rangle)/\\sqrt{2}, which a Hadamard makes from |0\\rangle and |1\\rangle. To send bit 1 in ×, Alice applies X and then H, giving |-\\rangle. To measure in ×, Bob applies H and then reads 0 or 1. If Bob uses Alice's basis, he reads her bit for sure. If not, he gets each result with probability |\\langle 0|+\\rangle|^2 = \\tfrac{1}{2}, a coin toss. Code step 1 shows both."
     },
     {
-      "title": "Send, then sift",
+      "title": "Send, then sift", "done": "lab:sifted",
       "workbench": "lab",
       "body": "Alice picks a random bit and a random basis for each qubit. Bob picks a random basis for each and measures. Then they announce their bases in public and keep only the positions where the bases matched. This is called sifting. For example, with Alice's bits 1 0 1 1 0 0 1 0 sent in + × × + + × + ×, and Bob measuring in + + × × + × × ×, the bases match at positions 1, 3, 5, 6 and 8, so the sifted key is 1 1 0 0 0. On average half the positions survive. In the Lab, press Send one qubit a few times and watch which rows are kept, then send 1,024."
     },
     {
-      "title": "Eve intercepts",
+      "title": "Eve intercepts", "done": "lab:eve",
       "workbench": "lab",
       "body": "Eve cannot copy a qubit and measure the copy after the bases are announced: the no-cloning theorem says no device can copy an unknown quantum state. So she must measure now and guess the basis, then send Bob a new qubit matching what she read. Take a position that survives sifting. Half the time Eve guessed the same basis as Alice and Bob, and she leaves no trace. The other half she used the wrong basis, so the qubit Bob gets is in the wrong basis and he reads the wrong bit half the time. That makes an error on \\tfrac{1}{2} \\times \\tfrac{1}{2} = \\tfrac{1}{4} of the sifted key. In the Lab, open Eve and noise, set Eve to 100%, and send again."
     },
     {
-      "title": "Check a sample",
+      "title": "Check a sample", "done": "lab:sample",
       "workbench": "lab",
       "body": "Alice and Bob pick a random part of the sifted key, read those bits out in public, and count how many differ. The fraction that differ estimates the quantum bit error rate, or QBER. Every bit read out in public is thrown away, since Eve heard it too. For example, 1,024 qubits leave about 512 sifted bits. Checking 25% of them uses about 128 bits. With Eve on every qubit, about 32 of those 128 differ, a QBER near 25%. With too few checked bits the estimate is unreliable: with 10 checked bits one error moves it by 10%. In the Lab, open Check the key and move the sample slider."
     },
     {
-      "title": "The 11% line",
+      "title": "The 11% line", "done": "lab:line",
       "workbench": "lab",
       "body": "Alice and Bob cannot tell errors caused by noise from errors caused by Eve, so they must assume Eve caused them all. Two steps then turn the kept bits into a secret key. Error correction fixes the wrong bits, and privacy amplification shortens the key until Eve's partial knowledge of it is gone. Each costs about h(Q) of every bit, where Q is the QBER and h(Q) = -Q\\log_2 Q - (1-Q)\\log_2(1-Q) is the binary entropy. What remains is 1 - 2h(Q) of the key. At Q = 5\\%, h = 0.286, so 43% of the key stays secret. At Q \\approx 11\\% nothing does, and Alice and Bob abort. An Eve who intercepts only 30% of qubits causes about 7.5% errors, below the line. Alice and Bob keep a key, and privacy amplification removes what Eve learned. In the Lab, try it with the coach."
     },
     {
-      "title": "Code the whole protocol",
+      "title": "Code the whole protocol", "done": "code:4",
       "workbench": "code",
       "body": "Code steps 2 to 4 run the same protocol with Qiskit. Step 2 sends 200 qubits and sifts them with no Eve: the QBER is 0%. Step 3 adds an intercept-resend Eve and the QBER rises to about 25%. Step 4 runs both, prints keep or abort for each against the 11% line, and draws them as a bar chart."
     }

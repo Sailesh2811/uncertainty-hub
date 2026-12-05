@@ -116,13 +116,13 @@ export const SOURCES = [
   {
     id: 'quantum',
     label: 'Quantum',
-    blurb: 'A simulated qubit register. Each wire is rotated, then measured.',
+    blurb: 'Simulated qubits. Each one goes through a gate and is then measured.',
     honest: true,
   },
   {
     id: 'prng',
     label: 'Seeded PRNG',
-    blurb: 'Software randomness computed from a seed. Looks perfect. Anyone with the seed can replay it.',
+    blurb: 'Ordinary software randomness, worked out from a starting number called a seed. It looks perfect, but anyone with the seed can replay it.',
     honest: false,
   },
   {
@@ -261,22 +261,22 @@ export const EXTRACTORS = [
   {
     id: 'none',
     label: 'Raw',
-    blurb: 'Ship the source bits unchanged. Any bias in them stays.',
+    blurb: 'Use the bits as they are. Any bias in them stays.',
   },
   {
     id: 'vonneumann',
     label: 'Von Neumann',
-    blurb: 'Read bits in pairs: 01 gives 0, 10 gives 1, 00 and 11 are dropped. Unbiased for any fixed bias. Keeps at most a quarter of the bits.',
+    blurb: 'Read bits in pairs: 01 gives 0, 10 gives 1, 00 and 11 are dropped. Fair for any steady bias. Keeps at most a quarter of the bits.',
   },
   {
     id: 'xor',
     label: 'Parity fold',
-    blurb: 'XOR the bits in pairs. Halves the output and shrinks the bias, but only if the bits are independent.',
+    blurb: 'XOR the bits in pairs. Halves the output and shrinks the bias, but only if no bit depends on another.',
   },
   {
     id: 'toeplitz',
     label: 'Toeplitz hash',
-    blurb: 'What real devices use. Hash the stream down to the number of bits its measured min-entropy (the worst-case randomness per bit) can support.',
+    blurb: 'What real devices use. It mixes the bits down to as many as their measured randomness can support.',
   },
 ]
 
@@ -606,10 +606,10 @@ export function rollDice(bits, sides = 6, mode = 'rejection') {
 // ── Certification ────────────────────────────────────────────────────────────
 
 export const GRADES = {
-  gold: { label: 'GOLD', tone: 'gold', blurb: 'Certified. Every test passes on a sample large enough to mean it.' },
-  silver: { label: 'SILVER', tone: 'silver', blurb: 'Statistically sound, but the sample is too small to certify on.' },
-  bronze: { label: 'BRONZE', tone: 'bronze', blurb: 'Usable bits, but an audit would flag the entropy or the balance.' },
-  fail: { label: 'NOT CERTIFIED', tone: 'fail', blurb: 'This would be rejected as a randomness source.' },
+  gold: { label: 'GOLD', tone: 'gold', blurb: 'Every test passes, on enough bits to trust the result.' },
+  silver: { label: 'SILVER', tone: 'silver', blurb: 'Every test passes, but on too few bits to be sure.' },
+  bronze: { label: 'BRONZE', tone: 'bronze', blurb: 'Usable bits, but the randomness or the balance falls short.' },
+  fail: { label: 'NOT CERTIFIED', tone: 'fail', blurb: 'A real device with these results would be rejected.' },
 }
 
 // A p-value below this is a failed test. 0.01 is the NIST SP 800-22 default:
@@ -644,21 +644,21 @@ export function certify({ bits, values, outcomes, coverage }) {
   const tests = [
     {
       id: 'entropy',
-      label: 'Min-entropy (SP 800-90B, most-common-value)',
+      label: 'Randomness per bit (min-entropy)',
       ok: hMin >= floor,
-      detail: `${hMin.toFixed(4)} bits per bit`,
+      detail: `${hMin.toFixed(4)} out of 1`,
       want: `≥ ${floor.toFixed(4)} at ${n} bits`,
     },
     {
       id: 'monobit',
-      label: 'Frequency (monobit)',
+      label: 'Balance (as many 1s as 0s?)',
       ok: mono.p >= ALPHA,
       detail: `${(mono.fraction * 100).toFixed(2)}% ones · p = ${fmtP(mono.p)}`,
       want: `p ≥ ${ALPHA}`,
     },
     {
       id: 'runs',
-      label: 'Runs (does the stream have memory?)',
+      label: 'Runs (do the bits flip as often as a coin?)',
       ok: runs.p !== null && runs.p >= ALPHA,
       detail: runs.note ? runs.note : `${runs.runs} runs · p = ${fmtP(runs.p)}`,
       want: `p ≥ ${ALPHA}`,
@@ -666,7 +666,7 @@ export function certify({ bits, values, outcomes, coverage }) {
     },
     {
       id: 'serial',
-      label: 'Lag-1 correlation',
+      label: 'Neighbours (does a bit follow the one before it?)',
       ok: serial.p === null || serial.p >= ALPHA,
       detail: serial.p === null ? 'needs ≥ 32 bits' : `r = ${serial.r >= 0 ? '+' : ''}${serial.r.toFixed(4)} · p = ${fmtP(serial.p)}`,
       want: `p ≥ ${ALPHA}`,
@@ -674,7 +674,7 @@ export function certify({ bits, values, outcomes, coverage }) {
     },
     {
       id: 'uniform',
-      label: `Uniformity across ${outcomes} values`,
+      label: `Even spread across ${outcomes} numbers`,
       ok: chi.df === 0 || chi.p >= ALPHA,
       detail: chi.df === 0 ? 'only one possible value, so nothing to test' : `reduced χ² = ${chi.reduced.toFixed(3)} · p = ${fmtP(chi.p)}`,
       want: `p ≥ ${ALPHA}`,
@@ -745,19 +745,19 @@ export const DEVICE_PRESETS = [
   {
     id: 'perfect',
     label: 'Textbook device',
-    blurb: 'Perfect rotation, perfect detector, enough shots to certify. Start here.',
+    blurb: 'Perfect gate, perfect detector, enough shots for GOLD. Start here.',
     source: 'quantum', qubits: 3, theta: FAIR_THETA, relax: 0, extractor: 'none', shots: 1408,
   },
   {
     id: 'drifted',
-    label: 'Drifted rotation',
-    blurb: 'The gate runs RY(70°) instead of H. You can fix this by recalibrating.',
+    label: 'Gate off target',
+    blurb: 'The gate turns 70° instead of 90°. You can fix this by setting the angle back.',
     source: 'quantum', qubits: 3, theta: (70 * Math.PI) / 180, relax: 0, extractor: 'none', shots: 1408,
   },
   {
     id: 'lossy',
-    label: 'Lossy detector',
-    blurb: 'Calibration is perfect but the bits are still biased. Only an extractor fixes this.',
+    label: 'Faulty detector',
+    blurb: 'The gate is perfect, but the bits still lean toward 0. Only an extractor fixes this.',
     source: 'quantum', qubits: 3, theta: FAIR_THETA, relax: 0.18, extractor: 'none', shots: 2560,
   },
   {

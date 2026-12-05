@@ -25,42 +25,42 @@
   ],
   "steps": [
     {
-      "title": "Factoring is a detour through order finding",
+      "title": "Factoring is a detour through order finding", "done": "lab:bases",
       "workbench": "lab",
       "body": "Pick a base a with \\gcd(a, N) = 1. The powers a^0, a^1, a^2, \\ldots \\bmod N cannot go on forever without repeating, because there are only N possible values, and once a value repeats the whole sequence does. The order r is the smallest r \\geq 1 with a^r \\equiv 1. For N = 15 and a = 7 the sequence is 1, 7, 4, 13, 1, 7, 4, 13, so r = 4. Open the Target module, click through the bases, and watch the shaded block in the sequence chart change width: that width is r, and it is the only thing the quantum computer is asked for."
     },
     {
-      "title": "Why an even order splits N, and when it does not",
+      "title": "Why an even order splits N, and when it does not", "done": "lab:dud",
       "workbench": "lab",
       "body": "Suppose r is even. Then a^{r} - 1 \\equiv 0, and a^r - 1 = (a^{r/2} - 1)(a^{r/2} + 1), so N divides that product. Write h = a^{r/2} \\bmod N. Neither factor alone is divisible by N: the first is not, because r is the smallest exponent giving 1; the second fails only when h = N - 1. So whenever h \\neq N - 1, the primes of N are split between the two brackets and \\gcd(h - 1, N) picks one of them out. With a = 7 and N = 15: h = 7^2 = 49 \\equiv 4, and \\gcd(3, 15) = 3, \\gcd(5, 15) = 5. Two things go wrong, both common. An odd r leaves nothing to halve. And h = N - 1 makes both greatest common divisors trivial. Of the seven bases below 15, six work and one does not, and of the eleven below 21 only six do. The Target module labels each one."
     },
     {
-      "title": "The register, and the comb hiding inside it",
+      "title": "The register, and the comb hiding inside it", "done": "code:2",
       "workbench": "code",
       "body": "Put n counting qubits into an even superposition over every exponent x from 0 to 2^n - 1, and hold a work register at 1. Then run the ladder: counting qubit j controls multiplication by a^{2^j} \\bmod N. Because the exponent is reduced first, that is n controlled multiplications and not 2^n of them, which is the whole reason the algorithm is fast. The register now holds \\frac{1}{\\sqrt{2^n}} \\sum_x |x\\rangle |a^x \\bmod N\\rangle. Imagine measuring the work register and seeing some value y. Every x with a^x = y survives, and those x are spaced exactly r apart: the counting register collapses to a comb. You never have to do that measurement, but it is the clearest way to see what the entanglement bought."
     },
     {
-      "title": "The transform, and where the peaks land",
+      "title": "The transform, and where the peaks land", "done": "lab:shot",
       "workbench": "lab",
       "body": "An inverse quantum Fourier transform on the counting register turns spacing into position. Summing the geometric series in each residue class gives the exact distribution P(k) = \\frac{1}{4^n} \\sum_c \\left( \\frac{\\sin(L_c \\theta / 2)}{\\sin(\\theta / 2)} \\right)^2 with \\theta = 2\\pi r k / 2^n, where L_c counts the exponents below 2^n congruent to c \\bmod r. When r divides 2^n this is r perfect spikes at the multiples of 2^n / r and nothing anywhere else. For N = 15, a = 7 and n = 8 that is k = 0, 64, 128, 192, each with probability exactly 1 in 4. When r does not divide 2^n, as for the order 6 of base 2 mod 21, a peak that belongs at 42.67 spreads over its neighbours instead. Note what the comb told you: the offset of the first tooth is random, and the transform does not care, because shifting a comb changes only the phase of its transform and not the size."
     },
     {
-      "title": "One integer, one candidate period",
+      "title": "One integer, one candidate period", "done": "code:4",
       "workbench": "code",
       "body": "The register hands you a single integer k. What you want is r, and what you know is that k / 2^n sits near s / r for some unknown s. Continued fractions find the fraction with the smallest denominator near a given number, so expand k / 2^n and take the denominators in turn: the first one below N with a^q \\equiv 1 is your period. For k = 192 and n = 8, the expansion of 3/4 gives denominators 1, 1, 4, and 7^4 = 1 \\bmod 15, so r = 4. For k = 128 it gives 2, and 7^2 = 4, which is not 1, so that shot carries nothing at all. Neither does k = 0, which every run produces a quarter of the time. Open Order finding, take a few shots, and read the expansion table: it shows every convergent and marks the one that passed."
     },
     {
-      "title": "The honest success rate, and why this is a loop",
+      "title": "The honest success rate, and why this is a loop", "done": "lab:factors",
       "workbench": "lab",
       "body": "Two of the four peaks for N = 15 with a = 7 carry a usable denominator, so one shot returns the period exactly half the time. Averaged over every base of 15, including the one that cannot work at all, it takes about 2.3 shots to reach factors; for 21 it is about 4.8. There is a tempting way to make those numbers look better: after the expansion, try 2q, 3q and so on until one satisfies a^r \\equiv 1. That does raise every rate to 100%, and it is a fraud, because a search over multiples up to N is a classical hunt for the order and works just as well on k = 0, which is the outcome that carries no information. This lab refuses it, which is why the numbers here are lower than the ones you will see elsewhere, and why the Run the loop button reports how many shots it really took."
     },
     {
-      "title": "What the circuit costs, and the gates you may not delete",
+      "title": "What the circuit costs, and the gates you may not delete", "done": "code:5",
       "workbench": "code",
       "body": "Hand a compiler a modular multiplication as a matrix and it synthesises a general unitary, which needs about \\frac{4^{m+1}}{4} two-qubit gates for an m-qubit work register. For N = 15 that is 252 per multiplier and 540 gates in total once Qiskit has transpiled it. Now look at the ladder: for a = 7, a^{2^j} = 1 for every j \\geq 2, because the order 4 divides those powers of two. Six of the eight controlled multipliers are the identity and can be deleted, which is exactly why every demonstration of factoring 15 is small enough to run. You may only delete them if you know r, and r is the thing you are looking for. Factor 21 instead, where the order 6 is divisible by no power of two, and every multiplier survives: 8100 gates, fifteen times as many."
     },
     {
-      "title": "Which half the noise breaks, and the threat to RSA",
+      "title": "Which half the noise breaks, and the threat to RSA", "done": "lab:noisy",
       "workbench": "lab",
       "body": "The two halves of the circuit fail differently. An error inside the ladder scrambles the work register, moving it into some other orbit. The peaks do not move at all, because the transform of a comb depends on the spacing of its teeth and not on where the first tooth sits, and for 15 with a = 7 three quarters of the residues still have an orbit of length 4. An error inside the inverse QFT acts on the counting register itself, and that is what blurs the peaks. An Aer run confirms both. At 1% per two-qubit gate and six counting qubits, errors placed only on the work register leave every single shot on a peak, while the same errors everywhere take that to 80%. The ladder errors still cost something: the period comes back 39% of the time instead of 50%, because a quarter of the residues sit in orbits of length 1. The RSA claim follows from arithmetic, not from any machine that exists. A 2048-bit key needs thousands of logical qubits and billions of Toffoli gates, which means a fault-tolerant machine, and the migration to post-quantum cryptography is happening now because data recorded today can be decrypted whenever that machine arrives."
     }

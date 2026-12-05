@@ -114,7 +114,7 @@ export default function OverheadLab({ budgetMs = 30 }) {
     <div className="qrng-lab ftq-lab">
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Scale size={14} /> Overhead lab</span>
+          <span className="qrng-console-name"><Scale size={14} /> How many qubits does it save?</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {code.label}</span>
             <span className={`qrng-lamp is-${lamp.tone}`}><span className="qrng-lamp-dot" /> {lamp.label}</span>
@@ -127,7 +127,7 @@ export default function OverheadLab({ budgetMs = 30 }) {
         </p>
         <div className="qrng-screen">
           <div className="qrng-readout">
-            <span className="qrng-screen-label">Saving, like for like</span>
+            <span className="qrng-screen-label">Qubits saved, counted the same way on both sides</span>
             <span className="qrng-readout-value">{ov.saving.toFixed(1)}×</span>
             <span className="qrng-readout-meta">
               <span className="mc-meta-line">{ov.bb} qubits ({code.n} data + {code.n} check) for {code.k} logical</span>
@@ -205,7 +205,7 @@ export default function OverheadLab({ budgetMs = 30 }) {
               </div>
               <div className="jss-scroll" tabIndex={0} role="region" aria-label="Qubit budget table">
                 <table className="mc-sweep ftq-table">
-                  <thead><tr><th></th><th>units</th><th>logical qubits</th><th>qubits used</th></tr></thead>
+                  <thead><tr><th></th><th>blocks or patches</th><th>logical qubits</th><th>physical qubits used</th></tr></thead>
                   <tbody>
                     <tr><td>{code.short} blocks of {blockQubits(code)}</td><td>{split.blocks}</td><td>{split.bbLogical}</td><td>{split.bbUsed.toLocaleString()}</td></tr>
                     <tr><td>surface patches of {surfacePatch(dSurface)}</td><td>{split.patches}</td><td>{split.surfaceLogical}</td><td>{split.surfaceUsed.toLocaleString()}</td></tr>
@@ -223,7 +223,7 @@ export default function OverheadLab({ budgetMs = 30 }) {
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title"><Timer size={13} /> Three decoders, same errors</span>
-                <span className="qrng-stage-note">Time is measured in this browser, BP plus each OSD step.</span>
+                <span className="qrng-stage-note">Time is measured in this browser: belief propagation plus each extra OSD step.</span>
               </header>
               <div className="ftq-sweep-grid">
                 <label className="ftq-field">
@@ -231,13 +231,13 @@ export default function OverheadLab({ budgetMs = 30 }) {
                   <input type="range" min="0.01" max="0.1" step="0.005" value={p} disabled={running} onChange={(e) => change(setP)(Number(e.target.value))} aria-valuetext={`${pct(p, 1)} physical error rate`} />
                 </label>
                 <div className="ftq-field">
-                  <span className="ftq-field-label">Noise</span>
+                  <span className="ftq-field-label">Kind of error</span>
                   <div className="bell-gate-row" role="group" aria-label="Noise">
                     {Object.entries(NOISE).map(([id, nm]) => <button key={id} type="button" className={`qaoa-pill${model === id ? ' is-on' : ''}`} aria-pressed={model === id} disabled={running} onClick={() => change(setModel)(id)}>{nm.label}</button>)}
                   </div>
                 </div>
                 <div className="ftq-field">
-                  <span className="ftq-field-label">OSD-CS depth λ</span>
+                  <span className="ftq-field-label">Extra search depth λ (OSD-CS)</span>
                   <div className="bell-gate-row" role="group" aria-label="OSD-CS depth lambda">
                     {LAMBDAS.map((v) => <button key={v} type="button" className={`qaoa-pill${lambda === v ? ' is-on' : ''}`} aria-pressed={lambda === v} disabled={running} onClick={() => change(setLambda)(v)}>{v}</button>)}
                   </div>
@@ -249,14 +249,14 @@ export default function OverheadLab({ budgetMs = 30 }) {
                   </div>
                 </div>
                 <label className="ftq-field">
-                  <span className="ftq-field-label">Seed</span>
+                  <span className="ftq-field-label">Random seed</span>
                   <span className="ftq-seed"><input type="number" min="1" value={seed} aria-label="Seed" disabled={running} onChange={(e) => change(setSeed)(Math.max(1, Math.floor(Number(e.target.value) || 1)))} /></span>
                 </label>
               </div>
               {rows.length ? (
                 <div className="jss-scroll" tabIndex={0} role="region" aria-label="Decoder comparison table">
                   <table className="mc-sweep ftq-table qldpc-cost">
-                    <thead><tr><th>decoder</th><th>block error</th><th>failures</th><th>µs per shot</th></tr></thead>
+                    <thead><tr><th>decoder</th><th>block error rate</th><th>failures</th><th>µs per shot</th></tr></thead>
                     <tbody>
                       {rows.map((r) => (
                         <tr key={r.d}>

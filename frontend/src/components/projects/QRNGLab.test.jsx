@@ -66,9 +66,9 @@ async function openModule(name) {
 describe('QRNGLab', () => {
   it('shows the console and the module tabs before anything is measured', () => {
     render(<QRNGLab />)
-    expect(screen.getByText(/Entropy source/)).toBeTruthy()
+    expect(screen.getByText(/Source of the bits/)).toBeTruthy()
     expect(screen.getByRole('tab', { name: /Extractor/ })).toBeTruthy()
-    expect(screen.getByText(/Press Run/)).toBeTruthy()
+    expect(screen.getByText(/Press Run to measure/)).toBeTruthy()
     expect(screen.getByText(/No shots yet/)).toBeTruthy()
   })
 
@@ -85,12 +85,12 @@ describe('QRNGLab', () => {
   it('throws the results away when the build changes underneath them', async () => {
     render(<QRNGLab />)
     await runOnce()
-    expect(screen.queryByText(/Recent outputs/)).toBeTruthy()
+    expect(screen.queryByText(/Latest numbers/)).toBeTruthy()
 
     // Turning a wire off makes the device a different device.
     await openModule('Hardware')
     await act(async () => { fireEvent.click(screen.getAllByTitle(/fair coin/)[0]) })
-    expect(screen.queryByText(/Recent outputs/)).toBeNull()
+    expect(screen.queryByText(/Latest numbers/)).toBeNull()
   })
 
   it('survives a register with every gate switched off', async () => {
@@ -128,12 +128,12 @@ describe('QRNGLab', () => {
   it('can be dragged off calibration and put back on it', async () => {
     render(<QRNGLab />)
     await openModule('Hardware')
-    const slider = screen.getByRole('slider', { name: /Rotation calibration/i })
+    const slider = screen.getByRole('slider', { name: /Gate angle/i })
     expect(screen.getAllByTitle(/fair coin/).length).toBeGreaterThan(0)
 
     fireEvent.change(slider, { target: { value: '70' } })
     expect(screen.queryAllByTitle(/fair coin/)).toHaveLength(0)
-    expect(screen.getAllByTitle(/miscalibrated/).length).toBeGreaterThan(0)
+    expect(screen.getAllByTitle(/the angle is off/).length).toBeGreaterThan(0)
 
     fireEvent.change(slider, { target: { value: '90' } })
     expect(screen.getAllByTitle(/fair coin/).length).toBeGreaterThan(0)
@@ -142,11 +142,11 @@ describe('QRNGLab', () => {
   it('offers a one-click way back to a perfect Hadamard', async () => {
     render(<QRNGLab />)
     await openModule('Hardware')
-    expect(screen.queryByText(/Snap back to 90/)).toBeNull()
-    fireEvent.change(screen.getByRole('slider', { name: /Rotation calibration/i }), {
+    expect(screen.queryByText(/Set back to 90/)).toBeNull()
+    fireEvent.change(screen.getByRole('slider', { name: /Gate angle/i }), {
       target: { value: '55' },
     })
-    fireEvent.click(screen.getByText(/Snap back to 90/))
+    fireEvent.click(screen.getByText(/Set back to 90/))
     expect(screen.getAllByTitle(/fair coin/).length).toBeGreaterThan(0)
   })
 
@@ -172,12 +172,12 @@ describe('QRNGLab', () => {
 
   it('walks the modules in order with Back and Next', async () => {
     render(<QRNGLab />)
-    expect(screen.getByText(/Entropy source/)).toBeTruthy()
+    expect(screen.getByText(/Source of the bits/)).toBeTruthy()
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: /^Hardware/ })) })
-    expect(screen.getByText(/Register and hardware/)).toBeTruthy()
-    expect(screen.queryByText(/Entropy source/)).toBeNull()
+    expect(screen.getByText(/Qubits and hardware/)).toBeTruthy()
+    expect(screen.queryByText(/Source of the bits/)).toBeNull()
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: /^Source/ })) })
-    expect(screen.getByText(/Entropy source/)).toBeTruthy()
+    expect(screen.getByText(/Source of the bits/)).toBeTruthy()
   })
 
   it('names one next action, and the action does what it says', async () => {
@@ -189,8 +189,8 @@ describe('QRNGLab', () => {
     await openModule('Hardware')
     await act(async () => { fireEvent.click(screen.getAllByTitle(/fair coin/)[0]) })
     await runOnce()
-    await waitFor(() => expect(screen.getByText(/Wire every qubit/)).toBeTruthy())
-    await act(async () => { fireEvent.click(screen.getByText(/Wire every qubit/)) })
+    await waitFor(() => expect(screen.getByText(/Switch every gate on/)).toBeTruthy())
+    await act(async () => { fireEvent.click(screen.getByText(/Switch every gate on/)) })
     expect(screen.getAllByTitle(/fair coin/)).toHaveLength(3)
   })
 

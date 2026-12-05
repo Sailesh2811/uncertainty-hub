@@ -9,6 +9,7 @@ import {
   classicalVerdict, randomGuessError, constantTable, linearTable,
 } from '../../lib/quantum/oracles.js'
 import { railKeyDown } from './labRail.js'
+import { useLabTasks } from './labTasks.js'
 
 // Interactive instrument for the Deutsch–Jozsa / Bernstein–Vazirani project.
 //
@@ -132,17 +133,17 @@ export default function OracleLab() {
   const coach = useMemo(() => {
     if (stage === 'oracle') {
       if (hidden) {
-        return { text: 'This oracle is hidden, as a real black box would be. You can only learn about it by calling it. Test it with one quantum query.', jump: 'query' }
+        return { text: 'This oracle is hidden, like a sealed box. You can only learn about it by calling it. Test it with one quantum query.', jump: 'query' }
       }
       if (kind === 'neither') {
         return {
-          text: `f gives 1 for ${ones} of the ${N} inputs, so it is neither constant nor balanced. Deutsch-Jozsa is only promised to work on those two kinds.`,
+          text: `f gives 1 for ${ones} of the ${N} inputs, so it is neither constant nor balanced. Deutsch-Jozsa only works for certain on those two kinds.`,
           cta: { label: 'Make it balanced', do: 'balanced' },
         }
       }
       const other = kind === 'constant' ? 'balanced' : 'constant'
       return {
-        text: `f is ${kind}. In the display, every input with f(x) = 1 now has a negative amplitude, and the output qubit did not change. The oracle wrote its answer into signs. That is phase kickback.${built[other] ? '' : ` Click some outputs in the table, or pick a preset, to build a ${other} function too.`}`,
+        text: `f is ${kind}. In the chart, every input with f(x) = 1 now has a negative amplitude, and the output qubit did not change. The oracle wrote its answer into the signs. This is called phase kickback.${built[other] ? '' : ` Click some outputs in the table, or pick a preset, to build a ${other} function too.`}`,
         jump: 'query',
       }
     }
@@ -161,7 +162,7 @@ export default function OracleLab() {
       }
       if (kind === 'neither') {
         return {
-          text: `For this f the chance of all zeros is ${pct(probs[0])}: not 100% and not 0%, so one shot cannot settle anything. The circuit gives a sure answer only when f is promised to be constant or balanced.`,
+          text: `For this f the chance of all zeros is ${pct(probs[0])}. That is neither 100% nor 0%, so one shot cannot settle anything. The circuit gives a sure answer only when f is constant or balanced.`,
           cta: counts ? { label: 'Make it balanced', do: 'balanced' } : { label: `Run ${SHOTS.toLocaleString()} shots`, do: 'many' },
         }
       }
@@ -169,7 +170,7 @@ export default function OracleLab() {
         return { text: 'Press Run 1 query to read an answer from one call.', cta: { label: 'Run 1 query', do: 'once' } }
       }
       const intro = kind === 'constant'
-        ? `All zeros, and it would be every time: a constant f sends the register back to ${toBits(0, n)} with certainty. One call decided it.`
+        ? `All zeros, and it would be every time: a constant f always sends the input qubits back to ${toBits(0, n)}. One call decided it.`
         : lin
           ? `Measured ${shotBits}, not all zeros, so f is balanced. This f is also s·x with s = ${shotBits}, so Bernstein-Vazirani read the whole secret from the same single call.`
           : `Measured ${shotBits}, not all zeros, so f is balanced. A balanced f can never give all zeros: at ${toBits(0, n)} the plus and minus signs cancel exactly.`
@@ -181,7 +182,7 @@ export default function OracleLab() {
 
     if (bvBlocked) {
       return {
-        text: 'Bernstein-Vazirani promises that f(x) = s·x for some secret s. This f is not of that form, so there is no secret to find.',
+        text: 'Bernstein-Vazirani needs f(x) = s·x for some secret s. This f does not have that form, so there is no secret to find.',
         cta: { label: 'Use the parity function', do: 'parity' },
       }
     }
@@ -190,7 +191,7 @@ export default function OracleLab() {
         return { text: `To learn s, ask for f at the ${n} input${n === 1 ? '' : 's'} with a single 1 bit (${plan.map((x) => toBits(x, n)).join(', ')}). Each answer is one bit of s. Press Query next input.` }
       }
       return {
-        text: `${n} queries, one per bit, found s = ${classical.answer}. The quantum circuit read all ${n} bits from one call. This gap holds even for a program that may guess: each classical answer is one bit, and s has ${n}.`,
+        text: `${n} queries, one per bit, found s = ${classical.answer}. The quantum circuit read all ${n} bits from one call. Guessing does not close this gap: each classical answer is one bit, and s has ${n}.`,
         ...(classicalDone.dj ? {} : { cta: { label: 'Ask constant or balanced instead', do: 'dj' } }),
       }
     }
@@ -200,7 +201,7 @@ export default function OracleLab() {
       }
     }
     const guess = n >= 3
-      ? ` A program allowed to be wrong sometimes could ask ${guessK} random inputs and guess "constant" if they agree. For a balanced f it would be wrong ${pct(randomGuessError(n, guessK))} of the time. So Deutsch-Jozsa's big gap is about being certain.`
+      ? ` A program that may be wrong now and then could ask ${guessK} random inputs and guess "constant" if they agree. For a balanced f it would be wrong ${pct(randomGuessError(n, guessK))} of the time. So the big gap in Deutsch-Jozsa is about being certain.`
       : ''
     const tail = `Certain after ${asked} ${asked === 1 ? 'query' : 'queries'}: ${classical.answer}. The quantum circuit used one.${guess}`
     if (hidden) return { text: `${tail} Reveal the oracle to check.`, cta: { label: 'Reveal the oracle', do: 'reveal' } }
@@ -225,6 +226,13 @@ export default function OracleLab() {
     query: !!(queried.constant && queried.balanced && mysterySolved),
     classical: !!(classicalDone.dj && classicalDone.bv),
   }
+
+  // What the guide's lab steps wait for (the brief's "done": "lab:...").
+  useLabTasks({
+    kickback: stageDone.oracle,
+    queried: !!(queried.constant && queried.balanced),
+    classical: stageDone.classical,
+  })
   const stageIdx = STAGES.findIndex((s) => s.id === stage)
 
   const lamp = hidden
@@ -239,7 +247,7 @@ export default function OracleLab() {
       {/* ── Console ── */}
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Binary size={14} /> Oracle bench</span>
+          <span className="qrng-console-name"><Binary size={14} /> Hidden function</span>
           <span className="qrng-lamps">
             <span className={`qrng-lamp is-${lamp.tone}`} role="status">
               <span className="qrng-lamp-dot" /> {lamp.label}
@@ -251,7 +259,7 @@ export default function OracleLab() {
           <Target size={14} />
           <span>
             <strong>Goal:</strong> learn something about a hidden function f with <strong>one</strong> call
-            to it, and count how many calls a classical program needs for the same answer.
+            to it. Then count how many calls a classical (ordinary) program needs for the same answer.
           </span>
         </p>
 
@@ -267,10 +275,10 @@ export default function OracleLab() {
             </div>
             <div className="oracle-display">
               <div className="qrng-hist-head">
-                <span className="qrng-screen-label">Input amplitudes after the oracle</span>
+                <span className="qrng-screen-label">Amplitude of each input after the oracle</span>
               </div>
               {hidden ? (
-                <p className="oracle-hidden-note"><EyeOff size={14} /> Hidden. A state cannot be read off directly; only a measurement tells you anything.</p>
+                <p className="oracle-hidden-note"><EyeOff size={14} /> Hidden. You cannot look at a quantum state directly. Only a measurement tells you anything.</p>
               ) : (
                 <>
                   <div className="grover-plot" style={{ '--_cols': N }} role="img" aria-label="Signed amplitude of each input after the oracle">
@@ -288,8 +296,8 @@ export default function OracleLab() {
                 </>
               )}
               <span className="qrng-screen-hint">
-                Each input starts at +1/√{N}. The oracle multiplies it by −1 wherever f(x) = 1.
-                The output qubit, prepared in |−⟩, is left exactly as it was.
+                Every input starts at +1/√{N}. Where f(x) = 1, the oracle flips the bar below the
+                line (a minus sign). The output qubit, set to |−⟩ beforehand, ends as it started.
               </span>
             </div>
           </div>
@@ -307,7 +315,7 @@ export default function OracleLab() {
             </div>
             <div className="oracle-display">
               <div className="qrng-hist-head">
-                <span className="qrng-screen-label">{hidden ? 'Outcome chances (hidden)' : 'Chance of each outcome'}</span>
+                <span className="qrng-screen-label">{hidden ? 'Results so far (the chances are hidden)' : 'Chance of each result'}</span>
               </div>
               <div className={`qrng-bars oracle-outcomes${many ? ' is-many' : ''}`} style={{ '--_bars': N }}>
                 {probs.map((p, y) => {
@@ -320,7 +328,8 @@ export default function OracleLab() {
                       title={`${toBits(y, n)}: ${hidden ? '?' : pct(p)}${counts ? `, ${c} of ${SHOTS} shots` : ''}`}
                     >
                       <div className="qrng-bar-track">
-                        <div className="qrng-bar-fill" style={{ height: `${shown * 100}%` }} />
+                        {!many && shown > 0 && <span className="qrng-bar-count">{(shown * 100).toFixed(shown === 1 ? 0 : 1)}%</span>}
+                        <div className="qrng-bar-fill" style={{ height: `${(shown / 1.2) * 100}%` }} />
                       </div>
                       <span className="qrng-bar-label">{toBits(y, n)}</span>
                     </div>
@@ -329,7 +338,7 @@ export default function OracleLab() {
               </div>
               <span className="qrng-screen-hint">
                 {counts ? `${SHOTS.toLocaleString()} shots: ${counts[0]} gave all zeros. ` : ''}
-                The circled bar is the last single query. Constant f: all zeros every time. Balanced f: never all zeros.
+                The outlined label marks your last single query. A constant f gives all zeros every time. A balanced f never does.
               </span>
             </div>
           </div>
@@ -347,7 +356,7 @@ export default function OracleLab() {
             </div>
             <div className="oracle-display">
               <div className="qrng-hist-head">
-                <span className="qrng-screen-label">What the program has seen</span>
+                <span className="qrng-screen-label">What the classical program has seen</span>
               </div>
               <div className={`oracle-table is-compact${many ? ' is-many' : ''}`}>
                 {table.map((_, x) => {
@@ -503,10 +512,12 @@ export default function OracleLab() {
               )}
               <p className="qrng-fault-hint">
                 <strong>Constant:</strong> the same output for every input. <strong>Balanced:</strong> 1 for
-                exactly half the inputs. Deutsch-Jozsa is promised f is one of these two.{' '}
-                <strong>Bernstein-Vazirani</strong> is promised f(x) = s·x: multiply the bits of x and a
-                secret string s in pairs, add them up, and keep only whether the total is odd.
-                Such an f is balanced unless s is all zeros.
+                exactly half the inputs. Deutsch-Jozsa is told in advance that f is one of these two.
+              </p>
+              <p className="qrng-fault-hint">
+                <strong>Bernstein-Vazirani</strong> is told that f(x) = s·x. To work that out, multiply
+                the bits of x and a secret string s in pairs and add them up. f is 1 if the total is
+                odd and 0 if it is even. Such an f is balanced unless s is all zeros.
               </p>
             </section>
           )}
@@ -515,7 +526,7 @@ export default function OracleLab() {
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">The circuit</span>
-                <span className="qrng-stage-note">The same circuit answers both questions. Only the reading changes.</span>
+                <span className="qrng-stage-note">The same circuit answers both questions. Only how you read the result changes.</span>
               </header>
               <div className="oracle-circuit-scroll">
                 <div className="oracle-circuit" style={{ '--_rows': n + 1 }} role="img" aria-label={`Circuit on ${n} input qubits and one output qubit`}>
@@ -543,14 +554,15 @@ export default function OracleLab() {
                 <li><strong>H on every input</strong> gives all {N} inputs the same amplitude, 1/√{N}.</li>
                 <li><strong>One call to the oracle</strong> flips the sign of each input where f(x) = 1 (phase kickback).</li>
                 <li>
-                  <strong>H on every input again</strong> makes the signs interfere. The amplitude of
-                  all zeros becomes the average of the {N} signs: 1 or −1 if f is constant, 0 if it is
-                  balanced. For f = s·x, every amplitude cancels except the one at s.
+                  <strong>H on every input again</strong> makes the signs add up or cancel
+                  (interference). The amplitude of all zeros becomes the average of the {N} signs:
+                  1 or −1 if f is constant, 0 if it is balanced. For f = s·x, every amplitude
+                  cancels except the one at s.
                 </li>
               </ol>
               <p className="qrng-alpha-note">
                 The oracle is called once, on a superposition. That is not the same as reading all {N}{' '}
-                values of f: a measurement returns just {n} bits, and here those bits answer one
+                values of f. A measurement returns just {n} bits, and here those bits answer one
                 question about f, not its whole table.
               </p>
             </section>
@@ -565,24 +577,24 @@ export default function OracleLab() {
               <div className="qrng-source-grid">
                 <button type="button" className={`qrng-source${question === 'dj' ? ' is-on' : ''}`} aria-pressed={question === 'dj'} onClick={() => changeQuestion('dj')}>
                   <span className="qrng-source-title"><Cpu size={14} /> Constant or balanced?</span>
-                  <span className="qrng-source-blurb">Deutsch-Jozsa. Worst case {half + 1} queries to be certain; quantum needs 1.</span>
+                  <span className="qrng-source-blurb">Deutsch-Jozsa. Up to {half + 1} queries to be certain. The quantum circuit needs 1.</span>
                 </button>
                 <button type="button" className={`qrng-source${question === 'bv' ? ' is-on' : ''}`} aria-pressed={question === 'bv'} onClick={() => changeQuestion('bv')}>
                   <span className="qrng-source-title"><Cpu size={14} /> What is s?</span>
-                  <span className="qrng-source-blurb">Bernstein-Vazirani. Always {n} queries, one per bit; quantum needs 1.</span>
+                  <span className="qrng-source-blurb">Bernstein-Vazirani. Always {n} queries, one per bit. The quantum circuit needs 1.</span>
                 </button>
               </div>
               <div className="grover-table-wrap" tabIndex={0} role="region" aria-label="Queries needed by input size, scrolls sideways">
                 <table className="grover-table">
                   <thead>
-                    <tr><th scope="col">Inputs n</th><th scope="col">Constant, certain</th><th scope="col">Guess, {guessK} random</th><th scope="col">Find s</th><th scope="col">Quantum</th></tr>
+                    <tr><th scope="col">Input bits n</th><th scope="col">To be certain</th><th scope="col">Guessing from {guessK}</th><th scope="col">To find s</th><th scope="col">Quantum</th></tr>
                   </thead>
                   <tbody>
                     {Array.from({ length: MAX_INPUTS - MIN_INPUTS + 1 }, (_, i) => MIN_INPUTS + i).map((m) => (
                       <tr key={m} className={m === n ? 'is-current' : undefined}>
                         <td>{m}</td>
                         <td>{2 ** (m - 1) + 1}</td>
-                        <td>{m >= 3 ? `wrong ≤ ${pct(randomGuessError(m, Math.min(4, 2 ** (m - 1))))}` : 'n/a'}</td>
+                        <td>{m >= 3 ? `wrong ≤ ${pct(randomGuessError(m, Math.min(4, 2 ** (m - 1))))}` : '·'}</td>
                         <td>{m}</td>
                         <td>1</td>
                       </tr>
@@ -591,10 +603,11 @@ export default function OracleLab() {
                 </table>
               </div>
               <p className="qrng-alpha-note">
-                For n = 50 a certain classical answer to Deutsch-Jozsa can need over 10¹⁴ queries, and
-                the quantum circuit still needs one. But a few random queries give the right answer
-                almost always, so the famous gap is against programs that must be certain.
-                Bernstein-Vazirani’s gap, n queries against 1, survives guessing.
+                For n = 50 a classical program that must be certain can need over 10¹⁴ queries for
+                Deutsch-Jozsa, and the quantum circuit still needs one. But a few random queries
+                give the right answer almost always. So the famous gap only holds against programs
+                that must be certain. The gap in Bernstein-Vazirani, n queries against 1, holds
+                even with guessing.
               </p>
             </section>
           )}

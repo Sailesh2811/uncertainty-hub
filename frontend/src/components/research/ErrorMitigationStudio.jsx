@@ -238,7 +238,7 @@ export default function ErrorMitigationStudio({ scale = 1, budgetMs = 30 }) {
     <div className="qrng-lab ftq-lab">
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Gauge size={14} /> Mitigation bench</span>
+          <span className="qrng-console-name"><Gauge size={14} /> Can the noise be corrected?</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> n = {shown.n}, {ERRORS[shown.error].label}{shown.learn !== 'exact' ? `, model ${LEARN[shown.learn].label.toLowerCase()}` : ''}{shown.eps ? `, coherent ε ${shown.eps}` : ''}</span>
             <span className={`qrng-lamp is-${lamp.tone}`}><span className="qrng-lamp-dot" /> {lamp.label}</span>
@@ -248,12 +248,12 @@ export default function ErrorMitigationStudio({ scale = 1, budgetMs = 30 }) {
 
         <p className="qrng-mission">
           <Target size={14} />
-          <span><strong>Question:</strong> do ZNE and PEC recover the exact value of a noisy Trotter circuit, at what shot cost, and what breaks them?</span>
+          <span><strong>Question:</strong> two methods correct a noisy result after the fact: ZNE (run with more noise, then extrapolate back to none) and PEC (cancel the noise on average). Do they recover the exact value, at what cost in shots, and what breaks them?</span>
         </p>
 
         <div className="qrng-screen">
           <div className="qrng-readout">
-            <span className="qrng-screen-label">Mean |error|, best mitigation</span>
+            <span className="qrng-screen-label">Average error of the best method</span>
             <span className="qrng-readout-value">{best ? score[best].absErr.toFixed(3) : '·'}</span>
             <span className="qrng-readout-meta">
               {best ? ORDER.map((m) => score[m] && (
@@ -264,7 +264,7 @@ export default function ErrorMitigationStudio({ scale = 1, budgetMs = 30 }) {
             </span>
           </div>
           <div className="ftq-display">
-            <span className="qrng-screen-label">Magnetization Mz, 1σ bars</span>
+            <span className="qrng-screen-label">Magnetization Mz: exact, raw and corrected (bars are 1σ)</span>
             <MzChart points={points} config={shown} />
             <span className="qrng-screen-hint ftq-model-line">
               Ring of {shown.n}, RZZ(−π/2) · Pauli-Lindblad noise {(shown.p2 * 100).toFixed(1)}% per RZZ, trajectories · ZNE gains {KIM_GAINS.join(', ')} by amplification · model × {shown.learnScale ?? LEARN[shown.learn].scale}{shown.eps ? ` · coherent ε ${shown.eps} rad` : ''} · {BUDGETS[shown.budget].blurb} · seed {shown.seed}
@@ -326,21 +326,21 @@ export default function ErrorMitigationStudio({ scale = 1, budgetMs = 30 }) {
                   </div>
                 </div>
                 <div className="ftq-field">
-                  <span className="ftq-field-label">Error per RZZ</span>
+                  <span className="ftq-field-label">Error per two-qubit gate (RZZ)</span>
                   <div className="bell-gate-row" role="group" aria-label="Error per RZZ">
                     {Object.entries(ERRORS).map(([id, e]) => <button key={id} type="button" className={`qaoa-pill${error === id ? ' is-on' : ''}`} aria-pressed={error === id} onClick={() => change(setError)(id)}>{e.label}</button>)}
                   </div>
                   <span className="ftq-field-note">Spread over the 15 two-qubit Paulis on the bond, after every RZZ layer.</span>
                 </div>
                 <div className="ftq-field">
-                  <span className="ftq-field-label">Learned noise model</span>
+                  <span className="ftq-field-label">Noise model PEC is given</span>
                   <div className="bell-gate-row" role="group" aria-label="Learned noise model">
                     {Object.entries(LEARN).map(([id, l]) => <button key={id} type="button" className={`qaoa-pill${learn === id ? ' is-on' : ''}`} aria-pressed={learn === id} onClick={() => change(setLearn)(id)}>{l.label}</button>)}
                   </div>
                   <span className="ftq-field-note">{LEARN[learn].blurb}</span>
                 </div>
                 <div className="ftq-field">
-                  <span className="ftq-field-label">Coherent RZZ over-rotation (not twirled, not learned)</span>
+                  <span className="ftq-field-label">Steady over-rotation of each RZZ (PEC does not know about it)</span>
                   <div className="bell-gate-row" role="group" aria-label="Coherent RZZ over-rotation">
                     {COHERENT.map((v) => <button key={v} type="button" className={`qaoa-pill${eps === v ? ' is-on' : ''}`} aria-pressed={eps === v} onClick={() => change(setEps)(v)}>{v ? `${v} rad` : 'none'}</button>)}
                   </div>
@@ -361,7 +361,7 @@ export default function ErrorMitigationStudio({ scale = 1, budgetMs = 30 }) {
               </header>
               <div className="ftq-sweep-grid">
                 <div className="ftq-field">
-                  <span className="ftq-field-label">Axis</span>
+                  <span className="ftq-field-label">What changes along the chart</span>
                   <div className="bell-gate-row" role="group" aria-label="Axis">
                     <button type="button" className={`qaoa-pill${axis === 'theta' ? ' is-on' : ''}`} aria-pressed={axis === 'theta'} onClick={() => change(setAxis)('theta')}>Drive angle θh</button>
                     <button type="button" className={`qaoa-pill${axis === 'steps' ? ' is-on' : ''}`} aria-pressed={axis === 'steps'} onClick={() => change(setAxis)('steps')}>Trotter steps</button>
@@ -369,7 +369,7 @@ export default function ErrorMitigationStudio({ scale = 1, budgetMs = 30 }) {
                 </div>
                 {axis === 'theta' ? (
                   <label className="ftq-field">
-                    <span className="ftq-field-label">Trotter steps {steps}</span>
+                    <span className="ftq-field-label">Time steps (Trotter steps) {steps}</span>
                     <input type="range" min="1" max="10" step="1" value={steps} onChange={(e) => change(setSteps)(Number(e.target.value))} aria-valuetext={`${steps} Trotter steps`} />
                   </label>
                 ) : (
@@ -386,7 +386,7 @@ export default function ErrorMitigationStudio({ scale = 1, budgetMs = 30 }) {
                   <span className="ftq-field-note">{BUDGETS[budget].blurb}, 4 shots per noise trajectory. A 12-qubit point at Careful takes a few seconds.</span>
                 </div>
                 <label className="ftq-field">
-                  <span className="ftq-field-label">Seed</span>
+                  <span className="ftq-field-label">Random seed</span>
                   <span className="ftq-seed"><input type="number" min="1" value={seed} aria-label="Seed" onChange={(e) => change(setSeed)(Math.max(1, Math.floor(Number(e.target.value) || 1)))} /></span>
                 </label>
               </div>
@@ -404,12 +404,12 @@ export default function ErrorMitigationStudio({ scale = 1, budgetMs = 30 }) {
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title"><Gauge size={13} /> Points</span>
-                <span className="qrng-stage-note">Errors are one standard error; ZNE errors come from a parametric bootstrap of the fit.</span>
+                <span className="qrng-stage-note">Each ± is one standard error. For ZNE it comes from refitting many simulated copies of the data.</span>
               </header>
               {points.length ? (
                 <div className="jss-scroll" tabIndex={0} role="region" aria-label="Sweep points table">
                   <table className="mc-sweep ftq-table">
-                    <thead><tr><th>{shown.axis === 'theta' ? 'θh' : 'steps'}</th><th>exact</th><th>raw</th><th>ZNE lin</th><th>ZNE exp</th><th>PEC</th><th>γ²</th></tr></thead>
+                    <thead><tr><th>{shown.axis === 'theta' ? 'θh' : 'steps'}</th><th>exact</th><th>raw</th><th>ZNE, straight line</th><th>ZNE, exponential</th><th>PEC</th><th>PEC shot cost γ²</th></tr></thead>
                     <tbody>
                       {points.map((p) => (
                         <tr key={p.x}>

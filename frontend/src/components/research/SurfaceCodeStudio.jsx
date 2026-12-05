@@ -410,11 +410,11 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
   // --- coach: the next question worth asking, from the log and the state ---
   const done = (pred) => log.some((e) => pred(e.config) && e.crossing)
   const coach = (() => {
-    if (running) return { text: 'Running. Points appear as they finish; Stop keeps what is done, marked partial.' }
+    if (running) return { text: 'Running. Points appear as they finish. Stop keeps the points that are done and marks the run as partial.' }
     const sameAsSettings = runConfig && runConfig.range === range && runConfig.model === model && runConfig.decoder === decoder
     if (!log.some((e) => e.config.model === 'bitflip' && e.config.decoder === 'mwpm' && e.crossing)) {
       return {
-        text: 'Calibrate the instrument first. Does it reproduce the published MWPM threshold for bit flips, 10.3%? Only then is anything else it says worth believing.',
+        text: 'Check the instrument first. Does it reproduce the published threshold for bit flips with the matching decoder (MWPM), 10.3%? If it does, its other answers can be trusted.',
         cta: { label: 'Reproduce the paper', do: 'repro' },
       }
     }
@@ -434,13 +434,13 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
     if (cross && sameAsSettings && cross.err > 0.006 && range !== 'zoom') {
       const c = round3(Math.round(cross.p / 0.005) * 0.005)
       return {
-        text: `The curves cross near ${pct(cross.p)}, but with a 2% grid the error is ±${pct(cross.err)}. Put the points where the action is.`,
+        text: `The curves cross near ${pct(cross.p)}, but the points are 2% apart, so the error is ±${pct(cross.err)}. Put the points close to the crossing.`,
         cta: { label: `Zoom on ${pct(c)}`, do: 'zoom', centre: c },
       }
     }
     if (!done((c) => c.decoder === 'uf')) {
       return {
-        text: 'MWPM is exact, but its run time grows like the cube of the number of defects, too slow for a real-time decoder. Union-find is almost linear. Does the threshold survive the shortcut? Predict it in Sweep, then run.',
+        text: 'MWPM finds the best pairing, but its run time grows like the cube of the number of defects. That is too slow to keep up with a running machine. Union-find is a faster, rougher decoder. Does the threshold survive the shortcut? Predict it in Sweep, then run.',
         cta: { label: 'Run 4% to 20% with union-find', do: 'uf' },
         jump: 'sweep',
       }
@@ -453,14 +453,14 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
     }
     if (!done((c) => c.model === 'depolarizing')) {
       return {
-        text: 'Real qubits suffer X, Y and Z errors. Under depolarizing noise at rate p, does the threshold in p move up or down? Predict, then run.',
+        text: 'Real qubits suffer X, Y and Z errors. Depolarizing noise at rate p applies one of the three at random. Does the threshold in p move up or down? Predict, then run.',
         cta: { label: 'Run 4% to 20% with depolarizing noise', do: 'depol' },
         jump: 'sweep',
       }
     }
     if (!log.some((e) => e.config.range === 'below' && e.config.decoder === 'mwpm' && lambdasOf(e.points, e.config.distances).length)) {
       return {
-        text: 'Below threshold, every two extra units of distance divide the logical error rate by a factor Λ. How big is Λ at 3%, and how does it change with p?',
+        text: 'Below threshold, growing the code distance by two divides the logical error rate by a factor called Λ. How big is Λ at 3%, and how does it change with p?',
         cta: { label: 'Sweep 1% to 5%, bit flips, MWPM', do: 'lambda' },
         jump: 'results',
       }
@@ -498,7 +498,7 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
     <div className="qrng-lab ftq-lab">
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Activity size={14} /> Threshold bench</span>
+          <span className="qrng-console-name"><Activity size={14} /> Finding the error threshold</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {NOISE_MODELS[shownConfig.model].label}, {DECODERS[shownConfig.decoder].label}</span>
             <span className={`qrng-lamp is-${lamp.tone}`}><span className="qrng-lamp-dot" /> {lamp.label}</span>
@@ -509,14 +509,14 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
         <p className="qrng-mission">
           <Target size={14} />
           <span>
-            <strong>Question:</strong> below what physical error rate does a bigger code protect
-            better, and how fast does the protection grow below that point?
+            <strong>Question:</strong> below what error rate per qubit does a bigger code protect
+            better (the threshold), and how fast does the protection grow below that point?
           </span>
         </p>
 
         <div className="qrng-screen">
           <div className="qrng-readout">
-            <span className="qrng-screen-label">Threshold estimate</span>
+            <span className="qrng-screen-label">Threshold (where the curves cross)</span>
             <span className="qrng-readout-value">{cross ? pct(cross.p) : '·'}</span>
             <span className="qrng-readout-meta">
               {cross && <span className="mc-meta-line">± {pct(cross.err, 1)}, where d = {cross.small} and {cross.big} cross</span>}
@@ -528,7 +528,7 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
             </span>
           </div>
           <div className="ftq-display">
-            <span className="qrng-screen-label">Logical error rate, log scale, 1σ Wilson bars</span>
+            <span className="qrng-screen-label">Logical error rate at each physical error rate (powers of ten, bars are 1σ)</span>
             <ThresholdChart points={points} distances={shownConfig.distances} ps={shownConfig.ps || ps} cross={cross} expected={expected} />
             <span className="qrng-screen-hint ftq-model-line">
               Code capacity (perfect syndrome) · {NOISE_MODELS[shownConfig.model].label} · {DECODERS[shownConfig.decoder].label} · {PRECISIONS[shownConfig.precision].blurb} · seed {shownConfig.seed}
@@ -539,7 +539,7 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
         {running && <div className="ftq-progress" aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></div>}
 
         <div className="qrng-transport">
-          <span className="ftq-transport-note">{distances.length ? `${distances.length} distances × ${ps.length} values of p` : 'Pick at least two distances in Sweep'}</span>
+          <span className="ftq-transport-note">{distances.length ? `${distances.length} code distances × ${ps.length} error rates p` : 'Pick at least two code distances in Sweep'}</span>
           <div className="qrng-control-btns">
             {running ? (
               <button type="button" className="qrng-btn-primary" onClick={stop}><Square size={14} /> Stop</button>
@@ -599,7 +599,7 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
                 <LatticeView L={L} shot={shot} onToggle={toggleEdge} />
                 <div className="ftq-lattice-side">
                   <div className="ftq-field">
-                    <span className="ftq-field-label">Distance</span>
+                    <span className="ftq-field-label">Code distance d</span>
                     <div className="bell-gate-row" role="group" aria-label="Distance">
                       {DISTANCES.map((d) => (
                         <button key={d} type="button" className={`qaoa-pill${L === d ? ' is-on' : ''}`} onClick={() => changeL(d)} aria-pressed={L === d}>{d}</button>
@@ -615,7 +615,7 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
                     </div>
                   </div>
                   <label className="ftq-field">
-                    <span className="ftq-field-label">Sample at p = {pct(latP)}</span>
+                    <span className="ftq-field-label">Error chance per qubit, p = {pct(latP)}</span>
                     <input type="range" min="0.01" max="0.2" step="0.01" value={latP} onChange={(e) => setLatP(Number(e.target.value))} aria-valuetext={`p = ${pct(latP)} per qubit`} />
                   </label>
                   <FlipPicker L={L} errors={errors} onToggle={toggleEdge} />
@@ -628,7 +628,7 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
                   </p>
                   <dl className="ftq-facts">
                     <div><dt>X errors</dt><dd>{nErr} of {2 * L * L} qubits</dd></div>
-                    <div><dt>Defects</dt><dd>{shot.defects.length}</dd></div>
+                    <div><dt>Defects</dt><dd>{shot.defects.length} <small>(checks that fired)</small></dd></div>
                     <div className={shot.fail ? 'is-bad' : 'is-good'}><dt>Logical qubit</dt><dd>{shot.fail ? 'flipped' : 'protected'}</dd></div>
                   </dl>
                 </div>
@@ -641,11 +641,11 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
               </p>
               <p className="qrng-fault-hint">
                 {shot.fail
-                  ? `Error plus correction winds round the torus (${shot.a ? 'one way' : ''}${shot.a && shot.b ? ' and ' : ''}${shot.b ? 'the other way' : ''}). That chain has no syndrome and acts on the logical qubit: the decoder picked the lightest explanation of the defects, and the real error was the heavier one.`
+                  ? `Error plus correction winds round the torus (${shot.a ? 'one way' : ''}${shot.a && shot.b ? ' and ' : ''}${shot.b ? 'the other way' : ''}). No check can see that chain, and it flips the logical qubit. The decoder picked the smallest set of errors that explains the defects, and the real error was a larger one.`
                   : nErr
-                    ? 'Error plus correction closes into loops that do not wind the torus. Those are products of stabilisers, which do nothing to the logical qubit.'
+                    ? 'Error plus correction closes into small loops that do not go all the way round the torus. Such loops are products of the checks themselves (stabilisers), so they do nothing to the logical qubit.'
                     : `Try two errors in a row, then ${Math.ceil(L / 2)} in a row: a distance-${L} code corrects any ${(L - 1) / 2} errors, and fails on some patterns of ${Math.ceil(L / 2)}.`}
-                {' '}The torus has {2 * L * L} qubits; a planar rotated patch of the same distance has {L * L} data qubits. Only X errors are drawn: Z errors are decoded the same way on the dual lattice.
+                {' '}The torus has {2 * L * L} qubits. A flat (rotated planar) patch of the same distance has {L * L} data qubits. Only X errors are drawn. Z errors are decoded the same way, with faces and vertices swapped.
               </p>
             </section>
           )}
@@ -654,7 +654,7 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title"><Cpu size={13} /> Noise model</span>
-                <span className="qrng-stage-note">Errors land once, on data qubits, and the syndrome is read perfectly.</span>
+                <span className="qrng-stage-note">Errors land once, on data qubits, and the checks are read with no mistakes (code capacity).</span>
               </header>
               <div className="qrng-source-grid">
                 {Object.entries(NOISE_MODELS).map(([id, m]) => (
@@ -680,7 +680,7 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
 
               <div className="ftq-sweep-grid">
                 <div className="ftq-field">
-                  <span className="ftq-field-label">Distances</span>
+                  <span className="ftq-field-label">Code distances to compare</span>
                   <div className="bell-gate-row" role="group" aria-label="Distances">
                     {DISTANCES.map((d) => (
                       <button key={d} type="button" className={`qaoa-pill${distances.includes(d) ? ' is-on' : ''}`} onClick={() => toggleD(d)} aria-pressed={distances.includes(d)}>d = {d}</button>
@@ -688,7 +688,7 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
                   </div>
                 </div>
                 <div className="ftq-field">
-                  <span className="ftq-field-label">Physical error rates</span>
+                  <span className="ftq-field-label">Range of physical error rates</span>
                   <div className="bell-gate-row" role="group" aria-label="Physical error rates">
                     {Object.entries(RANGES).map(([id, r]) => (
                       <button key={id} type="button" className={`qaoa-pill${range === id ? ' is-on' : ''}`} onClick={() => change(setRange)(id)} aria-pressed={range === id} title={r.blurb}>
@@ -707,10 +707,10 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
                       <button key={id} type="button" className={`qaoa-pill${precision === id ? ' is-on' : ''}`} onClick={() => change(setPrecision)(id)} aria-pressed={precision === id} title={pr.blurb}>{pr.label}</button>
                     ))}
                   </div>
-                  <span className="ftq-field-note">{PRECISIONS[precision].blurb}. A point stops at whichever comes first, so rare failures get more shots.</span>
+                  <span className="ftq-field-note">{PRECISIONS[precision].blurb}. A point stops at whichever limit comes first, so rare failures get more shots.</span>
                 </div>
                 <label className="ftq-field">
-                  <span className="ftq-field-label">Seed</span>
+                  <span className="ftq-field-label">Random seed (same seed, same errors)</span>
                   <span className="ftq-seed">
                     <input type="number" min="1" max="999999" value={seed} onChange={(e) => change(setSeed)(Math.max(1, Math.floor(Number(e.target.value) || 1)))} />
                     <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => change(setSeed)(seed + 1)}>Next seed</button>
@@ -734,7 +734,7 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title"><Activity size={13} /> Points</span>
-                <span className="qrng-stage-note">Failures over shots, with the 1σ Wilson interval.</span>
+                <span className="qrng-stage-note">Logical error rate, then failures out of shots. Hover a cell for the time per shot.</span>
               </header>
               {points.length ? (
                 <div className="jss-scroll" tabIndex={0} role="region" aria-label="Sweep points table">
@@ -771,7 +771,7 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
                         : c.side === 'above' ? 'the bigger code wins everywhere in range' : c.side === 'below' ? 'the bigger code loses everywhere in range' : 'no clean crossing'}
                     </li>
                   ))}
-                  <li className="ftq-muted">Small codes cross a little below the large-d threshold, so the largest pair is the one to quote.</li>
+                  <li className="ftq-muted">Small codes cross a little below the true threshold, so quote the crossing of the two largest codes.</li>
                 </ul>
               )}
 
@@ -780,7 +780,7 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
                   {lambdas.map((l) => (
                     <li key={`${l.p}-${l.small}`}>Λ({l.small}→{l.big}) at {pct(l.p)}: {l.value.toFixed(2)} ± {l.err.toFixed(2)}</li>
                   ))}
-                  <li className="ftq-muted">Shown only where both codes have at least 10 failures. The leading-order model p_L ∝ (p/p_th)^((d+1)/2) predicts Λ ≈ p_th / p.</li>
+                  <li className="ftq-muted">Λ is shown only where both codes have at least 10 failures. The simplest model, p_L ∝ (p/p_th)^((d+1)/2), predicts Λ ≈ p_th / p.</li>
                 </ul>
               )}
 

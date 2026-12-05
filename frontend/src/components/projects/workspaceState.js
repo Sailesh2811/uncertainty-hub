@@ -123,3 +123,32 @@ export function useVisited(active) {
   }
   return visited
 }
+
+/*
+ * Fills each bench slider's track up to its knob. A range input cannot style
+ * "the part before the thumb" in Chrome or Safari, so the share of the way
+ * along (0 to 1) is written on the input as --_f and labs.css paints the track
+ * from it. Done once here for every bench: on input, and when React moves a
+ * value itself (a preset, a reset), which it mirrors into the value attribute.
+ */
+export function useRangeFill() {
+  const [el, setEl] = useState(null)
+  useEffect(() => {
+    if (!el) return undefined
+    const paint = (input) => {
+      const min = Number(input.min || 0)
+      const max = Number(input.max || 100)
+      const f = max > min ? (Number(input.value) - min) / (max - min) : 0
+      input.style.setProperty('--_f', String(Math.min(1, Math.max(0, f))))
+    }
+    const paintAll = () => el.querySelectorAll('input[type="range"]').forEach(paint)
+    const onInput = (e) => { if (e.target?.type === 'range') paint(e.target) }
+    el.addEventListener('input', onInput)
+    paintAll()
+    if (typeof MutationObserver === 'undefined') return () => el.removeEventListener('input', onInput)
+    const observer = new MutationObserver(paintAll)
+    observer.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ['value', 'min', 'max'] })
+    return () => { el.removeEventListener('input', onInput); observer.disconnect() }
+  }, [el])
+  return setEl
+}

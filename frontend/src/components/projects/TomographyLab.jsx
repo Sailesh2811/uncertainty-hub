@@ -10,6 +10,7 @@ import {
   logSlope, SWEEP_SHOTS,
 } from '../../lib/quantum/tomography.js'
 import { railKeyDown } from './labRail.js'
+import { useLabTasks } from './labTasks.js'
 
 // Interactive instrument for the Quantum State Tomography project, the
 // capstone of the Quantum Information Theory course. Three modules:
@@ -218,40 +219,40 @@ export default function TomographyLab() {
   // ── The coach: one next action, read off the current state ──────────────
   const coach = useMemo(() => {
     if (!run) {
-      return { text: `Press Run to measure all ${settings.length} settings, ${shots.toLocaleString()} shots each. Each setting rotates the qubits, then reads them in Z.` }
+      return { text: `Press Run to measure all ${settings.length} settings, ${shots.toLocaleString()} shots each. A setting says which of X, Y or Z to read on each qubit. The device turns the qubits first, then reads 0 or 1.` }
     }
     if (stage === 'measure') {
       return {
         text: target.n === 1
-          ? 'Three settings, three numbers: ⟨X⟩, ⟨Y⟩ and ⟨Z⟩. Click a setting to see its counts, then rebuild the state.'
-          : 'Nine settings give fifteen numbers, because each setting also measures each qubit alone. Rebuild the state next.',
+          ? 'Three settings give three averages: ⟨X⟩, ⟨Y⟩ and ⟨Z⟩. Click a setting to see its counts, then rebuild the state.'
+          : 'Nine settings give fifteen averages, because each setting also tells you about each qubit on its own. Rebuild the state next.',
         jump: 'reconstruct',
       }
     }
     if (stage === 'reconstruct') {
       if (!physical && negative) {
         return {
-          text: `The smallest eigenvalue is ${fmt(Math.min(...est.rawEig), 4)}. No real state has a negative eigenvalue, so this estimate is not a state. Repair it.`,
+          text: `The smallest eigenvalue is ${fmt(Math.min(...est.rawEig), 4)}. An eigenvalue here is a probability, and a probability cannot be negative, so this estimate is not a real state. Repair it.`,
           cta: { label: 'Repair to the closest state', do: 'closest' },
         }
       }
       if (!physical) {
         return {
-          text: `Every eigenvalue is at least 0 this time, which can happen with ${shots.toLocaleString()} shots. Measure again with 64 shots per setting and look for a negative one.`,
+          text: `Every eigenvalue is 0 or more this time. That can happen with ${shots.toLocaleString()} shots. Measure again with 64 shots per setting and look for a negative one.`,
           cta: { label: 'Run with 64 shots', do: 'fewshots' },
         }
       }
       if (estimator === 'closest') {
         return {
-          text: `The closest state has fidelity ${est.F.toFixed(4)}. It treats every ⟨P⟩ as equally uncertain, but a value read as exactly ±1 has no spread at all. Maximum likelihood uses the counts themselves.`,
+          text: `The closest state has fidelity ${est.F.toFixed(4)}. It treats every average as equally uncertain. But an average read as exactly ±1 has no spread at all. Maximum likelihood uses the counts themselves.`,
           cta: { label: 'Use maximum likelihood', do: 'ml' },
         }
       }
-      return { text: `Maximum likelihood gives fidelity ${est.F.toFixed(4)}, against ${est.closestF.toFixed(4)} for the closest state. Next, find how each error depends on the shots.`, jump: 'score' }
+      return { text: `Maximum likelihood gives fidelity ${est.F.toFixed(4)}, against ${est.closestF.toFixed(4)} for the closest state. Next, see how the error shrinks as you take more shots.`, jump: 'score' }
     }
     if (!sweep && !noisy) {
       return {
-        text: `Run the sweep: tomography repeated at nine shot counts, 24 times each, on the noiseless device, with the ${physical ? ESTIMATORS.find((e) => e.id === estimator).short : 'closest state'} estimator.`,
+        text: `Run the sweep. It repeats the whole measurement at nine shot counts, 24 times each, with no noise, using the ${physical ? ESTIMATORS.find((e) => e.id === estimator).short : 'closest state'} repair.`,
         cta: { label: 'Run the sweep', do: 'sweep' },
       }
     }
@@ -268,12 +269,12 @@ export default function TomographyLab() {
     }
     if (readout > 0 && !mitigate) {
       return {
-        text: `Fidelity ${est.F.toFixed(4)}, and the model predicts ${model.toFixed(4)}. Part of the loss is the readout, which only changes how the bits are read. Undo it.`,
+        text: `Fidelity ${est.F.toFixed(4)}, and the model predicts ${model.toFixed(4)}. Part of the loss comes from misread bits, not from the state. That part can be undone.`,
         cta: { label: 'Mitigate the readout', do: 'mitigate' },
       }
     }
     return {
-      text: `Fidelity ${est.F.toFixed(4)} against a model of ${model.toFixed(4)}. What is left is the error in the state itself, which no readout correction can remove. Try Ψ− or your own qubit, or lower the shots and watch the spread.`,
+      text: `Fidelity ${est.F.toFixed(4)} against a model of ${model.toFixed(4)}. What is left is the error in the state itself, and no readout fix can remove that. Try Ψ− or your own qubit, or lower the shots and watch the results spread.`,
     }
   }, [run, stage, settings.length, shots, target, physical, negative, est, sweep, slopes, noisy, readout, mitigate, model, estimator])
 
@@ -301,8 +302,15 @@ export default function TomographyLab() {
   }
   const stageIdx = STAGES.findIndex((s) => s.id === stage)
 
+  // What the guide's lab steps wait for (the brief's "done": "lab:...").
+  useLabTasks({
+    negative: !!est && negative,
+    sweep: !!sweep,
+  })
+
   const shownCounts = run?.counts[shownSetting]
-  const maxCount = shownCounts ? Math.max(1, ...shownCounts) : 1
+  // Bars stop at 1.2 times the tallest, so its count fits above it.
+  const maxCount = (shownCounts ? Math.max(1, ...shownCounts) : 1) * 1.2
 
   const announcement = est
     ? `Fidelity ${est.F.toFixed(4)}, trace distance ${est.D.toFixed(4)}, smallest eigenvalue ${est.eig.at(-1).toFixed(4)}.`
@@ -319,15 +327,15 @@ export default function TomographyLab() {
       {/* ── Console ── */}
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><ScanLine size={14} /> Tomography bench</span>
+          <span className="qrng-console-name"><ScanLine size={14} /> Rebuilding a state from counts</span>
           <span className="qrng-lamps">
             <span className={`qrng-lamp is-${noisy ? 'warn' : 'ok'}`}>
-              <span className="qrng-lamp-dot" /> {noisy ? 'Noisy device' : 'Ideal device'}
+              <span className="qrng-lamp-dot" /> {noisy ? 'Noisy device' : 'No noise'}
             </span>
             <span className="sr-only" role="status">{announcement}</span>
             {est && (
               <span className={`qrng-lamp is-${negative && !physical ? 'warn' : 'ok'}`}>
-                <span className="qrng-lamp-dot" /> {negative && !physical ? 'Not a state' : `F = ${est.F.toFixed(3)}`}
+                <span className="qrng-lamp-dot" /> {negative && !physical ? 'Not a state' : `Match ${est.F.toFixed(3)}`}
               </span>
             )}
           </span>
@@ -336,15 +344,16 @@ export default function TomographyLab() {
         <p className="qrng-mission">
           <Target size={14} />
           <span>
-            <strong>Goal:</strong> rebuild <strong>{target.name}</strong> from measurement counts alone,
-            make the estimate a real state, and predict how far a noisy device leaves you from the target.
+            <strong>Goal:</strong> work out the state <strong>{target.name}</strong> from measurement
+            counts alone. Then repair the estimate so it is a real state, and predict how far a noisy
+            device ends up from the target.
           </span>
         </p>
 
         {stage === 'measure' && (
           <div className="qrng-screen">
             <div className="qrng-readout">
-              <span className="qrng-screen-label">Measured</span>
+              <span className="qrng-screen-label">Settings measured</span>
               <span className="qrng-readout-value">{run ? `${settings.length}/${settings.length}` : `0/${settings.length}`}</span>
               <span className="qrng-readout-meta">
                 {run ? <>settings · {(run.shots * settings.length).toLocaleString()} shots in all</> : 'No settings run yet'}
@@ -352,7 +361,7 @@ export default function TomographyLab() {
             </div>
             <div className="qrng-histogram">
               <div className="qrng-hist-head">
-                <span className="qrng-screen-label">Setting {shownSetting}: rotate by {[...shownSetting].map((b) => ROTATION[b]).join(' and ')}</span>
+                <span className="qrng-screen-label">Counts for setting {shownSetting} (gates before the reading: {[...shownSetting].map((b) => ROTATION[b]).join(' and ')})</span>
               </div>
               <div className="tomo-chips" role="group" aria-label="Choose a setting to show">
                 {settings.map((s) => (
@@ -365,14 +374,17 @@ export default function TomographyLab() {
                   const label = outcomeLabel(i, target.n)
                   return (
                     <div key={label} className={`qrng-bar-col${c === 0 ? ' is-empty' : ''}`} title={`${label}: ${c} shots`}>
-                      <div className="qrng-bar-track"><div className="qrng-bar-fill" style={{ height: `${(c / maxCount) * 100}%` }} /></div>
+                      <div className="qrng-bar-track">
+                        {c > 0 && <span className="qrng-bar-count">{c.toLocaleString()}</span>}
+                        <div className="qrng-bar-fill" style={{ height: `${(c / maxCount) * 100}%` }} />
+                      </div>
                       <span className="qrng-bar-label">{label}</span>
                     </div>
                   )
                 })}
               </div>
               <span className="qrng-screen-hint">
-                {run ? `Read as Qiskit does: the left bit is q${target.n - 1}${target.n === 2 ? ', the right bit q0' : ''}.` : 'Run to fill this chart.'}
+                {run ? `Each bar is how many shots gave that result. Bits are written as Qiskit writes them: the left bit is q${target.n - 1}${target.n === 2 ? ', the right bit q0' : ''}.` : 'Run to fill this chart.'}
               </span>
             </div>
           </div>
@@ -384,7 +396,7 @@ export default function TomographyLab() {
               <span className="qrng-screen-label">Smallest eigenvalue</span>
               <span className={`qrng-readout-value${est && est.eig.at(-1) < -1e-9 ? ' tomo-bad' : ''}`}>{est ? fmt(est.eig.at(-1), 4) : '--'}</span>
               <span className="qrng-readout-meta">
-                {est ? <>{estName} · F = {est.F.toFixed(4)}</> : 'Run first'}
+                {est ? <>{estName} · fidelity F = {est.F.toFixed(4)}</> : 'Run first'}
               </span>
             </div>
             <div className="tomo-eigs">
@@ -393,7 +405,7 @@ export default function TomographyLab() {
                 ? <SignedBars rows={est.eig.map((v, i) => ({ key: i, label: `λ${i + 1}`, value: v }))} />
                 : <p className="bell-corr-empty">Run the settings to rebuild the state.</p>}
               <span className="qrng-screen-hint">
-                A real state has eigenvalues from 0 to 1 that add to 1. A bar to the left of the centre line is a probability below zero.
+                The eigenvalues of a state are probabilities, so each one must lie from 0 to 1 and they must add to 1. A bar to the left of the centre line is a probability below zero, which no real state has.
               </span>
             </div>
           </div>
@@ -402,10 +414,10 @@ export default function TomographyLab() {
         {stage === 'score' && (
           <div className="qrng-screen">
             <div className="qrng-readout">
-              <span className="qrng-screen-label">Fidelity to {target.name}</span>
+              <span className="qrng-screen-label">Match to {target.name} (fidelity)</span>
               <span className="qrng-readout-value">{est ? est.F.toFixed(3) : '--'}</span>
               <span className="qrng-readout-meta">
-                model {model.toFixed(4)}{est ? <> · distance to the device state {est.D.toFixed(4)}</> : ''}
+                model {model.toFixed(4)}{est ? <> · distance from the state the device made {est.D.toFixed(4)}</> : ''}
               </span>
             </div>
             <div className="tomo-sweep-wrap">
@@ -416,9 +428,9 @@ export default function TomographyLab() {
                 <>
                   <SweepChart points={sweep.points} />
                   <ul className="tomo-legend">
-                    <li><span className="tomo-key" /> trace distance, slope {fmt(slopes.d, 2)}</li>
+                    <li><span className="tomo-key" /> trace distance (how far off the estimate is), slope {fmt(slopes.d, 2)}</li>
                     <li><span className="tomo-key is-infid" /> infidelity 1 − F, slope {fmt(slopes.f, 2)}</li>
-                    <li><span className="tomo-key is-guide" /> guides: 1/√N (slope −0.5) and 1/N (slope −1)</li>
+                    <li><span className="tomo-key is-guide" /> dashed guides: 1/√N (slope −0.5) and 1/N (slope −1)</li>
                   </ul>
                 </>
               ) : <p className="bell-corr-empty">Run the sweep to draw this chart.</p>}
@@ -505,7 +517,7 @@ export default function TomographyLab() {
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">State</span>
-                <span className="qrng-stage-note">The bench prepares this state on every shot. You see only the counts.</span>
+                <span className="qrng-stage-note">The bench makes this state fresh for every shot. You only see the counts.</span>
               </header>
               <div className="qrng-source-grid tomo-targets">
                 {[...TARGETS, customTarget(theta, phi)].map((t) => (
@@ -530,7 +542,7 @@ export default function TomographyLab() {
                   </label>
                   <label className="qrng-shots">
                     <span>φ = <strong>{angle(phi)}</strong>
-                      <span className="qrng-shots-sub"> phase: invisible to a Z measurement</span></span>
+                      <span className="qrng-shots-sub"> phase: a Z reading cannot see it</span></span>
                     <input type="range" min={0} max={2 * Math.PI - ANGLE_STEP} step={ANGLE_STEP} value={phi} aria-label="Phase phi" aria-valuetext={angle(phi)}
                       onChange={(e) => { const v = Number(e.target.value); changeDevice(() => setPhi(v), { clearSweep: true }) }} />
                   </label>
@@ -544,19 +556,19 @@ export default function TomographyLab() {
               <div className="tomo-device">
                 <label className="qrng-shots">
                   <span><Gauge size={13} /> State error λ: <strong>{pct(lambda)}</strong>
-                    <span className="qrng-shots-sub"> the state is replaced by noise with this probability</span></span>
+                    <span className="qrng-shots-sub"> chance that a shot gets random noise in place of the state</span></span>
                   <input type="range" min={0} max={0.2} step={0.01} value={lambda} aria-valuetext={`${pct(lambda)} state error`}
                     onChange={(e) => { const v = Number(e.target.value); changeDevice(() => setLambda(v)) }} />
                 </label>
                 <label className="qrng-shots">
                   <span><Gauge size={13} /> Readout error r: <strong>{pct(readout)}</strong>
-                    <span className="qrng-shots-sub"> each bit is misread with this probability</span></span>
+                    <span className="qrng-shots-sub"> chance that a bit is read wrongly</span></span>
                   <input type="range" min={0} max={0.15} step={0.01} value={readout} aria-valuetext={`${pct(readout)} readout error`}
                     onChange={(e) => { const v = Number(e.target.value); changeDevice(() => setReadout(v)) }} />
                 </label>
               </div>
               <p className="qrng-fault-hint">
-                A device only measures Z. To measure X it applies H first; to measure Y it applies S† then H.
+                A device can only read Z (0 or 1). To read X it applies an H gate first. To read Y it applies S† and then H.
                 {target.n === 2 && ' With two qubits, each of the nine settings picks one of these for each qubit.'}
               </p>
             </section>
@@ -565,21 +577,21 @@ export default function TomographyLab() {
           {stage === 'reconstruct' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title">Expectation values</span>
+                <span className="qrng-register-title">Averages (expectation values)</span>
                 <span className="qrng-stage-note">
                   {target.n === 1
-                    ? '⟨P⟩ = (N0 − N1)/N for each setting. The tick marks the target; the whisker is ±1 standard error.'
-                    : 'The Paulis the target has, and any estimate above 0.15. The tick marks the target; the whisker is ±1 standard error.'}
+                    ? 'For each setting, ⟨P⟩ = (N0 − N1)/N: the count of 0s minus the count of 1s, over the shots. The tick marks the true value. The thin bar is ±1 standard error.'
+                    : 'Shown: the averages that are not zero for the target, and any estimate above 0.15. The tick marks the true value. The thin bar is ±1 standard error.'}
                 </span>
               </header>
               {est ? <SignedBars rows={visibleRows} /> : <p className="qrng-inert"><Sigma size={14} /> Run the settings first.</p>}
               <p className="qrng-fault-hint">
-                One standard error is √((1 − ⟨P⟩²)/N), at most 1/√N = {(1 / Math.sqrt(shots)).toFixed(3)} here, and 0 for a
-                value read as exactly ±1. Linear inversion adds the estimates up, ρ = (1/{2 ** target.n}) Σ ⟨P⟩ P, and
-                nothing in the sum stops their errors pushing an eigenvalue below zero.
+                One standard error is √((1 − ⟨P⟩²)/N). That is at most 1/√N = {(1 / Math.sqrt(shots)).toFixed(3)} here, and 0 for
+                an average read as exactly ±1. The raw estimate (linear inversion) simply adds the averages up:
+                ρ = (1/{2 ** target.n}) Σ ⟨P⟩ P. Nothing in that sum stops the errors from pushing an eigenvalue below zero.
               </p>
               <div className="tomo-estimators" role="group" aria-label="Estimator">
-                <span className="qrng-register-title"><Wrench size={13} /> Estimator</span>
+                <span className="qrng-register-title"><Wrench size={13} /> How to build the estimate</span>
                 <div className="tomo-chips">
                   {ESTIMATORS.map((e) => (
                     <button key={e.id} type="button" className={`tomo-chip${estimator === e.id ? ' is-on' : ''}`}
@@ -588,9 +600,9 @@ export default function TomographyLab() {
                 </div>
               </div>
               <p className="qrng-alpha-note">
-                {estimator === 'raw' && 'Raw inversion is the sum above, as it comes. Its fidelity can reach 1 or more when it is not a state, which is why it cannot be trusted.'}
-                {estimator === 'closest' && 'The closest state keeps the eigenvectors, sets the negative eigenvalues to 0 and shares their weight over the rest. It assumes every ⟨P⟩ has the same Gaussian spread.'}
-                {estimator === 'ml' && 'Maximum likelihood finds the state that makes the observed counts most probable (Hradil\'s iteration ρ → RρR). It knows that a value read as exactly ±1 has almost no spread.'}
+                {estimator === 'raw' && 'Raw inversion is the sum above with no repair. When it is not a real state its fidelity can come out above 1, so the number cannot be trusted.'}
+                {estimator === 'closest' && 'The closest state sets the negative eigenvalues to 0 and takes the same total off the others, so they still add to 1. It assumes every average is equally uncertain.'}
+                {estimator === 'ml' && 'Maximum likelihood finds the real state that makes your counts most likely (Hradil\'s method, repeating ρ → RρR). It knows that an average read as exactly ±1 has almost no spread.'}
               </p>
               {est && (
                 <p className="qrng-alpha-note">
@@ -605,25 +617,25 @@ export default function TomographyLab() {
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">Scores</span>
-                <span className="qrng-stage-note">Fidelity is to the target. Trace distance is to the state the device really made.</span>
+                <span className="qrng-stage-note">Fidelity compares the estimate with the target (1 is a perfect match). Trace distance compares it with the state the device really made (0 is a perfect match).</span>
               </header>
               {est ? (
                 <dl className="tomo-scores">
                   <div><dt>Fidelity to {target.name}</dt><dd>{est.F.toFixed(4)}</dd></div>
                   <div><dt>Model prediction</dt><dd>{model.toFixed(4)}</dd></div>
-                  <div><dt>Trace distance to the device state</dt><dd>{est.D.toFixed(4)}</dd></div>
-                  <div><dt>Purity Tr ρ²</dt><dd>{est.purity.toFixed(4)}</dd></div>
+                  <div><dt>Trace distance from the state the device made</dt><dd>{est.D.toFixed(4)}</dd></div>
+                  <div><dt>Purity Tr ρ² (1 means no noise mixed in)</dt><dd>{est.purity.toFixed(4)}</dd></div>
                 </dl>
               ) : <p className="qrng-inert"><Sigma size={14} /> Run the settings first.</p>}
               <label className="tomo-switch">
                 <input type="checkbox" checked={mitigate} onChange={(e) => setMitigate(e.target.checked)} disabled={readout === 0} />
-                Mitigate the readout: divide each ⟨P⟩ by (1 − 2r)^w, w the number of letters that are not I. This also widens its error bar by the same factor.
+                Undo the readout error: divide each ⟨P⟩ by (1 − 2r)^w, where w is the number of letters that are not I. This makes its error bar wider by the same factor.
               </label>
               <p className="qrng-alpha-note">
                 The model is F = (1/d)[1 + (1 − λ) Σ (1 − 2r)^w ⟨P⟩²], summed over the target&apos;s Paulis.
-                For Φ+ at λ = 2% and r = 3% it gives 0.8994, and 0.985 with the readout undone. It leaves out shot noise,
-                and every error but these two: a real device also has faulty rotations before readout, and a 1 that
-                decays to 0 more often than the reverse.
+                For Φ+ at λ = 2% and r = 3% it gives 0.8994, and 0.985 with the readout undone. The model leaves out
+                the scatter from a limited number of shots, and every error but these two. A real device also has
+                imperfect gates before the reading, and it reads a 1 as 0 more often than a 0 as 1.
               </p>
             </section>
           )}

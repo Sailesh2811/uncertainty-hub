@@ -49,7 +49,7 @@ describe('BB84Lab', () => {
     const q = parseFloat(readout(container))
     expect(q).toBeGreaterThan(15)
     expect(q).toBeLessThan(35)
-    expect(screen.getAllByText('Abort').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Key thrown away').length).toBeGreaterThan(0)
     await click(coachButton('Intercept only 30%'))
     expect(screen.getAllByText('Eve 30%').length).toBeGreaterThan(0)
   })

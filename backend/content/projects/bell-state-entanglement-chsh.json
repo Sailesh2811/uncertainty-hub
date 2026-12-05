@@ -25,17 +25,20 @@
     {
       "title": "Make the Bell pair",
       "workbench": "lab",
-      "body": "Start with both qubits in |0\\rangle. A Hadamard on q0 puts that qubit in (|0\\rangle + |1\\rangle)/\\sqrt{2}. A CNOT then flips q1 only when q0 is 1. The result is (|00\\rangle + |11\\rangle)/\\sqrt{2}, called \\Phi^{+}. This state is entangled. That means it cannot be written as a state of q0 alone times a state of q1 alone: only the pair has a state. In the Lab, switch the CNOT off and on and watch the label change between Separable and \\Phi^{+}."
+      "body": "Start with both qubits in |0\\rangle. A Hadamard on q0 puts that qubit in (|0\\rangle + |1\\rangle)/\\sqrt{2}. A CNOT then flips q1 only when q0 is 1. The result is (|00\\rangle + |11\\rangle)/\\sqrt{2}, called \\Phi^{+}. This state is entangled. That means it cannot be written as a state of q0 alone times a state of q1 alone: only the pair has a state. In the Lab, switch the CNOT off and on and watch the label change between Separable and \\Phi^{+}.",
+      "done": "lab:separable"
     },
     {
       "title": "See the correlation",
       "workbench": "lab",
-      "body": "Measure both qubits many times. Each qubit on its own gives 0 or 1 with probability \\tfrac{1}{2}. Together, only 00 and 11 appear, each about half the time. The results are random, but they always agree, so Alice's result tells you Bob's. This cannot be used to send a message. Bob's results on their own are a fair coin whatever Alice does. The link only shows up when the two lists of results are compared."
+      "body": "Measure both qubits many times. Each qubit on its own gives 0 or 1 with probability \\tfrac{1}{2}. Together, only 00 and 11 appear, each about half the time. The results are random, but they always agree, so Alice's result tells you Bob's. This cannot be used to send a message. Bob's results on their own are a fair coin whatever Alice does. The link only shows up when the two lists of results are compared.",
+      "done": "lab:measured"
     },
     {
       "title": "The four Bell states",
       "workbench": "code",
-      "body": "Two more gates reach the other three Bell states. A Z on q0 before the CNOT gives \\Phi^{-} = (|00\\rangle - |11\\rangle)/\\sqrt{2}. It still gives only 00 and 11: the minus sign is a phase, and a standard measurement cannot see a phase. An X on q1 after the CNOT gives \\Psi^{+} = (|01\\rangle + |10\\rangle)/\\sqrt{2}. It gives only 01 and 10, so the two results always disagree. Both gates together give \\Psi^{-} = (|01\\rangle - |10\\rangle)/\\sqrt{2}. Code steps 1 and 2 build \\Phi^{+} and \\Psi^{+}."
+      "body": "Two more gates reach the other three Bell states. A Z on q0 before the CNOT gives \\Phi^{-} = (|00\\rangle - |11\\rangle)/\\sqrt{2}. It still gives only 00 and 11: the minus sign is a phase, and a standard measurement cannot see a phase. An X on q1 after the CNOT gives \\Psi^{+} = (|01\\rangle + |10\\rangle)/\\sqrt{2}. It gives only 01 and 10, so the two results always disagree. Both gates together give \\Psi^{-} = (|01\\rangle - |10\\rangle)/\\sqrt{2}. Code steps 1 and 2 build \\Phi^{+} and \\Psi^{+}.",
+      "done": "code:2"
     },
     {
       "title": "Could it be planned in advance?",
@@ -44,17 +47,20 @@
     {
       "title": "The CHSH game",
       "workbench": "lab",
-      "body": "A referee sends Alice a random bit x and Bob a random bit y. They cannot talk. Alice answers a bit A and Bob answers a bit B. They win when A \\oplus B = x \\wedge y, which means their answers differ only when x = y = 1. Alice measures with setting a when x = 0 and setting a' when x = 1. Bob uses b or b' in the same way. For each pair of settings, the correlation E = P(\\text{same}) - P(\\text{different}) runs from -1 to +1. The four correlations combine into one score, S = E(a, b) + E(a, b') + E(a', b) - E(a', b'). A plan agreed in advance fixes all four answers, and no fixed answers can meet all four win conditions at once. At most three can be met, so a plan wins at most 75% of rounds, which is the same as S \\le 2. In the Lab, open CHSH game, choose Pre-agreed answers and press Play."
+      "body": "A referee sends Alice a random bit x and Bob a random bit y. They cannot talk. Alice answers a bit A and Bob answers a bit B. They win when A \\oplus B = x \\wedge y, which means their answers differ only when x = y = 1. Alice measures with setting a when x = 0 and setting a' when x = 1. Bob uses b or b' in the same way. For each pair of settings, the correlation E = P(\\text{same}) - P(\\text{different}) runs from -1 to +1. The four correlations combine into one score, S = E(a, b) + E(a, b') + E(a', b) - E(a', b'). A plan agreed in advance fixes all four answers, and no fixed answers can meet all four win conditions at once. At most three can be met, so a plan wins at most 75% of rounds, which is the same as S \\le 2. In the Lab, open CHSH game, choose Pre-agreed answers and press Play.",
+      "done": "lab:classical-played"
     },
     {
       "title": "Beat the classical limit",
       "workbench": "code",
-      "body": "With the entangled pair, each player rotates their qubit by an angle that depends on the question, then measures. For \\Phi^{+} in this project's convention, E = \\cos 2(\\theta_A - \\theta_B), where \\theta_A and \\theta_B are the two players' angles. The angles a = 0^\\circ, a' = 45^\\circ, b = 22.5^\\circ and b' = -22.5^\\circ give three correlations of +0.707 and one of -0.707. That makes S = 4 \\times 0.707 = 2\\sqrt{2} \\approx 2.83, which wins \\cos^{2}(22.5^\\circ) \\approx 85% of rounds. 2\\sqrt{2} is Tsirelson's bound: no quantum strategy can score higher. Code step 3 asks for these angles in radians: 0, \\pi/4, \\pi/8 and -\\pi/8."
+      "body": "With the entangled pair, each player rotates their qubit by an angle that depends on the question, then measures. For \\Phi^{+} in this project's convention, E = \\cos 2(\\theta_A - \\theta_B), where \\theta_A and \\theta_B are the two players' angles. The angles a = 0^\\circ, a' = 45^\\circ, b = 22.5^\\circ and b' = -22.5^\\circ give three correlations of +0.707 and one of -0.707. That makes S = 4 \\times 0.707 = 2\\sqrt{2} \\approx 2.83, which wins \\cos^{2}(22.5^\\circ) \\approx 85% of rounds. 2\\sqrt{2} is Tsirelson's bound: no quantum strategy can score higher. Code step 3 asks for these angles in radians: 0, \\pi/4, \\pi/8 and -\\pi/8.",
+      "done": "code:3"
     },
     {
       "title": "What a score above 2 means",
       "workbench": "lab",
-      "body": "A score clearly above 2, by more than its sampling error, rules out every local hidden variable model. It does not mean a signal travelled between the qubits. Bob's own results stay 50/50 whatever angle Alice uses, and the Lab shows this after each game. The same test makes device-independent randomness possible: if S > 2, the outputs cannot have been written down in advance. That is the gap the Quantum Random Number Generator project left open."
+      "body": "A score clearly above 2, by more than its sampling error, rules out every local hidden variable model. It does not mean a signal travelled between the qubits. Bob's own results stay 50/50 whatever angle Alice uses, and the Lab shows this after each game. The same test makes device-independent randomness possible: if S > 2, the outputs cannot have been written down in advance. That is the gap the Quantum Random Number Generator project left open.",
+      "done": "lab:beat-classical"
     }
   ],
   "codeTrack": [

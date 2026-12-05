@@ -7,8 +7,8 @@ import {
 } from 'lucide-react'
 import RichMathText, { MathContent } from '../components/RichMathText.jsx'
 import StatusMessage from '../components/ui/StatusMessage.jsx'
-import { SplitDivider, PresetButtons, PaneSwitch, TabStrip } from '../components/projects/WorkspaceShell.jsx'
-import { useSplit, tabPanelProps, useVisited } from '../components/projects/workspaceState.js'
+import { SplitDivider, PresetButtons, PaneSwitch, SmallScreenNote, TabStrip } from '../components/projects/WorkspaceShell.jsx'
+import { useSplit, tabPanelProps, useVisited, useRangeFill } from '../components/projects/workspaceState.js'
 import '../components/projects/labs.css'
 
 // Studios are code-split: only the one the researcher opens is fetched, keeping
@@ -241,6 +241,8 @@ export default function ResearchWorkspace({ data }) {
   const [activeSection, setActiveSection] = useState(sections[0]?.key)
   const briefScrollRef = useRef(null)
   const tabsRef = useRef(null)
+  // Paints the filled part of every studio slider, as the project page does.
+  const fillRef = useRangeFill()
   const current = sections.find((s) => s.key === activeSection) || sections[0]
 
   const goSection = (key) => {
@@ -263,6 +265,7 @@ export default function ResearchWorkspace({ data }) {
         </div>
       </div>
 
+      <SmallScreenNote kind="studio" />
       <PaneSwitch pane={mobilePane} onChange={setMobilePane} briefLabel="Theory" workbenchLabel="Studio" />
 
       <div
@@ -297,7 +300,7 @@ export default function ResearchWorkspace({ data }) {
         <SplitDivider split={split} controls="rw-brief" />
 
         {/* Lab workbench (right): the live instrument */}
-        <section className="pw-workbench rw-instrument" aria-label="Studio">
+        <section className="pw-workbench rw-instrument" aria-label="Studio" ref={fillRef}>
           <div className="rw-bezel">
             <span className="rw-bezel-label"><span className="rw-bezel-dot" aria-hidden="true" /> Instrument</span>
             <span className="rw-bezel-readout">{active.title}, {active.sub}</span>

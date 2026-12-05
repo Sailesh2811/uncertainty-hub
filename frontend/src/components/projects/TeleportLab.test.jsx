@@ -66,7 +66,7 @@ describe('TeleportLab', () => {
     const { container } = render(<TeleportLab />)
     await openModule('Teleport')
     await click(coachButton('Teleport once'))
-    expect(screen.getByText('Fidelity 1.000')).toBeTruthy()
+    expect(screen.getByText('Match 1.000')).toBeTruthy()
     expect(container.querySelectorAll('.tele-bloch-grid .tele-bloch').length).toBe(3)
   })
 

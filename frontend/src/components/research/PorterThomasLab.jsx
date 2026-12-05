@@ -282,7 +282,7 @@ export default function PorterThomasLab({ budgetMs = 30 }) {
     <div className="qrng-lab ftq-lab">
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><BarChart3 size={14} /> Scrambling lab</span>
+          <span className="qrng-console-name"><BarChart3 size={14} /> How deep is deep enough?</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {inSweep ? `n = ${shownNs.join(', ')}` : `n = ${n}, depth ${depth}`}</span>
             <span className={`qrng-lamp is-${running ? 'busy' : status === 'partial' ? 'warn' : rows.length ? 'ok' : 'idle'}`}><span className="qrng-lamp-dot" /> {running ? `Running ${Math.round(progress * 100)}%` : status === 'partial' ? 'Stopped, partial' : rows.length ? 'Sweep complete' : 'No sweep'}</span>
@@ -298,7 +298,7 @@ export default function PorterThomasLab({ budgetMs = 30 }) {
         <div className="qrng-screen">
           {inSweep ? (
             <div className="qrng-readout">
-              <span className="qrng-screen-label">Excess collision per cycle</span>
+              <span className="qrng-screen-label">Each cycle multiplies the excess by</span>
               <span className="qrng-readout-value">{meanRate ? `×${meanRate.toFixed(2)}` : '·'}</span>
               <span className="qrng-readout-meta">
                 {fits.map((f) => <span key={f.n} className="mc-meta-line">n = {f.n}: 5% of Haar at depth {f.depthStar.toFixed(1)}</span>)}
@@ -308,10 +308,10 @@ export default function PorterThomasLab({ budgetMs = 30 }) {
             </div>
           ) : (
             <div className="qrng-readout">
-              <span className="qrng-screen-label">Z = 2ⁿ Σp²</span>
+              <span className="qrng-screen-label">Collision score Z = 2ⁿ Σp²</span>
               <span className="qrng-readout-value">{metrics.Z.toFixed(2)}</span>
               <span className="qrng-readout-meta">
-                <span className="mc-meta-line">Haar-random state {metrics.zHaar.toFixed(3)}, uniform 1</span>
+                <span className="mc-meta-line">fully random (Haar) state {metrics.zHaar.toFixed(3)}, all outputs equal 1</span>
                 <span className="mc-meta-line">Var(y) = Z − 1 = {metrics.varRescaled.toFixed(2)}</span>
                 <span className="mc-meta-line">S₂ across the middle {one.ent.s2.toFixed(2)} of {one.ent.haar.toFixed(2)} bits (Haar)</span>
                 <span className="mc-meta-line">a matrix product state needs bond dimension ≥ {Math.ceil(2 ** one.ent.s2)}</span>
@@ -321,14 +321,14 @@ export default function PorterThomasLab({ budgetMs = 30 }) {
           <div className="ftq-display">
             {inSweep ? (
               <>
-                <span className="qrng-screen-label">Z minus its Haar value, mean over circuits, log scale; points within 2σ of zero hidden</span>
+                <span className="qrng-screen-label">How far Z is from a fully random state, at each depth (powers of ten; points within 2σ of zero hidden)</span>
                 <ExcessChart rows={rows} ns={shownNs} />
-                <span className="qrng-screen-label">Entanglement across the middle, dashed: Haar value</span>
+                <span className="qrng-screen-label">Entanglement across the middle (dashed: a fully random state)</span>
                 <EntanglementChart rows={rows} ns={shownNs} />
               </>
             ) : (
               <>
-                <span className="qrng-screen-label">Output distribution of one circuit</span>
+                <span className="qrng-screen-label">Chance of each output, for one circuit</span>
                 <Histogram hist={hist} />
               </>
             )}
@@ -402,7 +402,7 @@ export default function PorterThomasLab({ budgetMs = 30 }) {
             <section className="qrng-stage">
               <div className="ftq-sweep-grid">
                 <div className="ftq-field">
-                  <span className="ftq-field-label">Sizes</span>
+                  <span className="ftq-field-label">Qubit counts to compare</span>
                   <div className="bell-gate-row" role="group" aria-label="Sizes">
                     {QUBITS.map((q) => <button key={q} type="button" className={`qaoa-pill${ns.includes(q) ? ' is-on' : ''}`} onClick={() => toggleN(q)} aria-pressed={ns.includes(q)} disabled={running}>n = {q}</button>)}
                   </div>
@@ -415,7 +415,7 @@ export default function PorterThomasLab({ budgetMs = 30 }) {
                   <span className="ftq-field-note">Depths {SCRAMBLE_DEPTHS.join(', ')}. Z and S₂ are averaged over the circuits; bars are standard errors.</span>
                 </div>
                 <label className="ftq-field">
-                  <span className="ftq-field-label">Seed</span>
+                  <span className="ftq-field-label">Random seed</span>
                   <span className="ftq-seed"><input type="number" min="1" value={sweepSeed} onChange={(e) => { setSweepSeed(Math.max(1, Math.floor(Number(e.target.value) || 1))); clearSweep() }} /></span>
                 </label>
               </div>
@@ -431,7 +431,7 @@ export default function PorterThomasLab({ budgetMs = 30 }) {
               {fits.length ? (
                 <div className="jss-scroll" tabIndex={0} role="region" aria-label="Scrambling fits table">
                   <table className="mc-sweep ftq-table">
-                    <thead><tr><th>n</th><th>λ per cycle</th><th>A</th><th>A / n</th><th>depth to 5%</th><th>S₂ growth</th></tr></thead>
+                    <thead><tr><th>qubits n</th><th>factor λ per cycle</th><th>start size A</th><th>A / n</th><th>depth to reach 5%</th><th>entanglement gained per cycle</th></tr></thead>
                     <tbody>
                       {shownNs.map((k) => {
                         const f = fits.find((x) => x.n === k)

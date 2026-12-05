@@ -25,42 +25,42 @@
   ],
   "steps": [
     {
-      "title": "Max-Cut as an energy",
+      "title": "Max-Cut as an energy", "done": "code:1",
       "body": "Put each node i in group z_i = +1 or z_i = -1. An edge (i, j) is cut when z_i \\ne z_j, that is when z_i z_j = -1, so its cut indicator is \\tfrac{1}{2}(1 - z_i z_j). Summing over edges gives the cut C(z) = \\tfrac{1}{2}\\sum_{(i,j)\\in E}(1 - z_i z_j). Replace each z_i with the Pauli operator Z_i, which has eigenvalue +1 on |0\\rangle and -1 on |1\\rangle, and the cost becomes an operator that is diagonal in the computational basis. It is convenient to use the energy H_C = \\sum_{(i,j)\\in E} Z_i Z_j, since C = (|E| - H_C)/2: a large cut is a low energy. Worked example on the 5-node ring: the assignment 01010 (nodes 1 and 3 in group 1) cuts every edge except (0, 4), so C = 4, which is the maximum for an odd ring. Ten of the 32 assignments reach it. Random guessing cuts each edge with probability \\tfrac{1}{2}, so it expects |E|/2 = 2.5 and finds an optimum with probability 10/32 \\approx 0.31. Those two numbers are the baseline QAOA must beat. Code step 1 computes them.",
       "workbench": "code"
     },
     {
-      "title": "The QAOA circuit, with one convention",
+      "title": "The QAOA circuit, with one convention", "done": "code:2",
       "workbench": "code",
       "body": "QAOA prepares |\\gamma, \\beta\\rangle = U_B(\\beta_p)U_C(\\gamma_p)\\cdots U_B(\\beta_1)U_C(\\gamma_1)|+\\rangle^{\\otimes n}, where |+\\rangle^{\\otimes n} is the equal superposition of all 2^n assignments. The cost layer is U_C(\\gamma) = e^{-i\\gamma H_C}, which Qiskit writes as rzz(2\\gamma) on every edge. Since Z_i Z_j = 1 - 2c_{ij}, where c_{ij} is the cut indicator, this multiplies each basis state |x\\rangle by e^{-i\\gamma|E|}e^{+2i\\gamma C(x)}. The first factor is the same for every x (a global phase), so the cost layer marks each assignment with a phase proportional to its cut. The mixer is U_B(\\beta) = e^{-i\\beta\\sum_k X_k}, which is rx(2\\beta) on every qubit. The cost layer alone changes no probability, because it only adds phases. The mixer turns phase differences into amplitude differences. Code step 2 builds this circuit in Qiskit, then asks you to write your own simulator from the two facts above and check the two agree."
     },
     {
-      "title": "The p = 1 result, exactly",
+      "title": "The p = 1 result, exactly", "done": "lab:peak",
       "workbench": "lab",
       "body": "At depth p = 1 the expected cut has a closed form, because each edge term only feels its neighbours. For an edge (u, v) whose ends have degrees d_u and d_v and share \\lambda common neighbours, \\langle c_{uv}\\rangle = \\tfrac{1}{2} - \\tfrac{1}{4}\\sin 4\\beta\\,\\sin 2\\gamma\\,(\\cos^{d_u-1}2\\gamma + \\cos^{d_v-1}2\\gamma) - \\tfrac{1}{4}\\sin^2 2\\beta\\,\\cos^{d_u+d_v-2-2\\lambda}2\\gamma\\,(1 - \\cos^{\\lambda}4\\gamma) (Wang, Hadfield, Jiang and Rieffel, 2018, in this project's convention). On a ring every node has degree 2 and there are no triangles, so it collapses to \\langle c\\rangle = \\tfrac{1}{2} - \\tfrac{1}{4}\\sin 4\\beta\\sin 4\\gamma. Worked example at \\gamma = 0.8, \\beta = 0.5: \\sin 2.0 = 0.909 and \\sin 3.2 = -0.058, so \\langle c\\rangle = 0.5 + 0.25 \\times 0.909 \\times 0.058 = 0.513 and \\langle C\\rangle = 5 \\times 0.513 = 2.566, barely above random guessing. The best a ring can do at p = 1 is \\tfrac{3}{4} per edge, reached when \\sin 4\\beta\\sin 4\\gamma = -1, for example \\gamma = 3\\pi/8, \\beta = \\pi/8. That gives \\langle C\\rangle = 3.75 and an approximation ratio \\langle C\\rangle / C_{\\max} = 3.75/4 = 0.9375."
     },
     {
-      "title": "Read the landscape",
+      "title": "Read the landscape", "done": "lab:sampled",
       "workbench": "lab",
       "body": "Plot \\langle C\\rangle over (\\gamma, \\beta) and three facts show. First, the period. Cut values are whole numbers, so \\gamma \\to \\gamma + \\pi changes nothing, and \\beta \\to \\beta + \\pi/2 applies X to every qubit, which swaps the two groups and leaves every cut the same. So \\gamma \\in [0, \\pi) and \\beta \\in [0, \\pi/2) cover everything. Second, the symmetry: (\\gamma, \\beta) and (\\pi - \\gamma, \\pi/2 - \\beta) give the same value, so every peak has a twin. Third, triangles hurt. In the formula, \\lambda > 0 adds a term that pulls the value down, because the three edges of a triangle cannot all be cut at once. In the Lab, open Landscape: compare the ring with the Bowtie and K4, click the peak, and read off \\gamma and \\beta."
     },
     {
-      "title": "Deeper circuits and the optimiser",
+      "title": "Deeper circuits and the optimiser", "done": "code:3",
       "workbench": "code",
       "body": "Beyond p = 1 there is no simple formula, so a classical optimiser searches the 2p angles. Each step it asks the quantum circuit (here, your simulator) for \\langle C\\rangle and moves the angles. That loop is why QAOA is called hybrid. Depth helps: on the 5-ring, p = 2 reaches \\langle C\\rangle = 4.000, the exact optimum, because two layers let every edge feel the whole ring. On a long ring each edge only feels 2p + 2 nodes, and the best ratio is (2p + 1)/(2p + 2): 0.75, 0.83, 0.88 for p = 1, 2, 3. Depth also costs: 2p angles to search, more local optima, and many more evaluations. A good trick is to start depth p + 1 from the depth-p angles stretched to one more layer (interpolation), which the Lab uses. Code step 3 optimises p = 1, 2, 3 and counts the evaluations."
     },
     {
-      "title": "From amplitudes to answers",
+      "title": "From amplitudes to answers", "done": "code:4",
       "workbench": "code",
       "body": "A device gives bitstrings, not \\langle C\\rangle. With S shots the sample mean has standard error \\sigma/\\sqrt{S}, where \\sigma is the spread of the cut values: halve the error and you pay four times the shots. At the p = 1 optimum on the 5-ring an optimal cut comes out with probability 0.879, against 0.31 for random guessing. Be honest about what that shows. On 5 nodes, ten random guesses almost surely include an optimum too, and a classical algorithm (Goemans and Williamson, 1995) guarantees at least 0.878 of the Max-Cut on any graph in polynomial time. No quantum advantage for Max-Cut is known. Small examples teach the mechanism, not a speed-up. Code step 4 samples the circuit and reports the mean with its error bar."
     },
     {
-      "title": "Price it on hardware",
+      "title": "Price it on hardware", "done": "lab:sweep",
       "workbench": "lab",
       "body": "Real chips have limited wiring. Each rzz is two CNOTs. On a device where every pair can interact, a p-layer circuit on the ring needs 2p|E| = 10p CNOTs. On a line of qubits the edge (0, 4) is not wired, so the router inserts SWAPs, three CNOTs each, and p = 1 needs 19 CNOTs, the same count Qiskit's transpiler gives. The ZZ gates of one layer commute, so a router may apply them in any order. The Lab does, and needs 35 CNOTs at p = 2, while Qiskit at optimisation level 1 keeps the listed order and needs 42. A simple noise model: if each CNOT fails with probability \\varepsilon, the chance nothing fails is F = (1 - \\varepsilon)^{N_{CX}}. Assume a failure scrambles the register completely and each bit is misread with probability r. Then \\langle C\\rangle_{noisy} = |E|/2 + F(1 - 2r)^2(\\langle C\\rangle - |E|/2): noise shrinks the advantage over random guessing by the factor F(1 - 2r)^2. Worked example: 19 CNOTs at \\varepsilon = 1% give F = 0.99^{19} = 0.826, and r = 2% gives (0.96)^2 = 0.922, so \\langle C\\rangle_{noisy} = 2.5 + 0.826 \\times 0.922 \\times 1.25 = 3.45. A full noisy simulation gives about 3.53. The model is pessimistic, because one local error does not scramble every qubit. In the Lab, open Depth and hardware and switch the device."
     },
     {
-      "title": "Choose the depth",
+      "title": "Choose the depth", "done": "code:5",
       "workbench": "code",
       "body": "On an ideal device deeper is never worse. On a real one each layer adds CNOTs, so F falls while the ideal \\langle C\\rangle rises, and the best depth is where these balance. On the 5-ring over a line with 1% CNOT error, p = 2 still wins slightly (about 3.60 against 3.53 in simulation), but at 3% error p = 1 is better. In the Lab, run the depth sweep for different error rates and topologies and watch the best p move. Code step 5 transpiles p = 1 and p = 2 onto a line, runs them with a noise model, and compares the result with the formula above."
     }

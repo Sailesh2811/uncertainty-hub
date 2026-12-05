@@ -9,6 +9,7 @@ import {
   DISTANCES, DEVICES, effectiveRate,
 } from '../../lib/quantum/surfaceCode.js'
 import { railKeyDown } from './labRail.js'
+import { useLabTasks } from './labTasks.js'
 
 // Instrument for the surface-code project (advanced).
 //
@@ -181,7 +182,7 @@ function ThresholdChart({ sweep }) {
 
   return (
     <div className="scl-chart">
-      <span className="vqe-chart-title">Logical error rate against physical error rate</span>
+      <span className="vqe-chart-title">How often the protected qubit fails, for each error rate of the parts</span>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Threshold plot, one curve per code distance">
         {ticks.map((t) => (
           <g key={t}>
@@ -207,7 +208,7 @@ function ThresholdChart({ sweep }) {
         ))}
 
         {ps.map((p) => <text key={p} x={xOf(p)} y={H - padB + 14} textAnchor="middle" className="vqe-axis">{(p * 100).toFixed(0)}</text>)}
-        <text x={(W + padL) / 2} y={H - 4} textAnchor="middle" className="vqe-axis">physical error rate p (%)</text>
+        <text x={(W + padL) / 2} y={H - 4} textAnchor="middle" className="vqe-axis">error rate of one physical qubit, p (%)</text>
 
         <g>
           {sweep.rows.map((row, k) => (
@@ -313,32 +314,32 @@ export default function SurfaceCodeLab() {
     const lam35 = lam?.steps[0].lambda ?? null
     if (!errors.size && !decoded) {
       return {
-        text: `Nothing is broken yet. Click data qubits to flip them, or sprinkle errors at ${pct(PAINT_RATE, 0)}. A stabilizer lights only where an error chain ends, so one error lights two and a chain lights only its two ends.`,
+        text: `Nothing is broken yet. Click data qubits to flip them, or sprinkle errors at ${pct(PAINT_RATE, 0)}. A check (stabilizer) lights up only where a chain of errors ends. So one error lights two checks, and a longer chain lights only its two ends.`,
         cta: { label: 'Sprinkle random errors', do: 'random' },
       }
     }
     if (!decoded) {
       return {
-        text: `${errors.size} error${errors.size === 1 ? '' : 's'} painted and ${litCount} stabilizer${litCount === 1 ? '' : 's'} lit. The decoder sees only those lights, never the errors. Let it guess.`,
+        text: `${errors.size} error${errors.size === 1 ? '' : 's'} painted and ${litCount} check${litCount === 1 ? '' : 's'} lit. The decoder is the program that picks the fix. It sees only the lit checks, never the errors. Let it guess.`,
         cta: { label: 'Decode and correct', do: 'decode' },
       }
     }
     if (decoded.fail) {
       return {
-        text: `Logical error. Error plus correction left a chain running from the left boundary to the right, which is the logical X operator, so the qubit flipped without a single stabilizer complaining. At d = ${d} that takes ${correctable + 1} well placed errors, never fewer.${d < 7 ? ' A bigger code needs more.' : ''}`,
+        text: `Logical error. The errors and the fix together make a chain from the left edge to the right edge. A full crossing like that flips the protected qubit, and no check notices. At d = ${d} it takes ${correctable + 1} well placed errors, never fewer.${d < 7 ? ' A bigger code needs more.' : ''}`,
         cta: d < 7 ? { label: `Try the same idea at d = ${d + 2}`, do: 'bigger' } : { label: 'Clear the lattice', do: 'clear' },
       }
     }
     if (!sweep) {
       return {
-        text: `Corrected. The residual closed into a loop, which is a product of stabilizers and does nothing to the logical qubit. One lattice proves nothing though. Sample thousands of them and see whether a bigger code is really a better code.`,
+        text: `Corrected. What was left over closed into a loop, and a loop does nothing to the protected qubit. One try proves little, though. Sample thousands of random error patterns and see whether a bigger code is really a better code.`,
         cta: { label: 'Run the threshold sweep', do: 'sweep' },
         jump: 'threshold',
       }
     }
     if (!deviceRun) {
       return {
-        text: `The curves cross near p = ${pct(sweep.crossing ?? 0.1, 0)}. Well below it, at p = ${pct(LAMBDA_P, 0)}, going from d = 3 to d = 5 divides the logical error rate by Λ = ${lam35 ? lam35.toFixed(1) : '--'}. Close to the crossing that factor falls to 1, and past it the extra qubits only add places to fail. Now ask a real chip which side it is on.`,
+        text: `The curves cross near p = ${pct(sweep.crossing ?? 0.1, 0)}. That crossing is the threshold. Well below it, at p = ${pct(LAMBDA_P, 0)}, going from d = 3 to d = 5 divides the failure rate by Λ = ${lam35 ? lam35.toFixed(1) : '--'}. Near the crossing that factor falls to 1. Past it, extra qubits only add places to fail. Now ask a real chip which side it is on.`,
         cta: { label: 'Try a 2024-class chip', do: 'device' },
         jump: 'hardware',
       }
@@ -346,8 +347,8 @@ export default function SurfaceCodeLab() {
     const below = deviceRun.rows[0].rate > deviceRun.rows[1].rate
     return {
       text: below
-        ? `${deviceRun.dev.label}: the gates map to p = ${pct(deviceRun.p, 2)}, below threshold, so d = 5 beats d = 3 and d = 7 beats d = 5. That is what "below threshold" buys, and it is the whole argument for building more qubits.`
-        : `${deviceRun.dev.label}: the gates map to p = ${pct(deviceRun.p, 2)}, above threshold, so growing the code makes the logical qubit worse. No amount of hardware fixes this; the gates have to improve first.`,
+        ? `${deviceRun.dev.label}: the gates map to p = ${pct(deviceRun.p, 2)}, below threshold, so d = 5 beats d = 3 and d = 7 beats d = 5. Below threshold, a bigger code is a better code. That is the whole case for building more qubits.`
+        : `${deviceRun.dev.label}: the gates map to p = ${pct(deviceRun.p, 2)}, above threshold, so a bigger code makes the protected qubit worse. More qubits cannot fix this. The gates have to improve first.`,
       cta: { label: below ? 'Try the noisy chip' : 'Try a 2024-class chip', do: below ? 'noisy' : 'device' },
     }
   }, [errors.size, decoded, litCount, d, correctable, sweep, lam, deviceRun])
@@ -369,6 +370,13 @@ export default function SurfaceCodeLab() {
   }
   const stageIdx = STAGES.findIndex((s) => s.id === stage)
 
+  // What the guide's lab steps wait for (the brief's "done": "lab:...").
+  useLabTasks({
+    chain: errors.size > 0,
+    failure: !!decoded && decoded.fail,
+    sweep: !!sweep,
+  })
+
   const lamp = decoded
     ? (decoded.fail ? { tone: 'warn', label: 'Logical error' } : { tone: 'ok', label: 'Corrected' })
     : (litCount ? { tone: 'busy', label: `${litCount} lit` } : { tone: 'idle', label: 'Quiet' })
@@ -378,7 +386,7 @@ export default function SurfaceCodeLab() {
       {/* ── Console ── */}
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Grid3x3 size={14} /> Surface-code bench</span>
+          <span className="qrng-console-name"><Grid3x3 size={14} /> One protected qubit (surface code)</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> d = {d}</span>
             <span className={`qrng-lamp is-${lamp.tone}`} role="status"><span className="qrng-lamp-dot" /> {lamp.label}</span>
@@ -388,19 +396,19 @@ export default function SurfaceCodeLab() {
         <p className="qrng-mission">
           <Target size={14} />
           <span>
-            <strong>Goal:</strong> break the logical qubit by hand, then find the physical error rate
-            below which a bigger code is a better code.
+            <strong>Goal:</strong> many physical qubits protect one logical qubit. Break it by hand,
+            then find the error rate below which a bigger code is a better code.
           </span>
         </p>
 
         <div className="qrng-screen">
           <div className="qrng-readout">
-            <span className="qrng-screen-label">Logical error rate at p = {pct(PAINT_RATE, 0)}</span>
+            <span className="qrng-screen-label">Chance the protected qubit fails at p = {pct(PAINT_RATE, 0)}</span>
             <span className="qrng-readout-value">{sweepPoint ? rateText(sweepPoint.rate, sweepPoint.trials) : '--'}</span>
             <span className="qrng-readout-meta">
-              <span className="scl-meta-line">{code.nData} data + {code.nAncilla} ancilla qubits</span>
+              <span className="scl-meta-line">{code.nData} data + {code.nAncilla} helper (ancilla) qubits</span>
               <span className="scl-meta-line">distance {shortest.distance}, corrects any {correctable}</span>
-              <span className="scl-meta-line">{sweep ? `Λ = ${lambda ? lambda.toFixed(1) : '--'} per step in d at p = ${pct(LAMBDA_P, 0)}` : 'run the sweep to fill this in'}</span>
+              <span className="scl-meta-line">{sweep ? `Λ = ${lambda ? lambda.toFixed(1) : '--'}: each step up in d cuts failures by this factor, at p = ${pct(LAMBDA_P, 0)}` : 'run the sweep to fill this in'}</span>
             </span>
           </div>
 
@@ -416,8 +424,8 @@ export default function SurfaceCodeLab() {
             />
             <span className="qrng-screen-hint" aria-live="polite">
               {decoded
-                ? `Correction chains run from each lit stabilizer to its partner or off the side it leaves by. Correction weight ${decoded.correction.size}, residual weight ${residual.size}.`
-                : 'Click a data qubit to flip it. Lit stabilizers are the only thing the decoder ever sees.'}
+                ? `Each line is the fix the decoder chose. It joins a lit check to its partner, or runs off the nearest edge. Qubits flipped by the fix: ${decoded.correction.size}. Still flipped afterwards: ${residual.size}.`
+                : 'Click a round data qubit to flip it. The lit checks are the only thing the decoder ever sees.'}
             </span>
           </div>
         </div>
@@ -486,35 +494,35 @@ export default function SurfaceCodeLab() {
           {stage === 'lattice' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title"><Activity size={13} /> One lattice, one shot</span>
-                <span className="qrng-stage-note">Changing the distance clears the lattice.</span>
+                <span className="qrng-register-title"><Activity size={13} /> One grid, one try</span>
+                <span className="qrng-stage-note">Changing the distance d clears the grid.</span>
               </header>
 
               <div className="scl-legend">
                 <span className="scl-legend-item"><span className="scl-key scl-key-data" /> data qubit</span>
-                <span className="scl-legend-item"><span className="scl-key scl-key-err" /> X error</span>
-                <span className="scl-legend-item"><span className="scl-key scl-key-stab" /> stabilizer</span>
-                <span className="scl-legend-item"><span className="scl-key scl-key-lit" /> lit</span>
-                <span className="scl-legend-item"><span className="scl-key scl-key-corr" /> correction</span>
-                <span className="scl-legend-item"><span className="scl-key scl-key-res" /> residual</span>
-                <span className="scl-legend-item"><span className="scl-key scl-key-edge" /> open boundary</span>
+                <span className="scl-legend-item"><span className="scl-key scl-key-err" /> X error (a flip)</span>
+                <span className="scl-legend-item"><span className="scl-key scl-key-stab" /> check (stabilizer)</span>
+                <span className="scl-legend-item"><span className="scl-key scl-key-lit" /> lit check</span>
+                <span className="scl-legend-item"><span className="scl-key scl-key-corr" /> the fix</span>
+                <span className="scl-legend-item"><span className="scl-key scl-key-res" /> left over</span>
+                <span className="scl-legend-item"><span className="scl-key scl-key-edge" /> open edge</span>
               </div>
 
               {decoded && (
                 <div className={`sc-verdict${decoded.fail ? ' is-fail' : ' is-pass'}`}>
                   {decoded.fail
-                    ? <><Skull size={16} /> Logical error. The correction was a legal guess, but error plus correction leaves a chain from the left boundary to the right. That chain commutes with every stabilizer, so nothing detected it, and it flipped the logical qubit.</>
-                    : <><ShieldCheck size={16} /> Corrected. Error plus correction closes into loops, and a loop is a product of stabilizers, which acts as identity on the logical qubit. The state is back where it started.</>}
+                    ? <><Skull size={16} /> Logical error. The fix was a fair guess. But the errors and the fix together make a chain from the left edge to the right edge. No check can see a full crossing, and it flips the protected qubit.</>
+                    : <><ShieldCheck size={16} /> Corrected. The errors and the fix together close into loops. A loop is made of whole checks, so it does nothing to the protected qubit. The state is back where it started.</>}
                 </div>
               )}
 
               <table className="lab-facts">
                 <tbody>
                   <tr><th>Physical qubits</th><td>{code.nData} data, {code.nAncilla} ancilla, {code.nData + code.nAncilla} in all, for 1 logical qubit</td></tr>
-                  <tr><th>Z-stabilizers drawn</th><td>{code.stabs.length} of the {code.nAncilla} checks; the {code.xStabs.length} X-type ones catch Z errors and are the mirror image</td></tr>
-                  <tr><th>Code distance</th><td>{shortest.distance}, found by searching for the lightest undetectable chain, so it corrects any {correctable} error{correctable === 1 ? '' : 's'}</td></tr>
-                  <tr><th>Errors painted</th><td>{errors.size}, lighting {litCount} stabilizer{litCount === 1 ? '' : 's'}</td></tr>
-                  {decoded && <tr><th>Decoder</th><td>weight {decoded.weight} matching over {decoded.defects.length} defect{decoded.defects.length === 1 ? '' : 's'}, {decoded.exact ? 'exact' : 'greedy, too many defects for the exact search'}</td></tr>}
+                  <tr><th>Checks drawn</th><td>{code.stabs.length} of the {code.nAncilla}. These Z checks catch X errors. The other {code.xStabs.length} (X checks) catch Z errors and work the same way.</td></tr>
+                  <tr><th>Code distance d</th><td>{shortest.distance}: the length of the shortest chain no check can see. So the code fixes any {correctable} error{correctable === 1 ? '' : 's'}.</td></tr>
+                  <tr><th>Errors painted</th><td>{errors.size}, lighting {litCount} check{litCount === 1 ? '' : 's'}</td></tr>
+                  {decoded && <tr><th>Decoder</th><td>paired up {decoded.defects.length} lit check{decoded.defects.length === 1 ? '' : 's'} with paths of total length {decoded.weight}, {decoded.exact ? 'the shortest possible' : 'a quick guess, too many for the exact search'}</td></tr>}
                 </tbody>
               </table>
 
@@ -528,10 +536,11 @@ export default function SurfaceCodeLab() {
               </div>
 
               <p className="qrng-fault-hint">
-                The two thick marks are the boundaries where an X chain can stop without lighting
-                anything, so a logical error is a chain that runs from one to the other. Paint the
-                smallest failure: {correctable + 1} errors cover half of such a chain, the decoder
-                completes it the short way, and the short way is the other half. Every set of{' '}
+                The two thick marks are the open edges. A chain of X errors can end there without
+                lighting any check, so a logical error is a chain that runs from one edge to the
+                other. Paint the smallest failure: {correctable + 1} errors cover just over half of
+                such a chain. The decoder joins the lit checks the short way, and the short way is
+                the other half. Every set of{' '}
                 {correctable} error{correctable === 1 ? '' : 's'} is corrected, which is what
                 distance {shortest.distance} means.
               </p>
@@ -541,12 +550,12 @@ export default function SurfaceCodeLab() {
           {stage === 'threshold' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title"><TrendingDown size={13} /> Threshold</span>
-                <span className="qrng-stage-note">{sweepTrials(SWEEP_PS[0]).toLocaleString()} random lattices at the low end, {sweepTrials(0.18).toLocaleString()} at the high end, per distance.</span>
+                <span className="qrng-register-title"><TrendingDown size={13} /> The threshold</span>
+                <span className="qrng-stage-note">{sweepTrials(SWEEP_PS[0]).toLocaleString()} random error patterns at the low end, {sweepTrials(0.18).toLocaleString()} at the high end, for each distance.</span>
               </header>
 
               <button type="button" className="qrng-btn-primary" onClick={runSweep} disabled={busy}>
-                <Dices size={16} /> {busy ? 'Sampling lattices' : 'Run the threshold sweep'}
+                <Dices size={16} /> {busy ? 'Sampling error patterns' : 'Run the threshold sweep'}
               </button>
 
               {sweep && <ThresholdChart sweep={sweep} />}
@@ -554,17 +563,17 @@ export default function SurfaceCodeLab() {
               {sweep && (
                 <table className="lab-facts">
                   <tbody>
-                    <tr><th>Crossing</th><td>{sweep.crossing ? pct(sweep.crossing, 1) : 'not inside the swept range'}: below it, more distance is less error</td></tr>
+                    <tr><th>Where the curves cross</th><td>{sweep.crossing ? pct(sweep.crossing, 1) : 'not inside the swept range'}: below it, a bigger code fails less</td></tr>
                     {lam?.steps.map((st) => (
                       <tr key={st.to}>
                         <th>Λ from d = {st.from} to {st.to}</th>
-                        <td>{st.lambda ? st.lambda.toFixed(1) : 'too few failures to measure'} at p = {pct(LAMBDA_P, 0)}, from {st.failures} logical failure{st.failures === 1 ? '' : 's'} at d = {st.to}</td>
+                        <td>{st.lambda ? st.lambda.toFixed(1) : 'too few failures to measure'} at p = {pct(LAMBDA_P, 0)}, from {st.failures} failure{st.failures === 1 ? '' : 's'} at d = {st.to}</td>
                       </tr>
                     ))}
                     {sweep.rows.map((row) => (
                       <tr key={row.d}>
                         <th>d = {row.d} at p = {pct(PAINT_RATE, 0)}</th>
-                        <td>{rateText(row.points[4].rate, row.points[4].trials)} per shot, from {row.points[4].trials.toLocaleString()} lattices</td>
+                        <td>{rateText(row.points[4].rate, row.points[4].trials)} per try, from {row.points[4].trials.toLocaleString()} error patterns</td>
                       </tr>
                     ))}
                   </tbody>
@@ -572,12 +581,11 @@ export default function SurfaceCodeLab() {
               )}
 
               <p className="qrng-alpha-note">
-                This is code-capacity noise: every data qubit takes an independent X error, the
-                syndrome is read once and read perfectly, and the decoder gets one attempt. That is
-                the friendliest model there is, which is why the crossing sits near 10%. Reading the
-                syndrome is itself a circuit of gates and measurements that can fail, and once you
-                pay for that the threshold falls to roughly 1%. The Stim step in the code track
-                measures the honest number.
+                This is the kindest noise model there is. Each data qubit flips on its own with
+                chance p, the checks are read once and read perfectly, and the decoder gets one try.
+                That is why the crossing sits near 10%. On a real chip, reading the checks is itself
+                a circuit of gates and measurements that can fail. Count that and the threshold
+                falls to roughly 1%. The Stim step in the code track measures the honest number.
               </p>
             </section>
           )}
@@ -586,7 +594,7 @@ export default function SurfaceCodeLab() {
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title"><Cpu size={13} /> Is this chip below threshold?</span>
-                <span className="qrng-stage-note">{deviceRun ? `${deviceRun.trials.toLocaleString()} lattices per distance.` : 'Pick a chip and its gates become one error rate.'}</span>
+                <span className="qrng-stage-note">{deviceRun ? `${deviceRun.trials.toLocaleString()} error patterns per distance.` : 'Pick a chip. Its gate errors are turned into one error rate.'}</span>
               </header>
 
               <div className="qrng-source-grid">
@@ -607,18 +615,18 @@ export default function SurfaceCodeLab() {
                   <table className="lab-facts">
                     <tbody>
                       <tr><th>Two-qubit gate error</th><td>{pct(deviceRun.dev.eps2, 2)}, readout {pct(deviceRun.dev.readout, 1)}</td></tr>
-                      <tr><th>Rate the decoder sees</th><td>{pct(deviceRun.p, 2)} per data qubit per round</td></tr>
+                      <tr><th>Error rate the decoder sees</th><td>{pct(deviceRun.p, 2)} per data qubit per round</td></tr>
                       {deviceRun.rows.map((row) => (
                         <tr key={row.d}>
                           <th>d = {row.d}</th>
                           <td>
                             {rateText(row.rate, deviceRun.trials)} per round, from {Math.round(row.rate * deviceRun.trials)} failure{Math.round(row.rate * deviceRun.trials) === 1 ? '' : 's'}
-                            {row.rate > 0 && <> · one logical error every {Math.round(1 / row.rate).toLocaleString()} rounds, about {((deviceRun.dev.roundNs / 1000) / row.rate).toFixed(0)} µs</>}
+                            {row.rate > 0 && <> · one failure every {Math.round(1 / row.rate).toLocaleString()} rounds, about {((deviceRun.dev.roundNs / 1000) / row.rate).toFixed(0)} µs</>}
                           </td>
                         </tr>
                       ))}
                       <tr>
-                        <th>Λ per step in d</th>
+                        <th>Λ: gain for each step up in d</th>
                         <td>
                           {lambdaOf(deviceRun.rows[0].rate, deviceRun.rows[1].rate)?.toFixed(1) ?? '--'} from d = 3 to 5,{' '}
                           {lambdaOf(deviceRun.rows[1].rate, deviceRun.rows[2].rate)?.toFixed(1) ?? '--'} from d = 5 to 7
@@ -629,19 +637,19 @@ export default function SurfaceCodeLab() {
 
                   <div className={`sc-verdict${deviceRun.rows[0].rate > deviceRun.rows[1].rate ? ' is-pass' : ' is-fail'}`}>
                     {deviceRun.rows[0].rate > deviceRun.rows[1].rate
-                      ? <><ShieldCheck size={16} /> Below threshold on this model: adding distance pays. Google measured Λ = 2.14 on real hardware in 2024, the first time a surface code got better with every step in distance. Their number is against circuit-level noise, which is much harder than the model here, so treat it as the honest one.</>
-                      : <><Skull size={16} /> Above threshold: d = 5 is no better than d = 3, and d = 7 is worse still. Every extra qubit is another place for an error to start, and the decoder cannot keep up.</>}
+                      ? <><ShieldCheck size={16} /> Below threshold on this model: a bigger code fails less. Google measured Λ = 2.14 on real hardware in 2024, the first time a surface code got better with every step in distance. Their number includes errors in the gates that read the checks, which is much harder than the model here, so treat theirs as the honest one.</>
+                      : <><Skull size={16} /> Above threshold: d = 5 is no better than d = 3, and d = 7 is worse still. Every extra qubit is one more place for an error to start, and the decoder cannot keep up.</>}
                   </div>
                 </>
               )}
 
               <p className="qrng-alpha-note">
-                The map from a chip to one number is rough on purpose. Each data qubit sits in four
-                two-qubit gates per round of syndrome extraction, so the chance it picks up an X
-                component is about 1 minus (1 minus two thirds of the gate error) to the fourth,
-                and the ancilla readout error is added on top. A real estimate simulates the
-                extraction circuit itself, which is what Stim does in the last code step. Treat
-                these lifetimes as the right order of magnitude and nothing finer.
+                Turning a chip into one number is rough on purpose. In each round of reading the
+                checks, every data qubit takes part in four two-qubit gates. Its chance of picking
+                up a flip is about 1 minus (1 minus two thirds of the gate error) to the fourth
+                power, and the readout error of the helper qubit is added on top. A proper estimate
+                simulates the whole circuit, which is what Stim does in the last code step. Trust
+                these lifetimes to within a factor of ten, and no closer.
               </p>
             </section>
           )}

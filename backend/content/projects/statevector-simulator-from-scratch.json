@@ -30,47 +30,47 @@
       "body": "A statevector simulator is the program behind every Simulate button: it stores the state of n qubits as a list of 2^n complex numbers, the amplitudes, and applies each gate by multiplying that list by a matrix. Qiskit's Statevector and the app's own Sandbox store the same list of amplitudes; they have more gates, and they apply each one without building its full matrix, which makes them much faster. You will write one in numpy and nothing else, in about sixty lines, so that there is no step left that you have not seen. numpy is Python's library for arrays of numbers: np.array makes one, @ multiplies matrices, and np.kron takes a tensor product. Each tool is explained the first time it appears. You need the Mathematical Toolkit course: complex numbers, kets, matrices, tensor products and probability."
     },
     {
-      "title": "A state is an array",
+      "title": "A state is an array", "done": "code:1",
       "workbench": "code",
       "body": "One qubit has two amplitudes, a for |0\\rangle and b for |1\\rangle. Two qubits have four, for |00\\rangle, |01\\rangle, |10\\rangle and |11\\rangle, and n qubits have 2^n. A quantum computer starts each run in |0\\ldots0\\rangle, so the array is 1 followed by zeros. A list of numbers is a state only if \\sum |a_i|^2 = 1, because those squares are the probabilities of the outcomes, and probabilities add to 1. The square root of that sum is the length, or norm, of the vector. For 0.6|0\\rangle + 0.8i|1\\rangle it is \\sqrt{0.36 + 0.64} = 1, while |0\\rangle + |1\\rangle has length \\sqrt{2} = 1.4142 and needs dividing by it. Code step 1 writes both functions."
     },
     {
-      "title": "Gates are matrices",
+      "title": "Gates are matrices", "done": "code:2",
       "workbench": "code",
       "body": "A gate on one qubit is a 2 by 2 complex matrix, and applying it is a matrix times a vector. Four gates are enough to start: X swaps the two amplitudes, Z flips the sign of the |1\\rangle amplitude, S multiplies it by i, and H turns |0\\rangle into (|0\\rangle + |1\\rangle)/\\sqrt{2}. Worked example: H|0\\rangle has amplitudes 1/\\sqrt{2} = 0.7071 and 0.7071, and H applied again gives |0\\rangle back. A gate must keep every state at length 1. A matrix that does is called unitary, and the test is U^\\dagger U = I, where U^\\dagger is the conjugate transpose: swap rows and columns, then replace each entry by its complex conjugate. Code step 2 writes H and S and checks all four."
     },
     {
-      "title": "One gate on one qubit of many",
+      "title": "One gate on one qubit of many", "done": "code:3",
       "workbench": "code",
       "body": "A gate acts on one qubit, but the state holds all of them. The matrix for H on qubit 1 of 3 is I \\otimes H \\otimes I, an 8 by 8 matrix: the tensor product puts the gate in the position of its qubit and the identity I in every other position. You must fix an order once and keep it. Here qubit 0 is the leftmost factor, so it is also the leftmost bit of a label: X on qubit 0 of |00\\rangle gives |10\\rangle, and the array index of a label is that label read as a binary number, so |100\\rangle is index 4. Qiskit uses the opposite order, called little-endian: it writes qubit 0 on the right, so it prints the same state as |001\\rangle and stores it at index 1. Neither order is wrong. Reversing every label turns one into the other, and comparing with Qiskit means doing that. Code step 3 builds the lifted matrix."
     },
     {
-      "title": "Watch the matrix in the Lab",
+      "title": "Watch the matrix in the Lab", "done": "lab:matrix",
       "workbench": "lab",
       "body": "Open the Lab, pick the GHZ circuit in the Circuit module, then open the Matrix module. It starts on the first gate, H on qubit 0 of 3, and shows the factors H \\otimes I \\otimes I and the 8 by 8 matrix they make, with each nonzero entry printed. Each row has two entries: the matrix pairs each basis state only with the one that differs from it in qubit 0, the leftmost bit, so the pairs sit four places apart, as |000\\rangle and |100\\rangle do. Step on to see the two CNOT matrices, which have a single 1 in every column. Then go back to the Circuit module, add H on qubit 2 from the palette and open Matrix again: I \\otimes I \\otimes H pairs labels that differ in the rightmost bit, so the entries sit next to the diagonal."
     },
     {
-      "title": "CNOT and a Bell pair",
+      "title": "CNOT and a Bell pair", "done": "code:4",
       "workbench": "code",
       "body": "CNOT acts on two qubits: if the control is 1 it flips the target, and otherwise it does nothing. With control qubit 0 and target qubit 1 it keeps |00\\rangle and |01\\rangle and swaps |10\\rangle with |11\\rangle, which as a 4 by 4 matrix is the identity with its last two rows exchanged. For other pairs of qubits, or more qubits, it is easier to build the matrix one column at a time: column i says where basis state i goes, so read the bits of i, flip the target bit when the control bit is 1, and put a 1 at the row of the new label. Worked example: H on qubit 0 makes (|00\\rangle + |10\\rangle)/\\sqrt{2}, and CNOT turns the |10\\rangle part into |11\\rangle, giving the Bell pair (|00\\rangle + |11\\rangle)/\\sqrt{2}. Code step 4 builds both forms of CNOT."
     },
     {
-      "title": "Measure by sampling",
+      "title": "Measure by sampling", "done": "code:5",
       "workbench": "code",
       "body": "Measuring every qubit gives one label, label i with probability |a_i|^2. For the Bell pair that is 0.5 for 00, 0.5 for 11 and 0 for the other two. A real device gives one label per run, called a shot, so a simulator that imitates it draws labels at random with those probabilities. A seeded generator makes the random draws repeat exactly from one run to the next, which is what lets a check pass every time: numpy's default random generator with seed 42 gives 503 times 00 and 497 times 11 in 1,000 shots. The phase of an amplitude does not change the odds: 0.6|0\\rangle + 0.8i|1\\rangle gives 0 with probability 0.36 and 1 with probability 0.64, the same as 0.6|0\\rangle + 0.8|1\\rangle. With the same generator, 1,000 shots give 1 a total of 651 times. Code step 5 writes the probabilities and draws the shots."
     },
     {
-      "title": "Shots in the Lab",
+      "title": "Shots in the Lab", "done": "lab:shots",
       "workbench": "lab",
       "body": "Open the Shots module. Before any shots the bars are the probabilities |a_i|^2 of the final state of the circuit you picked. Press Sample to draw shots: each press uses the next seed, shown under the counts, and the coach reports the largest gap between a frequency and its probability. Press Repeat to draw again with the same seed: the counts come out identical. Raise the shots from 100 to 10,000 and sample a few times: the gap shrinks about as 1/\\sqrt{N}, so a hundred times more shots makes it about ten times smaller. Then pick the Reference circuit in the Circuit module and sample again: its four amplitudes 0.5, 0.5, 0.5i and -0.5i differ in phase, yet each outcome has probability 0.25. The lab's generator is not numpy's, so its counts differ from the ones your code prints; the probabilities agree exactly."
     },
     {
-      "title": "A circuit runner",
+      "title": "A circuit runner", "done": "code:6",
       "workbench": "code",
       "body": "With lifted gates and CNOT, a circuit is a loop: start from |0\\ldots0\\rangle and multiply in the matrix of each gate, in the order written. The three-qubit GHZ circuit is H on qubit 0, CNOT from 0 to 1, then CNOT from 1 to 2, and it ends in (|000\\rangle + |111\\rangle)/\\sqrt{2}: all three qubits agree, and a shot gives only 000 or 111. Code step 6 writes the loop and checks both the amplitudes and the shots."
     },
     {
-      "title": "Check it, and count the cost",
+      "title": "Check it, and count the cost", "done": "code:7",
       "workbench": "code",
       "body": "Testing a simulator means comparing it with something you trust. Here that is a small circuit worked by hand: H on 0, CNOT from 0 to 1, S on 1, H on 1 gives \\frac{1}{2}(|00\\rangle + |01\\rangle + i|10\\rangle - i|11\\rangle), and the simulator should agree to rounding, about 10^{-16}. Then the cost. A complex number takes 16 bytes, so n qubits take 16 \\times 2^n bytes: 16 KiB at n = 10, 16 MiB at 20, 16 GiB at 30 and 16 TiB at 40, where 1 KiB is 1,024 bytes and each later unit is 1,024 times the last. Each extra qubit doubles the memory, and building a 2^n by 2^n matrix for each gate, as this simulator does, costs far more. Fast simulators such as QuEST (Jones and colleagues, 2019) update the state in place instead of building the matrix, and spread it over many computers, but the memory still doubles with every qubit. Code step 7 runs the check and the count."
     }

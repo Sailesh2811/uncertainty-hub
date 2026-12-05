@@ -157,7 +157,7 @@ export default function GeneralizationLab({ budgetMs = 30 }) {
     <div className="qrng-lab ftq-lab">
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><TrendingUp size={14} /> Generalization lab</span>
+          <span className="qrng-console-name"><TrendingUp size={14} /> How much data does each learner need?</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {AXES[shown.axis].label}</span>
             <span className={`qrng-lamp is-${lamp.tone}`}><span className="qrng-lamp-dot" /> {lamp.label}</span>
@@ -166,7 +166,7 @@ export default function GeneralizationLab({ budgetMs = 30 }) {
         </header>
         <p className="qrng-mission">
           <Target size={14} />
-          <span><strong>Question:</strong> how does test accuracy depend on training size, shots per kernel entry and group size, for each learner, with error bars?</span>
+          <span><strong>Question:</strong> how does accuracy on unseen points change with the number of training points, the shots per kernel entry and the size of the problem, for each learner?</span>
         </p>
         <div className="qrng-screen">
           <div className="qrng-readout">
@@ -179,7 +179,7 @@ export default function GeneralizationLab({ budgetMs = 30 }) {
             </span>
           </div>
           <div className="ftq-display">
-            <span className="qrng-screen-label">Test accuracy, 1σ bars over trials</span>
+            <span className="qrng-screen-label">Accuracy on unseen points (bars are 1σ over trials)</span>
             <AccuracyChart points={points} config={shown.values.length ? shown : { ...shown, values: axis === 'train' ? [4, 128] : [0, 1] }} />
             <span className="qrng-screen-hint ftq-model-line">Kernel ridge, λ 0.05 · d = (p − 1)/4 · {configLabel(shown)}</span>
           </div>
@@ -209,18 +209,18 @@ export default function GeneralizationLab({ budgetMs = 30 }) {
           <section className="qrng-stage">
             <header className="qrng-stage-head">
               <span className="qrng-register-title">What to sweep</span>
-              <span className="qrng-stage-note">Fixed values apply to the variables not on the axis.</span>
+              <span className="qrng-stage-note">The settings below apply to whatever is not on the chart&apos;s axis.</span>
             </header>
             <div className="ftq-sweep-grid">
               <div className="ftq-field">
-                <span className="ftq-field-label">Axis</span>
+                <span className="ftq-field-label">What changes along the chart</span>
                 <div className="bell-gate-row" role="group" aria-label="Axis">
                   {Object.entries(AXES).map(([id, a]) => <button key={id} type="button" className={`qaoa-pill${axis === id ? ' is-on' : ''}`} aria-pressed={axis === id} onClick={() => change(setAxis)(id)}>{a.label}</button>)}
                 </div>
               </div>
               {axis !== 'prime' && (
                 <div className="ftq-field">
-                  <span className="ftq-field-label">Prime p</span>
+                  <span className="ftq-field-label">Size of the problem (prime p)</span>
                   <div className="bell-gate-row" role="group" aria-label="Prime p">
                     {PRIMES.map((v) => <button key={v} type="button" className={`qaoa-pill${p === v ? ' is-on' : ''}`} aria-pressed={p === v} onClick={() => change(setP)(v)}>{v}</button>)}
                   </div>
@@ -241,7 +241,7 @@ export default function GeneralizationLab({ budgetMs = 30 }) {
                 </div>
               )}
               <div className="ftq-field">
-                <span className="ftq-field-label">Estimator</span>
+                <span className="ftq-field-label">How the kernel is measured</span>
                 <div className="bell-gate-row" role="group" aria-label="Estimator">
                   {Object.entries(ESTIMATORS).map(([id, e]) => <button key={id} type="button" className={`qaoa-pill${estimator === id ? ' is-on' : ''}`} aria-pressed={estimator === id} onClick={() => change(setEstimator)(id)}>{e.label}</button>)}
                 </div>

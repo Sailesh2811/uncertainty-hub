@@ -26,42 +26,42 @@
   ],
   "steps": [
     {
-      "title": "Load a point into a quantum state",
+      "title": "Load a point into a quantum state", "done": "lab:reps",
       "workbench": "lab",
       "body": "A feature map is a rule that turns a classical point into a quantum state. The ZZ feature map builds |\\phi(x)\\rangle in three moves, repeated a few times. A Hadamard on every qubit spreads the register evenly over all 2^n basis states. A phase gate P(2x_i) on qubit i multiplies every basis state where that qubit is 1 by e^{2ix_i}, which writes the coordinate into the phases. Then for each pair of qubits a CNOT, a phase P(2(\\pi - x_i)(\\pi - x_j)), and a CNOT again: that sandwich puts a phase on the states where the two qubits disagree, so it encodes the product of the two coordinates. After one repetition the state is (1/\\sqrt{2^n})\\sum_z e^{i f_z(x)}|z\\rangle with f_z(x) = \\sum_i 2x_i z_i + \\sum_{i<j} 2(\\pi - x_i)(\\pi - x_j)(z_i \\oplus z_j). For the point x = (0.7, 2.1) the three angles are 1.400, 4.200 and 5.086. Repeating the block feeds the phases back through the Hadamards, and the state stops being writable as a single line of phases, which is what makes the kernel worth computing on a quantum computer at all. Open the Lab, switch to the Feature map module, and move the repetition slider while you watch the circuit grow."
     },
     {
-      "title": "The kernel is an overlap, and one circuit measures it",
+      "title": "The kernel is an overlap, and one circuit measures it", "done": "lab:estimated",
       "workbench": "lab",
       "body": "The kernel is how much two feature states overlap: k(x, y) = |\\langle\\phi(x)|\\phi(y)\\rangle|^2. Identical points give identical states, so k(x, x) = 1, and points the map drives apart overlap very little. Here is the part that makes it measurable. Write |\\phi(x)\\rangle = U(x)|0\\dots 0\\rangle. Then \\langle\\phi(y)|\\phi(x)\\rangle = \\langle 0|U(y)^\\dagger U(x)|0\\rangle, so k is the squared amplitude the circuit U(y)^\\dagger U(x) leaves on the all-zero string, which is exactly the probability of measuring all zeros. So you build one circuit, run U for x, run U for y backwards, measure, and count how often every bit came back 0. Nothing else in the run matters. With a finite number of shots that count is a binomial draw, so the estimate has standard error \\sqrt{k(1 - k)/M}. At k = 0.2947 and 1,000 shots that is 0.0144, and a real Aer run of 120 repeats spreads by 0.0154."
     },
     {
-      "title": "A closed form, and what the entangling block is actually for",
+      "title": "A closed form, and what the entangling block is actually for", "done": "code:1",
       "workbench": "code",
       "body": "At one repetition every gate after the Hadamards is diagonal, so the whole state is a list of phases and the overlap is an average over basis states: k(x, y) = |2^{-n}\\sum_z e^{i(f_z(y) - f_z(x))}|^2. You can evaluate that by hand, and you will check your simulation against it. Now take the entangling sandwich out. The qubits never interact, so the state is a product and the kernel is a product of one-qubit kernels, one per coordinate, at any number of repetitions; at one repetition each factor is \\cos^2(x_i - y_i), an ordinary cosine kernel. A classical computer evaluates that in a few operations for any number of coordinates. So the entangling block is the only part of this feature map doing something a classical machine cannot shortcut, and the honest test of it is not whether the kernel works but whether it beats the same map with the sandwich removed."
     },
     {
-      "title": "Engineer a dataset the kernel can separate",
+      "title": "Engineer a dataset the kernel can separate", "done": "lab:compared",
       "workbench": "lab",
       "body": "Most data gains nothing from a quantum kernel, so we build data that does. Label each point by a parity measurement on its own feature state: v(x) = \\langle\\phi(x)|Z\\otimes Z|\\phi(x)\\rangle, which is +1 when the two qubits agree and -1 when they disagree, averaged over the state. Call a point class A when v is above +0.3, class B when it is below -0.3, and throw away everything in between so the two classes are cleanly apart. The first training point has v = +0.556, and it is class A. This is the Havlíček construction, and you should be clear about what it proves. The labels were written by the quantum feature map, so the kernel built from that same map was always going to fit them. It demonstrates that the machinery works end to end. It is not evidence that quantum kernels beat classical ones on data anyone collected."
     },
     {
-      "title": "Train on the matrix and nothing else",
+      "title": "Train on the matrix and nothing else", "done": "code:4",
       "workbench": "code",
       "body": "A support vector machine only ever needs the kernel between pairs of points, never the coordinates. That is the kernel trick, and it is why a quantum computer can be dropped into a classical learning algorithm through a single number. Fill the train-train matrix K, then solve the least-squares support vector machine in closed form: (K + \\lambda I)\\alpha = y, where \\lambda keeps the matrix invertible and stops the model chasing noise. A new point is classified by the sign of \\sum_i \\alpha_i k(x, x_i), the vote of every training point weighted by how much its feature state overlaps the new one. A textbook SVM solves a quadratic program instead and keeps only the support vectors; on data this size the two agree closely and the closed form fits in a browser. On the ad hoc set the quantum kernel reaches 100 percent on the held-out points, the straight line 71 percent. Note the result you might not want: the same map with the entangling block removed also reaches 100 percent."
     },
     {
-      "title": "Judge a kernel before you train it",
+      "title": "Judge a kernel before you train it", "done": "code:3",
       "workbench": "code",
       "body": "Accuracy on seven held-out points cannot separate four kernels. Kernel-target alignment can, and it needs no training at all. Write the perfect kernel for these labels: the matrix whose entry (i, j) is y_i y_j, which is +1 when two points share a class and -1 when they do not. Alignment is the cosine between your kernel matrix and that one: A(K, y) = y^{T} K y / (N \\|K\\|_F), where \\|K\\|_F is the square root of the sum of every squared entry. It is 1 for the perfect kernel, 0 for a kernel that treats every pair alike, and it is the cheapest way to tell whether a feature map suits a dataset. On the ad hoc data the four kernels score 0.360 for the entangled quantum map, 0.225 with the entangling block removed, 0.118 for a classical radial basis function and 0.012 for a straight line. That ordering is the real result of this project, and it says the entangling block helps rather than decides."
     },
     {
-      "title": "What the matrix costs to measure",
+      "title": "What the matrix costs to measure", "done": "lab:estimated",
       "workbench": "lab",
       "body": "On a simulator the kernel matrix is one function call. On a device it is one circuit per pair of points. For 15 training points that is 105 circuits for the training matrix, plus 7 times 15 for the test rows, so 210 circuits and 210,000 shots at 1,000 shots each; double the dataset and the bill goes up fourfold. Each circuit runs the map twice, so at two repetitions on two qubits it holds 8 CNOTs as written. A compiler does better: the last CNOT of U(x) meets the first CNOT of U(y) undone and the pair cancels, which is the 6 Qiskit reports at optimisation level 1. At level 2 it gets to 3, by rebuilding the whole thing as a general two-qubit gate, which never needs more than three CNOTs. That last trick is particular to two qubits and does not survive a wider map. Then there is a subtler cost. An exact kernel matrix is positive semidefinite, meaning every eigenvalue is at least zero, because it is a matrix of inner products. Estimate each entry from shots and that stops being true: on a perfect device, 100 shots per entry give this matrix a smallest eigenvalue of -0.108. The solver is then fitting something no feature map could have produced."
     },
     {
-      "title": "Noise, and the ceiling nobody can raise",
+      "title": "Noise, and the ceiling nobody can raise", "done": "lab:noisy",
       "workbench": "lab",
       "body": "Gate noise does something different, and more predictable. If the circuit survives untouched with probability F and otherwise leaves the register random, the all-zero share becomes F k + (1 - F)/4, and readout error mixes in a little of the other three outcomes. Both are straight lines in k, so the whole kernel is squashed toward 0.25: a flat bias that more shots cannot remove, and one you can undo if you know the device. At 3 percent depolarising error on each CNOT and 3 percent readout error, an Aer noise model measures the squashing as 0.731k + 0.067, and the model above predicts 0.733k + 0.067 once you remember that a maximally mixed two-qubit state is still the right one a sixteenth of the time. Costing it as (1 - 0.03) per gate instead predicts 0.693, too pessimistic. And the surprise: the accuracy does not move. An affine squashing of a kernel barely changes which side of zero the decision lands on. The limit that actually bites needs no noise at all. As the feature map takes more qubits, two unrelated points overlap by roughly 2^{-n} and the spread between entries shrinks with it, so the shots needed to tell one entry from another climb like 4^{n}. This is kernel concentration, it happens on a perfect device, and it is why no one estimates a large quantum kernel pair by pair. Proven quantum advantages in learning do exist, on problems built from discrete logarithms; this feature map is not one of them."
     }

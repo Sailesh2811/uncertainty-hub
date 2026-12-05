@@ -1125,7 +1125,6 @@
   margin-top: 10px;
 }
 
-.pw-step-link,
 .pw-step-link:focus-visible,
 .pw-pane-btn:focus-visible {
   outline: 2px solid var(--accent);
@@ -1230,7 +1229,17 @@
 }
 
 .pw-step-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   min-height: 32px;
+  padding: 5px 12px;
+  border-radius: var(--pw-radius);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
   color: var(--text-primary);
   background: transparent;
   border: 1px solid var(--border-hover);
@@ -1974,17 +1983,96 @@
   min-width: 160px;
 }
 
-.qrng-shots input[type="range"] {
-  accent-color: var(--_level-color);
+/* Every bench slider. Drawn by hand: a native thumb is round, but a
+   box-shadow on it is drawn around its square box, which put a square halo
+   behind a round knob. With appearance off, the halo follows the radius.
+   --_f is how far along the value is (0 to 1), written by
+   workspaceState.js::useRangeFill; without it the track is simply unfilled. */
+.qrng-lab input[type="range"] {
+  --_f: 0;
+  --_knob: 18px;
+  -webkit-appearance: none;
+  appearance: none;
   width: 100%;
-  /* The box is the hit area. A native range draws the same thin track and
-     thumb inside any height; at 4px only the thumb could be grabbed. */
+  /* The box is the hit area, taller than the track it draws. */
   height: 24px;
+  margin: 0;
+  background: transparent;
   cursor: pointer;
 }
 
-.qrng-shots input[type="range"]::-webkit-slider-thumb {
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--_level-color) 20%, transparent);
+.qrng-lab input[type="range"]:focus { outline: none; }
+
+.qrng-lab input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--_level-color) calc(var(--_knob) / 2 + (100% - var(--_knob)) * var(--_f)),
+    var(--meter-track) calc(var(--_knob) / 2 + (100% - var(--_knob)) * var(--_f))
+  );
+}
+
+.qrng-lab input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--meter-track);
+}
+
+.qrng-lab input[type="range"]::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--_level-color);
+}
+
+.qrng-lab input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--_knob);
+  height: var(--_knob);
+  margin-top: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--_level-color);
+  background: var(--bg-card);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text-primary) 22%, transparent);
+  transition: box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.qrng-lab input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--_knob);
+  height: var(--_knob);
+  border-radius: 50%;
+  border: 2px solid var(--_level-color);
+  background: var(--bg-card);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text-primary) 22%, transparent);
+  transition: box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.qrng-lab input[type="range"]:hover::-webkit-slider-thumb,
+.qrng-lab input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--_level-color) 20%, transparent);
+}
+
+.qrng-lab input[type="range"]:hover::-moz-range-thumb,
+.qrng-lab input[type="range"]:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--_level-color) 20%, transparent);
+}
+
+.qrng-lab input[type="range"]:focus-visible::-webkit-slider-thumb { border-color: var(--text-primary); }
+.qrng-lab input[type="range"]:focus-visible::-moz-range-thumb { border-color: var(--text-primary); }
+
+.qrng-lab input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
+.qrng-lab input[type="range"]:active::-moz-range-thumb { transform: scale(1.12); }
+
+.qrng-lab input[type="range"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qrng-lab input[type="range"]::-webkit-slider-thumb,
+  .qrng-lab input[type="range"]::-moz-range-thumb { transition: none; }
 }
 
 .qrng-control-btns {
@@ -2215,10 +2303,6 @@
   color: var(--danger);
 }
 
-.qrng-shots input[type="range"] {
-  cursor: pointer;
-}
-
 /* ---- QRNG certification report ---- */
 .qrng-report {
   padding: var(--space-md);
@@ -2437,9 +2521,9 @@
 }
 
 .qrng-source-blurb {
-  font-size: 0.73rem;
-  line-height: 1.45;
-  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
 }
 
 /* ---- Hardware faults ---- */
@@ -2451,12 +2535,13 @@
 }
 
 .qrng-fault-hint {
-  font-size: 0.72rem;
-  line-height: 1.45;
-  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
 }
 
 .qrng-shots > span svg {
+  display: inline-block;
   vertical-align: -2px;
   margin-right: 3px;
 }
@@ -2632,8 +2717,10 @@
 
 .qrng-preset-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(165px, 100%), 1fr));
-  gap: 8px;
+  /* Two across in a split pane, four when the bench has the whole width:
+     three across left the fourth alone on its own row. */
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 10px;
 }
 
 .qrng-preset {
@@ -2667,9 +2754,9 @@
 }
 
 .qrng-preset-blurb {
-  font-size: 0.7rem;
-  line-height: 1.45;
-  color: var(--text-muted);
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
 }
 
 /* A stage that has nothing to show yet still exists, so the rail can reach it
@@ -2834,9 +2921,9 @@
 
 .qrng-alpha-note {
   margin: var(--space-sm) 0 0;
-  font-size: 0.72rem;
-  line-height: 1.5;
-  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
 }
 
 /* ---- Histogram additions ---- */
@@ -2860,7 +2947,7 @@
   height: 0;
   /* `bottom` is set inline past the 17px label row, so the line sits at the
      even-split height of the bars rather than above them. */
-  border-top: 1.5px dashed var(--text-primary);
+  border-top: 1.5px dashed color-mix(in srgb, var(--text-primary) 70%, transparent);
   pointer-events: none;
   z-index: 1;
 }
@@ -3171,17 +3258,69 @@
   box-shadow: none;
 }
 
-.qrng-screen .qrng-hist-head { margin-bottom: 10px; }
-.qrng-screen .qrng-bars { height: 118px; }
+.qrng-screen .qrng-hist-head { margin-bottom: 12px; }
+
+/* The chart: separate bars on one baseline, each with its count on top when
+   there is room, and the even split as a dashed line named in the heading.
+   The bars are scaled to leave headroom, so a count never leaves the plot. */
+.qrng-screen .qrng-bars {
+  height: 168px;
+  gap: clamp(3px, 1.6cqi, 12px);
+}
+
 .qrng-screen .qrng-bar-track {
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
   background: none;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1.5px solid var(--border-strong);
   border-radius: 0;
 }
 
 .qrng-screen .qrng-bar-fill {
-  background: color-mix(in srgb, var(--_level-color) 85%, var(--surface-canvas));
-  border-radius: 3px 3px 0 0;
+  max-width: 56px;
+  flex-shrink: 0;
+  background: var(--_level-color);
+  border-radius: 5px 5px 0 0;
+  transition: height 0.2s ease-out;
+}
+
+.qrng-bar-count {
+  /* Above the dashed line, on a patch of the screen, so a count that lands
+     on the line stays readable. */
+  position: relative;
+  z-index: 2;
+  padding: 0 3px;
+  background: var(--surface-canvas);
+  margin-bottom: 3px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--text-secondary);
+}
+
+.qrng-screen .qrng-bar-label { font-size: var(--text-2xs); }
+
+/* The legend for the dashed line: a short dashed stroke, then the words. */
+.qrng-hist-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.qrng-hist-key::before {
+  content: '';
+  width: 18px;
+  border-top: 1.5px dashed var(--text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qrng-screen .qrng-bar-fill { transition: none; }
 }
 
 .qrng-screen-hint {
@@ -3498,7 +3637,8 @@
   transition: width 0.3s ease;
 }
 
-.bell-corr-fill.is-neg { background: var(--danger); }
+/* A negative E is a direction (the bar runs left of zero), not an error. */
+.bell-corr-fill.is-neg { background: var(--text-secondary); }
 
 .bell-corr li.bell-corr-empty {
   display: block;
@@ -3827,8 +3967,8 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(var(--_cols, 8), minmax(0, 1fr));
-  gap: 6px;
-  height: 150px;
+  gap: clamp(4px, 1.4cqi, 10px);
+  height: 184px;
 }
 
 .grover-zero,
@@ -3886,12 +4026,14 @@
   transition: height 0.3s ease;
 }
 
+/* A negative amplitude is a direction (the bar hangs below the zero line),
+   not an error, so it is never drawn in the error colour. */
 .grover-bar.is-neg {
-  border-radius: 0 0 3px 3px;
-  background: var(--danger);
+  border-radius: 0 0 4px 4px;
+  background: var(--text-secondary);
 }
 
-.grover-col.is-target .grover-bar:not(.is-neg) { background: var(--_level-color); }
+.grover-col.is-target .grover-bar { background: var(--_level-color); }
 @media (prefers-reduced-motion: reduce) {
   .grover-bar,
   .grover-mean { transition: none; }
@@ -4068,7 +4210,22 @@
 }
 
 /* Success after k iterations: the shared bar chart, current k and the best k marked. */
-.grover-curve { height: 130px; }
+.grover-curve {
+  height: 168px;
+  gap: clamp(4px, 1.6cqi, 14px);
+}
+
+.grover-curve .qrng-bar-track {
+  justify-content: center;
+  background: none;
+  border-bottom: 1.5px solid var(--border-strong);
+  border-radius: 0;
+}
+
+.grover-curve .qrng-bar-fill {
+  max-width: 64px;
+  border-radius: 5px 5px 0 0;
+}
 
 .grover-curve .qrng-bar-fill {
   background: color-mix(in srgb, var(--_level-color) 45%, transparent);
@@ -8400,4 +8557,229 @@ circle.pulse-drag-line, circle.pulse-calibrated-line { fill: var(--_level-color,
   .gct-top { padding: 12px 16px 0; }
   .gct-head { padding: 12px 16px 14px; }
   .gct-console-body { padding: 14px 16px 20px; }
+}
+
+/* The tab strip holds six tabs with a note each, which is wider than a split
+   pane, so it scrolled sideways under a scrollbar. In a narrow bench only the
+   open tab keeps its note. */
+@container (max-width: 860px) {
+  .qrng-modules .qrng-rail-step:not(.is-active) .qrng-rail-note { display: none; }
+}
+
+.qrng-transport { gap: 14px 22px; }
+.qrng-shots { gap: 8px; }
+.qrng-source { padding: 12px 14px; gap: 6px; }
+.qrng-source-grid { gap: 10px; }
+.qrng-preset { padding: 11px 13px; }
+.qrng-presets { gap: 10px; margin-top: 4px; }
+.qrng-fault-grid { gap: 20px 24px; margin-top: 8px; }
+.qrng-stage-note { font-size: 0.8rem; color: var(--text-secondary); }
+.qrng-screen-hint { margin-top: 10px; font-size: var(--text-xs); }
+
+/* The links under a set of angle sliders took the size of the text around
+   them and read as headings. They are small actions. */
+.bell-angle-actions { gap: 8px 18px; }
+.bell-angle-actions .qrng-inline-fix { font-size: 0.8rem; }
+.bell-angle-actions .qrng-inline-fix:disabled {
+  color: var(--text-muted);
+  text-decoration: none;
+  cursor: default;
+}
+.bell-flip { font-size: 0.8rem; }
+.bell-angles { gap: 18px 24px; }
+
+/* Grover: the two amplitudes that matter, in numbers, beside the heading. */
+.grover-amp-key {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+.grover-bar { max-width: 44px; border-radius: 4px 4px 0 0; }
+.grover-tick { font-size: 10px; fill: var(--text-secondary); }
+.grover-rules { font-size: 0.82rem; line-height: 1.6; }
+
+/* Teleportation: readable notes under each Bloch card, more room between the
+   two angle sliders and between the three cards of one run. */
+.tele-bloch-note { font-size: 0.76rem; line-height: 1.45; color: var(--text-secondary); }
+.tele-angles { gap: 18px 28px; }
+.tele-bloch-grid { gap: 18px 24px; }
+.tele-run-line { line-height: 1.55; }
+.oracle-preset svg { display: inline-block; vertical-align: -2px; }
+
+/* BB84: room for the two labels on the error gauge, and a readable table. */
+.bb84-display { gap: 16px; }
+.bb84-display .bell-meter { padding-block: 6px 4px; }
+.bb84-lab .qrng-fault-hint + .qrng-fault-hint { margin-top: 8px; }
+
+/* QAOA Max-Cut: the chart's legend for the expected-share line, and facts
+   tables that read as text, not as a wall of grey mono. */
+.mc-hist-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+.mc-hist-key::before {
+  content: '';
+  width: 14px;
+  border-top: 2px solid var(--text-secondary);
+}
+.mc-lab .qrng-bar-count { background: none; }
+.lab-facts th, .lab-facts td { padding: 7px 0; }
+.lab-facts th { color: var(--text-secondary); }
+.mc-sweep th, .mc-sweep td { padding: 7px 8px 7px 0; }
+.mc-angle-list { gap: 8px 16px; }
+.qrng-register-title svg { display: inline-block; vertical-align: -2px; }
+.mc-axis-x, .mc-axis-y { font-size: var(--text-xs); color: var(--text-secondary); }
+
+/* VQE: a nine-character energy needs a wider readout column than the default,
+   or the number runs under the divider. */
+.h2-lab .qrng-screen { grid-template-columns: minmax(190px, 0.8fr) minmax(0, 2fr); }
+.h2-lab .qrng-readout-value.h2-energy { font-size: clamp(1.35rem, 4.2cqi, 1.75rem); white-space: nowrap; }
+@container (max-width: 560px) {
+  .h2-lab .qrng-screen { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Phase estimation and portfolio benches: the readout column is wide enough
+   for its number, and a long energy does not run past the divider. */
+.qpc-lab .qrng-screen,
+.pfo-lab .qrng-screen { grid-template-columns: minmax(200px, 0.8fr) minmax(0, 2fr); }
+.qpc-lab .qrng-readout-value { font-size: clamp(1.35rem, 4.2cqi, 1.75rem); white-space: nowrap; }
+@container (max-width: 560px) {
+  .qpc-lab .qrng-screen,
+  .pfo-lab .qrng-screen { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Surface code and error mitigation benches: room for the readout label, and
+   the icon of an inline action sits on the line with its text. */
+.scl-lab .qrng-screen,
+.mit-lab .qrng-screen { grid-template-columns: minmax(210px, 0.8fr) minmax(0, 2fr); }
+@container (max-width: 560px) {
+  .scl-lab .qrng-screen,
+  .mit-lab .qrng-screen { grid-template-columns: minmax(0, 1fr); }
+}
+.qrng-inline-fix svg { display: inline-block; vertical-align: -2px; }
+
+/* qGAN and HHL: a wider readout column, so its small lines do not wrap. */
+.gan-lab .qrng-screen,
+.hhl-lab .qrng-screen {
+  grid-template-columns: minmax(230px, 0.8fr) minmax(0, 2fr);
+}
+@container (max-width: 560px) {
+  .gan-lab .qrng-screen,
+  .hhl-lab .qrng-screen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Barren plateaus and scheduling: a wider readout column, and a variance such as
+   4.45e-3 stays on one line. */
+.bp-lab .qrng-screen,
+.jss-lab .qrng-screen {
+  grid-template-columns: minmax(230px, 0.8fr) minmax(0, 2fr);
+}
+.bp-lab .qrng-readout-value {
+  font-size: clamp(1.5rem, 5cqi, 2.4rem);
+  white-space: nowrap;
+}
+@container (max-width: 560px) {
+  .bp-lab .qrng-screen,
+  .jss-lab .qrng-screen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Transpile bench: room for a four-decimal readout beside the chart. */
+.trl-lab .qrng-screen {
+  grid-template-columns: minmax(230px, 0.8fr) minmax(0, 2fr);
+}
+.trl-lab .qrng-readout-value {
+  font-size: clamp(1.5rem, 5cqi, 2.4rem);
+  white-space: nowrap;
+}
+@container (max-width: 560px) {
+  .trl-lab .qrng-screen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Cluster-state bench: the same room for a four-decimal readout. */
+.mbqc-lab .qrng-screen {
+  grid-template-columns: minmax(230px, 0.8fr) minmax(0, 2fr);
+}
+.mbqc-lab .qrng-readout-value {
+  font-size: clamp(1.5rem, 5cqi, 2.4rem);
+  white-space: nowrap;
+}
+@container (max-width: 560px) {
+  .mbqc-lab .qrng-screen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Research studios: a wider readout column, so the small lines under the big
+   number wrap less. One rule for all six studios. */
+.rw-instrument .qrng-screen {
+  grid-template-columns: minmax(220px, 0.8fr) minmax(0, 2fr);
+}
+@container (max-width: 560px) {
+  .rw-instrument .qrng-screen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Phones and touch (2026-12-05) ─────────────────────────────────────
+   A note that a larger screen suits this work, a taller code editor, and
+   stepper buttons large enough for a finger. */
+.pw-small-note { display: none; }
+@media (max-width: 900px) {
+  .pw-small-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 8px 10px 16px;
+    border-bottom: 1px solid var(--warning-border);
+    background: var(--warning-soft);
+    color: var(--text-primary);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+  }
+  .pw-small-note > svg { flex: none; margin-top: 2px; color: var(--warning); }
+  .pw-small-note p { flex: 1; min-width: 0; margin: 0; }
+  .pw-small-note-close {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin-top: -6px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .pw-small-note-close:hover { background: var(--warning-soft); color: var(--text-primary); }
+
+  .gct-editor { min-height: 340px; }
+}
+@media (max-width: 900px), (pointer: coarse) {
+  .qrng-qubit-stepper button,
+  .qaoa-stepper button {
+    width: 34px;
+    height: 34px;
+  }
+  .tomo-chip {
+    min-width: 34px;
+    min-height: 34px;
+    padding: 4px 10px;
+  }
+  /* A text button inside a sentence: the hit area grows, the line does not. */
+  .qrng-inline-fix {
+    padding-block: 6px;
+    margin-block: -2px;
+  }
 }

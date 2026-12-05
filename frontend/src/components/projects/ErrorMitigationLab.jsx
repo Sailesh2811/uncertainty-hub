@@ -9,6 +9,7 @@ import {
   zneSigma, runZNE, quasi1, quasi2, gamma1, gamma2, gammaTotal, pecModelOf, pecExact, runPEC, summarisePEC,
 } from '../../lib/quantum/mitigation.js'
 import { railKeyDown } from './labRail.js'
+import { useLabTasks } from './labTasks.js'
 
 // Interactive instrument for the ZNE + PEC project (advanced).
 //
@@ -183,7 +184,7 @@ function ZNEPlot({ scales, exactPts, sampled, fit, estimate, ideal }) {
       {[0, 1, 3, 5, 7].map((l) => (
         <text key={l} className={`mit-axis${l === 0 ? ' is-zero' : ''}`} x={x(l)} y={H - padB + 14} textAnchor="middle">{l}</text>
       ))}
-      <text className="mit-axis" x={W - padR} y={H - 4} textAnchor="end">noise scale λ</text>
+      <text className="mit-axis" x={W - padR} y={H - 4} textAnchor="end">noise scale λ (1 = the real device)</text>
       <line className="mit-ideal" x1={padL} y1={y(ideal)} x2={W - padR} y2={y(ideal)} />
       <text className="mit-ideal-label" x={W - padR} y={y(ideal) - 5} textAnchor="end">ideal {ideal.toFixed(3)}</text>
       {curve && <polyline className="mit-fit" points={curve} />}
@@ -268,7 +269,7 @@ function TracePlot({ trace, ideal, exact }) {
       {Math.abs(exact - ideal) > 1e-3 && (
         <>
           <line className="mit-exact-line" x1={padL} y1={y(exact)} x2={W - padR} y2={y(exact)} />
-          <text className="mit-axis" x={W - padR} y={y(exact) + (exact < ideal ? 13 : -5)} textAnchor="end">unlimited-shot mean {exact.toFixed(3)}</text>
+          <text className="mit-axis" x={W - padR} y={y(exact) + (exact < ideal ? 13 : -5)} textAnchor="end">average with unlimited shots {exact.toFixed(3)}</text>
         </>
       )}
       <polyline className="mit-trace" points={shown.map((t) => `${x(t.k).toFixed(1)},${y(t.est).toFixed(1)}`).join(' ')} />
@@ -361,46 +362,46 @@ export default function ErrorMitigationLab({ rng = Math.random }) {
   const coach = (() => {
     if (isIdeal) {
       return {
-        text: 'This device has no noise, so the raw value is already the ideal one and there is nothing to mitigate. Load a noisy device.',
+        text: 'This device has no noise, so the raw value is already the ideal one and there is nothing to correct. Load a noisy device.',
         cta: { label: 'Load the noisy demo', do: 'demo' },
       }
     }
     if (!run) {
       return {
-        text: `On this device the raw ⟨Z₀Z₁⟩ is ${f3(raw)}, off by ${signed(raw - ideal)} from the ideal ${f3(ideal)}. Spend the same number of shots on raw sampling, on ZNE and on PEC, and compare where each lands.`,
+        text: `On this device the raw ⟨Z₀Z₁⟩ is ${f3(raw)}, off by ${signed(raw - ideal)} from the ideal ${f3(ideal)}. Give the same number of shots to three methods and compare where each lands: plain sampling, ZNE (zero-noise extrapolation) and PEC (probabilistic error cancellation).`,
         cta: { label: `Run ${budget.toLocaleString()} shots per method`, do: 'run' },
       }
     }
     if (device.readout > 0 && !correct) {
       return {
-        text: `Folding multiplies the gate noise but never the readout error, so even a perfect fit stops at (1 − 2r)² = ${rf.toFixed(3)} times the answer. One calibration run of the empty circuit measures that factor. Divide it out.`,
+        text: `ZNE makes the gate noise bigger on purpose, but it cannot change the readout error. So even a perfect fit stops at (1 − 2r)² = ${rf.toFixed(3)} times the answer. One calibration run of the empty circuit measures that factor. Divide it out.`,
         cta: { label: 'Divide out readout error', do: 'correct' },
         jump: 'device',
       }
     }
     if (model === 'linear') {
       return {
-        text: `Linear ZNE is off by ${signed(zneBias('linear'))} even with unlimited shots: the decay is curved, so a straight line through the points lands below the ideal. Richardson fits a polynomial through every point instead.`,
+        text: `Linear ZNE is off by ${signed(zneBias('linear'))} even with unlimited shots. The values fall along a curve, so a straight line through the points lands below the ideal. The Richardson fit draws a curve through every point instead.`,
         cta: { label: 'Use Richardson', do: 'richardson' },
         jump: 'zne',
       }
     }
     if (!device.t1) {
       return {
-        text: `With unlimited shots ZNE (${fitLabel}) would be off by ${signed(zneBias(model))} and PEC by ${signed(pecMean - ideal)}. PEC is exact here only because its noise model is exactly this device. Real qubits also relax toward |0⟩ (T1), which no depolarizing model contains.`,
+        text: `With unlimited shots ZNE (${fitLabel}) would be off by ${signed(zneBias(model))} and PEC by ${signed(pecMean - ideal)}. PEC is exact here only because its noise model matches this device exactly. Real qubits also decay toward |0⟩ over time (T1 relaxation), and PEC's model leaves that out.`,
         cta: { label: `Add T1 relaxation ${pct(T1_STEP, 0)} per gate`, do: 't1' },
       }
     }
     if (layers < MAX_LAYERS) {
       return {
-        text: `With relaxation PEC is biased by ${signed(pecMean - ideal)}: it inverts a channel the device does not have. Exponential ZNE is off by ${signed(zneBias('exp'))}, because the decay now heads toward |00⟩ rather than 0. Richardson assumes only a smooth curve and is off by ${signed(zneBias('richardson'))}. Now look at what PEC costs on a deeper circuit.`,
+        text: `With relaxation PEC is biased by ${signed(pecMean - ideal)}: it undoes a kind of noise the device does not quite have. Exponential ZNE is off by ${signed(zneBias('exp'))}, because the values now drift toward |00⟩ and not toward 0. Richardson assumes only a smooth curve and is off by ${signed(zneBias('richardson'))}. Now look at what PEC costs on a deeper circuit.`,
         cta: { label: `Set ${MAX_LAYERS} layers`, do: 'deep' },
         jump: 'pec',
       }
     }
     const perCnot = (gamma1(pecModel.p1) * gamma2(pecModel.p2)) ** 2
     return {
-      text: `At ${layers} layers PEC needs γ² = ${gamma ** 2 < 100 ? (gamma ** 2).toFixed(2) : fmtBig(gamma ** 2)} times the shots of one clean run. Each layer here multiplies that by ${perCnot.toFixed(3)}, so 100 layers would need ${fmtBig(perCnot ** 100)} times. That exponential is why mitigation stretches today's hardware and cannot replace error correction.`,
+      text: `At ${layers} layers PEC needs γ² = ${gamma ** 2 < 100 ? (gamma ** 2).toFixed(2) : fmtBig(gamma ** 2)} times the shots of one clean run. Each layer here multiplies that by ${perCnot.toFixed(3)}, so 100 layers would need ${fmtBig(perCnot ** 100)} times. That cost multiplies with every gate. It is why these methods stretch today's hardware but cannot replace error correction.`,
       jump: 'pec',
     }
   })()
@@ -421,6 +422,13 @@ export default function ErrorMitigationLab({ rng = Math.random }) {
   }
   const stageIdx = STAGES.findIndex((s) => s.id === stage)
 
+  // What the guide's lab steps wait for (the brief's "done": "lab:...").
+  useLabTasks({
+    run: !!run,
+    fits: model !== 'linear',
+    relax: device.t1 > 0,
+  })
+
   const stripRows = [
     { id: 'raw', label: 'Raw', exact: raw, run: run ? run.raw : null },
     { id: 'zne', label: 'ZNE', exact: fitExact ? fitExact.value : NaN, run: zneRun },
@@ -428,8 +436,8 @@ export default function ErrorMitigationLab({ rng = Math.random }) {
   ]
 
   const deviceLamp = isIdeal
-    ? { tone: 'idle', label: 'Ideal device' }
-    : device.t1 > 0 ? { tone: 'warn', label: 'Depolarizing + T1' } : { tone: 'busy', label: 'Depolarizing noise' }
+    ? { tone: 'idle', label: 'No noise' }
+    : device.t1 > 0 ? { tone: 'warn', label: 'Gate noise + T1 decay' } : { tone: 'busy', label: 'Gate noise' }
 
   const q1 = quasi1(pecModel.p1)
   const q2 = quasi2(pecModel.p2)
@@ -440,7 +448,7 @@ export default function ErrorMitigationLab({ rng = Math.random }) {
       {/* ── Console ── */}
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Activity size={14} /> Error mitigation bench</span>
+          <span className="qrng-console-name"><Activity size={14} /> Correcting a noisy average</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {layers} layers, {n2} CNOTs</span>
             <span className={`qrng-lamp is-${deviceLamp.tone}`} role="status"><span className="qrng-lamp-dot" /> {deviceLamp.label}</span>
@@ -450,14 +458,15 @@ export default function ErrorMitigationLab({ rng = Math.random }) {
         <p className="qrng-mission">
           <Target size={14} />
           <span>
-            <strong>Goal:</strong> estimate the ideal ⟨Z₀Z₁⟩ of a noisy two-qubit circuit, and
-            find out what each method costs in shots and what it has to assume to be right.
+            <strong>Goal:</strong> a noisy circuit gives the wrong average ⟨Z₀Z₁⟩. Estimate the
+            value a perfect device would give, and find out what each method costs in shots and what
+            it must assume to be right.
           </span>
         </p>
 
         <div className="qrng-screen">
           <div className="qrng-readout">
-            <span className="qrng-screen-label">Raw ⟨Z₀Z₁⟩ on this device</span>
+            <span className="qrng-screen-label">⟨Z₀Z₁⟩ on this device, uncorrected</span>
             <span className="qrng-readout-value">{f3(raw)}</span>
             <span className="qrng-readout-meta">
               <span className="mit-meta-line">ideal {f3(ideal)}</span>
@@ -466,12 +475,12 @@ export default function ErrorMitigationLab({ rng = Math.random }) {
             </span>
           </div>
           <div className="mit-display">
-            <span className="qrng-screen-label">Where each method lands</span>
+            <span className="qrng-screen-label">Where each method lands, against the ideal value</span>
             <div className="mit-scroll" tabIndex={0} role="region" aria-label="Estimate strip, scrolls sideways"><EstimateStrip ideal={ideal} rows={stripRows} /></div>
             <span className="qrng-screen-hint" aria-live="polite">
               {run
-                ? <>Raw {f3(run.raw.value)} ± {f3(run.raw.sigma)}, ZNE ({fitLabel}) {f3(zneRun.value)} ± {f3(zneRun.sigma)}, PEC {f3(pecRun.value)} ± {f3(pecRun.sigma)}. The vertical line is the ideal; ticks show where each method lands with unlimited shots.</>
-                : 'The vertical line is the ideal. Ticks show where each method lands with unlimited shots. Run to add this run’s estimates with ±1σ bars.'}
+                ? <>Raw {f3(run.raw.value)} ± {f3(run.raw.sigma)}, ZNE ({fitLabel}) {f3(zneRun.value)} ± {f3(zneRun.sigma)}, PEC {f3(pecRun.value)} ± {f3(pecRun.sigma)}. The vertical line is the ideal. A tick is where a method lands with unlimited shots. A dot with a bar is this run, ±1σ.</>
+                : 'The vertical line is the ideal. A tick is where a method lands with unlimited shots. Run to add this run’s estimates, each with a ±1σ bar.'}
             </span>
           </div>
         </div>
@@ -565,11 +574,11 @@ export default function ErrorMitigationLab({ rng = Math.random }) {
               </div>
               <div className="lab-sliders">
                 <label className="qrng-shots">
-                  <span>RY error p₁ <strong>{pct(device.p1, 2)}</strong></span>
+                  <span>Error per RY gate, p₁ <strong>{pct(device.p1, 2)}</strong></span>
                   <input type="range" min="0" max="0.02" step="0.0005" value={device.p1} aria-valuetext={`${pct(device.p1, 2)} error per RY gate`} onChange={(e) => changeDevice({ p1: Number(e.target.value) })} />
                 </label>
                 <label className="qrng-shots">
-                  <span>CNOT error p₂ <strong>{pct(device.p2, 1)}</strong></span>
+                  <span>Error per CNOT gate, p₂ <strong>{pct(device.p2, 1)}</strong></span>
                   <input type="range" min="0" max="0.08" step="0.001" value={device.p2} aria-valuetext={`${pct(device.p2, 1)} error per CNOT`} onChange={(e) => changeDevice({ p2: Number(e.target.value) })} />
                 </label>
                 <label className="qrng-shots">
@@ -577,7 +586,7 @@ export default function ErrorMitigationLab({ rng = Math.random }) {
                   <input type="range" min="0" max="0.08" step="0.005" value={device.readout} aria-valuetext={`${pct(device.readout, 1)} readout error`} onChange={(e) => changeDevice({ readout: Number(e.target.value) })} />
                 </label>
                 <label className="qrng-shots">
-                  <span>T1 relaxation per gate <strong>{pct(device.t1, 1)}</strong></span>
+                  <span>T1 decay toward |0⟩ per gate <strong>{pct(device.t1, 1)}</strong></span>
                   <input type="range" min="0" max="0.04" step="0.002" value={device.t1} aria-valuetext={`${pct(device.t1, 1)} relaxation per gate`} onChange={(e) => changeDevice({ t1: Number(e.target.value) })} />
                 </label>
               </div>
@@ -592,18 +601,18 @@ export default function ErrorMitigationLab({ rng = Math.random }) {
                 <tbody>
                   <tr><th>Gates</th><td>{n1} RY + {n2} CNOT</td></tr>
                   <tr><th>Ideal ⟨Z₀Z₁⟩</th><td>{ideal.toFixed(5)}</td></tr>
-                  <tr><th>Gate noise only</th><td>{gatesOnly.toFixed(5)}</td></tr>
+                  <tr><th>With gate noise only</th><td>{gatesOnly.toFixed(5)}</td></tr>
                   <tr><th>With readout too</th><td>{raw.toFixed(5)} <small>= gate noise × (1 − 2r)², and (1 − 2r)² = {rf.toFixed(4)}</small></td></tr>
                 </tbody>
               </table>
 
               <p className="qrng-alpha-note">
-                Noise model: after each gate a depolarizing channel ρ → (1 − p)ρ + p·I/d on the
-                qubits it touched (p₁ for RY, p₂ for CNOT), then amplitude damping of strength T1
-                on the same qubits, which pulls them toward |0⟩. Each bit is then misread with
-                probability r. The same model in Qiskit Aer gives the same numbers to 15 digits.
-                Real devices drift between calibrations and their errors are correlated; this model
-                has neither.
+                The noise model has three parts. After each gate, the qubits it touched are
+                scrambled with chance p (depolarizing noise, ρ → (1 − p)ρ + p·I/d, with p₁ for RY
+                and p₂ for CNOT). Then the same qubits decay a little toward |0⟩ (T1). At the end
+                each bit is misread with chance r. The same model in Qiskit Aer gives the same
+                numbers to 15 digits. Real devices also drift over time and have errors that are
+                linked between qubits. This model has neither.
               </p>
             </section>
           )}
@@ -611,7 +620,7 @@ export default function ErrorMitigationLab({ rng = Math.random }) {
           {stage === 'zne' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title"><TrendingDown size={13} /> Folds to run</span>
+                <span className="qrng-register-title"><TrendingDown size={13} /> Noise levels to run (folds)</span>
                 <span className="qaoa-layer-pick">
                   {SCALES.map((s) => (
                     <button key={s} type="button" className={`qaoa-pill${scales.includes(s) ? ' is-on' : ''}`} onClick={() => toggleScale(s)} aria-pressed={scales.includes(s)} disabled={s === 1}>
@@ -621,7 +630,7 @@ export default function ErrorMitigationLab({ rng = Math.random }) {
                 </span>
               </header>
               <header className="qrng-stage-head">
-                <span className="qrng-register-title">Fit</span>
+                <span className="qrng-register-title">Curve to fit</span>
                 <span className="qaoa-layer-pick">
                   {FIT_MODELS.map((m) => (
                     <button key={m.id} type="button" className={`qaoa-pill${model === m.id ? ' is-on' : ''}`} onClick={() => setModel(m.id)} aria-pressed={model === m.id} title={m.blurb}>
@@ -642,35 +651,35 @@ export default function ErrorMitigationLab({ rng = Math.random }) {
               />
               </div>
               <p className="qrng-screen-hint">
-                Bars are this run at {run ? Math.floor(run.budget / scales.length).toLocaleString() : '·'} shots per fold; short dashes
+                Dots with bars are this run at {run ? Math.floor(run.budget / scales.length).toLocaleString() : '·'} shots per fold. Short dashes
                 are the exact values{correct ? ', readout divided out' : ''}. The curve is the {model === 'richardson' ? 'Richardson' : fitLabel.toLowerCase()} fit
                 {zneRun ? ' to this run' : ' to the exact values'}, carried back to λ = 0.
               </p>
 
               <table className="lab-facts">
                 <tbody>
-                  <tr><th>Folded circuits</th><td>{scales.map((s) => `λ = ${s}: ${s * (n1 + n2)} gates`).join(', ')}</td></tr>
+                  <tr><th>Size of each folded circuit</th><td>{scales.map((s) => `λ = ${s}: ${s * (n1 + n2)} gates`).join(', ')}</td></tr>
                   <tr>
-                    <th>Weight on each point</th>
+                    <th>How much each point counts</th>
                     <td>
                       {weights ? weights.map((w) => w.toFixed(3)).join(', ') : '·'}
-                      <br /><small>{model === 'richardson' ? 'Lagrange weights at λ = 0; they sum to 1' : model === 'linear' ? 'least-squares weights at λ = 0; they sum to 1' : 'local slopes; the fit is not linear in the data'}</small>
+                      <br /><small>{model === 'richardson' ? 'weights of the curve at λ = 0; they add to 1' : model === 'linear' ? 'weights of the straight line at λ = 0; they add to 1' : 'how fast the estimate moves when a point moves'}</small>
                     </td>
                   </tr>
-                  <tr><th>Error amplification</th><td>× {Number.isFinite(amp) ? amp.toFixed(2) : '·'} <small>on equal point errors, √Σw²</small></td></tr>
-                  <tr><th>Bias with unlimited shots</th><td>{FIT_MODELS.map((m) => `${m.label} ${signed(zneBias(m.id))}`).join(', ')}</td></tr>
+                  <tr><th>Error bar grows by</th><td>× {Number.isFinite(amp) ? amp.toFixed(2) : '·'} <small>when every point has the same error, √Σw²</small></td></tr>
+                  <tr><th>Error left with unlimited shots (bias)</th><td>{FIT_MODELS.map((m) => `${m.label} ${signed(zneBias(m.id))}`).join(', ')}</td></tr>
                   {zneRun && <tr><th>This run</th><td>{f3(zneRun.value)} ± {f3(zneRun.sigma)} <small>(raw with the same shots: ± {f3(run.raw.sigma)})</small></td></tr>}
                   {model === 'exp' && !fitExact && <tr><th>Exponential</th><td>cannot fit a point at or below zero</td></tr>}
                 </tbody>
               </table>
 
               <p className="qrng-alpha-note">
-                Global folding runs U, then U†U again (λ − 1)/2 times. The ideal answer is
-                unchanged and the gate noise grows λ times, so the points trace the decay of
-                ⟨Z₀Z₁⟩ along the noise axis. More points and higher-order fits shrink the bias but
-                raise the weights, so the same shots buy a wider error bar: that trade is the price
-                of ZNE. Folding only amplifies noise that happens during gates. Readout error is the
-                same at every λ, which is why it has to be divided out separately.
+                Folding runs the circuit U, then its reverse and U again, (λ − 1)/2 times. The
+                ideal answer does not change, but the gate noise grows λ times. So the points show
+                how ⟨Z₀Z₁⟩ falls as noise grows, and the fit follows them back to zero noise. More
+                points and curvier fits leave less bias but make the error bar wider for the same
+                shots. That trade is the price of ZNE. Folding only grows noise that happens during
+                gates. Readout error is the same at every λ, so it has to be divided out separately.
               </p>
             </section>
           )}
@@ -678,8 +687,8 @@ export default function ErrorMitigationLab({ rng = Math.random }) {
           {stage === 'pec' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title"><Sigma size={13} /> Quasi-probabilities</span>
-                <span className="qrng-stage-note">The inverse of each gate&apos;s depolarizing channel, as a signed mixture of Paulis.</span>
+                <span className="qrng-register-title"><Sigma size={13} /> Signed weights (quasi-probabilities)</span>
+                <span className="qrng-stage-note">To undo a gate&apos;s noise, PEC adds extra Pauli gates (I, X, Y, Z) with these weights. Some weights are negative.</span>
               </header>
               <div className="mit-bars">
                 {[
@@ -698,37 +707,37 @@ export default function ErrorMitigationLab({ rng = Math.random }) {
                   </div>
                 ))}
               </div>
-              <p className="qrng-screen-hint">Bar heights are on a square-root scale so the small negative weights stay visible.</p>
+              <p className="qrng-screen-hint">Bar heights use a square-root scale, so the small negative weights stay visible.</p>
 
               <table className="lab-facts">
                 <tbody>
                   <tr><th>γ per RY</th><td>(2 + p₁) / (2(1 − p₁)) = {gamma1(pecModel.p1).toFixed(5)}</td></tr>
                   <tr><th>γ per CNOT</th><td>(8 + 7p₂) / (8(1 − p₂)) = {gamma2(pecModel.p2).toFixed(5)}</td></tr>
                   <tr><th>γ for the circuit</th><td>{gamma1(pecModel.p1).toFixed(4)}<sup>{n1}</sup> × {gamma2(pecModel.p2).toFixed(4)}<sup>{n2}</sup> = {gamma.toFixed(4)}</td></tr>
-                  <tr><th>Shot cost γ²</th><td>{(gamma ** 2).toFixed(3)} × the shots of a clean run</td></tr>
-                  <tr><th>Model PEC inverts</th><td>depolarizing p₁ = {pct(pecModel.p1, 2)}, p₂ = {pct(pecModel.p2, 1)}{device.t1 > 0 ? <><br /><small>it knows nothing of the {pct(device.t1, 1)} T1 relaxation</small></> : ''}</td></tr>
-                  <tr><th>Bias with unlimited shots</th><td>{signed(pecMean - ideal)}{!correct && device.readout > 0 ? <small> (readout not divided out)</small> : ''}</td></tr>
+                  <tr><th>Extra shots needed, γ²</th><td>{(gamma ** 2).toFixed(3)} × the shots of a clean run</td></tr>
+                  <tr><th>Noise PEC tries to undo</th><td>depolarizing p₁ = {pct(pecModel.p1, 2)}, p₂ = {pct(pecModel.p2, 1)}{device.t1 > 0 ? <><br /><small>it knows nothing of the {pct(device.t1, 1)} T1 decay</small></> : ''}</td></tr>
+                  <tr><th>Error left with unlimited shots (bias)</th><td>{signed(pecMean - ideal)}{!correct && device.readout > 0 ? <small> (readout not divided out)</small> : ''}</td></tr>
                   {pecRun && <tr><th>This run</th><td>{f3(pecRun.value)} ± {f3(pecRun.sigma)} from {run.pec.values.length.toLocaleString()} circuits × {PEC_SHOTS_EACH} shots</td></tr>}
                 </tbody>
               </table>
 
-              <span className="qrng-screen-label">PEC shot cost against circuit size, this device (log scale)</span>
+              <span className="qrng-screen-label">Extra shots PEC needs as the circuit grows, on this device (log scale)</span>
               <div className="mit-scroll" tabIndex={0} role="region" aria-label="PEC shot cost plot, scrolls sideways"><CostPlot model={pecModel} n2Now={n2} /></div>
 
               {pecRun && (
                 <>
-                  <span className="qrng-screen-label">Running PEC estimate</span>
+                  <span className="qrng-screen-label">The PEC estimate as more circuits are averaged</span>
                   <div className="mit-scroll" tabIndex={0} role="region" aria-label="Running PEC estimate plot, scrolls sideways"><TracePlot trace={pecRun.trace} ideal={ideal} exact={pecMean} /></div>
                 </>
               )}
 
               <p className="qrng-alpha-note">
-                After every noisy gate PEC inserts one Pauli, drawn with probability |q|/γ, and
-                multiplies that circuit&apos;s result by γ and by the product of the signs. The average
-                over circuits equals the ideal value exactly, if the model is the device. Here the
-                inserted Paulis are noiseless, as if merged into the next gate; on hardware the noise
-                is first made Pauli by randomized twirling and then learned layer by layer, which is
-                what the T1 term breaks when it is left out.
+                After every noisy gate PEC adds one Pauli gate, picked at random with chance |q|/γ.
+                It then multiplies that circuit&apos;s result by γ and by the signs of the weights
+                it picked. Averaged over many circuits, this gives the ideal value exactly, as long
+                as the noise model matches the device. Here the added gates have no noise of their
+                own. On hardware the noise is first measured layer by layer, and any part the model
+                leaves out, such as T1 decay, shows up as bias.
               </p>
             </section>
           )}

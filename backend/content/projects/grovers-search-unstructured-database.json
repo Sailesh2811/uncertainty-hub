@@ -26,32 +26,32 @@
       "body": "We have N = 8 items, numbered 0 to 7. One of them is marked. The only way to learn anything is to ask a checker called the oracle about an item. It answers yes for the marked item and no for every other one. Each question is one query, and cost is counted in queries. A classical search asks about one item per query. The list has no order to exploit, so it goes through items one at a time and needs about half of them on average. If the first 7 all say no, the 8th must be the answer, so it never needs more than 7."
     },
     {
-      "title": "Spread the amplitude evenly",
+      "title": "Spread the amplitude evenly", "done": "code:1",
       "workbench": "code",
       "body": "Three qubits have 2^{3} = 8 basis states, |000\\rangle to |111\\rangle, one for each item. An amplitude is a number attached to each possible result, and its square is the probability of that result. A Hadamard on every qubit gives all 8 states the same amplitude, \\tfrac{1}{\\sqrt{8}} \\approx 0.354, so each has a chance of 0.354^{2} = 0.125, or 12.5%. This is not the computer looking at all 8 items. It is a state that, if you measured it now, would give a random item. Run code step 1 and check that all 8 results come up about equally often."
     },
     {
-      "title": "Mark the item with the oracle",
+      "title": "Mark the item with the oracle", "done": "lab:oracle",
       "workbench": "lab",
       "body": "The quantum oracle is the checker built as a circuit. It flips the sign of the marked item's amplitude and leaves the other seven alone. For fig, index 5 or |101\\rangle, the amplitude goes from +0.354 to −0.354. The probability is the square, and (−0.354)² is still 0.125, so measuring now would tell you nothing. The sign is information you cannot see directly. The next step turns it into something you can see. In the lab, pick an item and press Apply the oracle. In code step 2, check that one amplitude is negative while every probability stays at 0.125."
     },
     {
-      "title": "Reflect about the mean with the diffuser",
+      "title": "Reflect about the mean with the diffuser", "done": "lab:diffuser",
       "workbench": "lab",
       "body": "The diffuser replaces every amplitude a with 2m − a, where m is the mean (the average) of all 8 amplitudes. This is a reflection about the mean: a value below the mean ends up the same distance above it. Worked example: after the oracle, seven amplitudes are 0.354 and one is −0.354. Add the eight amplitudes and divide by 8: the mean is about 0.265. Each unmarked amplitude becomes twice the mean minus 0.354, about 0.177. The marked one becomes twice the mean plus 0.354, about 0.884, and 0.884² is about 0.78. One oracle plus one diffuser is one Grover iteration, and it lifts the marked item from 12.5% to 78%. Press Apply the diffuser and watch the bars jump across the dashed mean line."
     },
     {
-      "title": "Stop at the right number of iterations",
+      "title": "Stop at the right number of iterations", "done": "lab:overshoot",
       "workbench": "lab",
       "body": "Each iteration turns the state by the same angle toward the marked item. That angle is 2\\theta, where \\sin\\theta = \\tfrac{1}{\\sqrt{N}}. After k iterations the chance of finding the item is \\sin^{2}((2k+1)\\theta). For N = 8, \\theta \\approx 20.7^{\\circ}, so the chance is 12.5% at k = 0, 78.1% at k = 1, 94.5% at k = 2 and 33.0% at k = 3. The best whole number is \\lfloor\\tfrac{\\pi}{4}\\sqrt{N}\\rfloor, which is 2 here. Past it the state turns beyond the target and the chance falls. Measure at 2 iterations: the item comes up about 945 times in 1,000, not every time. Grover's algorithm can miss, and then you run it again. Then apply one more iteration and watch the chance drop."
     },
     {
-      "title": "Race a one-by-one search",
+      "title": "Race a one-by-one search", "done": "lab:raced",
       "workbench": "lab",
       "body": "Now the item is hidden in a random place for each search, and both sides pay one query per oracle call. Grover's algorithm pays \\lfloor\\tfrac{\\pi}{4}\\sqrt{N}\\rfloor queries for its iterations, then one more to check the item it measured, and starts again if the check says no. At N = 8 it averages about 3.2 queries and the one-by-one search about 4.4, a small gain. At N = 1024 (10 qubits) it is about 26 against about 512. Open the Race module, race at three or more sizes, and check that the measured dots sit on the two expected lines."
     },
     {
-      "title": "Run the whole search in code",
+      "title": "Run the whole search in code", "done": "code:4",
       "workbench": "code",
       "body": "Code steps 3 and 4 put it together: Hadamards, then oracle and diffuser repeated, then a measurement on 2,048 shots. After one iteration the target |101\\rangle should come up about 78% of the time, and after two about 94.5%, towering over the other seven in the histogram. Then change the target number and run it again. The same circuit finds any item, because only the oracle knows which one is marked."
     },

@@ -231,7 +231,7 @@ export default function LatticeSurgeryPanel({ rng = Math.random }) {
     <div className="qrng-lab ftq-lab">
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><GitMerge size={14} /> Lattice surgery bench</span>
+          <span className="qrng-console-name"><GitMerge size={14} /> A CNOT by lattice surgery</span>
           <span className="qrng-lamps">
             {inCost
               ? <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {dev.label}, d = {d}</span>
@@ -262,7 +262,7 @@ export default function LatticeSurgeryPanel({ rng = Math.random }) {
             </div>
           ) : (
             <div className="qrng-readout">
-              <span className="qrng-screen-label">Fidelity with an ideal CNOT</span>
+              <span className="qrng-screen-label">Match to an ideal CNOT (fidelity)</span>
               <span className="qrng-readout-value">{result ? result.F.toFixed(3) : '·'}</span>
               <span className="qrng-readout-meta">
                 {result
@@ -276,7 +276,7 @@ export default function LatticeSurgeryPanel({ rng = Math.random }) {
           <div className="ftq-display">
             {inCost ? (
               <>
-                <span className="qrng-screen-label">Chance of failure against distance, log scale</span>
+                <span className="qrng-screen-label">Chance the algorithm fails at each code distance (powers of ten)</span>
                 <FailureChart eps3={dev.eps3} lambda={dev.lambda} cnots={cnots} d={d} />
                 <span className="qrng-screen-hint ftq-model-line">Model: per-round logical error ε₃/Λ^((d−3)/2); a CNOT exposes 3 patches for 2d rounds; rounds fail independently. Optimistic, see the note in Cost.</span>
               </>
@@ -349,7 +349,7 @@ export default function LatticeSurgeryPanel({ rng = Math.random }) {
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title"><Cpu size={13} /> Logical input |control target⟩</span>
-                <span className="qrng-stage-note">Each patch is one logical qubit here.</span>
+                <span className="qrng-stage-note">Each patch is one protected (logical) qubit here.</span>
               </header>
               <div className="bell-gate-row">
                 {INPUTS.map((i) => (
@@ -376,12 +376,12 @@ export default function LatticeSurgeryPanel({ rng = Math.random }) {
           {stage === 'branches' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title"><Rows3 size={13} /> Every outcome branch for {input.label}</span>
-                <span className="qrng-stage-note">Fidelity with the ideal CNOT output.</span>
+                <span className="qrng-register-title"><Rows3 size={13} /> Every set of measurement results for {input.label}</span>
+                <span className="qrng-stage-note">How well the output matches an ideal CNOT, with and without the corrections.</span>
               </header>
               <div className="jss-scroll" tabIndex={0} role="region" aria-label="Measurement outcomes table">
                 <table className="mc-sweep">
-                  <thead><tr><th>m₁ m₂ m₃</th><th>probability</th><th>with corrections</th><th>without</th></tr></thead>
+                  <thead><tr><th>results m₁ m₂ m₃</th><th>chance</th><th>fidelity, corrected</th><th>fidelity, uncorrected</th></tr></thead>
                   <tbody>
                     {branches.map((b) => (
                       <tr key={b.m.join('')}>
@@ -416,7 +416,7 @@ export default function LatticeSurgeryPanel({ rng = Math.random }) {
               </div>
               <div className="ftq-sweep-grid">
                 <div className="ftq-field">
-                  <span className="ftq-field-label">CNOTs in the algorithm</span>
+                  <span className="ftq-field-label">Number of CNOTs in the algorithm</span>
                   <div className="bell-gate-row" role="group" aria-label="CNOTs in the algorithm">
                     {CNOT_COUNTS.map((n) => (
                       <button key={n} type="button" className={`qaoa-pill${cnots === n ? ' is-on' : ''}`} onClick={() => setCnots(n)} aria-pressed={cnots === n}>{big(n)}</button>
@@ -431,7 +431,7 @@ export default function LatticeSurgeryPanel({ rng = Math.random }) {
               <table className="lab-facts">
                 <tbody>
                   <tr><th>Logical error per round at d = {d}</th><td>{sci(cost.eps)}</td></tr>
-                  <tr><th>Patch-rounds per CNOT</th><td>{cost.patchRounds} (3 patches × 2 merges × {d} rounds)</td></tr>
+                  <tr><th>Rounds of checks per CNOT, over all patches</th><td>{cost.patchRounds} (3 patches × 2 merges × {d} rounds)</td></tr>
                   <tr><th>Smallest d for 1% total failure</th><td>{need ? `${need.d}, ${need.qubits.toLocaleString()} qubits, ${duration(need.seconds)}` : `none up to ${D_MAX}`}</td></tr>
                 </tbody>
               </table>

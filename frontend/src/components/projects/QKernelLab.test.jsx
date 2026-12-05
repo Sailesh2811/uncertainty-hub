@@ -48,7 +48,7 @@ describe('QKernelLab', () => {
     await click(coachButton('Run it on a noisy device'))
     await openModule('Shots and hardware')
     const rows = [...container.querySelectorAll('.lab-facts tr')]
-    const squashed = rows.find((r) => /comes back as/.test(r.textContent))
+    const squashed = rows.find((r) => /is measured as/.test(r.textContent))
     // A true overlap of 0.9 comes back well below it on a noisy device.
     expect(parseFloat(squashed.querySelector('td').textContent)).toBeLessThan(0.85)
     expect(container.querySelector('.qrng-lamps').textContent).not.toMatch(/exact kernel/)

@@ -26,37 +26,44 @@
     {
       "title": "One qubit, one fair coin",
       "workbench": "code",
-      "body": "Start with a qubit in |0\\rangle and apply a Hadamard gate, H. The state becomes (|0\\rangle + |1\\rangle)/\\sqrt{2}. The Born rule says the probability of a result is the squared size of its amplitude, and here that is (1/\\sqrt{2})^{2} = \\tfrac{1}{2} for each. So a measurement gives 0 or 1 with equal chance. One measured qubit is one random bit. Do code steps 1 and 2, and check that each result is near 50%."
+      "body": "Start with a qubit in |0\\rangle and apply a Hadamard gate, H. The state becomes (|0\\rangle + |1\\rangle)/\\sqrt{2}. The Born rule says the probability of a result is the squared size of its amplitude, and here that is (1/\\sqrt{2})^{2} = \\tfrac{1}{2} for each. So a measurement gives 0 or 1 with equal chance. One measured qubit is one random bit. Do code steps 1 and 2, and check that each result is near 50%.",
+      "done": "code:2"
     },
     {
       "title": "Stack qubits into a number",
       "workbench": "code",
-      "body": "One qubit gives one bit. n qubits, each with its own H and its own measurement, give n independent bits. Read those bits as a binary number and you get a value from 0 to 2^{n}-1. For example, 3 qubits give a value from 0 to 7. In code step 3, change the qubit count near the top of the program and watch the range change."
+      "body": "One qubit gives one bit. n qubits, each with its own H and its own measurement, give n independent bits. Read those bits as a binary number and you get a value from 0 to 2^{n}-1. For example, 3 qubits give a value from 0 to 7. In code step 3, change the qubit count near the top of the program and watch the range change.",
+      "done": "code:3"
     },
     {
       "title": "Check that the spread is even",
       "workbench": "lab",
-      "body": "A fair generator makes every value equally likely. After many shots, each value should appear about \\text{shots}/2^{n} times. The counts never match that exactly. Small differences are sampling noise, and they shrink compared with the total as you take more shots. A value that stays far too high or too low over many runs means the generator is biased. In the Lab, press Run and watch the bars settle toward the dashed line."
+      "body": "A fair generator makes every value equally likely. After many shots, each value should appear about \\text{shots}/2^{n} times. The counts never match that exactly. Small differences are sampling noise, and they shrink compared with the total as you take more shots. A value that stays far too high or too low over many runs means the generator is biased. In the Lab, press Run and watch the bars settle toward the dashed line.",
+      "done": "lab:ran"
     },
     {
       "title": "Real devices have faults",
       "workbench": "lab",
-      "body": "A real device is never a perfect coin. Two faults are common. First, the rotation can be miscalibrated. The gate is then RY(\\theta) with \\theta \\neq \\pi/2, so P(1) = \\sin^{2}(\\theta/2) instead of \\tfrac{1}{2}. Recalibrating the gate fixes this. Second, the detector can be asymmetric: a true 1 is sometimes read as 0. This happens after the measurement, so recalibrating the gate cannot fix it. In the Lab, open Hardware, set each fault, press Run, and watch the certification fail."
+      "body": "A real device is never a perfect coin. Two faults are common. First, the gate angle can be off. The gate is then RY(\\theta) with \\theta \\neq \\pi/2, so P(1) = \\sin^{2}(\\theta/2) instead of \\tfrac{1}{2}. Setting the angle back fixes this. Second, the detector can make errors: a true 1 is sometimes read as 0. This happens after the measurement, so changing the gate cannot fix it. In the Lab, open Hardware, set each fault, press Run, and watch the tests fail.",
+      "done": "lab:fault-run"
     },
     {
       "title": "Remove bias with an extractor",
       "workbench": "code",
-      "body": "An extractor turns biased bits into fair bits by throwing some of them away. Von Neumann's method reads the bits in pairs. It outputs 0 for the pair 01, outputs 1 for the pair 10, and discards 00 and 11. Suppose each bit is 1 with probability p and the bits are independent. Then 01 and 10 each have probability p(1-p), so the output is fair for any p. The cost is output rate: at most 1 input bit in 4 survives, and fewer when p is far from \\tfrac{1}{2}. Real devices usually use Toeplitz hashing instead. It keeps only as many bits as the measured min-entropy supports. Min-entropy is the worst-case amount of randomness in each bit. Code step 5 has you write Von Neumann's method, and the Lab's Extractor module lets you compare all three."
+      "body": "An extractor turns biased bits into fair bits by throwing some of them away. Von Neumann's method reads the bits in pairs. It outputs 0 for the pair 01, outputs 1 for the pair 10, and discards 00 and 11. Suppose each bit is 1 with probability p and the bits are independent. Then 01 and 10 each have probability p(1-p), so the output is fair for any p. The cost is fewer bits: at most 1 input bit in 4 survives, and fewer when p is far from \\tfrac{1}{2}. Real devices usually use Toeplitz hashing instead. It keeps only as many bits as the measured randomness supports. That measure is called min-entropy: how random each bit is in the worst case. Code step 5 has you write Von Neumann's method, and the Lab's Extractor module lets you compare all three.",
+      "done": "code:5"
     },
     {
       "title": "A fair number in a range",
       "workbench": "code",
-      "body": "A six-sided die needs a value from 1 to 6. Three bits give a value from 0 to 7. The obvious method is (\\text{value} \\bmod 6) + 1. It sends 6 and 7 to faces 1 and 2, so those two faces come up twice as often as the others. Rejection sampling fixes this: discard 6 and 7 and draw again. Every value that remains is equally likely. Code step 6 has you compare both methods."
+      "body": "A six-sided die needs a value from 1 to 6. Three bits give a value from 0 to 7. The obvious method is (\\text{value} \\bmod 6) + 1. It sends 6 and 7 to faces 1 and 2, so those two faces come up twice as often as the others. Rejection sampling fixes this: discard 6 and 7 and draw again. Every value that remains is equally likely. Code step 6 has you compare both methods.",
+      "done": "code:6"
     },
     {
       "title": "Why tests cannot prove randomness",
       "workbench": "lab",
-      "body": "In the Lab, open Source and choose Seeded PRNG or Vendor tape. Both pass every test, and with enough shots both reach GOLD. Now open Attacker and reveal the prediction before you press Run. It lists the next eight outputs. After the run, all eight match. A statistical test checks what a stream of bits looks like. It cannot check whether someone else already knows the stream. Device-independent certification closes this gap: a violated Bell inequality shows that the outputs could not have been fixed in advance. The Bell / CHSH project covers it."
+      "body": "In the Lab, open Source and choose Seeded PRNG or Vendor tape. Both pass every test, and with enough shots both reach GOLD. Now open Attacker and reveal the prediction before you press Run. It lists the next eight outputs. After the run, all eight match. A test checks what the bits look like. It cannot check whether someone else already knows them. A different kind of check closes this gap. It is called a Bell test, and it can show that the outputs were not fixed in advance. The Bell / CHSH project covers it.",
+      "done": "lab:attack"
     }
   ],
   "codeTrack": [

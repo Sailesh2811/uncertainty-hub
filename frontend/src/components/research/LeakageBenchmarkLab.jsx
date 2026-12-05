@@ -193,7 +193,7 @@ export default function LeakageBenchmarkLab({ budgetMs = 30, sequencesOverride }
     <div className="qrng-lab ftq-lab">
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Gauge size={14} /> Benchmark lab</span>
+          <span className="qrng-console-name"><Gauge size={14} /> How fast can the gate go?</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> Δ/2π {mhz} MHz, T1 {t1us} µs</span>
             <span className={`qrng-lamp is-${lamp.tone}`}><span className="qrng-lamp-dot" /> {lamp.label}</span>
@@ -202,7 +202,7 @@ export default function LeakageBenchmarkLab({ budgetMs = 30, sequencesOverride }
         </header>
         <p className="qrng-mission">
           <Target size={14} />
-          <span><strong>Question:</strong> what gate time minimises the total error for each pulse shape, and does randomized benchmarking measure that error when the gate leaks?</span>
+          <span><strong>Question:</strong> a short gate leaks into the third level and a long gate loses coherence. Which gate time gives the least total error for each pulse shape, and does randomized benchmarking (running random gate sequences) measure that error when the gate leaks?</span>
         </p>
         <div className="qrng-screen">
           {stage === 'tradeoff' ? (
@@ -216,7 +216,7 @@ export default function LeakageBenchmarkLab({ budgetMs = 30, sequencesOverride }
                 </span>
               </div>
               <div className="ftq-display">
-                <span className="qrng-screen-label">Total error per π pulse, log scale</span>
+                <span className="qrng-screen-label">Total error of one π pulse at each gate time (powers of ten)</span>
                 <TradeoffChart rows={rows} />
                 <span className="qrng-screen-hint ftq-model-line">Coherent error simulated (qutrit, RWA) · decoherence t/(6T1) + t/(3T2), T2 = {T2_RATIO} T1 · added, first order</span>
               </div>
@@ -224,7 +224,7 @@ export default function LeakageBenchmarkLab({ budgetMs = 30, sequencesOverride }
           ) : (
             <>
               <div className="qrng-readout">
-                <span className="qrng-screen-label">Error per Clifford, fitted</span>
+                <span className="qrng-screen-label">Error per gate from the fit (per Clifford)</span>
                 <span className="qrng-readout-value">{fit ? fmt(fit.epc) : '·'}</span>
                 <span className="qrng-readout-meta">
                   {fit && <span className="mc-meta-line">± {fmt(fit.epcSe)} (bootstrap), asymptote B = {fit.B.toFixed(3)}</span>}
@@ -235,7 +235,7 @@ export default function LeakageBenchmarkLab({ budgetMs = 30, sequencesOverride }
                 </span>
               </div>
               <div className="ftq-display">
-                <span className="qrng-screen-label">Survival of |0⟩, mean ± 1σ over sequences, fit A p^m + B</span>
+                <span className="qrng-screen-label">Chance of returning to |0⟩ after m gates (mean ± 1σ, with the fit A p^m + B)</span>
                 {s ? <RBChart summary={s} /> : <p className="qrng-empty">No sequences yet.</p>}
                 <span className="qrng-screen-hint ftq-model-line">{rb ? `${PULSES[rb.config.kind].label} X90, ${rb.config.tg} ns · Clifford = Z X90 Z X90 Z · qutrit density matrix · Pauli ${rb.config.q.toExponential(1)} per pulse · ${rb.config.sequences} sequences · seed ${rb.config.seed}` : 'Clifford = Z X90 Z X90 Z, virtual Z free'}</span>
               </div>
@@ -275,11 +275,11 @@ export default function LeakageBenchmarkLab({ budgetMs = 30, sequencesOverride }
           <section className="qrng-stage">
             <header className="qrng-stage-head">
               <span className="qrng-register-title"><Timer size={13} /> Device</span>
-              <span className="qrng-stage-note">A change clears both results.</span>
+              <span className="qrng-stage-note">Changing the device clears both results.</span>
             </header>
             <div className="ftq-sweep-grid">
               <div className="ftq-field">
-                <span className="ftq-field-label">Anharmonicity Δ/2π (MHz)</span>
+                <span className="ftq-field-label">Gap to the third level: anharmonicity Δ/2π (MHz)</span>
                 <div className="bell-gate-row" role="group" aria-label="Anharmonicity in MHz">
                   {ANHARM_PRESETS.map((a) => <button key={a.mhz} type="button" className={`qaoa-pill${mhz === a.mhz ? ' is-on' : ''}`} aria-pressed={mhz === a.mhz} disabled={running} onClick={() => change(setMhz)(a.mhz)}>{a.mhz}</button>)}
                 </div>
@@ -293,7 +293,7 @@ export default function LeakageBenchmarkLab({ budgetMs = 30, sequencesOverride }
               {stage === 'rb' && (
                 <>
                   <div className="ftq-field">
-                    <span className="ftq-field-label">Pulse</span>
+                    <span className="ftq-field-label">Pulse shape</span>
                     <div className="bell-gate-row" role="group" aria-label="Pulse">
                       {KINDS.map((k) => <button key={k} type="button" className={`qaoa-pill${kind === k ? ' is-on' : ''}`} aria-pressed={kind === k} disabled={running} onClick={() => setKind(k)} title={PULSES[k].blurb}>{PULSES[k].label}</button>)}
                     </div>
@@ -303,7 +303,7 @@ export default function LeakageBenchmarkLab({ budgetMs = 30, sequencesOverride }
                     <input type="range" min="4" max="40" step="1" value={tg} disabled={running} onChange={(e) => setTg(Number(e.target.value))} aria-valuetext={`${tg} nanoseconds`} />
                   </label>
                   <div className="ftq-field">
-                    <span className="ftq-field-label">Sequences per length, seed</span>
+                    <span className="ftq-field-label">Random sequences per length, and the seed</span>
                     <div className="bell-gate-row" role="group" aria-label="Sequences per length, seed">
                       {Object.entries(SEQUENCES).map(([id, x]) => <button key={id} type="button" className={`qaoa-pill${precision === id ? ' is-on' : ''}`} aria-pressed={precision === id} disabled={running} onClick={() => setPrecision(id)}>{x.label} ({x.n})</button>)}
                       <span className="ftq-seed"><input type="number" min="1" value={seed} aria-label="Seed" disabled={running} onChange={(e) => setSeed(Math.max(1, Math.floor(Number(e.target.value) || 1)))} /></span>
@@ -315,7 +315,7 @@ export default function LeakageBenchmarkLab({ budgetMs = 30, sequencesOverride }
             {stage === 'tradeoff' && rows.length > 0 && (
               <div className="jss-scroll" tabIndex={0} role="region" aria-label="Gate time sweep table">
                 <table className="mc-sweep ftq-table">
-                  <thead><tr><th>ns</th><th>Gaussian</th><th>DRAG −1/2</th><th>best β</th><th>calibrated</th><th>leak (cal.)</th><th>decoherence</th></tr></thead>
+                  <thead><tr><th>gate time (ns)</th><th>Gaussian</th><th>DRAG, β = −1/2</th><th>best β</th><th>DRAG, best β</th><th>leakage at best β</th><th>lost to decoherence</th></tr></thead>
                   <tbody>
                     {rows.map((r) => <tr key={r.tg}><td>{r.tg}</td><td>{fmt(r.gaussian)}</td><td>{fmt(r.drag)}</td><td>{r.bestBeta.toFixed(3)}</td><td>{fmt(r.calibrated)}</td><td>{fmt(r.calibratedLeak)}</td><td>{fmt(r.decoherence)}</td></tr>)}
                   </tbody>
@@ -325,7 +325,7 @@ export default function LeakageBenchmarkLab({ budgetMs = 30, sequencesOverride }
             {stage === 'rb' && s && s.points.length > 0 && (
               <div className="jss-scroll" tabIndex={0} role="region" aria-label="Benchmark survival table">
                 <table className="mc-sweep ftq-table">
-                  <thead><tr><th>m</th><th>survival</th><th>leaked</th></tr></thead>
+                  <thead><tr><th>gates m</th><th>returned to |0⟩</th><th>leaked to level 2</th></tr></thead>
                   <tbody>{s.points.map((x) => <tr key={x.m}><td>{x.m}</td><td>{x.survival.toFixed(4)}<small> ±{x.se.toFixed(4)}</small></td><td>{fmt(x.leak)}</td></tr>)}</tbody>
                 </table>
               </div>

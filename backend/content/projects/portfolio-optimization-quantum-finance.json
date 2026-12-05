@@ -24,42 +24,42 @@
   ],
   "steps": [
     {
-      "title": "Risk and return as an energy",
+      "title": "Risk and return as an energy", "done": "lab:risk",
       "workbench": "lab",
       "body": "The market has five assets with expected returns \\mu and a covariance matrix \\Sigma, built from each asset’s volatility and the correlations between them. Gold and bonds are negatively correlated with the rest, so adding one to a basket can lower its risk. For a basket x, the return is \\mu^{T}x and the variance x^{T}\\Sigma x, and mean-variance selection minimises q\\,x^{T}\\Sigma x - \\mu^{T}x. The risk aversion q sets the exchange rate: at q = 0 you chase return alone, and as q grows the hedges earn their place. With q = 2.5 and a budget of two, the best basket is BANK and BOND. Open the Market module, move q, and watch the outlined dot on the risk and return plane change basket."
     },
     {
-      "title": "The budget as a penalty, and its narrow working range",
+      "title": "The budget as a penalty, and its narrow working range", "done": "code:1",
       "workbench": "code",
       "body": "A QUBO has no constraints, so the budget becomes a penalty \\lambda(\\sum_i x_i - B)^2: zero on budget, growing quadratically off it. Too small a \\lambda and the lowest energy belongs to a basket you are not allowed to hold. Raising \\lambda only lifts the baskets that break the budget, so there is a sharp threshold, and bisection finds it: \\lambda = 0.0243 for this market. The textbook advice to make \\lambda large enough is only half the story. The quantum optimiser sees the whole energy landscape, and a large penalty stretches it so far that the differences between baskets on budget, which are what you care about, become tiny by comparison. On four assets holding three, a tuned depth-2 circuit gives the optimum 23.7% of the time at \\lambda = 0.05 and exactly the uniform 6.25% at \\lambda = 0.3: the circuit learns nothing. The old default was \\lambda = 1."
     },
     {
-      "title": "From QUBO to Ising",
+      "title": "From QUBO to Ising", "done": "code:2",
       "workbench": "code",
       "body": "Substitute x_i = (1 - Z_i)/2. A term x_i x_j becomes (1 - Z_i - Z_j + Z_iZ_j)/4 and x_i^2 = x_i, so the energy becomes H = c + \\sum_i h_i Z_i + \\sum_{i<j} J_{ij} Z_iZ_j. The couplings J_{ij} come from the covariance and from the penalty, which couples every pair equally, so the Hamiltonian is all-to-all however sparse the correlations are. H is diagonal: each basket is an eigenstate and its eigenvalue is its energy. Check the map by comparing the diagonal of H with E(x) for all 32 baskets; they should agree to rounding error."
     },
     {
-      "title": "Penalty QAOA, and the baseline it has to beat",
+      "title": "Penalty QAOA, and the baseline it has to beat", "done": "lab:tuned",
       "workbench": "lab",
       "body": "QAOA starts in the even superposition of all baskets and alternates e^{-i\\gamma H/s}, which is an RZ per field and an RZZ per coupling, with the mixer e^{-i\\beta\\sum X}, an RX on every qubit. The scale s = \\sum|h_i| + \\sum|J_{ij}| keeps \\gamma between 0 and \\pi for any market. Tune (\\gamma, \\beta) to minimise the average energy, then ask the question that matters: how often does a shot return the optimum? Picking one of the \\binom{5}{2} = 10 baskets on budget at random gives 10%. Penalty QAOA gives less than that at depth 1, 2 and 3, because most of its effort goes into steering away from baskets that break the budget. Run it in the lab and read the readout, which always shows the random baseline beside the quantum number."
     },
     {
-      "title": "A mixer that cannot break the budget",
+      "title": "A mixer that cannot break the budget", "done": "code:4",
       "workbench": "code",
       "body": "Instead of penalising baskets off budget, never visit them. Start in the Dicke state, the even superposition of the ten baskets on budget and nothing else, and replace the X mixer with XY terms (X_iX_j + Y_iY_j)/2 on a ring of pairs. Each one swaps a held asset for an unheld neighbour and leaves the number held unchanged, so every shot meets the budget and \\lambda can be dropped from the cost altogether. The circuit starts exactly at the random baseline, 10%, so everything above that is QAOA’s doing: 14.7% at depth 1, 23.4% at depth 2 and 31.1% at depth 3 with the lab’s tuner. The code track’s plain grid, without the lab’s refinement, finds 10.9% at depth 1, which is how much the last few percent depend on tuning. One trap: starting from a single basket on budget instead of the Dicke state fails, because one round of ring swaps from |0011\\rangle reaches only four of the six baskets on budget in the four-asset market, and the optimum is not among them."
     },
     {
-      "title": "The classical answers, honestly",
+      "title": "The classical answers, honestly", "done": "lab:assets",
       "workbench": "lab",
       "body": "Every number above was checked by trying all 32 baskets, which takes microseconds. The greedy rule, adding whichever asset most improves the objective until the budget is met, also finds BANK and BOND here; on the four-asset market it misses, picking BANK and GOLD. Real portfolio problems have hundreds of assets, continuous weights, and constraints on sectors and turnover, and they are solved every day by classical quadratic and mixed-integer programming. No quantum advantage is known for this problem. What a small QAOA demonstration shows is how an optimisation problem becomes a circuit, and how to tell a result that beats guessing from one that does not."
     },
     {
-      "title": "What the circuit costs",
+      "title": "What the circuit costs", "done": "code:5",
       "workbench": "code",
       "body": "Each coupling is an RZZ, two CNOTs, and the penalty couples all \\binom{5}{2} = 10 pairs, so one cost layer is 20 CNOTs. The XY mixer adds one XX+YY gate per ring pair, two CNOTs each, and the Dicke state costs 26 CNOTs with Qiskit’s generic state preparation. Those are counts for a machine where any two qubits can interact. On a line of qubits the pairs have to be brought together with SWAPs: Qiskit’s router turns a bare 20-CNOT cost layer into 30, and the whole one-layer penalty circuit into 34. Routing is a heuristic search rather than a formula, so the lab reports the measured figures and says so."
     },
     {
-      "title": "Noise, and when it wins",
+      "title": "Noise, and when it wins", "done": "lab:noisy",
       "workbench": "lab",
       "body": "The lab’s noise model says a run with any gate error returns a uniformly random basket, with the chance of no error (1 - 15p/16)^{n_{CX}} in Qiskit’s depolarising convention. It is pessimistic, because an error late in the circuit often leaves the answer right: on four assets at 1% per CNOT it predicts 14.8% for the optimum where Aer measures 15.3%. For the XY circuit the damage has a second face. An error breaks the conservation the mixer relies on, so shots start to break the budget again: the constraint that was built in becomes one you have to check after measuring. Find the error rate at which the XY circuit drops below random guessing; the code track measures it with Aer."
     }

@@ -1460,6 +1460,17 @@ body {
   }
 }
 
+/* On a phone the product name gave way last and ran under the review count.
+   It takes a smaller size here so the bar's five items fit side by side. */
+@media (max-width: 480px) {
+  .app-topbar-brand-logo {
+    --brand-lead: 1.2rem;
+  }
+  .app-topbar-actions {
+    gap: 6px;
+  }
+}
+
 /* ══════════════════ SIDEBAR ══════════════════ */
 .app-shell-sidebar {
   border-right: 1px solid var(--border);

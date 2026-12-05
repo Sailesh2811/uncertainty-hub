@@ -7,6 +7,7 @@ import {
   qaoaProbs, tune, circuitCost, noisyProbs, xyPairs,
 } from '../../lib/quantum/portfolio.js'
 import { railKeyDown } from './labRail.js'
+import { useLabTasks } from './labTasks.js'
 
 // Interactive instrument for the portfolio optimisation project (intermediate).
 //
@@ -36,7 +37,7 @@ const STAGES = [
 ]
 
 const MIXERS = [
-  { id: 'x', label: 'Penalty and X mixer', note: 'budget enforced by lambda' },
+  { id: 'x', label: 'Penalty and X mixer', note: 'budget kept by a penalty' },
   { id: 'xy', label: 'XY mixer from the Dicke state', note: 'budget built in' },
 ]
 const LAMBDAS = [0.01, 0.03, 0.05, 0.1, 0.3, 1]
@@ -63,6 +64,7 @@ function Frontier({ market, B, probs, opt, pick }) {
 
   return (
     <div className="pfo-plot">
+      <span className="qrng-screen-label">Every basket: its risk against its return</span>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Risk and return of every basket">
         <line x1={pad} y1={H - pad} x2={W - 8} y2={H - pad} className="pfo-axis" />
         <line x1={pad} y1={10} x2={pad} y2={H - pad} className="pfo-axis" />
@@ -80,8 +82,9 @@ function Frontier({ market, B, probs, opt, pick }) {
         <text x={pad + 4} y={20} className="pfo-axis-text">return ↑</text>
       </svg>
       <span className="qrng-screen-hint">
-        Filled dots meet the budget, rings do not, and the outlined dot is the optimum. Dot size is the
-        probability the circuit gives that basket; the large ring marks the most likely one.
+        Each dot is one basket of assets. Filled dots hold exactly the budget, rings do not, and the
+        outlined dot is the best basket. After a run, a bigger dot is a basket the circuit returns
+        more often, and the large ring marks the one it returns most.
       </span>
     </div>
   )
@@ -155,42 +158,50 @@ export default function QPFinanceLab() {
   let coach
   if (optInfeasible) {
     coach = {
-      text: <>At λ = {lam} the penalty is too weak: the lowest-energy basket, {basketName(bf.best, market.names)}, holds {weight(bf.best)} assets against a budget of {B}. The smallest penalty that fixes it here is {lamMin.toFixed(3)}.</>,
+      text: <>At λ = {lam} the penalty is too weak. The basket with the lowest energy is {basketName(bf.best, market.names)}, and it holds {weight(bf.best)} assets when the budget is {B}. The smallest penalty that fixes this is {lamMin.toFixed(3)}.</>,
       cta: { label: 'Raise the penalty to just above that', run: () => changeLam(LAMBDAS.find((v) => v > lamMin) ?? 1) },
       jump: 'market',
     }
   } else if (!run) {
     coach = {
-      text: <>The best basket is {basketName(bf.bestFeasible, market.names)}, found by trying all {2 ** n} baskets. Random guessing among the {bf.feasibleCount} that meet the budget finds it {pct(random)} of the time. Tune a depth-{p} QAOA and see whether it does better.</>,
+      text: <>The best basket is {basketName(bf.bestFeasible, market.names)}. That was found by trying all {2 ** n} baskets. {bf.feasibleCount} baskets meet the budget, so a random pick among them is right {pct(random)} of the time. Tune a QAOA circuit with {p} {p === 1 ? 'layer' : 'layers'} and see whether it does better.</>,
       cta: { label: 'Tune QAOA', run: () => solve() },
       jump: null,
     }
   } else if (run.mixer === 'x' && !run.p2) {
     const beat = run.pOpt > random
     coach = {
-      text: <>Penalty QAOA gives the optimum {pct(run.pOpt, 1)} of the time and meets the budget {pct(run.feasible)} of the time; random guessing among feasible baskets gives {pct(random, 1)}. {beat ? 'It edges ahead here, which is unusual.' : 'It loses.'} The penalty spends the circuit's effort on the budget. A mixer that can only swap one held asset for another never leaves the budget in the first place.</>,
+      text: <>Penalty QAOA returns the best basket {pct(run.pOpt, 1)} of the time and meets the budget {pct(run.feasible)} of the time. A random pick among baskets on budget gives {pct(random, 1)}. {beat ? 'It edges ahead here, which is unusual.' : 'It loses.'} Most of the circuit's effort goes into keeping the budget. A mixer that only swaps a held asset for one not held never breaks the budget at all.</>,
       cta: { label: 'Switch to the XY mixer and tune', run: () => solve({ mixer: 'xy' }) },
       jump: 'solver',
     }
   } else if (run.mixer === 'xy' && run.p < 3 && !run.p2) {
     coach = {
-      text: <>Every shot now meets the budget, and the optimum comes out {pct(run.pOpt, 1)} of the time against {pct(random, 1)} for random guessing. The circuit starts exactly at the random baseline, so all of that gain is QAOA's. Add layers and watch it grow, not always evenly.</>,
+      text: <>Every shot now meets the budget. The best basket comes out {pct(run.pOpt, 1)} of the time, against {pct(random, 1)} for random guessing. The circuit starts at exactly the random level, so all of the gain is QAOA's. Add layers and watch it grow, though not always evenly.</>,
       cta: { label: 'Go to depth 3 and tune', run: () => solve({ p: 3 }) },
       jump: 'solver',
     }
   } else if (!run.p2) {
     coach = {
-      text: <>{pct(run.pOpt, 1)} at depth 3, against {pct(random, 1)} for random guessing. Greedy selection, a few lines of classical code, {greedyPick === bf.bestFeasible ? 'finds the optimum outright' : 'misses the optimum here'}. Now put the {run.cx} CNOTs on a device.</>,
+      text: <>{pct(run.pOpt, 1)} with 3 layers, against {pct(random, 1)} for random guessing. The greedy rule, a few lines of ordinary code, {greedyPick === bf.bestFeasible ? 'finds the best basket outright' : 'misses the best basket here'}. Now put the {run.cx} CNOT gates on a real device.</>,
       cta: { label: 'Add 1% gate error and tune', run: () => solve({ p2: 0.01 }) },
       jump: 'hardware',
     }
   } else {
     coach = {
-      text: <>At {(run.p2 * 100).toFixed(1)}% per CNOT only {pct(run.fidelity)} of runs have no gate error, the optimum falls to {pct(run.pOpt, 1)}, and {run.pOpt > random ? 'it still beats' : 'it is now below'} random guessing at {pct(random, 1)}. The budget holds in only {pct(run.feasible)} of shots, because an error breaks the conservation the mixer relies on.</>,
+      text: <>At {(run.p2 * 100).toFixed(1)}% error per CNOT only {pct(run.fidelity)} of runs have no gate error. The chance of the best basket falls to {pct(run.pOpt, 1)}, and {run.pOpt > random ? 'it still beats' : 'it is now below'} random guessing at {pct(random, 1)}. Only {pct(run.feasible)} of shots meet the budget, because one error can change how many assets are held.</>,
       cta: null,
       jump: 'hardware',
     }
   }
+
+  // What the guide's lab steps wait for (the brief's "done": "lab:...").
+  useLabTasks({
+    risk: q !== 2.5,
+    tuned: run != null,
+    assets: n !== DEFAULT_ASSETS.length,
+    noisy: run != null && run.p2 > 0,
+  })
 
   const stageIdx = STAGES.findIndex((s) => s.id === stage)
 
@@ -198,14 +209,14 @@ export default function QPFinanceLab() {
     <div className="qrng-lab pfo-lab">
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><TrendingUp size={14} /> Portfolio QAOA bench</span>
+          <span className="qrng-console-name"><TrendingUp size={14} /> Picking a basket with QAOA</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {n} assets, hold {B}</span>
             <span className={`qrng-lamp is-${optInfeasible ? 'warn' : 'idle'}`}>
               <span className="qrng-lamp-dot" /> {mixer === 'xy' ? 'XY mixer' : `penalty λ = ${lam}`}
             </span>
             <span className={`qrng-lamp is-${p2 ? 'warn' : 'idle'}`} role="status">
-              <span className="qrng-lamp-dot" /> {p2 ? `${(p2 * 100).toFixed(1)}% per CNOT` : 'perfect gates'}
+              <span className="qrng-lamp-dot" /> {p2 ? `${(p2 * 100).toFixed(1)}% per CNOT` : 'no noise'}
             </span>
           </span>
         </header>
@@ -213,14 +224,15 @@ export default function QPFinanceLab() {
         <p className="qrng-mission">
           <Target size={14} />
           <span>
-            <strong>Goal:</strong> find the best basket of {B} assets with QAOA, and find out whether it
-            beats picking one at random, a greedy rule, or simply trying them all.
+            <strong>Goal:</strong> find the best basket of {B} assets with QAOA. Then check it against
+            three plain methods: picking a basket at random, adding one asset at a time, and trying
+            every basket.
           </span>
         </p>
 
         <div className="qrng-screen">
           <div className="qrng-readout">
-            <span className="qrng-screen-label">Chance of the optimum</span>
+            <span className="qrng-screen-label">Chance of the best basket</span>
             <span className="qrng-readout-value">{run ? pct(run.pOpt, 1) : '--'}</span>
             <span className="sr-only" aria-live="polite">
               {run ? `Run finished: chance of the optimum ${pct(run.pOpt, 1)}, a random feasible guess ${pct(random, 1)}.` : ''}
@@ -302,12 +314,13 @@ export default function QPFinanceLab() {
           {stage === 'market' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title">The market, the objective and the classical answers</span>
+                <span className="qrng-register-title">The assets, the goal and the plain answers</span>
               </header>
               <p className="qrng-alpha-note">
-                Each asset is one qubit, 1 if held. The energy to minimise is
-                q·risk − return + λ·(holdings − B)², where risk is the variance of the basket.
-                Pick between three and six assets.
+                Each asset is one qubit: 1 if you hold it, 0 if not. The circuit looks for the basket
+                with the lowest energy, q·risk − return + λ·(assets held − B)². Risk is the variance
+                of the basket: how much its value swings. The last term is the penalty for missing
+                the budget B. Pick between three and six assets.
               </p>
               <div className="pfo-assets">
                 {MARKET.map((a, i) => {
@@ -319,20 +332,20 @@ export default function QPFinanceLab() {
                       onClick={() => toggleAsset(i)}>
                       <span className="pfo-asset-name">{a.name}</span>
                       <span className="pfo-asset-stat">return {(a.mu * 100).toFixed(0)}%, volatility {(a.sigma * 100).toFixed(0)}%</span>
-                      {held ? <span className="pfo-asset-badge">in the optimum</span> : null}
+                      {held ? <span className="pfo-asset-badge">in the best basket</span> : null}
                     </button>
                   )
                 })}
               </div>
               <div className="pfo-sliders">
                 <label className="qrng-shots">
-                  <span>Risk aversion q <strong>{q.toFixed(1)}</strong></span>
+                  <span>Risk aversion q <strong>{q.toFixed(1)}</strong> (how much risk counts)</span>
                   <input type="range" min="0" max="6" step="0.5" value={q}
                     onChange={(e) => changeQ(Number(e.target.value))} aria-label="Risk aversion q"
                     aria-valuetext={`q ${q.toFixed(1)}`} />
                 </label>
                 <label className="qrng-shots">
-                  <span>Budget B <strong>{B}</strong> of {n}</span>
+                  <span>Budget B: hold <strong>{B}</strong> of {n}</span>
                   <input type="range" min="1" max={n - 1} step="1" value={B}
                     onChange={(e) => changeB(Number(e.target.value))} aria-label="Budget B"
                     aria-valuetext={`${B} of ${n} assets`} />
@@ -347,14 +360,14 @@ export default function QPFinanceLab() {
               </div>
               <table className="lab-facts">
                 <tbody>
-                  <tr><th>Brute force, all {2 ** n} baskets</th><td className="pfo-good">{basketName(bf.bestFeasible, market.names)}</td></tr>
+                  <tr><th>Trying all {2 ** n} baskets (brute force)</th><td className="pfo-good">{basketName(bf.bestFeasible, market.names)}</td></tr>
                   <tr>
-                    <th>Greedy, one asset at a time</th>
+                    <th>Greedy: add the best asset, one at a time</th>
                     <td className={greedyPick === bf.bestFeasible ? 'pfo-good' : 'pfo-bad'}>
                       {basketName(greedyPick, market.names)}{greedyPick === bf.bestFeasible ? '' : ' (misses)'}
                     </td>
                   </tr>
-                  <tr><th>Random basket on budget</th><td>{pct(random, 1)}<small> 1 in {bf.feasibleCount}</small></td></tr>
+                  <tr><th>A random basket on budget is the best one</th><td>{pct(random, 1)}<small> 1 in {bf.feasibleCount}</small></td></tr>
                   <tr>
                     <th>Smallest penalty that works</th>
                     <td className={optInfeasible ? 'pfo-bad' : undefined}>
@@ -369,13 +382,14 @@ export default function QPFinanceLab() {
           {stage === 'solver' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title">Two ways to respect a budget</span>
+                <span className="qrng-register-title">Two ways to keep to the budget</span>
               </header>
               <p className="qrng-alpha-note">
-                Penalty QAOA starts in every basket at once and relies on λ to discourage the ones
-                that break the budget. The XY mixer starts in the Dicke state, every basket that meets
-                the budget and nothing else, and only ever swaps a held asset for an unheld one, so it
-                cannot leave. Angles are tuned layer by layer to minimise the average energy.
+                Penalty QAOA starts with every basket at once and uses λ to push down the ones that
+                break the budget. The XY mixer starts in the Dicke state: every basket that meets the
+                budget, and no other. It only swaps a held asset for one not held, so it can never
+                break the budget. In both, the angles γ and β are tuned one layer at a time to make
+                the average energy as low as possible.
               </p>
               <div className="qrng-control-btns" style={{ flexWrap: 'wrap' }}>
                 {MIXERS.map((m) => (
@@ -385,12 +399,12 @@ export default function QPFinanceLab() {
               </div>
               <table className="lab-facts">
                 <tbody>
-                  <tr><th>Depth p</th><td>{p}<small> each layer is one cost step and one mixer step</small></td></tr>
+                  <tr><th>Layers (depth p)</th><td>{p}<small> each layer is one cost step and one mixer step</small></td></tr>
                   <tr><th>Tuned γ</th><td>{run ? run.gammas.map((g) => g.toFixed(3)).join(', ') : '--'}</td></tr>
                   <tr><th>Tuned β</th><td>{run ? run.betas.map((b) => b.toFixed(3)).join(', ') : '--'}</td></tr>
-                  <tr><th>Chance of the optimum</th><td>{run ? pct(run.pOpt, 1) : '--'}<small> random {pct(random, 1)}</small></td></tr>
+                  <tr><th>Chance of the best basket</th><td>{run ? pct(run.pOpt, 1) : '--'}<small> random {pct(random, 1)}</small></td></tr>
                   <tr><th>Shots on budget</th><td>{run ? pct(run.feasible, 1) : '--'}</td></tr>
-                  <tr><th>Most likely basket</th><td>{run ? basketName(run.pick, market.names) : '--'}</td></tr>
+                  <tr><th>Basket returned most often</th><td>{run ? basketName(run.pick, market.names) : '--'}</td></tr>
                 </tbody>
               </table>
             </section>
@@ -399,24 +413,24 @@ export default function QPFinanceLab() {
           {stage === 'hardware' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title">What it costs, and when noise wins</span>
+                <span className="qrng-register-title">What the circuit costs, and when noise wins</span>
               </header>
               <p className="qrng-alpha-note">
-                The penalty couples every pair of assets, so each layer needs an interaction between
-                every pair: all-to-all. Real chips are not, and routing the pairs onto a line of qubits
-                adds SWAPs.
+                The penalty ties every asset to every other one, so each layer needs a two-qubit
+                gate between every pair of qubits. Most real chips only link neighbours. Fitting the
+                circuit to a line of qubits means adding SWAP gates to move qubits next to each other.
               </p>
               <div className="pfo-two">
                 <table className="lab-facts">
                   <tbody>
-                    <tr><th>Coupled pairs</th><td>{cost.couplings}<small> all of them, because of the penalty</small></td></tr>
+                    <tr><th>Coupled pairs</th><td>{cost.couplings}<small> every pair, because of the penalty</small></td></tr>
                     <tr><th>CNOTs per cost layer</th><td>{cost.costCx}</td></tr>
                     {mixer === 'xy' && <tr><th>CNOTs per XY mixer</th><td>{cost.mixCx}<small> {xyPairs(n).length} ring pairs</small></td></tr>}
-                    {mixer === 'xy' && <tr><th>Dicke state preparation</th><td>{cost.prepCx ?? '--'}<small> Qiskit's generic routine, measured</small></td></tr>}
+                    {mixer === 'xy' && <tr><th>Dicke state preparation</th><td>{cost.prepCx ?? '--'}<small> counted from Qiskit's standard routine</small></td></tr>}
                     <tr><th>Total at depth {p}</th><td className="pfo-bad">{cost.cx}</td></tr>
                     <tr>
                       <th>One cost layer on a line</th>
-                      <td>{cost.lineLayerCx ?? '--'}<small> Qiskit's router, measured, against {cost.costCx} all-to-all</small></td>
+                      <td>{cost.lineLayerCx ?? '--'}<small> counted from Qiskit's router. It is {cost.costCx} when every pair is linked.</small></td>
                     </tr>
                   </tbody>
                 </table>
@@ -430,11 +444,11 @@ export default function QPFinanceLab() {
                   </label>
                   <table className="lab-facts">
                     <tbody>
-                      <tr><th>Runs with no gate error</th><td>{pct((1 - (15 * p2) / 16) ** cost.cx, 1)}</td></tr>
+                      <tr><th>Runs where no gate fails</th><td>{pct((1 - (15 * p2) / 16) ** cost.cx, 1)}</td></tr>
                       <tr>
-                        <th>Chance of the optimum</th>
+                        <th>Chance of the best basket</th>
                         <td className={run && run.pOpt < random ? 'pfo-bad' : undefined}>
-                          {run ? pct(run.pOpt, 1) : '--'}<small> {run ? pct(run.pIdeal, 1) : '--'} on perfect gates</small>
+                          {run ? pct(run.pOpt, 1) : '--'}<small> {run ? pct(run.pIdeal, 1) : '--'} with no noise</small>
                         </td>
                       </tr>
                     </tbody>
@@ -443,10 +457,11 @@ export default function QPFinanceLab() {
               </div>
               <p className="qrng-attack-verdict is-warn">
                 <Cpu size={13} style={{ verticalAlign: '-2px' }} />{' '}
-                The noise model says a run with any gate error gives a uniformly random basket, with
-                Qiskit's depolarising convention per CNOT. That is pessimistic: against an Aer run of
-                the four-asset depth-2 circuit at 1% per CNOT it predicts 14.8% for the optimum where
-                Aer measures 15.3%. It ignores routing and single-qubit errors, which push the other way.
+                The noise model is simple: if any gate fails, the run returns a random basket. That
+                is pessimistic, because a late error often leaves the answer right. For four assets
+                and 2 layers at 1% error per CNOT it predicts 14.8% for the best basket, and the Aer
+                simulator measures 15.3%. It leaves out SWAP gates and one-qubit errors, which would
+                make the real result worse.
               </p>
             </section>
           )}

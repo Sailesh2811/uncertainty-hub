@@ -68,7 +68,7 @@ export default function ProvableKernelStudio() {
     <div className="qrng-lab ftq-lab">
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Grid3x3 size={14} /> Kernel studio</span>
+          <span className="qrng-console-name"><Grid3x3 size={14} /> Three learners, one hard problem</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> p = {p}, g = {G.g}, d = {G.d}</span>
             <span className={`qrng-lamp is-${summary ? 'ok' : 'idle'}`} role="status"><span className="qrng-lamp-dot" /> {summary ? `${summary.trials} trials` : 'One trial'}</span>
@@ -76,11 +76,11 @@ export default function ProvableKernelStudio() {
         </header>
         <p className="qrng-mission">
           <Target size={14} />
-          <span><strong>Question:</strong> on the discrete-log concept class, what do a quantum kernel, a generic classical kernel and a classical learner with a log table each achieve, from how few samples and shots?</span>
+          <span><strong>Question:</strong> the labels here depend on a discrete logarithm, which is hard to compute classically. How well do a quantum kernel, an ordinary classical kernel and a classical learner that is handed a table of logs each do, and from how few samples and shots?</span>
         </p>
         <div className="qrng-screen">
           <div className="qrng-readout">
-            <span className="qrng-screen-label">Quantum kernel, test accuracy</span>
+            <span className="qrng-screen-label">Quantum kernel: accuracy on unseen points</span>
             <span className="qrng-readout-value">{pct(summary ? summary.quantum.mean : one.quantum.test)}</span>
             <span className="qrng-readout-meta">
               {summary ? ORDER.map((k) => (
@@ -124,11 +124,11 @@ export default function ProvableKernelStudio() {
           <section className="qrng-stage">
             <header className="qrng-stage-head">
               <span className="qrng-register-title">Instance</span>
-              <span className="qrng-stage-note">Each trial draws a new concept shift and a new sample from its seed.</span>
+              <span className="qrng-stage-note">Each trial draws a new hidden rule and new sample points from its seed.</span>
             </header>
             <div className="ftq-sweep-grid">
               <div className="ftq-field">
-                <span className="ftq-field-label">Prime p</span>
+                <span className="ftq-field-label">Size of the problem (prime p)</span>
                 <div className="bell-gate-row" role="group" aria-label="Prime p">
                   {PRIMES.map((v) => <button key={v} type="button" className={`qaoa-pill${p === v ? ' is-on' : ''}`} aria-pressed={p === v} onClick={() => change(setP)(v)}>{v}</button>)}
                 </div>
@@ -144,7 +144,7 @@ export default function ProvableKernelStudio() {
                 </div>
               </div>
               <div className="ftq-field">
-                <span className="ftq-field-label">Estimator</span>
+                <span className="ftq-field-label">How the kernel is measured</span>
                 <div className="bell-gate-row" role="group" aria-label="Estimator">
                   {Object.entries(ESTIMATORS).map(([id, e]) => <button key={id} type="button" className={`qaoa-pill${estimator === id ? ' is-on' : ''}`} aria-pressed={estimator === id} onClick={() => change(setEstimator)(id)}>{e.label}</button>)}
                 </div>

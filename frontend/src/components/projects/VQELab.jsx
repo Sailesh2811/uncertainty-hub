@@ -8,6 +8,7 @@ import {
   energyStderr, descend, spsa, dissociation, CHEMICAL_ACCURACY,
 } from '../../lib/quantum/h2Vqe.js'
 import { railKeyDown } from './labRail.js'
+import { useLabTasks } from './labTasks.js'
 
 // Interactive instrument for the VQE H2 project (intermediate).
 //
@@ -99,7 +100,7 @@ function Landscape({ terms, theta, device }) {
   const best = optimalTheta(terms)
   return (
     <div className="vqe-chart">
-      <span className="vqe-chart-title">Energy landscape E(θ)</span>
+      <span className="vqe-chart-title">Energy for every angle θ</span>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Energy against the ansatz angle">
         <line className="vqe-ref-exact" x1={pad} y1={yOf(terms.exact)} x2={W - 10} y2={yOf(terms.exact)} />
         <text className="vqe-ref-label" x={W - 12} y={yOf(terms.exact) - 4} textAnchor="end">exact</text>
@@ -130,7 +131,7 @@ function Dissociation({ terms, curve }) {
   const path = (key) => `M${curve.map((p) => `${xOf(p.R).toFixed(1)},${yOf(p[key]).toFixed(1)}`).join(' L')}`
   return (
     <div className="vqe-chart">
-      <span className="vqe-chart-title">Dissociation curve E(R)</span>
+      <span className="vqe-chart-title">Energy as the two atoms move apart</span>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Energy against bond length">
         <path className="vqe-ref-hf vqe-diss-line" d={path('hf')} />
         <path className="vqe-curve" d={path('exact')} />
@@ -158,7 +159,7 @@ function Convergence({ trace, terms, stderr }) {
   const band = stderr ? Math.abs(yOf(terms.exact) - yOf(terms.exact + stderr)) : 0
   return (
     <div className="vqe-chart">
-      <span className="vqe-chart-title">Optimiser convergence</span>
+      <span className="vqe-chart-title">Convergence: the energy after each optimiser step</span>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Energy against optimiser step">
         {band > 0 && <rect className="h2-band" x={pad} y={yOf(terms.exact) - band} width={W - pad - 10} height={2 * band} />}
         <line className="vqe-ref-exact" x1={pad} y1={yOf(terms.exact)} x2={W - 10} y2={yOf(terms.exact)} />
@@ -215,39 +216,39 @@ export default function VQELab() {
   const coach = useMemo(() => {
     if (!descentRun && Math.abs(energyAt(terms, theta) - terms.hf) < 1e-9) {
       return {
-        text: `θ = 0 is the Hartree-Fock state: both electrons in the bonding orbital, no correlation. It gives ${fmt(terms.hf)} Ha, which is ${mHa(terms.correlation)} mHa above the exact ground state. Let the optimiser mix in the double excitation.`,
+        text: `θ = 0 is the Hartree-Fock state, the best simple guess: both electrons share the low-energy orbital. It gives ${fmt(terms.hf)} Ha, which is ${mHa(terms.correlation)} mHa above the exact answer. Let the optimiser mix in the second arrangement, with both electrons in the high-energy orbital.`,
         cta: { label: 'Run gradient descent', do: 'descend' },
       }
     }
     if (!descentRun && !sampledRun) {
       return {
-        text: `At θ = ${theta.toFixed(3)} the energy is ${fmt(shownEnergy)} Ha, ${mHa(error)} mHa above exact. The variational principle says no angle can go below the exact ground state. Run the optimiser and watch it stop there.`,
+        text: `At θ = ${theta.toFixed(3)} the energy is ${fmt(shownEnergy)} Ha, ${mHa(error)} mHa above exact. No angle can go below the exact lowest energy. This rule is called the variational principle. Run the optimiser and watch it stop there.`,
         cta: { label: 'Run gradient descent', do: 'descend' },
       }
     }
     if (descentRun && !sampledRun) {
       return {
-        text: `Descent reached ${fmt(descentRun.energy)} Ha in ${descentRun.trace.length - 1} steps, ${descentRun.evaluations} energy evaluations, each one two circuits. That used exact arithmetic. A real device estimates every energy from shots, so try it with a shot budget.`,
+        text: `Gradient descent reached ${fmt(descentRun.energy)} Ha in ${descentRun.trace.length - 1} steps. It asked for the energy ${descentRun.evaluations} times, and each energy needs two circuits. Those energies were exact. A real device has to estimate each one from a limited number of shots, so try that next.`,
         cta: { label: `Run SPSA with ${shots.toLocaleString()} shots`, do: 'sampled' },
       }
     }
     if (sampledRun && isIdeal) {
       return {
-        text: `SPSA reached ${fmt(sampledRun.energy)} Ha from sampled energies alone, spending ${sampledRun.shotsUsed.toLocaleString()} shots. One energy at ${shots.toLocaleString()} shots carries ±${mHa(stderr)} mHa, and chemical accuracy is 1.6 mHa. Now give the device some noise.`,
+        text: `SPSA reached ${fmt(sampledRun.energy)} Ha using only measured energies. It spent ${sampledRun.shotsUsed.toLocaleString()} shots. One energy from ${shots.toLocaleString()} shots can be off by ±${mHa(stderr)} mHa, and the target is 1.6 mHa. Now give the device some noise.`,
         cta: { label: 'Use a noisy device', do: 'noisy' },
       }
     }
     if (sampledRun && R < 1.2) {
       const bias = noisyEnergy(terms, best, device) - terms.exact
       return {
-        text: `Noise shrinks both ⟨Z⟩ and ⟨X⟩ by F = ${f.toFixed(3)}, so the energy is pulled toward the identity term and sits ${mHa(bias)} mHa above exact however many shots you take. The best angle does not move, because scaling both terms cannot shift where the sum is smallest. Now stretch the bond.`,
+        text: `Noise shrinks both ⟨Z⟩ and ⟨X⟩ by the factor F = ${f.toFixed(3)}. So the energy sits ${mHa(bias)} mHa above exact, however many shots you take. The best angle does not move, because shrinking both terms by the same factor cannot change where their sum is smallest. Now stretch the bond.`,
         cta: { label: 'Stretch to 2.0 Å', do: 'stretch' },
         jump: 'molecule',
       }
     }
     return {
-      text: `At ${R.toFixed(2)} Å Hartree-Fock is ${mHa(terms.correlation)} mHa above the exact energy, against ${mHa(h2Terms(R_EQ).correlation)} mHa at equilibrium: as the bond breaks, correlation stops being a small correction. One angle still captures all of it here, because two determinants span this problem exactly. A real molecule needs far more parameters, which is where VQE gets hard.`,
-      cta: { label: 'Back to equilibrium', do: 'equilibrium' },
+      text: `At ${R.toFixed(2)} Å Hartree-Fock is ${mHa(terms.correlation)} mHa above the exact energy. At the natural bond length it was ${mHa(h2Terms(R_EQ).correlation)} mHa. So as the bond breaks, the simple guess gets much worse. One angle still gets the exact answer here, because this small problem has only two arrangements to mix. A real molecule needs far more angles, and that is where VQE gets hard.`,
+      cta: { label: 'Back to the natural bond length', do: 'equilibrium' },
     }
   }, [descentRun, sampledRun, terms, theta, shownEnergy, error, shots, stderr, isIdeal, f, device, best, R])
 
@@ -266,16 +267,25 @@ export default function VQELab() {
   }
   const stageIdx = STAGES.findIndex((s) => s.id === stage)
 
+  // What the guide's lab steps wait for (the brief's "done": "lab:...").
+  useLabTasks({
+    bond: Math.abs(R - R_EQ) > 1e-9,
+    descent: !!descentRun,
+    sampled: !!sampledRun,
+    noisy: !isIdeal && !!sampledRun,
+    stretched: R >= 1.5,
+  })
+
   return (
     <div className="qrng-lab h2-lab">
       {/* ── Console ── */}
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Atom size={14} /> H₂ ground-state bench</span>
+          <span className="qrng-console-name"><Atom size={14} /> Lowest energy of H₂</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {R.toFixed(3)} Å</span>
             <span className={`qrng-lamp is-${isIdeal ? 'idle' : 'warn'}`} role="status">
-              <span className="qrng-lamp-dot" /> {isIdeal ? 'Exact arithmetic' : `F = ${f.toFixed(3)}`}
+              <span className="qrng-lamp-dot" /> {isIdeal ? 'No noise' : `F = ${f.toFixed(3)}`}
             </span>
           </span>
         </header>
@@ -283,14 +293,14 @@ export default function VQELab() {
         <p className="qrng-mission">
           <Target size={14} />
           <span>
-            <strong>Goal:</strong> reach the exact ground-state energy of H₂ within chemical
-            accuracy, 1.6 mHa, and find out what shots and noise cost you.
+            <strong>Goal:</strong> find the lowest energy of the H₂ molecule (its ground state) to
+            within 1.6 mHa, the error chemists accept. Then see what shots and noise cost you.
           </span>
         </p>
 
         <div className="qrng-screen">
           <div className="qrng-readout">
-            <span className="qrng-screen-label">Energy ⟨H⟩</span>
+            <span className="qrng-screen-label">Energy of the trial state, ⟨H⟩</span>
             <span className="qrng-readout-value h2-energy">{fmt(shownEnergy)}</span>
             <span className="sr-only" aria-live="polite">
               {sampledRun || descentRun
@@ -298,10 +308,10 @@ export default function VQELab() {
                 : ''}
             </span>
             <span className="qrng-readout-meta">
-              <span className="h2-meta-line">Hartree, at θ = {theta.toFixed(3)}</span>
+              <span className="h2-meta-line">in Hartree (Ha), at θ = {theta.toFixed(3)}</span>
               <span className="h2-meta-line">{mHa(error)} mHa above exact {fmt(terms.exact)}</span>
               <span className={`h2-meta-line${atChemicalAccuracy ? ' is-good' : ''}`}>
-                {atChemicalAccuracy ? 'within chemical accuracy' : 'chemical accuracy is 1.6 mHa'}
+                {atChemicalAccuracy ? 'within chemical accuracy' : 'the target is within 1.6 mHa'}
               </span>
             </span>
           </div>
@@ -313,11 +323,11 @@ export default function VQELab() {
               ? <Convergence trace={sampledRun.trace} terms={terms} stderr={stderr} />
               : <Landscape terms={terms} theta={theta} device={device} />)}
             <span className="qrng-screen-hint">
-              {stage === 'molecule' && 'The solid line is the exact energy, the dashed one Hartree-Fock. The gap between them is the correlation energy.'}
-              {stage === 'ansatz' && `The vertical line marks the best angle, θ = ${best.toFixed(3)}. No angle reaches below the exact level.`}
+              {stage === 'molecule' && 'The solid line is the exact energy. The dashed line is Hartree-Fock, the best simple guess. The gap between them is called the correlation energy.'}
+              {stage === 'ansatz' && `The dot is your angle. The vertical line marks the best angle, θ = ${best.toFixed(3)}. No angle goes below the exact level.`}
               {stage === 'shots' && (sampledRun
-                ? `SPSA on sampled energies. The band is one standard error at ${shots.toLocaleString()} shots.`
-                : 'Run the sampled optimiser to draw its convergence here.')}
+                ? `Each dot is one step of the optimiser, using energies measured from shots. The band shows how far one such energy can be off at ${shots.toLocaleString()} shots.`
+                : 'Press Run SPSA to draw its steps here.')}
             </span>
           </div>
         </div>
@@ -341,14 +351,14 @@ export default function VQELab() {
           ) : stage === 'ansatz' ? (
             <>
               <label className="qrng-shots">
-                <span>Ansatz angle θ <strong>{theta.toFixed(3)}</strong></span>
+                <span>Trial angle θ <strong>{theta.toFixed(3)}</strong></span>
                 <input type="range" min={-Math.PI.toFixed(3)} max={Math.PI.toFixed(3)} step="0.002" value={theta} aria-valuetext={`theta ${theta.toFixed(3)} radians`} onChange={(e) => changeTheta(Number(e.target.value))} />
               </label>
               <div className="qrng-control-btns">
                 <button type="button" className="qrng-btn-primary" onClick={runDescent}>
                   <TrendingDown size={16} /> Run gradient descent
                 </button>
-                <button type="button" className="qrng-btn-ghost qrng-btn-icon" onClick={() => changeTheta(0)} disabled={theta === 0} aria-label="Reset to Hartree-Fock" title="Reset to Hartree-Fock">
+                <button type="button" className="qrng-btn-ghost qrng-btn-icon" onClick={() => changeTheta(0)} disabled={theta === 0} aria-label="Set θ back to 0" title="Set θ back to 0">
                   <RotateCcw size={14} />
                 </button>
               </div>
@@ -361,7 +371,7 @@ export default function VQELab() {
               </label>
               <div className="qrng-control-btns">
                 <button type="button" className="qrng-btn-primary" onClick={() => changeBond(R_EQ)} disabled={Math.abs(R - R_EQ) < 1e-9}>
-                  <Atom size={15} /> Go to equilibrium
+                  <Atom size={15} /> Go to the natural bond length
                 </button>
               </div>
             </>
@@ -420,8 +430,8 @@ export default function VQELab() {
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">The molecule</span>
                 <span className="qrng-stage-note">
-                  Two hydrogen atoms, one 1s function each, in the STO-3G basis. Every number below
-                  is computed from the Gaussian integrals at this bond length.
+                  Two hydrogen atoms with one orbital each. This is the smallest standard model,
+                  called the STO-3G basis. Every number below is computed for this bond length.
                 </span>
               </header>
 
@@ -455,33 +465,37 @@ export default function VQELab() {
                 <table className="lab-facts">
                   <tbody>
                     <tr><th>Orbital overlap S</th><td>{terms.overlap.toFixed(4)}</td></tr>
-                    <tr><th>Nuclear repulsion</th><td>{fmt(terms.nuclear, 4)} Ha</td></tr>
-                    <tr><th>Both electrons bonding (a)</th><td>{fmt(terms.a, 4)} Ha, the Hartree-Fock energy</td></tr>
-                    <tr><th>Both antibonding (b)</th><td>{fmt(terms.b, 4)} Ha</td></tr>
-                    <tr><th>Coupling K</th><td>{fmt(terms.K, 4)} Ha</td></tr>
+                    <tr><th>The two nuclei push apart</th><td>{fmt(terms.nuclear, 4)} Ha</td></tr>
+                    <tr><th>Both electrons in the low orbital (a)</th><td>{fmt(terms.a, 4)} Ha, the Hartree-Fock energy</td></tr>
+                    <tr><th>Both in the high orbital (b)</th><td>{fmt(terms.b, 4)} Ha</td></tr>
+                    <tr><th>How strongly the two mix (K)</th><td>{fmt(terms.K, 4)} Ha</td></tr>
                   </tbody>
                 </table>
               </div>
 
               <div className="bell-state-card">
-                <span className="qrng-stream-label">The one-qubit Hamiltonian</span>
+                <span className="qrng-stream-label">The energy as a one-qubit Hamiltonian</span>
                 <p className="h2-hamiltonian">
                   H = {fmt(terms.gI, 4)} I + {fmt(terms.gZ, 4)} Z + {fmt(terms.gX, 4)} X
                 </p>
                 <p className="qrng-fault-hint">
-                  |0⟩ is the Hartree-Fock determinant and |1⟩ the double excitation, so the matrix
-                  is [[a, K], [K, b]]. Writing it with Paulis gives g<sub>I</sub> = (a + b)/2,
-                  g<sub>Z</sub> = (a − b)/2 and g<sub>X</sub> = K. Its lower eigenvalue,
-                  g<sub>I</sub> − √(g<sub>Z</sub>² + g<sub>X</sub>²) = {fmt(terms.exact)} Ha, is the
-                  answer VQE has to find without diagonalising anything.
+                  |0⟩ stands for both electrons in the low orbital and |1⟩ for both in the high
+                  one. So the energy matrix is [[a, K], [K, b]]. Written with the Pauli matrices
+                  I, Z and X it has g<sub>I</sub> = (a + b)/2, g<sub>Z</sub> = (a − b)/2 and
+                  g<sub>X</sub> = K.
+                </p>
+                <p className="qrng-fault-hint">
+                  Its lower eigenvalue is g<sub>I</sub> − √(g<sub>Z</sub>² + g<sub>X</sub>²)
+                  = {fmt(terms.exact)} Ha. That is the answer VQE has to find by measuring, without
+                  solving the matrix.
                 </p>
               </div>
 
               <table className="lab-facts">
                 <tbody>
-                  <tr><th>Hartree-Fock</th><td>{fmt(terms.hf)} Ha</td></tr>
-                  <tr><th>Exact (full CI in this basis)</th><td>{fmt(terms.exact)} Ha</td></tr>
-                  <tr><th>Correlation energy</th><td>{mHa(terms.correlation)} mHa, {(terms.correlation / Math.abs(terms.exact) * 100).toFixed(2)}% of the total</td></tr>
+                  <tr><th>Hartree-Fock (simple guess)</th><td>{fmt(terms.hf)} Ha</td></tr>
+                  <tr><th>Exact, for this model</th><td>{fmt(terms.exact)} Ha</td></tr>
+                  <tr><th>Gap between them (correlation energy)</th><td>{mHa(terms.correlation)} mHa, {(terms.correlation / Math.abs(terms.exact) * 100).toFixed(2)}% of the total</td></tr>
                 </tbody>
               </table>
             </section>
@@ -492,7 +506,8 @@ export default function VQELab() {
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">The trial state</span>
                 <span className="qrng-stage-note">
-                  |ψ(θ)⟩ = RY(θ)|0⟩ = cos(θ/2)|0⟩ + sin(θ/2)|1⟩, the same angle the code track uses.
+                  The trial state (also called the ansatz) is one gate on |0⟩:
+                  |ψ(θ)⟩ = RY(θ)|0⟩ = cos(θ/2)|0⟩ + sin(θ/2)|1⟩. The code track uses the same angle.
                 </span>
               </header>
 
@@ -508,14 +523,14 @@ export default function VQELab() {
                 ))}
               </div>
               <span className="tele-bloch-note">
-                |0⟩ is the Hartree-Fock determinant, |1⟩ the double excitation. A negative
-                amplitude is what mixing in the excitation with the opposite sign looks like.
+                |0⟩ is both electrons in the low orbital. |1⟩ is both in the high one. A negative
+                amplitude means the second arrangement is mixed in with a minus sign.
               </span>
 
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">One energy, two circuits</span>
                 <span className="qrng-stage-note">
-                  Z and X do not commute, so no single measurement gives both.
+                  One measurement cannot give both ⟨Z⟩ and ⟨X⟩, so each needs its own circuit.
                 </span>
               </header>
               <EnergyCircuits theta={theta} />
@@ -523,16 +538,16 @@ export default function VQELab() {
               <table className="lab-facts">
                 <tbody>
                   <tr><th>Energy</th><td>{fmt(terms.gI, 4)} + ({fmt(terms.gZ, 4)})({z.toFixed(3)}) + ({fmt(terms.gX, 4)})({x.toFixed(3)}) = {fmt(exactEnergy)} Ha</td></tr>
-                  <tr><th>Gradient by parameter shift</th><td>[E(θ+π/2) − E(θ−π/2)] / 2 = {gradient.toFixed(6)}</td></tr>
+                  <tr><th>Slope (parameter-shift rule)</th><td>[E(θ+π/2) − E(θ−π/2)] / 2 = {gradient.toFixed(6)}</td></tr>
                   <tr><th>Best angle</th><td>θ = {best.toFixed(4)}, giving {fmt(terms.exact)} Ha</td></tr>
-                  {descentRun && <tr><th>Last descent</th><td>{descentRun.trace.length - 1} steps, {descentRun.evaluations} energy evaluations, ended at {fmt(descentRun.energy)} Ha</td></tr>}
+                  {descentRun && <tr><th>Last descent</th><td>{descentRun.trace.length - 1} steps, {descentRun.evaluations} energies measured, ended at {fmt(descentRun.energy)} Ha</td></tr>}
                 </tbody>
               </table>
 
               <p className="qrng-fault-hint">
-                For a single RY the parameter-shift rule is exact, not an approximation: the two
-                energies at θ ± π/2 give the derivative term by term. That is why a device can do
-                gradient descent without any finite differences.
+                The parameter-shift rule gets the slope from two energies, at θ + π/2 and
+                θ − π/2. For a single RY gate it is exact, not an estimate. That is how a device
+                can follow the slope downhill using nothing but energy measurements.
               </p>
             </section>
           )}
@@ -540,15 +555,15 @@ export default function VQELab() {
           {stage === 'shots' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title"><Gauge size={13} /> Shot budget</span>
-                <span className="qrng-stage-note">The shots split evenly between the Z run and the X run.</span>
+                <span className="qrng-register-title"><Gauge size={13} /> How many shots</span>
+                <span className="qrng-stage-note">Half the shots go to the Z circuit and half to the X circuit.</span>
               </header>
 
               <table className="lab-facts">
                 <tbody>
-                  <tr><th>Shots per energy</th><td>{shots.toLocaleString()}, so {(shots / 2).toLocaleString()} per basis</td></tr>
-                  <tr><th>Standard error of one energy</th><td>± {mHa(stderr)} mHa</td></tr>
-                  <tr><th>Shots needed for 1.6 mHa</th><td>{Math.ceil(shots * (stderr / CHEMICAL_ACCURACY) ** 2 / 100) * 100}</td></tr>
+                  <tr><th>Shots per energy</th><td>{shots.toLocaleString()}, so {(shots / 2).toLocaleString()} per circuit</td></tr>
+                  <tr><th>One energy can be off by</th><td>± {mHa(stderr)} mHa</td></tr>
+                  <tr><th>Shots needed to get within 1.6 mHa</th><td>{(Math.ceil(shots * (stderr / CHEMICAL_ACCURACY) ** 2 / 100) * 100).toLocaleString()}</td></tr>
                   {sampledRun && <tr><th>Last SPSA run</th><td>{sampledRun.trace.length - 1} steps, {sampledRun.shotsUsed.toLocaleString()} shots in total, ended at θ = {sampledRun.theta.toFixed(4)}</td></tr>}
                 </tbody>
               </table>
@@ -559,7 +574,7 @@ export default function VQELab() {
               </header>
               <div className="lab-sliders">
                 <label className="qrng-shots">
-                  <span><SlidersHorizontal size={13} /> Depolarising error <strong>{(device.depolarizing * 100).toFixed(1)}%</strong></span>
+                  <span><SlidersHorizontal size={13} /> Gate error (depolarising) <strong>{(device.depolarizing * 100).toFixed(1)}%</strong></span>
                   <input type="range" min="0" max="0.2" step="0.005" value={device.depolarizing} aria-valuetext={`${(device.depolarizing * 100).toFixed(1)} percent depolarising error`} onChange={(e) => changeDevice({ depolarizing: Number(e.target.value) })} />
                 </label>
                 <label className="qrng-shots">
@@ -572,17 +587,20 @@ export default function VQELab() {
                 <Gauge size={15} />
                 <span>
                   {isIdeal
-                    ? <>No noise: the only error is statistical, and it falls as one over the square root of the shots. Four times the shots halves it.</>
-                    : <><strong>Noise biases the answer up.</strong> Both ⟨Z⟩ and ⟨X⟩ are scaled by F = {f.toFixed(3)}, so the energy moves toward g<sub>I</sub> = {fmt(terms.gI, 4)} Ha and the best it can reach is {fmt(noisyEnergy(terms, best, device))} Ha, {mHa(noisyEnergy(terms, best, device) - terms.exact)} mHa above exact. Shots cannot remove a bias, only mitigation or better gates can.</>}
+                    ? <>No noise. The only error comes from using a limited number of shots. Four times the shots halves it.</>
+                    : <><strong>Noise biases the answer up.</strong> Both ⟨Z⟩ and ⟨X⟩ shrink by the factor F = {f.toFixed(3)}. So the energy moves toward g<sub>I</sub> = {fmt(terms.gI, 4)} Ha. The best it can reach is {fmt(noisyEnergy(terms, best, device))} Ha, which is {mHa(noisyEnergy(terms, best, device) - terms.exact)} mHa above exact. More shots cannot remove this. Only better gates or error mitigation can.</>}
                 </span>
               </div>
 
               <p className="qrng-alpha-note">
-                SPSA changes both a plus and a minus point with one random step, so it needs two
-                energies per iteration whatever the number of parameters. That is why it is the
-                usual choice on hardware, where every energy costs real shots. The variational
-                principle still holds for the true energy of the state you prepared: it is the
-                noise, not the ansatz, that puts the measured number above it.
+                SPSA is an optimiser made for noisy measurements. Each step it nudges every angle
+                at random, once up and once down, and compares the two energies. So it needs only
+                two energies per step, however many angles there are. That is why it is the usual
+                choice on hardware, where every energy costs real shots.
+              </p>
+              <p className="qrng-alpha-note">
+                The variational principle still holds for the state you really prepared. It is
+                the noise in the measurement, not the trial state, that pushes the number up.
               </p>
             </section>
           )}

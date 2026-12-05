@@ -36,6 +36,21 @@ describe('steps that tick themselves off', () => {
     expect(autoDoneSteps(steps, { codeFraction: 1, hasLab: false })).toEqual([true, true, true, true, true, true])
   })
 
+  it('lets a brief say exactly what finishes a step', () => {
+    const exact = [
+      { title: 'c', workbench: 'code', done: 'code:2' },
+      { title: 'l', workbench: 'lab', done: 'lab:fault-run' },
+      { title: 'read' },
+      { title: 'l2', workbench: 'lab', done: 'lab:attack' },
+    ]
+    // One of two code checks is half the track, but the step waits for check 2.
+    expect(autoDoneSteps(exact, { codeFraction: 0.5, codePassed: [true, false] })[0]).toBe(false)
+    expect(autoDoneSteps(exact, { codePassed: [true, true], labTasks: new Set(['attack']) }))
+      .toEqual([true, false, true, true])
+    // The lab's rail being full does not finish a step that names a milestone.
+    expect(autoDoneSteps(exact, { labFraction: 1 })[1]).toBe(false)
+  })
+
   it('handles thirds without a rounding miss', () => {
     const three = [1, 2, 3].map(() => ({ workbench: 'code' }))
     expect(autoDoneSteps(three, { codeFraction: 2 / 3 })).toEqual([true, true, false])

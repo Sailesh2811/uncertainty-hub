@@ -9,6 +9,7 @@ import {
   measureWithShots, normalSignChance, formatDuration,
 } from '../../lib/quantum/plateau.js'
 import { railKeyDown } from './labRail.js'
+import { useLabTasks } from './labTasks.js'
 
 // Interactive instrument for the barren-plateau project (research).
 //
@@ -80,7 +81,7 @@ function LandscapeChart({ circuits, which }) {
       {[[0, '0'], [Math.PI, 'π'], [2 * Math.PI, '2π']].map(([t, l]) => (
         <text key={l} className="bp-axis" x={x(t)} y={H - padB + 14} textAnchor="middle">{l}</text>
       ))}
-      <text className="bp-axis" x={W - padR} y={H - 2} textAnchor="end">first angle t</text>
+      <text className="bp-axis" x={W - padR} y={H - 2} textAnchor="end">value of the first angle t</text>
       {circuits.map((c, i) => {
         const { A, B, C } = sliceCoeffs(c, which)
         const t0 = c.theta[0]
@@ -139,7 +140,7 @@ function SweepChart({ rows, kind, n }) {
           <text className="bp-axis" x={x(i)} y={H - padB + 14} textAnchor="middle">{r.x}</text>
         </g>
       ))}
-      <text className="bp-axis" x={W - padR} y={H - 2} textAnchor="end">{kind === 'qubits' ? 'qubits n' : `layers L, n = ${n}`}</text>
+      <text className="bp-axis" x={W - padR} y={H - 2} textAnchor="end">{kind === 'qubits' ? 'number of qubits n' : `number of layers L, at n = ${n}`}</text>
     </svg>
   )
 }
@@ -283,12 +284,12 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
         ? ', barely different, because F is close to 1'
         : ', barely different, because most of these gradients are either well clear of the shot noise or close to 0, with or without noise'
       return {
-        text: `At ${pct(hw.eps, 1)} CZ error the ${czCount(n, layers)} CZ gates keep F = ${f2(hw.F)} of the signal, so every gradient needs 1/F² = ${(1 / hw.F ** 2).toFixed(1)} times the shots for the same confidence. F falls exponentially with the gate count whatever the cost, a noise-induced plateau. With ${hw.shots.toLocaleString()} shots the sign is right in ${pct(hw.rightF)} of circuits against ${pct(hw.right0)} without noise${flat ? why : ''}. The table prices one gradient at larger sizes.`,
+        text: `At ${pct(hw.eps, 1)} CZ error the ${czCount(n, layers)} CZ gates keep F = ${f2(hw.F)} of the signal, so every gradient needs 1/F² = ${(1 / hw.F ** 2).toFixed(1)} times the shots for the same confidence. F shrinks by the same factor with every added gate, whichever cost you use. This is a plateau caused by noise. With ${hw.shots.toLocaleString()} shots the sign is right in ${pct(hw.rightF)} of circuits against ${pct(hw.right0)} without noise${flat ? why : ''}. The table prices one gradient at larger sizes.`,
       }
     }
     if (hw) {
       return {
-        text: `With ${hw.shots.toLocaleString()} shots per run the ${COST_NAME[hw.which]} gradient's sign comes out right in ${pct(hw.right0)} of these circuits. If gradient and shot noise were both normal it would be ${pct(hw.pred)}; the real figure is ${hw.right0 < hw.pred ? 'lower, because most gradients sit nearer zero than a normal curve puts them' : 'close to that'}. Now give the CZ gates a realistic error.`,
+        text: `With ${hw.shots.toLocaleString()} shots per run the ${COST_NAME[hw.which]} gradient's sign comes out right in ${pct(hw.right0)} of these circuits. If the gradients and the scatter from shots both followed a bell curve it would be ${pct(hw.pred)}. The real figure is ${hw.right0 < hw.pred ? 'lower, because most gradients sit nearer zero than a bell curve puts them' : 'close to that'}. Now give the CZ gates a realistic error.`,
         cta: { label: 'Add 1% CZ error', do: 'noise' },
         jump: 'hardware',
       }
@@ -297,7 +298,7 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
       const first = sweepN.rows[0].local.variance
       const last = sweepN.rows.at(-1).local.variance
       return {
-        text: `Starting near zero, the local variance goes from ${sci(first)} at n = 2 to ${sci(last)} at n = 8 (the all-zero limit is 1/9), but the global still halves ${f2(halvG)} times per qubit. The CZ gates commute with Z, so near zero the global cost is ⟨Z⟩ of each tilted qubit multiplied together: n factors of about 0.71. So a small start helps only a cost that is also local. Last question: what does measuring a gradient cost on a device?`,
+        text: `Starting near zero, the local variance goes from ${sci(first)} at n = 2 to ${sci(last)} at n = 8 (the all-zero limit is 1/9), but the global still halves ${f2(halvG)} times per qubit. Near zero the CZ gates do nothing to this cost, so the global cost is ⟨Z⟩ of each tilted qubit multiplied together: n factors of about 0.71. So a small start helps only a cost that is also local. Last question: what does measuring a gradient cost on a device?`,
         cta: { label: 'Measure with 1,000 shots', do: 'shots' },
         jump: 'hardware',
       }
@@ -306,27 +307,27 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
       const r1 = sweepL.rows[0]
       const rd = sweepL.rows.at(-1)
       return {
-        text: `At n = ${sweepL.n} the local variance falls from ${sci(r1.local.variance)} at L = 1 to ${sci(rd.local.variance)} at L = ${rd.x}, toward the 2-design value ${sci(haarVariance(sweepL.n))}. A local cost only helps while the circuit is shallow. The global one is ${sci(r1.global.variance)} even at L = 1, where the CZ ladder commutes with Z and cannot affect either cost. Now try starting every angle near zero.`,
+        text: `At n = ${sweepL.n} the local variance falls from ${sci(r1.local.variance)} at L = 1 to ${sci(rd.local.variance)} at L = ${rd.x}, toward ${sci(haarVariance(sweepL.n))}, the value for a fully random circuit (a 2-design). A local cost only helps while the circuit is shallow. The global one is ${sci(r1.global.variance)} even at L = 1, where the CZ gates cannot change either cost. Now try starting every angle near zero.`,
         cta: { label: 'Sweep n with small angles', do: 'small' },
         jump: 'sweeps',
       }
     }
     if (sweepN && init === 'random') {
       return {
-        text: `Across qubits at L = ${sweepN.layers}, the global variance halves ${f2(halvG)} times per qubit and the local ${f2(halvL)} times. Is the local cost safe, then? Its gradient only feels the qubits inside its light cone, which grows by one qubit per layer. Deepen the circuit and see.`,
+        text: `Across qubits at L = ${sweepN.layers}, the global variance halves ${f2(halvG)} times per qubit and the local ${f2(halvL)} times. Is the local cost safe, then? Its gradient only feels the qubits that can reach qubit 0 through the gates (its light cone), and that set grows by one qubit per layer. Add layers and see.`,
         cta: { label: `Sweep depth at n = ${n}`, do: 'depth' },
         jump: 'sweeps',
       }
     }
     if (batch) {
       return {
-        text: `The ${COST_NAME[which]} gradient has variance ${sci(cur.variance)} ± ${sci(cur.se)} over ${SAMPLES} circuits, against ${sci(haar)} for a 2-design at n = ${n}. One size says little. The trend with n is what decides whether training scales.`,
+        text: `The ${COST_NAME[which]} gradient has variance ${sci(cur.variance)} ± ${sci(cur.se)} over ${SAMPLES} circuits, against ${sci(haar)} for a 2-design at n = ${n}. One size says little. What matters is how fast the variance falls as qubits are added.`,
         cta: { label: `Sweep n from ${N_MIN} to ${N_MAX}`, do: 'sweepN' },
         jump: 'sweeps',
       }
     }
     return {
-      text: `Each curve above is one random circuit's ${COST_NAME[which]} cost as its first angle turns. Its slope at the dot is the gradient an optimiser would follow. Sample ${SAMPLES} circuits to measure how spread out that slope is.`,
+      text: `Each curve above is one random circuit's ${COST_NAME[which]} cost as its first angle turns. Its slope at the dot is the gradient, the direction training would follow. Sample ${SAMPLES} circuits to measure how much that slope varies from circuit to circuit (its variance).`,
       cta: { label: `Sample ${SAMPLES} circuits`, do: 'sample' },
     }
   })()
@@ -348,12 +349,18 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
   const stageIdx = STAGES.findIndex((s) => s.id === stage)
   const F = noiseFactor(eps, n, layers)
 
+  // What the guide's lab steps wait for (the brief's "done": "lab:...").
+  useLabTasks({
+    sweeps: !!sweepN && !!sweepL,
+    small: !!sweepN && sweepN.init === 'small',
+  })
+
   return (
     <div className="qrng-lab bp-lab">
       {/* ── Console ── */}
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Mountain size={14} /> Gradient sampler</span>
+          <span className="qrng-console-name"><Mountain size={14} /> How steep is a random circuit?</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {n} qubits, {layers} layer{layers > 1 ? 's' : ''}</span>
             <span className={`qrng-lamp is-${batch ? 'ok' : 'idle'}`} role="status"><span className="qrng-lamp-dot" /> {batch ? `${SAMPLES} circuits` : 'Not sampled'}</span>
@@ -363,27 +370,29 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
         <p className="qrng-mission">
           <Target size={14} />
           <span>
-            <strong>Goal:</strong> measure how steep a random circuit&apos;s cost is as the circuit
-            grows, and find which choices keep that slope measurable.
+            <strong>Goal:</strong> measure the slope of a random circuit&apos;s cost as the circuit
+            grows. A flat cost (a barren plateau) cannot be trained. Find which choices keep the
+            slope large enough to measure.
           </span>
         </p>
 
         <div className="qrng-screen">
           <div className="qrng-readout">
-            <span className="qrng-screen-label">Var of the {COST_NAME[which]} gradient</span>
+            <span className="qrng-screen-label">Variance of the {COST_NAME[which]} gradient</span>
             <span className="qrng-readout-value">{cur ? sci(cur.variance) : '·'}</span>
             <span className="qrng-readout-meta">
               <span className="bp-meta-line">{cur ? `± ${sci(cur.se)} from ${SAMPLES} circuits` : `${SAMPLES} circuits per sample`}</span>
               <span className="bp-meta-line">2-design: {sci(haar)}</span>
-              <span className="bp-meta-line">shots for its sign: {cur ? big(shotsNeeded(cur.variance)) : '·'}</span>
+              <span className="bp-meta-line">shots to see its sign: {cur ? big(shotsNeeded(cur.variance)) : '·'}</span>
             </span>
           </div>
           <div className="bp-display">
-            <span className="qrng-screen-label">{COST_NAME[which] === 'global' ? 'Global' : 'Local'} cost of {CURVES} random circuits</span>
+            <span className="qrng-screen-label">{COST_NAME[which] === 'global' ? 'Global' : 'Local'} cost of {CURVES} random circuits as one angle turns</span>
             <div className="bp-scroll" tabIndex={0} role="region" aria-label="Cost landscape chart, scrolls sideways"><LandscapeChart circuits={curves} which={which} /></div>
             <span className="qrng-screen-hint">
-              As one angle turns, the cost traces exactly A + B cos t + C sin t, so three runs fix the
-              whole curve. The dot is where the circuit was drawn; the slope there is the gradient.
+              Each line is one circuit. As one angle turns, its cost follows a single wave,
+              A + B cos t + C sin t. The dot is the angle the circuit started with, and the slope
+              at the dot is the gradient. Flat lines mean nothing to train on.
             </span>
           </div>
         </div>
@@ -457,7 +466,7 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
           {stage === 'circuit' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title">Cost</span>
+                <span className="qrng-register-title">Cost to measure</span>
                 <span className="qaoa-layer-pick">
                   {['Global Z⊗…⊗Z', 'Local Z on q0'].map((l, w) => (
                     <button key={l} type="button" className={`qaoa-pill${which === w ? ' is-on' : ''}`} onClick={() => changeWhich(w)} aria-pressed={which === w}>{l}</button>
@@ -465,7 +474,7 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
                 </span>
               </header>
               <header className="qrng-stage-head">
-                <span className="qrng-register-title">Start</span>
+                <span className="qrng-register-title">Starting angles</span>
                 <span className="qaoa-layer-pick">
                   {[['random', 'Random angles'], ['small', 'Small angles']].map(([k, l]) => (
                     <button key={k} type="button" className={`qaoa-pill${init === k ? ' is-on' : ''}`} onClick={() => changeInit(k)} aria-pressed={init === k}>{l}</button>
@@ -474,29 +483,29 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
               </header>
               <AnsatzCircuit circ={curves[0]} />
               <p className="qrng-screen-hint">
-                The outlined gate is the angle the gradient is taken with respect to. The axes shown
-                are one random draw; every sample draws its own.
+                The outlined gate holds the angle whose slope is measured. The rotation axes shown
+                are one random draw. Every sampled circuit draws its own.
               </p>
 
               <table className="lab-facts">
                 <tbody>
                   <tr><th>Angles</th><td>{n * layers} = n × L</td></tr>
                   <tr><th>Two-qubit gates</th><td>{czCount(n, layers)} CZ = L(n − 1), nearest neighbours only</td></tr>
-                  <tr><th>Local cost sees</th><td>{lightCone(n, layers)} of {n} qubits <small>(its light cone grows one qubit per layer)</small></td></tr>
-                  <tr><th>Deep circuit (2-design)</th><td>Var = 2ⁿ / 3(4ⁿ − 1) = {sci(haar)} <small>for either cost</small></td></tr>
+                  <tr><th>Qubits the local cost can feel</th><td>{lightCone(n, layers)} of {n} qubits <small>(its light cone grows one qubit per layer)</small></td></tr>
+                  <tr><th>Fully random circuit (2-design)</th><td>Var = 2ⁿ / 3(4ⁿ − 1) = {sci(haar)} <small>for either cost</small></td></tr>
                   <tr><th>One layer</th><td>global ¼(5/12)ⁿ⁻¹ = {sci(d1.global)}, local ¼</td></tr>
                   <tr><th>All angles zero</th><td>global (2/9)2⁻ⁿ = {sci(small.global)}, local 1/9 <small>(small start, spread {SIGMA})</small></td></tr>
                 </tbody>
               </table>
 
               <p className="qrng-alpha-note">
-                Every qubit starts with RY(π/4), then each layer turns every qubit about a random axis
-                (X, Y or Z) and applies a ladder of CZ gates between neighbours. Qubit q is bit q of
-                the basis index, as in Qiskit. The global cost multiplies Z over every qubit; the local
-                cost reads Z on qubit 0 alone. When the circuit after the outlined gate is random
-                enough to act like a 2-design (a random unitary as far as averages of squares can
-                tell), the gradient of any Pauli cost has variance 2ⁿ / 3(4ⁿ − 1), close to ⅓ · 2⁻ⁿ:
-                each added qubit halves it.
+                Every qubit starts with RY(π/4). Each layer then turns every qubit about a random
+                axis (X, Y or Z) and applies CZ gates between neighbours. Qubit q is bit q of the
+                basis index, as in Qiskit. The global cost multiplies Z over every qubit. The local
+                cost reads Z on qubit 0 alone. A 2-design is a circuit so random that its averages
+                match those of a completely random operation. When the circuit after the outlined
+                gate is that random, the gradient of either cost has variance 2ⁿ / 3(4ⁿ − 1), close
+                to ⅓ · 2⁻ⁿ. Each added qubit halves it.
               </p>
             </section>
           )}
@@ -512,15 +521,17 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
                 </button>
               </div>
               <p className="qrng-screen-hint">
-                Filled circles: global cost. Open squares: local cost. Thin grey line: the 2-design
-                value. Bars are ± one standard error from {SAMPLES} circuits per point. Start: {init === 'small' ? `small angles, spread ${SIGMA}` : 'random angles'}.
+                Filled circles: global cost. Open squares: local cost. Thin grey line: the value
+                for a fully random circuit (2-design). The vertical scale is in powers of ten, so a
+                straight falling line means the variance is cut by the same factor at every step.
+                Bars are ± one standard error from {SAMPLES} circuits per point. Start: {init === 'small' ? `small angles, spread ${SIGMA}` : 'random angles'}.
               </p>
 
               {sweepN ? (
                 <>
                   <header className="qrng-stage-head">
-                    <span className="qrng-register-title">Against qubits, L = {sweepN.layers}</span>
-                    <span className="qrng-stage-note">halvings per qubit: global {f2(halvG)}, local {f2(halvL)}</span>
+                    <span className="qrng-register-title">Variance as qubits are added, L = {sweepN.layers}</span>
+                    <span className="qrng-stage-note">times it halves per added qubit: global {f2(halvG)}, local {f2(halvL)}</span>
                   </header>
                   <div className="bp-scroll" tabIndex={0} role="region" aria-label="Variance against qubits chart, scrolls sideways"><SweepChart rows={sweepN.rows} kind="qubits" n={n} /></div>
                 </>
@@ -529,13 +540,13 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
               {sweepL ? (
                 <>
                   <header className="qrng-stage-head">
-                    <span className="qrng-register-title">Against depth, n = {sweepL.n}</span>
+                    <span className="qrng-register-title">Variance as layers are added, n = {sweepL.n}</span>
                     <span className="qrng-stage-note">2-design value {sci(haarVariance(sweepL.n))}</span>
                   </header>
                   <div className="bp-scroll" tabIndex={0} role="region" aria-label="Variance against layers chart, scrolls sideways"><SweepChart rows={sweepL.rows} kind="depth" n={sweepL.n} /></div>
                   <div className="bp-scroll" tabIndex={0} role="region" aria-label="Variance against layers table, scrolls sideways">
                     <table className="mc-sweep bp-sweep">
-                      <thead><tr><th>layers</th><th>global Var</th><th>local Var</th><th>local sees</th></tr></thead>
+                      <thead><tr><th>layers</th><th>global variance</th><th>local variance</th><th>local cost feels</th></tr></thead>
                       <tbody>
                         {sweepL.rows.map((r) => (
                           <tr key={r.x}>
@@ -552,12 +563,12 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
               ) : <p className="qrng-empty">No sweep across depth yet.</p>}
 
               <p className="qrng-alpha-note">
-                Two results are on these charts. McClean et al. (2018): once the circuit is deep
-                enough to act like a 2-design, every gradient halves with each added qubit, whatever
-                the cost. Cerezo et al. (2021): a global cost is barren at any depth, even one layer,
-                where the CZ gates cannot affect the cost at all, while a local cost keeps its gradient as long as the circuit is
-                shallow, because it only feels the qubits inside its light cone. Below about eight
-                qubits none of this stops training. The halving rate is what matters at 50.
+                Two published results are on these charts. McClean et al. (2018): once a circuit is
+                deep enough to act like a 2-design, the gradient variance halves with each added
+                qubit, whichever cost you use. Cerezo et al. (2021): a global cost is flat at any
+                depth, even one layer. A local cost keeps its gradient while the circuit is shallow,
+                because it only feels the qubits inside its light cone. Below about eight qubits
+                none of this stops training. The halving rate is what matters at 50 qubits.
               </p>
             </section>
           )}
@@ -574,7 +585,7 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
               </header>
               <div className="lab-sliders">
                 <label className="qrng-shots">
-                  <span>CZ error <strong>{pct(eps, 1)}</strong></span>
+                  <span>Error per CZ gate <strong>{pct(eps, 1)}</strong></span>
                   <input type="range" min="0" max="0.02" step="0.001" value={eps} onChange={(e) => changeEps(Number(e.target.value))} aria-label="CZ error" aria-valuetext={`${pct(eps, 1)} error per CZ`} />
                 </label>
               </div>
@@ -586,8 +597,8 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
 
               <table className="lab-facts">
                 <tbody>
-                  <tr><th>Noise factor</th><td>F = (1 − ε)^{czCount(n, layers)} = {F.toFixed(3)} <small>({czCount(n, layers)} CZ)</small></td></tr>
-                  {hw && <tr><th>Sign right, no noise</th><td>{pct(hw.right0, 1)} <small>(normal estimate {pct(hw.pred, 1)})</small></td></tr>}
+                  <tr><th>Share of the signal that survives noise</th><td>F = (1 − ε)^{czCount(n, layers)} = {F.toFixed(3)} <small>({czCount(n, layers)} CZ)</small></td></tr>
+                  {hw && <tr><th>Sign right, no noise</th><td>{pct(hw.right0, 1)} <small>(bell-curve estimate {pct(hw.pred, 1)})</small></td></tr>}
                   {hw && hw.rightF !== null && <tr><th>Sign right, with noise</th><td>{pct(hw.rightF, 1)}</td></tr>}
                   {!hw && <tr><th>Sign right</th><td>· <small>(measure to see)</small></td></tr>}
                 </tbody>
@@ -596,7 +607,7 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
               <div className="bp-scroll" tabIndex={0} role="region" aria-label="Shot cost table, scrolls sideways">
                 <table className="mc-sweep bp-sweep">
                   <thead>
-                    <tr><th>qubits</th><th>2-design Var</th><th>shots, ideal</th><th>shots at L = {layers}, ε = {pct(eps, 1)}</th><th>time per gradient</th></tr>
+                    <tr><th>qubits</th><th>2-design variance</th><th>shots, no noise</th><th>shots at L = {layers}, ε = {pct(eps, 1)}</th><th>time for one gradient</th></tr>
                   </thead>
                   <tbody>
                     {EXTRAPOLATE.map((m) => {
@@ -616,18 +627,18 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
                   </tbody>
                 </table>
               </div>
-              <p className="qrng-screen-hint">Shots per shifted run for the typical gradient to stand two standard errors clear of shot noise, S = 2 / Var; time for the two runs at {SHOTS_PER_SECOND.toLocaleString()} shots a second.</p>
+              <p className="qrng-screen-hint">Shots needed in each of the two runs for a typical gradient to stand clear of the scatter from shots (two standard errors): S = 2 / Var. The time is for both runs at {SHOTS_PER_SECOND.toLocaleString()} shots a second.</p>
 
               <p className="qrng-alpha-note">
-                A device estimates each shifted cost from S shots of ±1, so the gradient estimate has
-                variance at most 1/(2S). To see a gradient of typical size Var^½ at two standard
-                errors takes S = 2 / Var shots. Noise model: each CZ keeps the signal with probability
-                1 − ε and otherwise scrambles it (global depolarizing), so every cost and gradient
-                shrinks by F. Qiskit Aer with depolarizing error on each CZ agrees for the global cost
-                and finds the local cost damped less (0.91 kept against 0.79 predicted, code step 5),
-                because errors outside its light cone never reach it. Error mitigation can undo F on
-                average, but it multiplies the shots by about 1/F² (project 14), so it does not undo
-                the bill.
+                A gradient is the difference of two runs, and each run averages S shots that read
+                +1 or −1. So the estimate has variance at most 1/(2S), and a gradient of typical
+                size √Var needs S = 2 / Var shots to show at two standard errors. Noise model: each
+                CZ keeps the signal with chance 1 − ε and otherwise scrambles it, so every cost and
+                gradient shrinks by F. Qiskit Aer with a depolarizing error on each CZ agrees for
+                the global cost. It finds the local cost shrinks less (0.91 kept against 0.79
+                predicted, code step 5), because errors outside its light cone never reach it. Error
+                mitigation can undo F on average, but it multiplies the shots by about 1/F² (project
+                14), so the cost in shots stays.
               </p>
             </section>
           )}

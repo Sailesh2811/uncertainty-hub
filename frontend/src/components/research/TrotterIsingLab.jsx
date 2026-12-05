@@ -161,7 +161,7 @@ export default function TrotterIsingLab({ budgetMs = 30 }) {
     <div className="qrng-lab ftq-lab">
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Activity size={14} /> Trotter dynamics</span>
+          <span className="qrng-console-name"><Activity size={14} /> A spin chain, step by step</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> ring of {n}, {(p2 * 100).toFixed(1)}% per RZZ{eps ? `, ε ${eps}` : ''}</span>
             <span className={`qrng-lamp is-${running ? 'busy' : noisy.length ? 'ok' : 'idle'}`} role="status"><span className="qrng-lamp-dot" /> {running ? 'Running' : noisy.length ? 'Device run complete' : 'Exact only'}</span>
@@ -169,11 +169,11 @@ export default function TrotterIsingLab({ budgetMs = 30 }) {
         </header>
         <p className="qrng-mission">
           <Target size={14} />
-          <span><strong>Question:</strong> what does noise do to the magnetization as the circuit deepens, and what would it cost to compute the exact answer classically?</span>
+          <span><strong>Question:</strong> what does noise do to the average spin (the magnetization Mz) as the circuit gets longer, and what would the exact answer cost on a classical computer?</span>
         </p>
         <div className="qrng-screen">
           <div className="qrng-readout">
-            <span className="qrng-screen-label">Mz after {steps} steps</span>
+            <span className="qrng-screen-label">Magnetization Mz after {steps} steps</span>
             <span className="qrng-readout-value">{exact[steps].toFixed(3)}</span>
             <span className="qrng-readout-meta">
               <span className="mc-meta-line">exact, noiseless statevector</span>
@@ -184,7 +184,7 @@ export default function TrotterIsingLab({ budgetMs = 30 }) {
             </span>
           </div>
           <div className="ftq-display">
-            <span className="qrng-screen-label">Mz against Trotter step, 1σ bars</span>
+            <span className="qrng-screen-label">Magnetization after each time step (bars are 1σ)</span>
             <DynamicsChart exact={exact} noisy={noisy} steps={steps} />
             <span className="qrng-screen-hint ftq-model-line">
               Ring of {n}, RZZ(−π/2) then RX({thetaH.toFixed(2)}) · Pauli-Lindblad {(p2 * 100).toFixed(1)}% per RZZ{eps ? ` · coherent ε ${eps} rad` : ''} · {TRAJ[precision]} trajectories per step, 4 shots each · seed {seed}
@@ -224,7 +224,7 @@ export default function TrotterIsingLab({ budgetMs = 30 }) {
                 </div>
               </div>
               <label className="ftq-field">
-                <span className="ftq-field-label">Trotter steps {steps}</span>
+                <span className="ftq-field-label">Time steps (Trotter steps) {steps}</span>
                 <input type="range" min="1" max={MAX_STEPS} step="1" value={steps} onChange={(e) => change(setSteps)(Number(e.target.value))} aria-valuetext={`${steps} Trotter steps`} />
               </label>
               <label className="ftq-field">
@@ -232,17 +232,17 @@ export default function TrotterIsingLab({ budgetMs = 30 }) {
                 <input type="range" min="0" max={Math.PI / 2} step="0.05" value={thetaH} onChange={(e) => change(setThetaH)(Number(e.target.value))} aria-valuetext={`theta h ${thetaH.toFixed(2)} radians`} />
               </label>
               <label className="ftq-field">
-                <span className="ftq-field-label">Error per RZZ {(p2 * 100).toFixed(1)}%</span>
+                <span className="ftq-field-label">Error per two-qubit gate (RZZ) {(p2 * 100).toFixed(1)}%</span>
                 <input type="range" min="0" max="0.03" step="0.0025" value={p2} onChange={(e) => change(setP2)(Number(e.target.value))} aria-valuetext={`${(p2 * 100).toFixed(1)} percent error per RZZ`} />
               </label>
               <div className="ftq-field">
-                <span className="ftq-field-label">Coherent over-rotation</span>
+                <span className="ftq-field-label">Steady over-rotation of each gate</span>
                 <div className="bell-gate-row" role="group" aria-label="Coherent over-rotation">
                   {[0, 0.05, 0.1].map((v) => <button key={v} type="button" className={`qaoa-pill${eps === v ? ' is-on' : ''}`} aria-pressed={eps === v} onClick={() => change(setEps)(v)}>{v ? `${v} rad` : 'none'}</button>)}
                 </div>
               </div>
               <div className="ftq-field">
-                <span className="ftq-field-label">Precision, seed</span>
+                <span className="ftq-field-label">Precision and random seed</span>
                 <div className="bell-gate-row" role="group" aria-label="Precision, seed">
                   {Object.keys(TRAJ).map((k) => <button key={k} type="button" className={`qaoa-pill${precision === k ? ' is-on' : ''}`} aria-pressed={precision === k} onClick={() => change(setPrecision)(k)}>{k === 'quick' ? 'Quick' : 'Careful'}</button>)}
                   <span className="ftq-seed"><input type="number" min="1" value={seed} aria-label="Seed" onChange={(e) => change(setSeed)(Math.max(1, Math.floor(Number(e.target.value) || 1)))} /></span>

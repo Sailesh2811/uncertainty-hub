@@ -7,6 +7,7 @@ import {
   shotsNeeded, QISKIT_LINE_CX, QISKIT_MCRY_CX,
 } from '../../lib/quantum/hhl.js'
 import { railKeyDown } from './labRail.js'
+import { useLabTasks } from './labTasks.js'
 
 // Interactive instrument for the HHL project (advanced).
 //
@@ -272,28 +273,28 @@ export default function HHLLab({ rng = Math.random }) {
     if (run.wrapped) {
       const v = Math.ceil(run.lam[1] * 1.25 * 20) / 20
       return {
-        text: `λ₂ = ${f2(run.lam[1])} is above the top of the clock, ${f2(top)}. Its phase λt goes past 2π and wraps round, so the clock reads it as a small eigenvalue and HHL divides by the wrong number. The clock must cover every eigenvalue: widen it, which needs a bound on the largest eigenvalue, not the eigenvalue itself.`,
+        text: `λ₂ = ${f2(run.lam[1])} is above the top of the clock, ${f2(top)}. Its phase λt goes past a full turn (2π) and wraps round, so the clock reads it as a small eigenvalue and HHL divides by the wrong number. The clock must cover every eigenvalue. Widen it. You only need an upper limit on the largest eigenvalue, not its exact value.`,
         cta: { label: `Cover 0 to ${f2(v)} and run`, do: 'top', v },
         jump: 'clock',
       }
     }
     if (!result) {
       return {
-        text: `The circuit loads |b⟩, phase-estimates A's eigenvalues into ${n} clock qubits, turns the ancilla by C/λ(y), undoes the estimate, and measures. Run it ${shots.toLocaleString()} times and read ⟨Z⟩ off the runs it keeps.`,
+        text: `The circuit has four steps. It loads |b⟩. It writes A's eigenvalues onto ${n} clock qubits. It turns an extra qubit (the ancilla) by C/λ(y), which is the division. Then it undoes the clock and measures. Run it ${shots.toLocaleString()} times and read ⟨Z⟩ from the runs it keeps.`,
         cta: { label: `Run ${shots.toLocaleString()} shots`, do: 'run' },
       }
     }
     if (run.clipped) {
       const v = floor2(lamMin)
       return {
-        text: `C = ${f2(C)} is above λ₁ = ${f2(lamMin)}. Where the clock reads ${f2(lamMin)} the turn would need a sine of ${f2(C / lamMin)}, so it stops at 1 and that component is under-weighted: ⟨Z⟩ reads ${f3(result.z)} against ${f3(run.z)}. C must sit at or below the smallest eigenvalue.`,
+        text: `C = ${f2(C)} is above λ₁ = ${f2(lamMin)}. Where the clock reads ${f2(lamMin)} the turn would need a sine of ${f2(C / lamMin)}, which is impossible. It stops at 1, so that part of the answer comes out too small: ⟨Z⟩ reads ${f3(result.z)} against ${f3(run.z)}. C must sit at or below the smallest eigenvalue.`,
         cta: { label: `Set C = ${f2(v)} and run`, do: 'C', v },
         jump: 'clock',
       }
     }
     if (rule === 'anc' && run.fidKeep - run.fidAnc > 0.02) {
       return {
-        text: `Reading only the ancilla keeps runs whose clock still holds junk from an inexact estimate: fidelity ${f3(run.fidAnc)}, against ${f3(run.fidKeep)} if you also require the clock to read 0. That filter costs ${pct(1 - run.pKeep / run.pAnc, 0)} of the ancilla-1 runs.`,
+        text: `Reading only the ancilla keeps runs whose clock was left in a wrong value by an inexact estimate: fidelity ${f3(run.fidAnc)}, against ${f3(run.fidKeep)} if you also require the clock to read 0. That filter costs ${pct(1 - run.pKeep / run.pAnc, 0)} of the ancilla-1 runs.`,
         cta: { label: 'Keep only clock 0 and run', do: 'rule' },
         jump: 'clock',
       }
@@ -306,7 +307,7 @@ export default function HHLLab({ rng = Math.random }) {
         return Math.abs((rule === 'keep' ? r.zKeep : r.zAnc) - run.z) <= 0.03
       }) ?? n + 1
       return {
-        text: `Even with no shot noise ⟨Z⟩ would read ${f3(zIdeal)} against the exact ${f3(run.z)}, at fidelity ${f3(fid)}: a state can be close and still give a number that is off. The clock levels are ${f2(lamHat(1, n, t))} apart, so an eigenvalue between two of them spreads over several, and HHL divides by an average of 1/λ(y) over that spread instead of 1/λ. A finer clock narrows the spread.`,
+        text: `Even with no shot noise ⟨Z⟩ would read ${f3(zIdeal)} against the exact ${f3(run.z)}, at fidelity ${f3(fid)}: a state can be close and still give a number that is off. The clock can only show values ${f2(lamHat(1, n, t))} apart. An eigenvalue between two of them is smeared over several, and HHL then divides by an average of 1/λ(y) over that smear, not by 1/λ. A finer clock narrows the smear.`,
         cta: { label: `Use ${v} clock qubits and run`, do: 'n', v },
         jump: 'clock',
       }
@@ -314,14 +315,14 @@ export default function HHLLab({ rng = Math.random }) {
     if (C < 0.6 * lamMin) {
       const v = floor2(lamMin)
       return {
-        text: `C = ${f2(C)} is far below λ₁ = ${f2(lamMin)}. Every kept amplitude carries a factor C, so only ${pct(run.pKeep)} of runs are kept where C = ${f2(v)} would keep about ${pct(run.pKeep * (v / C) ** 2)}. Fewer kept runs means a larger error bar for the same shots.`,
+        text: `C = ${f2(C)} is far below λ₁ = ${f2(lamMin)}. Every kept amplitude carries a factor C, so only ${pct(run.pKeep)} of runs are kept where C = ${f2(v)} would keep about ${pct(run.pKeep * (v / C) ** 2)}. Fewer kept runs means a wider error bar for the same shots.`,
         cta: { label: `Set C = ${f2(v)} and run`, do: 'C', v },
         jump: 'clock',
       }
     }
     if (eps === 0) {
       return {
-        text: `On a perfect device: ⟨Z⟩ = ${f3(result.z)} ± ${f3(result.se)} from ${result.kept.toLocaleString()} kept runs, exact ${f3(run.z)}. This circuit has ${cnotCount(n)} CNOTs, and today's good devices get about 1 in 100 to 1 in 1000 of them wrong.`,
+        text: `On a perfect device: ⟨Z⟩ = ${f3(result.z)} ± ${f3(result.se)} from ${result.kept.toLocaleString()} kept runs, exact ${f3(run.z)}. This circuit has ${cnotCount(n)} CNOT gates. Today's good devices get about 1 in 100 to 1 in 1000 of them wrong.`,
         cta: { label: `Give each CNOT ${pct(NOISE_STEP, 0)} error and run`, do: 'eps' },
         jump: 'hardware',
       }
@@ -329,14 +330,14 @@ export default function HHLLab({ rng = Math.random }) {
     // Only a clear gain is worth a switch: the noise model is good to a few hundredths.
     if (best.n !== n && best.rms < 0.8 * err.rms) {
       return {
-        text: `At ${pct(eps)} CNOT error, ${n} clock qubits give ⟨Z⟩ an expected error of ±${f3(err.rms)}. More clock qubits sharpen the eigenvalues but add CNOTs, and fewer blur them. For ${shots.toLocaleString()} shots on this device the model puts the balance at n = ${best.n}, ±${f3(best.rms)}.`,
+        text: `At ${pct(eps)} CNOT error, ${n} clock qubits give ⟨Z⟩ an expected error of ±${f3(err.rms)}. More clock qubits read the eigenvalues more sharply but add CNOTs. Fewer clock qubits blur them. For ${shots.toLocaleString()} shots on this device the model puts the best balance at n = ${best.n}, ±${f3(best.rms)}.`,
         cta: { label: `Use ${best.n} clock qubits and run`, do: 'n', v: best.n },
         jump: 'hardware',
       }
     }
     if (preset?.id !== 'ill') {
       return {
-        text: `n = ${n} is about as good as this device allows: ⟨Z⟩ = ${f3(result.z)} ± ${f3(result.se)}, exact ${f3(run.z)}, bias ${signed(err.bias)} from noise. Now the system HHL is famous for struggling with: κ = 19, where most runs are thrown away.`,
+        text: `n = ${n} is about as good as this device allows: ⟨Z⟩ = ${f3(result.z)} ± ${f3(result.se)}, exact ${f3(run.z)}, bias ${signed(err.bias)} from noise. Now try the kind of system HHL finds hard: κ = 19, where most runs are thrown away.`,
         cta: { label: 'Load the ill-conditioned system and run', do: 'ill' },
         jump: 'system',
       }
@@ -345,7 +346,7 @@ export default function HHLLab({ rng = Math.random }) {
       // The noise is not the only problem yet: separate the clock's share first.
       const v = Math.ceil(run.lam[1] * 1.1 * 20) / 20
       return {
-        text: `Before blaming the noise: even a perfect device would read ⟨Z⟩ = ${f3(zIdeal)} here, against ${f3(run.z)}. λ₁ = ${f2(lamMin)} sits ${lamMin < lamHat(1, n, t) ? 'below the first clock level' : 'between clock levels'}, ${f2(lamHat(1, n, t))}, so the clock cannot resolve it. Cover only up to just above λ₂ and use a fine clock, so the clock's share of the error goes and the noise's share is what remains.`,
+        text: `Before blaming the noise: even a perfect device would read ⟨Z⟩ = ${f3(zIdeal)} here, against ${f3(run.z)}. λ₁ = ${f2(lamMin)} sits ${lamMin < lamHat(1, n, t) ? 'below the first clock level' : 'between clock levels'}, ${f2(lamHat(1, n, t))}, so the clock cannot tell it apart. Cover only up to just above λ₂ and use a fine clock. That removes the clock's share of the error and leaves only the share that noise causes.`,
         cta: { label: `Cover 0 to ${f2(v)}, use 6 clock qubits and run`, do: 'clockfix', v },
         jump: 'clock',
       }
@@ -353,7 +354,7 @@ export default function HHLLab({ rng = Math.random }) {
     const needed = [0.005, 0.002, 0.001, 0.0005, 0.0002, 0.0001].find((e) => Math.abs(zError(run, e, shots, rule).bias) < 0.05)
     const real = noisy.noClock * (1 - noisy.pAncFlip) * run.pKeep
     return {
-      text: `κ = ${f2(run.kappa)}: a perfect device keeps only ${pct(run.pKeep, 2)} of runs. Here ${pct(noisy.pKept, 1)} pass the filter, but only ${pct(real, 2)} are real: the rest had the ancilla flipped by a CNOT error during the rotation, which passes off a run from the far larger ancilla-0 branch as a kept one. So ⟨Z⟩ reads ${f3(result.z)} against ${f3(run.z)}. ${needed ? `The bias falls under 0.05 only near ${pct(needed, 2)} CNOT error.` : 'Even 0.01% CNOT error leaves a bias above 0.05.'} Amplitude amplification would cut the cost of rare kept runs from about κ² repetitions to κ, at the price of a deeper circuit.`,
+      text: `κ = ${f2(run.kappa)}: a perfect device keeps only ${pct(run.pKeep, 2)} of runs. Here ${pct(noisy.pKept, 1)} pass the filter, but only ${pct(real, 2)} are real: the rest had the ancilla flipped by a CNOT error during the rotation. That makes a run from the much larger rejected group look like a kept one. So ⟨Z⟩ reads ${f3(result.z)} against ${f3(run.z)}. ${needed ? `The bias falls under 0.05 only near ${pct(needed, 2)} CNOT error.` : 'Even 0.01% CNOT error leaves a bias above 0.05.'} Amplitude amplification (a Grover-style repeat) would cut the cost of rare kept runs from about κ² repeats to κ, at the price of a longer circuit.`,
     }
   })()
 
@@ -370,6 +371,13 @@ export default function HHLLab({ rng = Math.random }) {
 
   const stageIdx = STAGES.findIndex((s) => s.id === stage)
   const stageDone = { system: done.ran, clock: done.clock, hardware: done.noisy }
+
+  // What the guide's lab steps wait for (the brief's "done": "lab:...").
+  useLabTasks({
+    ran: done.ran,
+    clock: done.clock,
+    noisy: done.noisy,
+  })
   const status = run.wrapped ? { cls: 'warn', text: 'λ₂ wraps' } : run.clipped ? { cls: 'warn', text: 'C clips' } : { cls: 'ok', text: `${n} clock qubits` }
 
   return (
@@ -377,19 +385,19 @@ export default function HHLLab({ rng = Math.random }) {
       {/* ── Console ── */}
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Grid3x3 size={14} /> HHL solver bench</span>
+          <span className="qrng-console-name"><Grid3x3 size={14} /> Solving A x = b with HHL</span>
           <span className="qrng-lamps">
             <span className={`qrng-lamp is-${run.kappa < 10 ? 'ok' : 'warn'}`}><span className="qrng-lamp-dot" /> κ = {f2(run.kappa)}</span>
             <span className={`qrng-lamp is-${status.cls}`}><span className="qrng-lamp-dot" /> {status.text}</span>
-            <span className={`qrng-lamp is-${eps ? 'warn' : 'idle'}`} role="status"><span className="qrng-lamp-dot" /> {eps ? `${pct(eps)} CNOT error` : 'Ideal device'}</span>
+            <span className={`qrng-lamp is-${eps ? 'warn' : 'idle'}`} role="status"><span className="qrng-lamp-dot" /> {eps ? `${pct(eps)} CNOT error` : 'No noise'}</span>
           </span>
         </header>
 
         <p className="qrng-mission">
           <Target size={14} />
           <span>
-            <strong>Goal:</strong> solve A x = b for one number, ⟨Z⟩ of the solution state, and find
-            what sets how many runs that number costs.
+            <strong>Goal:</strong> solve A x = b and read one number from the answer: ⟨Z⟩ of the
+            solution state. Then find what decides how many runs that number costs.
           </span>
         </p>
 
@@ -400,15 +408,15 @@ export default function HHLLab({ rng = Math.random }) {
             <span className="qrng-readout-meta">
               <span className="hhl-meta-line">{result ? `± ${f3(result.se)} from ${result.kept.toLocaleString()} of ${result.shots.toLocaleString()}` : 'no run yet'}</span>
               <span className="hhl-meta-line">exact ⟨Z⟩ = {f3(run.z)}</span>
-              <span className="hhl-meta-line">kept {pct(noisy.pKept)} · fidelity {f3(fid)}</span>
+              <span className="hhl-meta-line">runs kept {pct(noisy.pKept)} · match to x (fidelity) {f3(fid)}</span>
             </span>
           </div>
           <div className="hhl-display">
-            <span className="qrng-screen-label">Clock after phase estimation</span>
+            <span className="qrng-screen-label">What the clock qubits read (the eigenvalues of A)</span>
             <div className="hhl-scroll" tabIndex={0} role="region" aria-label="Clock readout chart, scrolls sideways"><ClockChart run={run} top={top} /></div>
             <span className="qrng-screen-hint">
-              Bars: the chance the clock reads each value. Dots: how far the ancilla turns there,
-              C/λ(y) as the amplitude of |1⟩. Dashed lines: the true eigenvalues.
+              Bars: the chance the clock reads each value. Dots: how far the ancilla is turned for
+              that value, C/λ(y). Dashed lines: the true eigenvalues.
             </span>
           </div>
         </div>
@@ -480,7 +488,7 @@ export default function HHLLab({ rng = Math.random }) {
           {stage === 'system' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title">Linear system</span>
+                <span className="qrng-register-title">The equations A x = b</span>
                 <span className="qrng-stage-note">Changing A or b clears the last run.</span>
               </header>
               <div className="qrng-source-grid">
@@ -524,19 +532,19 @@ export default function HHLLab({ rng = Math.random }) {
               <table className="lab-facts">
                 <tbody>
                   <tr><th>Eigenvalues</th><td>λ₁ = {f3(run.lam[0])}, λ₂ = {f3(run.lam[1])}</td></tr>
-                  <tr><th>Condition number</th><td>κ = λ₂/λ₁ = {f2(run.kappa)}</td></tr>
-                  <tr><th>b in the eigenbasis</th><td>{signed(run.bEig[0])} u₁ {run.bEig[1] < 0 ? '−' : '+'} {f3(Math.abs(run.bEig[1]))} u₂</td></tr>
+                  <tr><th>Condition number</th><td>κ = λ₂/λ₁ = {f2(run.kappa)} <small>(large κ means a hard system)</small></td></tr>
+                  <tr><th>b split along A&apos;s eigenvectors u₁, u₂</th><td>{signed(run.bEig[0])} u₁ {run.bEig[1] < 0 ? '−' : '+'} {f3(Math.abs(run.bEig[1]))} u₂</td></tr>
                   <tr><th>x = A⁻¹b</th><td>{signed(run.bEig[0] / run.lam[0])} u₁ {run.bEig[1] < 0 ? '−' : '+'} {f3(Math.abs(run.bEig[1] / run.lam[1]))} u₂ <small>(each part divided by its eigenvalue)</small></td></tr>
                   <tr><th>What HHL returns</th><td>⟨Z⟩ = x₀² − x₁² = {f3(run.z)} <small>(of the normalised x)</small></td></tr>
                 </tbody>
               </table>
 
               <p className="qrng-alpha-note">
-                A is kept symmetric with its smallest eigenvalue at least 0.05, so it can be inverted
-                and e<sup>iAt</sup> is a unitary. HHL never writes x down. It leaves the normalised x
-                as the state of one qubit, and a measurement of that qubit gives 0 with probability
-                x₀². Reading all of x would take tomography, which costs as many runs as there are
-                entries; reading one number such as ⟨Z⟩ does not.
+                A is kept symmetric with its smallest eigenvalue at least 0.05, so it can be
+                inverted and e<sup>iAt</sup> is a valid quantum gate. HHL never writes x down. It
+                leaves x, scaled to length 1, as the state of one qubit. Measuring that qubit gives
+                0 with probability x₀². Reading every entry of x would cost about as many runs as
+                there are entries. Reading one number such as ⟨Z⟩ does not.
               </p>
             </section>
           )}
@@ -557,7 +565,7 @@ export default function HHLLab({ rng = Math.random }) {
                   <input type="range" min="0.5" max="5" step="0.01" value={top} aria-valuetext={`clock range 0 to ${f2(top)}`} onChange={(e) => changeTop(Number(e.target.value))} />
                 </label>
                 <label className="qrng-shots">
-                  <span>rotation constant C <strong>{f2(C)}</strong></span>
+                  <span>rotation constant C (sets how many runs are kept) <strong>{f2(C)}</strong></span>
                   <input type="range" min="0.02" max="1.5" step="0.01" value={C} aria-valuetext={`C = ${f2(C)}`} onChange={(e) => changeC(Number(e.target.value))} />
                 </label>
               </div>
@@ -571,24 +579,24 @@ export default function HHLLab({ rng = Math.random }) {
 
               <table className="lab-facts">
                 <tbody>
-                  <tr><th>Evolution time</th><td>t = {f3(t)}, clock levels {f3(lamHat(1, n, t))} apart</td></tr>
+                  <tr><th>Evolution time</th><td>t = {f3(t)}, so the clock shows values {f3(lamHat(1, n, t))} apart</td></tr>
                   <tr><th>Ancilla reads 1</th><td>{pct(run.pAnc, 2)} of runs</td></tr>
                   <tr><th>Also clock 0</th><td>{pct(run.pKeep, 2)} of runs</td></tr>
-                  <tr><th>Fidelity of kept state</th><td>{f3(run.fidKeep)} with the clock filter, {f3(run.fidAnc)} without</td></tr>
-                  <tr><th>⟨Z⟩, no shot noise</th><td>{f3(zIdeal)} <small>(exact {f3(run.z)})</small></td></tr>
+                  <tr><th>Match of the kept state to x (fidelity)</th><td>{f3(run.fidKeep)} with the clock filter, {f3(run.fidAnc)} without</td></tr>
+                  <tr><th>⟨Z⟩ with unlimited shots</th><td>{f3(zIdeal)} <small>(exact {f3(run.z)})</small></td></tr>
                   <tr><th>Shots for ±0.01</th><td>{Math.ceil(shotsNeeded(zIdeal, rule === 'keep' ? run.pKeep : run.pAnc, 0.01)).toLocaleString()}</td></tr>
                 </tbody>
               </table>
 
               <p className="qrng-alpha-note">
-                U = e<sup>iAt</sup> turns eigenvalue λ into the phase λt, and n clock qubits read that
-                phase as one of 2<sup>n</sup> values y, which stand for λ(y) = 2πy/(2<sup>n</sup>t). An
-                eigenvalue exactly on a level is read exactly; one between levels spreads over its
-                neighbours. The ancilla then turns so its |1⟩ amplitude is C/λ(y), which is why C may
-                not exceed the smallest eigenvalue. Undoing the estimate returns the clock to 0 only
-                if the estimate was exact, so the kept amplitude of each eigencomponent is C times
-                the average of 1/λ(y) over its spread. Keeping only runs with the clock at 0 throws
-                away the rest of that spread.
+                The gate U = e<sup>iAt</sup> turns an eigenvalue λ into the phase λt. The n clock
+                qubits read that phase as one of 2<sup>n</sup> values y, and each y stands for
+                λ(y) = 2πy/(2<sup>n</sup>t). An eigenvalue that sits exactly on one of these values
+                is read exactly. One that sits between two is smeared over its neighbours. The
+                ancilla is then turned so that its |1⟩ amplitude is C/λ(y). An amplitude cannot be
+                above 1, which is why C may not exceed the smallest eigenvalue. Undoing the clock
+                returns it to 0 only if the reading was exact. Keeping only the runs with the clock
+                at 0 throws the smeared part away.
               </p>
             </section>
           )}
@@ -603,25 +611,25 @@ export default function HHLLab({ rng = Math.random }) {
 
               <div className="lab-sliders">
                 <label className="qrng-shots">
-                  <span>CNOT error <strong>{pct(eps)}</strong></span>
+                  <span>Error per CNOT gate <strong>{pct(eps)}</strong></span>
                   <input type="range" min="0" max="0.02" step="0.001" value={eps} aria-valuetext={`${pct(eps)} error per CNOT`} onChange={(e) => changeEps(Number(e.target.value))} />
                 </label>
               </div>
 
               <table className="lab-facts">
                 <tbody>
-                  <tr><th>CNOTs, all-to-all</th><td>{cnotCount(n)} <small>(Qiskit, any qubit pair connected)</small></td></tr>
-                  <tr><th>CNOTs on a line</th><td>{QISKIT_LINE_CX[n]} <small>(Qiskit adds SWAPs)</small></td></tr>
+                  <tr><th>CNOTs, all-to-all</th><td>{cnotCount(n)} <small>(counted by Qiskit, every pair of qubits linked)</small></td></tr>
+                  <tr><th>CNOTs on a line</th><td>{QISKIT_LINE_CX[n]} <small>(Qiskit adds SWAP gates to bring qubits together)</small></td></tr>
                   <tr><th>With one RY per clock value</th><td>{QISKIT_MCRY_CX[n].toLocaleString()} <small>(instead of one uniformly controlled RY)</small></td></tr>
                   <tr><th>Runs with no CNOT error</th><td>{pct(noisy.F0)}</td></tr>
-                  <tr><th>Expected ⟨Z⟩</th><td>{f3(err.z)}: bias {signed(err.bias)}, shot noise ±{f3(err.sd)}</td></tr>
+                  <tr><th>Expected ⟨Z⟩</th><td>{f3(err.z)}: steady error (bias) {signed(err.bias)}, scatter from shots ±{f3(err.sd)}</td></tr>
                 </tbody>
               </table>
 
               <div className="hhl-scroll" tabIndex={0} role="region" aria-label="Error budget table, scrolls sideways">
                 <table className="mc-sweep hhl-sweep">
                   <thead>
-                    <tr><th>clock qubits</th><th>CNOTs</th><th>fidelity, ideal</th><th>bias</th><th>shot noise</th><th>expected error</th></tr>
+                    <tr><th>clock qubits</th><th>CNOTs</th><th>fidelity, no noise</th><th>bias</th><th>scatter from shots</th><th>expected error</th></tr>
                   </thead>
                   <tbody>
                     {sweep.map((r) => (
@@ -637,19 +645,19 @@ export default function HHLLab({ rng = Math.random }) {
                   </tbody>
                 </table>
               </div>
-              <p className="qrng-screen-hint">Expected error of ⟨Z⟩ from {shots.toLocaleString()} shots at {pct(eps)} CNOT error: the bias and the shot noise added in quadrature.</p>
+              <p className="qrng-screen-hint">Expected error of ⟨Z⟩ from {shots.toLocaleString()} shots at {pct(eps)} CNOT error. It combines the bias and the scatter from shots (the square root of the sum of their squares). The best row is marked.</p>
 
               <p className="qrng-alpha-note">
-                Noise model: each CNOT fails with probability ε and flips one or both of its qubits.
-                A flipped clock qubit leaves the clock away from 0, so the filter discards the run.
-                A flipped system qubit makes the answer random. A flipped ancilla passes off a run
-                from the ancilla-0 branch as a kept one, and that branch is large when κ is. The
-                code track checks this against Qiskit Aer with a depolarising error on every CNOT:
-                the model is optimistic, and Aer&apos;s ⟨Z⟩ sits up to 0.12 lower, more with more
-                clock qubits, because real errors also spread through the gates after them. What no count here
-                includes is the real cost of e<sup>iAt</sup>. For a 2×2 matrix it was computed
-                classically and compiled as a 2-CNOT gate; for a large sparse A it must be built by
-                Hamiltonian simulation, and that is where most of a real HHL circuit goes.
+                Noise model: each CNOT fails with chance ε and flips one or both of its qubits. A
+                flipped clock qubit leaves the clock away from 0, so the run is thrown out. A
+                flipped system qubit makes the answer random. A flipped ancilla makes a rejected
+                run look like a kept one, and there are many rejected runs when κ is large. The code
+                track checks this against Qiskit Aer with a depolarising error on every CNOT. The
+                model is optimistic: Aer&apos;s ⟨Z⟩ sits up to 0.12 lower, and more so with more
+                clock qubits, because a real error also spreads through the gates after it. One
+                cost is missing from every count here: building e<sup>iAt</sup>. For a 2×2 matrix it
+                was worked out on a laptop and written as a 2-CNOT gate. For a large A it has to be
+                built by Hamiltonian simulation, and that is where most of a real HHL circuit goes.
               </p>
             </section>
           )}

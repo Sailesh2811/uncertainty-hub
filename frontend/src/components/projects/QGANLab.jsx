@@ -10,6 +10,7 @@ import {
   estimatorSweep, naiveBias,
 } from '../../lib/quantum/qgan.js'
 import { railKeyDown } from './labRail.js'
+import { useLabTasks } from './labTasks.js'
 
 // Interactive instrument for the qGAN project (advanced).
 //
@@ -166,7 +167,7 @@ function TVChart({ hist }) {
       ))}
       {[0, 100, 200, 300].map((e) => <text key={e} className="gan-axis" x={x(e)} y={H - padB + 13} textAnchor="middle">{e}</text>)}
       {hist.length > 1 && <polyline className="gan-tv" points={hist.map((v, i) => `${x(i + 1).toFixed(1)},${y(v).toFixed(1)}`).join(' ')} />}
-      <text className="gan-axis" x={W - padR} y={H - 2} textAnchor="end">epoch</text>
+      <text className="gan-axis" x={W - padR} y={H - 2} textAnchor="end">training round (epoch)</text>
     </svg>
   )
 }
@@ -294,32 +295,32 @@ export default function QGANLab({ rng = Math.random }) {
   // ── The coach: one next action, read off the current state ──────────────
   const coach = (() => {
     if (running) {
-      return { text: `Training: each epoch the discriminator takes two steps, then the generator takes one parameter-shift step. Epoch ${epoch}, TV ${f3(tv)}.`, cta: { label: 'Pause', do: 'pause' } }
+      return { text: `Training. In each round (epoch) the discriminator, the judge, improves twice. Then the generator circuit improves once. Epoch ${epoch}, distance TV ${f3(tv)}.`, cta: { label: 'Pause', do: 'pause' } }
     }
     if (epoch === 0) {
       return {
-        text: `The untrained generator is TV ${f3(tv)} from the target. Its angles start near 0, so almost all its probability sits in bin 0. Train it against the discriminator.`,
+        text: `The untrained generator is a distance TV ${f3(tv)} from the target (0 is a perfect match, 1 is no overlap). Its angles start near 0, so almost all its probability sits in bin 0. Train it against the discriminator.`,
         cta: { label: `Train ${MAX_EPOCHS} epochs`, do: 'train' },
       }
     }
     if (!done) return { text: `Paused at epoch ${epoch} of ${MAX_EPOCHS}, TV ${f3(tv)}.`, cta: { label: 'Resume training', do: 'train' } }
     if (tv > 0.05 && layers < 3) {
       return {
-        text: `Training stalled at TV ${f3(tv)}.${kind === 'normal' && layers === 1 ? ' One layer of rotations and CZs cannot make this symmetric shape: there is no setting of its six angles that does, so more epochs would not help.' : ' The circuit is not expressive enough for this target.'} Add a layer.`,
+        text: `Training stalled at TV ${f3(tv)}.${kind === 'normal' && layers === 1 ? ' One layer of rotations and CZs cannot make this symmetric shape: there is no setting of its six angles that does, so more epochs would not help.' : ' This circuit cannot make this shape, whatever its angles.'} Add a layer.`,
         cta: { label: `Use ${layers + 1} layers`, do: 'deeper' },
         jump: 'generator',
       }
     }
     if (shots === 0) {
       return {
-        text: `${tv < 0.015 ? `Converged to TV ${f3(tv)}` : `After ${MAX_EPOCHS} epochs TV is ${f3(tv)}, still swinging: in a GAN the two players chase each other, so training can circle the answer instead of settling on it`}. D sits between ${f2(dLo)} and ${f2(dHi)}${dHi - dLo < 0.15 ? ', close to ½ everywhere, so it can barely tell the two apart' : ''}. Every probability here was exact, which hardware never returns. Train again from shots.`,
+        text: `${tv < 0.015 ? `Converged to TV ${f3(tv)}` : `After ${MAX_EPOCHS} epochs TV is ${f3(tv)}, still swinging. In a GAN the two players chase each other, so training can circle the answer and never settle on it`}. D sits between ${f2(dLo)} and ${f2(dHi)}${dHi - dLo < 0.15 ? ', close to ½ everywhere, so it can barely tell the two apart' : ''}. Every probability here was exact, and real hardware never gives that. Train again from a limited number of shots.`,
         cta: { label: 'Retrain with 256 shots', do: 'shots' },
         jump: 'training',
       }
     }
     if (!price) {
       return {
-        text: `With ${shots.toLocaleString()} shots per evaluation TV stops at ${f3(tv)}: shot noise in the gradient keeps it from settling. Now use the circuit for what it is for: load the distribution and price a call option with strike ${strike}.`,
+        text: `With ${shots.toLocaleString()} shots per evaluation TV stops at ${f3(tv)}: the scatter from limited shots keeps it from settling. Now use the circuit for its real job. Load the distribution and price a call option with strike ${strike}.`,
         cta: { label: 'Price the call', do: 'price' },
         jump: 'pricing',
       }
@@ -327,13 +328,13 @@ export default function QGANLab({ rng = Math.random }) {
     if (price.eps === 0) {
       const last = price.rows.at(-1)
       return {
-        text: `On an ideal device amplitude estimation reaches ±${f2(last.mlae)} with ${last.calls.toLocaleString()} oracle calls, where plain sampling gets ±${f2(last.sampling)}. Both estimate the generator's price, which is ${signed(priceGen - priceTarget)} from the target's: no estimator removes a loading error. Now give the CNOTs a realistic error.`,
+        text: `On an ideal device amplitude estimation reaches ±${f2(last.mlae)} with ${last.calls.toLocaleString()} oracle calls, where plain sampling gets ±${f2(last.sampling)}. Both estimate the generator's price, which is ${signed(priceGen - priceTarget)} from the target's. No way of estimating can remove an error in the loaded distribution. Now give the CNOT gates a realistic error.`,
         cta: { label: `Re-price at ${pct(EPS_STEP)} CNOT error`, do: 'eps' },
         jump: 'pricing',
       }
     }
     return {
-      text: `At ${pct(price.eps)} CNOT error the best schedule is k up to ${bestRow.kmax === 0 ? 0 : 2 ** (bestRow.kmax - 1)}, at ±${f2(bestRow.mlae)}, against ±${f2(price.rows.at(-1).sampling)} for sampling with ${price.rows.at(-1).calls.toLocaleString()} calls. Deep Grover circuits decohere before they pay off. An estimator that ignored the noise would also be off by ${signed(naiveBias(a, layers, price.eps) * payMax)}.`,
+      text: `At ${pct(price.eps)} CNOT error the best schedule is k up to ${bestRow.kmax === 0 ? 0 : 2 ** (bestRow.kmax - 1)}, at ±${f2(bestRow.mlae)}, against ±${f2(price.rows.at(-1).sampling)} for sampling with ${price.rows.at(-1).calls.toLocaleString()} calls. The longest circuits pick up too many errors to pay off. An estimator that ignored the noise would also be off by ${signed(naiveBias(a, layers, price.eps) * payMax)}.`,
       jump: 'pricing',
     }
   })()
@@ -355,12 +356,19 @@ export default function QGANLab({ rng = Math.random }) {
   const stageIdx = STAGES.findIndex((s) => s.id === stage)
   const P = paramCount(layers)
 
+  // What the guide's lab steps wait for (the brief's "done": "lab:...").
+  useLabTasks({
+    trained: done,
+    depth: layers !== 2,
+    priced: !!price,
+  })
+
   return (
     <div className="qrng-lab gan-lab">
       {/* ── Console ── */}
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Swords size={14} /> qGAN loader bench</span>
+          <span className="qrng-console-name"><Swords size={14} /> Training a circuit to load prices</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {layers} layer{layers > 1 ? 's' : ''}, {czCount(layers)} CZ</span>
             <span className={`qrng-lamp is-${running ? 'busy' : shots ? 'warn' : 'idle'}`} role="status"><span className="qrng-lamp-dot" /> {running ? 'Training' : shotLabel(shots)}</span>
@@ -370,14 +378,15 @@ export default function QGANLab({ rng = Math.random }) {
         <p className="qrng-mission">
           <Target size={14} />
           <span>
-            <strong>Goal:</strong> train a shallow circuit to load a price distribution, then price
-            a call option from it, and find what limits the price you get.
+            <strong>Goal:</strong> train a short circuit so its measurement results follow a
+            target spread of prices. Then price a call option from it, and find what limits the
+            accuracy of that price.
           </span>
         </p>
 
         <div className="qrng-screen">
           <div className="qrng-readout">
-            <span className="qrng-screen-label">Distance to target (TV)</span>
+            <span className="qrng-screen-label">Distance from target (TV)</span>
             <span className="qrng-readout-value">{f3(tv)}</span>
             {/* Announced only between runs, so training does not read out every frame. */}
             <span className="sr-only" aria-live="polite">
@@ -385,16 +394,17 @@ export default function QGANLab({ rng = Math.random }) {
             </span>
             <span className="qrng-readout-meta">
               <span className="gan-meta-line">epoch {epoch} of {MAX_EPOCHS}</span>
-              <span className="gan-meta-line">D from {f2(dLo)} to {f2(dHi)}</span>
-              <span className="gan-meta-line">call K={strike}: {f2(priceGen)} vs {f2(priceTarget)}</span>
+              <span className="gan-meta-line">judge D from {f2(dLo)} to {f2(dHi)}</span>
+              <span className="gan-meta-line">call price, strike {strike}: {f2(priceGen)} (target {f2(priceTarget)})</span>
             </span>
           </div>
           <div className="gan-display">
-            <span className="qrng-screen-label">Probability per price bin</span>
+            <span className="qrng-screen-label">Chance of each price bin: target against generator</span>
             <div className="gan-scroll" tabIndex={0} role="region" aria-label="Price distribution chart, scrolls sideways"><DistributionChart pr={pr} pg={pg} D={D} /></div>
             <span className="qrng-screen-hint">
-              Outlined bars are the target, filled bars the generator. The dotted line is the
-              discriminator&apos;s score D(x) on its own 0 to 1 scale: above ½ it calls that bin real.
+              Outlined bars are the target. Filled bars are what the generator makes. The dotted
+              line is the discriminator&apos;s score D(x), on its own 0 to 1 scale on the right:
+              above ½ it judges that bin to be real data.
             </span>
           </div>
         </div>
@@ -411,7 +421,7 @@ export default function QGANLab({ rng = Math.random }) {
               <RotateCcw size={14} />
             </button>
           </div>
-          <span className="gan-transport-note">{shotLabel(shots)} per circuit evaluation</span>
+          <span className="gan-transport-note">{shotLabel(shots)} each time a circuit is run</span>
         </div>
       </div>
 
@@ -462,8 +472,8 @@ export default function QGANLab({ rng = Math.random }) {
           {stage === 'generator' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title">Target</span>
-                <span className="qrng-stage-note">Changing the target or the depth starts training again.</span>
+                <span className="qrng-register-title">Target distribution</span>
+                <span className="qrng-stage-note">Changing the target or the number of layers starts training again.</span>
               </header>
               <div className="qrng-source-grid">
                 {TARGETS.map((t) => (
@@ -475,7 +485,7 @@ export default function QGANLab({ rng = Math.random }) {
               </div>
 
               <header className="qrng-stage-head">
-                <span className="qrng-register-title"><Layers size={13} /> Depth</span>
+                <span className="qrng-register-title"><Layers size={13} /> Layers (depth L)</span>
                 <span className="qaoa-layer-pick">
                   {[1, 2, 3].map((L) => (
                     <button key={L} type="button" className={`qaoa-pill${layers === L ? ' is-on' : ''}`} onClick={() => changeLayers(L)} aria-pressed={layers === L}>
@@ -490,17 +500,18 @@ export default function QGANLab({ rng = Math.random }) {
                 <tbody>
                   <tr><th>Angles to train</th><td>{P} = 3 × (L + 1)</td></tr>
                   <tr><th>Two-qubit gates</th><td>{czCount(layers)} CZ</td></tr>
-                  <tr><th>Exact loading instead</th><td>{exactLoaderCnots(3)} CNOTs by uniformly controlled RY; Qiskit&apos;s StatePreparation needs {QISKIT_STATEPREP_CX[3]}</td></tr>
+                  <tr><th>Loading it exactly, with no training</th><td>{exactLoaderCnots(3)} CNOTs by uniformly controlled RY; Qiskit&apos;s StatePreparation needs {QISKIT_STATEPREP_CX[3]}</td></tr>
                   <tr><th>At 10 qubits</th><td>exact {exactLoaderCnots(10).toLocaleString()} CNOTs, this ansatz {10 * layers} CZ, if {layers} layer{layers > 1 ? 's' : ''} were enough</td></tr>
                 </tbody>
               </table>
 
               <p className="qrng-alpha-note">
-                Bin x is the bitstring b₂b₁b₀ read as a number, qubit q holding bit q, as in Qiskit.
-                Every amplitude stays real, because RY and CZ have real matrices, so the circuit can
-                only shape probabilities. At three qubits a qGAN saves nothing: an exact loader is
-                smaller than this ansatz. The case for it is the exponential growth of exact loading
-                with qubits, and only if a shallow circuit can still express the target, which is not
+                Bin x is the three measured bits b₂b₁b₀ read as a number, with qubit q holding bit
+                q, as in Qiskit. RY and CZ gates only make real amplitudes, so the circuit shapes
+                probabilities and nothing else. At three qubits a qGAN saves nothing: loading the
+                distribution exactly takes fewer gates than this trained circuit. The case for a
+                qGAN is at many qubits, where exact loading doubles in cost with each one. It only
+                holds if a short circuit can still make the target shape, and that is not
                 guaranteed.
               </p>
             </section>
@@ -509,7 +520,7 @@ export default function QGANLab({ rng = Math.random }) {
           {stage === 'training' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title"><LineChart size={13} /> Probabilities from</span>
+                <span className="qrng-register-title"><LineChart size={13} /> Shots per circuit run</span>
                 <span className="qaoa-layer-pick">
                   {SHOT_OPTIONS.map((s) => (
                     <button key={s} type="button" className={`qaoa-pill${shots === s ? ' is-on' : ''}`} onClick={() => changeShots(s)} aria-pressed={shots === s}>
@@ -522,21 +533,22 @@ export default function QGANLab({ rng = Math.random }) {
 
               <table className="lab-facts">
                 <tbody>
-                  <tr><th>Circuits per epoch</th><td>1 + 2 × {P} = {1 + 2 * P} <small>(the generator, then each angle shifted by ±π/2)</small></td></tr>
+                  <tr><th>Circuits per epoch</th><td>1 + 2 × {P} = {1 + 2 * P} <small>(the generator once, then twice for each angle, shifted by ±π/2)</small></td></tr>
                   <tr><th>Spent so far</th><td>{snap.calls.toLocaleString()} circuits{shots ? `, ${(snap.calls * shots).toLocaleString()} shots` : ''}</td></tr>
-                  <tr><th>Discriminator D(x)</th><td>{f3(dLo)} to {f3(dHi)} <small>(½ everywhere means it cannot tell)</small></td></tr>
+                  <tr><th>Discriminator D(x)</th><td>{f3(dLo)} to {f3(dHi)} <small>(½ everywhere means it cannot tell real from generated)</small></td></tr>
                   <tr><th>Distance now</th><td>TV {f3(tv)}</td></tr>
                 </tbody>
               </table>
 
               <p className="qrng-alpha-note">
-                The generator never sees the target. It sees only D, and lowers
-                L = −Σ p(x) log D(x) by moving probability toward bins D calls real. For a
-                rotation RY(θ) the gradient is exact from two runs, ½[L(θ + π/2) − L(θ − π/2)], the
-                parameter-shift rule, so hardware can compute it too. With shots, each of those runs
-                is a histogram, and the noise in the gradient sets a floor on TV. The discriminator
-                here keeps one number per bin, which only works because there are eight bins; a real
-                qGAN uses a neural network on samples.
+                The generator never sees the target. It only sees the judge D, and it lowers its
+                loss L = −Σ p(x) log D(x) by moving probability toward bins that D calls real. To
+                know which way to turn an angle θ, it runs the circuit twice, with θ moved up and
+                down by π/2: the slope is ½[L(θ + π/2) − L(θ − π/2)]. This is the parameter-shift
+                rule, and real hardware can do it too. With limited shots each run is only a
+                histogram, so the slope is noisy and TV cannot fall below a certain level. The judge
+                here keeps one number per bin, which works only because there are eight bins. A real
+                qGAN uses a neural network.
               </p>
             </section>
           )}
@@ -544,7 +556,7 @@ export default function QGANLab({ rng = Math.random }) {
           {stage === 'pricing' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title"><Coins size={13} /> Strike K</span>
+                <span className="qrng-register-title"><Coins size={13} /> Strike price K</span>
                 <span className="qaoa-layer-pick">
                   {STRIKES.map((k) => (
                     <button key={k} type="button" className={`qaoa-pill${strike === k ? ' is-on' : ''}`} onClick={() => changeStrike(k)} aria-pressed={strike === k}>{k}</button>
@@ -552,7 +564,7 @@ export default function QGANLab({ rng = Math.random }) {
                 </span>
               </header>
               <header className="qrng-stage-head">
-                <span className="qrng-register-title">Grover powers up to</span>
+                <span className="qrng-register-title">Repeat the circuit up to (Grover power)</span>
                 <span className="qaoa-layer-pick">
                   {[0, 1, 2, 3, 4, 5].map((k) => (
                     <button key={k} type="button" className={`qaoa-pill${kmax === k ? ' is-on' : ''}`} onClick={() => changeKmax(k)} aria-pressed={kmax === k}>
@@ -563,7 +575,7 @@ export default function QGANLab({ rng = Math.random }) {
               </header>
               <div className="lab-sliders">
                 <label className="qrng-shots">
-                  <span>CNOT error <strong>{pct(eps)}</strong></span>
+                  <span>Error per CNOT gate <strong>{pct(eps)}</strong></span>
                   <input type="range" min="0" max="0.01" step="0.0005" value={eps} aria-valuetext={`${pct(eps)} error per CNOT`} onChange={(e) => changeEps(Number(e.target.value))} />
                 </label>
               </div>
@@ -576,10 +588,10 @@ export default function QGANLab({ rng = Math.random }) {
               <table className="lab-facts">
                 <tbody>
                   <tr><th>Price from the target</th><td>{priceTarget.toFixed(4)}</td></tr>
-                  <tr><th>Price from this generator</th><td>{priceGen.toFixed(4)} <small>(loading error {signed(priceGen - priceTarget, 4)})</small></td></tr>
-                  <tr><th>On the ancilla</th><td>a = E[payoff] / {payMax} = {a.toFixed(5)}</td></tr>
+                  <tr><th>Price from this generator</th><td>{priceGen.toFixed(4)} <small>(off by {signed(priceGen - priceTarget, 4)}, because the loading is not perfect)</small></td></tr>
+                  <tr><th>On the extra (ancilla) qubit</th><td>a = E[payoff] / {payMax} = {a.toFixed(5)}</td></tr>
                   <tr><th>Two-qubit gates</th><td>A {twoQubitA(layers)}, each Grover iterate Q {twoQubitQ(layers)}</td></tr>
-                  <tr><th>Deepest circuit survives</th><td>{pct(fidelityAt(kmax === 0 ? 0 : 2 ** (kmax - 1), layers, eps))} of runs at this CNOT error</td></tr>
+                  <tr><th>Longest circuit runs with no error</th><td>{pct(fidelityAt(kmax === 0 ? 0 : 2 ** (kmax - 1), layers, eps))} of the time at this CNOT error</td></tr>
                   {price && <tr><th>This estimate</th><td>{price.estimate.toFixed(3)} from {price.calls.toLocaleString()} calls <small>(typical error ±{f2(row.mlae)})</small></td></tr>}
                 </tbody>
               </table>
@@ -588,7 +600,7 @@ export default function QGANLab({ rng = Math.random }) {
                 <div className="gan-scroll" tabIndex={0} role="region" aria-label="Pricing error table, scrolls sideways">
                 <table className="mc-sweep gan-sweep">
                   <thead>
-                    <tr><th>Grover powers</th><th>oracle calls</th><th>amplitude estimation</th><th>sampling</th></tr>
+                    <tr><th>Grover powers used</th><th>circuit runs (oracle calls)</th><th>amplitude estimation</th><th>plain sampling</th></tr>
                   </thead>
                   <tbody>
                     {price.rows.map((r) => (
@@ -603,17 +615,17 @@ export default function QGANLab({ rng = Math.random }) {
                 </table>
                 </div>
               )}
-              {price && <p className="qrng-screen-hint">Root-mean-square price error over 60 repeats of each schedule, {PRICE_SHOTS} shots per circuit; sampling gets the same number of oracle calls.</p>}
+              {price && <p className="qrng-screen-hint">Typical price error over 60 repeats of each row, {PRICE_SHOTS} shots per circuit. Plain sampling gets the same number of oracle calls. The best row is marked.</p>}
 
               <p className="qrng-alpha-note">
-                The pricing circuit A runs the generator, then rotates an extra qubit by an angle
-                set by each bin&apos;s payoff, so P(extra qubit reads 1) = E[payoff] / {payMax}. Reading it
-                N times gives an error that falls as 1/√N. Running the Grover iterate Q = A S₀ A† S_χ
-                m times turns that probability into sin²((2m + 1)θ), and fitting several m at once
-                (maximum-likelihood amplitude estimation) gives an error that falls nearly as 1/N.
-                Noise model: a circuit with g two-qubit gates runs clean with probability (1 − ε)^g,
-                otherwise the extra qubit reads 0 or 1 at random; the fit knows that fidelity, as if
-                calibrated.
+                The pricing circuit A runs the generator, then turns an extra qubit by an angle set
+                by each bin&apos;s payoff. The chance that qubit reads 1 is then E[payoff] / {payMax}.
+                Reading it N times gives an error that falls as 1/√N. Amplitude estimation does
+                better. It repeats a Grover step Q = A S₀ A† S_χ m times, which changes that chance
+                to sin²((2m + 1)θ). Fitting several values of m together gives an error that falls
+                nearly as 1/N. Noise model: a circuit with g two-qubit gates runs with no error
+                (1 − ε)^g of the time. Otherwise the extra qubit reads 0 or 1 at random. The fit is
+                told that rate, as if it had been measured beforehand.
               </p>
             </section>
           )}

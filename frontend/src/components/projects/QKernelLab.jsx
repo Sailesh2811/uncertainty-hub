@@ -10,6 +10,7 @@ import {
   DATASETS, split, asVector, TAU,
 } from '../../lib/quantum/quantumKernel.js'
 import { railKeyDown } from './labRail.js'
+import { useLabTasks } from './labTasks.js'
 
 // Interactive instrument for the quantum-kernel SVM project (intermediate).
 //
@@ -244,6 +245,7 @@ export default function QKernelLab() {
   const [tool, setTool] = useState('a')
   const [kernelId, setKernelId] = useState('quantum')
   const [reps, setReps] = useState(2)
+  const [repsMoved, setRepsMoved] = useState(false)
   const [gamma, setGamma] = useState(0.5)
   const [lambda, setLambda] = useState(0.01)
   const [testFrac, setTestFrac] = useState(0.3)
@@ -367,7 +369,7 @@ export default function QKernelLab() {
   // Any change to the data, the kernel or the device invalidates the run.
   const fresh = (fn) => (...args) => { setRun(null); fn(...args) }
   const setKernel = fresh((id) => { setKernelId(id); if (id === 'product') setSeenNoEntangle(true) })
-  const changeReps = fresh(setReps)
+  const changeReps = fresh((v) => { setReps(v); setRepsMoved(true) })
   const changeDevice = fresh((d) => setDevice((prev) => ({ ...prev, ...d })))
   const changeShots = fresh(setShots)
   const changeMitigate = fresh(setMitigate)
@@ -435,52 +437,52 @@ export default function QKernelLab() {
   // ── The coach: one next action, read off the state it can see ───────────
   const coach = useMemo(() => {
     if (!trainable) {
-      return { text: 'Training needs points of both classes. Load the ad hoc set, whose labels were written by the feature map itself.', cta: { label: 'Load the ad hoc data', do: 'adhoc' }, jump: 'data' }
+      return { text: 'Training needs points of both classes. Load the ad hoc set. Its labels were made with the quantum circuit itself.', cta: { label: 'Load the ad hoc data', do: 'adhoc' }, jump: 'data' }
     }
     if (kernelId !== 'quantum' && !run) {
       return {
-        text: `The ${KERNEL_LIST.find((k) => k.id === kernelId).label.toLowerCase()} kernel gets ${pct(exact.testAcc)} on the held-out points. Try the entangled quantum kernel on the same data.`,
+        text: `The ${KERNEL_LIST.find((k) => k.id === kernelId).label.toLowerCase()} kernel gets ${pct(exact.testAcc)} of the unseen points right. Try the entangled quantum kernel on the same data.`,
         cta: { label: 'Use the quantum kernel', do: 'quantum' },
         jump: 'map',
       }
     }
     if (!run) {
       return {
-        text: `Exactly computed, this kernel scores ${pct(exact.testAcc)} against ${pct(baseline.linear)} for a straight line, and its alignment with the labels is ${exact.align.toFixed(3)}. A device cannot compute it exactly: each entry is one circuit, estimated from shots.`,
+        text: `Computed exactly, this kernel scores ${pct(exact.testAcc)}. A straight line scores ${pct(baseline.linear)}. Its fit to the labels (alignment) is ${exact.align.toFixed(3)}. A real device cannot compute it exactly. Each entry of the kernel is one circuit, estimated from shots.`,
         cta: { label: `Estimate every entry from ${shots.toLocaleString()} shots`, do: 'estimate' },
         jump: 'hardware',
       }
     }
     if (run.ideal && quantumDevice) {
       return {
-        text: `${run.circuits.toLocaleString()} circuits and ${run.totalShots.toLocaleString()} shots later, the sampled kernel scores ${pct(run.testAcc)} and its smallest eigenvalue is ${run.minEig.toFixed(3)}. A real kernel matrix cannot have a negative one. Now add gate noise.`,
+        text: `That took ${run.circuits.toLocaleString()} circuits and ${run.totalShots.toLocaleString()} shots. The measured kernel scores ${pct(run.testAcc)}, and its smallest eigenvalue is ${run.minEig.toFixed(3)}. A true kernel matrix never has a negative eigenvalue, so a negative one is a sign of shot error. Now add gate noise.`,
         cta: { label: 'Run it on a noisy device', do: 'noisy' },
         jump: 'hardware',
       }
     }
     if (!run.ideal && quantumDevice && !run.mitigate) {
       return {
-        text: `At ${pct(device.eps2)} CX error the circuit survives only ${pct(cost.F)} of the time, so every entry is squashed toward 0.25 and the score is ${pct(run.testAcc)}. That squashing is a straight line in k, so it can be undone.`,
+        text: `At ${pct(device.eps2)} CX error the circuit runs clean only ${pct(cost.F)} of the time. So every entry is squashed toward 0.25, and the score is ${pct(run.testAcc)}. The squashing follows a simple straight-line rule, so it can be undone.`,
         cta: { label: 'Undo the squashing and run again', do: 'mitigate' },
         jump: 'hardware',
       }
     }
     if (!seenNoEntangle) {
       return {
-        text: 'Now the honest question. The entangling block is the only part of this map a classical machine cannot shortcut. Take it out and see how much of the accuracy it was actually carrying.',
+        text: 'Now the honest question. The entangling block is the only part of this circuit an ordinary computer cannot shortcut. Take it out and see how much of the score it was really giving.',
         cta: { label: 'Drop the entangling block', do: 'product' },
         jump: 'map',
       }
     }
     if (datasetName === 'adhoc') {
       return {
-        text: 'The ad hoc labels were written by this very feature map, so the quantum kernel was always going to fit them. Load a dataset it was not built for.',
+        text: 'The ad hoc labels were made with this very circuit, so the quantum kernel was always going to fit them. Load a dataset it was not built for.',
         cta: { label: 'Load the blobs', do: 'blobs' },
         jump: 'data',
       }
     }
     return {
-      text: `On this data the quantum kernel scores ${pct(exact.testAcc)} against ${pct(baseline.rbf)} for the classical RBF. No kernel wins everywhere; alignment tells you which one fits before you train.`,
+      text: `On this data the quantum kernel scores ${pct(exact.testAcc)}. The classical RBF kernel scores ${pct(baseline.rbf)}. No kernel wins everywhere. Alignment tells you which one fits before you train.`,
       jump: 'map',
     }
   }, [trainable, kernelId, run, exact, baseline, shots, quantumDevice, device.eps2, cost.F, seenNoEntangle, datasetName])
@@ -496,13 +498,22 @@ export default function QKernelLab() {
   }
 
   const stageIdx = STAGES.findIndex((s) => s.id === stage)
+
+  // What the guide's lab steps wait for (the brief's "done": "lab:...").
+  useLabTasks({
+    reps: repsMoved,
+    estimated: !!run,
+    compared: seenNoEntangle || kernelId !== 'quantum',
+    noisy: !!run && !run.ideal,
+  })
+
   const kernelLabel = KERNEL_LIST.find((k) => k.id === kernelId).label
 
   return (
     <div className="qrng-lab qk-lab">
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Atom size={14} /> Quantum kernel bench</span>
+          <span className="qrng-console-name"><Atom size={14} /> Quantum kernel classifier</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {kernelLabel}{quantumDevice ? ` ×${reps}` : ''}</span>
             <span className={`qrng-lamp is-${run ? (run.ideal ? 'ok' : 'warn') : 'idle'}`} role="status">
@@ -515,22 +526,23 @@ export default function QKernelLab() {
         <p className="qrng-mission">
           <Target size={14} />
           <span>
-            <strong>Goal:</strong> find out when a quantum kernel separates data a classical one
-            cannot, and what it costs to measure that kernel one circuit at a time.
+            <strong>Goal:</strong> sort points into two classes with a kernel, a score for how
+            alike two points are. Find out when a quantum kernel does this better than a
+            classical one, and what it costs to measure, one circuit at a time.
           </span>
         </p>
 
         <div className="qrng-screen">
           <div className="qrng-readout">
-            <span className="qrng-screen-label">Test accuracy</span>
+            <span className="qrng-screen-label">Right on unseen points</span>
             <span className="qrng-readout-value">{shown ? pct(shown.testAcc) : '--'}</span>
             <span className="sr-only" aria-live="polite">
               {shown ? `Test accuracy ${pct(shown.testAcc)}, train ${pct(shown.trainAcc)} on ${train.length} points.` : ''}
             </span>
             <span className="qrng-readout-meta">
-              <span className="qk-meta-line">train {shown ? pct(shown.trainAcc) : '--'} on {train.length} points</span>
-              <span className="qk-meta-line">alignment {shown ? shown.align.toFixed(3) : '--'}</span>
-              {baseline && <span className="qk-meta-line">line {pct(baseline.linear)}, RBF {pct(baseline.rbf)}</span>}
+              <span className="qk-meta-line">{shown ? pct(shown.trainAcc) : '--'} on its {train.length} training points</span>
+              <span className="qk-meta-line">fit to the labels (alignment) {shown ? shown.align.toFixed(3) : '--'}</span>
+              {baseline && <span className="qk-meta-line">straight line {pct(baseline.linear)}, RBF {pct(baseline.rbf)}</span>}
               {run && <span className="qk-meta-line">exact kernel would give {pct(exact.testAcc)}</span>}
             </span>
           </div>
@@ -542,10 +554,10 @@ export default function QKernelLab() {
             />
             <span className="qrng-screen-hint" aria-live="polite">
               {probe
-                ? <>Probed ({probe.x.toFixed(2)}, {probe.y.toFixed(2)}): the score Σ αᵢ k(x, xᵢ) is <strong>{probe.v.toFixed(3)}</strong>, so the model says <strong>class {probe.v >= 0 ? 'A' : 'B'}</strong>. Every training point votes, weighted by how much its feature state overlaps this one.</>
+                ? <>Probed ({probe.x.toFixed(2)}, {probe.y.toFixed(2)}): the score Σ αᵢ k(x, xᵢ) is <strong>{probe.v.toFixed(3)}</strong>, so the model says <strong>class {probe.v >= 0 ? 'A' : 'B'}</strong>. Every training point votes. A point that is more alike to this one gets a bigger vote.</>
                 : run
-                  ? <>Regions come from the exact kernel; the accuracy above comes from the sampled one, so a point can sit deep inside a region and still be counted wrong.</>
-                  : <>Regions are the sign of Σ αᵢ k(x, xᵢ). Pick a tool above the plane to add, erase or probe a point.</>}
+                  ? <>The shaded regions use the exact kernel. The score on the left uses the one measured from shots. So a point can sit well inside a region and still be counted wrong.</>
+                  : <>Each region is where the model says class A or class B (the sign of Σ αᵢ k(x, xᵢ)). In the Data tab, pick a tool to add, erase or probe a point.</>}
             </span>
           </div>
         </div>
@@ -613,7 +625,7 @@ export default function QKernelLab() {
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">The dataset</span>
-                <span className="qrng-stage-note">Pick a tool, then click the plane in the console above, or type a point below.</span>
+                <span className="qrng-stage-note">Pick a tool, then click the chart above, or type a point below.</span>
               </header>
               <div className="qrng-control-btns" style={{ flexWrap: 'wrap' }} role="group" aria-label="Plane tool">
                 <button type="button" aria-pressed={tool === 'a'} className={tool === 'a' ? 'qrng-btn-primary qrng-btn-sm' : 'qrng-btn-ghost qrng-btn-sm'} onClick={() => setTool('a')}><Plus size={13} aria-hidden="true" /> Add class A</button>
@@ -641,7 +653,7 @@ export default function QKernelLab() {
                 <button type="submit" className="qrng-btn-ghost qrng-btn-sm">
                   {tool === 'a' ? 'Place class A here' : tool === 'b' ? 'Place class B here' : tool === 'erase' ? 'Erase the nearest point' : 'Probe this point'}
                 </button>
-                <span className="qrng-stage-note">0 to 2π, the same axes as the plane.</span>
+                <span className="qrng-stage-note">From 0 to 2π, the same axes as the chart.</span>
               </form>
               <div className="qrng-control-btns" style={{ flexWrap: 'wrap', marginTop: 'var(--space-xs)' }}>
                 {Object.entries(DATASETS).map(([id, ds]) => (
@@ -655,28 +667,32 @@ export default function QKernelLab() {
               </div>
               <div className="lab-sliders">
                 <label className="qaoa-slider">
-                  <span>Held out for testing <strong>{pct(testFrac)}</strong></span>
+                  <span>Kept back for testing <strong>{pct(testFrac)}</strong></span>
                   <input type="range" min="0.1" max="0.5" step="0.1" value={testFrac} onChange={fresh((e) => setTestFrac(Number(e.target.value)))} aria-label="Held out for testing" aria-valuetext={`${pct(testFrac)} of points held out`} />
                 </label>
                 <label className="qaoa-slider">
-                  <span>Regularisation λ <strong>{lambda.toFixed(3)}</strong></span>
+                  <span>Smoothing λ (regularisation) <strong>{lambda.toFixed(3)}</strong></span>
                   <input type="range" min="0.001" max="0.2" step="0.001" value={lambda} onChange={fresh((e) => setLambda(Number(e.target.value)))} aria-label="Regularisation λ" aria-valuetext={`lambda ${lambda.toFixed(3)}`} />
                 </label>
               </div>
               <table className="lab-facts">
                 <tbody>
                   <tr><th scope="row">Training points</th><td>{train.length}, {labels.filter((l) => l === 1).length} in class A</td></tr>
-                  <tr><th scope="row">Held-out points</th><td>{test.length}</td></tr>
+                  <tr><th scope="row">Points kept back for testing</th><td>{test.length}</td></tr>
                   <tr><th scope="row">A straight line scores</th><td>{baseline ? pct(baseline.linear) : '--'}</td></tr>
                   <tr><th scope="row">The classical RBF scores</th><td>{baseline ? pct(baseline.rbf) : '--'}</td></tr>
                 </tbody>
               </table>
               <p className="qrng-alpha-note">
-                The ad hoc set labels a point by the parity of its own feature state, above
-                +0.3 for class A and below -0.3 for class B, with the band between the two thrown
-                away. That is the Havlíček construction: the labels come from the quantum feature
-                map, so the quantum kernel can fit them. It shows the machinery works. It is not
-                evidence that quantum kernels beat classical ones on real data.
+                The ad hoc set makes its labels with the quantum circuit itself. Each point is
+                loaded into two qubits and one quantity is measured. Above +0.3 the point is
+                class A, below -0.3 it is class B, and points in between are thrown away. This
+                recipe comes from Havlíček and co-authors.
+              </p>
+              <p className="qrng-alpha-note">
+                So the quantum kernel was always going to fit these labels. It shows that every
+                part works. It is not evidence that quantum kernels beat classical ones on real
+                data.
               </p>
             </section>
           )}
@@ -684,8 +700,8 @@ export default function QKernelLab() {
           {stage === 'map' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title">The feature map and its kernel</span>
-                <span className="qrng-stage-note">Alignment predicts the accuracy before you train.</span>
+                <span className="qrng-register-title">Loading a point, and the kernel it gives</span>
+                <span className="qrng-stage-note">The feature map is the circuit that loads a point into qubits. Alignment predicts the score before you train.</span>
               </header>
               <div className="qrng-control-btns" style={{ flexWrap: 'wrap' }}>
                 {KERNEL_LIST.map((k) => (
@@ -699,16 +715,17 @@ export default function QKernelLab() {
                 <>
                   <OverlapCircuit reps={reps} entangle={kernelId !== 'product'} />
                   <p className="qrng-alpha-note">
-                    Running U(x) then U(y) inverted and counting the all-zero results measures
-                    |⟨φ(x)|φ(y)⟩|² directly, because U(y) inverted undoes U(y) and leaves the
-                    overlap as the amplitude on 00. One circuit, one kernel entry.
+                    The circuit loads point x, then runs the loading of point y backwards, and
+                    counts how often every qubit reads 0. If x and y are the same point the second
+                    half undoes the first and the answer is always 00. The share of 00 results is
+                    the kernel entry |⟨φ(x)|φ(y)⟩|². One circuit gives one entry.
                   </p>
                 </>
               )}
               <div className="lab-sliders">
                 {quantumDevice && (
                   <label className="qaoa-slider">
-                    <span>Feature-map repetitions <strong>{reps}</strong></span>
+                    <span>Times the loading circuit repeats <strong>{reps}</strong></span>
                     <input type="range" min="1" max="4" step="1" value={reps} onChange={(e) => changeReps(Number(e.target.value))} aria-label="Feature-map repetitions" aria-valuetext={`${reps} ${reps === 1 ? 'repetition' : 'repetitions'}`} />
                   </label>
                 )}
@@ -722,25 +739,29 @@ export default function QKernelLab() {
               {exact && (
                 <div className="qk-charts">
                   <KernelMatrix K={exact.Ktr} labels={labels} title="Exact kernel matrix"
-                    note="Two blocks on the diagonal mean the kernel can tell the classes apart." />
+                    note="Each square is how alike two training points are. Two dark blocks on the diagonal mean the kernel can tell the classes apart." />
                   {run && <KernelMatrix K={run.Ktr} labels={labels} title={`Estimated from ${run.shots.toLocaleString()} shots`}
-                    note="Shots blur the blocks, and noise pulls every entry toward the middle." />}
+                    note="Shots blur the blocks. Noise pulls every square toward the middle value." />}
                 </div>
               )}
               <table className="lab-facts">
                 <tbody>
-                  <tr><th scope="row">Alignment with the labels</th><td>{exact ? exact.align.toFixed(3) : '--'}</td></tr>
-                  <tr><th scope="row">Test accuracy</th><td>{exact ? pct(exact.testAcc) : '--'}</td></tr>
-                  <tr><th scope="row">Entangling blocks per repetition</th><td>{kernelId === 'product' ? '0, so the kernel factorises' : '1, the only classically hard part'}</td></tr>
+                  <tr><th scope="row">Fit to the labels (alignment)</th><td>{exact ? exact.align.toFixed(3) : '--'}</td></tr>
+                  <tr><th scope="row">Right on unseen points</th><td>{exact ? pct(exact.testAcc) : '--'}</td></tr>
+                  <tr><th scope="row">Entangling blocks per repetition</th><td>{kernelId === 'product' ? '0, so the kernel factorises into one-qubit parts' : '1, the only part an ordinary computer finds hard'}</td></tr>
                 </tbody>
               </table>
               <p className="qrng-alpha-note">
-                Alignment is y·K·y divided by N times the size of K, the cosine between the kernel
-                matrix and the perfect one. It is 1 when the kernel already knows the labels, 0 when
-                it is blind to them, and it needs no training, so it is the cheapest way to tell
-                whether a feature map suits a dataset. Drop the entangling block and the kernel
-                becomes a product of one-qubit kernels, which a laptop evaluates directly: watch
-                what that does to the alignment, and be honest about the answer.
+                Alignment compares the kernel matrix with the perfect one, where two points
+                score 1 if they share a class and −1 if not. It is 1 when the kernel already
+                knows the labels and 0 when it sees nothing of them. As a formula it is y·K·y
+                divided by N times the size of K. It needs no training, so it is the cheapest
+                way to tell whether a feature map suits a dataset.
+              </p>
+              <p className="qrng-alpha-note">
+                Without the entangling block the kernel is just one-qubit kernels multiplied
+                together, which a laptop computes directly. Drop the block, watch the alignment,
+                and be honest about the answer.
               </p>
             </section>
           )}
@@ -749,7 +770,7 @@ export default function QKernelLab() {
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">What the kernel costs to measure</span>
-                <span className="qrng-stage-note">One circuit per pair of points, every time.</span>
+                <span className="qrng-stage-note">Every pair of points needs its own circuit.</span>
               </header>
               <div className="lab-sliders">
                 <label className="qaoa-slider">
@@ -773,25 +794,25 @@ export default function QKernelLab() {
                 <tbody>
                   <tr><th scope="row">Circuits for one kernel matrix</th><td>{cost.pairs.toLocaleString()} ({train.length} train and {test.length} test points)</td></tr>
                   <tr><th scope="row">Shots in total</th><td>{cost.totalShots.toLocaleString()}</td></tr>
-                  <tr><th scope="row">CX gates per circuit</th><td>{cost.cx} as written, {cost.cx2} once the pair at the seam cancels</td></tr>
-                  <tr><th scope="row">Chance the circuit is clean</th><td>{pct(cost.F, 1)}</td></tr>
-                  <tr><th scope="row">A true overlap of 0.9 comes back as</th><td>{quantumDevice ? noisyKernel(0.9, 2, { fidelity: cost.F, readout: device.readout }).toFixed(3) : 'not applicable'}</td></tr>
-                  {run && <tr><th scope="row">Smallest eigenvalue of the sampled matrix</th><td>{run.minEig.toFixed(4)}</td></tr>}
-                  {run && <tr><th scope="row">Sampled accuracy against exact</th><td>{pct(run.testAcc)} against {pct(exact.testAcc)}</td></tr>}
+                  <tr><th scope="row">CX gates per circuit</th><td>{cost.cx} as written, {cost.cx2} once the two in the middle cancel</td></tr>
+                  <tr><th scope="row">Chance a circuit runs with no fault</th><td>{pct(cost.F, 1)}</td></tr>
+                  <tr><th scope="row">A true entry of 0.9 is measured as</th><td>{quantumDevice ? noisyKernel(0.9, 2, { fidelity: cost.F, readout: device.readout }).toFixed(3) : 'not applicable'}</td></tr>
+                  {run && <tr><th scope="row">Smallest eigenvalue of the measured matrix</th><td>{run.minEig.toFixed(4)}</td></tr>}
+                  {run && <tr><th scope="row">Measured score against exact</th><td>{pct(run.testAcc)} against {pct(exact.testAcc)}</td></tr>}
                 </tbody>
               </table>
               {run && (
                 <p className={`qrng-attack-verdict is-${run.minEig < -0.02 ? 'broken' : 'safe'}`}>
                   {run.minEig < -0.02
-                    ? `Estimating every entry from ${run.shots.toLocaleString()} shots left the matrix with an eigenvalue of ${run.minEig.toFixed(3)}. No kernel can do that, so the solver is now fitting a matrix that no feature map could have produced. The usual repair is to clip the negative eigenvalues to zero.`
-                    : `With ${run.shots.toLocaleString()} shots per entry the matrix is still close enough to a real kernel: its smallest eigenvalue is ${run.minEig.toFixed(3)}.`}
+                    ? `Estimating every entry from ${run.shots.toLocaleString()} shots left the matrix with an eigenvalue of ${run.minEig.toFixed(3)}. A true kernel matrix never has a negative one. So the training is now fitting a matrix that no circuit could have produced. The usual repair is to set the negative eigenvalues to zero.`
+                    : `With ${run.shots.toLocaleString()} shots per entry the matrix is still close to a true kernel. Its smallest eigenvalue is ${run.minEig.toFixed(3)}.`}
                 </p>
               )}
               <div className="qk-charts">
                 <table className="lab-facts qk-conc">
-                  <caption>Two random points, as the map grows: their mean overlap, the spread between entries, and the shots needed to tell two entries apart.</caption>
+                  <caption>Two random points, as the circuit gets more qubits: the average entry, how much entries differ, and the shots needed to tell two entries apart.</caption>
                   <thead>
-                    <tr><th scope="col">Qubits</th><th scope="col">Mean k</th><th scope="col">Spread</th><th scope="col">Shots</th></tr>
+                    <tr><th scope="col">Qubits</th><th scope="col">Average entry</th><th scope="col">Spread</th><th scope="col">Shots needed</th></tr>
                   </thead>
                   <tbody>
                     {conc.map((c) => (
@@ -802,19 +823,22 @@ export default function QKernelLab() {
               </div>
               <p className="qrng-alpha-note">
                 <Cpu size={13} style={{ verticalAlign: '-2px' }} /> Two things limit this method, and
-                only one of them is a hardware problem. Noise squashes every entry toward 0.25, the
-                all-zero share of a random two-bit register, which is a bias that more shots cannot
-                remove; because the squashing is a straight line in k it can be undone if the device
-                is characterised. Concentration is worse. As the feature map grows, two unrelated
-                points overlap by about 2 to the minus the number of qubits, and the spread between
-                entries shrinks with it, so the shots needed to tell one entry from another climb
-                roughly as 4 to that power. That happens on a perfect device, and it is why nobody
-                runs a quantum kernel over a large feature map by measuring every pair.
+                only one of them is a hardware problem. The first is noise. It squashes every
+                entry toward 0.25, which is how often two random bits both read 0. More shots
+                cannot remove that. But the squashing follows a straight-line rule, so it can be
+                undone once the error rates of the device are known.
+              </p>
+              <p className="qrng-alpha-note">
+                The second is worse, and it is called concentration. With n qubits, two unrelated
+                points give an entry of about 1/2ⁿ, and the entries differ from each other by
+                about as little. So the shots needed to tell two entries apart grow roughly as
+                4ⁿ. This happens on a perfect device too. It is why nobody runs a quantum kernel
+                on a large circuit by measuring every pair.
               </p>
               {log.length > 0 && (
                 <div className="qk-log">
                   <div className="qk-log-row qk-log-head">
-                    <span>Data</span><span>Kernel</span><span>Shots</span><span>Device</span><span>Exact</span><span>Sampled</span>
+                    <span>Data</span><span>Kernel</span><span>Shots</span><span>Device</span><span>Exact</span><span>Measured</span>
                   </div>
                   {log.map((e) => (
                     <div className="qk-log-row" key={e.id}>

@@ -9,6 +9,7 @@ import {
   expectedGroverQueries, race, sampleCounts, oracleFlips,
 } from '../../lib/quantum/groverSearch.js'
 import { railKeyDown } from './labRail.js'
+import { useLabTasks } from './labTasks.js'
 
 // Interactive instrument for the Grover's Search project.
 //
@@ -114,14 +115,14 @@ export default function GroverLab() {
     if (stage === 'amplify') {
       if (phase === 'start') {
         return {
-          text: `The Hadamards gave all 8 items the same amplitude, 1/√8 ≈ 0.354, so each has a 12.5% chance. Nothing points at ${item} yet. Apply the oracle to mark it.`,
+          text: `The H gates gave all 8 items the same amplitude, 1/√8 ≈ 0.354, so each has a 12.5% chance. Nothing points at ${item} yet. Apply the oracle to mark it.`,
           cta: { label: 'Apply the oracle', do: 'next' },
         }
       }
       if (phase === 'oracle') {
         return {
           text: done === 0
-            ? `${item}’s amplitude flipped to −0.354, but every chance is still 12.5%: a probability is a square, and the sign disappears. The mean dropped to ${current.mean.toFixed(3)}. Apply the diffuser, which reflects every bar about that mean.`
+            ? `${item}’s amplitude flipped to −0.354, but every chance is still 12.5%. A chance is a square, so the sign does not show. The mean dropped to ${current.mean.toFixed(3)}. Apply the diffuser, which flips every bar to the other side of that mean.`
             : `The oracle flipped ${item}’s sign again. No probability has moved yet. Apply the diffuser.`,
           cta: { label: 'Apply the diffuser', do: 'next' },
         }
@@ -134,7 +135,7 @@ export default function GroverLab() {
       }
       if (done === OPT && !counts) {
         return {
-          text: `${OPT} iterations put ${item} at ${pct(pTarget)}, the best any whole number of iterations gives for 8 items. Measure to see how often the search actually finds it.`,
+          text: `${OPT} iterations put ${item} at ${pct(pTarget)}. For 8 items no other number of iterations does better. Measure to see how often the search really finds it.`,
           cta: { label: `Measure ${shots.toLocaleString()} shots`, do: 'measure' },
         }
       }
@@ -145,7 +146,7 @@ export default function GroverLab() {
         }
       }
       return {
-        text: `Past the peak: after ${done} iterations ${item} is at ${pct(pTarget)}. Each iteration turns the state by the same angle, and now it has turned beyond the target. Stop at ${OPT}. Next, hide the item and race a one-by-one search.`,
+        text: `Past the peak: after ${done} iterations ${item} is at ${pct(pTarget)}. Each iteration turns the state by the same angle, and now it has turned past the target. The right place to stop is ${OPT}. Next, hide the item and race a one-by-one search.`,
         cta: { label: `Back to ${OPT} iterations`, do: 'peak' },
         jump: 'race',
       }
@@ -169,7 +170,7 @@ export default function GroverLab() {
       }
     }
     return {
-      text: 'Checking one by one costs about N/2 queries. Grover costs about (π/4)√N, so quadrupling N only doubles it. That is a quadratic speedup: large, but not exponential, and it does not come from checking every item at once.',
+      text: 'Checking one by one costs about N/2 queries. Grover costs about (π/4)√N, so 4 times as many items only doubles the cost. This is called a quadratic speedup. It is large, but it is not exponential, and it does not come from checking every item at once.',
     }
   }, [stage, phase, done, item, current.mean, pTarget, probs, target, counts, shots, biggest, raceN, sizes.length])
 
@@ -184,6 +185,14 @@ export default function GroverLab() {
     amplify: sawPeak && sawOvershoot,
     race: sizes.length >= 3 && sizes[sizes.length - 1] >= 8,
   }
+
+  // What the guide's lab steps wait for (the brief's "done": "lab:...").
+  useLabTasks({
+    oracle: step >= 1,
+    diffuser: step >= 2,
+    overshoot: sawPeak && sawOvershoot,
+    raced: sizes.length >= 3,
+  })
   const stageIdx = STAGES.findIndex((s) => s.id === stage)
 
   const lamp = stage === 'amplify'
@@ -195,7 +204,7 @@ export default function GroverLab() {
     : { tone: shown ? 'ok' : 'idle', label: `N = ${(2 ** raceN).toLocaleString()} items` }
 
   const phaseLabel = phase === 'start'
-    ? 'After the Hadamards'
+    ? 'After the H gates'
     : phase === 'oracle'
       ? `Iteration ${done + 1}: after the oracle`
       : `Iteration ${done}: after the diffuser`
@@ -208,7 +217,7 @@ export default function GroverLab() {
       {/* ── Console ── */}
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Search size={14} /> Grover search bench</span>
+          <span className="qrng-console-name"><Search size={14} /> Grover search</span>
           <span className="qrng-lamps">
             <span className={`qrng-lamp is-${lamp.tone}`} role="status">
               <span className="qrng-lamp-dot" /> {lamp.label}
@@ -219,8 +228,9 @@ export default function GroverLab() {
         <p className="qrng-mission">
           <Target size={14} />
           <span>
-            <strong>Goal:</strong> find one marked item among N with fewer oracle queries than
-            checking items one by one: about <strong>(π/4)√N</strong> instead of about <strong>N/2</strong>.
+            <strong>Goal:</strong> find one marked item among N. Each question to the oracle (the
+            checker) is one query. Use about <strong>(π/4)√N</strong> queries instead of the
+            about <strong>N/2</strong> that checking one by one needs.
           </span>
         </p>
 
@@ -238,6 +248,9 @@ export default function GroverLab() {
             <div className="grover-display">
               <div className="qrng-hist-head">
                 <span className="qrng-screen-label">Amplitude of each item</span>
+                <span className="grover-amp-key">
+                  {item} {fmtAmp(current.amplitudes[target])} · others {fmtAmp(current.amplitudes[(target + 1) % N])}
+                </span>
               </div>
               <div className="grover-plot" role="img" aria-label={`Amplitudes, ${phaseLabel.toLowerCase()}`}>
                 <span className="grover-zero" />
@@ -268,9 +281,9 @@ export default function GroverLab() {
                 ))}
               </div>
               <span className="qrng-screen-hint">
-                Bars above the middle line are positive amplitudes, bars below are negative. A
-                chance is the amplitude squared. The dashed line is the mean: the diffuser
-                reflects every bar about it.
+                A bar above the middle line is a positive amplitude. A bar below it is negative.
+                The chance of an item is its amplitude squared. The dashed line is the mean (the
+                average of all 8 bars). The diffuser flips every bar to the other side of it.
               </span>
             </div>
           </div>
@@ -314,11 +327,11 @@ export default function GroverLab() {
               <span className="grover-legend">
                 <span className="is-classical">One by one, expected ≈ N/2</span>
                 <span className="is-grover">Grover, expected ≈ (π/4)√N + 1</span>
-                <span>dots: measured</span>
+                <span>dots: your races</span>
               </span>
               <span className="qrng-screen-hint">
-                Both axes grow by ×4 per grid line. On them the one-by-one line climbs twice as
-                steeply as Grover’s: cost N against cost √N.
+                Each grid line is 4 times the one before, on both axes. On this chart the
+                one-by-one line climbs twice as steeply as Grover’s: cost N against cost √N.
               </span>
             </div>
           </div>
@@ -421,7 +434,7 @@ export default function GroverLab() {
               <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
               {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
-              {st.id === 'amplify' && <span className="qrng-rail-note">k = {done}</span>}
+              {st.id === 'amplify' && <span className="qrng-rail-note">{done} iteration{done === 1 ? '' : 's'}</span>}
               {st.id === 'race' && sizes.length > 0 && <span className="qrng-rail-note">{sizes.length} size{sizes.length === 1 ? '' : 's'}</span>}
             </button>
           ))}
@@ -433,7 +446,7 @@ export default function GroverLab() {
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">Mark an item</span>
                 <span className="qrng-stage-note">
-                  Choosing the item here builds the oracle for it. Changing it starts the search again.
+                  The item you pick is the one the oracle says yes to. Picking another starts the search again.
                 </span>
               </header>
               <div className="grover-items" role="group" aria-label="Marked item">
@@ -453,7 +466,7 @@ export default function GroverLab() {
 
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">Circuit so far</span>
-                <span className="qrng-stage-note">The dashed box is the next step. Results read q2 q1 q0, as Qiskit prints them.</span>
+                <span className="qrng-stage-note">The dashed box is the next step. Results are written q2 q1 q0, the way Qiskit prints them.</span>
               </header>
               <div className="grover-circuit-scroll">
                 <div className="grover-circuit" role="img" aria-label={`Circuit: Hadamards, then ${done} full iterations${phase === 'oracle' ? ' and one oracle' : ''}, then measurement`}>
@@ -477,16 +490,18 @@ export default function GroverLab() {
                 <strong>Inside the oracle for {item} |{toBits(target)}⟩:</strong>{' '}
                 {flips.length
                   ? <>X on {flips.map((q) => `q${q}`).join(' and ')}, a controlled-controlled-Z on all three qubits, then the same X again. The X gates turn |{toBits(target)}⟩ into |111⟩, the one state the controlled-controlled-Z flips.</>
-                  : <>just a controlled-controlled-Z, which flips the sign of |111⟩ and nothing else.</>}{' '}
+                  : <>just a controlled-controlled-Z, which flips the sign of |111⟩ and nothing else.</>}
+              </p>
+              <p className="qrng-fault-hint">
                 <strong>Inside the diffuser:</strong> H and X on every qubit, the same
-                controlled-controlled-Z, then X and H again. Together they reflect every amplitude
-                about the mean. (They also flip the sign of every amplitude at once, which no
-                measurement can see.)
+                controlled-controlled-Z, then X and H again. Together they flip every amplitude to
+                the other side of the mean. (They also flip the sign of every amplitude at once,
+                which no measurement can see.)
               </p>
 
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">Chance of finding {item} after k iterations</span>
-                <span className="qrng-stage-note">sin²((2k + 1)θ) with sin θ = 1/√8, so θ ≈ 20.7°. Each iteration turns the state by 2θ.</span>
+                <span className="qrng-stage-note">Each iteration turns the state by the same angle, about 41°. Two turns land closest to the item. A third goes past it. The formula is sin²((2k + 1)θ) with sin θ = 1/√8.</span>
               </header>
               <div className="qrng-bars grover-curve" style={{ '--_bars': MAX_ITER + 1 }}>
                 {Array.from({ length: MAX_ITER + 1 }, (_, k) => {
@@ -511,8 +526,8 @@ export default function GroverLab() {
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">The rules</span>
                 <span className="qrng-stage-note">
-                  Each search hides one item among N at a random place. A query is one call to the
-                  oracle, which only answers whether an item is the marked one.
+                  Each search hides one item among N at a random place. A query is one question to
+                  the oracle, which only says whether an item is the marked one.
                 </span>
               </header>
               <ul className="grover-rules">
@@ -532,8 +547,8 @@ export default function GroverLab() {
                     <thead>
                       <tr>
                         <th scope="col">Items N</th>
-                        <th scope="col">Grover k</th>
-                        <th scope="col">Hit per try</th>
+                        <th scope="col">Grover iterations</th>
+                        <th scope="col">Chance per try</th>
                         <th scope="col">Grover queries</th>
                         <th scope="col">One by one</th>
                         <th scope="col">Speedup</th>
@@ -547,8 +562,8 @@ export default function GroverLab() {
                             <td>{r.N.toLocaleString()}</td>
                             <td>{r.k}</td>
                             <td>{pct(r.p)}</td>
-                            <td>{fmtQ(r.grover)} <small>exp. {fmtQ(expectedGroverQueries(n))}</small></td>
-                            <td>{fmtQ(r.classical)} <small>exp. {fmtQ(expectedClassicalQueries(r.N))}</small></td>
+                            <td>{fmtQ(r.grover)} <small>expected {fmtQ(expectedGroverQueries(n))}</small></td>
+                            <td>{fmtQ(r.classical)} <small>expected {fmtQ(expectedClassicalQueries(r.N))}</small></td>
                             <td>{(r.classical / r.grover).toFixed(1)}×</td>
                           </tr>
                         )
@@ -557,13 +572,13 @@ export default function GroverLab() {
                   </table>
                 </div>
               ) : (
-                <p className="qrng-stage-empty">No races yet. Set the qubits under the display and press Race.</p>
+                <p className="qrng-stage-empty">No races yet. Set the number of qubits with the slider above and press Race.</p>
               )}
 
               <p className="qrng-alpha-note">
                 Grover does not check every item at once. If it did, one query would be enough.
                 It needs about √N of them, and each one moves a little amplitude toward the answer.
-                No quantum algorithm can do an unstructured search with fewer than about √N
+                No quantum algorithm can search a list with no order in fewer than about √N
                 queries, so this speedup is the best possible.
               </p>
             </section>

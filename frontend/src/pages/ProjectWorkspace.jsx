@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect, Suspense } from 'react'
+import { useState, useMemo, useRef, useEffect, useCallback, Suspense } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft, ArrowRight, Target, ListChecks, Lightbulb, ExternalLink,
@@ -8,9 +8,10 @@ import {
 import { loadProjectWorkspace } from '../lib/projectWorkspaces.js'
 import { getResearchWorkspace } from '../lib/researchWorkspaces.js'
 import { PROJECT_LABS } from '../components/projects/labRegistry.js'
+import { LabTasksContext } from '../components/projects/labTasks.js'
 import GuidedCodeTrack from '../components/projects/GuidedCodeTrack.jsx'
-import { SplitDivider, PresetButtons, PaneSwitch, TabStrip } from '../components/projects/WorkspaceShell.jsx'
-import { useSplit, tabPanelProps, useVisited, useRailProgress } from '../components/projects/workspaceState.js'
+import { SplitDivider, PresetButtons, PaneSwitch, SmallScreenNote, TabStrip } from '../components/projects/WorkspaceShell.jsx'
+import { useSplit, tabPanelProps, useVisited, useRailProgress, useRangeFill } from '../components/projects/workspaceState.js'
 import AttachedNotes from '../components/notebook/AttachedNotes.jsx'
 import ResearchWorkspace from './ResearchWorkspace.jsx'
 import Paywall from '../components/Paywall.jsx'
@@ -254,7 +255,14 @@ function Workspace({ slug, project, signedIn }) {
   const [mobilePane, setMobilePane] = useState('brief')
   const split = useSplit()
   const progress = useStepProgress(slug, project, signedIn)
-  const [labRef, labFraction] = useRailProgress()
+  const [railRef, labFraction] = useRailProgress()
+  const fillRef = useRangeFill()
+  const labRef = useCallback((node) => { railRef(node); fillRef(node) }, [railRef, fillRef])
+  // Milestones the bench reports for itself (labTasks.js). They only add up.
+  const [labTasks, setLabTasks] = useState(() => new Set())
+  const reportLabTasks = useCallback((keys) => {
+    setLabTasks((prev) => (keys.every((k) => prev.has(k)) ? prev : new Set([...prev, ...keys])))
+  }, [])
 
   // Tick off every guide step the reader's work has finished: code checks
   // passed, lab stages reached. Only steps not yet marked are sent, so this
@@ -263,10 +271,12 @@ function Workspace({ slug, project, signedIn }) {
   const codeFraction = codeCount ? progress.codePassed.filter(Boolean).length / codeCount : 0
   const { guideDone, markGuide } = progress
   useEffect(() => {
-    const auto = autoDoneSteps(project.steps, { codeFraction, labFraction, hasLab: Boolean(LabComponent) })
+    const auto = autoDoneSteps(project.steps, {
+      codeFraction, labFraction, hasLab: Boolean(LabComponent), codePassed: progress.codePassed, labTasks,
+    })
     const fresh = auto.flatMap((d, i) => (d && !guideDone[i] ? [i] : []))
     if (fresh.length) markGuide(fresh)
-  }, [project.steps, codeFraction, labFraction, guideDone, LabComponent]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [project.steps, codeFraction, labFraction, labTasks, guideDone, LabComponent]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Progress counts procedure steps, not objectives: a step is something the
   // reader does and can tick off, while an objective states what they will be
@@ -310,6 +320,7 @@ function Workspace({ slug, project, signedIn }) {
         </div>
       </div>
 
+      <SmallScreenNote />
       <PaneSwitch
         pane={mobilePane}
         onChange={setMobilePane}
@@ -360,7 +371,9 @@ function Workspace({ slug, project, signedIn }) {
           {LabComponent && visited.has('lab') && (
             <div className="pw-tabpanel" ref={labRef} {...tabPanelProps('pw-wb', 'lab', tab === 'lab')}>
               <Suspense fallback={<StatusMessage kind="loading">Loading the lab.</StatusMessage>}>
-                <LabComponent />
+                <LabTasksContext.Provider value={reportLabTasks}>
+                  <LabComponent />
+                </LabTasksContext.Provider>
               </Suspense>
             </div>
           )}

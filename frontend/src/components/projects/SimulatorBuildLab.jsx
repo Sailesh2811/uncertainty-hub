@@ -7,6 +7,7 @@ import {
   sampleShots, largestGap, memoryBytes, readableBytes, formatAmp, formatState, phaseDeg, cabs2,
 } from '../../lib/toolkit/tinySimulator.js'
 import { railKeyDown } from './labRail.js'
+import { useLabTasks } from './labTasks.js'
 
 // Interactive view of the simulator the reader builds in the capstone of the
 // Mathematical Toolkit course. Three modules:
@@ -83,9 +84,9 @@ function AmplitudeChart({ psi, n }) {
   const dim = psi.length
   const colW = 52
   const W = Math.max(colW * dim, 160) + 8
-  const H = 190
-  const barTop = 96
-  const barH = 64
+  const H = 196
+  const barTop = 104
+  const barH = 60
   const dialR = 18
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={{ ...svgBase, maxWidth: Math.min(W * 1.3, 520) }} role="img"
@@ -107,10 +108,15 @@ function AmplitudeChart({ psi, n }) {
               </>
             )}
             <text x={cx} y={74} textAnchor="middle" className="tomo-axis">{ph === null ? '0' : formatAmp(a, 3)}</text>
-            <rect x={cx - 14} y={barTop} width="28" height={barH} fill="var(--surface-muted)" />
-            <rect x={cx - 14} y={barTop + barH * (1 - p)} width="28" height={barH * p} fill="var(--accent)" />
-            <text x={cx} y={barTop + barH + 14} textAnchor="middle" className="tomo-axis">{p.toFixed(3)}</text>
-            <text x={cx} y={barTop + barH + 28} textAnchor="middle" fontSize="12" fontFamily="var(--font-mono)" fill="var(--text-primary)">|{label(i, n)}⟩</text>
+            {/* Separate bars on one baseline, the chance printed on top. */}
+            <line x1={cx - colW / 2 + 3} x2={cx + colW / 2 - 3} y1={barTop + barH} y2={barTop + barH} stroke="var(--border-strong)" strokeWidth="1.5" />
+            {p > 1e-9 && (
+              <>
+                <rect x={cx - 15} y={barTop + barH * (1 - p)} width="30" height={barH * p} rx="3" fill="var(--_level-color, var(--accent))" />
+                <text x={cx} y={barTop + barH * (1 - p) - 5} textAnchor="middle" className="tomo-axis">{(p * 100).toFixed(p > 0.9995 ? 0 : 1)}%</text>
+              </>
+            )}
+            <text x={cx} y={barTop + barH + 18} textAnchor="middle" fontSize="12" fontFamily="var(--font-mono)" fill="var(--text-primary)">|{label(i, n)}⟩</text>
           </g>
         )
       })}
@@ -237,32 +243,32 @@ export default function SimulatorBuildLab() {
   // ── The coach: one next action, read off the current state ──────────────
   const coach = useMemo(() => {
     if (stage === 'circuit') {
-      if (!ops.length) return { text: 'Pick a ready-made circuit, or add gates from the palette below. The state starts at |0…0⟩: one arrow of length 1 on the first column.', cta: { label: 'Load the Bell pair', do: 'bell' } }
+      if (!ops.length) return { text: 'Pick a ready-made circuit, or add gates from the list below. The state starts at |0…0⟩: one arrow of length 1 in the first column.', cta: { label: 'Load the Bell pair', do: 'bell' } }
       if (step < ops.length) {
         return {
-          text: `Step ${step} of ${ops.length}: ${formatState(psi, n)}. The next gate is ${opName(ops[step])}. Each gate is one matrix times the state.`,
+          text: `Step ${step} of ${ops.length}: ${formatState(psi, n)}. The next gate is ${opName(ops[step])}. Applying a gate means multiplying the state by one matrix.`,
           cta: { label: 'Apply the next gate', do: 'next' },
         }
       }
       return {
-        text: `Final state: ${finalText}. Each arrow is one amplitude: its length is |a| and its angle is the phase. The bar below is |a|², the chance of that label. Next, see the matrix each gate is.`,
+        text: `Final state: ${finalText}. Each arrow is one amplitude. Its length is the size |a| and its angle is the phase. The bar below it is |a|², the chance of that result. Next, look at the matrix behind each gate.`,
         jump: 'matrix',
       }
     }
     if (stage === 'matrix') {
-      if (!ops.length) return { text: 'There is no gate to show yet. Load the GHZ circuit to see 8 by 8 matrices.', cta: { label: 'Load GHZ', do: 'ghz' } }
+      if (!ops.length) return { text: 'There is no gate to show yet. Load the GHZ circuit (three entangled qubits) to see 8 by 8 matrices.', cta: { label: 'Load GHZ', do: 'ghz' } }
       const dim = 2 ** n
       const nz = matrix.flat().filter((v) => cabs2(v) > 1e-12).length
       const what = factors
-        ? `${opName(matrixOp)} is ${factors.join(' ⊗ ')}, ${dim === 8 ? 'an' : 'a'} ${dim} by ${dim} matrix with ${nz} nonzero entries.`
-        : `${opName(matrixOp)} is built column by column: column i has a single 1, at the label of i with the target bit flipped when the control bit is 1. ${nz} nonzero entries.`
-      if (step === 0) return { text: `${what} This is the first gate, not applied yet. Apply it, then step on to see each gate's matrix.`, cta: { label: 'Apply this gate', do: 'next' } }
-      if (step < ops.length) return { text: `${what} Step through the circuit to see each gate's matrix.`, cta: { label: 'Apply the next gate', do: 'next' } }
-      return { text: `${what} Storing the state takes ${readableBytes(memoryBytes(n))}; storing this matrix takes ${readableBytes(16 * dim * dim)}. Next, measure.`, jump: 'shots' }
+        ? `${opName(matrixOp)} is ${factors.join(' ⊗ ')}, ${dim === 8 ? 'an' : 'a'} ${dim} by ${dim} matrix. Only ${nz} of its entries are not zero.`
+        : `${opName(matrixOp)} is built column by column. Each column has a single 1. It sits at the same label, with the target bit flipped when the control bit is 1.`
+      if (step === 0) return { text: `${what} This is the first gate, and it is not applied yet. Apply it, then step on to see the matrix of each gate.`, cta: { label: 'Apply this gate', do: 'next' } }
+      if (step < ops.length) return { text: `${what} Step through the circuit to see the matrix of each gate.`, cta: { label: 'Apply the next gate', do: 'next' } }
+      return { text: `${what} The state takes ${readableBytes(memoryBytes(n))} of memory. This matrix takes ${readableBytes(16 * dim * dim)}. Next, measure.`, jump: 'shots' }
     }
-    if (!ops.length) return { text: 'Load a circuit first: the shots are drawn from its final state.', cta: { label: 'Load GHZ', do: 'ghz' } }
-    if (!counts) return { text: `The bars are |a|² of the final state, ${finalText}. Draw ${shots.toLocaleString()} shots from them with a seeded generator.`, cta: { label: 'Sample shots', do: 'sample' } }
-    return { text: `${shots.toLocaleString()} shots with seed ${seed} gave ${seen.join(', ')}. The largest gap between a frequency and its probability is ${gap.toFixed(3)}; raise the shots and it shrinks about as 1/√N. Repeat draws the same seed again and gives the same counts.` }
+    if (!ops.length) return { text: 'Load a circuit first. The shots are drawn from its final state.', cta: { label: 'Load GHZ', do: 'ghz' } }
+    if (!counts) return { text: `The bars show the chance of each result for the final state, ${finalText}. Draw ${shots.toLocaleString()} shots from them.`, cta: { label: 'Sample shots', do: 'sample' } }
+    return { text: `${shots.toLocaleString()} shots with seed ${seed} gave ${seen.join(', ')}. The furthest any result is from its true chance is ${gap.toFixed(3)}. With more shots this gap shrinks, roughly as 1/√N. Repeat uses the same seed again, so it gives the same counts.` }
   }, [stage, ops, step, psi, n, finalText, matrix, factors, matrixOp, counts, shots, seen, gap, seed])
 
   function runCoach(cta) {
@@ -272,6 +278,12 @@ export default function SimulatorBuildLab() {
   }
 
   const stageDone = { circuit: atEnd, matrix: sawMatrix, shots: !!counts }
+
+  // What the guide's lab steps wait for (the brief's "done": "lab:...").
+  useLabTasks({
+    matrix: sawMatrix,
+    shots: !!counts,
+  })
   const stageIdx = STAGES.findIndex((s) => s.id === stage)
   const announcement = stage === 'shots' && counts
     ? `Sampled ${shots} shots: ${seen.join(', ')}.`
@@ -281,7 +293,7 @@ export default function SimulatorBuildLab() {
     <div className="qrng-lab tomo-lab">
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Cpu size={14} /> Statevector simulator</span>
+          <span className="qrng-console-name"><Cpu size={14} /> Your simulator, step by step</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {n} qubit{n > 1 ? 's' : ''}, {2 ** n} amplitudes</span>
             <span className="sr-only" role="status">{announcement}</span>
@@ -292,8 +304,8 @@ export default function SimulatorBuildLab() {
         <p className="qrng-mission">
           <Target size={14} />
           <span>
-            <strong>Goal:</strong> see what your simulator does at every line: the state vector after each gate, the
-            matrix each gate is, and the shots a measurement draws.
+            <strong>Goal:</strong> see what your simulator does at every line. Watch the state after each gate,
+            the matrix behind each gate, and the results a measurement gives.
           </span>
         </p>
 
@@ -307,18 +319,18 @@ export default function SimulatorBuildLab() {
                   : formatState(psi, n)}
               </span>
               <span className="qrng-readout-meta">
-                memory {readableBytes(memoryBytes(n))} ({2 ** n} amplitudes × 16 bytes) · qubit 0 is the left bit
+                Memory: {readableBytes(memoryBytes(n))} ({2 ** n} amplitudes × 16 bytes). Qubit 0 is the left bit.
               </span>
             </div>
             <div className="tomo-sweep-wrap">
               {stage === 'matrix' ? (
                 <>
-                  <span className="qrng-screen-label">{matrixOp ? `${opName(matrixOp)}: row is the output label, column the input` : 'No gate yet'}</span>
+                  <span className="qrng-screen-label">{matrixOp ? `${opName(matrixOp)}: each column is an input, each row an output` : 'No gate yet'}</span>
                   {matrix && <MatrixGrid M={matrix} n={n} />}
                 </>
               ) : (
                 <>
-                  <span className="qrng-screen-label">Amplitudes (arrows) and probabilities |a|² (bars)</span>
+                  <span className="qrng-screen-label">Amplitudes (arrows) and the chance of each result (bars)</span>
                   <AmplitudeChart psi={psi} n={n} />
                 </>
               )}
@@ -327,22 +339,26 @@ export default function SimulatorBuildLab() {
         ) : (
           <div className="qrng-screen">
             <div className="qrng-readout">
-              <span className="qrng-screen-label">Outcomes seen</span>
+              <span className="qrng-screen-label">Results seen</span>
               <span className="qrng-readout-value" style={{ fontSize: 'var(--text-base)' }}>{counts ? seen.join(', ') : '--'}</span>
-              <span className="qrng-readout-meta">{counts ? `seed ${seed} · largest gap ${gap.toFixed(3)} from |a|²` : 'No shots yet'}</span>
+              <span className="qrng-readout-meta">{counts ? `seed ${seed} · furthest from the true chance: ${gap.toFixed(3)}` : 'No shots yet'}</span>
             </div>
             <div className="tomo-sweep-wrap">
-              <span className="qrng-screen-label">{counts ? 'Counts per label' : 'Probability |a|² per label, before any shots'}</span>
+              <span className="qrng-screen-label">{counts ? 'How often each result came up' : 'Chance of each result, before any shots'}</span>
               <div className="qrng-bars" style={{ '--_bars': probs.length }}>
                 {probs.map((p, i) => {
                   const c = counts ? counts[i] : 0
-                  const h = counts ? c / Math.max(1, ...counts) : p
+                  // The tallest bar stops short of the top, so its number fits above it.
+                  const h = (counts ? c / Math.max(1, ...counts) : p) / 1.2
+                  const top = counts ? c.toLocaleString() : `${Math.round(p * 100)}%`
                   return (
                     <div key={i} className={`qrng-bar-col${counts && c === 0 ? ' is-empty' : ''}`}
                       title={`${label(i, n)}: probability ${p.toFixed(3)}${counts ? `, ${c} shots` : ''}`}>
-                      <div className="qrng-bar-track"><div className="qrng-bar-fill" style={{ height: `${h * 100}%` }} /></div>
+                      <div className="qrng-bar-track">
+                        {(counts ? c > 0 : p > 1e-9) && <span className="qrng-bar-count">{top}</span>}
+                        <div className="qrng-bar-fill" style={{ height: `${h * 100}%` }} />
+                      </div>
                       <span className="qrng-bar-label">{label(i, n)}</span>
-                      <span className="qrng-bar-label">{counts ? c.toLocaleString() : p.toFixed(2)}</span>
                     </div>
                   )
                 })}
@@ -436,7 +452,7 @@ export default function SimulatorBuildLab() {
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">Circuit</span>
-                <span className="qrng-stage-note">The state starts at |0…0⟩ and each gate multiplies it by one matrix, in order.</span>
+                <span className="qrng-stage-note">The state starts at |0…0⟩. Each gate multiplies it by one matrix, in order.</span>
               </header>
               <div className="qrng-preset-row" role="group" aria-label="Ready-made circuits">
                 {PRESETS.map((p) => (
@@ -485,8 +501,8 @@ export default function SimulatorBuildLab() {
                 </button>
               </div>
               <p className="qrng-fault-hint">
-                Labels put qubit 0 on the left, as in the code track, so X on qubit 0 of 2 gives |10⟩. Qiskit puts qubit 0 on the
-                right and would print the same state as |{qiskitLabel(2, 2)}⟩.
+                Here qubit 0 is the left bit, the same as in the code track. So X on qubit 0 of 2 gives |10⟩. Qiskit puts
+                qubit 0 on the right and would print the same state as |{qiskitLabel(2, 2)}⟩.
               </p>
             </section>
           )}
@@ -494,19 +510,20 @@ export default function SimulatorBuildLab() {
           {stage === 'matrix' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title">Lifted matrix</span>
-                <span className="qrng-stage-note">A gate on qubit k of n is the tensor product with the gate in place k and I everywhere else.</span>
+                <span className="qrng-register-title">One gate as a full matrix</span>
+                <span className="qrng-stage-note">A gate on one qubit of many becomes a bigger matrix: the gate in that qubit’s place, and I (do nothing) in every other place, joined with ⊗ (the tensor product).</span>
               </header>
               <p className="qrng-alpha-note">
                 {matrixOp
                   ? (factors
-                    ? <>np.kron of {factors.join(', ')} in that order: qubit 0 first. Each nonzero entry links two labels that differ only in qubit {matrixOp.qubits[0]}.</>
-                    : <>CNOT is not a tensor product of one-qubit gates, so the code builds it column by column: every column has one 1.</>)
+                    ? <>In code this is np.kron of {factors.join(', ')} in that order, qubit 0 first. Each entry that is not zero links two labels that differ only in qubit {matrixOp.qubits[0]}.</>
+                    : <>CNOT cannot be made by joining one-qubit gates with ⊗. So the code builds it column by column, and every column has one 1.</>)
                   : 'Load or build a circuit in the Circuit module.'}
               </p>
               <p className="qrng-fault-hint">
-                The state of {n} qubit{n > 1 ? 's' : ''} takes {readableBytes(memoryBytes(n))}. At 30 qubits it takes {readableBytes(memoryBytes(30))},
-                and a full matrix for one gate would take far more, which is why fast simulators update the amplitudes in place.
+                The state of {n} qubit{n > 1 ? 's' : ''} takes {readableBytes(memoryBytes(n))}. At 30 qubits it takes {readableBytes(memoryBytes(30))}.
+                A full matrix for one gate would take far more. That is why fast simulators never build it and change the
+                amplitudes directly.
               </p>
             </section>
           )}
@@ -515,15 +532,16 @@ export default function SimulatorBuildLab() {
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">Measurement</span>
-                <span className="qrng-stage-note">Each shot gives one label, with probability |a|² of that label's amplitude, drawn by a seeded generator.</span>
+                <span className="qrng-stage-note">Each shot gives one result. A result with amplitude a comes up with chance |a|².</span>
               </header>
               <p className="qrng-alpha-note">
-                Final state: {ops.length ? finalText : 'no circuit loaded'}. The phase of an amplitude does not change its bar: 0.5i and −0.5i are both 0.25.
+                Final state: {ops.length ? finalText : 'no circuit loaded'}. The phase of an amplitude does not change its bar. Both 0.5i and −0.5i give a chance of 0.25.
               </p>
               <p className="qrng-fault-hint">
-                Each Sample uses the next seed; Repeat draws the same seed again and gives the same counts, which is what lets a program
-                check its own shots. The lab's generator is not numpy's, so its counts differ from those your code prints, while the
-                probabilities agree exactly.
+                A seed is the starting number of a random generator. The same seed always gives the same shots. Each Sample
+                uses the next seed. Repeat uses the same seed again, so the counts come out the same, and that is how a
+                program can check its own shots. The Lab does not use the same generator as numpy, so its counts differ from
+                the ones your code prints. The chances agree exactly.
               </p>
             </section>
           )}

@@ -26,27 +26,27 @@
       "body": "A function f takes n input bits and returns one bit. An oracle is f given as a black box: you can call it on an input, but you cannot look inside. Each call is one query, and the cost of an algorithm is counted in queries. Both algorithms here come with a promise about f. Deutsch-Jozsa promises f is either constant, the same output for every input, or balanced, 1 for exactly half of the 2^{n} inputs. Bernstein-Vazirani promises f(x) = s·x for a hidden string s: multiply the bits of x and s in pairs, add them up, and keep only whether the total is odd."
     },
     {
-      "title": "Prepare the qubits",
+      "title": "Prepare the qubits", "done": "code:1",
       "workbench": "code",
       "body": "Use n input qubits and one output qubit. An X then an H puts the output qubit in |-\\rangle = (|0\\rangle - |1\\rangle)/\\sqrt{2}. A Hadamard on each input gives all 2^{n} inputs the same amplitude, 1/\\sqrt{2^{n}}. The quantum oracle adds f(x) to the output bit: it maps |x\\rangle|y\\rangle to |x\\rangle|y \\oplus f(x)\\rangle, where \\oplus is addition that wraps 1 + 1 back to 0. Code step 1 builds this setup."
     },
     {
-      "title": "See phase kickback",
+      "title": "See phase kickback", "done": "lab:kickback",
       "workbench": "lab",
       "body": "When f(x) = 0 the oracle leaves |x\\rangle|-\\rangle alone. When f(x) = 1 it swaps |0\\rangle and |1\\rangle in the output, and (|1\\rangle - |0\\rangle)/\\sqrt{2} is just -|-\\rangle. So the output qubit ends where it started, and |x\\rangle picks up a sign of -1 exactly when f(x) = 1. The answer moved from the output qubit into the phase of the inputs. This is called phase kickback. In the lab's Oracle module, flip outputs in the truth table and watch the matching bars turn negative."
     },
     {
-      "title": "Deutsch-Jozsa: constant or balanced",
+      "title": "Deutsch-Jozsa: constant or balanced", "done": "code:2",
       "workbench": "code",
       "body": "After the oracle, a Hadamard on every input makes the signs interfere. The amplitude of the all-zeros result becomes the average of the 2^{n} signs. Worked example with n = 3: a constant f gives eight equal signs, so the average is 1 or -1 and you measure 000 every time. A balanced f gives four plus signs and four minus signs, so the average is 0 and you never measure 000. One query settles it: all zeros means constant, anything else means balanced. Run code steps 1 and 2, then try the Quantum query module in the lab."
     },
     {
-      "title": "Bernstein-Vazirani: read the secret",
+      "title": "Bernstein-Vazirani: read the secret", "done": "code:3",
       "workbench": "code",
       "body": "Now let f(x) = s·x. Worked example with s = 101 and x = 011: the pairs are 1 and 0, 0 and 1, 1 and 1, so one pair of ones, the total is odd, and f(011) = 1. After the same circuit, every amplitude cancels except the one at s, so the measurement returns s itself, all n bits from one query. Such an f is balanced unless s is all zeros, so this is a special case of the same circuit. Run code step 3."
     },
     {
-      "title": "Count the classical queries",
+      "title": "Count the classical queries", "done": "lab:classical",
       "workbench": "lab",
       "body": "A classical program can only ask for f(x), one input per query. For Deutsch-Jozsa it can stop as soon as two answers differ, but if they keep agreeing it must ask 2^{n-1}+1 inputs, one more than half, before it can be certain f is constant. For n = 3 that is 5, and for n = 50 it is over 10^{14}. For Bernstein-Vazirani it asks the n inputs with a single 1 bit, and each answer is one bit of s. Run both in the lab's Classical module, then run code step 4, which recovers several secrets with one query each."
     },

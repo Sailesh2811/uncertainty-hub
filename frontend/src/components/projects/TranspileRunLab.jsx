@@ -7,6 +7,7 @@ import {
   mitigate as mitigateCounts, idealProbs, tvd, successOf, scoreLayoutsFrom, EXAMPLE_SEED, EXAMPLE_SHOTS,
 } from '../../lib/quantum/transpileRun.js'
 import { railKeyDown } from './labRail.js'
+import { useLabTasks } from './labTasks.js'
 
 // Interactive instrument for the "Transpile a Circuit and Run It on IBM
 // Quantum Hardware" project, the capstone of the Compiling course. Three
@@ -264,14 +265,14 @@ export default function TranspileRunLab() {
     if (stage === 'route') {
       if (!routed) {
         return {
-          text: `${layoutName}: ${pred.swaps} SWAP${pred.swaps === 1 ? '' : 's'} to come. Step through the router: each CNOT whose qubits are not neighbours moves its control one coupler closer.`,
+          text: `${layoutName}: ${pred.swaps} SWAP${pred.swaps === 1 ? '' : 's'} to come. A CNOT only works between qubits joined by a coupler. Step through the router: when two qubits are not neighbours, a SWAP moves one of them a step closer.`,
           cta: { label: 'Run to the end', do: 'finish' },
         }
       }
       if (layoutId === 'line') {
-        return { text: `In a line costs ${pred.swaps} SWAPs, ${pred.cnots} CNOTs in all. Put q0 on a qubit with three neighbours instead.`, cta: { label: 'Use hub at 1', do: 'hub1' } }
+        return { text: `The line layout costs ${pred.swaps} SWAPs, ${pred.cnots} CNOTs in all. Put q0 on a qubit with three neighbours instead.`, cta: { label: 'Use hub at 1', do: 'hub1' } }
       }
-      return { text: `${pred.cnots} CNOTs, ${pred.swaps} of them in SWAP${pred.swaps === 1 ? '' : 's'}. No layout needs none: q0, q1 and q3 form a triangle, and the chip has none. Now see what the calibration predicts.`, jump: 'predict' }
+      return { text: `${pred.cnots} CNOTs, ${pred.swaps} of them in SWAP${pred.swaps === 1 ? '' : 's'}. Every layout needs at least one SWAP: q0, q1 and q3 must all meet each other, and no three qubits on this chip are all joined. Now see what the chip's measured error rates (its calibration) predict.`, jump: 'predict' }
     }
     if (stage === 'predict') {
       if (layoutId === 'custom' && search.status === 'done') {
@@ -281,22 +282,22 @@ export default function TranspileRunLab() {
         const why = layoutId === 'hub1'
           ? 'Hub at 7 has the same shape and one SWAP, on quieter couplers.'
           : `Hub at 7 needs ${pred.swaps === 1 ? 'the same single SWAP' : 'one SWAP'}, on quiet couplers.`
-        return { text: `Predicted success ${pred.success.toFixed(4)} here. ${why} Compare.`, cta: { label: 'Use hub at 7', do: 'hub7' } }
+        return { text: `Predicted success ${pred.success.toFixed(4)} here. ${why} Compare the two.`, cta: { label: 'Use hub at 7', do: 'hub7' } }
       }
       if (search.status === 'idle') {
         return { text: `Hub at 7 predicts ${pred.success.toFixed(4)}, the best of the three presets. Is it the best placement on this chip? Search all of them.`, cta: { label: 'Search every layout', do: 'search' } }
       }
       if (search.status === 'running') return { text: `Searching: q0 tried on ${search.done} of 16 qubits.` }
-      return { text: `The best placement by ESP, q0 to q3 on ${search.best[0].layout.join(', ')}, predicts ${search.best[0].success.toFixed(4)}, ahead of hub at 7. Now run hub at 7 on the example device.`, jump: 'compare' }
+      return { text: `The best placement by estimated success (ESP), q0 to q3 on ${search.best[0].layout.join(', ')}, predicts ${search.best[0].success.toFixed(4)}, ahead of hub at 7. Now run hub at 7 on the example device.`, jump: 'compare' }
     }
     if (!live) return { text: `Run the example device: ${EXAMPLE_SHOTS.toLocaleString()} shots on ${layoutName.toLowerCase()}.`, cta: { label: 'Run the example device', do: 'run' } }
     if (!mitigated) {
       return {
-        text: `Measured success ${successOf(freqs).toFixed(4)} against ${pred.success.toFixed(4)} predicted, z = ${signed(verdict.success.z)}. Part of the gap is readout. Undo it.`,
+        text: `Measured success ${successOf(freqs).toFixed(4)} against ${pred.success.toFixed(4)} predicted, z = ${signed(verdict.success.z)}. Part of the gap comes from misread bits (readout error). Undo it.`,
         cta: { label: 'Mitigate the readout', do: 'mitigate' },
       }
     }
-    return { text: `The distance to the ideal fell from ${tvd(freqs, IDEAL).toFixed(4)} to ${tvd(fixed, IDEAL).toFixed(4)}. What is left is gate error, which no readout correction can reach. Try another layout, or run again for a new sample.` }
+    return { text: `The distance to the ideal fell from ${tvd(freqs, IDEAL).toFixed(4)} to ${tvd(fixed, IDEAL).toFixed(4)}. What is left is gate error, which no correction of the readout can reach. Try another layout, or run again for a new sample.` }
   }, [stage, routed, layoutName, layoutId, pred, live, mitigated, freqs, fixed, verdict, search])
 
   function runCoach(cta) {
@@ -310,6 +311,12 @@ export default function TranspileRunLab() {
   const stageDone = { route: routed, predict: layoutId === 'hub7' || search.status === 'done', compare: !!live && mitigated }
   const stageIdx = STAGES.findIndex((s) => s.id === stage)
 
+  // What the guide's lab steps wait for (the brief's "done": "lab:...").
+  useLabTasks({
+    routed: routed,
+    mitigated: !!live && mitigated,
+  })
+
   const announcement = stage === 'compare' && live
     ? `Measured success ${successOf(mitigated ? fixed : freqs).toFixed(4)}, z ${verdict.success.z.toFixed(2)}.`
     : `${layoutName}: ${pred.swaps} SWAPs, ${pred.cnots} CNOTs, predicted success ${pred.success.toFixed(4)}.`
@@ -319,7 +326,7 @@ export default function TranspileRunLab() {
       {/* ── Console ── */}
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Cpu size={14} /> Transpiler bench</span>
+          <span className="qrng-console-name"><Cpu size={14} /> Fitting a circuit onto a real chip</span>
           <span className="qrng-lamps">
             <span className={`qrng-lamp is-${routed ? 'ok' : 'busy'}`}>
               <span className="qrng-lamp-dot" /> {routed ? 'Routed' : `Routing ${shown}/${trace.length}`}
@@ -336,22 +343,23 @@ export default function TranspileRunLab() {
         <p className="qrng-mission">
           <Target size={14} />
           <span>
-            <strong>Goal:</strong> put a four-qubit GHZ circuit with a controlled phase on a heavy hex chip with as few
-            CNOTs as you can, predict its histogram from the calibration, and check a run against it.
+            <strong>Goal:</strong> fit a four-qubit circuit onto a chip where only neighbouring qubits can interact,
+            using as few CNOTs as you can. Then predict its results from the chip&apos;s error rates and check a run
+            against the prediction.
           </span>
         </p>
 
         {stage === 'route' && (
           <div className="qrng-screen">
             <div className="qrng-readout">
-              <span className="qrng-screen-label">SWAPs so far</span>
+              <span className="qrng-screen-label">SWAPs added so far</span>
               <span className="qrng-readout-value">{swapsSoFar}</span>
               <span className="qrng-readout-meta">
                 of {pred.swaps} · {pred.cnots} CNOTs when routed · {gate ? `now: ${gateText(gate)}` : 'not started'}
               </span>
             </div>
             <div style={{ minWidth: 0 }}>
-              <span className="qrng-screen-label">{layoutName} on the chip · CNOT error in % on each coupler</span>
+              <span className="qrng-screen-label">{layoutName} on the chip (numbers: CNOT error in % on each coupler)</span>
               <Chip where={where} gate={gate} custom={!preset} picking={picking} onPick={place} />
             </div>
           </div>
@@ -360,14 +368,14 @@ export default function TranspileRunLab() {
         {stage === 'predict' && (
           <div className="qrng-screen">
             <div className="qrng-readout">
-              <span className="qrng-screen-label">Predicted P(0000) + P(1111)</span>
+              <span className="qrng-screen-label">Predicted success: P(0000) + P(1111)</span>
               <span className="qrng-readout-value">{pred.success.toFixed(4)}</span>
               <span className="qrng-readout-meta">
-                ESP {pred.esp.toFixed(4)} · {successOf(pred.beforeReadout).toFixed(4)} before readout
+                quick estimate (ESP) {pred.esp.toFixed(4)} · {successOf(pred.beforeReadout).toFixed(4)} before readout errors
               </span>
             </div>
             <div style={{ minWidth: 0 }}>
-              <span className="qrng-screen-label">Predicted histogram, {layoutName.toLowerCase()} (log axis)</span>
+              <span className="qrng-screen-label">Predicted chance of each result, {layoutName.toLowerCase()} (scale in powers of ten)</span>
               <Histogram predicted={pred.probs} />
             </div>
           </div>
@@ -376,17 +384,17 @@ export default function TranspileRunLab() {
         {stage === 'compare' && (
           <div className="qrng-screen">
             <div className="qrng-readout">
-              <span className="qrng-screen-label">{mitigated ? 'Mitigated success' : 'Measured success'}</span>
+              <span className="qrng-screen-label">{mitigated ? 'Success after readout correction' : 'Measured success'}</span>
               <span className="qrng-readout-value">{live ? successOf(mitigated ? fixed : freqs).toFixed(4) : '--'}</span>
               <span className="qrng-readout-meta">
                 {live
-                  ? <>predicted {(mitigated ? successOf(pred.beforeReadout) : pred.success).toFixed(4)} · TVD to ideal {tvd(mitigated ? fixed : freqs, IDEAL).toFixed(4)}</>
+                  ? <>predicted {(mitigated ? successOf(pred.beforeReadout) : pred.success).toFixed(4)} · distance to ideal (TVD) {tvd(mitigated ? fixed : freqs, IDEAL).toFixed(4)}</>
                   : 'No run yet'}
               </span>
             </div>
             <div style={{ minWidth: 0 }}>
               <span className="qrng-screen-label">
-                {mitigated ? 'Prediction before readout against the mitigated run' : 'Prediction with three-sigma bands (grey) against the run (blue)'}
+                {mitigated ? 'Prediction before readout errors (grey) against the corrected run (dark)' : 'Prediction (grey, with its three-sigma range) against the run (dark)'}
               </span>
               <Histogram
                 predicted={mitigated ? pred.beforeReadout : pred.probs}
@@ -489,8 +497,8 @@ export default function TranspileRunLab() {
           {stage === 'route' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title">Layout</span>
-                <span className="qrng-stage-note">Which physical qubit holds each logical qubit at the start.</span>
+                <span className="qrng-register-title">Layout (where each qubit starts)</span>
+                <span className="qrng-stage-note">q0 to q3 are the circuit&apos;s qubits. The numbers are qubits on the chip.</span>
               </header>
               <div className="qrng-source-grid">
                 {[...LAYOUTS, { id: 'custom', name: 'Your own', blurb: 'Pick a logical qubit below, then click a qubit on the chip.' }].map((l) => (
@@ -516,7 +524,7 @@ export default function TranspileRunLab() {
               )}
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">Routed circuit</span>
-                <span className="qrng-stage-note">On physical qubits. A swap is three CNOTs on its coupler.</span>
+                <span className="qrng-stage-note">Written with the chip&apos;s qubit numbers. Each swap costs three CNOTs.</span>
               </header>
               <div className="tomo-chips" role="list" aria-label="Routed gates">
                 {trace.map((t, i) => (
@@ -530,11 +538,12 @@ export default function TranspileRunLab() {
                 ))}
               </div>
               <p className="qrng-fault-hint">
-                The circuit: H on q0, CNOTs from q0 to q1, q2 and q3, then a controlled phase between q1 and q3 written
-                as two CNOTs. The router takes the CNOTs in order; when two qubits are not neighbours it swaps the
-                control one step along a shortest path. Qiskit&apos;s transpile with its basic router at optimisation
-                level 0 places the same SWAPs: 17 CNOTs in a line, 8 on either hub. SABRE at level 1 gets hub at 7
-                down to 6 by swapping on the coupler where a CNOT has just run, so two CNOTs cancel.
+                The circuit: H on q0, CNOTs from q0 to q1, q2 and q3 (this makes a GHZ state), then a controlled phase
+                between q1 and q3 written as two CNOTs. The router takes the CNOTs in order. When two qubits are not
+                neighbours it swaps the control one step along a shortest path. Qiskit&apos;s basic router at
+                optimisation level 0 places the same SWAPs: 17 CNOTs in a line, 8 on either hub. Its smarter router
+                (SABRE, level 1) gets hub at 7 down to 6. It swaps on the coupler where a CNOT has just run, so two
+                CNOTs cancel.
               </p>
             </section>
           )}
@@ -542,7 +551,7 @@ export default function TranspileRunLab() {
           {stage === 'predict' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title">Three layouts, one calibration</span>
+                <span className="qrng-register-title">Three layouts, the same error rates</span>
                 <span className="qrng-stage-note">The same numbers code step 4 prints.</span>
               </header>
               <dl className="tomo-scores">
@@ -568,7 +577,7 @@ export default function TranspileRunLab() {
               </div>
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">Search every layout</span>
-                <span className="qrng-stage-note">All 43,680 placements routed and ranked by ESP. On the right, the simulated success of the top five.</span>
+                <span className="qrng-stage-note">All 43,680 placements are routed and ranked by the quick estimate (ESP). On the right is the simulated success of the top five.</span>
               </header>
               {search.status === 'done' ? (
                 <dl className="tomo-scores">
@@ -590,11 +599,13 @@ export default function TranspileRunLab() {
                 </button>
               )}
               <p className="qrng-alpha-note">
-                ESP multiplies (1 − ε) over every CNOT, a SWAP counting three, and (1 − r) over every readout, with r the mean of the qubit&apos;s two readout errors. The
-                prediction simulates the density matrix instead: after each CNOT one of the fifteen non-identity Paulis
-                hits the pair with probability ε, then each qubit&apos;s P(1|0) and P(0|1) act on the readout. It sits
-                above ESP because some errors do no harm to the counts: a Z error only flips the sign of |1111⟩. So
-                the two can rank layouts differently. One-qubit gate errors and idle decoherence are left out.
+                ESP (estimated success probability) is a quick estimate: the chance that nothing at all goes wrong.
+                It multiplies (1 − ε) for every CNOT, a SWAP counting three, and (1 − r) for every readout, where r is
+                the mean of the qubit&apos;s two readout errors. The prediction is a full simulation with noise. After
+                each CNOT a random error hits the pair with chance ε, then each qubit is misread with its own
+                P(1|0) and P(0|1). It sits above ESP because some errors do not change the counts: a Z error only
+                flips the sign of |1111⟩. So the two can rank layouts differently. Errors in one-qubit gates and the
+                decay of waiting qubits are left out.
               </p>
             </section>
           )}
@@ -602,28 +613,28 @@ export default function TranspileRunLab() {
           {stage === 'compare' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title">Judge the run</span>
-                <span className="qrng-stage-note">z = (f − p)/σ with σ = √(p(1 − p)/N). Beyond ±3 is more than shot noise.</span>
+                <span className="qrng-register-title">Does the run match the prediction?</span>
+                <span className="qrng-stage-note">z counts how many error bars the run is from the prediction: z = (f − p)/σ with σ = √(p(1 − p)/N). Beyond ±3 is more than chance.</span>
               </header>
               {live ? (
                 <dl className="tomo-scores">
                   <div><dt>Success, predicted</dt><dd>{pred.success.toFixed(4)}</dd></div>
                   <div><dt>Success, measured</dt><dd>{successOf(freqs).toFixed(4)}</dd></div>
-                  <div><dt>σ of the success</dt><dd>{verdict.success.sigma.toFixed(4)}</dd></div>
+                  <div><dt>Error bar σ of the success</dt><dd>{verdict.success.sigma.toFixed(4)}</dd></div>
                   <div><dt>z of the success</dt><dd>{signed(verdict.success.z)}</dd></div>
-                  <div><dt>Outcomes outside 3σ</dt><dd>{verdict.outside} of 16</dd></div>
-                  <div><dt>TVD to ideal, raw then mitigated</dt><dd>{tvd(freqs, IDEAL).toFixed(4)} → {tvd(fixed, IDEAL).toFixed(4)}</dd></div>
+                  <div><dt>Results outside 3σ</dt><dd>{verdict.outside} of 16</dd></div>
+                  <div><dt>Distance to ideal (TVD), before then after correction</dt><dd>{tvd(freqs, IDEAL).toFixed(4)} → {tvd(fixed, IDEAL).toFixed(4)}</dd></div>
                 </dl>
               ) : <p className="qrng-inert"><Eraser size={14} /> Run the example device first.</p>}
               <label className="tomo-switch">
                 <input type="checkbox" checked={mitigated} onChange={(e) => setMitigated(e.target.checked)} disabled={!live} />
-                Mitigate the readout: invert each final qubit&apos;s confusion matrix, then clip to a probability vector
+                Correct the readout: undo each qubit&apos;s known misread rates, then tidy the result back into valid probabilities
               </label>
               <p className="qrng-alpha-note">
-                The example device is a stand-in for a real chip: every gate error is 1.5 times and every readout error
-                1.25 times its calibration, so a run comes out worse than predicted, as real runs usually do. These are
-                generated counts, not a recorded IBM job. Each press of Run draws a new 4,000-shot sample; the first is
-                the one in code steps 5 and 6 when the layout is hub at 7.
+                The example device stands in for a real chip. Every gate error is 1.5 times its calibrated value and
+                every readout error 1.25 times, so a run comes out worse than predicted, as real runs usually do.
+                These counts are generated here. They are not a recorded IBM job. Each press of Run draws a new
+                4,000-shot sample. The first is the one in code steps 5 and 6 when the layout is hub at 7.
               </p>
             </section>
           )}

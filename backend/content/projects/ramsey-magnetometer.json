@@ -26,47 +26,47 @@
   ],
   "steps": [
     {
-      "title": "One spin, one field",
+      "title": "One spin, one field", "done": "code:1",
       "workbench": "code",
       "body": "The NV spin has two levels used here, |0\\rangle and |1\\rangle (the spin states m_s = 0 and m_s = +1). Their gap is 2.87 GHz with no field and grows by h\\gamma B in a field B along the NV axis, with \\gamma = 28.02 GHz/T, which is 0.02802 MHz per µT. The microwave pulses are tuned to the zero-field gap, so only the shift \\gamma B is left to turn into phase. The Ramsey sequence has three parts. A \\pi/2 pulse puts the spin into an equal superposition. During a wait \\tau the two parts gain a relative phase \\varphi = 2\\pi\\gamma B\\tau. A second \\pi/2 pulse, turned back (rotating the other way), maps that phase onto the populations, and the readout finds |1\\rangle with probability P = (1 - C\\cos\\varphi)/2, where the contrast C is 1 for a perfect spin. With no field the spin returns to |0\\rangle and P = 0. Worked example: B = 10 µT and \\tau = 1 µs give \\varphi = 2\\pi \\times 0.02802 \\times 10 \\times 1 = 1.7605 rad and P = 0.5943, or 0.5566 at contrast 0.6. The cosine repeats, so a field one period 1/(\\gamma\\tau) = 35.69 µT higher gives the same P. Code step 1 writes these two functions."
     },
     {
-      "title": "Bits, not probabilities",
+      "title": "Bits, not probabilities", "done": "code:2",
       "workbench": "code",
       "body": "A readout gives one bit per shot, so P is never seen directly. From N shots with k ones, \\hat p = k/N, and since each shot is a coin with bias p the error bar is \\sqrt{p(1 - p)/N}. This is projection noise: the spin is projected onto |0\\rangle or |1\\rangle on every shot, whatever the instrument. To turn it into a field error, divide by how fast P moves with B: dP/dB = (C/2)\\sin\\varphi \\times 2\\pi\\gamma\\tau, which is 0.08645 per µT in the worked example. So 1,000 shots, with an error bar near 0.0155, measure the field to about 0.18 µT, and 100 times more shots do 10 times better. A one-sigma error bar should cover the truth about 68% of the time; code step 2 checks that over 2,000 seeded runs. The bar uses the estimate \\hat p in place of the unknown p, which is why the coverage comes out near 0.68 rather than exactly."
     },
     {
-      "title": "Why the fringe fades",
+      "title": "Why the fringe fades", "done": "code:3",
       "workbench": "code",
       "body": "In natural diamond about 1.1% of the carbon atoms are carbon 13, whose nuclear spins make a small random field at the NV. It changes slowly, so each run of the sequence sees a different, fixed offset. If that offset is Gaussian with spread \\sigma_B, the phase spreads by \\sigma_\\varphi = 2\\pi\\gamma\\sigma_B\\tau, and averaging \\cos over a Gaussian phase multiplies the fringe by \\exp(-\\sigma_\\varphi^2/2). Writing that as \\exp(-(\\tau/T_2^*)^2) defines the dephasing time T_2^* = \\sqrt{2}/(2\\pi\\gamma\\sigma_B). Worked example: T_2^* = 2 µs, typical for natural diamond, needs \\sigma_B = 4.016 µT, and the contrast at \\tau = T_2^* is 1/e = 0.3679. Code step 3 draws 200,000 fields, averages the spin, and finds the closed form to within 0.001. The physics of the carbon bath is in the lesson Diamond and the Solid State Spins."
     },
     {
-      "title": "Read a fringe in the Lab",
+      "title": "Read a fringe in the Lab", "done": "lab:fit",
       "workbench": "lab",
       "body": "Open the Fringe module. The chart is P against the wait \\tau at a field you set, with the dephased curve dashed and seeded noisy points with error bars on top. Press Measure, then Fit: the Lab searches the fields from 0 to 60 µT for the smallest \\chi^2 and reports the best field with an uncertainty. Lower T_2^* and the fringe flattens after a microsecond or so, and the uncertainty grows, because the late points carry almost no information. Raise the shots and the error bars shrink as 1/\\sqrt{N}."
     },
     {
-      "title": "The best wait",
+      "title": "The best wait", "done": "code:4",
       "workbench": "code",
       "body": "A longer wait makes more phase per tesla, but dephasing removes contrast and each shot costs a fixed dead time t_{\\mathrm{dead}} for optical pumping and readout, time in which the spin gathers no phase. The figure of merit is the sensitivity \\eta = \\delta B \\sqrt{T}, the field error times the square root of the total time T, in T/\\sqrt{Hz}: a sensor with \\eta = 1 nT/\\sqrt{Hz} resolves 1 nT in one second and 0.1 nT in 100 seconds. At the steepest point of the fringe, P = 1/2 and the error bar is 1/(2\\sqrt{N}), which gives \\eta = \\sqrt{\\tau + t_{\\mathrm{dead}}}\\,/\\,(2\\pi\\gamma\\tau C(\\tau)) for a perfect readout. With no dead time, minimising \\tau^{-1/2}\\exp((\\tau/T_2^*)^2) means setting its log derivative -1/(2\\tau) + 2\\tau/T_2^{*2} to zero, which gives \\tau = T_2^*/2 exactly: 1.000 µs and 7.29 nT/\\sqrt{Hz} for T_2^* = 2 µs. With t_{\\mathrm{dead}} = 2 µs the best wait moves to 1.270 µs and \\eta to 12.10 nT/\\sqrt{Hz}: dead time makes each shot expensive, so a longer wait is worth more, and as t_{\\mathrm{dead}} grows the best wait climbs towards T_2^*/\\sqrt{2} = 1.414 µs. The lesson Ramsey Interferometry finds the same waits; its field errors are twice these because it takes a fringe contrast of 0.5. Code step 4 sweeps and plots both. In the Lab, the Wait time module draws the same curve."
     },
     {
-      "title": "Fit an unknown field",
+      "title": "Fit an unknown field", "done": "code:5",
       "workbench": "code",
       "body": "A real measurement scans \\tau and fits. The data are 30 values of \\hat p at waits from 0.1 to 3 µs, 500 shots each, from a field the code hides. For each trial field B on a fine grid, compare the data with the model and add up \\chi^2 = \\sum (\\hat p - P)^2 / \\mathrm{var}, where var = P(1 - P)/N is the binomial variance of the model. The best field has the smallest \\chi^2, and the fields with \\chi^2 within 1 of the minimum form the one-sigma interval. Restrict the grid to B \\ge 0: the fringe depends on \\cos\\varphi, so +B and -B look identical. Code step 5 recovers the field to about 0.1 µT, within one sigma of the truth for the seed given. A good fit has \\chi^2 near the number of points less the one fitted field, 29; the seeded run gives 25.6."
     },
     {
-      "title": "Catch an oscillating field with an echo",
+      "title": "Catch an oscillating field with an echo", "done": "code:6",
       "workbench": "code",
       "body": "A Hahn echo inserts a \\pi pulse at the midpoint of the wait. The pulse swaps |0\\rangle and |1\\rangle, so the phase gained in the second half is subtracted from the first. A steady field therefore cancels, and so does most of the slow carbon bath, which is why the echo coherence T_2 is far longer than T_2^*. This project uses the hardware chapter's model, T_2 = 30 T_2^* = 60 µs for one \\pi pulse with contrast \\exp(-(\\tau/T_2)^3). It is a conservative model: a good natural diamond reaches a few hundred µs. The last \\pi/2 pulse is the same as the first, not turned back, so with no net phase the spin again ends in |0\\rangle and P = (1 - C\\cos\\varphi)/2 still holds. A field b\\sin(2\\pi f t), with t from the first pulse, changes sign at the midpoint when f = 1/\\tau, so both halves add. Integrating gives \\varphi = \\gamma b (1 - 2\\cos x + \\cos 2x)/f with x = \\pi f\\tau, which equals 4\\gamma b\\tau at f = 1/\\tau: 1.3450 rad for b = 1.2 µT and \\tau = 10 µs. The response peaks a little lower, at f = 0.93/\\tau, because it also falls as 1/f. Code step 6 scans f, checks that a steady 10 µT gives no phase, and recovers b from 20,000 shots."
     },
     {
-      "title": "Tune the echo in the Lab",
+      "title": "Tune the echo in the Lab", "done": "lab:echo",
       "workbench": "lab",
       "body": "Open the Echo module. The chart is the echo phase for the amplitude b you set, against the frequency of the AC field, with the peak circled at 0.93/\\tau. Press Tune to the peak, then Measure echo, and the Lab recovers b from 20,000 shots as code step 6 does. Move the frequency and watch the phase fall to zero at 2/\\tau, where the field completes a whole cycle in each half. Lengthen the echo: the peak moves to lower frequencies and grows, so a longer echo is more sensitive but to a narrower band. That is the trade every AC magnetometer makes."
     },
     {
-      "title": "The sensitivity of a real NV",
+      "title": "The sensitivity of a real NV", "done": "code:7",
       "workbench": "code",
       "body": "A real NV is not read in one shot. A green laser pulse makes it fluoresce, slightly less in |1\\rangle than in |0\\rangle, and a microscope collects a few hundredths of a photon per shot. With a_0 and a_1 the mean photons per shot from |0\\rangle and |1\\rangle, the readout is worse than a perfect one by \\sigma_R = \\sqrt{1 + 2(a_0 + a_1)/(a_0 - a_1)^2} (Barry and colleagues, 2020). Typical single-NV numbers, a_0 = 0.030 and a_1 = 0.021 (30% contrast), give \\sigma_R = 35.5, and the sensitivity at the best wait becomes 35.5 \\times 12.10 = 430 nT/\\sqrt{Hz}. N independent NVs read together improve that by \\sqrt{N}, so reaching 1 pT/\\sqrt{Hz} takes about 1.85 \\times 10^{11} NVs. Real ensembles get there with dense NV layers and lose part of the gain to lower contrast and shorter T_2^*, which is why sensitive diamond magnetometers are ensembles while those that image at the nanoscale use one NV. Be honest about the baseline. The \\sqrt{N} gain is the standard quantum limit of independent spins, with no entanglement, and nothing here beats a classical sensor: a SQUID or an atomic vapour magnetometer reaches about 1 fT/\\sqrt{Hz}, a thousand times better than 1 pT/\\sqrt{Hz}. The NV offers room temperature operation and a sensor nanometres from the sample. Code step 7 computes the numbers."
     }

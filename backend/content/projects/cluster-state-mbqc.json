@@ -27,52 +27,52 @@
   ],
   "steps": [
     {
-      "title": "A line of entangled qubits",
+      "title": "A line of entangled qubits", "done": "code:1",
       "workbench": "code",
       "body": "A cluster state is a graph turned into a quantum state: put a qubit in |+\\rangle = (|0\\rangle + |1\\rangle)/\\sqrt{2} on every vertex, then apply a controlled Z (CZ) across every edge. CZ multiplies the amplitude of |11\\rangle by -1 and leaves the rest alone, so the order of the CZs does not matter. On a line of n qubits the result is a sum over all 2^n bit strings with the same size 1/\\sqrt{2^n}, and a minus sign wherever an odd number of neighbouring pairs read 11. Worked example: for n = 3 every amplitude is \\pm 0.3536, and exactly |011\\rangle and |110\\rangle are negative. Raussendorf and Briegel (2001) showed that a large enough cluster of this kind is a universal resource: after it is made, single-qubit measurements alone can run any circuit. Code step 1 builds it, with qubit 0 as the leftmost bit."
     },
     {
-      "title": "What fixes the state",
+      "title": "What fixes the state", "done": "code:2",
       "workbench": "code",
       "body": "A stabilizer of a state is an operator that leaves it unchanged, so its expectation value is +1. For the line cluster the stabilizers are K_a = Z_{a-1} X_a Z_{a+1}: X on qubit a and Z on each neighbour, with the missing neighbour dropped at the two ends. The reason is one identity: CZ turns an X on one qubit into X times Z on the other, so the X_a that stabilizes |+\\rangle on qubit a becomes X_a Z_{a-1} Z_{a+1} after the CZs. The n operators K_a are independent and fix the state completely, which is why a cluster is easy to describe even when its amplitudes are not. By contrast, X or Z on one qubit alone averages to 0: every qubit of the cluster is maximally mixed on its own. Code step 2 checks both for n = 5, and a product of two stabilizers, K_1 K_2 = Z_0 Y_1 Y_2 Z_3, which is a stabilizer too."
     },
     {
-      "title": "Teleport one qubit by measuring its neighbour",
+      "title": "Teleport one qubit by measuring its neighbour", "done": "code:3",
       "workbench": "code",
       "body": "Put an input |\\psi\\rangle = a|0\\rangle + b|1\\rangle on qubit 0 and |+\\rangle on qubit 1, and apply CZ. The state is a|0\\rangle|+\\rangle + b|1\\rangle|-\\rangle. Now measure qubit 0 in the basis |\\pm_\\theta\\rangle = (|0\\rangle \\pm e^{-i\\theta}|1\\rangle)/\\sqrt{2}, and call the outcome m = 0 for + and m = 1 for -. This is the convention used everywhere in this project. Projecting gives (a|+\\rangle + (-1)^m e^{i\\theta} b|-\\rangle)/\\sqrt{2}, which is H Z^m \\mathrm{diag}(1, e^{i\\theta})|\\psi\\rangle. Up to a global phase that is X^m H R_z(\\theta)|\\psi\\rangle on qubit 1, with R_z(\\theta) = \\mathrm{diag}(e^{-i\\theta/2}, e^{i\\theta/2}). So the measurement angle picks the gate, and the random outcome adds a known Pauli X, called the byproduct. Both outcomes have probability 1/2 whatever \\psi is, so the outcome tells you nothing about the input. With the opposite sign in the basis you would get R_z(-\\theta) instead, which is why the convention must be fixed. It is the same convention as the Measurement-Based Computing lesson, whose R_z(\\theta) = \\mathrm{diag}(1, e^{i\\theta}) differs from this one only by a global phase. Code step 3 checks both outcomes for \\theta = 0.7."
     },
     {
-      "title": "A wire that applies a rotation",
+      "title": "A wire that applies a rotation", "done": "code:4",
       "workbench": "code",
       "body": "Chain the step: input on qubit 0, |+\\rangle on qubits 1 to 4, CZ along the line, and measure qubits 0, 1, 2 and 3 in turn at angles \\theta_0 to \\theta_3. Each measurement applies X^{m_k} H R_z(\\theta_k) and passes the qubit one place along, so qubit 4 ends up holding the product of all four. With \\theta_0 = 0 and the identity H R_z(\\theta) H = R_x(\\theta), the four steps give R_x(\\gamma) R_z(\\beta) R_x(\\alpha) when \\theta_1, \\theta_2, \\theta_3 = \\alpha, \\beta, \\gamma. Any one-qubit rotation can be written this way (Euler angles), so a five-qubit wire is a universal one-qubit gate. The byproducts collect into one Pauli on the output, X^x Z^z with x = m_1 \\oplus m_3 and z = m_0 \\oplus m_2, which a final correction undoes. But there is a catch. A byproduct X that arrives before a later R_z flips the sign of that rotation, since R_z(\\theta) X = X R_z(-\\theta). Code step 4 draws the outcomes at random from a seeded generator with \\alpha, \\beta, \\gamma = 0.6, 1.1, -0.8, applies the final correction, and finds the output right in only 3 of 8 runs."
     },
     {
-      "title": "Adapt the angles",
+      "title": "Adapt the angles", "done": "code:5",
       "workbench": "code",
       "body": "The fix is to choose each angle after the earlier outcomes are known. Track the byproduct as it moves along the wire: if the X part of the byproduct reaching qubit k is 1, measure at -\\theta_k instead of \\theta_k, so the flip and the sign change cancel. Working through the rules H X = Z H and R_z X = X R_z(-\\theta) gives: qubit 1 flips on m_0, qubit 2 on m_1, and qubit 3 on m_0 \\oplus m_2. Each sign depends only on outcomes already measured, which is what makes measurement-based computing run forward in time; this dependence is called feed-forward. Code step 5 tries all 16 outcome patterns: each has probability 1/16, and with adaptation every one gives fidelity 1. Without it the worst pattern, 0110, gives 0.1547 and the average over patterns is 0.6458."
     },
     {
-      "title": "Watch the byproducts in the Lab",
+      "title": "Watch the byproducts in the Lab", "done": "lab:broken",
       "workbench": "lab",
       "body": "Open the Wire module. The five qubits are drawn as a line, with the input on the left. Set \\alpha, \\beta and \\gamma, then press Measure four times (the transport button names the next qubit, q0 to q3). Each press draws a seeded outcome, shows the angle actually used (with a sign flip when the frame demands one), and updates the byproduct X^x Z^z. After the fourth, the Lab compares the corrected output with R_x(\\gamma) R_z(\\beta) R_x(\\alpha) applied to the same input. Switch off Adapt angles and press New run until one of the first three outcomes is 1: at the default angles the fidelity then drops below 1. The Every outcome module lists all 16 patterns side by side."
     },
     {
-      "title": "Two wires and a rung",
+      "title": "Two wires and a rung", "done": "code:6",
       "workbench": "code",
       "body": "A two-qubit gate needs a bond between wires. Take two three-qubit wires, A on qubits 0, 1, 2 and B on qubits 3, 4, 5, and add one CZ, the rung, between the middle qubits 1 and 4. Put inputs on qubits 0 and 3 and measure qubits 0, 3, 1 and 4 at angle 0. Every CZ commutes with every other, so the rung acts between the first and second teleport of each wire, and the outputs on qubits 2 and 5 hold (H \\otimes H)\\, CZ\\, (H \\otimes H) applied to the inputs, up to byproducts. The rung changes those byproducts: CZ turns an X on one wire into X on that wire and Z on the other. With outcomes a_1, b_1 on the first qubits and a_2, b_2 on the middle ones, the byproduct is X^{a_2 \\oplus b_1} Z^{a_1} on A and X^{b_2 \\oplus a_1} Z^{b_1} on B. Code step 6 checks all 16 patterns against the circuit, finds the outputs entangled (the purity of one output is 0.8545, where 1 would mean no entanglement), and shows that without the rung the outputs do not match (fidelity 0.8912 for these inputs)."
     },
     {
-      "title": "Join the wires in the Lab",
+      "title": "Join the wires in the Lab", "done": "lab:norung",
       "workbench": "lab",
       "body": "Open the Two wires module. The drawing is the six-qubit pattern with its rung. Measure the four qubits in order and watch each outcome land in the byproduct of one wire or both. After the last, the Lab shows the fidelity with the circuit H on both, CZ, H on both, and the purity of wire A. Remove the rung: the purity goes to 1, because two wires with nothing between them can only make a product state."
     },
     {
-      "title": "Count the cluster",
+      "title": "Count the cluster", "done": "code:7",
       "workbench": "code",
       "body": "A computation of width w (logical qubits) and depth d (layers) needs a cluster sized to match. In a simple layout, not an optimised one, each layer gives every wire a general rotation (4 measured qubits, from step 5) and a rung block (2 measured qubits, from step 6), and the rungs join wires 0 and 1, 2 and 3 on even layers and 1 and 2, 3 and 4 on odd ones, like bricks. Then the cluster has w(6d + 1) qubits, 6wd bonds along the wires and the rungs on top. Worked example: w = 4 and d = 10 need 4 \\times 61 = 244 qubits and 240 + 15 = 255 bonds. On photonic hardware the qubits are photons, and two photons do not interact directly, so the bonds are made by fusion: a measurement on two photons from different small entangled pieces that, when it succeeds, joins the pieces (Browne and Rudolph, 2005). With only beam splitters and detectors a basic fusion succeeds with probability 1/2, and extra photons can raise it to 3/4. If every failed bond could simply be tried again, 255 bonds would need 255/0.5 = 510 attempts on average. But a fusion measures its photons, so a failure destroys them, and photons cannot wait in a memory while the rest is rebuilt. Code step 7 counts the resources and then asks the better question of the next step."
     },
     {
-      "title": "Loss and the percolation threshold",
+      "title": "Loss and the percolation threshold", "done": "lab:sweep",
       "workbench": "lab",
       "body": "Suppose instead that every bond is attempted once and failures are simply missing. A bond exists when both of its photons arrive, each with probability \\eta (the survival probability, 1 minus the loss), and the fusion succeeds with probability p_f, so the bond probability is p_b = p_f \\eta^2. The question is now one of percolation: on a large grid where each bond is present with probability p_b, is there a connected cluster that runs from one side to the other? For the square grid there is a sharp threshold at exactly p_b = 1/2. Below it the connected pieces stay finite however large the grid; above it a spanning cluster appears with probability close to 1 as the grid grows. Kieling, Rudolph and Eisert (2007) showed that above the threshold the spanning cluster can be turned into a usable cluster for computing, so a machine does not need every bond, only enough of them. Worked example: basic fusion with no loss gives p_b = 0.5, exactly at the threshold; with 5% loss, p_b = 0.5 \\times 0.95^2 = 0.4512, below it; boosted fusion at 3/4 with 5% loss gives 0.6769, above it; but with 20% loss it drops to 0.48, below again. Open the Fusion lattice module, set the fusion success and photon survival, draw grids, and run the sweep over three grid sizes: below 1/2 the spanning fraction falls as the grid grows, above it it rises. This is a model. It ignores loss of the photons that stay in the cluster, Pauli errors, and the way a failed fusion disturbs its neighbours, and real designs use three-dimensional lattices (the simple cubic bond threshold is about 0.249) and larger resource states. Fusion-based designs (Bartolucci et al., Nature Communications 2023, arXiv 2101.09310) go further and treat failed fusions as erasures inside the error correction; their ballistic scheme tolerates a 10.4% chance of photon loss in each fusion. No photonic machine has yet run a large fault-tolerant computation this way."
     }

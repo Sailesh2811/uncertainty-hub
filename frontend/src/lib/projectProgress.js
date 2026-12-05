@@ -120,16 +120,29 @@ export function parseStepIds(ids = []) {
  *
  * `codeFraction` and `labFraction` are 0 to 1. With no lab (`hasLab` false) a
  * lab step counts as reading.
+ *
+ * A brief that has been gone through says exactly what finishes a step, and
+ * that wins over the even spread: `"done": "code:3"` is the third code check
+ * passing (`codePassed`), `"done": "lab:fault-run"` is a milestone the bench
+ * reported (`labTasks`, components/projects/labTasks.js).
  */
-export function autoDoneSteps(steps, { codeFraction = 0, labFraction = 0, hasLab = true } = {}) {
+export function autoDoneSteps(steps, {
+  codeFraction = 0, labFraction = 0, hasLab = true, codePassed = [], labTasks = new Set(),
+} = {}) {
+  const exact = steps.map((s) => /^(code|lab):(.+)$/.exec(s.done || ''))
   const kind = steps.map((s) => (
     s.workbench === 'code' ? 'code' : s.workbench === 'lab' && hasLab ? 'lab' : 'read'
   ))
   const done = steps.map(() => false)
   for (const [k, fraction] of [['code', codeFraction], ['lab', labFraction]]) {
-    const at = kind.flatMap((x, i) => (x === k ? [i] : []))
+    const at = kind.flatMap((x, i) => (x === k && !exact[i] ? [i] : []))
     at.forEach((i, j) => { done[i] = fraction + 1e-9 >= (j + 1) / at.length })
   }
+  exact.forEach((m, i) => {
+    if (!m) return
+    done[i] = m[1] === 'code' ? Boolean(codePassed[Number(m[2]) - 1]) : labTasks.has(m[2])
+    if (kind[i] === 'read') kind[i] = m[1]
+  })
   const handsOn = kind.flatMap((x, i) => (x === 'read' ? [] : [i]))
   if (!handsOn.length) return done
   kind.forEach((x, i) => {

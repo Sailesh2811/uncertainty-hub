@@ -11,6 +11,7 @@ import {
   idealP1, rollDice, shotsForBits, makeQrngCircuit, fmtP,
 } from '../../lib/quantum/qrng.js'
 import { railKeyDown } from './labRail.js'
+import { useLabTasks } from './labTasks.js'
 
 // Interactive instrument for the Quantum Random Number Generator project.
 //
@@ -119,6 +120,14 @@ export default function QRNGLab() {
   const calibrated = thetaDeg === FAIR_DEG
   const physical = source === 'quantum'
   const animating = run ? revealed < run.shots.length : false
+
+  // What the guide's lab steps wait for (the brief's "done": "lab:...").
+  const finishedRun = Boolean(run) && !animating
+  useLabTasks({
+    ran: finishedRun,
+    'fault-run': finishedRun && physical && (!calibrated || relax > 0),
+    attack: asked,
+  })
 
   const reset = useCallback(() => {
     cancelAnimationFrame(frame.current)
@@ -274,6 +283,9 @@ export default function QRNGLab() {
   }
 
   const maxCount = live ? Math.max(1, ...Object.values(live.counts)) : 1
+  // The tallest bar stops short of the top, so its count fits above it.
+  const chartTop = maxCount * 1.2
+  const showCounts = outcomes <= 8
   const expected = live && live.reachable ? visible.length / live.reachable : 0
   const p1 = idealP1(theta)
 
@@ -303,7 +315,7 @@ export default function QRNGLab() {
 
   const stageState = useMemo(() => ({
     source: { done: true, note: SOURCES.find(s => s.id === source)?.label },
-    hardware: { done: activeCount > 0, note: `${activeCount}/${n} wired` },
+    hardware: { done: activeCount > 0, note: `${activeCount}/${n} gates on` },
     attack: { done: asked, note: attack ? `${attack.matched}/${attack.of} guessed` : null },
     extractor: { done: !!result?.bits.length, note: EXTRACTORS.find(x => x.id === extractorId)?.label },
     certify: { done: !!grade && grade.tone !== 'fail', note: grade?.label },
@@ -318,20 +330,20 @@ export default function QRNGLab() {
   const coach = useMemo(() => {
     if (!activeCount) {
       return {
-        text: 'Every wire has its gate switched off, so the register reads 0 on every shot. Switch at least one gate back on.',
+        text: 'Every gate is switched off, so every qubit reads 0 on every shot. Switch at least one gate back on.',
         jump: 'hardware',
       }
     }
     if (!run) {
       return {
-        text: `Press Run to measure the register ${shots.toLocaleString()} times. The display fills as the shots arrive.`
+        text: `Press Run to measure the qubits ${shots.toLocaleString()} times. Each measurement is one shot.`
           + (forecastShots ? ` With this setup, GOLD needs about ${forecastShots.toLocaleString()} shots.` : ''),
       }
     }
     if (animating) return null
     if (result && !result.bits.length) {
       return {
-        text: 'The extractor kept no bits. This stream does not carry enough measured randomness to support even one output bit. Take more shots, or fix the hardware first.',
+        text: 'The extractor kept no bits. These bits are too predictable to give even one good output bit. Take more shots, or fix the hardware first.',
         jump: 'extractor',
       }
     }
@@ -339,8 +351,8 @@ export default function QRNGLab() {
 
     if (coverage < 1) {
       return {
-        text: `${n - activeCount} of ${n} wires have no gate, so they add a constant 0 to every number. The grade cannot go above BRONZE until every wire has a gate.`,
-        cta: { label: 'Wire every qubit', do: 'wire-all' },
+        text: `${n - activeCount} of ${n} qubits have no gate, so they always read 0. The grade cannot go above BRONZE until every qubit has a gate.`,
+        cta: { label: 'Switch every gate on', do: 'wire-all' },
         jump: 'hardware',
       }
     }
@@ -348,14 +360,14 @@ export default function QRNGLab() {
     const failed = id => report.failures.some(t => t.id === id)
     if (physical && !calibrated && (failed('entropy') || failed('monobit') || failed('uniform'))) {
       return {
-        text: `The rotation is set to ${thetaDeg}°, not 90°. Each wire reads 1 with probability ${p1.toFixed(3)} instead of 0.5. This is a calibration error, and you can fix it.`,
-        cta: { label: 'Recalibrate to 90°', do: 'recalibrate' },
+        text: `The gate angle is ${thetaDeg}°, not 90°. Each qubit reads 1 with probability ${p1.toFixed(3)} instead of 0.5. This fault is in the gate, so you can fix it.`,
+        cta: { label: 'Set the angle to 90°', do: 'recalibrate' },
         jump: 'hardware',
       }
     }
     if (relax > 0 && extractorId === 'none' && report.failures.length) {
       return {
-        text: `The detector reads ${(relax * 100).toFixed(0)}% of true ones as zeros. This happens after measurement, so calibrating the gate cannot fix it. Use an extractor to remove the bias.`,
+        text: `The detector reads ${(relax * 100).toFixed(0)}% of the true 1s as 0. This happens after the measurement, so changing the gate cannot fix it. Use an extractor to remove the bias.`,
         cta: { label: 'Try Von Neumann', do: 'von-neumann' },
         jump: 'extractor',
       }
@@ -363,7 +375,7 @@ export default function QRNGLab() {
     if (report.failures.length) {
       const names = report.failures.map(t => t.label.split(' (')[0])
       return {
-        text: `${report.failures.length} test${report.failures.length > 1 ? 's' : ''} failing: ${names.join(', ')}. Open Certify to see what each test measured. Then change one setting and run again.`,
+        text: `${report.failures.length} test${report.failures.length > 1 ? 's' : ''} failed: ${names.join(', ')}. Open Certify to see what each test found. Then change one setting and run again.`,
         jump: 'certify',
       }
     }
@@ -375,39 +387,39 @@ export default function QRNGLab() {
       const need = Math.ceil((visible.length * GOLD_BITS) / report.n / SHOT_STEP) * SHOT_STEP
       if (need <= SHOT_MAX) {
         return {
-          text: `Every test passes, but only on ${report.n.toLocaleString()} certified bits. GOLD needs ${GOLD_BITS.toLocaleString()}. A small sample can pass by luck, so the grade asks for more data.`,
+          text: `Every test passes, but only on ${report.n.toLocaleString()} output bits. GOLD needs ${GOLD_BITS.toLocaleString()}. A small sample can pass by luck, so the grade asks for more.`,
           cta: { label: `Set ${need.toLocaleString()} shots`, do: 'set-shots', value: need },
         }
       }
       if (n < MAX_QUBITS) {
         return {
-          text: `Every test passes, but ${report.n.toLocaleString()} certified bits is short of the ${GOLD_BITS.toLocaleString()} GOLD needs, and shots are already at the maximum. More qubits give more bits per shot.`,
+          text: `Every test passes, but ${report.n.toLocaleString()} output bits is short of the ${GOLD_BITS.toLocaleString()} GOLD needs, and shots are already at the maximum. More qubits give more bits per shot.`,
           cta: { label: 'Add a qubit', do: 'add-qubit' },
           jump: 'hardware',
         }
       }
       return {
-        text: `Every test passes, but this extractor discards more bits than ${MAX_QUBITS} qubits at ${SHOT_MAX.toLocaleString()} shots can replace. Real QRNGs have the same trade: their certified output rate is far below their raw rate.`,
+        text: `Every test passes, but this extractor throws away more bits than ${MAX_QUBITS} qubits at ${SHOT_MAX.toLocaleString()} shots can supply. Real generators pay the same price: they give out far fewer bits than they measure.`,
         jump: 'extractor',
       }
     }
 
     if (!asked) {
       return {
-        text: 'Certified. Now test what the grade means: let someone who knows how this box was built write down its next eight outputs before you run it.',
+        text: 'GOLD. Now test what the grade is worth: let someone who knows how this box was built write down its next eight numbers before you run it.',
         cta: { label: 'Reveal the prediction', do: 'reveal' },
         jump: 'attack',
       }
     }
     if (attack && attack.matched === attack.of) {
       return {
-        text: 'This box passed certification, and the attacker still predicted its output before it ran. No statistical test can detect this. That is why device-independent certification exists.',
+        text: 'This box passed every test, and the attacker still wrote down its numbers before it ran. No test of the bits can catch this. Catching it takes a Bell test, which is the next project.',
         jump: 'attack',
       }
     }
     if (physical) {
       return {
-        text: 'A certified quantum generator, and the attacker had nothing to predict. Now load the vendor’s box and see it earn the same grade.',
+        text: 'A quantum generator at GOLD, and the attacker had nothing to predict. Now load the vendor’s box and see it earn the same grade.',
         cta: { label: 'Load the vendor’s box', do: 'load-fake' },
         jump: 'source',
       }
@@ -453,7 +465,7 @@ export default function QRNGLab() {
       <div className="qrng-console">
         <header className="qrng-console-head">
           <span className="qrng-console-name">
-            <Cpu size={14} /> QRNG bench unit
+            <Cpu size={14} /> Random number generator
           </span>
           <span className="qrng-lamps">
             <span className={`qrng-lamp is-${physical ? 'ok' : 'warn'}`} title={`Source: ${sourceLabel}`}>
@@ -474,17 +486,17 @@ export default function QRNGLab() {
         <p className="qrng-mission">
           <Target size={14} />
           <span>
-            <strong>Goal:</strong> reach <strong>GOLD</strong>, meaning every test passes on at
-            least {GOLD_BITS.toLocaleString()} certified bits with every wire in use. Then find out
+            <strong>Goal:</strong> reach <strong>GOLD</strong>. That means every test passes on at
+            least {GOLD_BITS.toLocaleString()} output bits, with every qubit in use. Then find out
             why passing every test still does not prove the bits are random.
           </span>
         </p>
 
         <div className="qrng-screen">
           <div className="qrng-readout">
-            <span className="qrng-screen-label">Last output</span>
+            <span className="qrng-screen-label">Last number</span>
             <span className="qrng-readout-value">{latest ? bitsToValue(latest) : '--'}</span>
-            <span className="qrng-readout-bits" aria-label="Bits of the last output">
+            <span className="qrng-readout-bits" aria-label="Bits of the last number">
               {hadamards.map((h, i) => (
                 <span
                   key={i}
@@ -504,10 +516,10 @@ export default function QRNGLab() {
 
           <div className="qrng-histogram">
             <div className="qrng-hist-head">
-              <span className="qrng-screen-label">Counts per value (0 to {outcomes - 1})</span>
-              {live && (
-                <span className="qrng-hist-chi">
-                  χ² p = {fmtP(live.chi.p)}
+              <span className="qrng-screen-label">How often each number came up</span>
+              {expected > 0 && (
+                <span className="qrng-hist-key">
+                  even split: {expected >= 10 ? Math.round(expected).toLocaleString() : expected.toFixed(1)} each
                 </span>
               )}
             </div>
@@ -515,7 +527,7 @@ export default function QRNGLab() {
               {expected > 0 && (
                 <div
                   className="qrng-hist-expected"
-                  style={{ bottom: `calc(17px + (100% - 17px) * ${Math.min(1, expected / maxCount)})` }}
+                  style={{ bottom: `calc(17px + (100% - 17px) * ${Math.min(1, expected / chartTop)})` }}
                   title={`Even split: ${expected.toFixed(1)} shots per value`}
                 />
               )}
@@ -524,7 +536,8 @@ export default function QRNGLab() {
                 return (
                   <div key={v} className={`qrng-bar-col${c === 0 ? ' is-empty' : ''}`} title={`${v}: ${c} shots`}>
                     <div className="qrng-bar-track">
-                      <div className="qrng-bar-fill" style={{ height: `${(c / maxCount) * 100}%` }} />
+                      {showCounts && c > 0 && <span className="qrng-bar-count">{c.toLocaleString()}</span>}
+                      <div className="qrng-bar-fill" style={{ height: `${(c / chartTop) * 100}%` }} />
                     </div>
                     <span className="qrng-bar-label">{v}</span>
                   </div>
@@ -533,14 +546,14 @@ export default function QRNGLab() {
             </div>
             <span className="qrng-screen-hint">
               {live
-                ? 'Dashed line: an even split. Early in a run the bars wander away from it. That is sampling noise, not bias.'
-                : 'Run the generator to fill this chart.'}
+                ? 'A fair generator keeps every bar close to the dashed line. Small gaps are chance, and they shrink as you take more shots.'
+                : 'Press Run to fill this chart.'}
             </span>
           </div>
 
           {visible.length > 0 && (
             <div className="qrng-stream">
-              <span className="qrng-screen-label">Recent outputs</span>
+              <span className="qrng-screen-label">Latest numbers</span>
               <div className="qrng-stream-values">
                 {visible.slice(-16).reverse().map((bits, idx) => (
                   <span key={idx} className="qrng-chip">{bitsToValue(bits)}</span>
@@ -554,7 +567,7 @@ export default function QRNGLab() {
         <div className="qrng-transport">
           <label className="qrng-shots">
             <span>
-              Shots <strong>{shots.toLocaleString()}</strong>
+              Shots (measurements) <strong>{shots.toLocaleString()}</strong>
               <span className="qrng-shots-sub"> · {(shots * activeCount).toLocaleString()} raw bits</span>
             </span>
             <input
@@ -623,7 +636,7 @@ export default function QRNGLab() {
                 className={`qrng-rail-step${state.done ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
                 onClick={() => setStage(st.id)}
                 disabled={!reachable}
-                title={reachable ? `${i + 1}. ${st.label}` : `${st.label} opens once there are certified bits`}
+                title={reachable ? `${i + 1}. ${st.label}` : `${st.label} opens after a run`}
               >
                 <span className="qrng-rail-num">{state.done ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
                 <span className="qrng-rail-label">{st.label}</span>
@@ -638,8 +651,8 @@ export default function QRNGLab() {
           {stage === 'source' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title">Entropy source</span>
-                <span className="qrng-stage-note">What produces the bits? Pick one.</span>
+                <span className="qrng-register-title">Source of the bits</span>
+                <span className="qrng-stage-note">What makes the bits? Pick one.</span>
               </header>
               <div className="qrng-source-grid">
                 {SOURCES.map(s => (
@@ -661,7 +674,7 @@ export default function QRNGLab() {
               </div>
 
               <div className="qrng-presets">
-                <span className="qrng-stream-label">Or load a ready-made device</span>
+                <span className="qrng-stream-label">Or load a ready-made setup</span>
                 <div className="qrng-preset-row">
                   {DEVICE_PRESETS.map(p => (
                     <button
@@ -683,7 +696,7 @@ export default function QRNGLab() {
           {stage === 'hardware' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
-                <span className="qrng-register-title">Register and hardware</span>
+                <span className="qrng-register-title">Qubits and hardware</span>
                 <div className="qrng-qubit-stepper">
                   <button
                     type="button"
@@ -705,7 +718,7 @@ export default function QRNGLab() {
                 </div>
               </header>
               <p className="qrng-stage-lead">
-                Click a gate to switch it on or off. A wire with no gate stays in |0⟩ and always reads 0.
+                Click a gate to switch it on or off. A qubit with no gate stays in |0⟩ and always reads 0.
               </p>
 
               {hadamards.map((h, i) => (
@@ -717,7 +730,7 @@ export default function QRNGLab() {
                     className={`qrng-gate${h ? ' is-on' : ''}${h && !calibrated ? ' is-warn' : ''}`}
                     onClick={() => rebuild(() => setHadamards(p => p.map((v, idx) => (idx === i ? !v : v))))}
                     aria-pressed={h}
-                    title={h ? (calibrated ? 'Hadamard: a fair coin' : `RY(${thetaDeg}°): miscalibrated`) : 'No gate: this wire stays |0⟩'}
+                    title={h ? (calibrated ? 'Hadamard: a fair coin' : `RY(${thetaDeg}°): the angle is off`) : 'No gate: this qubit stays |0⟩'}
                   >
                     {h ? (calibrated ? 'H' : 'RY') : '·'}
                   </button>
@@ -738,16 +751,16 @@ export default function QRNGLab() {
                 <div className="qrng-fault-grid">
                   <label className="qrng-shots">
                     <span className={calibrated ? undefined : 'qrng-bias-hot'}>
-                      <SlidersHorizontal size={13} /> Rotation calibration: <strong>{thetaDeg}°</strong>
-                      {calibrated ? ' (a perfect H)' : ' (drifted)'}
+                      <SlidersHorizontal size={13} /> Gate angle: <strong>{thetaDeg}°</strong>
+                      {calibrated ? ' (a perfect H)' : ' (off target)'}
                     </span>
                     <input
                       type="range" min={DEG_MIN} max={DEG_MAX} step={1} value={thetaDeg}
-                      aria-valuetext={`${thetaDeg} degrees${calibrated ? ', a perfect H' : ', drifted'}`}
+                      aria-valuetext={`${thetaDeg} degrees${calibrated ? ', a perfect H' : ', off target'}`}
                       onChange={e => rebuild(() => setThetaDeg(Number(e.target.value)))}
                     />
                     <span className="qrng-fault-hint">
-                      A calibration error. You <strong>can</strong> fix it by setting 90°.
+                      A fault in the gate. You <strong>can</strong> fix it: set the angle to 90°.
                       {!calibrated && (
                         <>
                           {' '}
@@ -756,7 +769,7 @@ export default function QRNGLab() {
                             className="qrng-inline-fix"
                             onClick={() => rebuild(() => setThetaDeg(FAIR_DEG))}
                           >
-                            Snap back to 90°
+                            Set back to 90°
                           </button>
                         </>
                       )}
@@ -764,7 +777,7 @@ export default function QRNGLab() {
                   </label>
                   <label className="qrng-shots">
                     <span className={relax > 0 ? 'qrng-bias-hot' : undefined}>
-                      <Gauge size={13} /> Detector relaxation: <strong>{(relax * 100).toFixed(0)}%</strong>
+                      <Gauge size={13} /> Detector error: <strong>{(relax * 100).toFixed(0)}%</strong>
                       {relax > 0 && ' (a true 1 can read as 0)'}
                     </span>
                     <input
@@ -773,8 +786,8 @@ export default function QRNGLab() {
                       onChange={e => rebuild(() => setRelax(Number(e.target.value)))}
                     />
                     <span className="qrng-fault-hint">
-                      A readout fault. You <strong>cannot</strong> fix it by calibrating, because it
-                      happens after measurement. The Extractor module handles it.
+                      A fault in the detector. You <strong>cannot</strong> fix it at the gate, because it
+                      happens after the measurement. The Extractor tab deals with it.
                       {relax > 0 && (
                         <>
                           {' '}
@@ -792,7 +805,7 @@ export default function QRNGLab() {
                 </div>
               ) : (
                 <p className="qrng-inert">
-                  <AlertTriangle size={14} /> This source is software, so calibration and detector
+                  <AlertTriangle size={14} /> This source is software, so gate and detector
                   faults do nothing to it. That is a clue about what it really is.
                 </p>
               )}
@@ -813,7 +826,7 @@ export default function QRNGLab() {
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">The attacker</span>
                 <span className="qrng-stage-note">
-                  Someone who knows how your box was built writes down its next {PREDICT_COUNT} outputs
+                  Someone who knows how your box was built writes down its next {PREDICT_COUNT} numbers
                   before you press Run.
                 </span>
               </header>
@@ -839,10 +852,10 @@ export default function QRNGLab() {
 
               {asked && !guess && (
                 <p className="qrng-attack-verdict is-safe">
-                  <ShieldCheck size={15} /> <strong>No prediction possible.</strong> A quantum
-                  measurement result does not exist before the measurement. There is no seed to
-                  steal and no recording to copy. Of the three sources, only this one has that
-                  property, and no statistical test can check for it.
+                  <ShieldCheck size={15} /> <strong>No prediction possible.</strong> The result of a
+                  quantum measurement does not exist before the measurement. There is no seed to
+                  steal and no recording to copy. Only this source is like that, and no test of
+                  the bits can show it.
                 </p>
               )}
 
@@ -857,7 +870,7 @@ export default function QRNGLab() {
                   <AlertTriangle size={15} />{' '}
                   <strong>{attack.matched} of {attack.of} predicted correctly.</strong>{' '}
                   {attack.matched === attack.of
-                    ? 'This generator can pass every test and still be fully predictable to anyone who knows how it was built. A statistical test checks what the stream looks like. It cannot check whether someone else already has a copy.'
+                    ? 'This generator can pass every test, and anyone who knows how it was built can still predict it. A test checks what the bits look like. It cannot check whether someone else already has a copy.'
                     : 'Not a clean match. Take a fresh run and look again.'}
                 </p>
               )}
@@ -869,7 +882,7 @@ export default function QRNGLab() {
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">Randomness extractor</span>
                 <span className="qrng-stage-note">
-                  An extractor removes bias by throwing bits away. You trade output rate for quality.
+                  An extractor removes bias by throwing some bits away. You get fewer bits, but fairer ones.
                 </span>
               </header>
               <div className="qrng-source-grid">
@@ -892,34 +905,34 @@ export default function QRNGLab() {
                   <div className="qrng-pipe-stage">
                     <span className="qrng-pipe-value">{result.raw.length.toLocaleString()}</span>
                     <span className="qrng-pipe-label">raw bits</span>
-                    <span className="qrng-pipe-sub">H∞ = {result.rawEntropy.toFixed(3)}</span>
+                    <span className="qrng-pipe-sub">randomness per bit {result.rawEntropy.toFixed(3)}</span>
                   </div>
                   <span className="qrng-pipe-arrow" aria-hidden="true">→</span>
                   <div className="qrng-pipe-stage is-out">
                     <span className="qrng-pipe-value">{result.bits.length.toLocaleString()}</span>
-                    <span className="qrng-pipe-label">certified bits</span>
+                    <span className="qrng-pipe-label">output bits</span>
                     <span className="qrng-pipe-sub">
                       {(result.throughput * 100).toFixed(1)}% kept
-                      {report && <> · H∞ = {report.hMin.toFixed(3)}</>}
+                      {report && <> · randomness per bit {report.hMin.toFixed(3)}</>}
                     </span>
                   </div>
                 </div>
               )}
               {result && (
                 <p className="qrng-fault-hint">
-                  H∞ is min-entropy: the worst-case randomness per bit. 1.000 is a perfect coin.
+                  Randomness per bit is the min-entropy: how random each bit is in the worst case. 1.000 is a perfect coin.
                 </p>
               )}
               {result && !result.bits.length && (
                 <p className="qrng-inert">
-                  <AlertTriangle size={14} /> The extractor kept no bits. This stream does not carry
-                  enough measured randomness to support one output bit. Take more shots, or fix
+                  <AlertTriangle size={14} /> The extractor kept no bits. These bits are too
+                  predictable to give even one good output bit. Take more shots, or fix
                   the hardware.
                 </p>
               )}
               {!result && (
                 <p className="qrng-stage-empty">
-                  Press Run above. The bit counts before and after extraction appear here.
+                  Press Run above. You will see how many bits go in and how many come out.
                 </p>
               )}
             </section>
@@ -930,7 +943,7 @@ export default function QRNGLab() {
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">Certification</span>
                 <span className="qrng-stage-note">
-                  The NIST tests real generators must pass, reported as p-values.
+                  The standard tests a real generator must pass. A p-value below {ALPHA} is a fail.
                 </span>
               </header>
 
@@ -950,25 +963,25 @@ export default function QRNGLab() {
                     <div className="qrng-metric">
                       <span className="qrng-metric-icon"><Activity size={15} /></span>
                       <span className="qrng-metric-value">{report.hMin.toFixed(4)}</span>
-                      <span className="qrng-metric-label">min-entropy per bit</span>
+                      <span className="qrng-metric-label">randomness per bit</span>
                       <span className="qrng-metric-sub">1.0000 is perfect</span>
                     </div>
                     <div className="qrng-metric">
                       <span className="qrng-metric-icon"><Gauge size={15} /></span>
                       <span className="qrng-metric-value">{(report.mono.fraction * 100).toFixed(2)}%</span>
-                      <span className="qrng-metric-label">ones</span>
+                      <span className="qrng-metric-label">share of 1s</span>
                       <span className="qrng-metric-sub">p = {fmtP(report.mono.p)}</span>
                     </div>
                     <div className="qrng-metric">
                       <span className="qrng-metric-icon"><BarChart3 size={15} /></span>
                       <span className="qrng-metric-value">{report.chi.reduced.toFixed(3)}</span>
-                      <span className="qrng-metric-label">reduced χ²</span>
-                      <span className="qrng-metric-sub">p = {fmtP(report.chi.p)}</span>
+                      <span className="qrng-metric-label">evenness (χ²)</span>
+                      <span className="qrng-metric-sub">near 1 is even · p = {fmtP(report.chi.p)}</span>
                     </div>
                     <div className="qrng-metric">
                       <span className="qrng-metric-icon"><Target size={15} /></span>
                       <span className="qrng-metric-value">{report.n.toLocaleString()}</span>
-                      <span className="qrng-metric-label">certified bits</span>
+                      <span className="qrng-metric-label">output bits</span>
                       <span className="qrng-metric-sub">GOLD needs {GOLD_BITS.toLocaleString()}</span>
                     </div>
                   </div>
@@ -987,20 +1000,20 @@ export default function QRNGLab() {
 
                   {coverage < 1 && (
                     <p className="qrng-inert">
-                      <AlertTriangle size={14} /> {n - activeCount} of {n} wires have no gate, so they
-                      add a constant 0 to every number. The grade cannot go above BRONZE until every
-                      wire has a gate.
+                      <AlertTriangle size={14} /> {n - activeCount} of {n} qubits have no gate, so they
+                      always read 0. The grade cannot go above BRONZE until every
+                      qubit has a gate.
                     </p>
                   )}
                   <p className="qrng-alpha-note">
-                    A test fails when p &lt; {ALPHA}. A perfect generator still fails any single test
-                    about 1 time in 100 by chance. That is why real test suites run many tests and
-                    look at the pattern of failures.
+                    The p-value is the chance that a fair generator would look at least this
+                    uneven. A test fails when p &lt; {ALPHA}, so even a perfect generator fails a test
+                    about 1 time in 100. If one test fails once, run again before you blame the device.
                   </p>
                 </div>
               ) : (
                 <p className="qrng-stage-empty">
-                  Nothing to certify yet. Press Run above and the full test report appears here.
+                  Nothing to test yet. Press Run above and the test report appears here.
                 </p>
               )}
             </section>
@@ -1010,17 +1023,17 @@ export default function QRNGLab() {
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">Use the bits</span>
-                <span className="qrng-stage-note">Good bits can still be misused. This is where it usually happens.</span>
+                <span className="qrng-stage-note">Good bits can still be used badly. Here is the most common mistake.</span>
               </header>
 
               {!result?.bits.length && (
-                <p className="qrng-stage-empty">No certified bits yet. Press Run above.</p>
+                <p className="qrng-stage-empty">No output bits yet. Press Run above.</p>
               )}
 
               {result?.bits.length > 0 && (
                 <div className="qrng-key">
                   <span className="qrng-stream-label"><KeyRound size={13} /> 128-bit key</span>
-                  <code className="qrng-key-value">{hexKey || 'not enough certified bits'}</code>
+                  <code className="qrng-key-value">{hexKey || 'not enough output bits'}</code>
                   {hexKey && (
                     <button type="button" className="qrng-btn-ghost" onClick={copyKey}>
                       {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copied' : 'Copy'}
@@ -1077,7 +1090,7 @@ export default function QRNGLab() {
                             : <>Values of 6 or more are thrown away and drawn again:{' '}
                               {dice.discarded.toLocaleString()} of {dice.consumed.toLocaleString()} draws
                               discarded. Every face is equally likely (p = {fmtP(fair.p)}). Correct
-                              random-in-a-range code always has this retry step.</>}
+                              code for a random number in a range always has this retry step.</>}
                         </p>
                       </>
                     )

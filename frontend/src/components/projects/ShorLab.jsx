@@ -10,6 +10,7 @@ import {
   circuitCost, ladder, expectedAttempts, TARGETS,
 } from '../../lib/quantum/shor.js'
 import { railKeyDown } from './labRail.js'
+import { useLabTasks } from './labTasks.js'
 
 // Interactive instrument for the Shor factoring project (intermediate).
 //
@@ -47,9 +48,9 @@ const LOOP_CAP = 40
 const pct = (v, d = 0) => (v == null ? '--' : `${(v * 100).toFixed(d)}%`)
 
 const REASONS = {
-  'odd-order': 'the order is odd, so there is no square root of 1 to split',
-  'minus-one': 'a to the power r over 2 is N minus 1, so both gcds come back trivial',
-  trivial: 'both gcds come back trivial',
+  'odd-order': 'the order is odd, so it cannot be halved',
+  'minus-one': 'a to the power r over 2 is N minus 1, so both gcds only give 1 and N',
+  trivial: 'both gcds only give 1 and N',
   'no-order': 'this base has no order mod N',
 }
 
@@ -142,6 +143,7 @@ function OutcomeChart({ probs, n, peaks, last, usable }) {
 
   return (
     <div className="shor-plot">
+      <span className="qrng-screen-label">Chance of each result k on the counting qubits</span>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Counting register outcome distribution">
         <line x1={pad} y1={H - pad} x2={W - 8} y2={H - pad} className="shor-axis" />
         {usable && peaks.map((k) => (
@@ -163,8 +165,8 @@ function OutcomeChart({ probs, n, peaks, last, usable }) {
       </svg>
       <span className="qrng-screen-hint">
         {usable
-          ? <>Dashed lines are where the peaks belong, at multiples of 2<sup>{n}</sup> over r. The bars are the probability of each outcome. The marker is your last shot.</>
-          : <>Pick a base whose order is even and useful, and the peaks appear.</>}
+          ? <>Each bar is the chance of one result. The dashed lines show where the tall bars (peaks) belong: at multiples of 2<sup>{n}</sup> / r. The marker is your last shot.</>
+          : <>Pick a base that can work, and the peaks appear.</>}
       </span>
     </div>
   )
@@ -180,6 +182,7 @@ function OrbitChart({ values, N, r, coprime }) {
 
   return (
     <div className="shor-plot">
+      <span className="qrng-screen-label">The powers of a, mod N. The shaded block is one period.</span>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Powers of the base modulo N">
         {coprime && r > 0 && r <= values.length && (
           <rect x={pad} y={10} width={bw * r} height={H - pad - 10} className="shor-period-band" />
@@ -295,41 +298,50 @@ export default function ShorLab() {
   let coach = null
   if (!coprime) {
     coach = {
-      text: <>The base {a} shares the factor {common} with {N}, so a greatest common divisor already answers the question and no circuit is needed. That shortcut is why the algorithm checks it first, and why it almost never fires for the numbers RSA uses.</>,
-      cta: { label: 'Pick a coprime base', run: () => pick(census[0].base) },
+      text: <>The base {a} shares the factor {common} with {N}. So a greatest common divisor (gcd) already gives the answer, and no circuit is needed. The algorithm checks for this first. For the huge numbers RSA uses it almost never happens.</>,
+      cta: { label: 'Pick a base with no shared factor', run: () => pick(census[0].base) },
       jump: 'target',
     }
   } else if (!usable) {
     coach = {
-      text: <>Base {a} has order {order}, and {REASONS[reduction.reason] || 'it cannot produce factors'}. The quantum part would work perfectly and the classical step would still hand you nothing, so the loop throws this base away and draws another.</>,
+      text: <>Base {a} has order {order}, and {REASONS[reduction.reason] || 'it cannot produce factors'}. The quantum part would work perfectly, and the arithmetic after it would still give you nothing. So the loop throws this base away and draws another.</>,
       cta: { label: 'Pick a base that can work', run: () => pick((census.find((c) => c.ok) || census[0]).base) },
       jump: 'target',
     }
   } else if (!log.length) {
     coach = {
-      text: <>Base {a} has order {order}, which is even and useful. Run one shot: the counting register lands somewhere near a multiple of 2<sup>{n}</sup> over {order}, and continued fractions turn that integer into a candidate period.</>,
+      text: <>Base {a} has order {order}, which is even and useful. Run one shot. The counting qubits give a number near a multiple of 2<sup>{n}</sup> / {order}. A method called continued fractions then turns that number into a guess for the period.</>,
       cta: { label: 'Run one shot', run: () => runShot() },
       jump: 'finding',
     }
   } else if (!found) {
     coach = {
-      text: <>{log.length} shot{log.length === 1 ? '' : 's'} and no factors yet. That is the algorithm working, not failing: this base returns the period about {pct(rate.period)} of the time, so keep shooting or let the loop draw fresh bases for you.</>,
+      text: <>{log.length} shot{log.length === 1 ? '' : 's'} and no factors yet. That is normal, not a fault. This base returns the period about {pct(rate.period)} of the time. Keep shooting, or let the loop draw fresh bases for you.</>,
       cta: { label: 'Run one shot', run: () => runShot() },
       jump: 'finding',
     }
   } else if (p2 === 0) {
     coach = {
-      text: <>You have {N} = {found.factors[0]} × {found.factors[1]} on a device with perfect gates. Now give it real ones: this circuit is {cost.cx.toLocaleString()} two-qubit gates deep, and the interesting part is which half of it the errors damage.</>,
+      text: <>You have {N} = {found.factors[0]} × {found.factors[1]} on a device with perfect gates. Now give it real ones. This circuit has {cost.cx.toLocaleString()} two-qubit gates. Watch which half of it the errors damage.</>,
       cta: { label: 'Set the gate error to 0.1%', run: () => { changeError(0.001); setStage('hardware') } },
       jump: 'hardware',
     }
   } else {
     coach = {
-      text: <>At {(p2 * 100).toFixed(2)}% per two-qubit gate this base returns the period {pct(rate.period)} of the time against {pct(cleanRate.period)} on perfect gates. Errors in the ladder move the work register to another orbit and leave the peaks standing; errors in the inverse QFT are what blur them.</>,
+      text: <>At {(p2 * 100).toFixed(2)}% error per two-qubit gate this base returns the period {pct(rate.period)} of the time. With perfect gates it was {pct(cleanRate.period)}. Errors in the first half (the ladder of multiplications) leave the peaks standing. Errors in the second half (the inverse QFT) are what blur them.</>,
       cta: null,
       jump: 'hardware',
     }
   }
+
+  // What the guide's lab steps wait for (the brief's "done": "lab:...").
+  useLabTasks({
+    bases: a !== 7 || N !== 15,
+    dud: coprime && !usable,
+    shot: log.some((row) => row.k != null),
+    factors: !!found,
+    noisy: p2 > 0 && log.some((row) => row.k != null),
+  })
 
   const stageIdx = STAGES.findIndex((s) => s.id === stage)
   const survive = (gates) => (1 - (p2 * 15) / 16) ** gates
@@ -339,7 +351,7 @@ export default function ShorLab() {
     <div className="qrng-lab shor-lab">
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><KeyRound size={14} /> Order finding bench</span>
+          <span className="qrng-console-name"><KeyRound size={14} /> Factoring by finding a period</span>
           <span className="qrng-lamps">
             <span className={`qrng-lamp is-${usable ? 'ok' : 'warn'}`}>
               <span className="qrng-lamp-dot" /> N = {N}, base {a}
@@ -354,8 +366,9 @@ export default function ShorLab() {
         <p className="qrng-mission">
           <Target size={14} />
           <span>
-            <strong>Goal:</strong> find the period of a power sequence with one quantum measurement,
-            turn it into the factors of {N}, and count what the circuit would cost on a real machine.
+            <strong>Goal:</strong> the powers of a number, taken mod {N}, repeat. The length of the
+            repeat is the period (also called the order, r). Find it with a quantum measurement, turn
+            it into the factors of {N}, and count what the circuit would cost on a real machine.
           </span>
         </p>
 
@@ -452,9 +465,10 @@ export default function ShorLab() {
                 <span className="qrng-register-title">The number and the base</span>
               </header>
               <p className="qrng-alpha-note">
-                Factoring {N} is the same problem as finding the order of a base a, the smallest r
-                with a<sup>r</sup> = 1 mod {N}. Every base below is coprime to {N}, so none of them
-                gives the answer away, and only some of them can finish the job.
+                Pick a number a (the base). Its order is the smallest r with a<sup>r</sup> = 1
+                mod {N}. If you know r, you can usually work out the factors of {N}. None of the
+                bases below shares a factor with {N}, so none gives the answer away. Only some of
+                them can finish the job.
               </p>
               <div className="qrng-control-btns" style={{ flexWrap: 'wrap' }}>
                 <span className="shor-inline-label">N =</span>
@@ -476,7 +490,7 @@ export default function ShorLab() {
                     <span className="shor-base-a">a = {c.base}</span>
                     <span className="shor-base-r">order {c.r}</span>
                     <span className="shor-base-why">
-                      {c.ok ? 'gives factors' : c.reason === 'odd-order' ? 'odd order' : 'square root is N minus 1'}
+                      {c.ok ? 'gives factors' : c.reason === 'odd-order' ? 'odd order' : 'half power is N minus 1'}
                     </span>
                   </button>
                 ))}
@@ -493,7 +507,7 @@ export default function ShorLab() {
                         {order && order % 2 !== 0 && <small> the order is odd</small>}</td>
                     </tr>
                     <tr>
-                      <th>The two gcds</th>
+                      <th>The two gcds to take</th>
                       <td>
                         {reduction.half != null
                           ? <>gcd({reduction.half - 1}, {N}) and gcd({reduction.half + 1}, {N})</>
@@ -501,7 +515,7 @@ export default function ShorLab() {
                       </td>
                     </tr>
                     <tr>
-                      <th>Verdict</th>
+                      <th>Factors</th>
                       <td className={usable ? 'shor-good' : 'shor-bad'}>
                         {usable ? `${reduction.factors[0]} and ${reduction.factors[1]}` : 'no factors from this base'}
                       </td>
@@ -522,9 +536,9 @@ export default function ShorLab() {
                 <span className="qrng-register-title">The circuit and what it returns</span>
               </header>
               <p className="qrng-alpha-note">
-                Counting qubit j controls multiplication by a<sup>2<sup>j</sup></sup> mod {N}, computed
-                first and applied once. A multiplier that came out as 1 is drawn dashed: it is the
-                identity and could be deleted, but only by someone who already knows the order.
+                Counting qubit j switches on one multiplication, by a<sup>2<sup>j</sup></sup> mod {N}.
+                A multiplication by 1 is drawn dashed. It does nothing and could be deleted, but
+                only by someone who already knows the order.
               </p>
               <LadderCircuit N={N} a={a} n={n} rows={allRows} />
 
@@ -533,11 +547,11 @@ export default function ShorLab() {
                   <tbody>
                     <tr><th>Counting qubits</th><td>{n}<small> the textbook asks for {textbookCounting(N)}</small></td></tr>
                     <tr><th>Work qubits</th><td>{m}<small> enough to hold a value below {N}</small></td></tr>
-                    <tr><th>Peaks belong at</th><td>{order ? peaks.slice(0, 5).join(', ') + (peaks.length > 5 ? ' …' : '') : '·'}</td></tr>
-                    <tr><th>One shot returns the order</th><td>{pct(cleanRate ? cleanRate.period : null, 1)}</td></tr>
+                    <tr><th>The peaks belong at k =</th><td>{order ? peaks.slice(0, 5).join(', ') + (peaks.length > 5 ? ' …' : '') : '·'}</td></tr>
+                    <tr><th>One shot gives the order</th><td>{pct(cleanRate ? cleanRate.period : null, 1)}</td></tr>
                     <tr>
                       <th>Shots to the first factors</th>
-                      <td>{loop.attempts.toFixed(1)}<small> averaged over every base, good and bad</small></td>
+                      <td>{loop.attempts.toFixed(1)}<small> on average, over every base, good and bad</small></td>
                     </tr>
                   </tbody>
                 </table>
@@ -553,11 +567,13 @@ export default function ShorLab() {
                   {last && last.k != null && (
                     <>
                       <p className="shor-chain-head">
-                        Measured k = <strong>{last.k}</strong>, so the phase is {last.k} / {2 ** n} = {(last.k / 2 ** n).toFixed(5)}.
+                        Measured k = <strong>{last.k}</strong>, so the fraction is {last.k} / {2 ** n} = {(last.k / 2 ** n).toFixed(5)}.
+                        Continued fractions list the simple fractions closest to it. The bottom
+                        number q of the right one is the period.
                       </p>
                       <table className="lab-facts shor-chain-table">
                         <thead>
-                          <tr><th>fraction</th><th>q</th><th>a<sup>q</sup> mod {N}</th></tr>
+                          <tr><th>Close fraction</th><th>Bottom q</th><th>a<sup>q</sup> mod {N}</th></tr>
                         </thead>
                         <tbody>
                           {last.chain.map((row, i) => (
@@ -571,10 +587,10 @@ export default function ShorLab() {
                       </table>
                       <p className={`qrng-attack-verdict ${last.factors ? 'is-ok' : 'is-warn'}`}>
                         {last.factors
-                          ? `The first denominator with a to the q equal to 1 is ${last.r}, and it gives ${N} = ${last.factors[0]} × ${last.factors[1]}.`
+                          ? `The first q with a to the power q equal to 1 is ${last.r}. That is the period, and it gives ${N} = ${last.factors[0]} × ${last.factors[1]}.`
                           : last.r
                             ? `The period came back as ${last.r}, and ${REASONS[last.reason] || 'it gives no factors'}. Draw another base.`
-                            : 'No denominator passes the check, so this shot carries no period. That is what an outcome away from a peak looks like, and k = 0 does it every time.'}
+                            : 'No q passes the check, so this shot gives no period. This happens when the result is not near a peak. A result of k = 0 does it every time.'}
                       </p>
                     </>
                   )}
@@ -584,7 +600,7 @@ export default function ShorLab() {
               {log.length > 0 && (
                 <div className="qk-log shor-log">
                   <div className="qk-log-row shor-log-row qk-log-head">
-                    <span>base</span><span>outcome k</span><span>period</span><span>result</span>
+                    <span>Base</span><span>Result k</span><span>Period</span><span>Outcome</span>
                   </div>
                   {log.slice(0, 8).map((row) => (
                     <div className="qk-log-row shor-log-row" key={row.id}>
@@ -607,11 +623,12 @@ export default function ShorLab() {
                 <span className="qrng-register-title">What it would cost, and what breaks first</span>
               </header>
               <p className="qrng-alpha-note">
-                Hand a compiler a modular multiplication as a matrix and it synthesises a general
-                unitary, which costs about 4<sup>{m + 1}</sup> over 4 two-qubit gates. That is the
-                honest price of the obvious approach, and it is why nobody would build it this way at
-                scale: an arithmetic circuit made of adders costs a number of gates cubic in the bits
-                instead of exponential.
+                The simple way to build a multiplication is to hand its matrix to a compiler.
+                That costs about 4<sup>{m + 1}</sup> / 4 two-qubit gates each, a number that
+                explodes as the work qubits grow. It is the honest price of the simple way, and
+                nobody would do it at scale. A circuit built from adders, like long
+                multiplication, costs far less: the gate count grows as the cube of the number
+                of bits.
               </p>
 
               <div className="shor-two">
@@ -621,14 +638,14 @@ export default function ShorLab() {
                     <tr>
                       <th>Multipliers to build</th>
                       <td>{cost.multipliers} of {n}
-                        {cost.trivial > 0 && <small> {cost.trivial} are the identity, which only the order reveals</small>}</td>
+                        {cost.trivial > 0 && <small> {cost.trivial} are the identity, which you only know once you know r</small>}</td>
                     </tr>
                     <tr><th>Two-qubit gates each</th><td>{cost.perMultiplier.toLocaleString()}</td></tr>
-                    <tr><th>The ladder</th><td>{cost.ladderCx.toLocaleString()}</td></tr>
+                    <tr><th>The ladder of multiplications</th><td>{cost.ladderCx.toLocaleString()}</td></tr>
                     <tr><th>The inverse QFT</th><td>{cost.qftCx.toLocaleString()}</td></tr>
                     <tr><th>Total</th><td className="shor-bad">{cost.cx.toLocaleString()}</td></tr>
                     <tr>
-                      <th>Without the free identities</th>
+                      <th>If every multiplier is built</th>
                       <td>{circuitCost(N, a, n, { skipTrivial: false }).cx.toLocaleString()}
                         <small> what it costs if you do not already know r</small></td>
                     </tr>
@@ -646,14 +663,14 @@ export default function ShorLab() {
                   </label>
                   <table className="lab-facts">
                     <tbody>
-                      <tr><th>Ladder survives</th><td>{pct(survive(cost.ladderCx), 1)}</td></tr>
-                      <tr><th>Inverse QFT survives</th><td>{pct(survive(cost.qftCx), 1)}</td></tr>
+                      <tr><th>Ladder runs with no error</th><td>{pct(survive(cost.ladderCx), 1)}</td></tr>
+                      <tr><th>Inverse QFT runs with no error</th><td>{pct(survive(cost.qftCx), 1)}</td></tr>
                       <tr>
-                        <th>Mass still on the peaks</th>
-                        <td>{pct(onPeak, 1)}<small> a scrambled work register keeps them</small></td>
+                        <th>Chance still on the peaks</th>
+                        <td>{pct(onPeak, 1)}<small> errors in the ladder do not move them</small></td>
                       </tr>
                       <tr>
-                        <th>One shot returns the order</th>
+                        <th>One shot gives the order</th>
                         <td className={rate && cleanRate && rate.period < cleanRate.period * 0.9 ? 'shor-bad' : 'shor-good'}>
                           {pct(rate ? rate.period : null, 1)}
                           <small> {pct(cleanRate ? cleanRate.period : null, 1)} on perfect gates</small>
@@ -666,21 +683,21 @@ export default function ShorLab() {
 
               <p className="qrng-attack-verdict is-warn">
                 <Cpu size={13} style={{ verticalAlign: '-2px' }} />{' '}
-                The two halves fail differently. An error in the ladder puts the work register into a
-                different orbit, and the transform of a comb does not care where its first tooth sits,
-                so the peaks stay exactly where they were and only shorten if the new orbit is shorter.
-                An error in the inverse QFT acts on the counting register itself, and that is what
-                blurs them. This model treats every error as a total loss, so it reads pessimistically:
-                for 15 with base 7, at 1% per two-qubit gate and eight counting qubits, it leaves 53% of the mass on the
-                peaks, where an Aer noise model measures 66%.
+                The two halves fail in different ways. An error in the ladder moves the work
+                qubits onto a different repeating sequence. The peaks do not depend on where the
+                sequence starts, so they stay where they were. An error in the inverse QFT hits
+                the counting qubits themselves, and that is what blurs the peaks. This model
+                counts every error as a total loss, so it is pessimistic. For 15 with base 7, at
+                1% per two-qubit gate and eight counting qubits, it leaves 53% of the chance on
+                the peaks. An Aer noise model measures 66%.
               </p>
 
               <p className="qrng-empty">
-                RSA keys are products of two
-                primes hundreds of digits long, and the only thing protecting them is that nobody can
-                do this step. Scaling the circuit above is not a matter of patience: a 2048 bit key
-                needs a fault tolerant machine, which is the reason post quantum cryptography is being
-                deployed now rather than later.
+                An RSA key is the product of two primes, each hundreds of digits long. It is safe
+                only because nobody can do this step for a number that large. Waiting longer on
+                today's machines will not get there. A 2048 bit key needs a machine that corrects
+                its own errors (a fault tolerant one). That is why new codes that quantum
+                computers cannot break are being rolled out now.
               </p>
             </section>
           )}

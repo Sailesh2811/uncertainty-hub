@@ -105,7 +105,7 @@ export default function PulseStudio({ budgetMs = 30 }) {
     <div className="qrng-lab ftq-lab">
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Waves size={14} /> Pulse studio</span>
+          <span className="qrng-console-name"><Waves size={14} /> Shaping a fast gate</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> Δ/2π {mhz} MHz, {tg} ns {target === 'x180' ? 'π' : 'π/2'} pulse</span>
             <span className={`qrng-lamp is-${ready ? 'ok' : 'busy'}`} role="status"><span className="qrng-lamp-dot" /> {ready ? 'β sweep ready' : 'Sweeping β'}</span>
@@ -113,7 +113,7 @@ export default function PulseStudio({ budgetMs = 30 }) {
         </header>
         <p className="qrng-mission">
           <Target size={14} />
-          <span><strong>Question:</strong> how much error does the third level cause in a fast single-qubit gate, and how much of it does a DRAG quadrature remove?</span>
+          <span><strong>Question:</strong> a transmon has a third energy level just above the two used as a qubit. How much error does it cause in a fast gate, and how much of that does a DRAG pulse (a second, out-of-phase control signal) remove?</span>
         </p>
         <div className="qrng-screen">
           <div className="qrng-readout">
@@ -127,7 +127,7 @@ export default function PulseStudio({ budgetMs = 30 }) {
             </span>
           </div>
           <div className="ftq-display">
-            <span className="qrng-screen-label">Populations during the pulse, starting in |0⟩</span>
+            <span className="qrng-screen-label">Chance of being in each level during the pulse, starting in |0⟩</span>
             <Chart label="Populations of |0>, |1> and |2> during the pulse" xMax={tg} yMin={0} yMax={1.02} xLabel="time (ns)"
               yTicks={[0, 0.5, 1].map((v) => ({ v, text: v.toFixed(1) }))}
               series={[
@@ -153,11 +153,11 @@ export default function PulseStudio({ budgetMs = 30 }) {
           <section className="qrng-stage">
             <header className="qrng-stage-head">
               <span className="qrng-register-title">Pulse and transmon</span>
-              <span className="qrng-stage-note">Every change resimulates the gate.</span>
+              <span className="qrng-stage-note">Every change simulates the gate again.</span>
             </header>
             <div className="ftq-sweep-grid">
               <div className="ftq-field">
-                <span className="ftq-field-label">Anharmonicity Δ/2π (MHz)</span>
+                <span className="ftq-field-label">Gap to the third level: anharmonicity Δ/2π (MHz)</span>
                 <div className="bell-gate-row" role="group" aria-label="Anharmonicity in MHz">
                   {ANHARM_PRESETS.map((a) => <button key={a.mhz} type="button" className={`qaoa-pill${mhz === a.mhz ? ' is-on' : ''}`} aria-pressed={mhz === a.mhz} title={a.note} onClick={() => setMhz(a.mhz)}>{a.mhz}</button>)}
                 </div>
@@ -167,7 +167,7 @@ export default function PulseStudio({ budgetMs = 30 }) {
                 <input type="range" min="4" max="60" step="1" value={tg} onChange={(e) => setTg(Number(e.target.value))} aria-valuetext={`${tg} nanoseconds`} />
               </label>
               <label className="ftq-field">
-                <span className="ftq-field-label">DRAG coefficient β {beta.toFixed(2)}</span>
+                <span className="ftq-field-label">Strength of the DRAG signal, β {beta.toFixed(2)}</span>
                 <input type="range" min="-1.5" max="1" step="0.01" value={beta} onChange={(e) => setBeta(Number(e.target.value))} aria-valuetext={`beta ${beta.toFixed(2)}`} />
               </label>
               <div className="ftq-field">
@@ -183,8 +183,8 @@ export default function PulseStudio({ budgetMs = 30 }) {
             </div>
 
             <header className="qrng-stage-head">
-              <span className="qrng-register-title">Control envelopes</span>
-              <span className="qrng-stage-note">In MHz (Ω/2π); Q is the DRAG quadrature.</span>
+              <span className="qrng-register-title">The control signals</span>
+              <span className="qrng-stage-note">In MHz (Ω/2π). I is the main signal and Q is the DRAG signal.</span>
             </header>
             <Chart label="In-phase and quadrature drive envelopes" xMax={tg} yMin={-env * 1.15} yMax={env * 1.15} xLabel="time (ns)"
               yTicks={[-env, 0, env].map((v) => ({ v, text: ((v * 1000) / (2 * Math.PI)).toFixed(0) }))}
@@ -194,7 +194,7 @@ export default function PulseStudio({ budgetMs = 30 }) {
               ]} />
 
             <header className="qrng-stage-head">
-              <span className="qrng-register-title">Error and leakage against β</span>
+              <span className="qrng-register-title">Gate error and leakage at each β</span>
               <span className="qrng-stage-note">{ready ? `${BETAS.length} simulated gates` : `${sweep.key === key ? sweep.points.length : 0} of ${BETAS.length}`}</span>
             </header>
             {ready ? (

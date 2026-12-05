@@ -396,7 +396,7 @@ export default function QLDPCStudio({ budgetMs = 30, scale = 1 }) {
     <div className="qrng-lab ftq-lab">
       <div className="qrng-console">
         <header className="qrng-console-head">
-          <span className="qrng-console-name"><Gauge size={14} /> qLDPC decoder bench</span>
+          <span className="qrng-console-name"><Gauge size={14} /> Decoding high-rate codes</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {FAMILIES[shown.family].label}, {DECODERS[shown.decoder].label}</span>
             <span className={`qrng-lamp is-${lamp.tone}`}><span className="qrng-lamp-dot" /> {lamp.label}</span>
@@ -406,12 +406,12 @@ export default function QLDPCStudio({ budgetMs = 30, scale = 1 }) {
 
         <p className="qrng-mission">
           <Target size={14} />
-          <span><strong>Question:</strong> below what error rate does a bigger code help, with which decoder, and what does it take to decode a high-rate code at all?</span>
+          <span><strong>Question:</strong> below what error rate does a bigger code help, and with which decoder? What does it take to decode a code that packs many logical qubits into one block?</span>
         </p>
 
         <div className="qrng-screen">
           <div className="qrng-readout">
-            <span className="qrng-screen-label">Crossing (threshold estimate)</span>
+            <span className="qrng-screen-label">Threshold (where the curves cross)</span>
             <span className="qrng-readout-value">{cross ? pct(cross.p, 1) : '·'}</span>
             <span className="qrng-readout-meta">
               {cross ? <span className="mc-meta-line">± {pct(cross.err, 1)}, {CODES[cross.small].short} against {CODES[cross.big].short}</span>
@@ -423,7 +423,7 @@ export default function QLDPCStudio({ budgetMs = 30, scale = 1 }) {
             </span>
           </div>
           <div className="ftq-display">
-            <span className="qrng-screen-label">Block error rate, log scale, Wilson 1σ bars</span>
+            <span className="qrng-screen-label">Chance a block fails at each error rate (powers of ten, bars are 1σ)</span>
             <SweepChart points={points} codes={shown.codes} ps={shown.ps} cross={cross} expected={expected} />
             <span className="qrng-screen-hint ftq-model-line">
               Code capacity, perfect syndromes · {NOISE[shown.model].label.toLowerCase()} · {DECODERS[shown.decoder].label}{shown.decoder === 'osdcs' ? ` λ ${shown.lambda}` : ''}, min-sum, up to n iterations · {PRECISIONS[shown.precision].blurb} · seed {shown.seed}
@@ -477,11 +477,11 @@ export default function QLDPCStudio({ budgetMs = 30, scale = 1 }) {
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">What to sweep</span>
-                <span className="qrng-stage-note">One seed gives every decoder the same errors.</span>
+                <span className="qrng-stage-note">With one seed, every decoder sees the same errors.</span>
               </header>
               <div className="ftq-sweep-grid">
                 <div className="ftq-field">
-                  <span className="ftq-field-label">Codes</span>
+                  <span className="ftq-field-label">Codes to compare</span>
                   <div className="bell-gate-row" role="group" aria-label="Codes">
                     {Object.entries(FAMILIES).map(([id, f]) => <button key={id} type="button" className={`qaoa-pill${family === id ? ' is-on' : ''}`} aria-pressed={family === id} onClick={() => pickFamily(id)}>{f.label}</button>)}
                   </div>
@@ -498,7 +498,7 @@ export default function QLDPCStudio({ budgetMs = 30, scale = 1 }) {
                 </div>
                 {decoder === 'osdcs' && (
                   <div className="ftq-field">
-                    <span className="ftq-field-label">Search depth λ</span>
+                    <span className="ftq-field-label">Extra search depth λ</span>
                     <div className="bell-gate-row" role="group" aria-label="Search depth lambda">
                       {LAMBDAS.map((v) => <button key={v} type="button" className={`qaoa-pill${lambda === v ? ' is-on' : ''}`} aria-pressed={lambda === v} onClick={() => change(setLambda)(v)}>{v}</button>)}
                     </div>
@@ -506,14 +506,14 @@ export default function QLDPCStudio({ budgetMs = 30, scale = 1 }) {
                   </div>
                 )}
                 <div className="ftq-field">
-                  <span className="ftq-field-label">Noise</span>
+                  <span className="ftq-field-label">Kind of error</span>
                   <div className="bell-gate-row" role="group" aria-label="Noise">
                     {Object.entries(NOISE).map(([id, nm]) => <button key={id} type="button" className={`qaoa-pill${model === id ? ' is-on' : ''}`} aria-pressed={model === id} onClick={() => change(setModel)(id)} title={nm.blurb}>{nm.label}</button>)}
                   </div>
                   <span className="ftq-field-note">{NOISE[model].blurb}</span>
                 </div>
                 <div className="ftq-field">
-                  <span className="ftq-field-label">Physical error rate</span>
+                  <span className="ftq-field-label">Range of physical error rates</span>
                   <div className="bell-gate-row" role="group" aria-label="Physical error rate">
                     {Object.entries(RANGES).map(([id, r]) => <button key={id} type="button" className={`qaoa-pill${range === id ? ' is-on' : ''}`} aria-pressed={range === id} onClick={() => change(setRange)(id)}>{r.label}</button>)}
                   </div>
@@ -546,12 +546,12 @@ export default function QLDPCStudio({ budgetMs = 30, scale = 1 }) {
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title"><Gauge size={13} /> Points</span>
-                <span className="qrng-stage-note">A shot fails if any of the k logical qubits is hit.</span>
+                <span className="qrng-stage-note">A shot counts as failed if any of the k logical qubits ends up wrong.</span>
               </header>
               {points.length ? (
                 <div className="jss-scroll" tabIndex={0} role="region" aria-label="Sweep points table">
                   <table className="mc-sweep ftq-table">
-                    <thead><tr><th>code</th><th>p</th><th>block error</th><th>shots</th><th>BP conv.</th><th>lightest</th><th>µs/shot</th></tr></thead>
+                    <thead><tr><th>code</th><th>p</th><th>block error rate</th><th>shots</th><th>BP settled</th><th>lightest logical error seen</th><th>µs per shot</th></tr></thead>
                     <tbody>
                       {shown.codes.flatMap((key) => seriesOf(points, key).map((q) => {
                         const w = wilson(q.fails, q.shots)
