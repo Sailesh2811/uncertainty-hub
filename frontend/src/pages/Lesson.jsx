@@ -359,7 +359,7 @@ export default function Lesson() {
           ) : (
             <div className="lesson-sections">
               <header className="lesson-page-header">
-                <Link to={around ? `/learn?course=${around.course.key}` : '/learn'} className="lesson-page-back">
+                <Link to={around ? `/learn?course=${around.course.key}` : '/learn'} className="redirect-link redirect-link--back redirect-chip--sm lesson-page-back">
                   <ChevronLeft size={13} aria-hidden="true" />
                   {around ? around.course.title : 'All courses'}
                 </Link>

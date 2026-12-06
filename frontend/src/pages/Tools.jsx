@@ -44,7 +44,7 @@ function Bench({ tool, index }) {
         ))}
       </span>
 
-      <span className="bench-open" aria-hidden="true">
+      <span className="redirect-chip redirect-chip--sm bench-open" aria-hidden="true">
         {`Open ${tool.name}`}
         <ArrowRight size={14} />
       </span>

@@ -35,7 +35,6 @@
 .bench-eyebrow,
 .bench-contents,
 .bench-card-top,
-.bench-open,
 .bench-index-cap,
 .bench-ladder-tag {
   font-family: var(--font-bill);
@@ -303,31 +302,17 @@
 
 /* The action: an outlined bill that inverts when the card is hovered, so the
    whole card reads as the button it is. */
+/* The action is the shared redirector pill (.redirect-chip); this places it. */
 .bench-open {
   margin-top: auto;
   align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.65rem 0.95rem 0.6rem;
-  border: 2px solid var(--bill-night);
-  border-radius: var(--bn-radius);
-  color: var(--bill-night);
-  transition: background 0.15s ease, color 0.15s ease;
 }
 
 /* margin-top: auto pushes the action to the foot of the card; this keeps a
    gap above it on the tallest card, where auto resolves to zero. */
 .bench-does { margin-bottom: 0.6rem; }
 
-.bench-open svg { transition: transform 0.18s ease; }
 
-.bench-card:hover .bench-open {
-  background: var(--bill-night);
-  color: var(--text-inverse);
-}
-
-.bench-card:hover .bench-open svg { transform: translateX(3px); }
 
 .bench-card.is-locked .bench-title { color: var(--text-secondary); }
 
@@ -336,16 +321,7 @@
   color: var(--text-muted);
 }
 
-.bench-card.is-locked .bench-open {
-  border-color: var(--bn-hair-strong);
-  color: var(--text-secondary);
-}
 
-.bench-card.is-locked:hover .bench-open {
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
-  color: var(--bill-ink);
-}
 
 /* ── Colophon ─────────────────────────────────────────────── */
 

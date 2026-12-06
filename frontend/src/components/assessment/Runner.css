@@ -31,17 +31,8 @@
 
 .qr-notes-toggle { flex: none; }
 
-.qr-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 24px;
-  margin-bottom: 0.6rem;
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  text-decoration: none;
-}
-.qr-back:hover { color: var(--text-primary); text-decoration: underline; }
+/* The look is the shared back pill (.redirect-link--back); this is layout. */
+.qr-back { margin-bottom: 0.6rem; }
 
 /* Page titles take the billing face, like every other page title. */
 .qr-title {

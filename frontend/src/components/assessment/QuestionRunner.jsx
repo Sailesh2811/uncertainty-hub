@@ -336,7 +336,7 @@ export default function QuestionRunner({ mode, title, items, onFinish, testId, r
 
       <header className="qr-header">
         <div className="qr-header-text">
-          <Link to={backTo} className="qr-back"><ArrowLeft size={14} aria-hidden="true" /> Assessment</Link>
+          <Link to={backTo} className="redirect-link redirect-link--back redirect-chip--sm qr-back"><ArrowLeft size={14} aria-hidden="true" /> Assessment</Link>
           <h1 className="qr-title">{title}</h1>
           <p className="qr-header-sub">{passLine}</p>
         </div>

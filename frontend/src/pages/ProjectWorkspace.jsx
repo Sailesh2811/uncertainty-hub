@@ -303,7 +303,7 @@ function Workspace({ slug, project, signedIn }) {
     <div className={`project-workspace is-${project.level || 'beginner'}`}>
       {/* Spec strip */}
       <div className="pw-topbar">
-        <Link to="/projects" className="pw-back">
+        <Link to="/projects" className="redirect-link redirect-link--back redirect-chip--sm pw-back">
           <ArrowLeft size={15} aria-hidden="true" /> All projects
         </Link>
         <div className="pw-topbar-meta">

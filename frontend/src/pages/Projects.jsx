@@ -534,7 +534,7 @@ function Practical({ project, level, index, row, locked, price }) {
           <span>
             {capstone ? `Capstone of ${capstone.short}` : paper ? `arXiv ${paper.arxiv}` : ' '}
           </span>
-          <span className="practical-open">
+          <span className="redirect-chip redirect-chip--sm practical-open">
             {done ? 'Revisit' : started ? 'Continue' : locked ? 'Unlock' : 'Open'} <ArrowRight size={13} aria-hidden="true" />
           </span>
         </span>

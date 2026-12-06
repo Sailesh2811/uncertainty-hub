@@ -718,6 +718,24 @@
 .about-lab .demo-copy .section-head { margin-bottom: 1.25rem; }
 .about-lab .demo-stage { min-width: 0; }
 
+/* The redirector lives in the card's own header bar, opposite the label. */
+.about-lab .box-bar--action { padding-block: 0.4rem; }
+.about-lab .box-bar--action .redirect-chip { margin-left: auto; }
+
+/* Beside a tall card the copy is short, so it follows the card down the
+   viewport instead of stranding in the middle of a gap. */
+@media (min-width: 989px) {
+  .about-lab .demo-split { align-items: start; }
+  .about-lab .demo-copy {
+    position: sticky;
+    top: 6.5rem;
+    align-self: start;
+  }
+}
+@media (max-width: 520px) {
+  .about-lab .box-bar--action .redirect-chip { width: 100%; justify-content: space-between; }
+}
+
 .about-lab .demo-figure { overflow: hidden; }
 
 .about-lab .demo-figure-body {

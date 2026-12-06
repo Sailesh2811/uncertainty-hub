@@ -41,7 +41,7 @@ function LabCard({ lab, index, locked, price }) {
   // description, which is how the locked state reaches a screen reader.
   return (
     <li id={`lab-${lab.key}`}>
-      <div className={`bench-card labs-card${locked ? ' is-locked' : ''}`}>
+      <div className={`bench-card labs-card redirect-host${locked ? ' is-locked' : ''}`}>
         <span className="bench-card-top">
           <span className="bench-icon" aria-hidden="true">
             <Icon size={20} />
@@ -70,7 +70,7 @@ function LabCard({ lab, index, locked, price }) {
           ))}
         </ul>
 
-        <span className="bench-open" id={actionId}>
+        <span className="redirect-chip redirect-chip--sm bench-open" id={actionId}>
           {locked ? `Unlock: ${lockText(price)}` : 'Open in 3D'}
           <ArrowRight size={14} aria-hidden="true" />
         </span>

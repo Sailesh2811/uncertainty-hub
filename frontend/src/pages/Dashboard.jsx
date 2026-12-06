@@ -393,7 +393,7 @@ export default function Dashboard() {
               <p className="record-plan">
                 <span className={`record-plan-tag is-${plan}`}>{plan === 'pro' ? 'Pro' : 'Free plan'}</span>
                 {plan === 'pro' && planUntil && <span className="record-plan-until">until {planUntil}</span>}
-                {plan === 'free' && ent?.paywall && <Link to="/pricing" className="record-plan-link">See Pro</Link>}
+                {plan === 'free' && ent?.paywall && <Link to="/pricing" className="redirect-chip redirect-chip--sm record-plan-link">See Pro <ArrowRight size={14} aria-hidden="true" /></Link>}
               </p>
             )}
             <p className="record-standfirst">

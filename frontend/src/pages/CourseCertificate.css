@@ -8,9 +8,8 @@
 
 .cc-page { max-width: 1180px; }
 .cc-toolbar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); margin-bottom: var(--space-md); flex-wrap: wrap; }
-.cc-back { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 24px; margin-bottom: var(--space-md); color: var(--accent); font-weight: 600; text-decoration: none; font-size: var(--text-sm); }
+.cc-back { margin-bottom: var(--space-md); }
 .cc-toolbar .cc-back { margin-bottom: 0; }
-.cc-back:hover { text-decoration: underline; text-underline-offset: 3px; }
 .cc-h1 { font-size: var(--bill-3); margin-bottom: var(--space-md); }
 
 /* The sheet is paper; on the floor it needs a rule, not a tinted shadow
