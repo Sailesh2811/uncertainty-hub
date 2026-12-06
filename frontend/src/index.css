@@ -1218,48 +1218,46 @@ a:hover .redirect-chip svg,
 }
 
 .app-topbar-brand-logo {
-  /* One lockup, two sizes. The sub is derived from the lead rather than set
-     again, so the ratio below survives every breakpoint override of the lead. */
-  --brand-lead: 1.75rem;
-  --brand-ratio: 0.72;
+  /* One lockup, one height. Both marks are drawn in the same 79-unit box
+     (ProductWordmark.jsx is built to the logo's measurements), so one height
+     puts them on one baseline at one stroke weight. */
+  --brand-h: 1.05rem;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 14px;
   min-width: 0;
   background: none;
   border: none;
-  color: inherit;
+  color: var(--tb-ink);
   cursor: pointer;
   text-align: left;
   text-decoration: none;
   white-space: nowrap;
 }
 
-/* The platform is billed, the company is the credit beside it: the product
-   takes the headline size and the brand sits at --brand-ratio of it. The ratio
-   is 0.72 and the band it has to stay in is 0.6 to 0.8. Closer than 0.8 and the
-   first fixation reads the two as one phrase, so the platform stops being the
-   name; further than 0.6 and the brand reads as a caption and is skipped on the
-   way into the page. At 0.72 the eye lands on the product, places the company
-   in the same glance, and moves on to the nav. */
+/* The product is the name and the company is the credit beside it. They used
+   to differ in face (heavy condensed capitals against the logo's thin round
+   letters), which read as two brands. Now they are one family at one size,
+   and rank is carried by order, by the rule between them and by ink: the
+   product in full ink, the company one step quieter. */
+.product-wordmark {
+  display: inline-block;
+  flex-shrink: 0;
+  height: 1em;
+  width: auto;
+  overflow: visible;
+}
+
 .app-topbar-brand-product {
-  font-family: var(--font-bill);
-  font-size: var(--brand-lead);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: var(--bill-tracking);
-  text-transform: uppercase;
+  height: var(--brand-h);
   color: var(--tb-ink);
 }
 
-.app-topbar-brand-name {
-  font-family: var(--font-bill);
-  font-size: calc(var(--brand-lead) * var(--brand-ratio));
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--tb-ink-2);
+.app-topbar-brand-rule {
+  flex: none;
+  width: 1px;
+  height: calc(var(--brand-h) * 1.5);
+  background: var(--border-strong);
 }
 
 /* The company's logo in place of its name set as text (BrandWordmark.jsx).
@@ -1288,16 +1286,19 @@ a:hover .redirect-chip svg,
   }
 }
 
-/* In the header the mark takes the product name's line: centred on it rather
-   than sitting on its baseline, since a picture has no baseline of its own. */
 .app-topbar-brand-name.brand-wordmark {
-  align-self: center;
-  height: calc(var(--brand-lead) * 0.78);
-  color: var(--tb-ink);
+  height: var(--brand-h);
+  color: var(--tb-ink-2);
+}
+
+/* Between the tablet cut and a full desktop the tabs need the room. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .app-topbar-brand-logo { --brand-h: 0.9rem; gap: 12px; }
 }
 
 @media (max-width: 1023px) {
-  .app-topbar-brand-name {
+  .app-topbar-brand-name,
+  .app-topbar-brand-rule {
     display: none;
   }
 }
@@ -1477,7 +1478,7 @@ a:hover .redirect-chip svg,
     gap: var(--space-sm);
   }
   .app-topbar-brand-logo {
-    --brand-lead: 1.5rem;
+    --brand-h: 0.95rem;
   }
   .app-topbar-nav {
     justify-content: flex-end;
@@ -1498,7 +1499,7 @@ a:hover .redirect-chip svg,
    It takes a smaller size here so the bar's five items fit side by side. */
 @media (max-width: 480px) {
   .app-topbar-brand-logo {
-    --brand-lead: 1.2rem;
+    --brand-h: 0.8rem;
   }
   .app-topbar-actions {
     gap: 6px;

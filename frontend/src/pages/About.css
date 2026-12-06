@@ -48,10 +48,11 @@
   padding: 0.6rem 1rem;
   border-bottom: 1px solid var(--lab-hair-strong);
   background: var(--bg-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
@@ -107,7 +108,7 @@
 
 /* ── Section heads & captions ──────────────────────────── */
 
-.about-lab .section-head { margin-bottom: 1rem; }
+.about-lab .section-head { margin-bottom: clamp(1.25rem, 3vh, 2rem); }
 
 .about-lab .section-title {
   font-family: var(--font-bill);
@@ -170,11 +171,53 @@
    immediately begins". */
 .about-lab .lab-cover {
   position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 1.1fr 1fr;
   gap: clamp(2rem, 4vw, 4rem);
   align-items: start;
-  padding: calc(var(--topbar-h) + clamp(2.5rem, 6vh, 4.5rem)) 0 clamp(1.5rem, 3vh, 2rem);
+  padding: calc(var(--topbar-h) + clamp(2.5rem, 7vh, 5rem)) 0 clamp(3rem, 8vh, 5.5rem);
+}
+
+/* One soft pool of the accent's warmth behind the product's name, and nothing
+   else: no pattern, no texture, and it stops well short of the prose. It runs
+   out past the page gutters so it has no edge to read as a box. */
+.about-lab .lab-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-1 * var(--lab-pad)) 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 34% 52% at 36% 26%, rgba(var(--accent-rgb), 0.1), transparent 100%);
+}
+
+/* The lockup: the product's mark at title size, the company credited under
+   it in the same letters. Sized by width so it fills its column and no more. */
+.about-lab .lab-cover-brand {
+  display: grid;
+  gap: 1.1rem;
+  width: 100%;
+  margin: 0 0 clamp(0.75rem, 2vh, 1.5rem);
+}
+
+.about-lab .lab-cover-product {
+  width: min(100%, 36rem);
+  height: auto;
+  color: var(--text-primary);
+}
+
+.about-lab .lab-cover-credit {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.about-lab .lab-cover-company {
+  height: 0.95rem;
+  color: var(--text-secondary);
 }
 
 .about-lab .lab-cover-left {
@@ -194,10 +237,13 @@
 .about-lab .lab-cover-title {
   margin: 0;
   font-family: var(--font-bill);
-  font-size: var(--bill-1);
-  line-height: var(--bill-leading);
+  /* A step down from the hero size: the product's mark above is the title
+     of this page, and this is the sentence under it. */
+  font-size: var(--bill-2);
+  line-height: 0.98;
   font-weight: 800;
   color: var(--text-primary);
+  max-width: 20ch;
   text-wrap: balance;
 }
 
@@ -259,13 +305,12 @@
 }
 
 /* ── Stats strip ──────────────────────────────────────── */
+/* A ruled row of figures, not four tiles: one rule above, hairlines between. */
 .about-lab .lab-stats {
   display: flex;
   gap: 0;
   margin: 0;
-  border: 1px solid var(--lab-hair-strong);
-  border-radius: var(--lab-radius);
-  overflow: hidden;
+  border-top: 1px solid var(--lab-hair-strong);
 }
 
 /* <dt> comes first in the markup so the number is read with its name;
@@ -275,27 +320,28 @@
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
-  align-items: center;
-  gap: 0.15rem;
-  padding: 0.9rem 1rem;
-  background: var(--bg-card);
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 1.1rem 1rem 0.25rem;
   border-right: 1px solid var(--lab-hair);
 }
+
+.about-lab .lab-stat:first-child { padding-left: 0; }
 
 .about-lab .lab-stat:last-child { border-right: none; }
 
 .about-lab .lab-stat-n {
   margin: 0;
   font-family: var(--font-bill);
-  font-size: clamp(1.6rem, 2.5vw, 2rem);
-  font-weight: 800;
+  font-size: clamp(2rem, 3.2vw, 2.9rem);
+  font-weight: 700;
   line-height: 1;
-  color: var(--accent-strong);
+  color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
 
 .about-lab .lab-stat-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
@@ -309,6 +355,7 @@
     border-bottom: 1px solid var(--lab-hair);
   }
   .about-lab .lab-stat:nth-child(2) { border-right: none; }
+  .about-lab .lab-stat:nth-child(3) { padding-left: 0; }
   .about-lab .lab-stat:nth-last-child(-n + 2) { border-bottom: none; }
 }
 
@@ -316,7 +363,7 @@
 
 /* ── Fig. 1 — cryostat ──────────────────────────────────── */
 
-.about-lab .cryo-section { padding-bottom: 1.5rem; }
+.about-lab .cryo-section { padding-bottom: clamp(3rem, 8vh, 5.5rem); }
 
 .about-lab .cryo-layout {
   display: grid;
@@ -458,7 +505,7 @@
   place-content: center;
   gap: 0.9rem;
   justify-items: center;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
@@ -619,9 +666,10 @@
 }
 
 .about-lab .cryo-entry-name {
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  font-weight: 500;
+  font-family: var(--font-bill);
+  font-size: var(--bill-5);
+  font-weight: 700;
+  line-height: 1.05;
   color: var(--text-primary);
 }
 
@@ -639,7 +687,7 @@
 
 /* ── Sections ───────────────────────────────────────────── */
 
-.about-lab .lab-section { padding: 0 0 clamp(1.5rem, 3vh, 2.5rem); }
+.about-lab .lab-section { padding: 0 0 clamp(3.5rem, 9vh, 6rem); }
 
 /* ── Fig. 2 — apparatus grid ────────────────────────────── */
 
@@ -652,7 +700,7 @@
 
 .about-lab .apparatus {
   position: relative;
-  padding: 1.25rem 1.3rem;
+  padding: 1.6rem 1.6rem 1.75rem;
   border-right: 1px solid var(--lab-hair);
   border-bottom: 1px solid var(--lab-hair);
   transition: background 0.25s ease;
@@ -665,6 +713,7 @@
 .about-lab .apparatus:nth-last-child(-n + 3) { border-bottom: none; }
 
 .about-lab .apparatus:hover { background: var(--surface-soft); }
+.about-lab .apparatus-grid { border-radius: 0 0 var(--lab-radius) var(--lab-radius); overflow: hidden; }
 
 .about-lab .apparatus-head {
   display: flex;
@@ -688,9 +737,10 @@
 
 .about-lab .apparatus-title {
   flex: 1;
-  font-family: var(--font-sans);
-  font-size: var(--text-base);
-  font-weight: 600;
+  font-family: var(--font-bill);
+  font-size: var(--bill-5);
+  font-weight: 700;
+  line-height: 1.05;
   color: var(--text-primary);
   margin: 0;
 }
@@ -778,9 +828,10 @@
 }
 
 .about-lab .spec-val {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-sm);
-  color: var(--accent-strong);
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 /* ── Terminal mock ──────────────────────────────────────── */
@@ -848,9 +899,10 @@
    literals, which inverted to a glowing near-white slab in dark mode and
    needed a block of per-theme overrides with a raw hex to put it back. */
 .about-lab .lab-close {
-  border-top: 2px solid var(--text-primary);
-  border-bottom: 1px solid var(--lab-hair-strong);
-  padding: clamp(2.5rem, 5vh, 3.5rem) clamp(1.5rem, 4vw, 3rem);
+  border: 1px solid var(--lab-hair-strong);
+  background: var(--bg-secondary);
+  padding: clamp(3.5rem, 8vh, 5.5rem) clamp(1.5rem, 4vw, 3rem);
+  border-radius: var(--lab-radius);
 }
 
 .about-lab .lab-close-inner {
@@ -864,7 +916,6 @@
   font-size: var(--bill-3);
   font-weight: 800;
   line-height: var(--bill-leading);
-  text-transform: uppercase;
   color: var(--text-primary);
   margin: 0 0 0.75rem;
 }
@@ -879,48 +930,6 @@
 
 /* The closing decision, then the company link as a quiet secondary. */
 .about-lab .lab-close-actions-placeholder { min-height: 3.5rem; }
-.about-lab .lab-close-external { margin-top: 1.25rem; }
-
-/* ── Closing band in dark mode ────────────────────────────────────────
-   The footer uses --bill-night as a solid dark band on the light page,
-   which flips to near-white in dark mode and leaves the whole band glowing
-   above an otherwise black page. Keep it a dark band in dark mode too,
-   lifted a step above the floor so it still reads as the end cap, and keep
-   its text and buttons in the right ink for a dark fill. */
-:root[data-theme="dark"] .about-lab .lab-close {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-strong);
-}
-
-:root[data-theme="dark"] .about-lab .lab-close-title {
-  color: var(--text-primary);
-}
-
-:root[data-theme="dark"] .about-lab .lab-close-body {
-  color: var(--text-secondary);
-}
-
-:root[data-theme="dark"] .about-lab .lab-close .lab-btn {
-  background: var(--text-primary);
-  color: var(--text-inverse);
-}
-
-:root[data-theme="dark"] .about-lab .lab-close .lab-btn:hover {
-  background: var(--accent-strong);
-  color: var(--text-inverse);
-  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.6);
-}
-
-:root[data-theme="dark"] .about-lab .lab-close .lab-btn--outline {
-  color: var(--text-primary);
-  border-color: rgba(237, 237, 236, 0.32);
-  background: transparent;
-}
-
-:root[data-theme="dark"] .about-lab .lab-close .lab-btn--outline:hover {
-  border-color: var(--text-primary);
-  background: rgba(237, 237, 236, 0.08);
-}
 
 /* ── Responsive ─────────────────────────────────────────── */
 

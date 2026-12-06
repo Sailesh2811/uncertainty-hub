@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Coins, Menu, X, LogOut, LayoutDashboard, Settings, ShieldCheck } from 'lucide-react'
-import { PRODUCT_NAME } from '../lib/branding.js'
+import ProductWordmark from './ui/ProductWordmark.jsx'
 import BrandWordmark from './ui/BrandWordmark.jsx'
 import { tabsFor, activeTab } from '../lib/nav.js'
 import { getDueCount, loadDueCount, subscribeDueCount } from '../lib/reviewDue.js'
@@ -233,7 +233,8 @@ export default function Header({
         {/* The visible words are the name (voice control users say what they
             see); "home" is added for screen readers only. */}
         <Link className="app-topbar-brand-logo" to="/">
-          <span className="app-topbar-brand-product">{PRODUCT_NAME}</span>{' '}
+          <ProductWordmark className="app-topbar-brand-product" />
+          <span className="app-topbar-brand-rule" aria-hidden="true" />
           <BrandWordmark className="app-topbar-brand-name" />
           <span className="sr-only">, home</span>
         </Link>

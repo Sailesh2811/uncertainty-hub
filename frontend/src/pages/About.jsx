@@ -36,7 +36,10 @@ qc.measure([0, 1], [0, 1])
 counts = AerSimulator().run(qc).result().get_counts()
 print(counts)
 `
-import { BRAND_NAME } from '../lib/branding.js'
+import { PRODUCT_NAME } from '../lib/branding.js'
+import ProductWordmark from '../components/ui/ProductWordmark.jsx'
+import BrandWordmark from '../components/ui/BrandWordmark.jsx'
+import SiteFooter from '../components/SiteFooter.jsx'
 import { TRACKS } from '../lib/lessons.js'
 import { COURSES } from '../lib/courses.js'
 import { PROJECT_SEO } from '../lib/seo.js'
@@ -225,6 +228,16 @@ export default function About() {
       {/* ══ Cover: two-column hero ══ */}
       <section className="lab-cover" id="lab-cover">
         <Motion.div className="lab-cover-left" {...enter()}>
+          {/* The product is named first, in its own mark, with the company as
+              the credit under it: the same two marks as the header, at the
+              size of a title page. The h1 below stays the sentence people
+              search for. */}
+          <p className="lab-cover-brand">
+            <ProductWordmark className="lab-cover-product" />
+            <span className="lab-cover-credit">
+              by <BrandWordmark className="lab-cover-company" />
+            </span>
+          </p>
           <h1 className="lab-cover-title">
             Learn quantum computing at the <em>deepest layer</em> of the universe.
           </h1>
@@ -244,7 +257,7 @@ export default function About() {
             An electron is not simply here or there. It holds several possibilities at once,
             and those possibilities can add up or cancel out, like waves on water. For a hundred
             years this was a strange fact about nature. Today it is a new way to compute.
-            {' '}{BRAND_NAME} tells that story one idea at a time: the plain explanation, the
+            {' '}{PRODUCT_NAME} tells that story one idea at a time: the plain explanation, the
             math in full, and a simulation you can change with your own hands.
           </p>
 
@@ -474,11 +487,10 @@ export default function About() {
       {/* ══ Closing ══ */}
       <section className="lab-close" id="lab-start" aria-labelledby="lab-close-title">
         <div className="lab-close-inner">
-          <h2 className="lab-close-title" id="lab-close-title">Built by {BRAND_NAME}</h2>
+          <h2 className="lab-close-title" id="lab-close-title">Start with a single qubit</h2>
           <p className="lab-close-body">
-            We are building the bridge between classical and quantum computing.
-            Our research spans photonic quantum processors and AI systems
-            that help us reason about quantum problems.
+            {TOTAL_LESSONS} lessons, each with its own lab. Begin with the first,
+            or pick up where you stopped.
           </p>
           {/* The page ends on the same decision it opens with (start or
               resume, from useResume), so a reader who scrolled the whole
@@ -487,17 +499,10 @@ export default function About() {
           <LazyMount fallback={<div className="lab-close-actions-placeholder" />}>
             <HomeActions user={user} align="center" />
           </LazyMount>
-          <a
-            className="redirect-link lab-close-external"
-            href="https://www.qauliumai.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Visit qauliumai.com <ArrowRight size={14} aria-hidden="true" />
-            <span className="sr-only">(opens in a new tab)</span>
-          </a>
         </div>
       </section>
+
+      <SiteFooter />
     </div>
   )
 }

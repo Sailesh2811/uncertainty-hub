@@ -26,8 +26,10 @@
   align-items: center;
   gap: 10px;
   max-width: 100%;
-  padding: 12px 20px 11px;
+  padding: 14px 24px 13px;
   border: 2px solid var(--cta);
+  border-radius: 12px;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
   background: var(--cta);
   color: var(--on-accent);
   font-family: var(--font-bill);
@@ -45,8 +47,16 @@
   color: var(--on-accent);
 }
 
+.home-btn svg { transition: transform 0.16s ease; }
+.home-btn:hover svg { transform: translateX(3px); }
+
 .home-btn:active {
   transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-btn, .home-btn svg { transition: none; }
+  .home-btn:hover svg { transform: none; }
 }
 
 .home-btn:focus-visible {
